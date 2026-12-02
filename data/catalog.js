@@ -12016,6 +12016,28 @@ function ehIdentModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-windows", title: "Windows hardening: security baselines, patching, ASR rules, app control, BitLocker and event logging", emoji: "1.3", page: "content/ethical-hacking/eh-windows.html",
+        summary: "Why Windows needs hardening, baselines, patch rings, old features, ASR rules and app control, standard users and encryption, logging, setup steps and team roles.",
+        keywords: ["Windows hardening", "security baseline", "ASR rules", "App Control for Business", "BitLocker", "Windows event logs"],
+        minutes: 85, counts: {"lessons": 11, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why Windows computers need hardening", emoji: "", group: "Lesson", keywords: ["Windows hardening", "endpoint hardening", "WannaCry", "MS17-010", "SMBv1", "NHS", "BlueKeep", "CVE-2019-0708", "remote desktop", "RDP"] },
+        { id: "baseline", title: "Baselines: Microsoft security baselines and CIS", emoji: "", group: "Lesson", keywords: ["Microsoft security baseline", "Security Compliance Toolkit", "Policy Analyzer", "LGPO", "Intune", "Group Policy", "CIS Benchmark Windows", "baseline"] },
+        { id: "patch", title: "Patching: Patch Tuesday and update rings", emoji: "", group: "Lesson", keywords: ["patching", "Patch Tuesday", "second Tuesday", "update rings", "Windows Update for Business", "WSUS", "Intune", "out of support", "end of life"] },
+        { id: "legacy", title: "Switching off old features", emoji: "", group: "Lesson", keywords: ["legacy protocols", "SMBv1", "PowerShell 2.0", "LLMNR", "NetBIOS", "SMB signing", "Windows 11 24H2", "macros", "Mark of the Web"] },
+        { id: "asr", title: "Attack surface reduction rules and app control", emoji: "", group: "Lesson", keywords: ["attack surface reduction", "ASR rules", "audit mode", "warn mode", "block mode", "Defender event 1121", "Defender event 1122", "App Control for Business", "WDAC", "AppLocker", "allow listing"] },
+        { id: "users", title: "Standard users, UAC, encryption and the firewall", emoji: "", group: "Lesson", keywords: ["standard user", "least privilege", "UAC", "separate admin account", "BitLocker", "TPM 2.0", "Secure Boot", "recovery key", "Windows Defender Firewall", "Set-NetFirewallProfile", "RDP gateway", "VPN"] },
+        { id: "logging", title: "Logging and detection on Windows", emoji: "", group: "Lesson", keywords: ["Windows logging", "advanced audit policy", "auditpol", "event 4688", "command line logging", "script block logging", "event 4104", "event 4625", "event 4720", "event 4732", "event 7045", "event 4698", "event 1102", "SIEM", "T1566.001", "T1204.002", "T1059.001", "T1021.001", "T1543.003", "T1053.005", "T1070.001"] },
+        { id: "setup", title: "Setting it up: a hardened practice Windows machine", emoji: "", group: "Lesson", keywords: ["setup", "Windows 11 evaluation", "Evaluation Center", "Hyper-V", "VirtualBox", "Security Compliance Toolkit", "Policy Analyzer", "LGPO", "auditpol", "Event Viewer", "EICAR"] },
+        { id: "teams", title: "Red, Blue and Purple on Windows computers", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "ASR test", "EICAR"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "privileged access workstation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

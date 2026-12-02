@@ -1530,3 +1530,60 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Identity 1.3  A harmful attachment reaches a Windows laptop: which layer stops it?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, party } = CYP;
+  const { gate } = EHZ;
+  const LAYERS = [
+    ['Mark of the Web', 'Office blocks macros in files from the internet.', 'Macro block was turned off by policy.'],
+    ['ASR rules', 'Office is not allowed to start other programs.', 'Rules not turned on.'],
+    ['App control', 'Only approved programs may run.', 'Any program may run.'],
+    ['Standard user', 'No admin rights, so the system cannot be changed.', 'User is a local admin.'],
+    ['Defender and EDR', 'Known bad files and odd behaviour are caught.', 'Out of date or switched off.']
+  ];
+  const PROF = {
+    none: { label: 'Old laptop, nothing configured', on: [0, 0, 0, 0, 0] },
+    dflt: { label: 'Windows 11 and Office defaults', on: [1, 0, 0, 0, 1] },
+    base: { label: 'Microsoft security baseline and ASR', on: [1, 1, 0, 1, 1] },
+    full: { label: 'Baseline, ASR and app control', on: [1, 1, 1, 1, 1] }
+  };
+  trace('ehwin', {
+    title: 'A harmful attachment reaches a Windows laptop: which layer stops it?',
+    sub: 'Choose how the laptop is set up and follow the attachment through five layers of defence. Green means the layer is on and would stop it, red means it is missing. More green layers means one mistake is not enough to cause harm.',
+    W: 660, H: 330,
+    params: [{ k: 'prof', label: 'How the laptop is set up', type: 'select', v: 'none', opts: Object.entries(PROF).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the old laptop. No layer is on, so one click on the attachment is enough. Many ransomware attacks begin exactly this way.', play: true },
+      { t: 'Choose the Windows 11 and Office defaults. Two layers are on by default today, which is a big improvement over a few years ago.', set: { prof: 'dflt' }, play: true },
+      { t: 'Choose the baseline with app control. All five layers are on, so even if one fails, four more stand behind it.', set: { prof: 'full' }, play: true }
+    ],
+    frames(p) {
+      const k = PROF[p.prof] ? p.prof : 'none', on = PROF[k].on;
+      const fr = [{ k, n: 0, say: `An email arrives on a laptop set up as <b>${PROF[k].label.toLowerCase()}</b>. Its attachment is a document with a harmful macro. Follow it through each layer.` }];
+      LAYERS.forEach((L, i) => fr.push({ k, n: i + 1, say: `<b>${L[0]}</b>: ${on[i] ? L[1] + ' This layer would stop it.' : L[2] + ' The attachment passes this layer.'}` }));
+      const cnt = on.reduce((a, b) => a + b, 0), first = on.indexOf(1);
+      fr.push({ k, n: 5, end: cnt, say: cnt === 0 ? 'No layer stopped it. The macro runs with admin rights, and the laptop is lost. Every layer here is free and built into Windows.' : `Stopped first by <b>${LAYERS[first][0]}</b>, with ${cnt - 1} more layer${cnt - 1 === 1 ? '' : 's'} behind it as backup. ${cnt === 5 ? 'This is defence in depth.' : 'Add the missing layers so one failure is never enough.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, on = PROF[f.k].on;
+      D.text(z.g, PROF[f.k].label, 16, 24, { s: 13, b: true, c: c.ink });
+      const w = 112, gap = 12, x0 = (z.W - (5 * w + 4 * gap)) / 2;
+      LAYERS.forEach((L, i) => {
+        const shown = i < f.n, st = shown ? (on[i] ? 'ok' : 'bad') : '';
+        gate(z, x0 + i * (w + gap), 44, w, 140, L[0], shown ? (on[i] ? L[1] : L[2]) : 'Not checked yet.', st);
+        if (i < 4) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 114, x0 + (i + 1) * (w + gap) - 1, 114, c.ink2, 1.5, 5);
+      });
+      if (f.end !== undefined) {
+        const good = f.end >= 4, bad = f.end === 0;
+        banner(z, 262, bad ? 'Nothing stopped it' : `Stopped, with ${f.end} of 5 layers on`, good ? true : bad ? false : undefined);
+        face(z, z.W - 32, 236, 14, good ? 'happy' : bad ? 'sad' : 'think');
+        if (f.end === 5) party(z, 20, 298, z.W - 40, 22, 6);
+      }
+    }
+  });
+})();
