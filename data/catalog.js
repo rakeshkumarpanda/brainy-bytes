@@ -11701,6 +11701,25 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-supply", title: "Software supply chain defence: SBOMs, lockfiles, signing and SLSA (OWASP A03:2025)", emoji: "1.3", page: "content/ethical-hacking/eh-supply.html",
+        summary: "Supply chain incidents, SBOMs and advisory matching, pinning with hashes and cooldowns, build integrity with SLSA and signing, choosing and watching dependencies, and the response runbook.",
+        keywords: ["supply chain", "SBOM", "lockfile", "SLSA", "Sigstore", "Log4Shell", "xz utils", "A03:2025"],
+        minutes: 75, counts: {"lessons": 8, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "A03: trusting code you did not write", emoji: "", group: "Lesson", keywords: ["software supply chain", "A03:2025", "dependencies", "SolarWinds", "Log4Shell", "CVE-2021-44228", "xz utils", "CVE-2024-3094", "polyfill.io", "Codecov", "event-stream"] },
+        { id: "sbom", title: "Know what you use: the SBOM", emoji: "", group: "Lesson", keywords: ["SBOM", "software bill of materials", "SPDX", "CycloneDX", "purl", "OSV", "advisory", "Executive Order 14028", "Cyber Resilience Act", "dependency tree"] },
+        { id: "pin", title: "Pin it: lockfiles, hashes and cooldowns", emoji: "", group: "Lesson", keywords: ["lockfile", "pinning", "hashes", "npm ci", "package-lock.json", "pip-compile", "require-hashes", "Dependabot", "Renovate", "cooldown", "version range"] },
+        { id: "build", title: "Protect the build: SLSA, signing and CI secrets", emoji: "", group: "Lesson", keywords: ["SLSA", "provenance", "build integrity", "Sigstore", "cosign", "signing", "CI secrets", "OIDC", "pinned actions", "protected branches"] },
+        { id: "choose", title: "Choosing and watching dependencies", emoji: "", group: "Lesson", keywords: ["OpenSSF Scorecard", "maintainers", "dependency review", "Subresource Integrity", "SRI", "install scripts", "advisory alerts", "polyfill.io"] },
+        { id: "respond", title: "When a supply chain alert lands", emoji: "", group: "Lesson", keywords: ["incident response", "runbook", "reachability", "mitigation", "WAF", "secret rotation", "rebuild", "Syft", "Trivy", "drill"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "supply chain career", "reproducible builds"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

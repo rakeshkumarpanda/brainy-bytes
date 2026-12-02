@@ -488,3 +488,75 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 1.3  A poisoned package update meets your build: which defences stop it?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, party, zap, tint } = CYP;
+  const TREE = [
+    { id: 'app', name: 'your-shop-app', x: 330, y: 50 },
+    { id: 'web', name: 'web-framework 4.2.0', x: 150, y: 130, p: 'app' },
+    { id: 'pay', name: 'payments-sdk 2.1.0', x: 510, y: 130, p: 'app' },
+    { id: 'log', name: 'tiny-logger 1.0.3', x: 90, y: 210, p: 'web' },
+    { id: 'date', name: 'date-helper 3.3.1', x: 280, y: 210, p: 'web' },
+    { id: 'http', name: 'http-client 5.0.2', x: 510, y: 210, p: 'pay' }
+  ];
+  trace('ehsupply', {
+    title: 'A poisoned update arrives: does your build let it in?',
+    sub: 'An attacker takes over the maintainer account of one small package deep in your dependency tree and publishes a harmful new version. Choose the package and the defences your build uses.',
+    W: 660, H: 340,
+    params: [
+      { k: 'bad', label: 'Package that gets a poisoned version', type: 'select', v: 'log', opts: [['log', 'tiny-logger (two levels down)'], ['date', 'date-helper'], ['http', 'http-client']] },
+      { k: 'lock', label: 'Lockfile with exact versions and hashes', type: 'select', v: '0', opts: [['0', 'No: install the newest matching version'], ['1', 'Yes: install only what the lockfile lists']] },
+      { k: 'cool', label: 'Cooldown for brand new versions', type: 'select', v: '0', opts: [['0', 'None'], ['1', 'Wait 7 days before using a new version']] }
+    ],
+    tips: [
+      { t: 'Play with no defences. The build quietly pulls the poisoned version into your app.', play: true },
+      { t: 'Turn the lockfile on. The build installs exactly the version and hash you reviewed, so the poisoned one never arrives.', set: { lock: '1' }, play: true },
+      { t: 'Turn only the cooldown on. Most poisoned versions are found and removed within days, before the wait ends.', set: { lock: '0', cool: '1' }, play: true }
+    ],
+    frames(p) {
+      const bad = p.bad, lock = p.lock === '1', cool = p.cool === '1';
+      const B = TREE.find(t => t.id === bad);
+      const nm = B.name.split(' ')[0], ver = B.name.split(' ')[1];
+      const nv = ver.replace(/\d+$/, d => +d + 1);
+      const fr = [];
+      fr.push({ show: TREE.length, say: 'Your app needs two packages directly. Those packages need others. Most code in a modern app comes from this tree, written by people you have never met.' });
+      fr.push({ show: TREE.length, bad, nv, say: `The attacker publishes <b>${nm} ${nv}</b> with hidden harmful code. It looks like an ordinary small update.` });
+      let state;
+      if (lock) state = { ok: true, why: `The build reads the lockfile: ${nm} must be exactly ${ver} with a known hash. Version ${nv} is not even considered. Updating is a separate, reviewed step.` };
+      else if (cool) state = { ok: true, why: `The newest matching version is ${nv}, but it is only hours old. The cooldown rule says wait 7 days, so the build keeps ${ver}. Meanwhile the community spots the poison and the registry removes it.` };
+      else state = { ok: false, why: `With a version range like “^${ver}”, the build fetches the newest match, ${nv}. The poisoned code now runs inside your app and in your build server, which holds your secrets.` };
+      fr.push({ show: TREE.length, bad, nv, state, say: state.why });
+      fr.push({ show: TREE.length, bad, nv, state, end: true, say: state.ok ? 'Blocked. Next, the SBOM tells you instantly whether any of your apps ever used the poisoned version, so you can check older builds too.' : 'Got in. Recovery now means finding every build that used it (an SBOM makes this fast), rotating every secret the build server held, and rebuilding from clean versions.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      TREE.forEach(t => { if (t.p) { const P = TREE.find(q => q.id === t.p); D.line(z.g, P.x, P.y + 18, t.x, t.y - 18, c.line, 1.5); } });
+      TREE.forEach(t => {
+        const isBad = f.bad === t.id;
+        const poisoned = isBad && f.state && !f.state.ok;
+        const label = isBad && f.state && !f.state.ok ? t.name.replace(/[\d.]+$/, f.nv) : t.name;
+        MLZ.box(z, t.x - 78, t.y - 18, 156, 36, label, { fill: poisoned ? tint(z, 'red', 0.4) : t.id === 'app' ? tint(z, 'blue', 0.25) : c.surf, stroke: poisoned ? c.red : c.line, w: poisoned ? 2.5 : 1.5, r: 10, s: 12, b: t.id === 'app', mono: t.id !== 'app' });
+        if (poisoned) zap(z, t.x + 82, t.y - 16, 20);
+      });
+      if (f.bad) {
+        const B = TREE.find(t => t.id === f.bad);
+        const bx = Math.min(z.W - 170, B.x + 30), by = 262;
+        MLZ.box(z, bx - 70, by - 14, 150, 28, `${B.name.split(' ')[0]} ${f.nv} (poisoned)`, { fill: tint(z, 'red', 0.2), stroke: c.red, dash: [4, 3], s: 11, mono: true, r: 8 });
+        if (f.state) {
+          if (f.state.ok) D.text(z.g, '✗ not installed', bx + 5, by + 30, { a: 'center', s: 12, b: true, c: c.green });
+          else D.arrow(z.g, bx + 5, by - 16, B.x, B.y + 20, c.red, 2.5, 9);
+        }
+      }
+      if (f.end) {
+        banner(z, z.H - 36, f.state.ok ? 'Blocked by your build rules' : 'The poisoned version is now in your app', f.state.ok);
+        face(z, z.W - 40, 40, 14, f.state.ok ? 'happy' : 'sad');
+        if (f.state.ok) party(z, 20, z.H - 64, 140, 24, 7);
+      }
+    }
+  });
+})();
