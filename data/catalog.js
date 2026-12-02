@@ -11637,6 +11637,27 @@ function ehFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-homelab", title: "Your home defence lab: VirtualBox, Wazuh, Sysmon, Suricata and safe training apps", emoji: "2.2", page: "content/ethical-hacking/eh-homelab.html",
+        summary: "Planning a lab, safe network modes, installing Wazuh, Sysmon and Suricata, training apps bound to localhost, and lab hygiene.",
+        keywords: ["home lab", "VirtualBox", "Wazuh", "Sysmon", "Suricata", "Zeek", "Juice Shop", "DVWA"],
+        minutes: 90, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why every defender needs a lab", emoji: "", group: "Lesson", keywords: ["home lab", "virtual machine", "VirtualBox", "Wazuh", "Sysmon", "Suricata", "Zeek", "Juice Shop", "DVWA", "snapshot"] },
+        { id: "plan", title: "Planning: memory, disk and what to run", emoji: "", group: "Lesson", keywords: ["RAM", "memory planning", "CPU", "disk", "Wazuh requirements", "Security Onion requirements", "Windows evaluation", "Ubuntu Server"] },
+        { id: "network", title: "Fencing it in: safe network settings", emoji: "", group: "Lesson", keywords: ["NAT", "bridged", "host only", "internal network", "port forwarding", "127.0.0.1", "0.0.0.0", "Docker port binding", "ss -tlnp", "isolation"] },
+        { id: "wazuh", title: "Install the defender’s console: Wazuh", emoji: "", group: "Lesson", keywords: ["Wazuh", "SIEM", "agent", "dashboard", "wazuh-install.sh", "all in one", "quickstart", "self signed certificate", "deploy new agent"] },
+        { id: "sysmon", title: "Watch Windows closely: Sysmon", emoji: "", group: "Lesson", keywords: ["Sysmon", "Sysinternals", "event ID 1", "event ID 3", "event ID 22", "SwiftOnSecurity", "sysmon-modular", "Event Viewer", "Windows evaluation", "command line logging"] },
+        { id: "netsensor", title: "Watch the network: Suricata and Zeek", emoji: "", group: "Lesson", keywords: ["Suricata", "Zeek", "IDS", "network sensor", "suricata-update", "Emerging Threats", "fast.log", "af-packet", "Security Onion", "network logs"] },
+        { id: "targets", title: "Safe training apps and legal practice sites", emoji: "", group: "Lesson", keywords: ["OWASP Juice Shop", "DVWA", "PortSwigger Web Security Academy", "Docker", "docker compose", "training app", "legal practice", "security level"] },
+        { id: "hygiene", title: "Snapshots, updates and lab hygiene", emoji: "", group: "Lesson", keywords: ["snapshot", "updates", "lab notebook", "passwords", "hygiene", "disk space"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab career", "Vagrant", "Terraform"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

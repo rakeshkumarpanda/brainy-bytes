@@ -269,3 +269,77 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 2.2  Which network setting keeps a deliberately weak practice machine safe?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* who can reach the practice VM, and can it reach out? true, false or 'pf' (only with port forwarding) */
+  const MODES = {
+    nat: { name: 'NAT', inet: 'pf', lan: false, host: 'pf', peer: false, out: true,
+      note: 'VirtualBox hides the machine behind your laptop, the way your home router hides your laptop. It can browse out, but nothing can connect in unless you add a port forwarding rule.' },
+    bridged: { name: 'Bridged', inet: false, lan: true, host: true, peer: true, out: true,
+      note: 'The machine joins your home network as if it were another real device plugged into the router. Everyone on your WiFi can reach it.' },
+    hostonly: { name: 'Host only', inet: false, lan: false, host: true, peer: true, out: false,
+      note: 'A private network between your laptop and its virtual machines. No internet and no home network.' },
+    internal: { name: 'Internal network', inet: false, lan: false, host: false, peer: true, out: false,
+      note: 'A private network between virtual machines only. Even your laptop cannot reach it, only other lab machines on the same internal network.' }
+  };
+  const ROWS = [['inet', 'Someone on the internet'], ['lan', 'A phone on your home WiFi'], ['host', 'Your own laptop (the host)'], ['peer', 'Another lab machine'], ['out', 'Can the practice machine reach the internet?']];
+  trace('ehlabnet', {
+    title: 'Keep your practice machine fenced in',
+    sub: 'A deliberately vulnerable practice machine must never be reachable from your home network or the internet. Pick a VirtualBox network setting and watch who can reach it.',
+    W: 660, H: 340,
+    params: [{ k: 'mode', label: 'VirtualBox network setting', type: 'select', v: 'hostonly', opts: [['nat', 'NAT'], ['bridged', 'Bridged adapter'], ['hostonly', 'Host only adapter'], ['internal', 'Internal network']] }],
+    tips: [
+      { t: 'Play “Host only”. Only your laptop and other lab machines can reach it. This is the usual safe choice.', play: true },
+      { t: 'Pick “Bridged adapter”. Every device on your home WiFi can now reach the weak machine. Never use this for a vulnerable machine.', set: { mode: 'bridged' }, play: true },
+      { t: 'Pick “Internal network” for a lab with several machines that must not touch anything else.', set: { mode: 'internal' }, play: true }
+    ],
+    frames(p) {
+      const M = MODES[p.mode] || MODES.hostonly;
+      const fr = [{ M, n: 0, say: `<b>${M.name}</b>. ${M.note}` }];
+      ROWS.forEach(([k, label], i) => {
+        const v = M[k];
+        const word = v === true ? 'yes' : v === 'pf' ? 'only if you add port forwarding' : 'no';
+        fr.push({ M, n: i + 1, say: `${label}${k === 'out' ? '' : ' can reach the practice machine'}: <b>${word}</b>.` });
+      });
+      const safe = !M.lan && M.inet !== true && !M.out;
+      fr.push({ M, n: ROWS.length, end: safe ? 'ok' : p.mode === 'nat' ? 'warn' : 'bad', say: safe
+        ? 'Safe for a deliberately weak machine. Give it internet only for a few minutes while installing updates, then switch back.'
+        : p.mode === 'nat' ? 'Mostly fenced in, but the weak machine can reach the internet, and a careless port forwarding rule would open it up. Fine for a normal machine, not ideal for a vulnerable one.'
+          : 'Not safe. A deliberately weak machine on your home network can be reached by every device there, including anything already infected. Switch to host only or internal.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, M = f.M;
+      const pos = { inet: [110, 70], lan: [110, 200], host: [340, 290], peer: [560, 290], vm: [480, 190] };
+      const node = (k, label, col) => { const [x, y] = pos[k]; MLZ.box(z, x - 62, y - 22, 124, 44, label, { fill: tint(z, col, 0.22), stroke: c.line, r: 12, s: 12, b: true }); };
+      MLZ.box(z, 250, 140, 395, 190, '', { fill: 'transparent', stroke: c.ink2, dash: [5, 4], r: 14 });
+      D.text(z.g, 'inside your laptop (VirtualBox)', 262, 322, { s: 11, b: true, c: c.ink2 });
+      node('inet', 'Internet', 'blue'); node('lan', 'Home WiFi phone', 'blue'); node('host', 'Your laptop', 'green');
+      node('peer', 'Other lab VM', 'purple'); node('vm', 'Weak practice VM', 'red');
+      /* edge end points on the box borders, so arrows never run under a label */
+      const edge = (from, to) => {
+        const [x1, y1] = from, [x2, y2] = to, dx = x2 - x1, dy = y2 - y1;
+        const t = Math.min(64 / Math.abs(dx || 1e-9), 24 / Math.abs(dy || 1e-9));
+        return [x1 + dx * t, y1 + dy * t];
+      };
+      ROWS.slice(0, f.n).forEach(([k]) => {
+        const v = M[k], col = v === true ? (k === 'out' || k === 'inet' || k === 'lan' ? c.red : c.green) : v === 'pf' ? c.orange : c.line;
+        const A = k === 'out' ? pos.vm : pos[k], B = k === 'out' ? pos.inet : pos.vm;
+        const off = k === 'out' ? 12 : k === 'inet' ? -12 : 0;   /* the two internet arrows run side by side */
+        const [ax, ay] = edge(A, B), [bx, by] = edge(B, A);
+        if (v) D.arrow(z.g, ax, ay + off, bx, by + off, col, v === 'pf' ? 1.5 : 2.5, 9);
+        else D.text(z.g, k === 'out' ? '✗ no way out' : '✗ blocked', (ax + bx) / 2 + (k === 'out' ? 40 : 0), (ay + by) / 2 + off + (k === 'out' ? 10 : -4), { a: 'center', s: 11, b: true, c: c.ink2 });
+      });
+      D.text(z.g, `Setting: ${M.name}`, z.W - 20, 26, { a: 'right', s: 13, b: true, c: c.ink });
+      if (f.end) {
+        banner(z, 6, f.end === 'ok' ? 'Fenced in: safe for practice' : f.end === 'warn' ? 'Partly fenced: be careful' : 'Exposed: not safe for a weak machine', f.end === 'ok' ? true : f.end === 'bad' ? false : undefined);
+        face(z, z.W - 40, 62, 13, f.end === 'ok' ? 'happy' : f.end === 'warn' ? 'think' : 'sad');
+      }
+    }
+  });
+})();
