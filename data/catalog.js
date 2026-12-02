@@ -11828,6 +11828,27 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-design", title: "Secure design, integrity, logging and safe error handling (OWASP A06, A08, A09, A10:2025)", emoji: "3.2", page: "content/ethical-hacking/eh-design.html",
+        summary: "The four design and operations risks, threat modelling, integrity checks, safe error handling, security logging, setup, detection and team roles.",
+        keywords: ["threat modelling", "STRIDE", "fail closed", "security logging", "SRI", "A10:2025"],
+        minutes: 85, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Four risks about how software is planned and run", emoji: "", group: "Lesson", keywords: ["A06:2025", "A08:2025", "A09:2025", "A10:2025", "insecure design", "integrity failures", "logging failures", "exceptional conditions", "Target 2013"] },
+        { id: "design", title: "A06: design security in with threat modelling", emoji: "", group: "Lesson", keywords: ["threat modelling", "STRIDE", "Threat Modeling Manifesto", "data flow diagram", "trust boundary", "abuse case", "business logic", "server side validation", "OWASP SAMM", "secure design patterns"] },
+        { id: "integrity", title: "A08: check the integrity of code and data", emoji: "", group: "Lesson", keywords: ["integrity", "HMAC", "signed cookie", "Subresource Integrity", "SRI", "sha384", "deserialisation", "CWE-502", "pickle", "Java serialization", "JSON", "signed updates"] },
+        { id: "errors", title: "A10: handle the unexpected safely", emoji: "", group: "Lesson", keywords: ["A10:2025", "exceptional conditions", "fail closed", "fail open", "CWE-636", "CWE-209", "stack trace", "generic error", "resource limits", "transaction", "rollback", "circuit breaker", "timeout"] },
+        { id: "logging", title: "A09: log security events and act on them", emoji: "", group: "Lesson", keywords: ["A09:2025", "security logging", "structured logging", "JSON logs", "OWASP Logging Vocabulary", "authn_login_fail", "log injection", "redaction", "UTC", "retention", "SIEM", "NIST SP 800-92", "alerting"] },
+        { id: "setup", title: "Setting it up", emoji: "", group: "Lesson", keywords: ["setup", "OWASP Threat Dragon", "Microsoft Threat Modeling Tool", "structlog", "logstash-logback-encoder", "Filebeat", "Wazuh agent", "openssl dgst", "Toxiproxy", "chaos testing"] },
+        { id: "detect", title: "Detecting design, integrity and error problems", emoji: "", group: "Lesson", keywords: ["detection", "heartbeat", "logging gaps", "T1562", "T1070", "signature failure", "stack trace", "business rule abuse"] },
+        { id: "teams", title: "Red, Blue and Purple on design and resilience", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "Threat Dragon", "Juice Shop", "resilience testing"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

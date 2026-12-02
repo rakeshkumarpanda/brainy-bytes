@@ -946,3 +946,64 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 3.2  When the permission check itself breaks: fail open or fail closed?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const ERR = { none: 'Works normally', timeout: 'Times out after 5 seconds', garbage: 'Sends back an answer that cannot be read' };
+  const HOW = { open: 'On any error, allow (fail open)', closed: 'On any error, refuse (fail closed)', retry: 'Retry once, then refuse and alert' };
+  trace('ehfail', {
+    title: 'The permission service breaks. What does the app do?',
+    sub: 'Before showing a payslip, an HR app asks a separate permission service: may Ravi see payslip 88? Ravi is not allowed. Choose how the permission service behaves and how the app handles errors.',
+    W: 660, H: 330,
+    params: [
+      { k: 'err', label: 'The permission service', type: 'select', v: 'timeout', opts: Object.entries(ERR) },
+      { k: 'how', label: 'How the app handles errors', type: 'select', v: 'open', opts: Object.entries(HOW) }
+    ],
+    tips: [
+      { t: 'Play a timeout with fail open. The check never answered, the app assumed yes, and Ravi sees a payslip he should not.', play: true },
+      { t: 'Switch to fail closed. Same timeout, but the app refuses and shows a friendly error. Safe, though Ravi must try again later.', set: { how: 'closed' }, play: true },
+      { t: 'Choose retry then refuse and alert. A short blip is handled quietly, and a real outage reaches the on call engineer.', set: { how: 'retry' }, play: true }
+    ],
+    frames(p) {
+      const e = ERR[p.err] ? p.err : 'timeout', h = HOW[p.how] ? p.how : 'open';
+      const res = [];
+      const fr = [{ e, h, res: [], say: 'Ravi opens payslip 88, which belongs to someone else. The app asks the permission service whether Ravi may see it.' }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ e, h, res: res.slice(), say }); };
+      if (e === 'none') {
+        add('ok', 'Answer: no.', 'Step 1, ask: the permission service answers quickly: no, Ravi may not see payslip 88.');
+        add('ok', 'No error.', 'Step 2, errors: nothing went wrong, so the error handling is not used at all.');
+        add('ok', 'Refused.', 'Step 3, decision: the app follows the answer and refuses.');
+        add('ok', 'Logged.', 'Step 4, record: a log line notes the refused access. Normal day.');
+        fr.push({ e, h, res: res.slice(), end: 'ok', say: 'On a normal day every handling choice looks the same. The difference only shows when something breaks, which is why it must be designed and tested on purpose.' });
+        return fr;
+      }
+      const retryOk = h === 'retry' && e === 'timeout';
+      add('warn', e === 'timeout' ? 'No answer in 5 s.' : 'Unreadable answer.', `Step 1, ask: ${e === 'timeout' ? 'the permission service does not answer within 5 seconds.' : 'the answer comes back damaged and cannot be read.'}`);
+      add(h === 'open' ? 'bad' : 'ok', h === 'open' ? 'Error treated as yes.' : h === 'closed' ? 'Error treated as no.' : retryOk ? 'Retry: answer no.' : 'Retry fails: no.', h === 'open' ? 'Step 2, errors: the code catches the error and carries on as if the check passed. This is failing open, CWE-636, and it is exactly what OWASP A10:2025 warns about.' : h === 'closed' ? 'Step 2, errors: the code treats any error as a refusal. This is failing closed, also called failing securely.' : retryOk ? 'Step 2, errors: the app waits a moment and asks once more. This time the service answers: no.' : 'Step 2, errors: the app retries once, the answer is still unreadable, so it refuses.');
+      add(h === 'open' ? 'bad' : 'ok', h === 'open' ? 'Payslip shown.' : 'Refused, friendly page.', h === 'open' ? 'Step 3, decision: Ravi sees payslip 88. Private salary data leaked because of an error, not because of any rule.' : 'Step 3, decision: Ravi sees a friendly “please try again shortly” page. No stack trace or internal detail is shown.');
+      add(h === 'open' ? 'bad' : h === 'retry' ? 'ok' : 'warn', h === 'open' ? 'Nothing logged.' : h === 'retry' ? (retryOk ? 'Blip logged.' : 'Alert sent.') : 'Logged, no alert.', h === 'open' ? 'Step 4, record: the error was swallowed, so the logs show nothing unusual. Nobody knows.' : h === 'retry' ? (retryOk ? 'Step 4, record: the blip is logged with the retry, and counted on a dashboard.' : 'Step 4, record: a structured error is logged and an alert goes to the on call engineer, because the permission service is broken.') : 'Step 4, record: the error is logged, but nobody is told. Better, but an outage could go unnoticed.');
+      fr.push({ e, h, res: res.slice(), end: h === 'open' ? 'bad' : 'ok', say: h === 'open' ? 'Fix: security checks must fail closed, errors must be logged with context, and repeated errors must raise an alert.' : 'Safe. When security checks break, the safe default is no, the user sees a calm message, and the team hears about it.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Ask the service', 'Error handling', 'Decision', 'Log and alert'];
+      MLZ.wrap(z.g, `Service: ${ERR[f.e]}  ·  App: ${HOW[f.h]}`, 16, 22, z.W - 32, { s: 12.5, b: true, c: c.ink, lh: 15 });
+      const w = 140, gap = 16, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, nm, r ? r[1] : 'Waiting.', r ? r[0] : '');
+        if (i < 3) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 6);
+      });
+      if (f.end) {
+        MLZ.box(z, 16, 222, z.W - 32, 34, f.end === 'bad' ? 'GET /payslips/88 user=ravi 200 OK (no error recorded)' : f.e === 'none' ? 'access denied user=ravi payslip=88 rule=owner_only' : 'authz_error service=permissions user=ravi payslip=88 action=deny', { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 276, f.end === 'bad' ? 'Failed open: data leaked' : 'Failed closed: safe', f.end !== 'bad');
+        face(z, z.W - 26, 198, 13, f.end === 'bad' ? 'sad' : 'happy');
+      }
+    }
+  });
+})();
