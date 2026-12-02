@@ -12135,6 +12135,27 @@ function ehSocModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-sigma", title: "Detection engineering with Sigma: rules as code, testing, ATT&CK coverage and the Pyramid of Pain", emoji: "1.2", page: "content/ethical-hacking/eh-sigma.html",
+        summary: "Why detection engineering, Sigma rules, conversion, detection as code, coverage, climbing the pyramid, a lab workflow and team roles.",
+        keywords: ["Sigma", "detection engineering", "Pyramid of Pain", "detection as code", "ATT&CK coverage", "pySigma"],
+        minutes: 85, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why detection engineering matters", emoji: "", group: "Lesson", keywords: ["detection engineering", "detection rules", "Pyramid of Pain", "David Bianco", "indicators of compromise", "IOC", "TTP", "behaviour detection", "FireEye 2020", "countermeasures", "sharing"] },
+        { id: "sigma", title: "Sigma: one rule format for every SIEM", emoji: "", group: "Lesson", keywords: ["Sigma", "Sigma rules", "YAML", "SigmaHQ", "Florian Roth", "Thomas Patzke", "logsource", "detection", "selection", "filter", "condition", "modifiers", "endswith", "contains", "level", "falsepositives"] },
+        { id: "convert", title: "Converting Sigma for your SIEM", emoji: "", group: "Lesson", keywords: ["pySigma", "sigma-cli", "sigma convert", "backend", "processing pipeline", "field mapping", "sigmac", "Splunk", "Elasticsearch", "KQL", "sigma check"] },
+        { id: "code", title: "Detection as code: version control, tests and review", emoji: "", group: "Lesson", keywords: ["detection as code", "Git", "pull request", "code review", "CI", "unit tests", "test events", "deployment", "detection-rules", "rule lifecycle"] },
+        { id: "coverage", title: "Measuring coverage with ATT&CK", emoji: "", group: "Lesson", keywords: ["ATT&CK coverage", "ATT&CK Navigator", "heat map", "detection strategies", "ATT&CK v18", "prioritisation", "tested coverage", "rule retirement"] },
+        { id: "pyramid", title: "Climbing the pyramid: from indicators to behaviour", emoji: "", group: "Lesson", keywords: ["indicators", "behaviour rules", "TTP based detection", "threat intelligence feeds", "expiry", "tuning"] },
+        { id: "setup", title: "Setting it up: a Sigma workflow in your lab", emoji: "", group: "Lesson", keywords: ["setup", "SigmaHQ repository", "git clone", "detections repository", "GitHub Actions", "Atomic Red Team", "lab testing"] },
+        { id: "teams", title: "Red, Blue and Purple in detection engineering", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "detection programme", "rule hygiene"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

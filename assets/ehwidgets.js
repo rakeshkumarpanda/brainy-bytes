@@ -1870,3 +1870,67 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 1.2  The Pyramid of Pain: what your rule matches decides how long it keeps working
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint, party } = CYP;
+  /* bottom to top: indicator, how easy for an attacker to change it, the change */
+  const LV = [
+    ['Hash values', 'trivial', 'Rebuilds the file, so every hash changes'],
+    ['IP addresses', 'easy', 'Moves to a new server address'],
+    ['Domain names', 'simple', 'Registers a new domain name'],
+    ['Host and network artefacts', 'annoying', 'Renames files, keys and web paths'],
+    ['Tools', 'challenging', 'Switches to a different tool'],
+    ['Behaviour (TTPs)', 'tough', 'Would have to change how the attack works']
+  ];
+  const COL = ['green', 'green', 'blue', 'blue', 'orange', 'red'];
+  trace('ehpyr', {
+    title: 'The Pyramid of Pain: what your rule matches decides how long it keeps working',
+    sub: 'David Bianco’s Pyramid of Pain ranks indicators by how much it hurts an attacker when defenders detect them. Choose what your rule matches, then watch the attacker make five changes. Higher layers survive more of them.',
+    W: 660, H: 320,
+    params: [{ k: 'lv', label: 'Your rule matches on', type: 'select', v: '0', opts: LV.map((l, i) => [String(i), l[0]]) }],
+    tips: [
+      { t: 'Play a hash based rule. The attacker rebuilds the file once and the rule never fires again.', play: true },
+      { t: 'Choose domain names. The rule survives two changes but fails when a new domain is registered, which costs only a few dollars.', set: { lv: '2' }, play: true },
+      { t: 'Choose behaviour. The rule describes how the attack works, such as Office starting a script engine, so it survives every change here.', set: { lv: '5' }, play: true }
+    ],
+    frames(p) {
+      const lv = Math.max(0, Math.min(5, +p.lv || 0));
+      const fr = [{ lv, n: 0, say: `Your detection rule matches on <b>${LV[lv][0].toLowerCase()}</b>. Changing these is <b>${LV[lv][1]}</b> for an attacker.` }];
+      for (let i = 0; i < 5; i++) {
+        const ok = lv > i;
+        fr.push({ lv, n: i + 1, say: `Change ${i + 1}: the attacker ${LV[i][2].charAt(0).toLowerCase() + LV[i][2].slice(1)}. ${ok ? 'Your rule still fires, because it does not depend on that.' : lv === i ? 'This is exactly what your rule matched, so it stops firing.' : 'Your rule already stopped working at an earlier change.'}` });
+      }
+      fr.push({ lv, n: 5, end: Math.min(lv, 5), say: lv === 5 ? 'The rule survived all five changes. Behaviour rules take more work to write and tune, but they last.' : `The rule survived ${lv} of 5 changes. Keep cheap indicator rules for quick wins, but build behaviour rules for lasting detection.` });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, cx = 180, base = 252, h = 34;
+      LV.forEach((l, i) => {
+        const w = 340 - i * 48, y = base - (i + 1) * h, sel = i === f.lv;
+        const broken = f.n > i && f.lv <= i;
+        MLZ.rr(g, cx - w / 2, y, w, h - 4, 6, { fill: tint(z, COL[i], sel ? 0.55 : 0.2), stroke: sel ? c.ink : c.line });
+        D.text(g, l[0], cx, y + 14, { a: 'center', s: MLZ.fit(g, l[0], w - 12, 12, { b: true }), b: true, c: c.ink });
+        D.text(g, l[1], cx, y + 26, { a: 'center', s: 10.5, c: c.ink2 });
+        if (sel && broken) D.text(g, '✗', cx + w / 2 + 12, y + 20, { s: 16, b: true, c: c.red });
+        if (sel && !broken && f.n > 0) D.text(g, '✓', cx + w / 2 + 12, y + 20, { s: 16, b: true, c: c.green });
+      });
+      D.text(g, 'Attacker changes', 390, 30, { s: 12.5, b: true, c: c.ink });
+      for (let i = 0; i < 5; i++) {
+        if (i >= f.n) break;
+        const y = 46 + i * 34, ok = f.lv > i;
+        D.circle(g, 400, y + 8, 9, { fill: ok ? c.green : c.red });
+        D.text(g, ok ? '✓' : '✗', 400, y + 9, { a: 'center', bl: 'middle', s: 11, b: true, c: '#fff' });
+        MLZ.wrap(g, LV[i][2], 416, y + 4, z.W - 432, { s: 11.5, c: c.ink2, lh: 14 });
+      }
+      if (f.end !== undefined) {
+        const all = f.end === 5;
+        banner(z, 268, `Survived ${f.end} of 5 attacker changes`, all ? true : f.end <= 1 ? false : undefined);
+        if (all) party(z, 380, 228, 260, 26, 7); else face(z, z.W - 34, 236, 14, f.end <= 1 ? 'sad' : 'think');
+      }
+    }
+  });
+})();
