@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRA, QLoRA and efficient fine tuning · Generative AI and LLM Engineering</title>
+<meta name="description" content="PEFT, parameter efficient fine tuning, LoRA, low rank adaptation, rank, lora_alpha, target modules, QLoRA, NF4, double quantization, paged optimizers, bitsandbytes, adapters, merge_and_unload, multi LoRA serving, prefix tuning, prompt tuning, DoRA">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=genai&amp;p=tune">Generative AI and LLM Engineering learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=genai&amp;p=tune" target="_top">Generative AI and LLM Engineering</a><span>›</span><span>Fine tuning and open models</span><span>›</span><span>Step 1: Teaching models new habits</span><span>›</span><span>LoRA and QLoRA</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Fine tuning and open models</div>
+    <h1>LoRA, QLoRA and efficient fine tuning</h1>
+    <p class="lead">Why changing every weight is costly, how LoRA trains two thin matrices beside a frozen one, how QLoRA fits big models on one GPU, and how to train, merge and serve adapters.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ga-lora" data-topic="cheatsheet" data-h="ga-lora">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why not change every weight</span></a></li><li><a href="#lora" data-l="lora"><span class="n">2</span><span class="t">LoRA: low rank adaptation</span></a></li><li><a href="#qlora" data-l="qlora"><span class="n">3</span><span class="t">QLoRA: LoRA on a 4 bit model</span></a></li><li><a href="#run" data-l="run"><span class="n">4</span><span class="t">Train, save, merge and serve adapters</span></a></li><li><a href="#others" data-l="others"><span class="n">5</span><span class="t">Other efficient methods</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why not change every weight</h2>
+<div class="vt-talk" hidden>Full fine tuning changes every weight of the model. For an 8 billion parameter model that needs around 128 gigabytes of GPU memory for the weights, gradients and optimizer, and every tuned copy is another full sized model to store. Parameter efficient fine tuning, PEFT for short, keeps the original weights frozen and trains a small set of new numbers instead. The tuned part is tiny, the memory need falls sharply, and one base model can carry many small add ons, one per customer or task. LoRA is the most used PEFT method, and QLoRA lets you run it on a single consumer GPU.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Parameter efficient fine tuning trains a small number of new parameters while the pretrained weights stay frozen.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Full fine tuning needs huge GPU memory and stores a full copy per task. PEFT is cheaper, faster and easy to swap.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Add small trainable pieces such as LoRA matrices or adapters, train only them, and save them as a small file next to the base model.</div></div></div>
+<div class="cv-code" data-k="memory"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-lora/memory.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 memory.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: sticky notes in a textbook</div><p>A student does not rewrite the whole textbook to add what the teacher said in class. They add a few sticky notes on the right pages. The book stays the same, the notes are small, and a friend can use the same book with different notes. LoRA adapters are those notes.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="lora" data-l="lora" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>LoRA: low rank adaptation</h2>
+<div class="vt-talk" hidden>LoRA was published by Hu and colleagues at Microsoft in 2021. Their idea was that the change fine tuning makes to a weight matrix has a simple structure, so it can be written as the product of two thin matrices, B times A. If W is d by d, A is r by d and B is d by r, with a small rank r such as 8 or 16. W stays frozen. The layer computes W x plus B A x, with a scaling factor alpha divided by r. B starts at zero, so training begins from exactly the original model. On GPT-3 with 175 billion parameters, LoRA trained 10,000 times fewer parameters and used 3 times less GPU memory than full fine tuning, with similar quality. After training, B A can be added into W, so the tuned model is not any slower.</div>
+<div class="cvz" data-viz="galora"></div>
+<div class="cv-code" data-k="lowrank"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-lora/lowrank.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lowrank.py</code>.</span></div>
+<span class="eq">h = W x + (&alpha; / r) &middot; B A x</span>
+<div class="cv-code" data-k="count"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-lora/count.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 count.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting</th><th>Typical values</th><th>What it does</th></tr></thead><tbody><tr><td>r (rank)</td><td>4 to 64, often 8 or 16</td><td>Size of the change. Larger learns more, costs more</td></tr><tr><td>lora_alpha</td><td>Often equal to r or twice r</td><td>Scales the change by alpha over r</td></tr><tr><td>target_modules</td><td>q, k, v, o projections, or all linear layers</td><td>Which weight matrices get adapters</td></tr><tr><td>lora_dropout</td><td>0 to 0.1</td><td>Regularisation against overfitting</td></tr><tr><td>learning rate</td><td>About 1e-4 to 2e-4</td><td>Usually higher than for full fine tuning</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="qlora" data-l="qlora" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>QLoRA: LoRA on a 4 bit model</h2>
+<div class="vt-talk" hidden>LoRA still keeps the frozen base model in GPU memory at 16 bits, which is 16 gigabytes for an 8 billion parameter model. QLoRA, from Dettmers and colleagues in 2023, stores the frozen base in 4 bits instead, and trains LoRA adapters on top in 16 bit precision. It added three tricks: a 4 bit number format called NormalFloat, NF4, suited to how weights are spread, double quantization, which also compresses the scaling numbers, and paged optimizers that move memory to the CPU during spikes. With QLoRA they fine tuned a 65 billion parameter model on a single 48 gigabyte GPU. Their Guanaco model reached 99.3 percent of ChatGPT’s score on the Vicuna benchmark after 24 hours of training on one GPU. Today QLoRA is how many students fine tune 7B to 8B models on a free notebook GPU.</div>
+<div class="pl"><div class="pl-h"><span>qlora_setup.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import torch</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from transformers import AutoModelForCausalLM, BitsAndBytesConfig</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from peft import LoraConfig, get_peft_model</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">quant = BitsAndBytesConfig(</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    load_in_4bit=True,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    bnb_4bit_quant_type=&quot;nf4&quot;,</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    bnb_4bit_use_double_quant=True,</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    bnb_4bit_compute_dtype=torch.bfloat16,</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">model = AutoModelForCausalLM.from_pretrained(&quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, quantization_config=quant)</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">lora = LoraConfig(</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    r=16,</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    lora_alpha=32,</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">    lora_dropout=0.05,</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">    target_modules=[&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;],</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">    task_type=&quot;CAUSAL_LM&quot;,</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">model = get_peft_model(model, lora)</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">model.print_trainable_parameters()</span></span></pre><ol class="pl-notes"><li><b>Line 5</b> Load the frozen base model in 4 bits.</li><li><b>Line 7</b> NormalFloat 4, the QLoRA number format.</li><li><b>Line 8</b> Double quantization saves a little more memory.</li><li><b>Line 9</b> Computation happens in bfloat16.</li><li><b>Line 13</b> The LoRA settings.</li><li><b>Line 17</b> Adapters on all four attention projections.</li><li><b>Line 21</b> Prints something like 0.5 percent of parameters are trainable.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div>
+<div class="note note-tip"><b>Remember</b><div>Quantizing the base model loses a little accuracy. For most fine tunes the loss is small, but always compare on your test set.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="run" data-l="run" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Train, save, merge and serve adapters</h2>
+<div class="vt-talk" hidden>With TRL you pass a LoRA config to the SFTTrainer and it handles the rest. The saved result is only the adapter, often a few tens of megabytes, not a new copy of the model. To serve it, you either load the base model and attach the adapter, or merge the adapter into the base weights to get one normal model. Servers such as vLLM can keep one base model in memory and switch between many LoRA adapters for different requests, so a company can serve a different tuned behaviour to each customer cheaply.</div>
+<div class="ga-setup"><b>Set it up: LoRA fine tune on a free GPU</b><ol><li><b>GPU</b> A Colab or Kaggle notebook with a T4 GPU (16 GB) is enough for a 1.5B model, and for 7B to 8B models with QLoRA.</li><li><b>Install</b> <code>pip install -U trl peft transformers datasets bitsandbytes accelerate</code>.</li><li><b>Data</b> train.jsonl in the messages format from Tune 1.1.</li><li><b>Train</b> Run the script below. It saves only the adapter in support-lora.</li><li><b>Merge (optional)</b> Load base plus adapter with PEFT, call <code>merge_and_unload()</code> and save the merged model.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>lora_train.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">from datasets import load_dataset</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from peft import LoraConfig</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from trl import SFTConfig, SFTTrainer</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">data = load_dataset(&quot;json&quot;, data_files=&quot;train.jsonl&quot;, split=&quot;train&quot;)</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">lora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=&quot;all-linear&quot;, task_type=&quot;CAUSAL_LM&quot;)</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">trainer = SFTTrainer(</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    model=&quot;Qwen/Qwen2.5-1.5B-Instruct&quot;,</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    args=SFTConfig(output_dir=&quot;support-lora&quot;, num_train_epochs=2, learning_rate=2e-4),</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">    train_dataset=data,</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    peft_config=lora,</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">trainer.train()</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">trainer.save_model(&quot;support-lora&quot;)</span></span></pre><ol class="pl-notes"><li><b>Line 5</b> The training conversations.</li><li><b>Line 6</b> all-linear puts adapters on every linear layer.</li><li><b>Line 10</b> LoRA likes a higher learning rate than full fine tuning.</li><li><b>Line 12</b> Passing peft_config turns on LoRA.</li><li><b>Line 15</b> Saves just the small adapter.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div>
+<div class="vs"><div class="vs-h">Keep the adapter separate</div><div class="tw"><table class="cvt "><thead><tr><th>M</th><th>e</th><th>r</th><th>g</th><th>e</th><th> </th><th>i</th><th>t</th><th> </th><th>i</th><th>n</th><th>t</th><th>o</th><th> </th><th>t</th><th>h</th><th>e</th><th> </th><th>m</th><th>o</th><th>d</th><th>e</th><th>l</th></tr></thead><tbody><tr><td>File size</td><td>Small adapter next to a shared base</td><td>A full model per task</td></tr><tr><td>Many tasks</td><td>Swap adapters on one base</td><td>One model per task</td></tr><tr><td>Speed</td><td>A tiny extra step unless the server fuses it</td><td>Same as the base model</td></tr><tr><td>Best for</td><td>Many customers or tasks</td><td>One final model to ship</td></tr></tbody></table></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="others" data-l="others" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Other efficient methods</h2>
+<div class="vt-talk" hidden>LoRA is not the only option. Adapters, from Houlsby and colleagues in 2019, add small new layers inside each transformer block. Prefix tuning, from Li and Liang in 2021, learns a few virtual tokens that are added to every layer, and prompt tuning, from Lester and colleagues in 2021, learns virtual tokens only at the input. DoRA, from 2024, splits each weight into a size and a direction and applies LoRA to the direction. Most teams start with LoRA or QLoRA, because the tools are mature and the results are strong, and try others only when they have a clear reason.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>What is trained</th><th>Note</th></tr></thead><tbody><tr><td>Full fine tuning</td><td>Every weight</td><td>Most memory, a full copy per task</td></tr><tr><td>Adapters</td><td>Small new layers in each block</td><td>Adds a little delay at run time</td></tr><tr><td>Prefix tuning</td><td>Virtual tokens at every layer</td><td>Very few parameters</td></tr><tr><td>Prompt tuning</td><td>Virtual tokens at the input</td><td>Works best on large models</td></tr><tr><td>LoRA</td><td>Low rank B and A beside chosen matrices</td><td>No delay after merging, the usual choice</td></tr><tr><td>QLoRA</td><td>LoRA on a 4 bit frozen base</td><td>Fits big models on one GPU</td></tr><tr><td>DoRA</td><td>Direction with LoRA, size separately</td><td>Often a little better than LoRA</td></tr></tbody></table></div>
+<div class="ga-lab"><b>Hands on lab: Rank sweep</b><div>Fine tune the same small model with QLoRA at ranks 4, 16 and 64 on your ticket dataset from Tune 1.1. Record trainable parameters, adapter file size, training time and test accuracy. Plot accuracy against rank and say which rank you would choose and why.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that LoRA trains a small add on instead of the whole model. A student runs a QLoRA fine tune on a notebook GPU. A professional picks rank, alpha and target layers, compares with full fine tuning and serves adapters well. An expert runs many adapters on shared bases, combines PEFT with distillation, and understands the maths of low rank updates and quantization error.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Freeze the model, train a small add on. Small files, less memory.</p></div><div class="ld-p" data-ld="college" hidden><p>LoRA with PEFT and TRL, QLoRA with 4 bit loading on a free GPU.</p></div><div class="ld-p" data-ld="masters" hidden><p>Choosing r, alpha and target modules, merging versus separate adapters, multi LoRA serving.</p></div><div class="ld-p" data-ld="research" hidden><p>DoRA and other variants, quantization error, adapter libraries per customer, cost planning.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know what LoRA does.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Run LoRA and QLoRA.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run adapter fleets in production.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>PEFT</b>: freeze the base, train a few new parameters. Much less memory, small files, swappable.</li><li><b>LoRA</b>: h = W x + (alpha / r) B A x. B starts at zero. GPT-3: 10,000 times fewer trained parameters, 3 times less memory. Merge for no extra delay.</li><li><b>QLoRA</b>: 4 bit NF4 base, double quantization, paged optimizers. 65B on one 48 GB GPU. Guanaco 99.3% of ChatGPT on Vicuna.</li><li><b>In practice</b>: TRL with peft_config, adapters of tens of MB, merge_and_unload, multi LoRA serving.</li><li><b>Others</b>: adapters, prefix and prompt tuning, DoRA. LoRA and QLoRA are the usual start.</li></ol><p class="rc-next"><b>Next:</b> Tune 1.3: aligning models with human preferences through RLHF and DPO.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: count LoRA parameters and estimate memory.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ga-lora/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ga-lora/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ga-finetune.html" data-topic="ga-finetune"><small>Previous topic</small><b>Fine tuning</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ga-lora", "topic": "ga-lora", "subject": "genai", "title": "LoRA, QLoRA and efficient fine tuning", "codes": {"lowrank": {"src": "# LoRA in numbers: W stays frozen, the change is B @ A with a small rank r\nimport numpy as np\n\nrng = np.random.default_rng(0)\nd, r = 8, 2\nW = rng.normal(size=(d, d))             # frozen pretrained weights\nA = rng.normal(size=(r, d)) * 0.1       # small random start\nB = np.zeros((d, r))                    # zero start, so B @ A adds nothing at first\nx = rng.normal(size=d)\n\nprint(\"change at start:\", np.abs(B @ A @ x).max())\nB[:, 0] = 0.5                           # pretend training has updated B\ny = W @ x + B @ A @ x                   # the adapted layer\nprint(\"trained numbers:\", A.size + B.size, \"instead of\", W.size)\nprint(\"rank of the change:\", np.linalg.matrix_rank(B @ A))\nW_merged = W + B @ A                    # merge for serving: no extra cost at run time\nprint(\"merged gives same output:\", np.allclose(W_merged @ x, y))", "stdin": "", "out": "change at start: 0.0\ntrained numbers: 32 instead of 64\nrank of the change: 1\nmerged gives same output: True"}, "count": {"src": "# Count trainable parameters for full fine tuning and for LoRA\ndef lora_params(d, r, layers, matrices_per_layer):\n    return layers * matrices_per_layer * 2 * d * r\n\nd, layers = 4096, 32                      # about the size of an 8B model\nfull_attention = layers * 4 * d * d       # q, k, v and o matrices only\nfor r in [4, 8, 16, 64]:\n    p = lora_params(d, r, layers, 2)      # adapt q and v, as in the LoRA paper\n    print(f\"rank {r:2d}: {p:>11,} trainable  ({p / full_attention * 100:.2f}% of the attention weights)\")", "stdin": "", "out": "rank  4:   2,097,152 trainable  (0.10% of the attention weights)\nrank  8:   4,194,304 trainable  (0.20% of the attention weights)\nrank 16:   8,388,608 trainable  (0.39% of the attention weights)\nrank 64:  33,554,432 trainable  (1.56% of the attention weights)"}, "memory": {"src": "# Why QLoRA fits on one GPU: rough memory for an 8 billion parameter model\nP = 8e9\nfull_ft = P * 16 / 1e9                    # weights, gradients and Adam states in mixed precision\nlora_16 = P * 2 / 1e9                     # frozen 16 bit weights, the adapter is tiny\nqlora_4 = P * 0.5 / 1e9                   # frozen 4 bit weights\nfor name, gb in [(\"full fine tuning\", full_ft), (\"LoRA on 16 bit base\", lora_16), (\"QLoRA on 4 bit base\", qlora_4)]:\n    print(f\"{name:20s} about {gb:5.0f} GB plus activations and the adapter\")", "stdin": "", "out": "full fine tuning     about   128 GB plus activations and the adapter\nLoRA on 16 bit base  about    16 GB plus activations and the adapter\nQLoRA on 4 bit base  about     4 GB plus activations and the adapter"}}, "quiz": [{"lv": "e", "q": "What does LoRA keep frozen?", "o": ["Nothing", "The original pretrained weights", "Only the tokenizer", "The GPU"], "a": 1, "hint": "Frozen base.", "why": "Only the small B and A are trained."}, {"lv": "e", "q": "What is saved after LoRA training?", "o": ["A new full model always", "A small adapter file", "Nothing", "A video"], "a": 1, "hint": "Small file.", "why": "It can be merged later if wanted."}, {"lv": "e", "q": "QLoRA stores the frozen base model in", "o": ["64 bits", "4 bits", "1 bit", "Text"], "a": 1, "hint": "Four bits.", "why": "NF4 format."}, {"lv": "m", "q": "Why does B start at zero?", "o": ["To save disk", "So B A adds nothing at first and training starts from the original model", "It is random", "No reason"], "a": 1, "hint": "Safe start.", "why": "A is small and random, B is zero."}, {"lv": "m", "q": "W is 4,096 by 4,096 and r is 8. How many numbers are in A and B together?", "o": ["65,536", "16,777,216", "32,768", "8"], "a": 0, "hint": "2 &times; d &times; r.", "why": "2 &times; 4,096 &times; 8 = 65,536."}, {"lv": "m", "q": "After merging B A into W, inference is", "o": ["Twice as slow", "As fast as the base model", "Impossible", "Text only"], "a": 1, "hint": "No extra delay.", "why": "W + B A is just another matrix."}, {"lv": "m", "q": "What does lora_alpha do?", "o": ["Picks the GPU", "Scales the LoRA change by alpha over r", "Sets epochs", "Deletes layers"], "a": 1, "hint": "Scaling.", "why": "Often set to r or 2r."}, {"lv": "h", "q": "QLoRA fine tuned a 65B model on", "o": ["A phone", "One 48 GB GPU", "1,000 GPUs", "A CPU only"], "a": 1, "hint": "One GPU.", "why": "Dettmers and colleagues, 2023."}, {"lv": "h", "q": "On GPT-3 175B, LoRA reduced trainable parameters by about", "o": ["2 times", "10,000 times", "10 times", "Not at all"], "a": 1, "hint": "Huge saving.", "why": "And GPU memory by about 3 times."}, {"lv": "h", "q": "Which method learns virtual tokens only at the input?", "o": ["Prompt tuning", "LoRA", "Full fine tuning", "QLoRA"], "a": 0, "hint": "Virtual tokens.", "why": "Prefix tuning adds them at every layer."}, {"lv": "x", "q": "Interview: 40 business customers each want their own tuned tone on one 8B model. Design?", "o": ["40 full fine tunes", "One shared base with 40 LoRA adapters served by a multi LoRA server, each tested on the customer’s set", "One prompt for all", "Pretrain 40 models"], "a": 1, "hint": "Shared base, many adapters.", "why": "Cheap storage and serving."}], "calc": [{"lv": "e", "q": "A matrix is 1,024 by 1,024. How many numbers does it hold?", "ans": "1048576", "hint": "d times d.", "steps": ["d = 1,024.", "d &times; d.", "<span class=\"eq\">1,048,576<\/span>"]}, {"lv": "e", "q": "LoRA with r = 8 on that matrix trains how many numbers?", "ans": "16384", "hint": "2 times d times r.", "steps": ["A: 8 &times; 1,024 = 8,192.", "B: 1,024 &times; 8 = 8,192.", "<span class=\"eq\">16,384<\/span>"]}, {"lv": "m", "q": "What percent of the matrix is that? Give 2 decimals.", "ans": "1.56", "hint": "LoRA over full times 100.", "steps": ["16,384 / 1,048,576 = 0.015625.", "&times; 100.", "<span class=\"eq\">1.56 percent<\/span>"]}, {"lv": "m", "q": "A model has 32 layers and LoRA with d = 4,096 and r = 16 adapts 2 matrices per layer. Trainable parameters?", "ans": "8388608", "hint": "Layers times matrices times 2 d r.", "steps": ["2 &times; 4,096 &times; 16 = 131,072 per matrix.", "32 &times; 2 = 64 matrices.", "<span class=\"eq\">64 &times; 131,072 = 8,388,608<\/span>"]}, {"lv": "h", "q": "Saved at 2 bytes each, how many MB is that adapter? Give 1 decimal (1 MB = 1,000,000 bytes).", "ans": "16.8", "hint": "Parameters times 2 bytes.", "steps": ["8,388,608 &times; 2 = 16,777,216 bytes.", "Divide by 1,000,000.", "<span class=\"eq\">16.8 MB<\/span>"]}, {"lv": "h", "q": "An 8 billion parameter base is stored in 4 bits for QLoRA. GB for the frozen weights?", "ans": "4", "hint": "Half a byte per weight.", "steps": ["4 bits = 0.5 bytes.", "8 &times; 10<sup>9<\/sup> &times; 0.5 = 4 &times; 10<sup>9<\/sup> bytes.", "<span class=\"eq\">4 GB<\/span>"]}], "assign": [{"id": "loracount", "lv": "e", "title": "Count LoRA parameters", "task": "<p>Write <code>loracount(d, r, layers, per_layer)<\/code> that returns the number of trainable LoRA parameters: layers &times; per_layer &times; 2 &times; d &times; r.<\/p>", "starter": "def loracount(d, r, layers, per_layer):\n    # your code here\n    pass\n", "tests": [{"call": "loracount(4096, 16, 32, 2)", "want": 8388608}, {"call": "loracount(1024, 8, 1, 1)", "want": 16384}, {"call": "loracount(8192, 4, 80, 4)", "want": 20971520}], "solution": "def loracount(d, r, layers, per_layer):\n    return layers * per_layer * 2 * d * r\n", "hint": "Each adapted matrix gets an A (r by d) and a B (d by r).", "why": "<p>The PEFT library prints the same number with print_trainable_parameters().<\/p>"}, {"id": "vram", "lv": "m", "title": "Pick a fine tuning method that fits", "task": "<p>Write <code>vram(billions, gpu_gb)<\/code>. Estimated GB: full fine tuning 16 per billion parameters, LoRA on a 16 bit base 2 per billion, QLoRA 0.5 per billion, each times 1.3 for activations and extras. Return the first of \"full\", \"lora\", \"qlora\" whose estimate is at most gpu_gb, or \"none\".<\/p>", "starter": "def vram(billions, gpu_gb):\n    # your code here\n    pass\n", "tests": [{"call": "vram(1, 24)", "want": "full"}, {"call": "vram(8, 24)", "want": "lora"}, {"call": "vram(8, 16)", "want": "qlora"}, {"call": "vram(70, 24)", "want": "none"}], "solution": "def vram(billions, gpu_gb):\n    for name, per in [(\"full\", 16), (\"lora\", 2), (\"qlora\", 0.5)]:\n        if billions * per * 1.3 <= gpu_gb:\n            return name\n    return \"none\"\n", "hint": "Try the methods from most to least memory hungry.", "why": "<p>Real needs also depend on sequence length and batch size.<\/p>"}], "must": [["PEFT", "Freeze the base, train a few new parameters: less memory, small adapter files, one base for many tasks."], ["LoRA", "h = W x + (alpha / r) B A x, A is r by d, B is d by r and starts at zero. Hu 2021: 10,000 times fewer trained parameters on GPT-3. Merge for no extra delay."], ["QLoRA", "Dettmers 2023: 4 bit NF4 frozen base, double quantization, paged optimizers, 65B on one 48 GB GPU, Guanaco 99.3% of ChatGPT on Vicuna."], ["Practice", "r 8 to 16, alpha r or 2r, attention or all linear modules, learning rate about 1e-4 to 2e-4. TRL peft_config, merge_and_unload, multi LoRA serving."], ["Other methods", "Adapters (2019), prefix tuning and prompt tuning (2021), DoRA (2024)."]], "summary": "<p>Freeze the big model and train small, well chosen add ons, and you can tune large models on one GPU and serve many tasks from one base.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"lowrank": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FAA7227A500"}}, {"l": 6, "ev": "line", "d": {"G.d": "8", "G.r": "2"}}, {"l": 7, "ev": "line", "d": {"G.W": "array([[ 0.12573022, -0.13210486,  0.64042265,  0.10490012, -0.53566937,\n         0.361..."}}, {"l": 8, "ev": "line", "d": {"G.A": "array([[ 0.03289696, -0.02585725,  0.15834729,  0.1320361 ,  0.06333526,\n        -0.220..."}}, {"l": 9, "ev": "line", "d": {"G.B": "array([[0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n       [0., 0.],\n  ..."}}, {"l": 11, "ev": "line", "d": {"G.x": "array([ 0.18851919, -0.63319409, -0.37756351, -1.09114612, -1.27768017,\n        0.63041..."}}, {"l": 12, "ev": "line", "o": "change at start: 0.0\n"}, {"l": 13, "ev": "line", "d": {"G.B": "array([[0.5, 0. ],\n       [0.5, 0. ],\n       [0.5, 0. ],\n       [0.5, 0. ],\n       [0.5..."}}, {"l": 14, "ev": "line", "d": {"G.y": "array([ 2.49255631,  1.86470296, -0.2559452 ,  1.10855101,  2.14654716,\n        0.13779..."}}, {"l": 15, "ev": "line", "o": "trained numbers: 32 instead of 64\n"}, {"l": 16, "ev": "line", "o": "rank of the change: 1\n"}, {"l": 17, "ev": "line", "d": {"G.W_merged": "array([[ 0.1421787 , -0.14503349,  0.71959629,  0.17091817, -0.50400174,\n         0.251..."}}, {"l": 17, "ev": "return", "o": "merged gives same output: True\n"}], "tail": "", "err": null, "cut": false}, "count": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.lora_params": "<function lora_params>"}}, {"l": 6, "ev": "line", "d": {"G.d": "4096", "G.layers": "32"}}, {"l": 7, "ev": "line", "d": {"G.full_attention": "2147483648"}}, {"l": 8, "ev": "line", "d": {"G.r": "4"}}, {"l": 2, "ev": "call", "s": ["module", "lora_params()"], "d": {"L.d": "4096", "L.r": "4", "L.layers": "32", "L.matrices_per_layer": "2"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.p": "2097152", "L.d": null, "L.r": null, "L.layers": null, "L.matrices_per_layer": null}}, {"l": 7, "ev": "line", "o": "rank  4:   2,097,152 trainable  (0.10% of the attention weights)\n"}, {"l": 8, "ev": "line", "d": {"G.r": "8"}}, {"l": 2, "ev": "call", "s": ["module", "lora_params()"], "d": {"L.d": "4096", "L.r": "8", "L.layers": "32", "L.matrices_per_layer": "2"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.p": "4194304", "L.d": null, "L.r": null, "L.layers": null, "L.matrices_per_layer": null}}, {"l": 7, "ev": "line", "o": "rank  8:   4,194,304 trainable  (0.20% of the attention weights)\n"}, {"l": 8, "ev": "line", "d": {"G.r": "16"}}, {"l": 2, "ev": "call", "s": ["module", "lora_params()"], "d": {"L.d": "4096", "L.r": "16", "L.layers": "32", "L.matrices_per_layer": "2"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.p": "8388608", "L.d": null, "L.r": null, "L.layers": null, "L.matrices_per_layer": null}}, {"l": 7, "ev": "line", "o": "rank 16:   8,388,608 trainable  (0.39% of the attention weights)\n"}, {"l": 8, "ev": "line", "d": {"G.r": "64"}}, {"l": 2, "ev": "call", "s": ["module", "lora_params()"], "d": {"L.d": "4096", "L.r": "64", "L.layers": "32", "L.matrices_per_layer": "2"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.p": "33554432", "L.d": null, "L.r": null, "L.layers": null, "L.matrices_per_layer": null}}, {"l": 7, "ev": "line", "o": "rank 64:  33,554,432 trainable  (1.56% of the attention weights)\n"}, {"l": 7, "ev": "return"}], "tail": "", "err": null, "cut": false}, "memory": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.P": "8000000000.0"}}, {"l": 4, "ev": "line", "d": {"G.full_ft": "128.0"}}, {"l": 5, "ev": "line", "d": {"G.lora_16": "16.0"}}, {"l": 6, "ev": "line", "d": {"G.qlora_4": "4.0"}}, {"l": 7, "ev": "line", "d": {"G.name": "'full fine tuning'", "G.gb": "128.0"}}, {"l": 6, "ev": "line", "o": "full fine tuning     about   128 GB plus activations and the adapter\n"}, {"l": 7, "ev": "line", "d": {"G.name": "'LoRA on 16 bit base'", "G.gb": "16.0"}}, {"l": 6, "ev": "line", "o": "LoRA on 16 bit base  about    16 GB plus activations and the adapter\n"}, {"l": 7, "ev": "line", "d": {"G.name": "'QLoRA on 4 bit base'", "G.gb": "4.0"}}, {"l": 6, "ev": "line", "o": "QLoRA on 4 bit base  about     4 GB plus activations and the adapter\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

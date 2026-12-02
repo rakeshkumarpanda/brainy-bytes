@@ -1425,3 +1425,284 @@ const GAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Tune 1.1  Fine tuning: training and validation loss, overfitting and early stopping
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const K = { low: 0.15, good: 0.55, high: 1.3 };
+  function curve(p) {
+    const k = K[p.lr], opt = 2 + 4 * Math.min(p.n, 5000) / 5000, out = [];
+    for (let e = 0; e <= p.ep; e++) {
+      let tr = 0.1 + 2.1 * Math.exp(-k * e);
+      if (p.lr === 'high' && e > 0) tr += 0.35 * Math.abs(Math.sin(e * 1.7)) * Math.exp(-0.15 * e);
+      const over = Math.max(0, e - opt), va = tr + 0.18 + over * over * 0.05 * Math.sqrt(1000 / p.n);
+      out.push({ e, tr, va });
+    }
+    return out;
+  }
+  trace('galoss', {
+    title: 'Fine tuning: watch the two loss curves',
+    sub: 'Training loss is the error on the examples the model learns from. Validation loss is the error on examples it never trains on. When training loss keeps falling but validation loss starts rising, the model is memorising instead of learning. These curves come from a small made up formula that copies the usual shapes.',
+    W: 660, H: 330,
+    params: [
+      { k: 'n', label: 'Training examples', min: 100, max: 5000, step: 100, v: 1000 },
+      { k: 'ep', label: 'Epochs (passes over the data)', min: 1, max: 12, v: 8 },
+      { k: 'lr', label: 'Learning rate', type: 'select', v: 'good', opts: [['low', 'Too low'], ['good', 'About right'], ['high', 'Too high']] }
+    ],
+    tips: [
+      { t: 'Play it. Find the epoch where validation loss is lowest.', play: true },
+      { t: 'Only 200 examples: memorising starts early.', set: { n: 200 }, play: true },
+      { t: 'A learning rate that is too low barely learns.', set: { lr: 'low', ep: 4 }, play: true },
+      { t: 'Too high a rate makes training jumpy.', set: { lr: 'high' }, play: true }
+    ],
+    frames(p) {
+      const C = curve(p), fr = [];
+      let best = C[0];
+      C.forEach((r, i) => {
+        if (r.va < best.va) best = r;
+        fr.push({ upto: i, best: best.e, say: i === 0
+          ? `Before training. Both losses are high, ${r.tr.toFixed(2)} and ${r.va.toFixed(2)}. ${p.n.toLocaleString('en')} examples, learning rate ${p.lr === 'good' ? 'about right' : p.lr === 'low' ? 'too low' : 'too high'}.`
+          : `Epoch ${i}: training loss ${r.tr.toFixed(2)}, validation loss ${r.va.toFixed(2)}.${r.e === best.e ? ' A new best validation loss, so this checkpoint is saved.' : ' Validation did not improve.'}` });
+      });
+      const last = C[C.length - 1];
+      let verdict, good = true;
+      if (p.lr === 'low' && last.va > 1) { verdict = 'Learning too slowly. Raise the learning rate or train longer.'; good = false; }
+      else if (best.e < p.ep) verdict = `Overfitting after epoch ${best.e}. Early stopping keeps the epoch ${best.e} checkpoint.`;
+      else verdict = 'Validation loss is still falling. More epochs might help a little.';
+      fr.push({ upto: C.length - 1, best: best.e, end: true, good, verdict, say: verdict + ' Always judge a fine tune on data it did not train on.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, C = curve(z.p);
+      const P = MLZ.plot(z, [16, 12, 440, 250], [0, 12], [0, 3.2], { xl: 'epoch', yl: '', dx: 0, dy: 1 });
+      const line = (key, col) => { for (let i = 1; i <= f.upto; i++) D.line(z.g, P.X(C[i - 1].e), P.Y(Math.min(3.2, C[i - 1][key])), P.X(C[i].e), P.Y(Math.min(3.2, C[i][key])), col, 2.6); };
+      line('tr', c.accent); line('va', c.orange);
+      for (let i = 0; i <= f.upto; i++) { D.circle(z.g, P.X(C[i].e), P.Y(Math.min(3.2, C[i].tr)), 3, { fill: c.accent }); D.circle(z.g, P.X(C[i].e), P.Y(Math.min(3.2, C[i].va)), 3, { fill: c.orange }); }
+      const b = C[f.best]; D.circle(z.g, P.X(b.e), P.Y(Math.min(3.2, b.va)), 8, { stroke: c.green, w: 2.5 });
+      const r = C[f.upto], x = 474;
+      MLZ.rr(z.g, x, 20, 12, 12, 3, { fill: c.accent }); D.text(z.g, 'training loss', x + 18, 30, { s: 12, c: c.ink });
+      MLZ.rr(z.g, x, 42, 12, 12, 3, { fill: c.orange }); D.text(z.g, 'validation loss', x + 18, 52, { s: 12, c: c.ink });
+      D.circle(z.g, x + 6, 70, 6, { stroke: c.green, w: 2.5 }); D.text(z.g, 'best checkpoint', x + 18, 74, { s: 12, c: c.ink });
+      [['epoch', r.e], ['training', r.tr.toFixed(2)], ['validation', r.va.toFixed(2)], ['best epoch', f.best]].forEach(([k, v], i) => {
+        D.text(z.g, k, x, 112 + i * 26, { s: 12, c: c.ink2 }); D.text(z.g, String(v), z.W - 20, 112 + i * 26, { a: 'right', s: 14, b: true, mono: true, c: c.ink });
+      });
+      if (f.end) { banner(z, z.H - 42, f.verdict.split('.')[0], f.good); face(z, z.W - 40, z.H - 66, 13, f.good ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Tune 1.2  LoRA: freeze the big matrix, train two thin ones
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const n = v => v.toLocaleString('en');
+  trace('galora', {
+    title: 'LoRA: train two thin matrices instead of one huge one',
+    sub: 'A weight matrix W has d rows and d columns. LoRA keeps W frozen and learns a change written as B times A, where A is r by d and B is d by r. Because r is small, very few numbers are trained. Change the sizes and count.',
+    W: 660, H: 340,
+    params: [
+      { k: 'd', label: 'Model width d', type: 'select', v: '4096', opts: [['1024', '1,024 (small model)'], ['4096', '4,096 (about 7B to 8B)'], ['8192', '8,192 (about 70B)']] },
+      { k: 'r', label: 'LoRA rank r', min: 1, max: 64, v: 8 },
+      { k: 'L', label: 'Layers adapted (2 matrices each)', min: 1, max: 80, v: 32 }
+    ],
+    tips: [
+      { t: 'Play it and count the trained numbers.', play: true },
+      { t: 'Rank 64 is still tiny next to W.', set: { r: 64 }, play: true },
+      { t: 'A 70B size model with 80 layers.', set: { d: '8192', L: 80, r: 16 }, play: true }
+    ],
+    frames(p) {
+      const d = +p.d, r = p.r, full = d * d, lora = 2 * d * r, pct = lora / full * 100, tot = p.L * 2;
+      return [
+        { s: 1, say: `One weight matrix W of a layer is ${n(d)} by ${n(d)}, which is ${n(full)} numbers. Normal fine tuning changes all of them.` },
+        { s: 2, say: 'LoRA freezes W. Its numbers never change during training, so its optimizer state is never stored.' },
+        { s: 3, say: `Matrix A is ${r} by ${n(d)}: ${n(d * r)} numbers. It squeezes the input down to ${r} values. A starts small and random.` },
+        { s: 4, say: `Matrix B is ${n(d)} by ${r}: ${n(d * r)} numbers. It starts at zero, so at the start B times A adds nothing and the model is unchanged.` },
+        { s: 5, say: `Trained numbers for this matrix: ${n(lora)}, which is ${pct.toFixed(pct < 1 ? 2 : 1)} percent of W. The output is W x plus B A x.` },
+        { s: 6, end: true, say: `For ${p.L} layers with 2 adapted matrices each, full fine tuning would train ${n(tot * full)} numbers and LoRA trains ${n(tot * lora)}. Saved in 16 bit, the adapter file is about ${(tot * lora * 2 / 1e6).toFixed(1)} MB.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, d = +z.p.d, r = z.p.r, S = 170, t = Math.max(6, r / 64 * 46);
+      const x = 30, y = 40;
+      if (f.s >= 1) { MLZ.box(z, x, y, S, S, '', { fill: f.s >= 2 ? CYP.tint(z, 'blue', 0.18) : CYP.tint(z, 'blue') }); D.text(z.g, 'W', x + S / 2, y + S / 2 - 6, { a: 'center', s: 26, b: true, c: c.ink }); D.text(z.g, `${n(d)} × ${n(d)}`, x + S / 2, y + S / 2 + 18, { a: 'center', s: 12, c: c.ink2 }); }
+      if (f.s >= 2) MLZ.box(z, x + S / 2 - 34, y + S + 8, 68, 22, 'frozen', { fill: c.ink2, c: '#fff', b: true, s: 12 });
+      if (f.s >= 2) D.text(z.g, '+', x + S + 26, y + S / 2 + 8, { a: 'center', s: 28, b: true, c: c.ink });
+      const bx = x + S + 56;
+      if (f.s >= 4) { MLZ.box(z, bx, y, t, S, '', { fill: CYP.tint(z, 'green') }); D.text(z.g, 'B', bx + t / 2, y - 8, { a: 'center', s: 14, b: true, c: c.ink }); D.text(z.g, `${n(d)} × ${r}`, bx + t / 2, y + S + 22, { a: 'center', s: 11, c: c.ink2 }); }
+      const ax = bx + t + 18;
+      if (f.s >= 3) { MLZ.box(z, ax, y, S, t, '', { fill: CYP.tint(z, 'orange') }); D.text(z.g, 'A', ax + S / 2, y - 8, { a: 'center', s: 14, b: true, c: c.ink }); D.text(z.g, `${r} × ${n(d)}`, ax + S / 2, y + t + 16, { a: 'center', s: 11, c: c.ink2 }); }
+      if (f.s >= 5) {
+        const full = d * d, lora = 2 * d * r;
+        D.text(z.g, 'Trained numbers per matrix', ax, 140, { s: 12, b: true, c: c.ink2 });
+        MLZ.rr(z.g, ax, 150, 190, 14, 4, { fill: CYP.tint(z, 'blue', 0.3) }); D.text(z.g, 'full: ' + n(full), ax + 196, 161, { s: 11, c: c.ink });
+        MLZ.rr(z.g, ax, 172, Math.max(2, 190 * lora / full), 14, 4, { fill: c.green }); D.text(z.g, 'LoRA: ' + n(lora), ax + 196, 183, { s: 11, b: true, c: c.ink });
+      }
+      if (f.end) { banner(z, z.H - 42, `LoRA trains ${(2 * r / d * 100).toFixed(2)} percent of each adapted matrix`, true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Tune 1.3  Preference tuning with DPO: push the chosen answer up and the rejected one down
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const sig = x => 1 / (1 + Math.exp(-x));
+  trace('gadpo', {
+    title: 'Preference tuning (DPO): learn from a better and a worse answer',
+    sub: 'People compared two answers to the same prompt and picked one. DPO raises the chance of the chosen answer and lowers the rejected one, each measured against a frozen reference model. The loss is small when the margin, scaled by beta, is large. The numbers are made up to show the shape.',
+    W: 660, H: 360,
+    params: [
+      { k: 'beta', label: 'beta (how strongly the margin counts)', min: 0.05, max: 1, step: 0.05, v: 0.1 },
+      { k: 'steps', label: 'Training steps', min: 1, max: 10, v: 6 },
+      { k: 'lr', label: 'Change per step (log probability)', min: 0.5, max: 3, step: 0.5, v: 1.5 }
+    ],
+    tips: [
+      { t: 'Play it. Watch the margin grow and the loss fall.', play: true },
+      { t: 'A bigger beta makes the same margin count more.', set: { beta: 0.5 }, play: true },
+      { t: 'Small steps learn slowly.', set: { lr: 0.5 }, play: true }
+    ],
+    frames(p) {
+      const fr = [{ k: 0, say: 'Prompt: “Explain photosynthesis to a 10 year old.” Chosen answer: simple words about leaves, sunlight and water. Rejected answer: chlorophyll, thylakoids and ATP with no explanation. At the start the model equals the reference, so both log ratios are 0 and the loss is log 2, about 0.69.' }];
+      for (let k = 1; k <= p.steps; k++) {
+        const m = 2 * k * p.lr, loss = -Math.log(sig(p.beta * m));
+        fr.push({ k, say: `Step ${k}: the chosen answer’s log ratio rises to +${(k * p.lr).toFixed(1)} and the rejected one falls to −${(k * p.lr).toFixed(1)}. Margin ${m.toFixed(1)}, beta times margin ${(p.beta * m).toFixed(2)}, loss ${loss.toFixed(3)}.` });
+      }
+      const fl = -Math.log(sig(p.beta * 2 * p.steps * p.lr));
+      fr.push({ k: p.steps, end: true, good: fl < 0.4, say: fl < 0.4 ? `The loss is down to ${fl.toFixed(3)}. The model now clearly prefers the kind of answer people chose. A KL limit through beta keeps it from drifting too far from the reference model.` : `The loss is still ${fl.toFixed(3)}. More steps, more data or a larger beta would separate the two answers more.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p, cur = f.k * p.lr;
+      MLZ.box(z, 16, 16, 306, 46, 'Chosen: “Leaves use sunlight, water and air to make food for the plant.”', { fill: CYP.tint(z, 'green', 0.2), s: 11 });
+      MLZ.box(z, 338, 16, 306, 46, 'Rejected: “Chlorophyll in thylakoids drives ATP synthesis.”', { fill: CYP.tint(z, 'red', 0.15), s: 11 });
+      const mid = 166, scale = 130 / Math.max(6, p.steps * p.lr), bw = Math.max(2, cur * scale);
+      D.text(z.g, 'log ratio against the reference', 16, 92, { s: 12, b: true, c: c.ink2 });
+      D.line(z.g, mid, 104, mid, 206, c.ink2, 1.5);
+      D.text(z.g, 'chosen +' + cur.toFixed(1), mid + 4, 122, { s: 12, b: true, c: c.ink });
+      MLZ.rr(z.g, mid, 128, bw, 22, 4, { fill: c.green });
+      D.text(z.g, 'rejected −' + cur.toFixed(1), mid - 4, 172, { a: 'right', s: 12, b: true, c: c.ink });
+      MLZ.rr(z.g, mid - bw, 178, bw, 22, 4, { fill: c.red });
+      const P = MLZ.plot(z, [338, 76, 306, 170], [0, Math.max(1, p.steps)], [0, 0.8], { xl: 'step', dx: 0, dy: 1 });
+      for (let k = 1; k <= f.k; k++) D.line(z.g, P.X(k - 1), P.Y(-Math.log(sig(p.beta * 2 * (k - 1) * p.lr))), P.X(k), P.Y(-Math.log(sig(p.beta * 2 * k * p.lr))), c.cv, 2.6);
+      for (let k = 0; k <= f.k; k++) D.circle(z.g, P.X(k), P.Y(-Math.log(sig(p.beta * 2 * k * p.lr))), 3.5, { fill: c.cv });
+      D.text(z.g, 'loss = −log σ(β × margin)', 338, 266, { s: 12, mono: true, b: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 42, f.good ? 'The model prefers the chosen style' : 'Not separated enough yet', f.good); face(z, z.W - 40, z.H - 66, 13, f.good ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Tune 2.1  Will this model fit on my GPU? Quantization and memory
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const W8 = [0.12, -0.53, 0.91, -0.07, 0.33, -0.88];
+  const q = (v, bits) => { const L = 2 ** (bits - 1) - 1; return Math.round(v * L) / L; };
+  trace('gaquant', {
+    title: 'Quantization: will the model fit in my GPU memory?',
+    sub: 'Every weight is a number. At 16 bits each number takes 2 bytes, at 8 bits 1 byte and at 4 bits half a byte. Fewer bits means a smaller model with a little rounding error. The 20 percent extra for the KV cache and runtime is a rough rule of thumb, and long prompts need more.',
+    W: 660, H: 350,
+    params: [
+      { k: 'P', label: 'Model size (billion parameters)', type: 'select', v: '8', opts: [['1', '1B'], ['3', '3B'], ['8', '8B'], ['14', '14B'], ['32', '32B'], ['70', '70B']] },
+      { k: 'bits', label: 'Bits per weight', type: 'select', v: '4', opts: [['16', '16 bit (no quantization)'], ['8', '8 bit'], ['4', '4 bit']] },
+      { k: 'vram', label: 'Your GPU memory (GB)', min: 4, max: 80, step: 2, v: 8 }
+    ],
+    tips: [
+      { t: 'Play it. An 8B model in 4 bit on an 8 GB laptop GPU.', play: true },
+      { t: 'The same model at 16 bit does not fit.', set: { bits: '16' }, play: true },
+      { t: 'A 70B model needs a big GPU even at 4 bit.', set: { P: '70', bits: '4', vram: 48 }, play: true }
+    ],
+    frames(p) {
+      const P = +p.P, b = +p.bits, wgt = P * b / 8, tot = wgt * 1.2, fit = tot <= p.vram;
+      return [
+        { s: 1, say: `The model has ${P} billion weights. Six of them are shown as examples.` },
+        { s: 2, say: `At ${b} bits, each weight can take ${b === 16 ? 'tens of thousands of' : 2 ** b} different values. The examples are rounded to the nearest one.${b === 4 ? ' See how 0.12 and −0.07 move a little.' : ''}` },
+        { s: 3, say: `Weights: ${P} billion × ${b / 8} bytes = ${wgt.toFixed(1)} GB.` },
+        { s: 4, say: `Add about 20 percent for the KV cache and runtime: ${tot.toFixed(1)} GB in total.` },
+        { s: 5, end: true, fit, tot, say: fit ? `${tot.toFixed(1)} GB fits in your ${p.vram} GB GPU, with ${(p.vram - tot).toFixed(1)} GB to spare for longer prompts.` : `${tot.toFixed(1)} GB is more than your ${p.vram} GB GPU. Use fewer bits, a smaller model, or split the model across GPUs or into CPU memory, which is much slower.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, P = +z.p.P, b = +z.p.bits;
+      D.text(z.g, 'Example weights', 16, 30, { s: 12, b: true, c: c.ink2 });
+      W8.forEach((v, i) => {
+        const x = 16 + i * 66;
+        MLZ.box(z, x, 38, 60, 28, v.toFixed(2), { mono: true, s: 12 });
+        if (f.s >= 2) { const r = b === 16 ? v : q(v, b); MLZ.box(z, x, 74, 60, 28, r.toFixed(3), { mono: true, s: 11, fill: CYP.tint(z, Math.abs(r - v) > 0.02 ? 'orange' : 'green', 0.25) }); }
+      });
+      if (f.s >= 2) D.text(z.g, `after ${b} bit rounding`, 16 + 6 * 66 + 4, 92, { s: 12, c: c.ink2 });
+      if (f.s >= 3) {
+        D.text(z.g, 'Memory needed (GB)', 16, 136, { s: 12, b: true, c: c.ink2 });
+        const max = Math.max(P * 2 * 1.2, z.p.vram) * 1.05, X = v => 16 + v / max * 560;
+        [['16 bit', 16], ['8 bit', 8], ['4 bit', 4]].forEach(([t, bb], i) => {
+          const y = 146 + i * 30, wg = P * bb / 8, all = wg * (f.s >= 4 ? 1.2 : 1), on = bb === b;
+          MLZ.rr(z.g, 16, y, Math.max(2, X(all) - 16), 22, 4, { fill: on ? c.cv : CYP.tint(z, 'blue', 0.25), stroke: on ? c.ink : undefined });
+          D.text(z.g, `${t}: ${all.toFixed(1)}`, X(all) + 6, y + 15, { s: 12, b: on, c: c.ink });
+        });
+        const vx = X(z.p.vram); D.line(z.g, vx, 140, vx, 240, c.red, 2, [5, 4]); D.text(z.g, `your GPU ${z.p.vram} GB`, Math.min(vx, z.W - 70), 254, { a: 'center', s: 11, b: true, c: c.red });
+      }
+      if (f.end) { banner(z, z.H - 42, f.fit ? 'It fits' : 'Too big for this GPU', f.fit); face(z, z.W - 40, z.H - 66, 13, f.fit ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Tune 2.2  How a picture becomes tokens: patches
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('gapatch', {
+    title: 'How a model reads a picture: patches become tokens',
+    sub: 'A vision transformer cuts the image into square patches. Each patch is turned into one vector, a token, just like a word. More pixels or smaller patches mean more tokens, which costs more. The picture here is a made up pattern.',
+    W: 660, H: 350,
+    params: [
+      { k: 'img', label: 'Image side (pixels)', type: 'select', v: '224', opts: [['112', '112'], ['224', '224'], ['448', '448']] },
+      { k: 'patch', label: 'Patch side (pixels)', type: 'select', v: '32', opts: [['14', '14'], ['16', '16'], ['32', '32']] },
+      { k: 'words', label: 'Words in the question', min: 3, max: 30, v: 8 }
+    ],
+    tips: [
+      { t: 'Play it. 224 pixels in 32 pixel patches.', play: true },
+      { t: 'The classic ViT setting: 16 pixel patches.', set: { patch: '16' }, play: true },
+      { t: 'Double the image side: four times the patches.', set: { img: '448', patch: '32' }, play: true }
+    ],
+    frames(p) {
+      const g = +p.img / +p.patch, N = Math.floor(g) ** 2, rows = Math.floor(g), fr = [];
+      fr.push({ row: 0, say: `The image is ${p.img} by ${p.img} pixels. With ${p.patch} pixel patches there are ${p.img} / ${p.patch} = ${g.toFixed(g % 1 ? 1 : 0)} patches along each side.` });
+      const showRows = Math.min(rows, 6);
+      for (let i = 1; i <= showRows; i++) { const r = i === showRows ? rows : Math.round(i * rows / showRows); fr.push({ row: r, say: `Patches cut so far: ${r * rows} of ${N}. Each one is flattened and turned into a vector by a learned layer, with a position number added so the model knows where it was.` }); }
+      fr.push({ row: rows, seq: true, say: `The model now reads ${N} image tokens followed by about ${Math.round(p.words * 1.3)} text tokens for your ${p.words} word question, all in one sequence, so attention can link words to parts of the picture.` });
+      fr.push({ row: rows, seq: true, end: true, N, say: `${N} image tokens. Doubling the side length makes four times as many patches, which is why apps resize big photos before sending them.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = Math.floor(+z.p.img / +z.p.patch), S = 230, cell = S / g, x0 = 16, y0 = 14;
+      for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
+        const u = i / 23, v = j / 23, sky = v < 0.55, sun = (u - 0.75) ** 2 + (v - 0.2) ** 2 < 0.012;
+        const col = sun ? c.yellow : sky ? CYP.tint(z, 'blue', 0.35 + 0.3 * v) : (u * 3 + v * 5) % 1 < 0.5 ? c.green : CYP.tint(z, 'green', 0.6);
+        MLZ.rr(z.g, x0 + i * S / 24, y0 + j * S / 24, S / 24 + 0.5, S / 24 + 0.5, 0, { fill: col });
+      }
+      for (let r = 0; r < f.row; r++) for (let k = 0; k < g; k++) MLZ.rr(z.g, x0 + k * cell + 1, y0 + r * cell + 1, cell - 2, cell - 2, 2, { stroke: c.ink, w: 1.3 });
+      D.text(z.g, `${g} × ${g} = ${g * g} patches`, x0 + S / 2, y0 + S + 18, { a: 'center', s: 13, b: true, c: c.ink });
+      const tx = 270, tw = 374;
+      D.text(z.g, 'Token sequence the model reads', tx, 28, { s: 12, b: true, c: c.ink2 });
+      const shown = Math.min(f.row * g, 60), cw = tw / 15;
+      for (let i = 0; i < shown; i++) MLZ.rr(z.g, tx + (i % 15) * cw, 38 + Math.floor(i / 15) * 22, cw - 3, 18, 3, { fill: c.accent });
+      if (f.row * g > 60) D.text(z.g, `+ ${f.row * g - 60} more image tokens`, tx, 138 + 14, { s: 12, b: true, c: c.ink2 });
+      if (f.seq) {
+        const wt = Math.round(z.p.words * 1.3);
+        D.text(z.g, `then ${wt} text tokens${wt > 30 ? ' (30 shown)' : ''}`, tx, 186, { s: 12, b: true, c: c.ink2 });
+        for (let i = 0; i < Math.min(wt, 30); i++) MLZ.rr(z.g, tx + (i % 15) * cw, 194 + Math.floor(i / 15) * 22, cw - 3, 18, 3, { fill: c.orange });
+      }
+      if (f.end) { banner(z, z.H - 42, `${f.N} image tokens plus your words`, true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
