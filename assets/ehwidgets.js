@@ -750,3 +750,62 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 2.3  A settings change request: who sent it, and do the CSRF defences notice?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const DEF = { none: 'No defences', samesite: 'SameSite=Lax cookie', token: 'CSRF token', all: 'All three layers' };
+  trace('ehcsrf', {
+    title: 'Did the user really mean to click “Save settings”?',
+    sub: 'Asha is signed in to her shop account. A request arrives asking to change her email settings. Choose where it started and which defences the shop uses. Green means the check did its job, red means it let a forged request through.',
+    W: 660, H: 330,
+    params: [
+      { k: 'from', label: 'Where the request started', type: 'select', v: 'other', opts: [['own', 'Shop’s own page (Asha clicked Save)'], ['other', 'Another website’s page']] },
+      { k: 'def', label: 'Defences the shop uses', type: 'select', v: 'none', opts: Object.entries(DEF) }
+    ],
+    tips: [
+      { t: 'Play with no defences and a request from another site. The browser attaches Asha’s cookie anyway, so the shop thinks Asha asked. That is CSRF.', play: true },
+      { t: 'Switch on SameSite=Lax. The browser keeps the cookie at home for this cross site form post, so the shop sees nobody signed in.', set: { def: 'samesite' }, play: true },
+      { t: 'Choose all three layers and Asha’s own page. Real clicks still pass every check, which is the whole goal.', set: { def: 'all', from: 'own' }, play: true }
+    ],
+    frames(p) {
+      const own = p.from === 'own', d = p.def;
+      const useSS = d === 'samesite' || d === 'all', useFM = d === 'all', useTok = d === 'token' || d === 'all';
+      const res = [];
+      const fr = [{ own, d, res: [], say: own ? 'Asha is on the shop’s own settings page and presses Save. Her browser sends a POST request to the shop.' : 'Asha is reading another website in a second tab. That page quietly makes her browser send a POST request to the shop. She clicked nothing on the shop.' }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ own, d, res: res.slice(), say }); };
+      const cookie = own || !useSS;
+      add(cookie ? (own ? 'ok' : 'bad') : 'ok', cookie ? 'Cookie sent.' : 'Cookie kept back.', cookie ? (own ? 'Check 1, cookie: a same site request, so the browser attaches Asha’s session cookie as normal.' : `Check 1, cookie: ${useSS ? '' : 'the cookie has SameSite=None, so '}the browser attaches Asha’s session cookie even though the request came from another site. The shop cannot tell from the cookie alone.`) : 'Check 1, cookie: the session cookie is marked SameSite=Lax, so the browser does not send it on a POST that started on another site. The shop sees nobody signed in.');
+      let blocked = !cookie;
+      if (useFM) add('ok', own ? 'same-origin: accepted.' : 'cross-site: refused.', own ? 'Check 2, Fetch Metadata: the browser adds <code>Sec-Fetch-Site: same-origin</code>. The shop accepts it.' : 'Check 2, Fetch Metadata: the browser adds <code>Sec-Fetch-Site: cross-site</code>. The shop refuses state changing requests from other sites.');
+      else add('', 'Not checked.', 'Check 2, Fetch Metadata: the shop does not look at the Sec-Fetch-Site or Origin header, so this layer is missing.');
+      if (useFM && !own) blocked = true;
+      if (useTok) add('ok', own ? 'Token matches.' : 'No token: refused.', own ? 'Check 3, CSRF token: the shop’s own form carried a secret random token tied to Asha’s session, and it matches.' : 'Check 3, CSRF token: the other site cannot read the shop’s pages, so it cannot know the secret token. The request has none, so it is refused.');
+      else add('', 'Not checked.', 'Check 3, CSRF token: the shop does not use tokens, so this layer is missing.');
+      if (useTok && !own) blocked = true;
+      const end = own ? 'ok' : blocked ? 'stop' : 'bad';
+      fr.push({ own, d, res: res.slice(), end, say: own ? 'Saved. Asha meant it, and every layer agreed. Good defences never get in the way of real users.' : blocked ? 'Refused, and a security log line records the cross site attempt. One layer is enough to stop it, and several layers cover each other’s gaps.' : 'The change went through, and Asha never meant it. Fix: SameSite cookies, a Fetch Metadata or Origin check, and CSRF tokens on every state changing form.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Session cookie', 'Fetch Metadata', 'CSRF token'];
+      MLZ.wrap(z.g, `${f.own ? 'From the shop’s own page' : 'From another website'}  ·  defences: ${DEF[f.d]}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 176, gap = 26, x0 = (z.W - (3 * w + 2 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, nm, r ? r[1] : 'Waiting.', r ? r[0] : '');
+        if (i < 2) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 6);
+      });
+      if (f.end) {
+        const ok = f.end !== 'bad';
+        MLZ.box(z, 16, 214, z.W - 32, 34, f.end === 'ok' ? 'audit: user=asha action=update_email_settings result=saved' : f.end === 'stop' ? 'security log: action=update_email_settings origin=cross-site result=refused' : 'audit: user=asha action=update_email_settings result=saved (not intended)', { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 268, f.end === 'ok' ? 'Real click: saved' : f.end === 'stop' ? 'Forged request: refused' : 'Forged request went through: CSRF', ok);
+        face(z, z.W - 40, 200, 13, ok ? 'happy' : 'sad');
+      }
+    }
+  });
+})();

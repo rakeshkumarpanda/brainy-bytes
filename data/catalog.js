@@ -11763,6 +11763,27 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-csrf", title: "CSRF and clickjacking defence: SameSite cookies, tokens, Fetch Metadata and frame-ancestors", emoji: "2.3", page: "content/ethical-hacking/eh-csrf.html",
+        summary: "What CSRF is, SameSite cookies, framework tokens, Fetch Metadata, clickjacking headers, setup, detection and team roles.",
+        keywords: ["CSRF", "SameSite", "CSRF token", "Fetch Metadata", "clickjacking", "frame-ancestors"],
+        minutes: 70, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "CSRF: requests the user never meant to send", emoji: "", group: "Lesson", keywords: ["CSRF", "cross site request forgery", "CWE-352", "A01:2025", "session cookie", "state changing request", "Gmail filter", "David Airey"] },
+        { id: "samesite", title: "Layer one: SameSite cookies", emoji: "", group: "Lesson", keywords: ["SameSite", "Lax", "Strict", "None", "Secure", "Chrome 80", "__Host- prefix", "cookie attributes", "same site", "subdomain"] },
+        { id: "token", title: "Layer two: CSRF tokens done by the framework", emoji: "", group: "Lesson", keywords: ["CSRF token", "synchroniser token", "hidden field", "double submit cookie", "Django", "Rails", "Spring Security", "ASP.NET Core", "Laravel", "csrf_exempt", "hmac.compare_digest"] },
+        { id: "fetchmeta", title: "Layer three: Fetch Metadata and Origin checks", emoji: "", group: "Lesson", keywords: ["Fetch Metadata", "Sec-Fetch-Site", "Sec-Fetch-Mode", "Origin header", "resource isolation policy", "Express", "re-authentication", "GET must be safe"] },
+        { id: "click", title: "Clickjacking and how to stop it", emoji: "", group: "Lesson", keywords: ["clickjacking", "UI redressing", "frame-ancestors", "X-Frame-Options", "DENY", "SAMEORIGIN", "iframe", "frame busting", "Twitter Don’t Click worm", "Grossman", "Hansen"] },
+        { id: "setup", title: "Setting it up on common stacks", emoji: "", group: "Lesson", keywords: ["setup", "Django settings", "SESSION_COOKIE_SAMESITE", "Helmet", "Spring Security", "CookieCsrfTokenRepository", "Nginx add_header"] },
+        { id: "detect", title: "Detecting CSRF and clickjacking problems", emoji: "", group: "Lesson", keywords: ["detection", "SAST", "header scanner", "audit log", "forwarding rule", "T1098", "T1114.003", "account manipulation"] },
+        { id: "teams", title: "Red, Blue and Purple on CSRF and clickjacking", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "PortSwigger Web Security Academy", "Juice Shop"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
