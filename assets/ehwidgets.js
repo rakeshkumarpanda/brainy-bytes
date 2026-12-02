@@ -2679,3 +2679,63 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Purple 2.1  A stranger finds a bug in your site: what happens next?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const STAGES = ['Find a contact', 'Safe to report', 'Triage', 'Fix and credit'];
+  const P = {
+    none: { label: 'No policy, no security.txt', r: [
+      ['bad', 'No contact.', 'The researcher tries the help desk and a social media account. Nobody knows what to do with the message.'],
+      ['bad', 'No promise.', 'With no written promise of good faith treatment, the researcher worries about legal trouble and stops trying.'],
+      ['', 'Not reached.', 'The report never reaches anyone who can judge it.'],
+      ['bad', 'Learned too late.', 'Weeks later the company hears about the bug from a news article or, worse, from an attacker.']] },
+    vdp: { label: 'Vulnerability disclosure policy and security.txt', r: [
+      ['ok', 'security.txt', 'The file at /.well-known/security.txt gives an email address and a link to the policy.'],
+      ['ok', 'Safe harbour.', 'The policy says good faith research within its rules will not be pursued legally, and lists what is in scope.'],
+      ['ok', 'Reply in 2 days.', 'The security team confirms receipt, reproduces the bug safely and rates it with CVSS.'],
+      ['ok', 'Fixed in 30 days.', 'The fix ships, the researcher is thanked by name if they wish, and a short advisory is published together.']] },
+    bounty: { label: 'Bug bounty programme on a platform', r: [
+      ['ok', 'Platform page.', 'The programme page on a bug bounty platform lists scope, rules and rewards.'],
+      ['ok', 'Safe harbour.', 'The rules include safe harbour, and the platform handles identity and payment.'],
+      ['ask', 'Busy queue.', 'Rewards attract many reports, including duplicates and low quality ones, so triage needs real staff time.'],
+      ['ok', 'Fixed and paid.', 'The valid report is fixed, rewarded by severity and disclosed with the researcher’s agreement.']] }
+  };
+  trace('ehdisclose', {
+    title: 'A stranger finds a bug in your site: what happens next?',
+    sub: 'Security researchers often find bugs without being asked. Whether that becomes a quiet fix or a public problem depends on what the organisation set up beforehand. Choose a setup.',
+    W: 660, H: 330,
+    params: [{ k: 'p', label: 'What the organisation has', type: 'select', v: 'none', opts: Object.entries(P).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play with no policy. A helpful person cannot find anyone to tell, and the organisation learns last.', play: true },
+      { t: 'Switch to a disclosure policy. One small text file and one web page change everything.', set: { p: 'vdp' }, play: true },
+      { t: 'Try a bug bounty. It brings more eyes and more reports, so it only helps if triage and fixing keep up.', set: { p: 'bounty' }, play: true }
+    ],
+    frames(p) {
+      const k = P[p.p] ? p.p : 'none', res = [];
+      const fr = [{ k, res: [], say: `Setup: <b>${P[k].label}</b>. A researcher notices that one page of the site shows other customers’ order numbers.` }];
+      P[k].r.forEach(([st, note, say], i) => { res.push([st, note]); fr.push({ k, res: res.slice(), say: `${STAGES[i]}: ${say}` }); });
+      const bad = res.filter(r => r[0] === 'bad').length;
+      fr.push({ k, res: res.slice(), end: true, bad, say: bad ? 'A friendly report turned into a public surprise. Publish a security.txt file and a short policy, even before any bounty.' : 'The bug was fixed quietly, the researcher was treated well, and customers were protected.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `Setup: ${P[f.k].label}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 142, gap = 18, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      STAGES.forEach((s, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, s, r ? r[1] : 'Waiting.', r ? r[0] : '');
+        if (i < 3) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 5);
+      });
+      if (f.end) {
+        banner(z, 236, f.bad ? 'The organisation learned last' : 'Fixed before anyone was harmed', !f.bad);
+        face(z, z.W - 32, 296, 13, f.bad ? 'sad' : 'happy');
+      }
+    }
+  });
+})();

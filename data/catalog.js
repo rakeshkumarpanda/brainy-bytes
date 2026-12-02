@@ -12420,6 +12420,28 @@ function ehPurpleModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-p2", title: "Programmes and people", emoji: "2", step: 2, part: "purple", level: "Purple teaming and programmes", blurb: "Running disclosure and bug bounty programmes, measuring security, and building a career in defence.", topics: [
+      { id: "eh-disclose", title: "Disclosure and bug bounty programmes: security.txt, VDPs, triage and coordinated disclosure", emoji: "2.1", page: "content/ethical-hacking/eh-disclose.html",
+        summary: "Why a reporting route matters, writing a VDP and security.txt, triage, disclosure, running a bounty, a one afternoon setup and team roles.",
+        keywords: ["VDP", "security.txt", "bug bounty", "triage", "coordinated disclosure", "safe harbour"],
+        minutes: 75, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why every organisation needs a way to hear about bugs", emoji: "", group: "Lesson", keywords: ["vulnerability disclosure", "VDP", "bug bounty", "Hack the Pentagon", "BOD 20-01", "safe harbour", "researchers", "coordinated disclosure"] },
+        { id: "vdp", title: "Writing a VDP and security.txt", emoji: "", group: "Lesson", keywords: ["security.txt", "RFC 9116", "/.well-known", "Contact", "Expires", "policy page", "scope", "safe harbour", "disclose.io", "ISO/IEC 29147", "ISO/IEC 30111"] },
+        { id: "triage", title: "Triage: from inbox to ticket", emoji: "", group: "Lesson", keywords: ["triage", "acknowledge", "scope check", "duplicates", "reproduce", "CVSS", "ticket", "reply targets", "researcher communication", "informative reports"] },
+        { id: "disclose", title: "Fixing, crediting and disclosing", emoji: "", group: "Lesson", keywords: ["coordinated disclosure", "90 days", "Project Zero", "advisory", "CVE ID", "CNA", "CSAF", "VEX", "credit", "EU CRA reporting", "regression test"] },
+        { id: "bounty", title: "Running a bug bounty well", emoji: "", group: "Lesson", keywords: ["bug bounty", "HackerOne", "Bugcrowd", "Intigriti", "private programme", "reward table", "scope", "VDP vs bounty", "platform", "payments"] },
+        { id: "setup", title: "Setting it up: a VDP in one afternoon", emoji: "", group: "Lesson", keywords: ["setup", "security mailbox", "auto reply", "disclose.io template", "security.txt", "ticket queue", "legal review", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple in disclosure", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "programme health", "root cause"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
