@@ -809,3 +809,67 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 2.4  One uploaded file through five checks
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const ALLOW = { jpg: 'image', jpeg: 'image', png: 'image', pdf: 'pdf' };
+  const KINDS = {
+    jpeg: { label: 'A real JPEG photo', magic: 'FF D8 FF', fam: 'image' },
+    png: { label: 'A real PNG picture', magic: '89 50 4E 47', fam: 'image' },
+    pdf: { label: 'A real PDF document', magic: '25 50 44 46 (%PDF)', fam: 'pdf' },
+    text: { label: 'A plain text file', magic: '48 65 6C 6C (Hell…)', fam: null }
+  };
+  trace('ehupload', {
+    title: 'Can this file be stored safely? Five checks for every upload',
+    sub: 'A job site lets people upload a photo or a CV. Type a file name, choose what the file really contains and its size, then watch the upload pass through the checks.',
+    W: 660, H: 340,
+    params: [
+      { k: 'name', label: 'File name sent by the browser', type: 'text', v: 'My Photo.JPG' },
+      { k: 'kind', label: 'What the file really contains', type: 'select', v: 'jpeg', opts: Object.entries(KINDS).map(([k, v]) => [k, v.label]) },
+      { k: 'size', label: 'File size', type: 'select', v: '2', opts: [['2', '2 MB'], ['9', '9 MB'], ['40', '40 MB']] }
+    ],
+    tips: [
+      { t: 'Play the ordinary photo. Every check passes, and the file is stored under a new random name.', play: true },
+      { t: 'Keep the name but choose a plain text file. The name says JPG, but the first bytes do not match, so the content check refuses it.', set: { kind: 'text' }, play: true },
+      { t: 'Try the name ../../notes.pdf with a real PDF. The path parts are thrown away, so only notes.pdf is kept, and the file is still renamed.', set: { name: '../../notes.pdf', kind: 'pdf', size: '2' }, play: true }
+    ],
+    frames(p) {
+      const raw = String(p.name).slice(0, 40), K = KINDS[p.kind] || KINDS.jpeg, size = +p.size;
+      const base = raw.split(/[\\/]/).pop();
+      const dot = base.lastIndexOf('.'), ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+      const stripped = base !== raw;
+      const res = [];
+      const fr = [{ raw, res: [], say: `The browser sends a file called <code>${MLZ.esc(raw)}</code>. Everything about it, the name, the claimed type and the content, is chosen by the user, so the server trusts none of it.` }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ raw, res: res.slice(), say }); return st !== 'bad'; };
+      let ok = add(ALLOW[ext] ? (stripped ? 'warn' : 'ok') : 'bad', ALLOW[ext] ? (stripped ? `Path removed. .${ext} allowed.` : `.${ext} is allowed.`) : `.${ext || 'none'} not allowed.`,
+        `Check 1, name: ${stripped ? `the name had folder parts, which could point outside the upload folder. They are thrown away, leaving <code>${MLZ.esc(base)}</code>. ` : ''}${ALLOW[ext] ? `The extension, lower cased, is <code>.${ext}</code>, which is on the allow list of jpg, jpeg, png and pdf.` : `The extension <code>.${MLZ.esc(ext || 'none')}</code> is not on the allow list, so the upload stops here.`}`);
+      if (ok) ok = add(K.fam === ALLOW[ext] ? 'ok' : 'bad', K.fam === ALLOW[ext] ? 'Bytes match.' : 'Bytes do not match.',
+        `Check 2, content: the first bytes are <code>${K.magic}</code>. ${K.fam === ALLOW[ext] ? `That is the signature of a real ${K.fam === 'image' ? 'picture' : 'PDF'}, which matches the extension.` : 'They do not match the extension, so the file is not what its name claims. Refused.'}`);
+      if (ok) ok = add(size <= 10 ? 'ok' : 'bad', size <= 10 ? `${size} MB, under 10.` : `${size} MB, over 10.`, `Check 3, size: the limit is 10 MB. ${size <= 10 ? 'This file fits.' : 'This file is too big, and it is refused before it fills the disk.'}`);
+      if (ok) ok = add('ok', 'Renamed, private store.', 'Check 4, storage: the file gets a new random name, such as <code>7f3a9c2e.' + ext + '</code>, and is kept outside the website folder, so it can never run as code. The original name is saved separately as data.');
+      if (ok) ok = add('ok', 'Scan clean.', 'Check 5, scan: an antivirus engine such as ClamAV scans the file. It is clean, so it is released for use. When shown again it is served with <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>.');
+      fr.push({ raw, res: res.slice(), end: ok, say: ok ? 'Stored safely. Each check is simple, and together they turn an untrusted file into data that can only ever be downloaded or displayed.' : 'Refused, and the reason is logged. A user who keeps sending refused files from one account or address is worth a look.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Name', 'Content', 'Size', 'Storage', 'Scan'];
+      MLZ.wrap(z.g, `Upload: ${f.raw}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 116, gap = 10, x0 = (z.W - (5 * w + 4 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, nm, r ? r[1] : (f.end !== undefined ? 'Not reached.' : 'Waiting.'), r ? r[0] : '');
+        if (i < 4) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 5);
+      });
+      if (f.end !== undefined) {
+        MLZ.box(z, 16, 222, z.W - 32, 34, f.end ? 'upload: stored as 7f3a9c2e in private storage, scan=clean' : `upload refused: reason=${f.res.length === 1 ? 'extension' : f.res.length === 2 ? 'content mismatch' : 'too large'}`, { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 276, f.end ? 'Stored safely' : 'Refused and logged', f.end);
+        face(z, z.W - 26, 198, 13, f.end ? 'happy' : 'sad');
+      }
+    }
+  });
+})();

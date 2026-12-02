@@ -11784,6 +11784,26 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-upload", title: "Safe file uploads: allow lists, magic bytes, storage, scanning and serving", emoji: "2.4", page: "content/ethical-hacking/eh-upload.html",
+        summary: "Why uploads are risky, the five checks, processing images, documents and archives, serving safely, scanning setup, detection and team roles.",
+        keywords: ["file upload", "magic bytes", "ClamAV", "Zip Slip", "Content-Disposition", "CWE-434"],
+        minutes: 70, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why uploads need special care", emoji: "", group: "Lesson", keywords: ["file upload", "CWE-434", "unrestricted upload", "web root", "ImageTragick", "CVE-2016-3714", "ImageMagick", "Zip Slip", "Snyk"] },
+        { id: "checks", title: "The five checks: name, content, size, storage, scan", emoji: "", group: "Lesson", keywords: ["allow list", "extension", "magic number", "file signature", "Content-Type", "size limit", "MAX_CONTENT_LENGTH", "random file name", "outside web root", "object storage", "Flask", "path traversal", "CWE-22"] },
+        { id: "archives", title: "Images, documents and archives", emoji: "", group: "Lesson", keywords: ["image processing", "re-encode", "EXIF", "metadata", "SVG", "macros", "PDF", "Zip Slip", "zip bomb", "decompression bomb", "archive"] },
+        { id: "serve", title: "Serving files back safely", emoji: "", group: "Lesson", keywords: ["Content-Disposition", "attachment", "nosniff", "X-Content-Type-Options", "sandbox", "separate domain", "user content domain", "object storage", "signed URL", "access check"] },
+        { id: "setup", title: "Setting up scanning and limits", emoji: "", group: "Lesson", keywords: ["ClamAV", "clamdscan", "freshclam", "EICAR", "quarantine", "client_max_body_size", "Nginx", "setup"] },
+        { id: "detect", title: "Detecting upload problems", emoji: "", group: "Lesson", keywords: ["detection", "file integrity monitoring", "Wazuh syscheck", "AIDE", "Sysmon", "EDR", "web shell", "T1505.003", "T1190", "T1204.002"] },
+        { id: "teams", title: "Red, Blue and Purple on uploads", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "DVWA", "EICAR", "ClamAV"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "content disarm and reconstruction", "sandbox processing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
