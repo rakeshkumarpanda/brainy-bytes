@@ -12039,6 +12039,31 @@ function ehIdentModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-i2", title: "Directories and endpoints", emoji: "2", step: 2, part: "ident", level: "Identity and endpoint defence", blurb: "Defending Active Directory and Entra ID, watching endpoints with Sysmon, EDR and osquery, and stopping malware.", topics: [
+      { id: "eh-ad", title: "Active Directory and Entra ID defence: tiers, privileged accounts, Kerberos hygiene, health checks and recovery", emoji: "2.1", page: "content/ethical-hacking/eh-ad.html",
+        summary: "Why identity is the main target, tiers, privileged accounts, Kerberos hygiene, health checks, Entra ID, recovery, detection, setup and team roles.",
+        keywords: ["Active Directory", "tier model", "Protected Users", "gMSA", "PingCastle", "Entra ID"],
+        minutes: 90, counts: {"lessons": 12, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why Active Directory is the crown jewels", emoji: "", group: "Lesson", keywords: ["Active Directory", "Entra ID", "Azure AD", "domain controller", "identity", "crown jewels", "Maersk", "NotPetya", "Colonial Pipeline", "VPN account", "MFA"] },
+        { id: "tiers", title: "The tier model and privileged access", emoji: "", group: "Lesson", keywords: ["tier model", "Tier 0", "enterprise access model", "control plane", "privileged access workstation", "PAW", "jump host", "credential exposure", "attack paths", "BloodHound"] },
+        { id: "accounts", title: "Fewer, safer privileged accounts", emoji: "", group: "Lesson", keywords: ["privileged accounts", "Domain Admins", "Enterprise Admins", "just in time", "Privileged Identity Management", "PIM", "Protected Users", "account is sensitive and cannot be delegated", "stale accounts", "separate admin account", "phishing resistant MFA"] },
+        { id: "kerberos", title: "Service accounts and Kerberos hygiene", emoji: "", group: "Lesson", keywords: ["Kerberos", "service accounts", "service tickets", "gMSA", "group Managed Service Account", "KDS root key", "AES", "RC4", "event 4769", "0x17", "pre authentication", "krbtgt", "reset twice"] },
+        { id: "hygiene", title: "Directory health checks and safe protocols", emoji: "", group: "Lesson", keywords: ["PingCastle", "Purple Knight", "BloodHound", "Defender for Identity", "NTLM", "LDAP signing", "channel binding", "SMB signing", "LAPS", "AD health check", "attack path management"] },
+        { id: "cloud", title: "Entra ID: the cloud side of identity", emoji: "", group: "Lesson", keywords: ["Entra ID", "Azure AD", "Entra Connect", "hybrid identity", "Conditional Access", "legacy authentication", "passkeys", "FIDO2", "PIM", "break glass accounts", "emergency access"] },
+        { id: "recover", title: "Backups and recovery for identity", emoji: "", group: "Lesson", keywords: ["backup", "system state", "offline backup", "immutable backup", "AD Recycle Bin", "forest recovery", "Maersk", "disaster recovery"] },
+        { id: "detect", title: "Detecting attacks on identity", emoji: "", group: "Lesson", keywords: ["detection", "event 4728", "event 4732", "event 4756", "event 4771", "event 4740", "event 4769", "event 4662", "password spraying", "DCSync", "Kerberoasting", "golden ticket", "T1558.003", "T1558.004", "T1003.006", "T1558.001", "T1078.002", "T1098"] },
+        { id: "setup", title: "Setting it up: a practice domain", emoji: "", group: "Lesson", keywords: ["setup", "Windows Server evaluation", "Install-ADDSForest", "organisational units", "Deny log on locally", "Group Policy", "Get-ADServiceAccount", "Update-LapsADSchema", "PingCastle", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple on identity", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "attack path"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

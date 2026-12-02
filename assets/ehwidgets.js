@@ -1587,3 +1587,71 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Identity 2.1  The tier model: which admin account may sign in where?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const TIERS = [
+    ['Tier 0: identity', 'Domain controllers, Entra Connect, PKI', 'purple'],
+    ['Tier 1: servers', 'Application, database and file servers', 'blue'],
+    ['Tier 2: user devices', 'Laptops, desktops, printers', 'green']
+  ];
+  const WHO = { t0: ['Domain admin (Tier 0 account)', 0], t1: ['Server admin (Tier 1 account)', 1], t2: ['Helpdesk (Tier 2 account)', 2] };
+  const WHERE = { dc: ['A domain controller', 0], app: ['An application server', 1], pc: ['A user’s laptop', 2] };
+  trace('ehtier', {
+    title: 'The tier model: which admin account may sign in where?',
+    sub: 'Choose an admin account and the computer it signs in to. The rule is simple: an account only signs in to computers of its own tier. Signing in lower leaves powerful credentials on a less protected machine.',
+    W: 660, H: 320,
+    params: [
+      { k: 'who', label: 'Admin account', type: 'select', v: 't0', opts: Object.entries(WHO).map(([k, v]) => [k, v[0]]) },
+      { k: 'where', label: 'Signs in to', type: 'select', v: 'pc', opts: Object.entries(WHERE).map(([k, v]) => [k, v[0]]) }
+    ],
+    tips: [
+      { t: 'Play a domain admin signing in to a user’s laptop. This is the classic mistake: if that laptop is ever compromised, the whole domain is at risk.', play: true },
+      { t: 'Change the computer to a domain controller. Same tier, so this is allowed, ideally from a privileged access workstation.', set: { where: 'dc' }, play: true },
+      { t: 'Choose the helpdesk account on an application server. A lower tier account has no rights on a higher tier, so the sign in is refused.', set: { who: 't2', where: 'app' }, play: true }
+    ],
+    frames(p) {
+      const w = WHO[p.who] ? p.who : 't0', h = WHERE[p.where] ? p.where : 'pc';
+      const a = WHO[w][1], b = WHERE[h][1];
+      const st = a === b ? 'ok' : a < b ? 'bad' : 'deny';
+      const fr = [
+        { w, h, n: 1, say: 'Every computer and account in Active Directory belongs to a tier. Tier 0 controls identity itself, so it is the most protected.' },
+        { w, h, n: 2, say: `The account is a <b>${WHO[w][0].toLowerCase()}</b>.` },
+        { w, h, n: 3, say: `It signs in to <b>${WHERE[h][0].toLowerCase()}</b>, which is in ${TIERS[b][0].split(':')[0]}.` }
+      ];
+      fr.push({ w, h, n: 3, st, say: st === 'ok' ? 'Same tier: allowed. Credentials stay on machines that are protected as well as the account itself.' : st === 'bad' ? `A Tier ${a} account on a Tier ${b} machine: blocked by policy. Its credentials would be left on a less protected computer, so anyone who controls that computer could reach Tier ${a}.` : `A Tier ${a} account has no admin rights on Tier ${b}, so the sign in is refused. Ask a Tier ${b} admin instead.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, a = WHO[f.w][1], b = WHERE[f.h][1];
+      TIERS.forEach((T, i) => {
+        const y = 14 + i * 66;
+        MLZ.rr(z.g, 14, y, z.W - 28, 58, 10, { fill: tint(z, T[2], 0.12), stroke: c.line });
+        D.text(z.g, T[0], 26, y + 24, { s: 13, b: true, c: c.ink });
+        D.text(z.g, T[1], 26, y + 44, { s: 11.5, c: c.ink2 });
+      });
+      const ax = 410, hx = 560;
+      if (f.n >= 2) {
+        const y = 14 + a * 66 + 29;
+        D.circle(z.g, ax, y, 16, { fill: { purple: '#7c3aed', blue: '#2563eb', green: '#16a34a' }[TIERS[a][2]] });
+        D.text(z.g, 'admin', ax, y + 30, { a: 'center', s: 11, b: true, c: c.ink });
+      }
+      if (f.n >= 3) {
+        const y = 14 + b * 66 + 12;
+        MLZ.rr(z.g, hx - 30, y, 60, 34, 6, { fill: c.surf, stroke: c.ink2 });
+        D.text(z.g, ['DC', 'server', 'laptop'][b], hx, y + 22, { a: 'center', s: 11.5, b: true, c: c.ink });
+        const y1 = 14 + a * 66 + 29, y2 = y + 17;
+        D.arrow(z.g, ax + 18, y1, hx - 32, y2, f.st === 'bad' ? c.red : f.st === 'deny' ? c.orange : c.ink2, 2, 7);
+      }
+      if (f.st) {
+        const ok = f.st === 'ok';
+        banner(z, 228, ok ? 'Allowed: same tier' : f.st === 'bad' ? 'Blocked: never sign in to a lower tier' : 'Refused: no rights on a higher tier', ok ? true : f.st === 'bad' ? false : undefined);
+        face(z, z.W - 32, 282, 14, ok ? 'happy' : f.st === 'bad' ? 'sad' : 'think');
+      }
+    }
+  });
+})();
