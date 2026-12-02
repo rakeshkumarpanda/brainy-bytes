@@ -733,3 +733,396 @@ const GAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   RAG 1.1  Approximate nearest neighbour search with an IVF index: search a few clusters, not everything
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const CENT = [[2.2, 2.4], [7.4, 2.6], [2.8, 7.4], [7.6, 7.6]];
+  const DOCS = (() => { const R = MLZ.rng(5); R(); const out = []; CENT.forEach(([cx, cy], k) => { for (let i = 0; i < 8; i++) out.push({ id: out.length + 1, k, x: Math.min(9.8, Math.max(0.2, cx + (R() - 0.5) * 3.6)), y: Math.min(9.8, Math.max(0.2, cy + (R() - 0.5) * 3.6)) }); }); return out; })();
+  const MEANS = CENT.map((_, k) => { const m = DOCS.filter(d => d.k === k); return [m.reduce((s, d) => s + d.x, 0) / m.length, m.reduce((s, d) => s + d.y, 0) / m.length]; });
+  trace('gaivf', {
+    title: 'Fast vector search: look in a few clusters instead of everywhere',
+    sub: 'A vector database holds 32 document vectors, shown on a 2D map. An IVF index groups them into 4 clusters ahead of time. To answer a query it only searches the clusters nearest to the query. Move the query, change how many clusters to probe, and compare with the exact answer.',
+    W: 660, H: 420,
+    params: [
+      { k: 'qx', label: 'Query position x', min: 0, max: 10, step: 0.5, v: 4 },
+      { k: 'qy', label: 'Query position y', min: 0, max: 10, step: 0.5, v: 4 },
+      { k: 'k', label: 'Results wanted (top k)', min: 1, max: 5, v: 3 },
+      { k: 'np', label: 'Clusters to probe (nprobe)', min: 1, max: 4, v: 1 }
+    ],
+    tips: [
+      { t: 'Play it. With one cluster probed the query sits between clusters, so the fast search can miss a true neighbour.', play: true },
+      { t: 'Probe 2 clusters. Recall goes up, and we still compare far fewer vectors than all 32.', set: { np: 2 }, play: true },
+      { t: 'Put the query in the middle of a cluster. Even one probe finds every true neighbour.', set: { qx: 2.5, qy: 2.5, np: 1 }, play: true }
+    ],
+    frames(p) {
+      const q = { x: p.qx, y: p.qy }, d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const fr = [{ say: `The query vector sits at (${q.x}, ${q.y}). Exact search would measure the distance to all ${DOCS.length} vectors. With millions of vectors that is too slow, so we use an index.` }];
+      fr.push({ cents: true, say: 'The index was built earlier by k-means: 4 cluster centres (the diamonds), and every vector is filed under its nearest centre.' });
+      const order = MEANS.map((m, k) => ({ k, d: Math.hypot(m[0] - q.x, m[1] - q.y) })).sort((a, b) => a.d - b.d);
+      const probe = order.slice(0, p.np).map(o => o.k);
+      fr.push({ cents: true, probe, say: `Step 1 of the search: compare the query with the 4 centres only, and keep the nearest ${p.np}: cluster${p.np > 1 ? 's' : ''} ${probe.map(k => k + 1).join(', ')}.` });
+      const cand = DOCS.filter(d => probe.includes(d.k));
+      const approx = cand.map(d => ({ id: d.id, d: d2(d, q) })).sort((a, b) => a.d - b.d).slice(0, p.k).map(o => o.id);
+      fr.push({ cents: true, probe, approx, say: `Step 2: measure the distance to the ${cand.length} vectors in those clusters and keep the top ${p.k}: documents ${approx.join(', ')}. That is ${cand.length + 4} distance checks instead of ${DOCS.length}.` });
+      const exact = DOCS.map(d => ({ id: d.id, d: d2(d, q) })).sort((a, b) => a.d - b.d).slice(0, p.k).map(o => o.id);
+      const hit = exact.filter(id => approx.includes(id)).length, rec = hit / p.k;
+      fr.push({ cents: true, probe, approx, exact, rec, end: true, say: `The exact top ${p.k} is ${exact.join(', ')}. The fast search found ${hit} of them: recall = ${hit} / ${p.k} = <b>${(rec * 100).toFixed(0)}%</b>. Real systems tune nprobe (or HNSW’s ef) to trade a little recall for a lot of speed.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = MLZ.plot(z, [14, 14, 400, 340], [0, 10], [0, 10], { grid: false });
+      const pr = f.probe || [], ap = f.approx || [], ex = f.exact || [];
+      DOCS.forEach(d => {
+        const on = !f.probe || pr.includes(d.k), col = MLZ.klass(z, d.k);
+        D.circle(z.g, P.X(d.x), P.Y(d.y), 5, { fill: col, stroke: on ? null : c.surf });
+        if (!on) D.circle(z.g, P.X(d.x), P.Y(d.y), 5, { fill: 'rgba(255,255,255,0.55)' });
+        if (ap.includes(d.id)) D.circle(z.g, P.X(d.x), P.Y(d.y), 10, { stroke: c.green, w: 2.4 });
+        if (ex.includes(d.id) && !ap.includes(d.id)) D.circle(z.g, P.X(d.x), P.Y(d.y), 10, { stroke: c.red, w: 2.4 });
+      });
+      if (f.cents) MEANS.forEach((m, k) => {
+        const x = P.X(m[0]), y = P.Y(m[1]), on = pr.includes(k);
+        z.g.save(); z.g.beginPath(); z.g.moveTo(x, y - 9); z.g.lineTo(x + 9, y); z.g.lineTo(x, y + 9); z.g.lineTo(x - 9, y); z.g.closePath();
+        z.g.fillStyle = MLZ.klass(z, k); z.g.fill(); z.g.lineWidth = on ? 3 : 1.5; z.g.strokeStyle = on ? c.ink : c.surf; z.g.stroke(); z.g.restore();
+      });
+      const qX = P.X(z.p.qx), qY = P.Y(z.p.qy);
+      D.circle(z.g, qX, qY, 8, { fill: c.ink, stroke: c.surf, w: 2 });
+      D.text(z.g, 'query', qX + 11, qY - 9, { s: 12, b: true, c: c.ink });
+      const lx = 430;
+      D.text(z.g, 'Legend', lx, 30, { s: 12, b: true, c: c.ink2 });
+      [['Query (dark dot)', c.ink, true], ['Found by fast search', c.green], ['Missed true neighbour', c.red]].forEach(([t, col, fill], i) => { D.circle(z.g, lx + 8, 52 + i * 24, 7, fill ? { fill: col } : { stroke: col, w: 2.4 }); D.text(z.g, t, lx + 22, 56 + i * 24, { s: 12, c: c.ink }); });
+      D.text(z.g, 'Diamonds are cluster centres.', lx, 132, { s: 12, c: c.ink2 });
+      D.text(z.g, 'Faded dots are not searched.', lx, 152, { s: 12, c: c.ink2 });
+      if (f.end) {
+        D.text(z.g, `Recall: ${(f.rec * 100).toFixed(0)}%`, lx, 200, { s: 22, b: true, c: f.rec === 1 ? c.green : c.orange });
+        banner(z, z.H - 42, f.rec === 1 ? 'Fast search found every true neighbour' : 'Fast search missed some neighbours', f.rec === 1);
+        face(z, z.W - 40, z.H - 64, 13, f.rec === 1 ? 'happy' : 'think');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   RAG 1.2  Retrieval augmented generation end to end, over a tiny school library handbook
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { probs, pills } = GAZ;
+  const { banner, face } = CYP;
+  const KB = [
+    'The library opens at 8 am and closes at 6 pm on weekdays.',
+    'On Saturdays the library opens at 10 am and closes at 2 pm. It is closed on Sundays.',
+    'Students can borrow up to 3 books at a time for 14 days.',
+    'A late book costs a fine of 2 rupees per day.',
+    'A lost book must be paid for at its printed price plus 50 rupees.',
+    'The computer room must be booked one day before.',
+    'Food and drinks are not allowed in the reading hall.',
+    'Library cards are free and are given at the front desk with a school ID.'
+  ];
+  const STOP = new Set('a an the is are am do does can i to of on in at for and or it its my me what when how many much be by with there this that if you your will was were get given not'.split(' '));
+  const stem = w => w.replace(/(ing|ed|es|s)$/, '').replace(/ie$/, 'y');
+  const terms = s => [...new Set(GAZ.words(s).filter(w => !STOP.has(w)).map(stem))];
+  trace('garag', {
+    title: 'RAG step by step: retrieve, then answer from the sources',
+    sub: 'The knowledge base is an 8 line school library handbook that no model was trained on. Ask a question. We score every chunk against it (here by shared key words, real systems use embeddings), keep the best k, put them in the prompt and answer only from them, with a citation.',
+    W: 660, H: 494,
+    params: [
+      { k: 'q', label: 'Your question', type: 'text', v: 'How many books can I borrow?' },
+      { k: 'k', label: 'Chunks to retrieve (k)', min: 1, max: 3, v: 2 },
+      { k: 'rag', label: 'Use retrieval (RAG)', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it. The borrowing rule is found and cited.', play: true },
+      { t: 'Ask about Saturday opening time.', set: { q: 'When does the library open on Saturday?' }, play: true },
+      { t: 'Ask something the handbook does not cover. A good RAG system says it does not know.', set: { q: 'Who is the head teacher?' }, play: true },
+      { t: 'Turn retrieval off. The model has never seen this handbook, so it can only guess.', set: { q: 'What is the fine for a late book?', rag: false }, play: true }
+    ],
+    frames(p) {
+      const q = String(p.q).trim();
+      if (q.length < 3) throw new Error('Please type a question.');
+      const fr = [{ say: `Question: “${MLZ.esc(q)}”` }];
+      if (!p.rag) {
+        fr.push({ norag: true, end: true, say: 'Without retrieval the question goes straight to the model. It was never trained on this handbook, so it can only give a typical guess, which may be wrong and sounds just as confident. This is how made up answers happen.' });
+        return fr;
+      }
+      const qt = terms(q);
+      fr.push({ qt, say: `Turn the question into a search: key words ${qt.map(t => '<b>' + MLZ.esc(t) + '</b>').join(', ') || '(none)'}. A real system turns it into an embedding vector instead.` });
+      const sc = KB.map((t, i) => { const ct = terms(t), hit = qt.filter(w => ct.includes(w)); return { i, s: hit.length / Math.sqrt(Math.max(1, qt.length) * ct.length), hit }; });
+      fr.push({ qt, sc, say: 'Score every chunk by how much it shares with the question (a cosine score on key words). Higher means more related.' });
+      const top = sc.slice().sort((a, b) => b.s - a.s).slice(0, p.k).filter(x => x.s > 0);
+      fr.push({ qt, sc, top: top.map(x => x.i), say: top.length ? `Keep the top ${p.k}: chunk${top.length > 1 ? 's' : ''} ${top.map(x => '[' + (x.i + 1) + ']').join(' and ')}.` : 'No chunk shares any key word with the question. Nothing relevant was found.' });
+      if (!top.length) {
+        fr.push({ qt, sc, top: [], end: true, none: true, say: 'The prompt tells the model to answer only from the sources and to say so when they do not contain the answer. So the honest reply is: “The handbook does not say.”' });
+        return fr;
+      }
+      fr.push({ qt, sc, top: top.map(x => x.i), prompt: true, say: 'Build the prompt: the retrieved chunks inside &lt;sources&gt; tags with their numbers, then the question, then the rule “Answer only from the sources and cite them. If they do not contain the answer, say you do not know.”' });
+      fr.push({ qt, sc, top: top.map(x => x.i), prompt: true, ans: top[0].i, end: true, say: `The model answers from source [${top[0].i + 1}]: “${KB[top[0].i]}” The citation lets a reader check the answer.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      if (f.norag) {
+        MLZ.box(z, 30, 60, z.W - 60, 120, '', { fill: CYP.tint(z, 'orange'), stroke: c.orange });
+        MLZ.wrap(z.g, 'Model without the handbook: “Most libraries let you borrow a few books and charge a small daily fine.” A guess, with no source to check.', 50, 100, z.W - 100, { s: 15, c: c.ink, lh: 22 });
+        banner(z, z.H - 42, 'No sources: the answer is a guess', false); face(z, z.W - 40, z.H - 64, 13, 'sad');
+        return;
+      }
+      if (f.qt) { D.text(z.g, 'Search words', 16, 22, { s: 12, b: true, c: c.ink2 }); pills(z, f.qt.map(t => ({ t, col: c.orange })), 110, 8, z.W - 130, { s: 12 }); }
+      if (f.sc) {
+        const top = f.top || [];
+        f.sc.forEach((r, i) => {
+          const y = 48 + i * 34, on = top.includes(i), lw = 420;
+          MLZ.rr(z.g, 16, y, lw, 28, 6, { fill: on ? CYP.tint(z, 'green') : c.surf, stroke: on ? c.green : c.line, w: on ? 2 : 1 });
+          const t = `[${i + 1}] ${KB[i]}`;
+          D.text(z.g, t, 24, y + 18, { s: MLZ.fit(z.g, t, lw - 16, 12, {}), c: c.ink, b: on });
+          const bw = Math.max(1, r.s * 150);
+          MLZ.rr(z.g, lw + 30, y + 6, bw, 16, 4, { fill: on ? c.green : c.cv });
+          D.text(z.g, r.s.toFixed(2), lw + 36 + bw, y + 19, { s: 12, b: true, c: c.ink });
+        });
+      }
+      if (f.prompt) {
+        const y = 330;
+        MLZ.box(z, 16, y, z.W - 32, f.ans !== undefined ? 76 : 40, '', { fill: CYP.tint(z, 'blue', 0.12), stroke: c.cv });
+        const ptxt = `<sources> ${f.top.map(i => '[' + (i + 1) + ']').join(' ')} </sources> + question + “answer only from the sources, cite them”`;
+        D.text(z.g, ptxt, 26, y + 24, { s: MLZ.fit(z.g, ptxt, z.W - 56, 12, { mono: true }), mono: true, c: c.ink });
+        if (f.ans !== undefined) { const a = `Answer: ${KB[f.ans]} [${f.ans + 1}]`; D.text(z.g, a, 26, y + 56, { s: MLZ.fit(z.g, a, z.W - 56, 13, { b: true }), b: true, c: c.green }); }
+      }
+      if (f.end) {
+        banner(z, z.H - 42, f.none ? 'Honest reply: the handbook does not say' : 'Grounded answer with a citation', true);
+        face(z, z.W - 40, z.H - 64, 13, 'happy');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   RAG 1.3  Chunking: split a document into overlapping pieces
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('gachunk', {
+    title: 'Chunking a document: size, overlap and sentence boundaries',
+    sub: 'Paste a document. Each step cuts one chunk. The bar at the top is the whole document, word 1 on the left. Each row below shows which words a chunk covers, so overlap shows up as rows that share a stretch. Real systems usually count tokens, here we count words.',
+    W: 660, H: 440,
+    params: [
+      { k: 'text', label: 'Document', type: 'area', v: 'Photosynthesis is how plants make food. Leaves take in sunlight using a green pigment called chlorophyll. Roots pull water up from the soil. Tiny holes in the leaves let carbon dioxide in. The plant uses light energy to turn water and carbon dioxide into sugar. Oxygen is released as a by product. That oxygen is what we breathe. Without photosynthesis there would be almost no food chains on land.' },
+      { k: 'size', label: 'Chunk size (words)', min: 8, max: 60, v: 20 },
+      { k: 'ov', label: 'Overlap (words)', min: 0, max: 15, v: 5 },
+      { k: 'mode', label: 'How to cut', type: 'select', v: 'fixed', opts: [['fixed', 'Fixed size windows'], ['sent', 'Whole sentences up to the size']] }
+    ],
+    tips: [
+      { t: 'Play it. Fixed windows of 20 words, each sharing 5 words with the one before.', play: true },
+      { t: 'Cut by sentences instead. Chunks never stop in the middle of a sentence.', set: { mode: 'sent' }, play: true },
+      { t: 'Set overlap to 0. Watch for facts that now sit across a cut.', set: { mode: 'fixed', ov: 0 }, play: true }
+    ],
+    frames(p) {
+      const words = String(p.text).trim().split(/\s+/).filter(Boolean), n = words.length;
+      if (n < 5) throw new Error('Please paste a longer document.');
+      if (p.ov >= p.size) throw new Error('Overlap must be smaller than the chunk size.');
+      const ch = [];
+      if (p.mode === 'fixed') {
+        for (let s = 0; s < n; s += p.size - p.ov) { ch.push([s, Math.min(n, s + p.size)]); if (s + p.size >= n) break; }
+      } else {
+        const sents = []; let st = 0;
+        words.forEach((w, i) => { if (/[.!?]$/.test(w) || i === n - 1) { sents.push([st, i + 1]); st = i + 1; } });
+        let cur = null;
+        sents.forEach(([a, b]) => { if (cur && b - cur[0] <= p.size) cur[1] = b; else { if (cur) ch.push(cur); cur = [a, b]; } });
+        if (cur) ch.push(cur);
+      }
+      const fr = [{ n, ch: [], say: `The document has ${n} words. ${p.mode === 'fixed' ? `We cut windows of ${p.size} words, each starting ${p.size - p.ov} words after the last, so neighbours share ${p.ov} words.` : `We pack whole sentences into each chunk while it stays within ${p.size} words.`}` }];
+      ch.slice(0, 12).forEach((c, i) => fr.push({ n, ch: ch.slice(0, i + 1), words, say: `Chunk ${i + 1}: words ${c[0] + 1} to ${c[1]} (${c[1] - c[0]} words): “${MLZ.esc(words.slice(c[0], c[1]).join(' '))}”` }));
+      const avg = ch.reduce((s, c) => s + c[1] - c[0], 0) / ch.length, stored = ch.reduce((s, c) => s + c[1] - c[0], 0);
+      fr.push({ n, ch: ch.slice(0, 12), words, total: ch.length, end: true, say: `${ch.length} chunks${ch.length > 12 ? ' (the first 12 are drawn)' : ''}, about ${avg.toFixed(1)} words each. We store ${stored} words in total for a ${n} word document (${((stored / n - 1) * 100).toFixed(0)}% extra because of overlap). Smaller chunks give sharper matches but less context per chunk.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 16, w = z.W - 32, X = i => x0 + i / f.n * w;
+      D.text(z.g, `Whole document: ${f.n} words`, x0, 20, { s: 12, b: true, c: c.ink2 });
+      MLZ.rr(z.g, x0, 28, w, 16, 4, { fill: c.line });
+      const rh = Math.min(26, (z.H - 140) / Math.max(1, f.ch.length));
+      f.ch.forEach((ch, i) => {
+        const y = 58 + i * rh, col = MLZ.klass(z, i);
+        MLZ.rr(z.g, X(ch[0]), y, Math.max(4, X(ch[1]) - X(ch[0])), Math.min(18, rh - 4), 4, { fill: col });
+        const lab = `${i + 1}`;
+        D.text(z.g, lab, X(ch[0]) + 6, y + Math.min(18, rh - 4) / 2 + 4, { s: 11, b: true, c: '#fff' });
+        MLZ.rr(z.g, X(ch[0]), 28, Math.max(2, X(ch[1]) - X(ch[0])), 16, 4, { fill: col });
+      });
+      if (f.end) {
+        banner(z, z.H - 42, `${f.total} chunks ready to embed`, true);
+        face(z, z.W - 40, z.H - 64, 13, 'happy');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   RAG 2.1  Hybrid search with reciprocal rank fusion
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { probs } = GAZ;
+  const { banner, face } = CYP;
+  const ids = s => String(s).split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
+  trace('garrf', {
+    title: 'Hybrid search: fuse keyword and vector rankings with RRF',
+    sub: 'Two retrievers ranked the same documents: BM25 (keywords) and a vector search (meaning). Type each ranked list, best first. Reciprocal rank fusion gives every document 1 / (k + rank) from each list and adds them up.',
+    W: 660, H: 420,
+    params: [
+      { k: 'kw', label: 'Keyword (BM25) ranking, best first', type: 'text', v: 'D3 D1 D5 D7' },
+      { k: 'vec', label: 'Vector ranking, best first', type: 'text', v: 'D1 D4 D3 D2' },
+      { k: 'K', label: 'RRF constant k', min: 1, max: 100, v: 60 }
+    ],
+    tips: [
+      { t: 'Play it. D1 and D3 are near the top of both lists, so they win.', play: true },
+      { t: 'Set k to 1. Top ranks now count much more than lower ones.', set: { K: 1 }, play: true },
+      { t: 'A document found by only one retriever can still rank well if it is first there.', set: { kw: 'D9 D1 D5', vec: 'D1 D4 D3', K: 60 }, play: true }
+    ],
+    frames(p) {
+      const A = ids(p.kw), B = ids(p.vec);
+      if (!A.length || !B.length) throw new Error('Type at least one document id in each list.');
+      if (new Set(A).size !== A.length || new Set(B).size !== B.length) throw new Error('Each list should name a document only once.');
+      const all = [...new Set(A.concat(B))], score = {};
+      const fr = [{ A, B, score: {}, say: `Keyword search found ${A.length} documents and vector search found ${B.length}. Their raw scores are on different scales, so we fuse by rank instead.` }];
+      all.forEach(d => {
+        const ra = A.indexOf(d) + 1, rb = B.indexOf(d) + 1, sa = ra ? 1 / (p.K + ra) : 0, sb = rb ? 1 / (p.K + rb) : 0;
+        score[d] = sa + sb;
+        fr.push({ A, B, score: { ...score }, cur: d, say: `<b>${MLZ.esc(d)}</b>: ${ra ? `rank ${ra} in keywords gives 1/(${p.K}+${ra}) = ${sa.toFixed(4)}` : 'not in the keyword list (0)'}, ${rb ? `rank ${rb} in vectors gives 1/(${p.K}+${rb}) = ${sb.toFixed(4)}` : 'not in the vector list (0)'}. Total ${score[d].toFixed(4)}.` });
+      });
+      const best = Object.entries(score).sort((a, b) => b[1] - a[1]);
+      fr.push({ A, B, score, best, end: true, say: `Fused order: ${best.map(b => MLZ.esc(b[0])).join(', ')}. Documents that both retrievers like rise to the top. RRF needs no tuning of score scales, which is why many search engines use it for hybrid search.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const col = (title, L, x) => { D.text(z.g, title, x, 24, { s: 12, b: true, c: c.ink2 }); L.forEach((d, i) => { const on = f.cur === d; MLZ.box(z, x, 34 + i * 34, 120, 28, `${i + 1}. ${d}`, { fill: on ? CYP.tint(z, 'orange') : c.surf, stroke: on ? c.orange : c.line, b: on }); }); };
+      col('Keyword ranking', f.A.slice(0, 9), 16);
+      col('Vector ranking', f.B.slice(0, 9), 150);
+      const items = Object.entries(f.score).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([d, s], i) => ({ label: d, p: s, on: f.best && i === 0 }));
+      if (items.length) { D.text(z.g, 'Fused RRF score', 300, 24, { s: 12, b: true, c: c.ink2 }); probs(z, items, 290, 34, 360, 34, { fmt: v => v.toFixed(4), lw: 60 }); }
+      if (f.end) { banner(z, z.H - 42, `Top after fusion: ${f.best[0][0]}`, true); face(z, z.W - 40, z.H - 64, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   RAG 2.2  Retrieval metrics: precision at k, recall at k, MRR
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const ids = s => String(s).split(/[\s,]+/).map(t => t.trim()).filter(Boolean);
+  trace('garagmet', {
+    title: 'Is retrieval finding the right chunks? Precision, recall and MRR',
+    sub: 'For one test question, type the chunk ids the retriever returned (best first) and the ids a person marked as truly relevant. Each step checks one returned chunk, then the scores are worked out.',
+    W: 660, H: 380,
+    params: [
+      { k: 'got', label: 'Retrieved, best first', type: 'text', v: 'c7 c2 c9 c4 c1' },
+      { k: 'rel', label: 'Truly relevant', type: 'text', v: 'c2 c4 c8' },
+      { k: 'k', label: 'Cut off k', min: 1, max: 10, v: 5 }
+    ],
+    tips: [
+      { t: 'Play it. The first relevant chunk is at rank 2, so the reciprocal rank is 1/2.', play: true },
+      { t: 'Use k = 3. Precision and recall now only look at the top 3.', set: { k: 3 }, play: true },
+      { t: 'A perfect retriever: relevant chunks first.', set: { got: 'c2 c4 c8 c1 c3', k: 3 }, play: true }
+    ],
+    frames(p) {
+      const G = ids(p.got).slice(0, p.k), R = new Set(ids(p.rel));
+      if (!G.length || !R.size) throw new Error('Type at least one id in each box.');
+      const marks = [], fr = [{ G, marks: [], say: `We keep the top ${G.length} retrieved chunks and compare them with the ${R.size} relevant ones: ${[...R].join(', ')}.` }];
+      G.forEach((g, i) => { marks.push(R.has(g)); fr.push({ G, marks: marks.slice(), say: `Rank ${i + 1}: <b>${MLZ.esc(g)}</b> is ${R.has(g) ? 'relevant, a hit.' : 'not relevant.'}` }); });
+      const hits = marks.filter(Boolean).length, first = marks.indexOf(true);
+      const P = hits / G.length, Rc = hits / R.size, rr = first < 0 ? 0 : 1 / (first + 1);
+      fr.push({ G, marks, m: { P, Rc, rr, hit: hits > 0 }, end: true, say: `Precision@${G.length} = ${hits}/${G.length} = <b>${P.toFixed(2)}</b> (how much of what we returned was useful). Recall@${G.length} = ${hits}/${R.size} = <b>${Rc.toFixed(2)}</b> (how much of the useful material we found). Reciprocal rank = ${first < 0 ? '0, no hit' : '1/' + (first + 1)} = <b>${rr.toFixed(2)}</b>. Averaged over many questions this is MRR.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.G.length, bw = Math.min(110, (z.W - 32) / n - 8);
+      D.text(z.g, 'Retrieved chunks, best first', 16, 24, { s: 12, b: true, c: c.ink2 });
+      f.G.forEach((g, i) => {
+        const m = f.marks[i], x = 16 + i * (bw + 8);
+        MLZ.box(z, x, 36, bw, 44, g, { fill: m === undefined ? c.surf : CYP.tint(z, m ? 'green' : 'red'), stroke: m === undefined ? c.line : m ? c.green : c.red, b: true, s: 14 });
+        D.text(z.g, 'rank ' + (i + 1), x + bw / 2, 98, { a: 'center', s: 11, c: c.ink2 });
+      });
+      const relT = 'Truly relevant: ' + String(z.p.rel).split(/[\s,]+/).filter(Boolean).join(', ');
+      D.text(z.g, relT, 16, 252, { s: MLZ.fit(z.g, relT, z.W - 80, 13, { b: true }), b: true, c: c.green });
+      if (f.m) {
+        [['Precision', f.m.P], ['Recall', f.m.Rc], ['Reciprocal rank', f.m.rr]].forEach(([t, v], i) => {
+          const x = 16 + i * 210;
+          MLZ.box(z, x, 130, 196, 90, '', { fill: c.surf });
+          D.text(z.g, t, x + 98, 158, { a: 'center', s: 13, b: true, c: c.ink2 });
+          D.text(z.g, v.toFixed(2), x + 98, 200, { a: 'center', s: 28, b: true, c: v >= 0.66 ? c.green : v > 0 ? c.orange : c.red });
+        });
+        banner(z, z.H - 42, f.m.hit ? 'At least one relevant chunk retrieved' : 'No relevant chunk retrieved', f.m.hit);
+        face(z, z.W - 40, z.H - 64, 13, f.m.hit ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   RAG 2.3  Corrective RAG: grade what was retrieved, then decide what to do
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { pills } = GAZ;
+  const { banner, face } = CYP;
+  const NODES = ['Retrieve', 'Grade', 'Decide', 'Fix', 'Generate', 'Check'];
+  trace('gacrag', {
+    title: 'Corrective RAG: grade the retrieved chunks before answering',
+    sub: 'A grader (a small model or a reranker) gives each retrieved chunk a relevance score from 0 to 1. Type the scores. Chunks above the threshold are kept. If none pass, the system rewrites the query and searches again, here on the web, or admits it does not know.',
+    W: 660, H: 400,
+    params: [
+      { k: 'sc', label: 'Relevance score of each retrieved chunk', type: 'text', v: '0.82 0.35 0.20' },
+      { k: 't', label: 'Keep threshold', min: 0.3, max: 0.9, step: 0.05, v: 0.6 },
+      { k: 'web', label: 'Allow a web search fallback', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it. One strong chunk passes, the weak ones are dropped before the answer.', play: true },
+      { t: 'All chunks are weak. The system rewrites the query and searches the web.', set: { sc: '0.31 0.22 0.15' }, play: true },
+      { t: 'Weak chunks and no web fallback: the safe answer is “I do not know”.', set: { sc: '0.31 0.22 0.15', web: false }, play: true }
+    ],
+    frames(p) {
+      const S = String(p.sc).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!S.length || S.some(v => isNaN(v) || v < 0 || v > 1)) throw new Error('Type scores between 0 and 1, for example 0.8 0.3');
+      if (S.length > 5) throw new Error('Please type at most 5 scores.');
+      const fr = [{ S, act: 0, say: `Retrieve: the first search returned ${S.length} chunks.` }];
+      const keep = S.map(v => v >= p.t);
+      fr.push({ S, keep, act: 1, say: `Grade: compare each score with the threshold ${p.t}. Kept: ${keep.filter(Boolean).length}, dropped: ${keep.filter(v => !v).length}. Dropping weak chunks stops off topic text from confusing the answer.` });
+      const any = keep.some(Boolean);
+      if (any) {
+        fr.push({ S, keep, act: 2, path: 'ok', say: 'Decide: at least one chunk is relevant, so go straight to generation with only the kept chunks.' });
+        fr.push({ S, keep, act: 4, path: 'ok', say: 'Generate: answer from the kept chunks with citations.' });
+        fr.push({ S, keep, act: 5, path: 'ok', end: true, good: true, say: 'Check: a final pass confirms every claim in the answer is supported by a kept chunk. Done.' });
+      } else if (p.web) {
+        fr.push({ S, keep, act: 2, path: 'fix', say: 'Decide: nothing passed. The knowledge base probably does not hold the answer, or the query was worded badly.' });
+        fr.push({ S, keep, act: 3, path: 'fix', say: 'Fix: rewrite the question into a clearer search query and run a web search for fresh sources.' });
+        fr.push({ S, keep, act: 4, path: 'fix', say: 'Generate: answer from the new sources, and say they came from the web.' });
+        fr.push({ S, keep, act: 5, path: 'fix', end: true, good: true, say: 'Check: confirm the answer is supported by the new sources. Corrective RAG (Yan and colleagues, 2024) follows this pattern.' });
+      } else {
+        fr.push({ S, keep, act: 2, path: 'none', end: true, good: false, say: 'Decide: nothing passed and no other source is allowed. The safe answer is “I could not find this in our documents”, which is better than a confident guess.' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, y = 40, w = 92, gap = (z.W - 32 - NODES.length * w) / (NODES.length - 1);
+      NODES.forEach((n, i) => {
+        const x = 16 + i * (w + gap), skip = (i === 3 && f.path === 'ok') || (i > 2 && f.path === 'none'), on = i === f.act, done = i < f.act && !skip;
+        MLZ.box(z, x, y, w, 40, n, { fill: on ? CYP.tint(z, 'blue') : done ? CYP.tint(z, 'green', 0.15) : c.surf, stroke: on ? c.cv : skip ? c.line : done ? c.green : c.line, b: on, dash: skip ? [4, 4] : undefined });
+        if (i < NODES.length - 1) D.arrow(z.g, x + w + 2, y + 20, x + w + gap - 2, y + 20, c.ink2, 1.5);
+      });
+      D.text(z.g, 'Retrieved chunks and their relevance scores', 16, 124, { s: 12, b: true, c: c.ink2 });
+      f.S.forEach((v, i) => {
+        const x = 16 + i * 120, k = f.keep ? f.keep[i] : undefined;
+        MLZ.box(z, x, 134, 110, 52, '', { fill: k === undefined ? c.surf : CYP.tint(z, k ? 'green' : 'red'), stroke: k === undefined ? c.line : k ? c.green : c.red });
+        D.text(z.g, 'chunk ' + (i + 1), x + 55, 154, { a: 'center', s: 11, c: c.ink2 });
+        D.text(z.g, v.toFixed(2) + (k === undefined ? '' : k ? ' keep' : ' drop'), x + 55, 176, { a: 'center', s: 14, b: true, c: c.ink });
+      });
+      if (f.keep) D.text(z.g, `Keep a chunk when its score is at least ${z.p.t}`, 16, 214, { s: 12, b: true, c: c.ink2 });
+      if (f.end) { banner(z, z.H - 42, f.path === 'ok' ? 'Answered from relevant chunks' : f.path === 'fix' ? 'Answered after a corrective search' : 'Honest “I do not know”', f.good !== false ? true : undefined); face(z, z.W - 40, z.H - 64, 13, f.good !== false ? 'happy' : 'think'); }
+    }
+  });
+})();

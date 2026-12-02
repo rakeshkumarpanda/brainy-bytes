@@ -21,13 +21,17 @@ from pykit import show
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODELS = {'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5', 'haiku': 'claude-haiku-5-5'}
 _cat = None
+# chapters of this subject that later parts add: links to them are allowed before they are built, and the final full
+# build checks every one of them against the catalog again
+PLANNED = {'ga-agent', 'ga-patterns', 'ga-multi', 'ga-mcp', 'ga-frameworks', 'ga-finetune', 'ga-lora', 'ga-align',
+           'ga-local', 'ga-multimodal', 'ga-eval', 'ga-guard', 'ga-llmops', 'ga-serve', 'ga-cases', 'ga-careers'}
 
 
 def see(sid, tid, title, why):
     global _cat
     if _cat is None:
         _cat = open(os.path.join(ROOT, 'data', 'catalog.js'), encoding='utf-8').read()
-    if not re.search(r'id: ["\']' + re.escape(tid) + r'["\']', _cat):
+    if not re.search(r'id: ["\']' + re.escape(tid) + r'["\']', _cat) and not (sid == 'genai' and tid in PLANNED):
         raise SystemExit(f'see(): topic {tid} of subject {sid} is not in data/catalog.js')
     return (f'<div class="ml-link ga-see"><div><b>{title}</b><span>{why}</span></div>'
             f'<a class="ck-nb-a" href="../../subject.html?s={sid}&amp;t={tid}" target="_top">Open that chapter</a></div>')
