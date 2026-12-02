@@ -11805,6 +11805,30 @@ function ehWebModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-w3", title: "Logins, design and watching", emoji: "3", step: 3, part: "web", level: "Defending web applications", blurb: "Authentication, secure design, integrity, logging, error handling and watching applications in production.", topics: [
+      { id: "eh-auth", title: "Authentication and session defence: passwords, MFA, passkeys and safe sessions (OWASP A07:2025)", emoji: "3.1", page: "content/ethical-hacking/eh-auth.html",
+        summary: "Why sign in is targeted, modern password rules, MFA and passkeys, throttling, sessions, recovery, setup, detection and team roles.",
+        keywords: ["authentication", "MFA", "passkey", "credential stuffing", "session", "NIST SP 800-63B-4"],
+        minutes: 80, counts: {"lessons": 11, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "A07: why sign in is still where many breaches start", emoji: "", group: "Lesson", keywords: ["authentication", "A07:2025", "credential stuffing", "password reuse", "infostealer", "Snowflake", "UNC5537", "Mandiant", "account takeover", "MFA"] },
+        { id: "passwords", title: "Passwords done right: NIST SP 800-63B-4", emoji: "", group: "Lesson", keywords: ["NIST SP 800-63B-4", "password length", "passphrase", "composition rules", "password rotation", "breached password", "blocklist", "Have I Been Pwned", "k-anonymity", "password manager"] },
+        { id: "mfa", title: "Second factors and passkeys", emoji: "", group: "Lesson", keywords: ["MFA", "multi factor authentication", "SMS", "SIM swap", "TOTP", "RFC 6238", "authenticator app", "push fatigue", "number matching", "passkey", "WebAuthn", "FIDO2", "security key", "phishing resistant"] },
+        { id: "throttle", title: "Throttling, lockout and bot defence", emoji: "", group: "Lesson", keywords: ["rate limiting", "throttling", "lockout", "CAPTCHA", "credential stuffing", "device fingerprint", "user enumeration", "generic error message", "new device alert"] },
+        { id: "sessions", title: "Sessions: ids, rotation and timeouts", emoji: "", group: "Lesson", keywords: ["session", "session id", "session fixation", "rotation", "idle timeout", "absolute timeout", "sign out", "JWT", "token revocation", "HttpOnly", "Secure", "SameSite"] },
+        { id: "recovery", title: "Account recovery and help desk safety", emoji: "", group: "Lesson", keywords: ["account recovery", "forgot password", "reset token", "help desk", "social engineering", "MFA reset", "verification", "notification"] },
+        { id: "setup", title: "Setting it up", emoji: "", group: "Lesson", keywords: ["setup", "Keycloak", "Entra ID", "Okta", "py_webauthn", "SimpleWebAuthn", "Pwned Passwords API", "django-axes", "express-rate-limit", "limit_req_zone"] },
+        { id: "detect", title: "Detecting account attacks", emoji: "", group: "Lesson", keywords: ["detection", "impossible travel", "new device", "MFA fatigue", "T1110.004", "T1078", "T1621", "T1539", "identity provider", "SIEM"] },
+        { id: "teams", title: "Red, Blue and Purple on authentication", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "Juice Shop", "Keycloak"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "passwordless"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

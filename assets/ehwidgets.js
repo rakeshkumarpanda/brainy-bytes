@@ -873,3 +873,76 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 3.1  One sign in attempt through throttling, password, second factor and session
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const WHO = {
+    owner: 'Ravi himself, on his own phone',
+    busy: 'Leaked password, one busy address',
+    spread: 'Leaked password, many addresses',
+    lookalike: 'Look alike site caught password and code'
+  };
+  const MFA = { none: 'Password only', otp: 'Password plus a one time code', passkey: 'Passkey (WebAuthn)' };
+  trace('ehlogin', {
+    title: 'Is this really Ravi signing in? Follow one attempt through four checks',
+    sub: 'Ravi reused his password on another site that was breached. Choose who is trying to sign in to his account and how the site checks sign ins. Green means a check did its job, orange means it could not tell, red means it let the wrong person through.',
+    W: 660, H: 330,
+    params: [
+      { k: 'who', label: 'Who is signing in', type: 'select', v: 'spread', opts: Object.entries(WHO) },
+      { k: 'mfa', label: 'How the site checks sign ins', type: 'select', v: 'none', opts: Object.entries(MFA) }
+    ],
+    tips: [
+      { t: 'Play with password only and attempts spread over many addresses. Each address tries just once, so throttling does not notice, and the leaked password works.', play: true },
+      { t: 'Add a one time code. The password alone is no longer enough, so the attempt stops at the second factor check.', set: { mfa: 'otp' }, play: true },
+      { t: 'Choose the look alike site. A typed code can be passed on, but a passkey only answers the real site’s address, so it cannot be tricked.', set: { who: 'lookalike', mfa: 'passkey' }, play: true }
+    ],
+    frames(p) {
+      const who = WHO[p.who] ? p.who : 'spread', m = MFA[p.mfa] ? p.mfa : 'none', real = who === 'owner';
+      const res = [];
+      const fr = [{ who, m, res: [], say: `${who === 'owner' ? 'Ravi himself' : who === 'lookalike' ? 'Someone who tricked Ravi into typing his password and code on a look alike site' : 'Someone holding Ravi’s leaked password, ' + (who === 'busy' ? 'from one very busy address,' : 'spread over many addresses,')} tries to sign in to Ravi’s account. The site uses: <b>${MFA[m]}</b>.` }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ who, m, res: res.slice(), say }); return st === 'ok' || st === 'warn'; };
+      let ok;
+      if (who === 'busy') ok = add('ok', '400 tries from one address: blocked.', 'Check 1, throttling: this address sent 400 sign in attempts for many different accounts in ten minutes. The rate limit blocks it and an alert fires. Defenders call this pattern credential stuffing.');
+      else ok = add(real ? 'ok' : 'warn', real ? 'Normal rate.' : 'One try per address: passes.', real ? 'Check 1, throttling: one attempt from Ravi’s usual phone. Normal.' : 'Check 1, throttling: each address tries only once, so a simple per address limit does not notice. Wider signals, such as many failures across the whole site, are needed here.');
+      if (who === 'busy') {
+        fr.push({ who, m, res: res.slice(), end: 'stop', say: 'Stopped at the door. Rate limits per address and per account, plus alerts on failure spikes, catch noisy credential stuffing early.' });
+        return fr;
+      }
+      add(real ? 'ok' : 'bad', real ? 'Correct.' : 'Leaked password works.', real ? 'Check 2, password: correct.' : 'Check 2, password: the password is correct, because Ravi reused it and it leaked from another site. A password alone cannot tell Ravi from someone holding a copy. A check against known breached passwords would have warned Ravi to change it.');
+      if (m === 'none') {
+        add(real ? 'ok' : 'bad', 'Not asked.', 'Check 3, second factor: the site does not ask for one.');
+      } else if (m === 'otp') {
+        if (who === 'lookalike') add('bad', 'Code passed on.', 'Check 3, one time code: Ravi typed his code into the look alike site, which passed it on within seconds. Typed codes are much better than nothing, but they can be relayed.');
+        else add(real ? 'ok' : 'ok', real ? 'Code correct.' : 'No code: refused.', real ? 'Check 3, one time code: Ravi types the code from his app. Correct.' : 'Check 3, one time code: the person does not have Ravi’s phone, so there is no code. Refused.');
+      } else {
+        add('ok', real ? 'Passkey signs for this site.' : who === 'lookalike' ? 'Wrong site: passkey refuses.' : 'No passkey: refused.', real ? 'Check 3, passkey: Ravi’s phone signs a challenge for this exact site after he unlocks it. Correct, and there was nothing to type.' : who === 'lookalike' ? 'Check 3, passkey: a passkey is tied to the real site’s address. On the look alike site there is no passkey to use, and nothing typed can be passed on. Phishing resistant.' : 'Check 3, passkey: the person does not have Ravi’s device, so nothing can sign the challenge. Refused.');
+      }
+      const through = real || m === 'none' || (m === 'otp' && who === 'lookalike');
+      if (through) add(real ? 'ok' : 'bad', real ? 'New session, safe flags.' : 'Session given away.', real ? 'Check 4, session: a brand new random session id is issued, the cookie is HttpOnly, Secure and SameSite, and it expires after a set idle time.' : 'Check 4, session: a valid session is issued to the wrong person. Now only later detection, such as a new device alert to Ravi, can help.');
+      else add('', 'Not reached.', 'Check 4, session: never reached, because the attempt was refused.');
+      fr.push({ who, m, res: res.slice(), end: real ? 'ok' : through ? 'bad' : 'stop', say: real ? 'Ravi is in, with little effort. Good sign in security is strong for attackers and easy for the real person.' : through ? `The account was taken over. Fix: ${m === 'none' ? 'add a second factor, ideally passkeys, and check passwords against breach lists.' : 'move to phishing resistant passkeys, and alert users about new devices.'}` : 'Refused, logged, and Ravi gets a message that someone tried his password, so he can change it.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Throttling', 'Password', 'Second factor', 'Session'];
+      MLZ.wrap(z.g, `${WHO[f.who]}  ·  ${MFA[f.m]}`, 16, 22, z.W - 32, { s: 12.5, b: true, c: c.ink, lh: 15 });
+      const w = 140, gap = 16, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, nm, r ? r[1] : (f.end ? 'Not reached.' : 'Waiting.'), r ? r[0] : '');
+        if (i < 3) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 6);
+      });
+      if (f.end) {
+        const ok = f.end !== 'bad';
+        MLZ.box(z, 16, 222, z.W - 32, 34, f.end === 'ok' ? 'auth: user=ravi result=success factor=' + f.m + ' device=known' : f.end === 'stop' ? 'auth: user=ravi result=refused, user notified' : 'auth: user=ravi result=success device=NEW (not Ravi)', { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 276, f.end === 'ok' ? 'Ravi signed in' : f.end === 'stop' ? 'Takeover stopped' : 'Account taken over', ok);
+        face(z, z.W - 26, 198, 13, ok ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
