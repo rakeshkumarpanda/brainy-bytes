@@ -1377,3 +1377,78 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Identity 1.1  How a password is stored, and what that means if the database ever leaks
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* a pretend hash for the picture only (FNV-1a, 32 bit, repeated). It is NOT a real password hash. */
+  function fnv(s) { let h = 0x811c9dc5; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+  const hex = (s, n) => { let out = '', x = s; while (out.length < n) { const h = fnv(x).toString(16).padStart(8, '0'); out += h; x = h + s; } return out.slice(0, n); };
+  const METHOD = {
+    plain: { label: 'Plain text (never do this)', cost: 'none', leak: 'Every password can be read at once.', st: 'bad' },
+    fast: { label: 'Fast hash, no salt (SHA-256)', cost: 'tiny', leak: 'Same passwords give the same value, and fast guessing works.', st: 'bad' },
+    salted: { label: 'Fast hash with a salt', cost: 'tiny', leak: 'Each password must be guessed separately, but guesses are cheap.', st: 'ask' },
+    argon: { label: 'Argon2id with a salt (recommended)', cost: 'slow and memory heavy on purpose', leak: 'Each guess is slow and needs lots of memory, so long passwords stay safe.', st: 'ok' }
+  };
+  const SALTS = ['q3Vx9a', 'Lm2Pz7'];
+  const DOLLAR = String.fromCharCode(36);
+  function stored(m, pw, i) {
+    if (m === 'plain') return pw;
+    if (m === 'fast') return ['sha256', hex('sha' + pw, 24)].join(DOLLAR);
+    if (m === 'salted') return ['sha256', SALTS[i], hex('sha' + SALTS[i] + pw, 18)].join(DOLLAR);
+    return ['', 'argon2id', 'm=19456,t=2', SALTS[i], hex('a2' + SALTS[i] + pw, 12)].join(DOLLAR);
+  }
+  trace('ehhash', {
+    title: 'Two people, one password: what does the database actually keep?',
+    sub: 'Asha and Ravi both chose the same password. Type it, choose how the site stores passwords, and see what would be exposed if the database leaked. The values shown are pretend, made for the picture.',
+    W: 660, H: 310,
+    params: [
+      { k: 'pw', label: 'Password both people chose', type: 'text', v: 'sunshine2024' },
+      { k: 'm', label: 'How the site stores passwords', type: 'select', v: 'fast', opts: Object.entries(METHOD).map(([k, v]) => [k, v.label]) }
+    ],
+    tips: [
+      { t: 'Play the fast hash with no salt. Asha and Ravi get identical stored values, so anyone reading the leak sees they share a password.', play: true },
+      { t: 'Switch to Argon2id. Each person gets a random salt, so the stored values look unrelated, and each guess costs real time and memory.', set: { m: 'argon' }, play: true },
+      { t: 'Try plain text. Nothing protects the passwords at all. Sadly this still happens.', set: { m: 'plain' }, play: true }
+    ],
+    frames(p) {
+      const pw = String(p.pw).slice(0, 24) || 'sunshine2024', m = METHOD[p.m] ? p.m : 'fast', M = METHOD[m];
+      const a = stored(m, pw, 0), r = stored(m, pw, 1), same = a === r;
+      return [
+        { m, pw, say: `Asha signs up with <code>${MLZ.esc(pw)}</code>. The site stores it using: <b>${M.label}</b>.` },
+        { m, pw, a, say: m === 'plain' ? 'The database keeps the password exactly as typed.' : m === 'fast' ? 'A fast hash turns it into a fixed length value. Fast is good for checking files, bad for passwords.' : m === 'salted' ? `A random salt, <code>${SALTS[0]}</code>, is added before hashing and stored next to the result.` : 'Argon2id mixes in a random salt and deliberately uses 19 MiB of memory and two passes, the OWASP minimum settings.' },
+        { m, pw, a, r, same, say: same ? 'Ravi chose the same password, and gets exactly the same stored value. Matching values reveal shared passwords, and lists of pre computed hashes match them instantly.' : 'Ravi chose the same password, but Ravi's salt is different, so Ravi's stored value looks completely different. Nobody can see they share a password.' },
+        { m, pw, a, r, same, end: M.st, say: `If the database ever leaks: ${M.leak} Work needed per guess: ${M.cost}.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, M = METHOD[f.m];
+      D.text(z.g, M.label, 16, 24, { s: 13, b: true, c: c.ink });
+      const row = (y, who, val, show) => {
+        MLZ.rr(z.g, 14, y, z.W - 28, 46, 8, { fill: c.surf, stroke: c.line });
+        D.text(z.g, who, 26, y + 18, { s: 12.5, b: true, c: c.ink });
+        D.text(z.g, `password: ${f.pw}`, 26, y + 36, { s: 11.5, c: c.ink2 });
+        if (show) {
+          const s = MLZ.fit(z.g, val, z.W - 220 - 26, 12, { mono: true });
+          D.text(z.g, 'stored:', 200, y + 18, { s: 11, c: c.ink2 });
+          D.text(z.g, val, 200, y + 36, { s, mono: true, b: true, c: f.m === 'plain' ? c.red : c.ink });
+        }
+      };
+      row(40, 'Asha', f.a, !!f.a);
+      if (f.a) row(98, 'Ravi', f.r, !!f.r);
+      if (f.r) {
+        const y = 160;
+        MLZ.rr(z.g, 14, y, z.W - 28, 36, 8, { fill: tint(z, f.same ? 'red' : 'green', 0.16), stroke: c.line });
+        D.text(z.g, f.same ? 'Identical stored values: the leak shows they share a password' : 'Different stored values: shared passwords stay hidden', z.W / 2, y + 22, { a: 'center', s: 12.5, b: true, c: c.ink });
+      }
+      if (f.end) {
+        MLZ.wrap(z.g, `If leaked: ${M.leak}`, 16, 220, z.W - 80, { s: 12, c: c.ink, lh: 16 });
+        banner(z, 262, f.end === 'ok' ? 'Stored the recommended way' : f.end === 'ask' ? 'Better, but still too fast' : 'Unsafe storage', f.end === 'ok' ? true : f.end === 'bad' ? false : undefined);
+        face(z, z.W - 32, 226, 14, f.end === 'ok' ? 'happy' : f.end === 'bad' ? 'sad' : 'think');
+      }
+    }
+  });
+})();
