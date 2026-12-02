@@ -1007,3 +1007,80 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 3.3  A WAF adds up an anomaly score for one request (a simplified model of CRS anomaly scoring)
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const REQ = {
+    chairs: { label: 'Search: garden chairs', line: 'GET /search?q=garden+chairs' },
+    obrien: { label: 'Sign up: name O’Brien-Smith', line: "POST /signup  name=O'Brien-Smith" },
+    tag: { label: 'Comment: Fish <b>and</b> chips', line: 'POST /comment  text=Fish <b>and</b> chips' }
+  };
+  /* rule family, the paranoia level where it starts, score, which requests it matches */
+  const RULES = [
+    ['HTML tag inside a form field', 1, 5, ['tag']],
+    ['Quote character in a field', 2, 3, ['obrien']],
+    ['Many special characters in one field', 3, 2, ['obrien', 'tag']],
+    ['Very long parameter value', 1, 3, []]
+  ];
+  const LIMIT = 5;
+  trace('ehwaf', {
+    title: 'Will the WAF let this request through? Watch the anomaly score add up',
+    sub: 'A web application firewall checks each request against groups of rules. Each match adds points, and at 5 points the request counts as an attack. This is a simplified model of how the OWASP Core Rule Set scores requests. Choose an ordinary request, a paranoia level and a mode.',
+    W: 660, H: 292,
+    params: [
+      { k: 'req', label: 'Request from a real customer', type: 'select', v: 'obrien', opts: Object.entries(REQ).map(([k, v]) => [k, v.label]) },
+      { k: 'pl', label: 'Paranoia level (how strict)', type: 'select', v: '3', opts: [['1', 'Level 1 (default, few false alarms)'], ['2', 'Level 2'], ['3', 'Level 3 (strict)']] },
+      { k: 'mode', label: 'WAF mode', type: 'select', v: 'block', opts: [['detect', 'Detection only (log, never block)'], ['block', 'Blocking']] }
+    ],
+    tips: [
+      { t: 'Play O’Brien-Smith at level 3 in blocking mode. Two strict rules match an ordinary name, the score reaches 5, and a real customer is blocked. That is a false positive.', play: true },
+      { t: 'Drop to level 1. The strict rules are off, the score stays 0, and the customer signs up.', set: { pl: '1' }, play: true },
+      { t: 'Choose the comment with a bold tag in detection only mode. It scores 5 and is logged, but not blocked, which is how teams tune a WAF before switching blocking on.', set: { req: 'tag', pl: '1', mode: 'detect' }, play: true }
+    ],
+    frames(p) {
+      const r = REQ[p.req] ? p.req : 'obrien', pl = +p.pl || 1, mode = p.mode === 'detect' ? 'detect' : 'block';
+      const rows = []; let score = 0;
+      const fr = [{ r, pl, mode, rows: [], score, say: `A request arrives: <code>${MLZ.esc(REQ[r].line)}</code>. It is from a real customer. The WAF runs the rule groups that are switched on at paranoia level ${pl}.` }];
+      RULES.forEach(([name, lvl, pts, hits]) => {
+        const on = pl >= lvl, hit = on && hits.includes(r);
+        if (hit) score += pts;
+        rows.push({ name, on, hit, pts, lvl });
+        fr.push({ r, pl, mode, rows: rows.slice(), score, say: !on ? `“${name}” only runs from level ${lvl}, so it is skipped.` : hit ? `“${name}” matches and adds ${pts} points. Score now ${score}.` : `“${name}” runs and does not match.` });
+      });
+      const over = score >= LIMIT;
+      const end = !over ? 'pass' : mode === 'detect' ? 'logged' : 'blocked';
+      fr.push({ r, pl, mode, rows: rows.slice(), score, end, say: !over ? `Total ${score}, below ${LIMIT}. The request goes through.` : mode === 'detect' ? `Total ${score}, at or above ${LIMIT}. In detection only mode the WAF logs it and lets it through, so the team can review before blocking anything.` : `Total ${score}, at or above ${LIMIT}. The WAF blocks it with 403. This request was from a real customer, so it is a false positive. Fix: tune with a narrow exclusion for this field, or lower the paranoia level, and test again.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = z.W;
+      MLZ.box(z, 14, 12, W - 28, 30, REQ[f.r].line, { mono: true, s: 12, fill: c.surf, r: 8 });
+      const top = 58, rh = 34;
+      f.rows.forEach((row, i) => {
+        const y = top + i * rh;
+        MLZ.rr(z.g, 14, y, 420, rh - 6, 7, { fill: !row.on ? c.surf : row.hit ? tint(z, 'red', 0.18) : tint(z, 'green', 0.14), stroke: c.line });
+        D.text(z.g, row.name, 24, y + 18, { s: 12, b: row.hit, c: row.on ? c.ink : c.ink2 });
+        D.text(z.g, !row.on ? `off below L${row.lvl}` : row.hit ? `+${row.pts}` : '0', 424, y + 18, { a: 'right', s: 12, b: true, c: !row.on ? c.ink2 : row.hit ? c.red : c.green });
+      });
+      /* score bar */
+      const bx = 460, by = 62, bw = W - 14 - bx, bh = 22, max = 10;
+      D.text(z.g, `Anomaly score: ${f.score}`, bx, by - 8, { s: 12.5, b: true, c: c.ink });
+      MLZ.rr(z.g, bx, by, bw, bh, 6, { fill: c.surf, stroke: c.line });
+      if (f.score > 0) MLZ.rr(z.g, bx, by, Math.max(10, bw * Math.min(f.score, max) / max), bh, 6, { fill: f.score >= LIMIT ? c.red : c.orange });
+      const tx = bx + bw * LIMIT / max;
+      D.line(z.g, tx, by - 4, tx, by + bh + 4, c.ink, 2);
+      D.text(z.g, `limit ${LIMIT}`, tx, by + bh + 16, { a: 'center', s: 11, c: c.ink2 });
+      D.text(z.g, `Level ${f.pl}  ·  ${f.mode === 'detect' ? 'detection only' : 'blocking'}`, bx, by + bh + 40, { s: 12, c: c.ink2 });
+      if (f.end) {
+        const good = f.end !== 'blocked';
+        MLZ.box(z, 14, 202, W - 28, 32, f.end === 'pass' ? 'waf: score=' + f.score + ' action=pass' : f.end === 'logged' ? 'waf: score=' + f.score + ' action=log_only (review)' : 'waf: score=' + f.score + ' action=block status=403 (customer complaint)', { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 252, f.end === 'pass' ? 'Customer served' : f.end === 'logged' ? 'Logged for tuning, not blocked' : 'Real customer blocked: false positive', good);
+        face(z, W - 40, 150, 14, good ? 'happy' : 'sad');
+      }
+    }
+  });
+})();

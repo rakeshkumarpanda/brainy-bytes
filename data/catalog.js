@@ -11849,6 +11849,27 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-waf", title: "WAF, rate limits and application monitoring: the OWASP Core Rule Set in practice", emoji: "3.3", page: "content/ethical-hacking/eh-waf.html",
+        summary: "What a WAF does, CRS scoring and paranoia levels, rollout and tuning, rate limits and APIs, monitoring signals, a lab setup, detection and team roles.",
+        keywords: ["WAF", "CRS", "anomaly scoring", "rate limiting", "monitoring", "virtual patching"],
+        minutes: 75, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why a WAF, and what it can and cannot do", emoji: "", group: "Lesson", keywords: ["WAF", "web application firewall", "virtual patching", "defence in depth", "monitoring", "false positive", "limitations of WAF"] },
+        { id: "crs", title: "The OWASP Core Rule Set: scoring and paranoia levels", emoji: "", group: "Lesson", keywords: ["OWASP Core Rule Set", "CRS", "anomaly scoring", "inbound threshold", "paranoia level", "ModSecurity", "Coraza", "false positives"] },
+        { id: "tune", title: "Rolling out and tuning a WAF", emoji: "", group: "Lesson", keywords: ["detection only", "DetectionOnly", "tuning", "rule exclusion", "ruleRemoveTargetById", "false positive", "virtual patch", "rollout"] },
+        { id: "rate", title: "Rate limits, bots and API protection", emoji: "", group: "Lesson", keywords: ["rate limiting", "token bucket", "429", "Nginx limit_req", "bot management", "scraping", "DDoS", "CDN", "OWASP API Security Top 10 2023", "API inventory", "unrestricted resource consumption"] },
+        { id: "monitor", title: "Application monitoring: health and security together", emoji: "", group: "Lesson", keywords: ["monitoring", "four golden signals", "latency", "traffic", "errors", "saturation", "SRE", "p95", "5xx", "401", "403", "dashboards", "anomaly detection", "z score"] },
+        { id: "setup", title: "Setting up a WAF in your home lab", emoji: "", group: "Lesson", keywords: ["setup", "Docker", "owasp/modsecurity-crs", "BACKEND", "MODSEC_RULE_ENGINE", "DetectionOnly", "Juice Shop", "Coraza", "docker network"] },
+        { id: "detect", title: "Turning WAF and monitoring data into detections", emoji: "", group: "Lesson", keywords: ["detection", "SIEM", "T1595.002", "T1190", "T1498", "T1499", "probing", "virtual patch"] },
+        { id: "teams", title: "Red, Blue and Purple on the WAF", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "lab"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
