@@ -8,6 +8,7 @@ window.LH_SEARCH_MANIFEST = {
  "cyber-security": "c9c07c0e65",
  "deep-learning": "2bd9bab3ac",
  "dsa": "55ca68e39b",
+ "ethical-hacking": "80148add7e",
  "git": "a0a405282f",
  "java": "4bcd2c3647",
  "javascript": "fd883ba108",
