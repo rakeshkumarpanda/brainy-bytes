@@ -12441,6 +12441,26 @@ function ehPurpleModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-metrics", title: "Security metrics and reporting: good measures, risk in money and board reports", emoji: "2.2", page: "content/ethical-hacking/eh-metrics.html",
+        summary: "Why metrics matter, the four tests, a core set, risk in money, reporting to audiences, a first scorecard and team roles.",
+        keywords: ["metrics", "KPIs", "MTTD", "ALE", "board report", "vanity metrics"],
+        minutes: 70, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why security needs good numbers", emoji: "", group: "Lesson", keywords: ["security metrics", "reporting", "board", "SEC 2023", "Item 106", "NIST SP 800-55", "IBM Cost of a Data Breach 2024", "4.88 million", "258 days"] },
+        { id: "good", title: "What makes a good metric", emoji: "", group: "Lesson", keywords: ["good metrics", "vanity metrics", "activity metrics", "outcome metrics", "coverage metrics", "speed metrics", "actionable", "gaming"] },
+        { id: "core", title: "A core set of metrics for most teams", emoji: "", group: "Lesson", keywords: ["KPIs", "targets", "RAG status", "MFA coverage", "EDR coverage", "KEV on time", "MTTD", "MTTR", "report rate", "CIS Controls v8.1", "CSF 2.0 tiers"] },
+        { id: "money", title: "Talking about risk in money", emoji: "", group: "Lesson", keywords: ["ALE", "SLE", "ARO", "quantitative risk", "FAIR", "cost benefit", "control value", "estimates", "ranges"] },
+        { id: "report", title: "Reporting to different audiences", emoji: "", group: "Lesson", keywords: ["audiences", "board report", "one page", "headline", "trends", "decisions", "executives", "engineers", "forecast"] },
+        { id: "setup", title: "Setting it up: your first scorecard", emoji: "", group: "Lesson", keywords: ["setup", "scorecard", "goals", "system of record", "targets", "owners", "dashboard", "monthly review", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple in measurement", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "data quality", "ownership"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

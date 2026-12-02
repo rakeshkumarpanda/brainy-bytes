@@ -2739,3 +2739,64 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Purple 2.2  Is this a good security metric? Four tests
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const TESTS = ['Tied to a goal', 'Measurable', 'Leads to action', 'Hard to game'];
+  const M = {
+    blocked: { label: 'Attacks blocked by the firewall this month', v: '1,284,551 blocked', r: [
+      ['ask', 'Vague.', 'It sounds impressive, but which goal does it serve? Most of these are automated internet noise.'],
+      ['ok', 'Easy to count.', 'The firewall counts it for you.'],
+      ['bad', 'No action.', 'Up or down, nobody knows what to do differently. Did the risk change, or just the internet’s weather?'],
+      ['bad', 'Easy to inflate.', 'Log more noise and the number goes up. It rewards the wrong behaviour.']] },
+    tickets: { label: 'Number of security tickets closed', v: '412 closed', r: [
+      ['ask', 'Partly.', 'It shows activity, not whether the important things were fixed.'],
+      ['ok', 'Counted.', 'The ticket system counts it.'],
+      ['ask', 'Unclear.', 'A drop might mean less work or a slower team. You cannot tell.'],
+      ['bad', 'Gameable.', 'Splitting tickets or closing easy ones raises the number.']] },
+    mfa: { label: 'Share of admin accounts protected by phishing resistant MFA', v: '86% of 140 admins', r: [
+      ['ok', 'Clear goal.', 'Admin takeover is a top risk, and this control directly reduces it.'],
+      ['ok', 'Exact.', 'The identity system lists every admin and its sign in methods.'],
+      ['ok', 'Clear action.', 'The 14% without it are named, so owners can be chased.'],
+      ['ok', 'Hard to game.', 'The only way to raise it is to protect more admins.']] },
+    kev: { label: 'Share of known exploited (KEV) findings fixed within deadline', v: '91% on time', r: [
+      ['ok', 'Clear goal.', 'Known exploited bugs are how many breaches begin.'],
+      ['ok', 'Exact.', 'Scanner, KEV list and tickets give the numbers.'],
+      ['ok', 'Clear action.', 'Late items have owners and dates.'],
+      ['ok', 'Hard to game.', 'Pair it with scan coverage, so hiding assets from the scanner does not help.']] }
+  };
+  trace('ehmetrics', {
+    title: 'Is this a good security metric? Four tests',
+    sub: 'Leaders decide with the numbers you give them. A good metric serves a goal, can be measured, tells someone what to do, and cannot be improved by cheating. Choose a metric and test it.',
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'Metric', type: 'select', v: 'blocked', opts: Object.entries(M).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play attacks blocked. A big number that changes nothing. This is called a vanity metric.', play: true },
+      { t: 'Switch to MFA coverage for admins. It passes every test and points at the exact accounts to fix.', set: { m: 'mfa' }, play: true },
+      { t: 'Try KEV fixes on time. Pair it with scan coverage so nobody can improve it by scanning less.', set: { m: 'kev' }, play: true }
+    ],
+    frames(p) {
+      const k = M[p.m] ? p.m : 'blocked', res = [];
+      const fr = [{ k, res: [], say: `Metric: <b>${M[k].label}</b>. This month: <code>${M[k].v}</code>.` }];
+      M[k].r.forEach(([st, note, say], i) => { res.push([st, note]); fr.push({ k, res: res.slice(), say: `${TESTS[i]}? ${say}` }); });
+      const pass = res.filter(r => r[0] === 'ok').length;
+      fr.push({ k, res: res.slice(), end: true, pass, say: pass === 4 ? 'A good metric. Show it with a target and a trend, and name the owner of the gap.' : `Passes ${pass} of 4. Keep it on an operations screen if useful, but do not report it to leaders as a measure of security.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `${M[f.k].label}: ${M[f.k].v}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 142, gap = 18, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      TESTS.forEach((t, i) => { const r = f.res[i]; gate(z, x0 + i * (w + gap), 48, w, 116, t, r ? r[1] : 'Waiting.', r ? r[0] : ''); });
+      if (f.end) {
+        banner(z, 236, f.pass === 4 ? 'A metric worth reporting' : `Passes ${f.pass} of 4: a vanity or activity metric`, f.pass === 4);
+        face(z, z.W - 32, 296, 13, f.pass === 4 ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
