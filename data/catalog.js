@@ -11920,6 +11920,29 @@ function ehNetModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-n2", title: "Air and messages", emoji: "2", step: 2, part: "net", level: "Network, wireless and email defence", blurb: "WiFi security, DNS protection and email authentication: defending the networks people use every day.", topics: [
+      { id: "eh-wifi", title: "WiFi defence: WPA3, Enterprise certificates, frame protection and rogue detection", emoji: "2.1", page: "content/ethical-hacking/eh-wifi.html",
+        summary: "Why WiFi needs defence, security modes, frame protection, enterprise WiFi, home checklist, lab setup, detection and team roles.",
+        keywords: ["WiFi", "WPA3", "EAP-TLS", "evil twin", "WIDS", "PMF"],
+        minutes: 75, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why WiFi needs its own defences", emoji: "", group: "Lesson", keywords: ["WiFi", "wireless security", "WPS", "KRACK", "FragAttacks", "Mathy Vanhoef", "WPA2", "WPA3", "Wi-Fi Alliance", "firmware updates"] },
+        { id: "modes", title: "The security settings, explained simply", emoji: "", group: "Lesson", keywords: ["open network", "OWE", "Enhanced Open", "WPA2-Personal", "PSK", "WPA3-Personal", "SAE", "forward secrecy", "802.1X", "EAP-TLS", "RADIUS", "transition mode", "Dragonblood"] },
+        { id: "pmf", title: "Protected Management Frames and forced disconnects", emoji: "", group: "Lesson", keywords: ["Protected Management Frames", "PMF", "802.11w", "management frames", "deauthentication", "disassociation", "forced disconnect", "wireless sensor"] },
+        { id: "enterprise", title: "Enterprise WiFi: 802.1X, EAP-TLS and certificate checks", emoji: "", group: "Lesson", keywords: ["802.1X", "WPA3-Enterprise", "EAP-TLS", "PEAP", "RADIUS", "FreeRADIUS", "NPS", "server certificate validation", "device certificates", "Intune", "Jamf", "VLAN"] },
+        { id: "home", title: "Home and small office checklist", emoji: "", group: "Lesson", keywords: ["home router", "admin password", "PSTI", "default passwords", "WPS", "guest network", "smart home", "firmware", "remote administration"] },
+        { id: "setup", title: "Setting up a WPA3 lab access point", emoji: "", group: "Lesson", keywords: ["setup", "hostapd", "hostapd.conf", "SAE", "ieee80211w", "FreeRADIUS", "lab access point", "USB WiFi adapter"] },
+        { id: "detect", title: "Watching the airwaves", emoji: "", group: "Lesson", keywords: ["WIDS", "wireless intrusion detection", "rogue access point", "evil twin", "BSSID", "RADIUS logs", "T1557", "T1498", "T1078"] },
+        { id: "teams", title: "Red, Blue and Purple on WiFi", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "lab", "site survey"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

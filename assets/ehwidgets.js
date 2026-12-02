@@ -1251,3 +1251,67 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Network 2.1  Compare WiFi security settings against five everyday risks
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint, party } = CYP;
+  const MODES = {
+    open: 'Open network, no password',
+    owe: 'Enhanced Open (OWE), no password',
+    wpa2weak: 'WPA2-Personal, short password',
+    wpa2long: 'WPA2-Personal, long random password',
+    wpa3: 'WPA3-Personal (SAE)',
+    ent: 'WPA3-Enterprise with certificates (EAP-TLS)'
+  };
+  const RISKS = ['Someone nearby reads your traffic', 'Password guessed later from a recorded join', 'A fake access point with the same name', 'Being knocked off the network on purpose', 'Shared password leaks when someone leaves'];
+  /* status and a short reason for each mode and risk */
+  const T = {
+    open: [['bad', 'Nothing is encrypted over the air.'], ['ask', 'No password, but anyone can join.'], ['bad', 'Anyone can copy the name.'], ['bad', 'Management frames are not protected.'], ['ask', 'No password to leak.']],
+    owe: [['ok', 'Each device gets its own encryption.'], ['ask', 'No password, anyone can join.'], ['bad', 'No way to prove the network is real.'], ['ok', 'Protected Management Frames are required.'], ['ask', 'No password to leak.']],
+    wpa2weak: [['ask', 'Anyone who knows the password can decrypt others.'], ['bad', 'A short password can be guessed offline.'], ['bad', 'Anyone with the password can copy the network.'], ['bad', 'Frame protection is often off.'], ['bad', 'Everyone shares one password.']],
+    wpa2long: [['ask', 'Anyone who knows the password can decrypt others.'], ['ok', 'A long random password resists guessing.'], ['bad', 'Anyone with the password can copy the network.'], ['ask', 'Only safe if frame protection is switched on.'], ['bad', 'Everyone shares one password.']],
+    wpa3: [['ok', 'SAE gives each session its own keys.'], ['ok', 'SAE stops offline guessing.'], ['ask', 'Someone with the password could still pretend.'], ['ok', 'Frame protection is required.'], ['ask', 'Still one shared password.']],
+    ent: [['ok', 'Each user gets their own keys.'], ['ok', 'Certificates, no shared password.'], ['ok', 'Devices check the server certificate.'], ['ok', 'Frame protection is required.'], ['ok', 'Revoke one person’s certificate.']]
+  };
+  trace('ehwifi', {
+    title: 'How safe is this WiFi? Check one setting against five everyday risks',
+    sub: 'Choose how a WiFi network is protected and see which everyday risks it handles. Green is handled, orange is partly handled or not applicable, red is not handled.',
+    W: 660, H: 330,
+    params: [{ k: 'mode', label: 'WiFi security setting', type: 'select', v: 'wpa2weak', opts: Object.entries(MODES) }],
+    tips: [
+      { t: 'Play WPA2-Personal with a short password. It is still common, and four of the five risks are not handled.', play: true },
+      { t: 'Choose WPA3-Personal. SAE stops offline guessing and frame protection is required, a big step up for homes and small offices.', set: { mode: 'wpa3' }, play: true },
+      { t: 'Choose WPA3-Enterprise with certificates. Every risk is handled, which is why organisations use it for staff WiFi.', set: { mode: 'ent' }, play: true }
+    ],
+    frames(p) {
+      const m = MODES[p.mode] ? p.mode : 'wpa2weak', rows = T[m];
+      const fr = [{ m, n: 0, say: `The network uses <b>${MODES[m]}</b>. Now check it against each risk in turn.` }];
+      rows.forEach((r, i) => fr.push({ m, n: i + 1, say: `${RISKS[i]}: ${r[1]}` }));
+      const good = rows.filter(r => r[0] === 'ok').length;
+      fr.push({ m, n: 5, end: good, say: good === 5 ? 'All five handled. Pair it with a separate guest network and updated access points.' : good >= 3 ? `${good} of 5 handled. Good for many homes and small offices, especially with a long password and updated firmware.` : `${good ? 'Only ' + good + ' of 5' : 'None of the 5 risks are fully'} handled. Move to WPA3, or at least a long random password with frame protection, and turn off WPS.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, rows = T[f.m];
+      D.text(z.g, MODES[f.m], 16, 24, { s: 13, b: true, c: c.ink });
+      rows.forEach((r, i) => {
+        const y = 38 + i * 40, shown = i < f.n;
+        MLZ.rr(z.g, 14, y, z.W - 28, 34, 8, { fill: shown ? tint(z, r[0] === 'ok' ? 'green' : r[0] === 'bad' ? 'red' : 'orange', 0.16) : c.surf, stroke: c.line });
+        D.text(z.g, RISKS[i], 26, y + 21, { s: 12.5, b: true, c: c.ink });
+        if (shown) {
+          D.text(z.g, r[1], 322, y + 21, { s: MLZ.fit(z.g, r[1], z.W - 56 - 322, 11.5), c: c.ink2 });
+          const cx = z.W - 34, cy = y + 17, col = r[0] === 'ok' ? c.green : r[0] === 'bad' ? c.red : c.orange;
+          D.circle(z.g, cx, cy, 11, { fill: col });
+          D.text(z.g, r[0] === 'ok' ? '✓' : r[0] === 'bad' ? '✗' : '?', cx, cy + 1, { a: 'center', bl: 'middle', s: 13, b: true, c: '#fff' });
+        }
+      });
+      if (f.end !== undefined) {
+        banner(z, 252, `${f.end} of 5 risks handled`, f.end >= 4 ? true : f.end <= 2 ? false : undefined);
+        if (f.end === 5) party(z, 20, 288, z.W - 40, 22, 4);
+      }
+    }
+  });
+})();
