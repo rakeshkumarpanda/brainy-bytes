@@ -1655,3 +1655,76 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Identity 2.2  What the endpoint sensor sees: a process tree, event by event
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const SC = {
+    normal: { label: 'Someone opens a report in Word', nodes: [
+      ['explorer.exe', 'the desktop', 'ok', 'Explorer is the Windows desktop. Every program a person starts by double clicking has it as its parent.'],
+      ['WINWORD.EXE', 'Sysmon 1: process start', 'ok', 'Word starts to open report.docx. Sysmon event 1 records the program, its command line, its hash and its parent.'],
+      ['report.docx saved', 'Sysmon 11: file created', 'ok', 'Word saves the document. Sysmon event 11 records the file. Nothing unusual: Word writing documents is normal.']],
+      end: 'ok', verdict: 'Normal activity. Nothing to do.' },
+    bad: { label: 'An emailed document starts a script', nodes: [
+      ['OUTLOOK.EXE', 'email client', 'ok', 'Outlook is running. The person opens an attachment called invoice.docm from an unknown sender.'],
+      ['WINWORD.EXE', 'Sysmon 1: parent Outlook', 'ask', 'Word starts with Outlook as its parent, so the file came from email. On its own this is common.'],
+      ['powershell.exe', 'Sysmon 1: parent Word', 'bad', 'Word starts PowerShell with a hidden window. Office starting a script engine is rare in normal work and a classic warning sign.'],
+      ['connection to new domain', 'Sysmon 3 and 22', 'bad', 'PowerShell looks up a domain first seen today (event 22) and connects to it (event 3). Together with the parent chain, this is enough to act.']],
+      end: 'bad', verdict: 'Word should never start PowerShell here. Isolate the laptop and investigate.' },
+    admin: { label: 'IT runs a signed script from Intune', nodes: [
+      ['services.exe', 'Windows service manager', 'ok', 'The Windows service manager starts background services.'],
+      ['IntuneManagementExtension', 'Sysmon 1: signed by Microsoft', 'ok', 'The Intune agent, signed by Microsoft, receives a job from the IT team.'],
+      ['powershell.exe', 'Sysmon 1: signed script', 'ask', 'It starts PowerShell to run a script signed by the company’s own certificate. PowerShell alone is not bad: context decides.'],
+      ['settings file updated', 'Sysmon 11: expected path', 'ok', 'The script updates a config file in the expected folder, matching a change ticket.']],
+      end: 'ok', verdict: 'Expected admin activity. Add it to the known good list so it does not alert again.' }
+  };
+  const RESP = { alert: 'Alert the SOC only', isolate: 'Alert and isolate the device automatically' };
+  trace('ehedr', {
+    title: 'What the endpoint sensor sees: a process tree, event by event',
+    sub: 'Endpoint tools such as Sysmon and EDR record which program started which, with files and network connections. Choose a situation and follow the tree. Green looks normal, orange needs context, red is suspicious.',
+    W: 660, H: 330,
+    params: [
+      { k: 'sc', label: 'What happens on the laptop', type: 'select', v: 'bad', opts: Object.entries(SC).map(([k, v]) => [k, v.label]) },
+      { k: 'resp', label: 'Response setting', type: 'select', v: 'alert', opts: Object.entries(RESP) }
+    ],
+    tips: [
+      { t: 'Play the emailed document. Each event alone could be innocent, but the chain Outlook, Word, PowerShell, new domain is what EDR tools look for.', play: true },
+      { t: 'Switch the response to automatic isolation. The laptop is cut off from the network within seconds, while the SOC can still reach it through the EDR agent.', set: { resp: 'isolate' }, play: true },
+      { t: 'Choose the IT script. PowerShell appears again, but the parent, the signature and the change ticket make it normal. Context is everything.', set: { sc: 'admin' }, play: true }
+    ],
+    frames(p) {
+      const k = SC[p.sc] ? p.sc : 'bad', resp = RESP[p.resp] ? p.resp : 'alert', S = SC[k];
+      const fr = [{ k, resp, n: 0, say: `Situation: <b>${S.label.toLowerCase()}</b>. The sensor on the laptop records each step.` }];
+      S.nodes.forEach((nd, i) => fr.push({ k, resp, n: i + 1, say: nd[3] }));
+      const act = S.end === 'bad' ? (resp === 'isolate' ? ' The device is isolated automatically, so nothing can spread while an analyst looks.' : ' An alert goes to the SOC. Until someone acts, the laptop stays on the network.') : '';
+      fr.push({ k, resp, n: S.nodes.length, end: S.end, say: S.verdict + act });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, S = SC[f.k];
+      D.text(z.g, S.label, 16, 24, { s: 13, b: true, c: c.ink });
+      const bw = 212, bh = 38;
+      S.nodes.forEach((nd, i) => {
+        if (i >= f.n) return;
+        const x = 16 + i * 104, y = 38 + i * 50;
+        if (i > 0) {
+          const px = 16 + (i - 1) * 104, py = 38 + (i - 1) * 50;
+          D.line(z.g, px + 20, py + bh, px + 20, y + bh / 2, c.ink2, 1.5);
+          D.arrow(z.g, px + 20, y + bh / 2, x - 2, y + bh / 2, c.ink2, 1.5, 5);
+        }
+        const col = nd[2] === 'ok' ? 'green' : nd[2] === 'bad' ? 'red' : 'orange';
+        MLZ.rr(z.g, x, y, bw, bh, 8, { fill: tint(z, col, 0.18), stroke: c[col] });
+        D.text(z.g, nd[0], x + 10, y + 16, { s: MLZ.fit(z.g, nd[0], bw - 20, 12, { b: true, mono: true }), b: true, mono: true, c: c.ink });
+        D.text(z.g, nd[1], x + 10, y + 31, { s: 10.5, c: c.ink2 });
+      });
+      if (f.end) {
+        const ok = f.end === 'ok', iso = !ok && f.resp === 'isolate';
+        banner(z, 290, ok ? 'Looks normal' : iso ? 'Suspicious: device isolated' : 'Suspicious: alert sent to the SOC', ok ? true : iso ? undefined : false);
+        face(z, z.W - 40, 52, 16, ok ? 'happy' : iso ? 'think' : 'sad');
+      }
+    }
+  });
+})();

@@ -12063,6 +12063,27 @@ function ehIdentModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-endpoint", title: "Endpoint monitoring: Sysmon, EDR, osquery and hunting on laptops and servers", emoji: "2.2", page: "content/ethical-hacking/eh-endpoint.html",
+        summary: "Why endpoints matter, Sysmon, EDR, osquery and Velociraptor, hunting ideas, coverage and health, setup steps and team roles.",
+        keywords: ["Sysmon", "EDR", "osquery", "process tree", "device isolation", "coverage"],
+        minutes: 85, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why watch the endpoint", emoji: "", group: "Lesson", keywords: ["endpoint", "endpoint monitoring", "EDR", "XDR", "telemetry", "process chain", "CrowdStrike outage", "July 2024", "Channel File 291", "staged rollout"] },
+        { id: "sysmon", title: "Sysmon: free, detailed Windows telemetry", emoji: "", group: "Lesson", keywords: ["Sysmon", "Sysinternals", "event ID 1", "event ID 3", "event ID 10", "event ID 11", "event ID 22", "registry events", "sysmon-config", "SwiftOnSecurity", "sysmon-modular", "Olaf Hartong", "Sysmon for Linux", "tuning"] },
+        { id: "edr", title: "EDR: detection and response on every device", emoji: "", group: "Lesson", keywords: ["EDR", "endpoint detection and response", "Defender for Endpoint", "CrowdStrike Falcon", "SentinelOne", "Wazuh", "device isolation", "quarantine", "response actions", "false positives"] },
+        { id: "osquery", title: "osquery and Velociraptor: asking questions of every computer", emoji: "", group: "Lesson", keywords: ["osquery", "osqueryi", "SQL", "processes table", "on_disk", "listening_ports", "startup_items", "crontab", "scheduled_tasks", "Fleet", "Velociraptor", "VQL", "fleet queries"] },
+        { id: "hunt", title: "Finding odd things: process chains, rarity and built in tools", emoji: "", group: "Lesson", keywords: ["threat hunting", "parent child", "stacking", "least frequency analysis", "living off the land", "LOLBAS", "GTFOBins", "lookalike names", "T1566.001", "T1059.001", "T1218", "T1547.001", "T1562.001"] },
+        { id: "coverage", title: "Coverage and health: the boring part that matters most", emoji: "", group: "Lesson", keywords: ["coverage", "agent health", "tamper protection", "staged rollout", "update rings", "retention", "asset inventory", "blind spots"] },
+        { id: "setup", title: "Setting it up: Sysmon and osquery in a lab", emoji: "", group: "Lesson", keywords: ["setup", "Sysmon install", "sysmon64", "accepteula", "Get-WinEvent", "osquery install", "osqueryi", "Wazuh", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple on endpoints", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "Atomic Red Team", "detection testing"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
