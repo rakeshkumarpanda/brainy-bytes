@@ -2278,3 +2278,45 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud 1.1  Shared responsibility: who secures each layer?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, tint } = CYP;
+  const LAYERS = ['Information and data', 'Devices (phones and PCs)', 'Accounts and identities', 'Identity and directory setup', 'Applications', 'Network controls', 'Operating system', 'Physical hosts, network and datacenter'];
+  const OWN = { onprem: 'CCCCCCCC', iaas: 'CCCSCCCP', paas: 'CCCSSSPP', saas: 'CCCSPPPP' };
+  const LBL = { onprem: 'Your own datacenter', iaas: 'IaaS (virtual machines)', paas: 'PaaS (managed app platform)', saas: 'SaaS (ready made app, such as email)' };
+  const WHO = { C: 'You (the customer)', S: 'Shared', P: 'Cloud provider' };
+  trace('ehcloud', {
+    title: 'Shared responsibility: who secures each layer?',
+    sub: 'Moving to the cloud hands some security work to the provider, but never all of it. Choose a service model and watch who owns each layer, based on the shared responsibility model published by Microsoft, with similar models from AWS and Google.',
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'Service model', type: 'select', v: 'iaas', opts: Object.entries(LBL) }],
+    tips: [
+      { t: 'Play IaaS. You still patch the operating system and set the network rules, the provider only runs the hardware.', play: true },
+      { t: 'Switch to SaaS. The provider now runs almost everything, but the top three layers are still yours.', set: { m: 'saas' }, play: true },
+      { t: 'Compare all four. Data, devices and accounts are the customer’s job in every model. Most cloud breaches happen in exactly those layers.', set: { m: 'onprem' }, play: true }
+    ],
+    frames(p) {
+      const m = OWN[p.m] ? p.m : 'iaas', fr = [{ m, n: 0, say: `Model: <b>${LBL[m]}</b>. Each row is one layer of the stack, from your data at the top to the buildings at the bottom.` }];
+      LAYERS.forEach((l, i) => fr.push({ m, n: i + 1, say: `<b>${l}</b>: ${WHO[OWN[m][i]]}.${i < 3 ? ' This stays with the customer in every model.' : OWN[m][i] === 'S' ? ' The provider gives the tools, you must set them up well.' : ''}` }));
+      const c = [...OWN[m]].filter(x => x === 'C').length;
+      fr.push({ m, n: 8, end: true, c, say: `You own ${c} of 8 layers fully${OWN[m].includes('S') ? ', and share ' + [...OWN[m]].filter(x => x === 'S').length + ' more' : ''}. Whatever the model, misconfigured accounts and exposed data are the customer’s responsibility.` });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, x0 = 16, lw = 250, bx = x0 + lw + 10, bw = z.W - bx - 16;
+      D.text(g, LBL[f.m], x0, 22, { s: 13, b: true, c: c.ink });
+      LAYERS.forEach((l, i) => {
+        const y = 34 + i * 26, o = OWN[f.m][i], shown = i < f.n;
+        D.text(g, l, x0, y + 16, { s: 11.5, b: i < 3, c: c.ink });
+        const fill = !shown ? c.surf : o === 'C' ? tint(z, 'blue', 0.45) : o === 'S' ? tint(z, 'purple', 0.35) : tint(z, 'green', 0.4);
+        MLZ.rr(g, bx, y + 2, bw, 21, 5, { fill, stroke: c.line });
+        if (shown) D.text(g, WHO[o], bx + bw / 2, y + 17, { a: 'center', s: 11, b: true, c: c.ink });
+      });
+      if (f.end) banner(z, 262, `Customer owns ${f.c} of 8 layers fully: data, devices and accounts always`, undefined);
+    }
+  });
+})();
