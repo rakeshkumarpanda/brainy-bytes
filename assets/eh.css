@@ -1,0 +1,18 @@
+/* ===== Ethical Hacking (Defence) chapter pages (body class ehp), on top of cyber.css ===== */
+.ehp .eh-risk{border:1px solid var(--line); border-left:5px solid var(--red, #dc2626); border-radius:12px; padding:10px 14px;
+  margin:14px 0; background:var(--surface2)}
+.ehp .eh-risk b, .ehp .eh-setup > b{display:block; margin-bottom:4px}
+.ehp .eh-risk div{color:var(--ink2); font-size:15px}
+.ehp .eh-teams{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin:14px 0}
+.ehp .eh-team{border:1px solid var(--line); border-top:5px solid; border-radius:12px; padding:10px 12px; background:var(--surface2)}
+.ehp .eh-team p{margin:4px 0 0; font-size:15px; color:var(--ink2)}
+.ehp .eh-team.red{border-top-color:#dc2626}
+.ehp .eh-team.blue{border-top-color:#2563eb}
+.ehp .eh-team.purple{border-top-color:#7c3aed}
+.ehp .eh-setup{border:1px solid var(--line); border-left:5px solid var(--cv); border-radius:12px; padding:10px 14px; margin:14px 0;
+  background:var(--surface2)}
+.ehp .eh-setup ol{margin:4px 0 0; padding-left:22px}
+.ehp .eh-setup li{margin:4px 0}
+.ehp .eh-cap{font-weight:700; margin:16px 0 4px}
+.ehp table.eh-det td:first-child{border-left:4px solid #2563eb}
+.ehp table.eh-map td:first-child{border-left:4px solid #7c3aed}
