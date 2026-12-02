@@ -1420,7 +1420,7 @@ const EHZ = (() => {
       return [
         { m, pw, say: `Asha signs up with <code>${MLZ.esc(pw)}</code>. The site stores it using: <b>${M.label}</b>.` },
         { m, pw, a, say: m === 'plain' ? 'The database keeps the password exactly as typed.' : m === 'fast' ? 'A fast hash turns it into a fixed length value. Fast is good for checking files, bad for passwords.' : m === 'salted' ? `A random salt, <code>${SALTS[0]}</code>, is added before hashing and stored next to the result.` : 'Argon2id mixes in a random salt and deliberately uses 19 MiB of memory and two passes, the OWASP minimum settings.' },
-        { m, pw, a, r, same, say: same ? 'Ravi chose the same password, and gets exactly the same stored value. Matching values reveal shared passwords, and lists of pre computed hashes match them instantly.' : 'Ravi chose the same password, but Ravi's salt is different, so Ravi's stored value looks completely different. Nobody can see they share a password.' },
+        { m, pw, a, r, same, say: same ? 'Ravi chose the same password, and gets exactly the same stored value. Matching values reveal shared passwords, and lists of pre computed hashes match them instantly.' : 'Ravi chose the same password, but Ravi’s salt is different, so Ravi’s stored value looks completely different. Nobody can see they share a password.' },
         { m, pw, a, r, same, end: M.st, say: `If the database ever leaks: ${M.leak} Work needed per guess: ${M.cost}.` }
       ];
     },
@@ -1448,6 +1448,84 @@ const EHZ = (() => {
         MLZ.wrap(z.g, `If leaked: ${M.leak}`, 16, 220, z.W - 80, { s: 12, c: c.ink, lh: 16 });
         banner(z, 262, f.end === 'ok' ? 'Stored the recommended way' : f.end === 'ask' ? 'Better, but still too fast' : 'Unsafe storage', f.end === 'ok' ? true : f.end === 'bad' ? false : undefined);
         face(z, z.W - 32, 226, 14, f.end === 'ok' ? 'happy' : f.end === 'bad' ? 'sad' : 'think');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Identity 1.2  Six checks a defender makes on a new Linux server
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, tint, party } = CYP;
+  const CHECKS = ['SSH: signing in as root', 'SSH: password sign in', 'Firewall default rule', 'Security updates', 'AppArmor or SELinux', 'Audit logging (auditd)'];
+  const PROF = {
+    rush: { label: 'Set up in a hurry', rows: [
+      ['bad', 'PermitRootLogin yes: anyone can try root directly'],
+      ['bad', 'PasswordAuthentication yes: guessable from the internet'],
+      ['bad', 'No firewall: every listening service is reachable'],
+      ['bad', 'Never updated: known holes stay open'],
+      ['bad', 'Turned off to "make things work"'],
+      ['bad', 'Not installed: nothing records changes']] },
+    ssh: { label: 'Only SSH tightened', rows: [
+      ['ok', 'PermitRootLogin no: sign in as a user, then sudo'],
+      ['ok', 'PasswordAuthentication no: SSH keys only'],
+      ['bad', 'No firewall: every listening service is reachable'],
+      ['bad', 'Never updated: known holes stay open'],
+      ['warn', 'Running, but some services left unconfined'],
+      ['bad', 'Not installed: nothing records changes']] },
+    patch: { label: 'SSH, firewall and updates', rows: [
+      ['ok', 'PermitRootLogin no: sign in as a user, then sudo'],
+      ['ok', 'PasswordAuthentication no: SSH keys only'],
+      ['ok', 'Default deny inbound, allow only 22 and 443'],
+      ['ok', 'Automatic security updates turned on'],
+      ['warn', 'Running, but some services left unconfined'],
+      ['bad', 'Not installed: nothing records changes']] },
+    cis: { label: 'Full CIS Level 1 baseline', rows: [
+      ['ok', 'PermitRootLogin no: sign in as a user, then sudo'],
+      ['ok', 'PasswordAuthentication no: SSH keys only'],
+      ['ok', 'Default deny inbound, allow only 22 and 443'],
+      ['ok', 'Automatic security updates turned on'],
+      ['ok', 'Enforcing for every network facing service'],
+      ['ok', 'Rules watch logins, sudo and key files']] }
+  };
+  trace('ehlinux', {
+    title: 'Six checks a defender makes on a new Linux server',
+    sub: 'Choose how a web server was set up and follow the checks one by one, the same way a hardening review or a tool such as Lynis does. Green is done well, orange is partly done, red is missing.',
+    W: 660, H: 330,
+    params: [{ k: 'prof', label: 'How the server was set up', type: 'select', v: 'rush', opts: Object.entries(PROF).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the server set up in a hurry. Every check fails. Servers like this are found and attacked by automated scanners within hours of going online.', play: true },
+      { t: 'Choose "Only SSH tightened". Two checks pass, but unpatched services and the open firewall still leave doors open.', set: { prof: 'ssh' }, play: true },
+      { t: 'Choose the full CIS Level 1 baseline. Every check passes, and the audit rules mean the team can see what changes later.', set: { prof: 'cis' }, play: true }
+    ],
+    frames(p) {
+      const k = PROF[p.prof] ? p.prof : 'rush', P = PROF[k];
+      const fr = [{ k, n: 0, say: `The server was <b>${P.label.toLowerCase()}</b>. Check each setting in turn.` }];
+      P.rows.forEach((r, i) => fr.push({ k, n: i + 1, say: `${CHECKS[i]}: ${r[1]}.` }));
+      const good = P.rows.filter(r => r[0] === 'ok').length;
+      fr.push({ k, n: 6, end: good, say: good === 6 ? 'All six done. Keep it that way with a configuration tool, regular Lynis or OpenSCAP scans, and alerts on changes.' : good >= 4 ? `${good} of 6 done. A good start. Add mandatory access control and audit logging so a break in is contained and seen.` : `${good ? 'Only ' + good + ' of 6' : 'None of the 6'} done. Fix SSH, turn on the firewall and updates first, because those are what internet scanners look for.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, rows = PROF[f.k].rows;
+      D.text(z.g, PROF[f.k].label, 16, 24, { s: 13, b: true, c: c.ink });
+      rows.forEach((r, i) => {
+        const y = 36 + i * 36, shown = i < f.n;
+        const col = r[0] === 'ok' ? 'green' : r[0] === 'bad' ? 'red' : 'orange';
+        MLZ.rr(z.g, 14, y, z.W - 28, 31, 8, { fill: shown ? tint(z, col, 0.16) : c.surf, stroke: c.line });
+        D.text(z.g, CHECKS[i], 26, y + 20, { s: 12.5, b: true, c: c.ink });
+        if (shown) {
+          D.text(z.g, r[1], 220, y + 20, { s: MLZ.fit(z.g, r[1], z.W - 56 - 220, 11.5), c: c.ink2 });
+          const cx = z.W - 32, cy = y + 15.5;
+          D.circle(z.g, cx, cy, 10, { fill: c[col] });
+          D.text(z.g, r[0] === 'ok' ? '✓' : r[0] === 'bad' ? '✗' : '?', cx, cy + 1, { a: 'center', bl: 'middle', s: 12, b: true, c: '#fff' });
+        }
+      });
+      if (f.end !== undefined) {
+        banner(z, 262, `${f.end} of 6 checks done`, f.end === 6 ? true : f.end <= 2 ? false : undefined);
+        if (f.end === 6) party(z, 20, 298, z.W - 40, 22, 5);
       }
     }
   });

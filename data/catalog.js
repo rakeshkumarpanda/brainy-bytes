@@ -11992,6 +11992,30 @@ function ehIdentModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-linux", title: "Linux hardening: SSH, firewalls, patching, least privilege, AppArmor and SELinux, and audit logging", emoji: "1.2", page: "content/ethical-hacking/eh-linux.html",
+        summary: "Why servers need hardening, baselines, SSH, attack surface, patching, least privilege, AppArmor and SELinux, kernel settings, logging, setup steps and team roles.",
+        keywords: ["Linux hardening", "CIS Benchmark", "SSH hardening", "SELinux", "AppArmor", "auditd"],
+        minutes: 85, counts: {"lessons": 13, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why a new server needs hardening on day one", emoji: "", group: "Lesson", keywords: ["Linux hardening", "server hardening", "Mirai", "default passwords", "xz utils backdoor", "CVE-2024-3094", "Andres Freund", "regreSSHion", "CVE-2024-6387", "OpenSSH 9.8p1", "attack surface"] },
+        { id: "baseline", title: "Start from a baseline: CIS Benchmarks and friends", emoji: "", group: "Lesson", keywords: ["CIS Benchmarks", "Level 1", "Level 2", "DISA STIG", "OpenSCAP", "Ubuntu Security Guide", "usg", "Lynis", "hardening index", "Ansible", "baseline"] },
+        { id: "ssh", title: "Locking down SSH", emoji: "", group: "Lesson", keywords: ["SSH hardening", "sshd_config", "sshd_config.d", "PermitRootLogin", "PasswordAuthentication", "KbdInteractiveAuthentication", "MaxAuthTries", "AllowGroups", "X11Forwarding", "LoginGraceTime", "sshd -t", "sshd -T", "SSH keys", "FIDO2 security key", "bastion host"] },
+        { id: "surface", title: "Fewer doors: services, ports and the firewall", emoji: "", group: "Lesson", keywords: ["attack surface", "ss -tulpn", "systemctl", "disable services", "ufw", "firewalld", "nftables", "default deny", "security groups", "listening ports"] },
+        { id: "patch", title: "Patching quickly and safely", emoji: "", group: "Lesson", keywords: ["patching", "unattended-upgrades", "dnf-automatic", "security updates", "kernel updates", "live patching", "reboot", "patch SLA", "stable release"] },
+        { id: "privilege", title: "Least privilege: users, sudo and file permissions", emoji: "", group: "Lesson", keywords: ["least privilege", "sudo", "visudo", "sudoers", "SUID", "SGID", "file permissions", "world writable", "pam_faillock", "service accounts", "UID 0", "/etc/shadow"] },
+        { id: "mac", title: "Mandatory access control and service sandboxing", emoji: "", group: "Lesson", keywords: ["mandatory access control", "MAC", "AppArmor", "aa-status", "SELinux", "enforcing", "setenforce", "AVC denial", "systemd sandboxing", "NoNewPrivileges", "ProtectSystem", "PrivateTmp", "systemd-analyze security", "exposure score"] },
+        { id: "kernel", title: "Kernel settings and file integrity", emoji: "", group: "Lesson", keywords: ["sysctl", "kernel hardening", "ip_forward", "accept_redirects", "rp_filter", "tcp_syncookies", "randomize_va_space", "ASLR", "suid_dumpable", "file integrity monitoring", "AIDE", "sysctl.d"] },
+        { id: "logging", title: "Logging and detection on Linux", emoji: "", group: "Lesson", keywords: ["logging", "journald", "auth.log", "auditd", "auditctl", "augenrules", "ausearch", "fail2ban", "SIEM", "authorized_keys", "cron", "T1110", "T1098.004", "T1053.003", "T1543.002", "T1548.001"] },
+        { id: "setup", title: "Setting it up: a hardened practice server", emoji: "", group: "Lesson", keywords: ["setup", "VirtualBox", "Ubuntu Server LTS", "Lynis", "ssh-copy-id", "snapshot", "ufw", "unattended-upgrades", "auditd", "journalctl", "ausearch"] },
+        { id: "teams", title: "Red, Blue and Purple on Linux servers", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "configuration management"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "golden image", "immutable infrastructure"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
