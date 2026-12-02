@@ -560,3 +560,93 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 2.1  Gluing text into a query versus sending it as a parameter
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* split a SQL string into tokens with a tiny scanner, so the picture can colour code and text differently */
+  function scan(sql) {
+    const out = []; let i = 0;
+    while (i < sql.length) {
+      const ch = sql[i];
+      if (ch === "'") {
+        let j = i + 1;
+        while (j < sql.length && sql[j] !== "'") j++;
+        if (j >= sql.length) { out.push({ t: sql.slice(i), k: 'err' }); break; }
+        out.push({ t: sql.slice(i, j + 1), k: 'str' }); i = j + 1;
+      } else if (/\s/.test(ch)) { out.push({ t: ch, k: 'sp' }); i++; }
+      else { let j = i; while (j < sql.length && !/[\s']/.test(sql[j])) j++; out.push({ t: sql.slice(i, j), k: 'code' }); i = j; }
+    }
+    return out;
+  }
+  trace('ehparam', {
+    title: 'Where does your input end up: inside the code, or beside it?',
+    sub: 'A customer search builds a database query from what you type. Type an ordinary name, including names with an apostrophe such as O’Brien, and compare gluing the text into the query with sending it as a parameter.',
+    W: 660, H: 320,
+    params: [
+      { k: 'name', label: 'Name typed into the search box', type: 'text', v: "O'Brien" },
+      { k: 'how', label: 'How the app builds the query', type: 'select', v: 'glue', opts: [['glue', 'Glue the text into the query (unsafe)'], ['param', 'Parameterised query (safe)']] }
+    ],
+    tips: [
+      { t: 'Play with O’Brien and gluing. The apostrophe ends the text early, so the database sees broken code. Ordinary input changed the query’s shape.', play: true },
+      { t: 'Switch to the parameterised query. The shape of the query is fixed first, and the name travels separately as plain data.', set: { how: 'param' }, play: true },
+      { t: 'Try Asha with gluing. It works, which is why this bug hides in testing until a real customer has an apostrophe in their name.', set: { name: 'Asha', how: 'glue' }, play: true }
+    ],
+    frames(p) {
+      const name = String(p.name).slice(0, 40);
+      const fr = [];
+      if (p.how === 'glue') {
+        const tpl = "SELECT * FROM customers WHERE name = '" + '{name}' + "'";
+        const sql = "SELECT * FROM customers WHERE name = '" + name + "'";
+        const toks = scan(sql);
+        const broken = toks.some(t => t.k === 'err') || toks.filter(t => t.k === 'str').length !== 1 || toks[toks.length - 1].k !== 'str';
+        fr.push({ mode: 'glue', tpl, say: 'The app has a query with a gap, and it pastes whatever you typed into the gap as text.' });
+        fr.push({ mode: 'glue', tpl, sql, toks, say: `After pasting: <code>${MLZ.esc(sql)}</code>. The database now reads this whole line as one piece of code.` });
+        fr.push({ mode: 'glue', tpl, sql, toks, broken, say: broken ? 'The database splits it into code and text, and the parts in red show the problem: your apostrophe was read as the end of the text, so part of your input became code. Here it only causes an error, but it proves that input can change the meaning of the query. That is injection.' : 'This time the text sits neatly inside the quotes, so it works. But the app is still trusting input to behave, and the next name with an apostrophe will break it.' });
+        fr.push({ mode: 'glue', tpl, sql, toks, broken, end: broken ? 'bad' : 'warn', say: 'Fix: never build queries by gluing text. Use parameters, which the database treats as data no matter what they contain.' });
+      } else {
+        fr.push({ mode: 'param', say: 'The app sends the database a fixed query with a placeholder, a question mark, where the value goes.' });
+        fr.push({ mode: 'param', name, say: `Separately it sends the value <code>${MLZ.esc(name)}</code>. The database compiles the query first, so the value can never become code.` });
+        fr.push({ mode: 'param', name, end: 'ok', say: `It searches for customers whose name is exactly <code>${MLZ.esc(name)}</code>, apostrophes and all. Correct for O’Brien, correct for everyone.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const mono = (s, x, y, col, b) => D.text(z.g, s, x, y, { s: 13, mono: true, c: col || c.ink, b });
+      D.text(z.g, f.mode === 'glue' ? 'Unsafe: query built by gluing text' : 'Safe: parameterised query', 16, 24, { s: 13, b: true, c: c.ink });
+      if (f.mode === 'glue') {
+        MLZ.box(z, 14, 40, z.W - 28, 44, '', { fill: c.surf, r: 8 });
+        mono(f.tpl, 26, 67, c.ink2);
+        if (f.toks) {
+          MLZ.box(z, 14, 104, z.W - 28, 70, '', { fill: c.surf, r: 8 });
+          let x = 26; const y = 134;
+          f.toks.forEach(t => {
+            const w = MLZ.tw(z.g, t.t, { s: 13, mono: true });
+            if (x + w > z.W - 26) return;
+            const col = t.k === 'str' ? c.green : t.k === 'err' ? c.red : c.accent;
+            if (f.broken !== undefined && t.k !== 'sp') MLZ.rr(z.g, x - 1, y - 14, w + 2, 20, 4, { fill: tint(z, t.k === 'str' ? 'green' : t.k === 'err' ? 'red' : 'blue', 0.18) });
+            mono(t.t, x, y, col, t.k === 'err');
+            x += w;
+          });
+          if (f.broken !== undefined) D.text(z.g, 'blue = read as code    green = read as text    red = broken', 26, 162, { s: 11, c: c.ink2 });
+        }
+      } else {
+        MLZ.box(z, 14, 40, z.W - 28, 44, '', { fill: c.surf, r: 8 });
+        mono('SELECT * FROM customers WHERE name = ?', 26, 67, c.accent);
+        if (f.name !== undefined) {
+          MLZ.box(z, 14, 104, z.W - 28, 70, '', { fill: tint(z, 'green', 0.15), r: 8 });
+          D.text(z.g, 'value 1 (data only, never code):', 26, 128, { s: 12, b: true, c: c.ink2 });
+          mono(f.name, 26, 154, c.green, true);
+        }
+      }
+      if (f.end) {
+        banner(z, 200, f.end === 'ok' ? 'Input stays data: safe' : f.end === 'bad' ? 'Input changed the query: injection' : 'Works by luck: still unsafe', f.end === 'ok' ? true : f.end === 'bad' ? false : undefined);
+        face(z, z.W - 40, 260, 15, f.end === 'ok' ? 'happy' : f.end === 'bad' ? 'sad' : 'think');
+      }
+    }
+  });
+})();

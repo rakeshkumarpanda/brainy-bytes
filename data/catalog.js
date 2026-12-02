@@ -11721,6 +11721,28 @@ function ehWebModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-w2", title: "Keeping input as data", emoji: "2", step: 2, part: "web", level: "Defending web applications", blurb: "Injection, XSS, CSRF and file uploads: making sure what users send can never act as code.", topics: [
+      { id: "eh-injection", title: "Injection defence: parameterised queries, safe commands and detection (OWASP A05:2025)", emoji: "2.1", page: "content/ethical-hacking/eh-injection.html",
+        summary: "Why injection happens, parameterised queries, allow lists and least privilege, command injection defence, other interpreters, detection and team roles.",
+        keywords: ["injection", "SQL injection", "parameterised query", "command injection", "WAF", "A05:2025"],
+        minutes: 75, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "A05: when input turns into code", emoji: "", group: "Lesson", keywords: ["injection", "A05:2025", "SQL injection", "command injection", "template injection", "NoSQL injection", "LDAP injection", "log injection", "Heartland", "TalkTalk", "MOVEit", "CVE-2023-34362"] },
+        { id: "param", title: "The fix that works: parameterised queries", emoji: "", group: "Lesson", keywords: ["parameterised query", "prepared statement", "placeholder", "sqlite3", "JDBC", "PreparedStatement", "node-postgres", "ORM", "SQLAlchemy", "Django ORM", "escaping"] },
+        { id: "allow", title: "Allow lists, least privilege and raw SQL traps", emoji: "", group: "Lesson", keywords: ["allow list", "input validation", "least privilege", "database account", "ORDER BY", "raw SQL", "ORM", "SAST", "code review", "LIKE"] },
+        { id: "cmd", title: "Command injection defence", emoji: "", group: "Lesson", keywords: ["command injection", "shell", "argument list", "shlex", "subprocess", "shell=False", "library call", "Sysmon event ID 1", "process tree", "EDR", "least privilege"] },
+        { id: "other", title: "Templates, NoSQL, logs and other interpreters", emoji: "", group: "Lesson", keywords: ["template injection", "SSTI", "Jinja2", "NoSQL injection", "MongoDB", "log injection", "CRLF", "structured logging", "XXE", "OGNL", "Struts", "Equifax", "Log4Shell"] },
+        { id: "detect", title: "Detecting and blocking injection attempts", emoji: "", group: "Lesson", keywords: ["detection", "WAF", "ModSecurity", "OWASP Core Rule Set", "error bursts", "database monitoring", "T1190", "T1059", "virtual patching"] },
+        { id: "teams", title: "Red, Blue and Purple on injection", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "SAST rule", "DVWA", "impossible level", "prepared statement", "Suricata"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "secure coding career"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
