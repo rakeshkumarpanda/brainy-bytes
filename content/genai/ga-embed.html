@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embeddings: vectors that carry meaning · Generative AI and LLM Engineering</title>
+<meta name="description" content="embedding, vector, embedding table, cosine similarity, dot product, Euclidean distance, normalise, word2vec, analogy, GloVe, contextual embedding, Sentence-BERT, sentence embedding, semantic search, MTEB, Voyage AI, text-embedding-3, all-MiniLM-L6-v2, Matryoshka, bias">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=genai&amp;p=found">Generative AI and LLM Engineering learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=genai&amp;p=found" target="_top">Generative AI and LLM Engineering</a><span>›</span><span>How LLMs work</span><span>›</span><span>Step 1: What a language model is</span><span>›</span><span>Embeddings</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · How LLMs work</div>
+    <h1>Embeddings: vectors that carry meaning</h1>
+    <p class="lead">How tokens become vectors, cosine similarity on your own words, the king and queen analogy, static against contextual embeddings, sentence embeddings for semantic search and how to choose an embedding model.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">4 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ga-embed" data-topic="cheatsheet" data-h="ga-embed">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Embeddings: turning tokens into numbers with meaning</span></a></li><li><a href="#cos" data-l="cos"><span class="n">2</span><span class="t">Measuring closeness: dot product and cosine similarity</span></a></li><li><a href="#analogy" data-l="analogy"><span class="n">3</span><span class="t">Directions with meaning: the king and queen analogy</span></a></li><li><a href="#context" data-l="context"><span class="n">4</span><span class="t">Static versus contextual embeddings</span></a></li><li><a href="#search" data-l="search"><span class="n">5</span><span class="t">Embeddings for search, and choosing a model</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Embeddings: turning tokens into numbers with meaning</h2>
+<div class="vt-talk" hidden>A neural network can only do arithmetic, so every token must become a list of numbers. That list is called an embedding, or a vector. At first the numbers are random. During training they are nudged again and again so that tokens used in similar ways end up with similar numbers. After training, cat and dog sit close together, and car sits far away. You can think of each embedding as an arrow in a space with hundreds or thousands of directions. The direction of the arrow carries meaning. An embedding layer is simply a big table with one row per token in the vocabulary, and looking up a token means reading its row.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An embedding is a list of numbers (a vector) that represents a token, a sentence or a whole document, so that similar meanings get similar vectors.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Computers cannot compare meanings of words directly, but they can compare vectors very fast. Embeddings power search, recommendations, clustering and the first layer of every LLM.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>A model learns the vectors from huge amounts of text by predicting words from their neighbours, so words that appear in similar places get similar vectors.</div></div></div>
+<div class="cv-code" data-k="lookup"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-embed/lookup.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lookup.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: a supermarket map</div><p>In a supermarket, apples sit near bananas and far from washing powder. If you only knew the shelf position of each item, you could still guess which items are related. Embeddings are a shelf map for meanings, except the shop has hundreds of aisles in different directions at once.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cos" data-l="cos" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Measuring closeness: dot product and cosine similarity</h2>
+<div class="vt-talk" hidden>To compare two embeddings we usually measure the angle between their arrows. The cosine of that angle is one when they point the same way, zero when they are at right angles and minus one when they point in opposite directions. To compute it, multiply the two vectors number by number, add up the products, which gives the dot product, and divide by the two lengths. Cosine ignores length, so a long arrow and a short arrow in the same direction count as identical. Many systems normalise every vector to length one first, and then cosine is just the dot product, which is very fast. Play with the animation and type your own words and coordinates.</div>
+<div class="cvz" data-viz="gaembed"></div>
+<div class="fx-grid"><div class="fx"><div class="fx-h"><span>Dot product</span></div><div class="fx-b">a &middot; b = a<sub>1</sub>b<sub>1</sub> + a<sub>2</sub>b<sub>2</sub> + ... + a<sub>n</sub>b<sub>n</sub></div><div class="fx-n">Large when the vectors are long and point the same way.</div></div><div class="fx fx-key"><div class="fx-h"><span>Cosine similarity</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">cos(a, b) = <span class="fr"><span>a &middot; b</span><span>|a| |b|</span></span></div><div class="fx-n">Between &minus;1 and 1. Only the direction matters, not the length.</div></div><div class="fx"><div class="fx-h"><span>Euclidean distance</span></div><div class="fx-b">d(a, b) = <span class="sq">√<span>&sum; (a<sub>i</sub> &minus; b<sub>i</sub>)<sup>2</sup></span></span></div><div class="fx-n">Straight line distance. For unit length vectors it ranks results the same way as cosine.</div></div></div>
+<div class="cv-code" data-k="cosine"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-embed/cosine.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cosine.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>For vectors of length one, cosine similarity and dot product are the same number, and Euclidean distance gives the same ranking. Normalise once and use the fast dot product.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="analogy" data-l="analogy" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Directions with meaning: the king and queen analogy</h2>
+<div class="vt-talk" hidden>In 2013 Tomas Mikolov and colleagues at Google trained word2vec and noticed something striking. If you take the vector for king, subtract man and add woman, the nearest word is queen. Directions in the space capture relationships such as male to female, or country to capital. The program below shows the arithmetic with made up three number vectors. Real analogies are noisier than the famous example suggests, and they also reveal social biases that were in the training text, for example jobs linked to one gender. The NLP subject builds word2vec and GloVe from scratch.</div>
+<div class="cv-code" data-k="analogy"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-embed/analogy.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 analogy.py</code>.</span></div>
+<div class="fx"><div class="fx-h"><span>Analogy by vector arithmetic</span></div><div class="fx-b">king &minus; man + woman &asymp; queen</div><div class="fx-n">Find the word whose vector has the highest cosine with the result, leaving out the three input words.</div></div>
+<div class="ml-link ga-see"><div><b>Word2vec in the NLP subject</b><span>Skip-gram, the softmax and how the vectors are actually learned, step by step.</span></div><a class="ck-nb-a" href="../../subject.html?s=nlp&amp;t=nn-word2vec" target="_top">Open that chapter</a></div>
+<div class="note note-warn"><b>Common mistake</b><div>Word vectors learn the biases of their training text, such as stereotypes about jobs and gender. Test for them before using embeddings to rank people.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="context" data-l="context" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Static versus contextual embeddings</h2>
+<div class="vt-talk" hidden>Word2vec gives each word one fixed vector, a static embedding. But the word bank means something different in river bank and bank loan. Inside a transformer, the embedding of each token is updated layer by layer using the other tokens around it, so by the top layers bank near river and bank near loan have different vectors. These are contextual embeddings, and they are a big reason LLMs understand language so well. For search we usually want one vector for a whole sentence or passage. Sentence embedding models, such as Sentence-BERT from 2019, are trained so that texts with the same meaning get close vectors even when they share no words.</div>
+<div class="vs"><div class="vs-h">Kinds of embeddings</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Static word</th><th>Contextual token</th><th>Sentence or document</th></tr></thead><tbody><tr><td>One vector per</td><td>Word type, always the same</td><td>Token in this exact sentence</td><td>Whole text</td></tr><tr><td>Example models</td><td>word2vec, GloVe, fastText</td><td>Hidden states inside any transformer</td><td>Sentence-Transformers, Voyage, OpenAI text-embedding-3</td></tr><tr><td>“bank” in two sentences</td><td>Same vector</td><td>Different vectors</td><td>Each whole sentence gets its own vector</td></tr><tr><td>Main use</td><td>Older NLP, analysis</td><td>Inside LLMs</td><td>Search, RAG, clustering, deduplication</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> For search and retrieval you want a sentence or document embedding model.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="search" data-l="search" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Embeddings for search, and choosing a model</h2>
+<div class="vt-talk" hidden>Semantic search means finding text by meaning, not by matching words. You embed every document once and store the vectors. When a question arrives, you embed it with the same model and return the documents with the highest cosine similarity. A user who types forgot my login finds a page called Steps to change your password, even though the words barely overlap. This is the heart of retrieval augmented generation, which you build in the RAG section. When choosing an embedding model, look at the MTEB leaderboard, the number of dimensions, the longest text it accepts, price and whether you can run it yourself. Anthropic does not make its own embedding model and its documentation points to Voyage AI. Some newer models are trained so that you can cut the vector short and keep most of the quality, a trick called Matryoshka embeddings.</div>
+<div class="cv-code" data-k="search"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-embed/search.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 search.py</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>embed_local.py (open model on your own computer)</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">from sentence_transformers import SentenceTransformer</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)      # small open model, 384 numbers per text</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">docs = [&quot;How do I reset my password?&quot;, &quot;Our office opening hours&quot;]</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">emb = model.encode(docs, normalize_embeddings=True)</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">query = model.encode(&quot;forgot my login&quot;, normalize_embeddings=True)</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">print(emb.shape)            # (2, 384)</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">print(emb @ query)          # cosine scores, higher is closer</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> pip install sentence-transformers. It downloads the model the first time.</li><li><b>Line 3</b> all-MiniLM-L6-v2 is small and fast, with 384 dimensions.</li><li><b>Line 5</b> normalize_embeddings makes every vector length one.</li><li><b>Line 8</b> With unit vectors the dot product is the cosine similarity.</li></ol></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>Sentence-Transformers (open)</td><td>Free models you run locally, such as all-MiniLM-L6-v2 (384 dims)</td><td>Learning, privacy, no per call cost</td></tr><tr><td>Voyage AI</td><td>Hosted embedding models, also for code and finance</td><td>Used with Claude, strong retrieval quality</td></tr><tr><td>OpenAI text-embedding-3</td><td>Hosted, 1,536 (small) or 3,072 (large) dims, can be shortened</td><td>Teams already on OpenAI</td></tr><tr><td>Cohere Embed</td><td>Hosted, many languages</td><td>Multilingual search</td></tr><tr><td>MTEB leaderboard</td><td>A public benchmark of embedding models</td><td>Comparing quality before you choose</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Always embed the documents and the questions with the same model. Vectors from two different models live in different spaces and cannot be compared.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that embeddings turn words into numbers with meaning, and that similar things get close numbers. A student computes cosine similarity and runs semantic search. A professional picks embedding models with benchmarks, normalises vectors, stores them in a vector database and watches retrieval quality. An expert trains embedding models with contrastive learning, studies anisotropy and bias, and compresses vectors for billion scale search.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Every word or sentence becomes a list of numbers, like an address on a meaning map. Close addresses mean similar meanings.</p></div><div class="ld-p" data-ld="college" hidden><p>Embedding tables map token ids to vectors. Cosine similarity compares directions. Static (word2vec) and contextual (transformer) embeddings differ.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pick a sentence embedding model from MTEB, normalise, store in a vector database, use the same model for queries and documents, and evaluate retrieval with real questions.</p></div><div class="ld-p" data-ld="research" hidden><p>Contrastive training (InfoNCE with hard negatives), Matryoshka representations, quantised and binary vectors, anisotropy of embedding spaces, and bias measurement.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain embeddings and cosine similarity.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build semantic search with an embedding model.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Choose, tune and evaluate embeddings for production retrieval.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Embedding</b>: a vector that stands for a token or text. The embedding layer is a table with one row per token.</li><li><b>Cosine</b> = a &middot; b / (|a| |b|), from &minus;1 to 1. For unit vectors it equals the dot product.</li><li><b>Analogies</b>: king &minus; man + woman &asymp; queen (word2vec 2013). Embeddings also carry training data bias.</li><li><b>Static vs contextual</b>: one vector per word against one per token in context. Sentence models for search.</li><li><b>Semantic search</b>: embed documents once, embed the query with the same model, rank by cosine.</li><li><b>Choosing</b>: MTEB, dimensions (384 to 3,072), max length, price, local or hosted, Matryoshka shortening.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: the transformer, where embeddings meet attention.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: cosine similarity and top k search over a small set of vectors.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ga-embed/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ga-embed/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ga-tokens.html" data-topic="ga-tokens"><small>Previous topic</small><b>Tokens and tokenizers</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ga-embed", "topic": "ga-embed", "subject": "genai", "title": "Embeddings: vectors that carry meaning", "codes": {"lookup": {"src": "# An embedding table is just a big matrix: one row of numbers per token id\nimport numpy as np\n\nvocab = {\"the\": 0, \"cat\": 1, \"dog\": 2, \"car\": 3}\nrng = np.random.default_rng(0)\nE = rng.normal(size=(len(vocab), 4)).round(2)   # 4 tokens, 4 numbers each (real models: 100k tokens, 4096+ numbers)\n\nids = [vocab[w] for w in \"the cat\".split()]\nprint(\"token ids:\", ids)\nprint(\"their vectors:\\n\", E[ids])                # looking up rows is all an embedding layer does\nprint(\"table shape:\", E.shape, \"->\", E.size, \"learned numbers\")", "stdin": "", "out": "token ids: [0, 1]\ntheir vectors:\n [[ 0.13 -0.13  0.64  0.1 ]\n [-0.54  0.36  1.3   0.95]]\ntable shape: (4, 4) -> 16 learned numbers"}, "cosine": {"src": "# Cosine similarity: how much two vectors point the same way (1 same, 0 unrelated, -1 opposite)\nimport numpy as np\n\nv = {\"cat\": np.array([0.9, 0.3, 0.1]), \"dog\": np.array([0.85, 0.4, 0.05]),\n     \"car\": np.array([0.1, 0.2, 0.95]), \"kitten\": np.array([1.8, 0.6, 0.2])}\n\ndef cosine(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\nfor other in [\"dog\", \"car\", \"kitten\"]:\n    print(f\"cos(cat, {other:6s}) = {cosine(v['cat'], v[other]):.3f}\")\nprint(\"kitten is twice as long as cat but points the same way, so cosine is 1.0\")\nprint(\"dot product cat.kitten =\", round(float(v[\"cat\"] @ v[\"kitten\"]), 3), \"(changes with length)\")", "stdin": "", "out": "cos(cat, dog   ) = 0.992\ncos(cat, car   ) = 0.263\ncos(cat, kitten) = 1.000\nkitten is twice as long as cat but points the same way, so cosine is 1.0\ndot product cat.kitten = 1.82 (changes with length)"}, "analogy": {"src": "# The famous analogy: king - man + woman lands near queen (tiny made up 3 number vectors)\nimport numpy as np\n\nw = {\"king\": [0.9, 0.8, 0.1], \"queen\": [0.9, 0.1, 0.8], \"man\": [0.2, 0.9, 0.1],\n     \"woman\": [0.2, 0.1, 0.9], \"apple\": [0.1, 0.4, 0.4]}\nw = {k: np.array(x) for k, x in w.items()}\ntarget = w[\"king\"] - w[\"man\"] + w[\"woman\"]\ncos = lambda a, b: float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\nranked = sorted(((cos(target, x), k) for k, x in w.items() if k not in (\"king\", \"man\", \"woman\")), reverse=True)\nfor score, k in ranked:\n    print(f\"{k:6s} {score:.3f}\")", "stdin": "", "out": "queen  0.995\napple  0.615"}, "search": {"src": "# Semantic search in five lines: embed, compare by cosine, sort (made up 4 number sentence vectors)\nimport numpy as np\n\ndocs = {\n    \"How do I reset my password?\":          [0.9, 0.1, 0.0, 0.2],\n    \"Steps to change your login password\":  [0.85, 0.15, 0.05, 0.3],\n    \"Our office opening hours\":             [0.05, 0.9, 0.1, 0.0],\n    \"Refund policy for damaged items\":      [0.1, 0.1, 0.9, 0.1],\n}\nquery = np.array([0.88, 0.12, 0.02, 0.25])         # \"forgot my password\"\nM = np.array(list(docs.values()))\nM = M / np.linalg.norm(M, axis=1, keepdims=True)   # normalise once, then cosine is a plain dot product\nq = query / np.linalg.norm(query)\nscores = M @ q\nfor i in np.argsort(-scores):\n    print(f\"{scores[i]:.3f}  {list(docs)[i]}\")", "stdin": "", "out": "0.998  How do I reset my password?\n0.997  Steps to change your login password\n0.184  Our office opening hours\n0.169  Refund policy for damaged items"}}, "quiz": [{"lv": "e", "q": "What is an embedding?", "o": ["A picture inside a web page", "A list of numbers that represents meaning", "A kind of token", "An API key"], "a": 1, "hint": "Vectors.", "why": "Similar meanings get similar numbers."}, {"lv": "e", "q": "Cosine similarity of 1 means the two vectors…", "o": ["Are at right angles", "Point the same way", "Point opposite ways", "Have the same length"], "a": 1, "hint": "Angle zero.", "why": "Same direction, whatever their lengths."}, {"lv": "e", "q": "What does an embedding layer do with a token id?", "o": ["Translates it", "Looks up its row in a table of vectors", "Counts its letters", "Deletes it"], "a": 1, "hint": "A table lookup.", "why": "Each token id selects one row."}, {"lv": "m", "q": "Why must queries and documents use the same embedding model?", "o": ["It is cheaper", "Different models make vectors in different spaces that cannot be compared", "It is the law", "The vectors would be too long"], "a": 1, "hint": "Same map.", "why": "Cosine between two models’ vectors is meaningless."}, {"lv": "m", "q": "What is special about contextual embeddings?", "o": ["They never change", "The same word gets different vectors in different sentences", "They have only 2 numbers", "They are made by hand"], "a": 1, "hint": "River bank, bank loan.", "why": "Transformer layers mix in the surrounding tokens."}, {"lv": "m", "q": "If all vectors have length 1, cosine similarity equals…", "o": ["Euclidean distance", "The dot product", "Zero", "The vector length"], "a": 1, "hint": "Divide by 1 &times; 1.", "why": "So you can use a fast matrix multiply."}, {"lv": "m", "q": "Which public benchmark compares embedding models?", "o": ["ImageNet", "MTEB", "GLUE only", "MNIST"], "a": 1, "hint": "Massive Text Embedding Benchmark.", "why": "Muennighoff and colleagues, 2022."}, {"lv": "h", "q": "Which result does king &minus; man + woman most likely land near?", "o": ["apple", "queen", "man", "king"], "a": 1, "hint": "The gender direction.", "why": "Leave out the three input words when searching."}, {"lv": "h", "q": "What do Matryoshka embeddings allow?", "o": ["Training without data", "Cutting the vector shorter while keeping most of the quality", "Infinite context", "No normalisation"], "a": 1, "hint": "Nested dolls.", "why": "The first numbers carry the most information."}, {"lv": "h", "q": "Why can embeddings be risky for ranking job candidates?", "o": ["They are slow", "They can carry stereotypes from training text", "They need GPUs", "They are always random"], "a": 1, "hint": "Bias.", "why": "Test for bias before using them on people."}, {"lv": "x", "q": "In an interview: search finds “refund policy” for “money back”, but keyword search did not. Why?", "o": ["Keyword search is broken", "The embeddings of the two phrases point the same way though they share no words", "The documents were tagged", "Random luck"], "a": 1, "hint": "Meaning, not spelling.", "why": "This is the core benefit of semantic search."}], "calc": [{"lv": "e", "q": "a = (1, 2), b = (3, 4). What is the dot product?", "ans": "11", "hint": "Multiply pairs, then add.", "steps": ["1 &times; 3 = 3.", "2 &times; 4 = 8.", "<span class=\"eq\">3 + 8 = 11<\/span>"]}, {"lv": "e", "q": "What is the length of the vector (3, 4)?", "ans": "5", "hint": "Square root of the sum of squares.", "steps": ["3<sup>2<\/sup> + 4<sup>2<\/sup> = 25.", "Square root of 25.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "Cosine similarity of (1, 0) and (1, 1)? Round to 3 decimals.", "ans": "0.707", "hint": "Dot over lengths.", "steps": ["Dot = 1.", "Lengths 1 and &radic;2.", "<span class=\"eq\">1 / 1.414 &asymp; 0.707<\/span>"]}, {"lv": "m", "q": "An embedding table has 50,000 tokens and 768 numbers per token. How many numbers is that?", "ans": "38400000", "hint": "Rows times columns.", "steps": ["Rows: 50,000.", "Columns: 768.", "<span class=\"eq\">50,000 &times; 768 = 38,400,000<\/span>"]}, {"lv": "m", "q": "Storing 1 million documents with 1,536 float32 numbers each (4 bytes). How many gigabytes? Use 1 GB = 1e9 bytes, round to 2 decimals.", "ans": "6.14", "hint": "Count bytes.", "steps": ["1,000,000 &times; 1,536 = 1.536e9 numbers.", "&times; 4 bytes = 6.144e9 bytes.", "<span class=\"eq\">&asymp; 6.14 GB<\/span>"]}, {"lv": "h", "q": "Cosine similarity of (2, 0, 1) and (1, 1, 0)? Round to 3 decimals.", "ans": "0.632", "hint": "Dot over lengths.", "steps": ["Dot = 2 &times; 1 + 0 + 0 = 2.", "Lengths &radic;5 &asymp; 2.236 and &radic;2 &asymp; 1.414.", "<span class=\"eq\">2 / 3.162 &asymp; 0.632<\/span>"]}], "assign": [{"id": "cos_sim", "lv": "e", "title": "Cosine similarity by hand", "task": "<p>Write <code>cos_sim(a, b)<\/code> for two lists of numbers of the same length, without NumPy. Return the cosine similarity rounded to 3 decimals. If either vector is all zeros, return 0.0.<\/p>", "starter": "def cos_sim(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "cos_sim([1, 0], [1, 1])", "want": 0.707}, {"call": "cos_sim([1, 2], [2, 4])", "want": 1.0}, {"call": "cos_sim([0, 0], [1, 1])", "want": 0.0}, {"call": "cos_sim([1, 0], [-1, 0])", "want": -1.0}], "solution": "def cos_sim(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    na = sum(x * x for x in a) ** 0.5\n    nb = sum(y * y for y in b) ** 0.5\n    if na == 0 or nb == 0:\n        return 0.0\n    return round(dot / (na * nb), 3)\n", "hint": "Dot product over the product of the two lengths.", "why": "<p>Every vector database computes this, usually millions of times per second with optimised code.<\/p>"}, {"id": "top_k", "lv": "m", "title": "Top k semantic search", "task": "<p>Write <code>top_k(query, docs, k)<\/code>. docs is a dict from title to vector. Return the titles of the k documents with the highest cosine similarity to query, best first. Break ties by title in alphabetical order.<\/p>", "starter": "def top_k(query, docs, k):\n    # your code here\n    pass\n", "tests": [{"call": "top_k([1, 0], {\"a\": [1, 0], \"b\": [0, 1], \"c\": [1, 1]}, 2)", "want": ["a", "c"]}, {"call": "top_k([0, 1], {\"x\": [2, 2], \"y\": [0, 5]}, 1)", "want": ["y"]}, {"call": "top_k([1, 1], {\"p\": [1, 1], \"q\": [2, 2]}, 2)", "want": ["p", "q"]}], "solution": "def top_k(query, docs, k):\n    def cos(a, b):\n        dot = sum(x * y for x, y in zip(a, b))\n        na = sum(x * x for x in a) ** 0.5\n        nb = sum(y * y for y in b) ** 0.5\n        return dot / (na * nb) if na and nb else 0.0\n    ranked = sorted(docs, key=lambda t: (-round(cos(query, docs[t]), 9), t))\n    return ranked[:k]\n", "hint": "Score every document, sort by score descending then title, slice k.", "why": "<p>This brute force search is exact. Vector databases use approximate indexes such as HNSW to do it fast at scale.<\/p>"}], "must": [["Embedding", "A vector for a token or text. Embedding layer = table, one row per token id. Similar meaning, similar vector."], ["Cosine", "cos = a &middot; b / (|a| |b|), from &minus;1 to 1, ignores length. Unit vectors: cosine = dot product, same ranking as Euclidean."], ["Analogy and bias", "king &minus; man + woman &asymp; queen (word2vec, Mikolov 2013). Embeddings also carry stereotypes from training text."], ["Static vs contextual", "word2vec and GloVe give one vector per word. Transformers give one per token in context. Sentence models (Sentence-BERT 2019) give one per text."], ["Search", "Embed documents once, embed the query with the same model, rank by cosine. Choose with MTEB, dims, max length, price, local or hosted."]], "summary": "<p>Embeddings map text to vectors where direction carries meaning. Compare them with cosine similarity, and use sentence embedding models for search.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"lookup": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.vocab": "{'the': 0, 'cat': 1, 'dog': 2, 'car': 3}"}}, {"l": 6, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FC6D967A960"}}, {"l": 8, "ev": "line", "d": {"G.E": "array([[ 0.13, -0.13,  0.64,  0.1 ],\n       [-0.54,  0.36,  1.3 ,  0.95],\n       [-0.7 ..."}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.ids": "[0, 1]"}}, {"l": 10, "ev": "line", "o": "token ids: [0, 1]\n"}, {"l": 11, "ev": "line", "o": "their vectors:\n [[ 0.13 -0.13  0.64  0.1 ]\n [-0.54  0.36  1.3   0.95]]\n"}, {"l": 11, "ev": "return", "o": "table shape: (4, 4) -> 16 learned numbers\n"}], "tail": "", "err": null, "cut": false}, "cosine": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.v": "{'cat': array([0.9, 0.3, 0.1]), 'dog': array([0.85, 0.4 , 0.05]), 'car': array([0.1 , 0..."}}, {"l": 10, "ev": "line", "d": {"G.cosine": "<function cosine>"}}, {"l": 11, "ev": "line", "d": {"G.other": "'dog'"}}, {"l": 7, "ev": "call", "s": ["module", "cosine()"], "d": {"L.a": "array([0.9, 0.3, 0.1])", "L.b": "array([0.85, 0.4 , 0.05])"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.a": null, "L.b": null}, "o": "cos(cat, dog   ) = 0.992\n"}, {"l": 11, "ev": "line", "d": {"G.other": "'car'"}}, {"l": 7, "ev": "call", "s": ["module", "cosine()"], "d": {"L.a": "array([0.9, 0.3, 0.1])", "L.b": "array([0.1 , 0.2 , 0.95])"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.a": null, "L.b": null}, "o": "cos(cat, car   ) = 0.263\n"}, {"l": 11, "ev": "line", "d": {"G.other": "'kitten'"}}, {"l": 7, "ev": "call", "s": ["module", "cosine()"], "d": {"L.a": "array([0.9, 0.3, 0.1])", "L.b": "array([1.8, 0.6, 0.2])"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.a": null, "L.b": null}, "o": "cos(cat, kitten) = 1.000\n"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "o": "kitten is twice as long as cat but points the same way, so cosine is 1.0\n"}, {"l": 13, "ev": "return", "o": "dot product cat.kitten = 1.82 (changes with length)\n"}], "tail": "", "err": null, "cut": false}, "analogy": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.w": "{'king': [0.9, 0.8, 0.1], 'queen': [0.9, 0.1, 0.8], 'man': [0.2, 0.9, 0.1], 'woman': [0..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.w": "{'king': array([0.9, 0.8, 0.1]), 'queen': array([0.9, 0.1, 0.8]), 'man': array([0.2, 0...."}}, {"l": 8, "ev": "line", "d": {"G.target": "array([9.00000000e-01, 2.77555756e-17, 9.00000000e-01])"}}, {"l": 9, "ev": "line", "d": {"G.cos": "<function <lambda>>"}}, {"l": 9, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7fd0eda9d4e0>"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.k": "'king'", "L.x": "array([0.9, 0.8, 0.1])"}}, {"l": 8, "ev": "call", "s": ["module", "<genexpr>()", "<lambda>()"], "d": {"L.a": "array([9.00000000e-01, 2.77555756e-17, 9.00000000e-01])", "L.b": "array([0.9, 0.1, 0.8])", "L..0": null, "L.k": null, "L.x": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 9, "ev": "return", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7fd0eda9d4e0>", "L.k": "'queen'", "L.x": "array([0.9, 0.1, 0.8])", "L.a": null, "L.b": null}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.k": "'man'", "L.x": "array([0.2, 0.9, 0.1])"}}, {"l": 9, "ev": "line", "d": {"L.k": "'woman'", "L.x": "array([0.2, 0.1, 0.9])"}}, {"l": 8, "ev": "call", "s": ["module", "<genexpr>()", "<lambda>()"], "d": {"L.a": "array([9.00000000e-01, 2.77555756e-17, 9.00000000e-01])", "L.b": "array([0.1, 0.4, 0.4])", "L..0": null, "L.k": null, "L.x": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 9, "ev": "return", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7fd0eda9d4e0>", "L.k": "'apple'", "L.x": "array([0.1, 0.4, 0.4])", "L.a": null, "L.b": null}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"G.ranked": "[(0.9948497511671098, 'queen'), (0.6154574548966638, 'apple')]", "L..0": null, "L.k": null, "L.x": null}}, {"l": 11, "ev": "line", "d": {"G.score": "0.9948497511671098", "G.k": "'queen'"}}, {"l": 10, "ev": "line", "o": "queen  0.995\n"}, {"l": 11, "ev": "line", "d": {"G.score": "0.6154574548966638", "G.k": "'apple'"}}, {"l": 10, "ev": "line", "o": "apple  0.615\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "search": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.docs": "{'How do I reset my password?': [0.9, 0.1, 0.0, 0.2], 'Steps to change your login passw..."}}, {"l": 11, "ev": "line", "d": {"G.query": "array([0.88, 0.12, 0.02, 0.25])"}}, {"l": 12, "ev": "line", "d": {"G.M": "array([[0.9 , 0.1 , 0.  , 0.2 ],\n       [0.85, 0.15, 0.05, 0.3 ],\n       [0.05, 0.9 , 0..."}}, {"l": 13, "ev": "line", "d": {"G.M": "array([[0.97049496, 0.10783277, 0.        , 0.21566555],\n       [0.92880922, 0.16390751..."}}, {"l": 14, "ev": "line", "d": {"G.q": "array([0.95354095, 0.13002831, 0.02167139, 0.27089232])"}}, {"l": 15, "ev": "line", "d": {"G.scores": "array([0.99785014, 0.99695685, 0.18399645, 0.16906475])"}}, {"l": 16, "ev": "line", "d": {"G.i": "np.int64(0)"}}, {"l": 15, "ev": "line", "o": "0.998  How do I reset my password?\n"}, {"l": 16, "ev": "line", "d": {"G.i": "np.int64(1)"}}, {"l": 15, "ev": "line", "o": "0.997  Steps to change your login password\n"}, {"l": 16, "ev": "line", "d": {"G.i": "np.int64(2)"}}, {"l": 15, "ev": "line", "o": "0.184  Our office opening hours\n"}, {"l": 16, "ev": "line", "d": {"G.i": "np.int64(3)"}}, {"l": 15, "ev": "line", "o": "0.169  Refund policy for damaged items\n"}, {"l": 15, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

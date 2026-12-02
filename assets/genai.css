@@ -1,0 +1,10 @@
+/* ===== Generative AI and LLM Engineering chapter pages (body class gap) ===== */
+.gap .ga-setup, .gap .ga-lab{border:1px solid var(--line); border-left:5px solid var(--cv); border-radius:12px; padding:10px 14px;
+  margin:14px 0; background:var(--surface2)}
+.gap .ga-lab{border-left-color:#16a34a}
+.gap .ga-setup > b, .gap .ga-lab > b{display:block; margin-bottom:4px}
+.gap .ga-setup ol{margin:4px 0 0; padding-left:22px}
+.gap .ga-setup li{margin:4px 0}
+.gap .ga-lab div{color:var(--ink2); font-size:15px}
+.gap table.ga-stack td:first-child{border-left:4px solid #7c3aed; font-weight:700}
+.gap .ga-see{border-left-color:#ea580c}
