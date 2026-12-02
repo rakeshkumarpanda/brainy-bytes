@@ -12200,6 +12200,29 @@ function ehSocModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-s2", title: "Responding", emoji: "2", step: 2, part: "soc", level: "Security operations", blurb: "Handling incidents from first alert to lessons learned: response playbooks, phishing and ransomware.", topics: [
+      { id: "eh-ir", title: "Incident response: the lifecycle, playbooks, evidence, legal clocks and lessons learned", emoji: "2.1", page: "content/ethical-hacking/eh-ir.html",
+        summary: "Why IR is planned, the lifecycle, roles and playbooks, evidence and timelines, legal clocks, lessons learned, an IR kit and team roles.",
+        keywords: ["incident response", "playbook", "NIST SP 800-61", "order of volatility", "breach notification", "tabletop exercise"],
+        minutes: 85, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why incident response is planned before it is needed", emoji: "", group: "Lesson", keywords: ["incident response", "IR", "NIST SP 800-61 Rev 3", "CSF 2.0", "Norsk Hydro", "LockerGoga", "transparency", "preparation"] },
+        { id: "lifecycle", title: "The lifecycle: from preparation to lessons learned", emoji: "", group: "Lesson", keywords: ["incident lifecycle", "preparation", "detection and analysis", "containment", "eradication", "recovery", "lessons learned", "PICERL", "SANS", "severity", "priority", "triage"] },
+        { id: "roles", title: "Roles, communication and playbooks", emoji: "", group: "Lesson", keywords: ["incident commander", "scribe", "communications lead", "legal", "out of band communication", "playbook", "runbook", "printed binder", "blameless review"] },
+        { id: "evidence", title: "Evidence and timelines", emoji: "", group: "Lesson", keywords: ["evidence", "order of volatility", "RFC 3227", "memory capture", "chain of custody", "timeline", "UTC", "time zones", "forensics"] },
+        { id: "legal", title: "Legal clocks and who to tell", emoji: "", group: "Lesson", keywords: ["breach notification", "GDPR 72 hours", "CERT-In 6 hours", "NIS2", "24 hours", "SEC four business days", "Form 8-K", "regulators", "legal team"] },
+        { id: "improve", title: "Lessons learned and measuring response", emoji: "", group: "Lesson", keywords: ["lessons learned", "post incident review", "blameless", "actions", "MTTD", "MTTC", "MTTR", "tabletop exercise", "drills", "continuous improvement"] },
+        { id: "setup", title: "Setting it up: an IR kit for a small team", emoji: "", group: "Lesson", keywords: ["setup", "IR kit", "contact list", "TheHive", "case management", "Velociraptor", "memory capture", "backup channel", "tabletop"] },
+        { id: "teams", title: "Red, Blue and Purple in incident response", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "exercises", "process gaps"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

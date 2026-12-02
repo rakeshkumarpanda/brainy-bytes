@@ -2059,3 +2059,76 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 2.1  The incident response lifecycle: how preparation changes the clock
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const PH = ['Detect and analyse', 'Contain', 'Eradicate', 'Recover', 'Lessons learned'];
+  const SC = {
+    laptop: { label: 'A laptop is lost on a train', ready: [0.5, 0.25, 1, 2, 1], none: [4, 3, 6, 8, 0], say: [
+      'The owner reports it. With a playbook, the service desk knows it is a security incident and checks whether the disk was encrypted.',
+      'Remote wipe and sign out of every session. Without preparation, nobody knows who can do this.',
+      'Reset the user’s passwords and revoke tokens that were stored on the laptop.',
+      'Give the user a new, prepared laptop and restore files from the cloud.',
+      'Record the event and check that every laptop really has BitLocker on.'] },
+    phish: { label: 'Someone entered a password on a fake page', ready: [0.5, 0.5, 2, 4, 1], none: [6, 8, 24, 24, 0], say: [
+      'The user reports it with the report button, and the mail filter finds 12 other people who got the same email.',
+      'Reset the password, revoke sessions, and pull the email from every inbox.',
+      'Check sign in logs for use of the stolen password, and remove any mail forwarding rule it created.',
+      'Restore normal access and watch the account closely for a week.',
+      'Thank the reporter, add the fake site to the block list, and use the email in the next awareness session.'] },
+    ransom: { label: 'Ransomware on a file server', ready: [1, 2, 24, 48, 4], none: [8, 12, 96, 240, 0], say: [
+      'EDR raises an alert for mass file renames. The playbook names who decides, who calls the insurer and who talks to staff.',
+      'Isolate the server and the first infected laptop, and disable the accounts involved. Use phones or a separate chat, in case email is watched.',
+      'Find how they got in, remove every foothold, and reset privileged passwords, including krbtgt twice if the domain was touched.',
+      'Restore from offline backups that were tested last quarter, then bring services back in priority order.',
+      'Hold a blameless review, report to regulators within the legal deadlines, and fund the fixes.'] }
+  };
+  trace('ehir', {
+    title: 'The incident response lifecycle: how preparation changes the clock',
+    sub: 'Choose an incident and whether the team prepared playbooks, contacts and backups beforehand. Each bar shows how long a phase takes. Preparation is the phase that happens before anything goes wrong.',
+    W: 660, H: 320,
+    params: [
+      { k: 'sc', label: 'Incident', type: 'select', v: 'phish', opts: Object.entries(SC).map(([k, v]) => [k, v.label]) },
+      { k: 'prep', label: 'Preparation', type: 'select', v: 'ready', opts: [['ready', 'Playbooks, contacts and tested backups ready'], ['none', 'Nothing prepared']] }
+    ],
+    tips: [
+      { t: 'Play the phishing incident with preparation. About 8 hours from report to lessons learned.', play: true },
+      { t: 'Switch to nothing prepared. The same incident drags on for days, and lessons learned is skipped, so it will happen again.', set: { prep: 'none' }, play: true },
+      { t: 'Choose ransomware with nothing prepared. Recovery alone takes ten days, which is why tested offline backups matter so much.', set: { sc: 'ransom', prep: 'none' }, play: true }
+    ],
+    frames(p) {
+      const k = SC[p.sc] ? p.sc : 'phish', prep = p.prep === 'none' ? 'none' : 'ready', S = SC[k], d = S[prep];
+      const fr = [{ k, prep, n: 0, say: `Incident: <b>${S.label.toLowerCase()}</b>. ${prep === 'ready' ? 'The team prepared playbooks, contact lists and tested backups.' : 'Nothing was prepared in advance.'}` }];
+      PH.forEach((ph, i) => fr.push({ k, prep, n: i + 1, say: `<b>${ph}</b> (${d[i] ? fmt(d[i]) : 'skipped'}): ${prep === 'ready' || i < 4 ? S.say[i] : 'Everyone is exhausted, so the review never happens.'}${prep === 'none' && i < 4 ? ' Without preparation, people first have to work out who decides, who to call and where things are.' : ''}` }));
+      const tot = d.reduce((a, b) => a + b, 0);
+      fr.push({ k, prep, n: 5, tot, say: `Total: about ${fmt(tot)}. ${prep === 'ready' ? 'Preparation turned a crisis into a routine.' : 'Most of that time was spent working out what to do, not doing it.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, S = SC[f.k], d = S[f.prep];
+      const max = S.none.reduce((a, b) => a + b, 0), x0 = 150, W = z.W - x0 - 90;
+      let t = 0;
+      PH.forEach((ph, i) => {
+        const y = 26 + i * 40;
+        D.text(g, ph, 16, y + 16, { s: 12, b: true, c: c.ink });
+        if (i < f.n) {
+          const x = x0 + (t / max) * W, w = Math.max(d[i] ? 3 : 0, (d[i] / max) * W);
+          if (d[i]) MLZ.rr(g, x, y + 2, w, 22, 5, { fill: tint(z, f.prep === 'ready' ? 'green' : 'orange', 0.5), stroke: c.line });
+          D.text(g, d[i] ? fmt(d[i]) : 'skipped', x + w + 8, y + 17, { s: 11, b: !d[i], c: d[i] ? c.ink2 : c.red });
+        }
+        t += d[i];
+      });
+      D.line(g, x0, 18, x0, 226, c.line, 1);
+      if (f.tot !== undefined) {
+        const good = f.prep === 'ready';
+        banner(z, 242, `Total about ${fmt(f.tot)}`, good);
+        face(z, z.W - 32, 302, 13, good ? 'happy' : 'sad');
+      }
+    }
+  });
+  function fmt(h) { return h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${+h.toFixed(1)} h` : `${+(h / 24).toFixed(1)} days`; }
+})();
