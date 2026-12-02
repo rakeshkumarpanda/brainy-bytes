@@ -2508,3 +2508,56 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud 2.3  A password table is copied: how much does the storage method protect?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const M = {
+    plain: { label: 'Plain text', ex: 'Sunshine1' },
+    enc: { label: 'Encrypted with one key (ECB), like Adobe in 2013', ex: '3DES-ECB(key, Sunshine1)' },
+    sha1: { label: 'Fast hash, no salt (SHA-1), like LinkedIn in 2012', ex: 'SHA1(Sunshine1)' },
+    salted: { label: 'Fast hash with a unique salt (SHA-256)', ex: 'SHA256(salt + Sunshine1)' },
+    argon: { label: 'Argon2id with a unique salt', ex: 'Argon2id(salt, Sunshine1, 19 MiB, t=2)' }
+  };
+  const CHECKS = ['Read at once', 'Same passwords stand out', 'Precomputed tables', 'Fast guessing'];
+  const R = {
+    plain: [['bad', 'Yes.', 'Every password is right there to read.'], ['bad', 'Yes.', 'Identical passwords are identical text.'], ['bad', 'Not even needed.', 'Nothing to look up.'], ['bad', 'Not even needed.', 'Nothing to guess.']],
+    enc: [['ask', 'Only with the key.', 'Encryption can be reversed. If the key sits on the same servers, it is often taken too.'], ['bad', 'Yes.', 'ECB mode turns the same password into the same ciphertext, so popular passwords stand out, and hints give them away.'], ['ok', 'No.', 'Tables of hashes do not match encrypted values.'], ['ask', 'Not needed if the key leaks.', 'With the key, every password comes back at once.']],
+    sha1: [['ok', 'No.', 'A hash cannot be turned back directly.'], ['bad', 'Yes.', 'No salt, so everyone with the same password has the same hash.'], ['bad', 'Yes.', 'Huge precomputed lists of hashes of common passwords match instantly.'], ['bad', 'Very fast.', 'A graphics card can try billions of SHA-1 guesses per second.']],
+    salted: [['ok', 'No.', 'Still a one way hash.'], ['ok', 'No.', 'Each user has a unique random salt, so equal passwords give different hashes.'], ['ok', 'No.', 'Salts make precomputed tables useless.'], ['bad', 'Still fast.', 'Each guess is cheap, so weak passwords still fall quickly.']],
+    argon: [['ok', 'No.', 'One way.'], ['ok', 'No.', 'Unique salts.'], ['ok', 'No.', 'Salts defeat tables.'], ['ok', 'Slow on purpose.', 'Each guess needs real time and memory, so guessing at scale becomes very expensive. OWASP recommends Argon2id.']]
+  };
+  trace('ehcrypto', {
+    title: 'A password table is copied: how much does the storage method protect?',
+    sub: 'Assume the worst: someone copies the user table. Choose how the site stored passwords and see which problems remain. Green means the method defends, orange means it depends on a key staying secret, red means it fails.',
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'How passwords were stored', type: 'select', v: 'sha1', opts: Object.entries(M).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the unsalted SHA-1 hashes. Hashing alone is not enough: no salt and high speed leave most passwords exposed.', play: true },
+      { t: 'Switch to encrypted with one key. Encryption is reversible, and ECB reveals which users share a password.', set: { m: 'enc' }, play: true },
+      { t: 'Choose Argon2id. Every check turns green. This is what password storage should look like today.', set: { m: 'argon' }, play: true }
+    ],
+    frames(p) {
+      const m = M[p.m] ? p.m : 'sha1', res = [];
+      const fr = [{ m, res: [], say: `Stored as <code>${M[m].ex}</code>. The table has just been copied.` }];
+      R[m].forEach(([st, note, say], i) => { res.push([st, note]); fr.push({ m, res: res.slice(), say: `${CHECKS[i]}: ${say}` }); });
+      const bad = res.filter(r => r[0] !== 'ok').length;
+      fr.push({ m, res: res.slice(), end: true, bad, say: bad ? `${bad} of 4 problems are not solved. Move to Argon2id, scrypt or bcrypt with unique salts, and upgrade each user’s hash the next time they sign in.` : 'All four problems are handled. Pair it with MFA and checks against known breached passwords.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `Stored as: ${M[f.m].ex}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 142, gap = 18, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      CHECKS.forEach((t, i) => { const r = f.res[i]; gate(z, x0 + i * (w + gap), 48, w, 116, t, r ? r[1] : 'Waiting.', r ? r[0] : ''); });
+      if (f.end) {
+        banner(z, 236, f.bad ? `${f.bad} of 4 problems not solved` : 'Stored the way OWASP recommends', !f.bad);
+        face(z, z.W - 32, 296, 13, f.bad ? 'sad' : 'happy');
+      }
+    }
+  });
+})();

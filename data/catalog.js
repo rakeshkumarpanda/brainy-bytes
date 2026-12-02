@@ -12353,6 +12353,26 @@ function ehCloudModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-crypto", title: "Cryptographic failure defence: the right tools, passwords, TLS, keys and post quantum", emoji: "2.3", page: "content/ethical-hacking/eh-crypto.html",
+        summary: "Why crypto fails, the right tool for each job, passwords and randomness, TLS and certificates, keys and post quantum, a lab and team roles.",
+        keywords: ["cryptography", "Argon2id", "TLS", "key management", "post quantum", "ECB"],
+        minutes: 80, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why cryptography fails in real systems", emoji: "", group: "Lesson", keywords: ["cryptographic failures", "A04:2025", "Adobe 2013", "LinkedIn 2012", "ECB", "unsalted hashes", "misuse", "OWASP"] },
+        { id: "choose", title: "Choosing the right tool for each job", emoji: "", group: "Lesson", keywords: ["hashing vs encryption", "signatures", "AES-GCM", "ChaCha20-Poly1305", "ECB", "libsodium", "Tink", "do not roll your own crypto", "SHA-256", "HMAC", "Ed25519"] },
+        { id: "passwords", title: "Passwords and randomness", emoji: "", group: "Lesson", keywords: ["password hashing", "Argon2id", "scrypt", "bcrypt", "PBKDF2", "600,000 iterations", "salt", "rehash on login", "CSPRNG", "secrets module", "random tokens"] },
+        { id: "tls", title: "TLS and certificates", emoji: "", group: "Lesson", keywords: ["TLS 1.3", "TLS 1.2", "RFC 8996", "deprecated TLS 1.0 1.1", "HSTS", "certificates", "expiry", "SC-081", "47 days", "ACME", "Let’s Encrypt", "certificate monitoring"] },
+        { id: "keys", title: "Key management and the post quantum future", emoji: "", group: "Lesson", keywords: ["key management", "KMS", "HSM", "envelope encryption", "rotation", "post quantum", "ML-KEM", "ML-DSA", "SLH-DSA", "FIPS 203", "harvest now decrypt later", "crypto inventory", "hybrid key exchange"] },
+        { id: "setup", title: "Setting it up: check your own crypto", emoji: "", group: "Lesson", keywords: ["setup", "openssl s_client", "SSL Labs", "argon2-cffi", "secrets.token_urlsafe", "certbot", "gitleaks", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple for cryptography", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "static analysis", "secret scanning", "certificate monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "crypto agility"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
