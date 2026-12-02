@@ -7,6 +7,7 @@ const EHZ = (() => {
   const { D } = MLZ;
   /* a gate: a rounded box with a title, a short note and a tick, cross or question mark on top */
   function gate(z, x, y, w, h, title, note, st) {
+    if (st === 'warn') st = 'ask';
     const c = z.col;
     const fill = st === 'ok' ? CYP.tint(z, 'green') : st === 'bad' ? CYP.tint(z, 'red') : st === 'ask' ? CYP.tint(z, 'orange') : c.surf;
     MLZ.box(z, x, y, w, h, '', { fill, stroke: st === 'bad' ? c.red : st === 'ok' ? c.green : st === 'ask' ? c.orange : c.line, w: st ? 2.2 : 1.5, r: 12 });
@@ -401,6 +402,88 @@ const EHZ = (() => {
         MLZ.box(z, 16, 214, z.W - 32, 34, f.end ? `audit: user=${f.U.name.split(' ')[0].toLowerCase()} order=1002 action=${f.act} allowed` : `security log: user=${f.U.role ? f.U.name.split(' ')[0].toLowerCase() : 'none'} order=1002 action=${f.act} refused`, { mono: true, s: 12, fill: c.surf, r: 8 });
         banner(z, 268, f.end ? 'Allowed and recorded' : 'Refused and logged', f.end);
         face(z, z.W - 40, 196, 13, f.end ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Web 1.2  Grade a web response's security headers, one header at a time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, party, tint } = CYP;
+  const SAMPLES = {
+    weak: 'Server: Apache/2.4.49 (Unix)\nX-Powered-By: PHP/7.4.3\nSet-Cookie: session=ab12; Path=/\nContent-Type: text/html',
+    some: 'Strict-Transport-Security: max-age=86400\nX-Content-Type-Options: nosniff\nX-Frame-Options: SAMEORIGIN\nSet-Cookie: session=ab12; Path=/; Secure; HttpOnly\nContent-Type: text/html; charset=utf-8',
+    strong: 'Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\nContent-Security-Policy: default-src \'self\'; frame-ancestors \'none\'; object-src \'none\'\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin\nPermissions-Policy: camera=(), microphone=(), geolocation=()\nSet-Cookie: __Host-session=ab12; Path=/; Secure; HttpOnly; SameSite=Lax\nContent-Type: text/html; charset=utf-8'
+  };
+  function parse(text) {
+    const H = {}, cookies = [];
+    String(text).split(/\n+/).forEach(l => {
+      const i = l.indexOf(':');
+      if (i < 1) return;
+      const k = l.slice(0, i).trim().toLowerCase(), v = l.slice(i + 1).trim();
+      if (k === 'set-cookie') cookies.push(v); else H[k] = v;
+    });
+    return { H, cookies };
+  }
+  function checks({ H, cookies }) {
+    const out = [];
+    const hsts = H['strict-transport-security'] || '';
+    const age = +((hsts.match(/max-age=(\d+)/i) || [])[1] || 0);
+    out.push(['HSTS', !hsts ? 'bad' : age >= 31536000 ? 'ok' : 'warn', !hsts ? 'Missing. Browsers may still try plain http first.' : age >= 31536000 ? `max-age ${age} s (at least a year). Browsers will use https only.` : `max-age ${age} s is short. Use at least 31536000 (one year).`]);
+    const csp = H['content-security-policy'] || '';
+    out.push(['CSP', !csp ? 'bad' : /unsafe-inline/.test(csp) ? 'warn' : 'ok', !csp ? 'Missing. Nothing limits where scripts may load from.' : /unsafe-inline/.test(csp) ? 'Present but allows unsafe-inline, which weakens it a lot.' : 'Present and limits scripts to trusted sources.']);
+    const frame = /frame-ancestors/.test(csp) || /^(deny|sameorigin)$/i.test(H['x-frame-options'] || '');
+    out.push(['Framing', frame ? 'ok' : 'bad', frame ? 'Other sites cannot show this page inside a frame (stops clickjacking).' : 'Missing frame-ancestors or X-Frame-Options. The page can be framed by any site.']);
+    out.push(['nosniff', /nosniff/i.test(H['x-content-type-options'] || '') ? 'ok' : 'bad', /nosniff/i.test(H['x-content-type-options'] || '') ? 'Browsers will not guess file types.' : 'Missing X-Content-Type-Options: nosniff.']);
+    out.push(['Referrer', H['referrer-policy'] ? 'ok' : 'warn', H['referrer-policy'] ? `Referrer-Policy: ${H['referrer-policy']}.` : 'No Referrer-Policy. Full addresses may leak to other sites.']);
+    const ck = cookies.length ? cookies.every(c => /;\s*secure/i.test(c) && /;\s*httponly/i.test(c) && /;\s*samesite=/i.test(c)) : true;
+    out.push(['Cookies', ck ? 'ok' : 'bad', !cookies.length ? 'No cookies set here.' : ck ? 'Every cookie has Secure, HttpOnly and SameSite.' : 'A cookie is missing Secure, HttpOnly or SameSite.']);
+    const leak = [H.server, H['x-powered-by']].filter(v => v && /\d/.test(v));
+    out.push(['Versions', leak.length ? 'warn' : 'ok', leak.length ? `Reveals versions (${leak.join(', ')}). Hide them, and above all keep them patched.` : 'No software versions revealed.']);
+    return out;
+  }
+  trace('ehheaders', {
+    title: 'Grade the security headers of a web response',
+    sub: 'Paste the response headers of a site you run (in the browser: developer tools, Network, click the page, Headers), or pick a sample. Each step checks one header.',
+    W: 660, H: 330,
+    params: [
+      { k: 'sample', label: 'Sample', type: 'select', v: 'weak', opts: [['weak', 'An old, unhardened server'], ['some', 'Partly hardened'], ['strong', 'Well hardened'], ['own', 'Use the box below']] },
+      { k: 'own', label: 'Your headers, one per line', type: 'area', v: 'Strict-Transport-Security: max-age=31536000\nX-Content-Type-Options: nosniff' }
+    ],
+    tips: [
+      { t: 'Play the old server. Almost everything is missing and it advertises its versions.', play: true },
+      { t: 'Pick “Well hardened” and play. Every check passes.', set: { sample: 'strong' }, play: true },
+      { t: 'Pick “Use the box below” and paste headers from your own site.', set: { sample: 'own' } }
+    ],
+    frames(p) {
+      const text = p.sample === 'own' ? p.own : SAMPLES[p.sample] || SAMPLES.weak;
+      const parsed = parse(text);
+      if (!Object.keys(parsed.H).length && !parsed.cookies.length) throw new Error('Write headers as Name: value, one per line.');
+      const C = checks(parsed), fr = [];
+      fr.push({ C, n: 0, say: `The response has ${Object.keys(parsed.H).length + parsed.cookies.length} header lines. Seven checks follow.` });
+      C.forEach((c, i) => fr.push({ C, n: i + 1, say: `<b>${c[0]}</b>: ${c[2]}` }));
+      const score = C.reduce((s, c) => s + (c[1] === 'ok' ? 2 : c[1] === 'warn' ? 1 : 0), 0);
+      const grade = score >= 13 ? 'A' : score >= 10 ? 'B' : score >= 7 ? 'C' : score >= 4 ? 'D' : 'F';
+      fr.push({ C, n: C.length, score, grade, say: `Score ${score} out of 14, grade <b>${grade}</b>. ${grade === 'A' ? 'Well done.' : 'Add the missing headers in the web server or app configuration, then check again.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cw = (z.W - 28) / 7;
+      f.C.forEach((ck, i) => {
+        const st = i < f.n ? ck[1] : '';
+        EHZ.gate(z, 14 + i * cw + 2, 24, cw - 6, 150, ck[0], st ? (st === 'ok' ? 'Good' : st === 'warn' ? 'Could be better' : 'Missing or weak') : '', st);
+      });
+      if (f.n && f.n <= f.C.length) {
+        const ck = f.C[f.n - 1];
+        MLZ.box(z, 14, 214, z.W - 28, 44, '', { fill: tint(z, ck[1] === 'ok' ? 'green' : ck[1] === 'warn' ? 'yellow' : 'red', 0.18), r: 10 });
+        MLZ.wrap(z.g, `${ck[0]}: ${ck[2]}`, 24, 232, z.W - 48, { s: 12, c: c.ink, lh: 15 });
+      }
+      if (f.grade) {
+        banner(z, 278, `Grade ${f.grade}  (${f.score} of 14)`, f.grade === 'A' ? true : f.grade === 'F' || f.grade === 'D' ? false : undefined);
+        if (f.grade === 'A') party(z, 20, 272, 160, 20, 5);
       }
     }
   });

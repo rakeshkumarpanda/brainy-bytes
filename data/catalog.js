@@ -11683,6 +11683,24 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-misconfig", title: "Security misconfiguration and secure headers (OWASP A02:2025)", emoji: "1.2", page: "content/ethical-hacking/eh-misconfig.html",
+        summary: "Common misconfigurations, security headers and cookie flags, server hardening, generic errors, configuration as code and drift detection.",
+        keywords: ["misconfiguration", "security headers", "HSTS", "CSP", "cookie flags", "CIS Benchmarks", "drift"],
+        minutes: 70, counts: {"lessons": 7, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "A02: when the settings are the weakness", emoji: "", group: "Lesson", keywords: ["security misconfiguration", "A02:2025", "default password", "debug mode", "error pages", "directory listing", "public bucket", "Power Apps 2021", "Toyota 2023", "CORS"] },
+        { id: "headers", title: "Security headers: free protection from the browser", emoji: "", group: "Lesson", keywords: ["security headers", "HSTS", "Strict-Transport-Security", "Content-Security-Policy", "CSP", "frame-ancestors", "X-Frame-Options", "nosniff", "Referrer-Policy", "Permissions-Policy", "cookie flags", "__Host-", "HTTP Observatory"] },
+        { id: "harden", title: "Hardening a web server step by step", emoji: "", group: "Lesson", keywords: ["hardening", "CIS Benchmarks", "baseline", "server_tokens", "autoindex", "TLS 1.2", "admin panel", "generic errors", "configuration as code", "nginx"] },
+        { id: "drift", title: "Configuration as code and drift detection", emoji: "", group: "Lesson", keywords: ["configuration drift", "configuration as code", "Ansible", "Terraform", "Wazuh SCA", "cloud posture", "CSPM", "baseline", "audit logs"] },
+        { id: "teams", title: "Red, Blue and Purple on misconfiguration", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "automation", "scanning", "drift ticket", "Juice Shop", "developer tools"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "hardening career"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
