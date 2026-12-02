@@ -1804,3 +1804,69 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 1.1  Tuning a SIEM rule: failed sign ins followed by a success
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* [address, failures, then success, real attack, what really happened] , all made up, documentation addresses */
+  const ROWS = [
+    ['203.0.113.7', 9, true, true, 'a password guessing run that finally worked'],
+    ['198.51.100.20', 3, true, false, 'Asha forgot a new password, then got it right'],
+    ['192.0.2.44', 5, true, true, 'a slow guessing run that found a weak password'],
+    ['198.51.100.31', 2, true, false, 'Ravi had caps lock on'],
+    ['203.0.113.9', 14, false, true, 'a guessing run that never succeeded'],
+    ['198.51.100.50', 6, true, false, 'a shared front desk computer with many users'],
+    ['192.0.2.80', 1, true, false, 'one typo'],
+    ['203.0.113.99', 4, true, true, 'a stolen password list, tried a few times']
+  ];
+  const judge = (r, n) => {
+    const alert = r[2] && r[1] >= n;
+    return alert ? (r[3] ? 'tp' : 'fp') : (r[3] && r[2] ? 'fn' : 'tn');
+  };
+  trace('ehsiem', {
+    title: 'Tuning a SIEM rule: failed sign ins followed by a success',
+    sub: 'The rule raises an alert when one address fails to sign in at least N times and then succeeds. Move N and see the trade off. Green means the rule did the right thing, orange is a false alarm, red is a missed attack.',
+    W: 660, H: 330,
+    params: [{ k: 'n', label: 'Alert after this many failures (N)', type: 'range', v: 5, min: 1, max: 10, step: 1 }],
+    tips: [
+      { t: 'Play with N = 5. Two attacks are caught, one false alarm appears, and one attack with only 4 tries is missed.', play: true },
+      { t: 'Lower N to 3. Every attack that succeeded is caught, at the cost of two false alarms for analysts to check.', set: { n: 3 }, play: true },
+      { t: 'Raise N to 8. Analysts see almost nothing, but two successful attacks slip past. Quiet is not the same as safe.', set: { n: 8 }, play: true }
+    ],
+    frames(p) {
+      const n = Math.max(1, Math.min(10, Math.round(+p.n || 5)));
+      const fr = [{ n, i: 0, say: `The rule: alert when one address fails at least <b>${n}</b> times and then signs in successfully. Eight addresses were seen in the last hour.` }];
+      ROWS.forEach((r, i) => {
+        const j = judge(r, n);
+        const what = j === 'tp' ? 'Alert, and it was a real attack. Good catch.' : j === 'fp' ? 'Alert, but it was harmless. A false alarm that costs analyst time.' : j === 'fn' ? 'No alert, but it was a real attack that succeeded. Missed.' : r[3] ? 'No alert. It was an attack, but it never succeeded, and other rules watch for that.' : 'No alert, and none was needed.';
+        fr.push({ n, i: i + 1, say: `<code>${r[0]}</code>: ${r[1]} failure${r[1] === 1 ? '' : 's'}${r[2] ? ', then a success' : ', no success'}. Really ${r[4]}. ${what}` });
+      });
+      const c = { tp: 0, fp: 0, fn: 0, tn: 0 };
+      ROWS.forEach(r => c[judge(r, n)]++);
+      fr.push({ n, i: 8, c, say: `With N = ${n}: ${c.tp} attack${c.tp === 1 ? '' : 's'} caught, ${c.fp} false alarm${c.fp === 1 ? '' : 's'}, ${c.fn} missed. ${c.fn ? 'Lower N, or add other signals such as new country or MFA failure, to catch the missed ones.' : c.fp > 2 ? 'Nothing missed, but many false alarms. Add context, such as known office addresses, to cut them.' : 'A good balance for this data.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, x0 = 130, unit = (z.W - x0 - 250) / 14, lx = z.W - 236;
+      ROWS.forEach((r, i) => {
+        const y = 22 + i * 27;
+        D.text(g, r[0], 16, y + 14, { s: 11.5, mono: true, c: c.ink });
+        const j = i < f.i ? judge(r, f.n) : '';
+        const col = j === 'tp' || j === 'tn' ? 'green' : j === 'fp' ? 'orange' : j === 'fn' ? 'red' : '';
+        MLZ.rr(g, x0, y + 3, Math.max(4, r[1] * unit), 16, 4, { fill: col ? tint(z, col, 0.45) : c.surf, stroke: c.line });
+        D.text(g, `${r[1]} fail${r[1] === 1 ? '' : 's'}${r[2] ? ', then success' : ''}`, lx, y + 15, { s: 11, c: c.ink2 });
+        if (j) D.text(g, { tp: 'caught', fp: 'false alarm', fn: 'MISSED', tn: 'no alert' }[j], z.W - 16, y + 15, { a: 'right', s: 11.5, b: true, c: col === 'green' ? c.green : col === 'orange' ? c.orange : c.red });
+      });
+      const tx = x0 + f.n * unit;
+      D.line(g, tx, 16, tx, 240, c.cv || c.ink, 2, [5, 4]);
+      D.text(g, `N = ${f.n}`, tx + 4, 252, { s: 11.5, b: true, c: c.ink });
+      if (f.c) {
+        banner(z, 262, `${f.c.tp} caught, ${f.c.fp} false alarm${f.c.fp === 1 ? '' : 's'}, ${f.c.fn} missed`, f.c.fn === 0 && f.c.fp <= 2 ? true : f.c.fn > 0 ? false : undefined);
+        face(z, z.W - 32, 304, 13, f.c.fn === 0 && f.c.fp <= 2 ? 'happy' : f.c.fn > 0 ? 'sad' : 'think');
+      }
+    }
+  });
+})();
