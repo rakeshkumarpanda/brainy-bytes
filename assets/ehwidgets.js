@@ -2388,3 +2388,57 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud 2.1  Where should a mobile app keep its sign in token?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const OPT = {
+    shared: { label: 'A file in shared storage', code: 'Downloads/session.txt' },
+    prefs: { label: 'Plain text in the app’s private settings', code: 'SharedPreferences / UserDefaults' },
+    keyin: { label: 'Encrypted, with the key written in the code', code: 'AES key = "s3cr3t..." in the app' },
+    store: { label: 'Encrypted with a key in Android Keystore or iOS Keychain', code: 'Keystore / Keychain (hardware backed)' }
+  };
+  const THREATS = ['Other apps on the phone', 'Phone backups', 'Someone unpacks the app', 'Malware on a rooted phone'];
+  const RES = {
+    shared: [['bad', 'Readable.', 'Shared folders can be read by other apps and by anyone with a USB cable.'], ['bad', 'Copied in clear.', 'The file goes into backups as plain text.'], ['ok', 'Nothing to find.', 'The app package itself holds no secret.'], ['bad', 'Readable.', 'Easy to read.']],
+    prefs: [['ok', 'Sandboxed.', 'Each app’s private folder is hidden from other apps by the operating system sandbox.'], ['bad', 'Copied in clear.', 'If backups are allowed, the token is copied out as plain text.'], ['ok', 'Nothing to find.', 'The package holds no secret.'], ['bad', 'Readable.', 'Root access ignores the sandbox, and the token is plain text.']],
+    keyin: [['ok', 'Sandboxed.', 'Other apps cannot reach the private folder.'], ['ask', 'Encrypted copy.', 'Backups hold only scrambled data, but the key is not far away.'], ['bad', 'Key found.', 'Anyone can download the app and pull the key out of the code, so every user’s encryption is broken at once.'], ['bad', 'Readable.', 'With the key from the package, the stored token is easy to decrypt.']],
+    store: [['ok', 'Sandboxed.', 'Other apps cannot reach the data or the key.'], ['ok', 'Key stays on the phone.', 'Hardware backed keys are not exported into backups, so a copied backup cannot be decrypted.'], ['ok', 'Nothing to find.', 'There is no key in the code to steal.'], ['ask', 'Harder.', 'The key cannot be copied out of the secure hardware. Malware may still use it while running, so pair it with short token lifetimes.']]
+  };
+  trace('ehmobile', {
+    title: 'Where should a mobile app keep its sign in token?',
+    sub: 'A banking app needs to remember that you signed in. Choose where it stores the token and see which threats each choice resists. Green means the threat is blocked, orange means it is only slowed down, red means the token is exposed.',
+    W: 660, H: 330,
+    params: [{ k: 'o', label: 'Storage choice', type: 'select', v: 'keyin', opts: Object.entries(OPT).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the key written in the code. It looks safe, but the key ships inside every copy of the app.', play: true },
+      { t: 'Switch to plain text in private settings. The sandbox helps, but backups and rooted phones still see it.', set: { o: 'prefs' }, play: true },
+      { t: 'Choose Keystore or Keychain. This is what OWASP MASVS-STORAGE and both platforms recommend.', set: { o: 'store' }, play: true }
+    ],
+    frames(p) {
+      const o = OPT[p.o] ? p.o : 'keyin', res = [];
+      const fr = [{ o, res: [], say: `The app stores its token as: <code>${OPT[o].code}</code>. Now test it against four threats.` }];
+      RES[o].forEach(([st, note, say], i) => { res.push([st, note]); fr.push({ o, res: res.slice(), say: `${THREATS[i]}: ${say}` }); });
+      const bad = res.filter(r => r[0] === 'bad').length;
+      fr.push({ o, res: res.slice(), end: true, bad, say: bad ? `${bad} of 4 threats can read the token. Move the secret into the Keystore or Keychain, turn off backup of sensitive files, and keep tokens short lived.` : 'No threat can simply read the token. Short token lifetimes and server side checks cover what remains.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `Token stored in: ${OPT[f.o].code}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 142, gap = 18, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      THREATS.forEach((t, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, t, r ? r[1] : 'Waiting.', r ? r[0] : '');
+      });
+      if (f.end) {
+        banner(z, 236, f.bad ? `Token exposed to ${f.bad} of 4 threats` : 'Token protected by the platform’s key store', !f.bad);
+        face(z, z.W - 32, 296, 13, f.bad ? 'sad' : 'happy');
+      }
+    }
+  });
+})();

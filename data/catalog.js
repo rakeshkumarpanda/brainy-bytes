@@ -12311,6 +12311,29 @@ function ehCloudModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-c2", title: "Devices and data", emoji: "2", step: 2, part: "cloud", level: "Cloud, devices and crypto", blurb: "Defending mobile apps, IoT and OT devices, and using cryptography correctly.", topics: [
+      { id: "eh-mobile", title: "Mobile app defence: MASVS, secrets, safe storage, network security and testing", emoji: "2.1", page: "content/ethical-hacking/eh-mobile.html",
+        summary: "Why mobile apps need defences, the Mobile Top 10 and MASVS, secrets, storage, network security, permissions and testing, a lab and team roles.",
+        keywords: ["mobile security", "MASVS", "Keystore", "Keychain", "certificate pinning", "MobSF"],
+        minutes: 80, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why mobile apps need their own defences", emoji: "", group: "Lesson", keywords: ["mobile security", "Android", "iOS", "OWASP Mobile Top 10 2024", "MASVS", "MASTG", "Check Point 2021", "hardcoded secrets"] },
+        { id: "top10", title: "The OWASP Mobile Top 10 (2024) and MASVS", emoji: "", group: "Lesson", keywords: ["OWASP Mobile Top 10 2024", "M1 Improper Credential Usage", "M2 supply chain", "M5 Insecure Communication", "M6 privacy", "M9 Insecure Data Storage", "MASVS-STORAGE", "MASVS-NETWORK", "MASVS-PRIVACY", "MASVS-RESILIENCE"] },
+        { id: "secrets", title: "Keep secrets off the phone", emoji: "", group: "Lesson", keywords: ["hardcoded secrets", "API keys in apps", "short lived tokens", "server side checks", "secret scanning", "rotation", "M1"] },
+        { id: "storage", title: "Storing data safely on the device", emoji: "", group: "Lesson", keywords: ["Android Keystore", "iOS Keychain", "Secure Enclave", "app sandbox", "private storage", "allowBackup", "debuggable", "exported components", "logs", "clipboard", "M9"] },
+        { id: "network", title: "Network security: HTTPS, ATS and pinning", emoji: "", group: "Lesson", keywords: ["HTTPS", "TLS", "cleartext traffic", "Network Security Config", "App Transport Security", "certificate pinning", "public key pinning", "backup pin", "pin expiration", "M5"] },
+        { id: "platform", title: "Permissions, privacy, integrity and testing", emoji: "", group: "Lesson", keywords: ["permissions", "least privilege", "privacy", "Play Integrity API", "App Attest", "MobSF", "MASTG", "release checklist", "M6", "M8"] },
+        { id: "setup", title: "Setting it up: test your own app safely", emoji: "", group: "Lesson", keywords: ["setup", "Android Studio", "emulator", "Xcode", "iOS Simulator", "MobSF", "Docker", "gitleaks", "trufflehog", "MASTG practice apps", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple for mobile", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "MASTG", "integrity signals", "SDK review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
