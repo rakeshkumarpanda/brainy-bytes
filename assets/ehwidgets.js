@@ -1934,3 +1934,70 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 1.3  The hunting loop: from a hypothesis to better defences
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, tint } = CYP;
+  const STAGES = ['Hypothesis', 'Investigate', 'Find patterns', 'Improve'];
+  const H = {
+    lotl: { label: 'Built in admin tools used at odd hours', st: [
+      'Intruders who live off the land use tools already on the system, so malware scanners stay quiet. Hypothesis: someone is running remote admin commands outside working hours.',
+      'Search 30 days of process events for remote management and directory tools, grouped by account, host and hour of day.',
+      'Almost all runs are from the IT team in office hours. Two runs come from a service account at 03:00 on a domain controller, which never happened before.',
+      'Open an incident for the 03:00 runs, and turn the pattern into a new detection rule: admin tools from service accounts outside change windows.'], out: 'Incident opened and a new rule', good: true },
+    beacon: { label: 'A computer calling out on a timer', st: [
+      'Malware often checks in with its controller on a regular timer. Hypothesis: some computer talks to an outside address at very regular intervals.',
+      'Take a week of proxy and DNS logs, and for each host and destination measure how regular the gaps between connections are.',
+      'One laptop contacts a new domain every 300 seconds, almost exactly. It is a remote support tool that IT never approved.',
+      'Remove the tool, block its domain, add the tool to the app control deny list, and save the timing query as a weekly scheduled hunt.'], out: 'Hygiene fix and a scheduled hunt', good: true },
+    persist: { label: 'Unknown programs set to start automatically', st: [
+      'Intruders like to stay after a reboot. Hypothesis: some computers have unusual autostart entries.',
+      'Use osquery to collect startup items from every computer, then stack them: count how many computers have each entry.',
+      'Nothing harmful is found. The rare entries are 14 old copies of software that should have been removed.',
+      'Remove the old software, record today’s list as a baseline, and alert on new entries that are not on it. A hunt that finds no intruder still makes things better.'], out: 'Baseline recorded and old software removed', good: true }
+  };
+  trace('ehhunt', {
+    title: 'The hunting loop: from a hypothesis to better defences',
+    sub: 'Threat hunting starts with an idea about what an intruder might be doing, then searches the data to prove or disprove it. Choose a hypothesis and follow it around the loop. Every hunt ends by improving something.',
+    W: 660, H: 320,
+    params: [{ k: 'h', label: 'Hypothesis', type: 'select', v: 'lotl', opts: Object.entries(H).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the built in tools hunt. It is modelled on the advice US agencies gave in 2024 about intruders who use only tools already present on networks.', play: true },
+      { t: 'Choose the timer hunt. Regular gaps between connections are a classic sign of automated check ins.', set: { h: 'beacon' }, play: true },
+      { t: 'Choose the autostart hunt. It finds no intruder, but still leaves the company safer and creates a baseline for next time.', set: { h: 'persist' }, play: true }
+    ],
+    frames(p) {
+      const k = H[p.h] ? p.h : 'lotl', X = H[k];
+      const fr = [];
+      X.st.forEach((s, i) => fr.push({ k, n: i + 1, say: `<b>${STAGES[i]}</b>: ${s}` }));
+      fr.push({ k, n: 4, end: true, say: `Result: ${X.out.toLowerCase()}. Then the loop starts again with a new hypothesis.` });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, X = H[f.k], cx = 180, cy = 140, r = 92;
+      const pos = [[cx, cy - r], [cx + r + 30, cy], [cx, cy + r], [cx - r - 30, cy]];
+      for (let i = 0; i < 4; i++) {
+        const [x1, y1] = pos[i], [x2, y2] = pos[(i + 1) % 4];
+        const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+        D.arrow(g, x1 + ux * 50, y1 + uy * 24, x2 - ux * 50, y2 - uy * 24, i < f.n - 1 || (f.end && i === 3) ? c.green : c.line, 2, 7);
+      }
+      STAGES.forEach((s, i) => {
+        const [x, y] = pos[i], done = i < f.n, cur = i === f.n - 1 && !f.end;
+        MLZ.rr(g, x - 52, y - 18, 104, 36, 18, { fill: done ? tint(z, cur ? 'blue' : 'green', 0.3) : c.surf, stroke: cur ? c.ink : c.line });
+        D.text(g, s, x, y + 5, { a: 'center', s: MLZ.fit(g, s, 94, 12, { b: true }), b: true, c: c.ink });
+      });
+      D.text(g, 'Hunting loop', cx, cy + 4, { a: 'center', s: 12, b: true, c: c.ink2 });
+      const i = Math.min(f.n, 4) - 1;
+      if (i >= 0) {
+        MLZ.rr(g, 380, 20, z.W - 396, 210, 10, { fill: c.surf, stroke: c.line });
+        D.text(g, X.label, 394, 40, { s: MLZ.fit(g, X.label, z.W - 424, 11, { b: true }), b: true, c: c.ink2 });
+        D.text(g, STAGES[i], 394, 62, { s: 13, b: true, c: c.ink });
+        MLZ.wrap(g, X.st[i], 394, 82, z.W - 424, { s: 11.5, c: c.ink2, lh: 15 });
+      }
+      if (f.end) banner(z, 266, X.out, X.good);
+    }
+  });
+})();

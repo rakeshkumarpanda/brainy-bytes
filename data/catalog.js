@@ -12156,6 +12156,27 @@ function ehSocModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-hunt", title: "Threat hunting: hypotheses, PEAK, stacking, regular check ins and turning hunts into detections", emoji: "1.3", page: "content/ethical-hacking/eh-hunt.html",
+        summary: "Why hunt, frameworks, core techniques, tools and queries, outcomes, starter hypotheses, a first lab hunt and team roles.",
+        keywords: ["threat hunting", "PEAK", "stacking", "dwell time", "living off the land", "hypothesis"],
+        minutes: 80, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why hunt when you already have alerts", emoji: "", group: "Lesson", keywords: ["threat hunting", "proactive", "hypothesis", "dwell time", "M-Trends 2024", "Volt Typhoon", "AA24-038A", "living off the land", "critical infrastructure"] },
+        { id: "frameworks", title: "How hunts are organised: PEAK and the hunting loop", emoji: "", group: "Lesson", keywords: ["PEAK framework", "SURGe", "hypothesis driven", "baseline hunt", "model assisted hunt", "hunting loop", "Sqrrl", "documentation", "hunt plan"] },
+        { id: "techniques", title: "Core hunting techniques", emoji: "", group: "Lesson", keywords: ["stacking", "long tail", "first seen", "time of day", "beaconing", "regularity", "coefficient of variation", "parent child", "relationship analysis", "outliers"] },
+        { id: "tools", title: "Hunting tools and queries", emoji: "", group: "Lesson", keywords: ["KQL", "advanced hunting", "Defender XDR", "SPL", "osquery", "Velociraptor", "Jupyter", "pandas", "notebooks", "DeviceProcessEvents"] },
+        { id: "outcomes", title: "Turning hunts into lasting improvements", emoji: "", group: "Lesson", keywords: ["hunt outcomes", "detection rules", "hygiene", "visibility gaps", "baseline", "Hunting Maturity Model", "HMM", "metrics"] },
+        { id: "detect", title: "Hunting ideas mapped to ATT&CK", emoji: "", group: "Lesson", keywords: ["hunting hypotheses", "T1059", "T1071", "T1547", "T1078", "service accounts", "web shells"] },
+        { id: "setup", title: "Setting it up: a first hunt in your lab", emoji: "", group: "Lesson", keywords: ["setup", "first hunt", "hunt plan", "stacking", "osqueryi", "scheduled task", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple in hunting", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "hunt exercises"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
