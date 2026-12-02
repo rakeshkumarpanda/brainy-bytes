@@ -1126,3 +1126,302 @@ const GAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Agents 1.1  The agent loop (ReAct): think, act with a tool, observe, repeat
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const FARE = { 'pune mumbai': 375, 'delhi agra': 755, 'chennai bengaluru': 520 };   /* made up fares */
+  const TASKS = {
+    fare: { q: 'How much do 3 train tickets from Pune to Mumbai cost in total?', steps: (p) => {
+      const out = [['think', 'I need the price of one ticket first.'], ['act', 'search_fares(from="Pune", to="Mumbai")']];
+      if (p.err) out.push(['obs', 'Error: service busy, try again.'], ['think', 'The tool failed. I will try the same search once more.'], ['act', 'search_fares(from="Pune", to="Mumbai")']);
+      out.push(['obs', 'One ticket costs 375 rupees.'], ['think', 'Now multiply by 3 with the calculator, not in my head.'], ['act', 'calculator("375 * 3")'], ['obs', '1125'], ['final', 'Three tickets cost 1,125 rupees in total.']);
+      return out; } },
+    compare: { q: 'Which is cheaper per ticket: Delhi to Agra or Chennai to Bengaluru?', steps: (p) => {
+      const out = [['think', 'I need two fares, then compare them.'], ['act', 'search_fares(from="Delhi", to="Agra")'], ['obs', 'One ticket costs 755 rupees.']];
+      if (p.err) out.push(['act', 'search_fares(from="Chennai", to="Bengaluru")'], ['obs', 'Error: service busy, try again.'], ['think', 'Retry the second search.']);
+      out.push(['act', 'search_fares(from="Chennai", to="Bengaluru")'], ['obs', 'One ticket costs 520 rupees.'], ['think', '520 is less than 755.'], ['final', 'Chennai to Bengaluru is cheaper, 520 rupees against 755.']);
+      return out; } },
+    simple: { q: 'What is the capital of India?', steps: () => [['think', 'I know this well. No tool is needed.'], ['final', 'New Delhi.']] }
+  };
+  const COL = { think: 'purple', act: 'blue', obs: 'green', final: 'yellow' };
+  const NAME = { think: 'Thought', act: 'Action', obs: 'Observation', final: 'Final answer' };
+  trace('gareact', {
+    title: 'The agent loop: think, act, observe, repeat',
+    sub: 'An agent is a model in a loop with tools. Each step it writes a short thought, picks a tool call, reads the result and decides what to do next, until it can give a final answer or hits the step limit. The tools here return made up demo fares.',
+    W: 660, H: 470,
+    params: [
+      { k: 'task', label: 'Task for the agent', type: 'select', v: 'fare', opts: [['fare', 'Cost of 3 tickets Pune to Mumbai'], ['compare', 'Compare two fares'], ['simple', 'Capital of India (no tool needed)']] },
+      { k: 'max', label: 'Step limit (tool calls)', min: 1, max: 6, v: 5 },
+      { k: 'err', label: 'Make the fare tool fail once', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it. The agent looks up one fare, then uses the calculator.', play: true },
+      { t: 'Make the tool fail once. The agent reads the error and retries.', set: { err: true }, play: true },
+      { t: 'Set the step limit to 1. The agent stops before it finishes, which is why limits must be chosen with care.', set: { err: false, max: 1 }, play: true },
+      { t: 'A simple question needs no tool at all.', set: { task: 'simple', max: 5 }, play: true }
+    ],
+    frames(p) {
+      const T = TASKS[p.task], all = T.steps(p), done = [], fr = [{ cards: [], say: `Task: “${T.q}” The agent has two tools: search_fares and calculator.` }];
+      let acts = 0, stopped = false;
+      for (const [k, t] of all) {
+        if (k === 'act') { if (acts >= p.max) { stopped = true; break; } acts++; }
+        done.push([k, t]);
+        const why = { think: 'The model reasons about what it knows and what it still needs.', act: `The model asks the app to run a tool (call ${acts} of at most ${p.max}).`, obs: 'The app runs the tool and puts the result back into the conversation.', final: 'The model has enough information, so it answers and the loop ends.' }[k];
+        fr.push({ cards: done.slice(), say: `<b>${NAME[k]}</b>: ${MLZ.esc(t)} ${why}` });
+      }
+      if (stopped) fr.push({ cards: done.slice(), end: true, stop: true, acts, say: `The step limit of ${p.max} tool call${p.max > 1 ? 's' : ''} was reached before the agent finished. A good agent then reports what it found so far and what is missing, instead of guessing.` });
+      else fr.push({ cards: done.slice(), end: true, acts, say: `Finished after ${acts} tool call${acts === 1 ? '' : 's'}. This think, act, observe pattern was named ReAct by Yao and colleagues in 2022.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, show = f.cards.slice(-8), rh = 40;
+      show.forEach(([k, t], i) => {
+        const y = 12 + i * (rh + 4);
+        MLZ.rr(z.g, 16, y, z.W - 32, rh, 8, { fill: CYP.tint(z, COL[k], 0.2), stroke: CYP.tint(z, COL[k], 0.9), w: 1.4 });
+        D.text(z.g, NAME[k], 28, y + 25, { s: 12, b: true, c: c.ink });
+        D.text(z.g, t, 140, y + 25, { s: MLZ.fit(z.g, t, z.W - 180, 13, { mono: k === 'act' }), mono: k === 'act', c: c.ink });
+      });
+      if (f.cards.length > 8) D.text(z.g, `(${f.cards.length - 8} earlier steps not drawn, see the list below)`, z.W - 20, 380, { a: 'right', s: 10, c: c.ink2 });
+      if (f.end) { banner(z, z.H - 42, f.stop ? 'Stopped at the step limit' : `Done in ${f.acts} tool call${f.acts === 1 ? '' : 's'}`, !f.stop ? true : undefined); face(z, z.W - 40, z.H - 64, 13, f.stop ? 'think' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agents 1.2  Workflow patterns: chaining, routing, parallel, orchestrator and workers, evaluator and optimiser
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const route = t => /refund|charged|bill|payment|invoice/i.test(t) ? 'Billing' : /crash|error|bug|login|slow/i.test(t) ? 'Technical' : 'General';
+  const P = {
+    chain: { name: 'Prompt chaining', nodes: [['In', 40, 150], ['Extract', 170, 150], ['Gate', 300, 150], ['Write', 430, 150], ['Out', 580, 150]], edges: [[0, 1], [1, 2], [2, 3], [3, 4]],
+      run: (p) => [[0, 'The request comes in.'], [1, 'Call 1 extracts the key facts.'], [2, 'A code check (a gate) makes sure the facts are complete before going on.'], [3, 'Call 2 writes the reply from the facts.'], [4, 'Each call does one simple job.']] },
+    route: { name: 'Routing', nodes: [['In', 40, 150], ['Router', 180, 150], ['Billing', 380, 60], ['Technical', 380, 150], ['General', 380, 240], ['Out', 580, 150]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5]],
+      run: (p) => { const r = route(p.msg), i = { Billing: 2, Technical: 3, General: 4 }[r]; return [[0, `Message: “${MLZ.esc(p.msg)}”`], [1, `A small fast model (or a classifier) labels it <b>${r}</b>.`], [i, `Only the ${r} prompt, with its own tools and instructions, handles it.`], [5, 'Each route can use a different prompt or even a cheaper model.']]; } },
+    para: { name: 'Parallelisation', nodes: [['In', 40, 150], ['Split', 170, 150], ['Check A', 360, 60], ['Check B', 360, 150], ['Check C', 360, 240], ['Merge', 540, 150]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5]],
+      run: () => [[0, 'A draft answer arrives.'], [1, 'Split the work into independent pieces.'], [[2, 3, 4], 'Three calls run at the same time: facts, tone and safety checks. Or several votes on the same question.'], [5, 'Merge the results, for example by a vote or by combining sections.']] },
+    orch: { name: 'Orchestrator and workers', nodes: [['Task', 40, 150], ['Orchestrator', 190, 150], ['Worker 1', 400, 60], ['Worker 2', 400, 150], ['Worker 3', 400, 240], ['Synthesis', 570, 150]], edges: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5]],
+      run: () => [[0, 'A big task arrives, such as “update every file that uses the old API”.'], [1, 'The orchestrator model plans the subtasks. Their number is decided at run time, not in advance.'], [[2, 3, 4], 'Each worker gets one subtask with its own focused context.'], [5, 'The orchestrator combines the workers’ results into one answer.']] },
+    evalopt: { name: 'Evaluator and optimiser', nodes: [['Task', 40, 150], ['Generator', 210, 150], ['Evaluator', 420, 150], ['Out', 590, 150]], edges: [[0, 1], [1, 2], [2, 1], [2, 3]],
+      run: (p) => { const out = [[0, 'Task: translate a poem keeping its rhythm.']]; let q = 0.45; let r = 1; while (r <= 4) { out.push([1, `Round ${r}: the generator writes a draft (quality about ${q.toFixed(2)}).`]); if (q >= p.bar) { out.push([2, `The evaluator scores ${q.toFixed(2)}, at or above the bar of ${p.bar}. Pass.`]); out.push([3, `Accepted after ${r} round${r > 1 ? 's' : ''}.`]); return out; } out.push([2, `The evaluator scores ${q.toFixed(2)}, below ${p.bar}, and writes feedback.`]); q = Math.min(0.95, q + 0.15); r++; } out.push([3, 'Stopped after 4 rounds, the round limit. Return the best draft and flag it for review.']); return out; } }
+  };
+  trace('gapattern', {
+    title: 'Five workflow patterns for LLM systems',
+    sub: 'Pick a pattern and step through how work flows between model calls. These are the building blocks described in Anthropic’s “Building effective agents” (December 2024). Routing reads your message, and the evaluator loop uses your quality bar.',
+    W: 660, H: 380,
+    params: [
+      { k: 'pat', label: 'Pattern', type: 'select', v: 'route', opts: [['chain', 'Prompt chaining'], ['route', 'Routing'], ['para', 'Parallelisation'], ['orch', 'Orchestrator and workers'], ['evalopt', 'Evaluator and optimiser']] },
+      { k: 'msg', label: 'Message (for routing)', type: 'text', v: 'I was charged twice for my order' },
+      { k: 'bar', label: 'Quality bar (for evaluator)', min: 0.5, max: 0.95, step: 0.05, v: 0.7 }
+    ],
+    tips: [
+      { t: 'Play routing. A billing complaint goes to the billing prompt.', play: true },
+      { t: 'Change the message to an app crash and play again.', set: { msg: 'The app crashes when I log in' }, play: true },
+      { t: 'Try the evaluator and optimiser loop with a high bar.', set: { pat: 'evalopt', bar: 0.9 }, play: true },
+      { t: 'Orchestrator and workers: the plan is made at run time.', set: { pat: 'orch' }, play: true }
+    ],
+    frames(p) {
+      const pat = P[p.pat], seq = pat.run(p), fr = [{ on: [], seen: [], say: `<b>${pat.name}</b>. Press Step to follow the work.` }], seen = [];
+      seq.forEach(([n, say], i) => { const on = Array.isArray(n) ? n : [n]; on.forEach(x => seen.push(x)); fr.push({ on, seen: seen.slice(), say, end: i === seq.length - 1 }); });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P0 = P[z.p.pat], w = 104, h = 40;
+      const pat = { ...P0, nodes: P0.nodes.map(([t, x, y]) => [t, 68 + (x - 40) * 0.955, y]) };
+      pat.edges.forEach(([a, b]) => {
+        const A = pat.nodes[a], B = pat.nodes[b];
+        if (b < a) { D.arrow(z.g, A[1] - 10, A[2] + h / 2 + 22, B[1] + 10, B[2] + h / 2 + 22, c.orange, 1.6); D.text(z.g, 'feedback', (A[1] + B[1]) / 2, A[2] + h / 2 + 40, { a: 'center', s: 11, b: true, c: c.orange }); return; }
+        D.arrow(z.g, A[1] + w / 2 + 2, A[2], B[1] - w / 2 - 2, B[2], c.ink2, 1.6);
+      });
+      pat.nodes.forEach(([t, x, y], i) => {
+        const on = f.on.includes(i), was = f.seen.includes(i);
+        MLZ.box(z, x - w / 2, y - h / 2, w, h, t, { fill: on ? CYP.tint(z, 'blue') : was ? CYP.tint(z, 'green', 0.15) : c.surf, stroke: on ? c.cv : was ? c.green : c.line, b: on, w: on ? 2.4 : 1.4 });
+      });
+      if (f.end) { banner(z, z.H - 42, pat.name, true); face(z, z.W - 40, z.H - 64, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agents 1.3  Memory: a context window that fills up, compaction, and long term notes
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('gamemory', {
+    title: 'Agent memory: when the context window fills up',
+    sub: 'Each turn adds tokens to the conversation. When the next turn would not fit, the agent compacts: it replaces the oldest turns with a short summary, and saves lasting facts to a long term memory file. The bar is the context window.',
+    W: 660, H: 300,
+    params: [
+      { k: 'win', label: 'Context window (tokens)', min: 4000, max: 20000, step: 1000, v: 10000 },
+      { k: 'turn', label: 'Tokens per turn', min: 500, max: 4000, step: 250, v: 1500 },
+      { k: 'n', label: 'Turns', min: 3, max: 14, v: 10 },
+      { k: 'keep', label: 'Recent turns kept word for word', min: 1, max: 4, v: 2 }
+    ],
+    tips: [
+      { t: 'Play it. Watch the bar fill and the oldest turns collapse into a summary.', play: true },
+      { t: 'A bigger window delays compaction.', set: { win: 20000 }, play: true },
+      { t: 'Long turns fill it fast.', set: { win: 10000, turn: 3000 }, play: true }
+    ],
+    frames(p) {
+      const SYS = 800, SUM = 600; let turns = [], summary = 0, notes = 0, comp = 0;
+      const fr = [{ turns: [], summary, notes, say: `The system prompt and tool definitions take ${SYS} tokens. The window holds ${p.win.toLocaleString('en')} tokens.` }];
+      for (let t = 1; t <= p.n; t++) {
+        const used = SYS + (summary ? SUM : 0) + turns.length * p.turn;
+        if (used + p.turn > p.win && turns.length > p.keep) {
+          const drop = turns.length - p.keep; turns = turns.slice(drop); summary = 1; comp++; notes += 1;
+          fr.push({ turns: turns.slice(), summary, notes, comp: true, say: `Turn ${t} would not fit (${(used + p.turn).toLocaleString('en')} tokens). Compact: ${drop} old turn${drop > 1 ? 's are' : ' is'} replaced by a ${SUM} token summary, and one lasting fact is saved to the memory file.` });
+        }
+        turns.push(t);
+        const now = SYS + (summary ? SUM : 0) + turns.length * p.turn;
+        if (now > p.win) { fr.push({ turns: turns.slice(), summary, notes, over: true, end: true, say: `Even after compaction a single turn plus the kept turns does not fit. Shorten tool results or keep fewer recent turns.` }); return fr; }
+        fr.push({ turns: turns.slice(), summary, notes, say: `Turn ${t} adds ${p.turn.toLocaleString('en')} tokens. Context now ${now.toLocaleString('en')} of ${p.win.toLocaleString('en')}.` });
+      }
+      fr.push({ turns, summary, notes, end: true, say: `All ${p.n} turns handled with ${comp} compaction${comp === 1 ? '' : 's'}. Recent turns stay word for word, older ones live on as a summary, and lasting facts sit in long term memory for future sessions.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 16, w = z.W - 32, S = v => v / z.p.win * w, y = 50, end = x0 + w; let x = x0;
+      D.text(z.g, 'Context window', x0, 34, { s: 12, b: true, c: c.ink2 });
+      MLZ.rr(z.g, x0, y, w, 44, 6, { fill: c.surf, stroke: c.line });
+      const seg = (len, col, lab) => {
+        if (x >= end) return;
+        const ww = Math.min(S(len), end - x);
+        MLZ.rr(z.g, x, y, Math.max(2, ww - 2), 44, 6, { fill: col });
+        if (ww > 40) D.text(z.g, lab, x + ww / 2, y + 27, { a: 'center', s: MLZ.fit(z.g, lab, ww - 6, 12, { b: true }), b: true, c: '#fff' });
+        x += ww;
+      };
+      seg(800, c.ink2, 'system');
+      if (f.summary) seg(600, c.orange, 'summary');
+      const TC = [c.accent, c.green, c.purple, c.pink, c.teal];
+      f.turns.forEach(t => seg(z.p.turn, TC[t % 5], 'turn ' + t));
+      const used = 800 + (f.summary ? 600 : 0) + f.turns.length * z.p.turn;
+      if (used > z.p.win) { MLZ.rr(z.g, end - 90, y + 50, 90, 18, 4, { fill: c.red }); D.text(z.g, `over by ${(used - z.p.win).toLocaleString('en')}`, end - 45, y + 63, { a: 'center', s: 11, b: true, c: '#fff' }); }
+      D.text(z.g, `${used.toLocaleString('en')} / ${z.p.win.toLocaleString('en')} tokens`, z.W - 16, 34, { a: 'right', s: 12, b: true, c: used > z.p.win ? c.red : c.ink });
+      const key = [[c.ink2, 'system prompt and tools'], [c.orange, 'summary of old turns'], [c.green, 'turns (one colour each)']];
+      let kx = x0; key.forEach(([col, t]) => { MLZ.rr(z.g, kx, y + 54, 12, 12, 3, { fill: col }); D.text(z.g, t, kx + 17, y + 64, { s: 11.5, c: c.ink }); kx += 30 + MLZ.tw(z.g, t, { s: 11.5 }); });
+      D.text(z.g, 'Long term memory file', x0, 150, { s: 12, b: true, c: c.ink2 });
+      MLZ.box(z, x0, 160, 300, 86, '', { fill: c.surf });
+      for (let i = 0; i < Math.min(f.notes, 4); i++) D.text(z.g, `• lasting fact ${i + 1} (for example a user preference)`, x0 + 12, 182 + i * 17, { s: 11.5, c: c.ink });
+      if (f.notes > 4) D.text(z.g, `and ${f.notes - 4} more`, x0 + 200, 168, { s: 11, b: true, c: c.ink2 });
+      if (!f.notes) D.text(z.g, 'empty so far', x0 + 12, 182, { s: 12, c: c.ink2 });
+      if (f.comp) D.text(z.g, 'Compacting now', 360, 205, { s: 18, b: true, c: c.orange });
+      if (f.end) { banner(z, z.H - 42, f.over ? 'Turns are too large for this window' : 'Conversation kept within the window', !f.over); face(z, z.W - 40, z.H - 66, 13, f.over ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agents 2.1  MCP: how a host app finds and calls tools on an MCP server
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const SERVERS = {
+    weather: { tools: ['get_forecast', 'get_alerts'], pick: q => /alert|warning|storm/i.test(q) ? ['get_alerts', '{"state": "Kerala"}', 'Orange alert: heavy rain expected'] : ['get_forecast', '{"city": "Kochi"}', 'Rain, 27 °C'] },
+    files: { tools: ['list_files', 'read_file'], pick: q => /list|which files|what files/i.test(q) ? ['list_files', '{"path": "notes/"}', 'maths.md, physics.md'] : ['read_file', '{"path": "notes/maths.md"}', '# Fractions ... (file text)'] }
+  };
+  trace('gamcp', {
+    title: 'MCP: one protocol between AI apps and tools',
+    sub: 'A host app (such as a chat app or an IDE) runs an MCP client that talks to an MCP server using JSON-RPC messages. The server says which tools it has, and the model can then use them. Pick a server and ask a question. The servers and their answers are demo examples.',
+    W: 660, H: 470,
+    params: [
+      { k: 'srv', label: 'MCP server', type: 'select', v: 'weather', opts: [['weather', 'A weather server'], ['files', 'A local files server']] },
+      { k: 'q', label: 'Your question', type: 'text', v: 'Will it rain in Kochi tomorrow?' }
+    ],
+    tips: [
+      { t: 'Play it. Connect, list tools, call one, answer.', play: true },
+      { t: 'Switch to the files server and ask which notes exist.', set: { srv: 'files', q: 'Which files are in my notes folder?' }, play: true },
+      { t: 'Ask the weather server about alerts.', set: { srv: 'weather', q: 'Any storm warning for Kerala?' }, play: true }
+    ],
+    frames(p) {
+      const S = SERVERS[p.srv], [tool, args, res] = S.pick(String(p.q)), msgs = [], fr = [{ msgs: [], say: `The user asks: “${MLZ.esc(p.q)}”. The host app has a connection to the ${p.srv} server through its MCP client.` }];
+      const add = (from, to, label, say, extra = {}) => { msgs.push({ from, to, label }); fr.push(Object.assign({ msgs: msgs.slice(), say }, extra)); };
+      add(1, 2, 'initialize (protocolVersion, capabilities)', 'Connect: the client introduces itself and says which protocol version and features it supports. (The 2026-07-28 version of the spec drops this handshake and uses server/discover instead.)');
+      add(2, 1, 'result: capabilities {tools: {...}}', 'The server answers with what it offers, for example tools, resources and prompts.');
+      add(1, 2, 'tools/list', 'The client asks for the list of tools.');
+      add(2, 1, `result: [${S.tools.join(', ')}]`, `The server returns each tool’s name, description and input schema: ${S.tools.join(' and ')}.`);
+      add(0, 1, `model picks ${tool} ${args}`, `The host gives these tools to the model with the question. The model asks for <b>${tool}</b> with ${MLZ.esc(args)}, often after the user approves.`);
+      add(1, 2, `tools/call {name: "${tool}"}`, 'The client sends a tools/call request with the tool name and arguments.');
+      add(2, 1, `result: content "${res}"`, `The server runs the tool and returns the content: ${MLZ.esc(res)}.`);
+      add(1, 0, 'tool result back to the model', 'The host passes the result to the model, which writes the final answer.', { end: true });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, lanes = ['Host app + model', 'MCP client', 'MCP server'], xs = [110, 330, 550];
+      lanes.forEach((t, i) => { MLZ.box(z, xs[i] - 80, 14, 160, 32, t, { b: true, fill: CYP.tint(z, ['blue', 'purple', 'green'][i]) }); D.line(z.g, xs[i], 46, xs[i], z.H - 56, c.line, 1.5); });
+      f.msgs.forEach((m, i) => {
+        const y = 76 + i * 42, x1 = xs[m.from], x2 = xs[m.to], dir = x2 > x1 ? 1 : -1;
+        D.arrow(z.g, x1 + dir * 6, y, x2 - dir * 6, y, i === f.msgs.length - 1 ? c.cv : c.ink2, 2);
+        const w = Math.max(Math.abs(x2 - x1) - 20, 300), mid = Math.min(Math.max((x1 + x2) / 2, w / 2 + 10), z.W - w / 2 - 10);
+        const s = MLZ.fit(z.g, m.label, w, 12, { mono: true, b: true }), tw = MLZ.tw(z.g, m.label, { s, mono: true, b: true });
+        MLZ.rr(z.g, mid - tw / 2 - 4, y - 21, tw + 8, 17, 4, { fill: c.surf });
+        D.text(z.g, m.label, mid, y - 8, { a: 'center', s, mono: true, b: true, c: i === f.msgs.length - 1 ? c.cv : c.ink });
+      });
+      if (f.end) { banner(z, z.H - 42, 'Tool found and used through MCP', true); face(z, z.W - 40, z.H - 64, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agents 2.2  A state graph, the idea behind LangGraph style frameworks
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const N = { start: ['Start', 72, 60], classify: ['Classify', 210, 60], refund: ['Check refund', 370, 60], auto: ['Auto approve', 540, 60], human: ['Ask a human', 370, 170], reply: ['Write reply', 540, 170], end: ['End', 540, 270] };
+  const E = [['start', 'classify'], ['classify', 'refund'], ['classify', 'reply'], ['refund', 'auto'], ['refund', 'human'], ['auto', 'reply'], ['human', 'reply'], ['reply', 'end']];
+  trace('gagraph', {
+    title: 'A state graph: nodes, edges and shared state',
+    sub: 'Frameworks such as LangGraph describe an agent as a graph. Each node is a step (a model call or plain code) that reads and updates a shared state. Conditional edges choose the next node from that state. Change the request and the rules and follow the path.',
+    W: 660, H: 420,
+    params: [
+      { k: 'kind', label: 'Customer request', type: 'select', v: 'refund', opts: [['refund', 'Refund request'], ['question', 'General question']] },
+      { k: 'amt', label: 'Refund amount (rupees)', min: 100, max: 20000, step: 100, v: 1500 },
+      { k: 'lim', label: 'Auto approve limit (rupees)', min: 500, max: 10000, step: 500, v: 2000 },
+      { k: 'ok', label: 'Human approves', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it. A small refund is approved automatically.', play: true },
+      { t: 'Raise the amount above the limit. The graph pauses for a human.', set: { amt: 8000 }, play: true },
+      { t: 'The human says no.', set: { amt: 8000, ok: false }, play: true },
+      { t: 'A general question skips the refund branch.', set: { kind: 'question' }, play: true }
+    ],
+    frames(p) {
+      const st = { request: p.kind, amount: p.kind === 'refund' ? p.amt : null, decision: null };
+      const fr = [], path = [];
+      const go = (n, say) => { path.push(n); fr.push({ cur: n, path: path.slice(), st: { ...st }, say }); };
+      go('start', 'The graph starts with the state: the request type and amount.');
+      go('classify', `Classify node: the request is a <b>${p.kind === 'refund' ? 'refund' : 'general question'}</b>. A conditional edge reads state.request to pick the next node.`);
+      if (p.kind === 'refund') {
+        go('refund', `Check refund node: amount ${p.amt} against the auto approve limit ${p.lim}.`);
+        if (p.amt <= p.lim) { st.decision = 'approved'; go('auto', 'Within the limit, so the code approves it and writes decision = approved into the state.'); }
+        else { st.decision = p.ok ? 'approved by human' : 'declined by human'; go('human', `Above the limit. The graph pauses here (an interrupt) until a person answers. They ${p.ok ? 'approve' : 'decline'}.`); }
+      }
+      go('reply', st.decision ? `Write reply node: a model call writes a message that matches decision = ${st.decision}.` : 'Write reply node: a model call answers the general question.');
+      go('end', 'End. The state, with every step taken, is saved, so the run can be inspected or resumed.');
+      fr[fr.length - 1].end = true;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 112, h = 38;
+      E.forEach(([a, b]) => { const A = N[a], B = N[b]; const used = f.path.includes(a) && f.path.includes(b) && f.path.indexOf(b) === f.path.indexOf(a) + 1;
+        if (a === 'classify' && b === 'reply') { const col = used ? c.green : c.line, lw = used ? 2.6 : 1.4;
+          D.line(z.g, A[1], A[2] + h / 2, A[1], 222, col, lw); D.line(z.g, A[1], 222, 500, 222, col, lw); D.arrow(z.g, 500, 222, 500, B[2] + h / 2, col, lw); return; }
+        const dx = B[1] - A[1], dy = B[2] - A[2], horiz = Math.abs(dx) > Math.abs(dy);
+        const x1 = A[1] + (horiz ? Math.sign(dx) * w / 2 : 0), y1 = A[2] + (horiz ? 0 : Math.sign(dy) * h / 2), x2 = B[1] - (horiz ? Math.sign(dx) * w / 2 : 0), y2 = B[2] - (horiz ? 0 : Math.sign(dy) * h / 2);
+        D.arrow(z.g, x1, y1, x2, y2, used ? c.green : c.line, used ? 2.6 : 1.4); });
+      Object.entries(N).forEach(([k, [t, x, y]]) => { const on = f.cur === k, was = f.path.includes(k);
+        MLZ.box(z, x - w / 2, y - h / 2, w, h, t, { fill: on ? CYP.tint(z, 'blue') : was ? CYP.tint(z, 'green', 0.15) : c.surf, stroke: on ? c.cv : was ? c.green : c.line, b: on, w: on ? 2.4 : 1.4 }); });
+      D.text(z.g, 'State', 16, 228, { s: 12, b: true, c: c.ink2 });
+      MLZ.box(z, 16, 236, 300, 90, '', { fill: c.surf });
+      Object.entries(f.st).forEach(([k, v], i) => D.text(z.g, `${k}: ${v === null ? 'none' : v}`, 28, 260 + i * 22, { s: 13, mono: true, c: c.ink }));
+      if (f.end) { banner(z, z.H - 42, 'Run finished, state saved', true); face(z, z.W - 40, z.H - 64, 13, 'happy'); }
+    }
+  });
+})();
