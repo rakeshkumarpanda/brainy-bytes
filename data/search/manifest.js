@@ -9,6 +9,7 @@ window.LH_SEARCH_MANIFEST = {
  "deep-learning": "2bd9bab3ac",
  "dsa": "55ca68e39b",
  "ethical-hacking": "80148add7e",
+ "genai": "0a51cf18b2",
  "git": "a0a405282f",
  "java": "4bcd2c3647",
  "javascript": "fd883ba108",

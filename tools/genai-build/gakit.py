@@ -23,8 +23,7 @@ MODELS = {'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5', 'haiku': 'cl
 _cat = None
 # chapters of this subject that later parts add: links to them are allowed before they are built, and the final full
 # build checks every one of them against the catalog again
-PLANNED = {'ga-agent', 'ga-patterns', 'ga-multi', 'ga-mcp', 'ga-frameworks', 'ga-finetune', 'ga-lora', 'ga-align',
-           'ga-local', 'ga-multimodal', 'ga-eval', 'ga-guard', 'ga-llmops', 'ga-serve', 'ga-cases', 'ga-careers'}
+PLANNED = set()  # every genai chapter is built, so see('genai', ...) links are checked against the catalog
 
 
 def see(sid, tid, title, why):
