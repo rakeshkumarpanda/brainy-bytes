@@ -12243,6 +12243,27 @@ function ehSocModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-ransom", title: "Ransomware readiness: prevention, backups, early detection and recovery", emoji: "2.3", page: "content/ethical-hacking/eh-ransom.html",
+        summary: "Why readiness matters, attack stages, backups, detection, recovery and paying, a readiness checklist, a home lab and team roles.",
+        keywords: ["ransomware", "backups", "3-2-1", "RPO", "RTO", "recovery"],
+        minutes: 80, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why ransomware readiness is planned in calm times", emoji: "", group: "Lesson", keywords: ["ransomware", "double extortion", "Colonial Pipeline", "AIIMS", "Maersk", "NotPetya", "offline backups", "readiness", "#StopRansomware"] },
+        { id: "how", title: "How a ransomware attack unfolds, and where to stop it", emoji: "", group: "Lesson", keywords: ["attack stages", "initial access", "privilege escalation", "exfiltration", "encryption", "T1133", "T1567", "T1490", "T1486", "KEV", "MFA"] },
+        { id: "backups", title: "Backups that survive: 3-2-1-1-0, RPO and RTO", emoji: "", group: "Lesson", keywords: ["3-2-1", "3-2-1-1-0", "immutable backups", "offline backups", "air gap", "RPO", "RTO", "restore test", "backup console", "separate credentials"] },
+        { id: "detect", title: "Detecting ransomware before it finishes", emoji: "", group: "Lesson", keywords: ["detection", "mass renames", "entropy", "decoy files", "canary files", "shadow copies", "EDR", "automatic isolation"] },
+        { id: "recover", title: "Recovering: the restore order and the question of paying", emoji: "", group: "Lesson", keywords: ["recovery", "restore order", "dependencies", "Active Directory first", "krbtgt", "paying ransom", "OFAC", "No More Ransom", "decryptors", "forest recovery"] },
+        { id: "plan", title: "A readiness checklist you can use", emoji: "", group: "Lesson", keywords: ["readiness checklist", "CISA", "#StopRansomware Guide", "NIST IR 8374", "MFA", "patching", "EDR", "quarterly review"] },
+        { id: "setup", title: "Setting it up: practise backup and restore at home", emoji: "", group: "Lesson", keywords: ["setup", "lab", "restic", "File History", "MinIO", "object lock", "restore drill", "Sysmon", "osquery"] },
+        { id: "teams", title: "Red, Blue and Purple against ransomware", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "simulation", "early warnings"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

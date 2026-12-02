@@ -2220,3 +2220,61 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 2.3  Ransomware readiness: early detection limits the spread, offline backups decide recovery
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const SRV = ['DC-01', 'FILES-01', 'SQL-01', 'APP-01', 'MAIL-01', 'HR-01', 'WEB-01', 'PRINT-01'];
+  trace('ehransom', {
+    title: 'Ransomware readiness: what limits the damage and what decides recovery?',
+    sub: 'Ransomware is spreading from server to server. Choose whether the team detects it early, and where the backups live. Online backups share the same network and admin password. Offline backups are immutable or disconnected, and were test restored last quarter.',
+    W: 660, H: 330,
+    params: [
+      { k: 'det', label: 'Detection', type: 'select', v: 'late', opts: [['late', 'Late: nobody notices until the ransom note'], ['early', 'Early: decoy files and EDR raise an alert']] },
+      { k: 'bk', label: 'Backups', type: 'select', v: 'online', opts: [['online', 'Online, same admin password'], ['offline', 'Offline or immutable, tested']] }
+    ],
+    tips: [
+      { t: 'Play late detection with online backups. Every server is encrypted, and so are the backups. This is the worst case.', play: true },
+      { t: 'Switch to offline backups. The servers are still lost, but the company restores them without dealing with criminals.', set: { bk: 'offline' }, play: true },
+      { t: 'Choose early detection and offline backups. Isolation stops the spread after two servers, and recovery takes about a day.', set: { det: 'early', bk: 'offline' }, play: true }
+    ],
+    frames(p) {
+      const early = p.det === 'early', off = p.bk === 'offline', det = early ? 'early' : 'late', bk = off ? 'offline' : 'online';
+      const stopAt = early ? 2 : SRV.length, fr = [];
+      fr.push({ det, bk, n: 0, say: 'An intruder used a stolen VPN password with no MFA, gained admin rights, and starts the ransomware on the servers.' });
+      for (let i = 1; i <= stopAt; i++) fr.push({ det, bk, n: i, say: `<code>${SRV[i - 1]}</code> is encrypted. ${i === 1 ? 'Files are renamed very quickly, which is unusual.' : ''}${early && i === 2 ? ' A decoy file is touched and EDR sees mass renames. The SOC isolates every server from the EDR console.' : ''}` });
+      if (early) fr.push({ det, bk, n: stopAt, iso: true, say: `Isolated. ${SRV.length - stopAt} servers are untouched. Accounts used by the intruder are disabled.` });
+      fr.push({ det, bk, n: stopAt, iso: early, bkHit: !off, say: off ? 'The intruder tries the backup server, but offline and immutable copies cannot be changed with the stolen admin password.' : 'The backup server uses the same admin password, so the intruder deletes or encrypts the backups too.' });
+      const hours = !off ? null : early ? 24 : 120;
+      fr.push({ det, bk, n: stopAt, iso: early, bkHit: !off, end: true, hours, say: off ? `Recovery: restore ${stopAt} server${stopAt > 1 ? 's' : ''} from tested backups in priority order, about ${hours < 48 ? hours + ' hours' : hours / 24 + ' days'}. No need to deal with criminals.` : 'No clean backups. The company must rebuild from scratch or consider paying, with no guarantee the data comes back, possible sanctions problems, and a stolen copy that may still be leaked.' });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col;
+      D.text(g, 'Servers', 20, 26, { s: 12, b: true, c: c.ink });
+      SRV.forEach((s, i) => {
+        const x = 20 + (i % 4) * 104, y = 36 + Math.floor(i / 4) * 62, hit = i < f.n;
+        const fill = hit ? tint(z, 'red', 0.4) : f.iso ? tint(z, 'green', 0.3) : c.surf;
+        MLZ.rr(g, x, y, 92, 44, 8, { fill, stroke: hit ? c.red : c.line });
+        D.text(g, s, x + 46, y + 19, { a: 'center', s: 11.5, b: true, mono: true, c: c.ink });
+        D.text(g, hit ? 'encrypted' : f.iso ? 'isolated, safe' : 'running', x + 46, y + 35, { a: 'center', s: 10, c: hit ? c.red : c.ink2 });
+      });
+      const bx = 450, by = 36, bw = 190, bh = 106;
+      const bfill = f.bkHit ? tint(z, 'red', 0.4) : f.bkHit === false ? tint(z, 'green', 0.3) : c.surf;
+      MLZ.rr(g, bx, by, bw, bh, 10, { fill: bfill, stroke: f.bk === 'offline' ? c.green : c.line, dash: f.bk === 'offline' ? [5, 4] : undefined });
+      D.text(g, 'Backups', bx + bw / 2, by + 22, { a: 'center', s: 13, b: true, c: c.ink });
+      D.text(g, f.bk === 'offline' ? 'offline or immutable' : 'online, same password', bx + bw / 2, by + 44, { a: 'center', s: 11, c: c.ink2 });
+      if (f.bkHit !== undefined) D.text(g, f.bkHit ? 'destroyed' : 'untouched', bx + bw / 2, by + 74, { a: 'center', s: 13, b: true, c: f.bkHit ? c.red : c.green });
+      D.text(g, `Detection: ${f.det}`, 20, 176, { s: 12, b: true, c: f.det === 'early' ? c.green : c.ink2 });
+      D.text(g, `Servers encrypted: ${f.n} of ${SRV.length}`, 20, 198, { s: 12, b: true, c: f.n ? c.red : c.ink2 });
+      if (f.end) {
+        const good = f.hours !== null;
+        banner(z, 236, good ? `Recovered from backups in about ${f.hours < 48 ? f.hours + ' hours' : f.hours / 24 + ' days'}` : 'No clean backups: rebuild from scratch', good);
+        face(z, z.W - 32, 296, 13, good ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
