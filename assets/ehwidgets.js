@@ -1180,3 +1180,74 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Network 1.2  Spotting a regular "check in" pattern in connection times (beaconing)
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* a small seeded random source so the same choices always draw the same picture */
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  const KIND = { human: 'A person browsing', beacon: 'A program checking in every 60 s', jitter: 'Checking in every 60 s with random wobble' };
+  trace('ehbeacon', {
+    title: 'Is this a person or a program calling home? Look at the gaps between connections',
+    sub: 'Zeek’s conn.log lists every connection one laptop made to one outside address in 15 minutes. People click at uneven times. Some unwanted programs check in on a timer. Choose the source and the wobble.',
+    W: 660, H: 330,
+    params: [
+      { k: 'kind', label: 'Who made the connections', type: 'select', v: 'jitter', opts: Object.entries(KIND) },
+      { k: 'wob', label: 'Random wobble (percent of 60 s)', type: 'range', v: 20, min: 0, max: 60, step: 5 }
+    ],
+    tips: [
+      { t: 'Play the program with 20% wobble. The gaps still cluster tightly around 60 seconds, so the spread score stays low and the host is flagged.', play: true },
+      { t: 'Choose a person browsing. Gaps go from a few seconds to several minutes, the spread is large, and nothing is flagged.', set: { kind: 'human' }, play: true },
+      { t: 'Push the wobble to 60%. The pattern blurs, which is why real tools combine timing with other clues such as data sizes and rare destinations.', set: { kind: 'jitter', wob: 60 }, play: true }
+    ],
+    frames(p) {
+      const kind = KIND[p.kind] ? p.kind : 'jitter', wob = kind === 'beacon' ? 0 : Math.max(0, Math.min(60, +p.wob || 0));
+      const r = rng(kind === 'human' ? 7 : 11 + wob);
+      const times = []; let t = 5;
+      while (t < 900 && times.length < 40) {
+        times.push(t);
+        if (kind === 'human') { const burst = r() < 0.55; t += burst ? 2 + r() * 12 : 40 + r() * 220; }
+        else t += 60 * (1 + (kind === 'jitter' ? (r() * 2 - 1) * wob / 100 : 0));
+      }
+      const gaps = times.slice(1).map((x, i) => x - times[i]);
+      const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      const sd = Math.sqrt(gaps.reduce((a, b) => a + (b - mean) ** 2, 0) / gaps.length);
+      const cv = sd / mean;
+      const flag = cv < 0.25 && gaps.length >= 8;
+      const base = { kind, wob, times };
+      return [
+        { ...base, n: 0, say: `${KIND[kind]}. Each dot will be one connection from the laptop to the same outside address, taken from Zeek’s conn.log.` },
+        { ...base, n: times.length, say: `${times.length} connections in 15 minutes. Look at the rhythm before doing any maths.` },
+        { ...base, n: times.length, gaps, say: `The gaps between connections are drawn below the timeline. Average gap ${mean.toFixed(1)} seconds.` },
+        { ...base, n: times.length, gaps, mean, sd, cv, say: `Spread: standard deviation ${sd.toFixed(1)} s, which is ${(cv * 100).toFixed(0)}% of the average. This ratio is called the coefficient of variation. A timer gives a small value, a person gives a large one.` },
+        { ...base, n: times.length, gaps, mean, sd, cv, end: flag ? 'flag' : 'ok', say: flag ? 'Flagged as possible beaconing: regular check ins under 25% spread. An analyst now checks the destination, the process on the laptop and the data sizes. Plenty of honest software also checks in on a timer, such as update tools, so this is a lead, not proof.' : 'Not flagged. The timing looks irregular, like a person. Other signals can still raise concern, but timing alone does not.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 30, x1 = z.W - 24, y = 70, X = t => x0 + (x1 - x0) * t / 900;
+      D.text(z.g, 'Connections over 15 minutes', 16, 26, { s: 12.5, b: true, c: c.ink });
+      D.line(z.g, x0, y, x1, y, c.line, 1.5);
+      [0, 300, 600, 900].forEach(t => { D.line(z.g, X(t), y - 4, X(t), y + 4, c.ink2, 1); D.text(z.g, `${t / 60} min`, X(t), y + 18, { a: 'center', s: 10.5, c: c.ink2 }); });
+      f.times.slice(0, f.n).forEach(t => D.circle(z.g, X(t), y - 14, 4.5, { fill: f.end === 'flag' ? c.red : c.accent }));
+      if (f.gaps) {
+        D.text(z.g, 'Gap between connections (seconds)', 16, 116, { s: 12, b: true, c: c.ink });
+        const gx0 = 30, gw = z.W - 54, gy = 230, gh = 90, maxG = Math.max(120, ...f.gaps);
+        const bw = Math.min(14, gw / f.gaps.length - 2);
+        f.gaps.forEach((g, i) => {
+          const h = gh * g / maxG, x = gx0 + i * (gw / f.gaps.length);
+          MLZ.rr(z.g, x, gy - h, bw, h, 2, { fill: tint(z, f.end === 'flag' ? 'red' : 'blue', 0.6) });
+        });
+        D.line(z.g, gx0, gy, gx0 + gw, gy, c.line, 1);
+        if (f.mean) {
+          const my = gy - gh * f.mean / maxG;
+          D.line(z.g, gx0, my, gx0 + gw, my, c.ink, 1.2, [5, 4]);
+          D.text(z.g, `average ${f.mean.toFixed(0)} s · spread ${(f.cv * 100).toFixed(0)}%`, gx0 + gw, my - 6, { a: 'right', s: 11, b: true, c: c.ink });
+        }
+      }
+      if (f.end) banner(z, 254, f.end === 'flag' ? 'Regular rhythm: flagged for a look' : 'Irregular rhythm: not flagged', f.end !== 'flag');
+    }
+  });
+})();

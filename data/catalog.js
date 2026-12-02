@@ -11897,6 +11897,28 @@ function ehNetModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-nids", title: "Network detection with Suricata and Zeek: alerts, logs and hunting patterns", emoji: "1.2", page: "content/ethical-hacking/eh-nids.html",
+        summary: "Why network visibility matters, sensors, Suricata, Zeek, hunting patterns, Community ID, setup, detections and team roles.",
+        keywords: ["Suricata", "Zeek", "network detection", "beaconing", "DNS tunnelling", "EVE JSON"],
+        minutes: 85, counts: {"lessons": 11, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why watch the network itself", emoji: "", group: "Lesson", keywords: ["network detection", "NIDS", "NDR", "Suricata", "Zeek", "Bro", "OISF", "Security Onion", "IDS", "IPS", "network visibility"] },
+        { id: "sensor", title: "Getting a copy of the traffic", emoji: "", group: "Lesson", keywords: ["SPAN", "mirror port", "network TAP", "sensor placement", "traffic mirroring", "encrypted traffic", "TLS metadata"] },
+        { id: "suricata", title: "Suricata: rules, alerts and EVE JSON", emoji: "", group: "Lesson", keywords: ["Suricata", "rules", "local.rules", "sid", "classtype", "Emerging Threats Open", "suricata-update", "EVE JSON", "eve.json", "tuning", "policy rules"] },
+        { id: "zeek", title: "Zeek: logs that tell the story", emoji: "", group: "Lesson", keywords: ["Zeek", "conn.log", "dns.log", "http.log", "ssl.log", "files.log", "notice.log", "uid", "Zeek script", "SumStats", "NOTICE"] },
+        { id: "hunt", title: "Patterns worth hunting: beacons, DNS and big uploads", emoji: "", group: "Lesson", keywords: ["beaconing", "command and control", "C2", "coefficient of variation", "DNS tunnelling", "entropy", "long connections", "data exfiltration", "large upload", "threat hunting"] },
+        { id: "join", title: "Joining it up: Community ID and the SIEM", emoji: "", group: "Lesson", keywords: ["Community ID", "flow hash", "SIEM", "correlation", "Elastic", "Wazuh", "retention", "dashboards"] },
+        { id: "setup", title: "Setting up Suricata and Zeek in your lab", emoji: "", group: "Lesson", keywords: ["setup", "install Suricata", "PPA", "suricata-update", "suricata.yaml", "HOME_NET", "suricata -T", "tcpdump", "pcap", "zeek -r", "Docker", "Security Onion"] },
+        { id: "detect", title: "Network detections that work well", emoji: "", group: "Lesson", keywords: ["detection", "T1071", "T1071.004", "T1572", "T1048", "TA0008", "threat intelligence", "self signed certificate"] },
+        { id: "teams", title: "Red, Blue and Purple on network detection", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "lab", "test traffic"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
