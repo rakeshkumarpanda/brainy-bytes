@@ -12177,6 +12177,28 @@ function ehSocModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-deception", title: "Deception: honeypots, honeytokens and honey accounts that catch intruders early", emoji: "1.4", page: "content/ethical-hacking/eh-deception.html",
+        summary: "Why deception works, kinds of decoys, placement and odds, honey accounts, internet honeypots, MITRE Engage, a lab and team roles.",
+        keywords: ["deception", "honeypot", "honeytoken", "honey account", "OpenCanary", "MITRE Engage"],
+        minutes: 70, counts: {"lessons": 11, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why set traps for intruders", emoji: "", group: "Lesson", keywords: ["deception", "decoys", "honeypot", "honeytoken", "honey account", "Clifford Stoll", "The Cuckoo’s Egg", "Lawrence Berkeley Laboratory", "high confidence alerts"] },
+        { id: "kinds", title: "Kinds of deception", emoji: "", group: "Lesson", keywords: ["honeypot", "low interaction", "high interaction", "honeytoken", "canary token", "honey account", "honeynet", "Honeynet Project", "OpenCanary", "Cowrie"] },
+        { id: "place", title: "Where to place decoys", emoji: "", group: "Lesson", keywords: ["decoy placement", "believability", "unique tokens", "probability", "combinations", "lateral movement", "discovery", "decoy register"] },
+        { id: "accounts", title: "Honey accounts and credentials in Active Directory", emoji: "", group: "Lesson", keywords: ["honey account", "Active Directory", "event 4768", "event 4769", "event 4625", "Defender for Identity honeytoken", "fake credentials", "no rights"] },
+        { id: "internet", title: "Internet facing honeypots and what they teach", emoji: "", group: "Lesson", keywords: ["internet honeypot", "Cowrie", "T-Pot", "SSH honeypot", "scanning", "default accounts", "isolation", "no hack back", "privacy", "legal"] },
+        { id: "engage", title: "MITRE Engage and planning deception", emoji: "", group: "Lesson", keywords: ["MITRE Engage", "MITRE Shield", "adversary engagement", "denial", "deception planning", "precision", "early warning"] },
+        { id: "detect", title: "Deception signals", emoji: "", group: "Lesson", keywords: ["decoy alerts", "Canarytokens", "T1021", "T1552", "T1087", "T1018"] },
+        { id: "setup", title: "Setting it up: decoys in your lab", emoji: "", group: "Lesson", keywords: ["setup", "canarytokens.org", "OpenCanary", "opencanaryd", "opencanary.conf", "New-ADUser", "honey account", "SIEM integration", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple with deception", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "decoy testing"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

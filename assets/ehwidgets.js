@@ -2001,3 +2001,61 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   SOC 1.4  Decoys on the network: how many hosts until the intruder touches one?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint, party } = CYP;
+  const HOSTS = ['PC-01', 'PC-02', 'PRINT-1', 'PC-03', 'HR-PC', 'FS-OLD', 'PC-04', 'SQL-TEST', 'WIKI', 'PC-05', 'BACKUP-2', 'FILES-01'];
+  const ORDER = [3, 7, 1, 10, 5, 0, 11];          /* the order a (made up) intruder explores hosts; 11 holds the real data */
+  const DECOYS = [5, 10, 7, 2];                     /* where decoys are placed, first k are used */
+  trace('ehdecoy', {
+    title: 'Decoys on the network: how many hosts until the intruder touches one?',
+    sub: 'An intruder has a foothold on one laptop and explores other computers one by one. Decoys look like ordinary servers but no real person ever uses them, so any touch is an alert. Choose how many decoys to place and follow the intruder.',
+    W: 660, H: 320,
+    params: [{ k: 'k', label: 'Number of decoys on the network', type: 'range', v: 1, min: 0, max: 4, step: 1 }],
+    tips: [
+      { t: 'Play with no decoys. The intruder reaches the file server with the real data, and nothing has raised an alarm.', set: { k: 0 }, play: true },
+      { t: 'Try one decoy. It sits in the intruder’s path, so an alert fires before the real data is reached.', set: { k: 1 }, play: true },
+      { t: 'Try three decoys. The alert fires on the second host visited. A few cheap decoys can shorten detection from never to minutes.', set: { k: 3 }, play: true }
+    ],
+    frames(p) {
+      const k = Math.max(0, Math.min(4, Math.round(+p.k || 0))), dec = DECOYS.slice(0, k);
+      const fr = [{ k, n: 0, say: `${k ? `${k} decoy${k > 1 ? 's are' : ' is'} placed among ordinary computers, shown dashed here. The intruder cannot tell them apart.` : 'There are no decoys.'} The intruder starts exploring.` }];
+      for (let i = 0; i < ORDER.length; i++) {
+        const h = ORDER[i], isDec = dec.includes(h), isGoal = h === 11;
+        if (isDec) { fr.push({ k, n: i + 1, hit: i + 1, say: `Visit ${i + 1}: <code>${HOSTS[h]}</code> is a decoy. Nobody ever uses it, so this single touch raises a high confidence alert. The SOC isolates the foothold laptop.` }); return fr; }
+        if (isGoal) { fr.push({ k, n: i + 1, lost: true, say: `Visit ${i + 1}: <code>${HOSTS[h]}</code> holds the real customer data. The intruder reached it without any alert.` }); return fr; }
+        fr.push({ k, n: i + 1, say: `Visit ${i + 1}: <code>${HOSTS[h]}</code> is an ordinary computer. The visit looks like normal admin traffic, so no rule fires.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, dec = DECOYS.slice(0, f.k);
+      const pos = i => [30 + (i % 4) * 150, 30 + Math.floor(i / 4) * 64];
+      for (let i = 1; i < f.n; i++) {
+        const [x1, y1] = pos(ORDER[i - 1]), [x2, y2] = pos(ORDER[i]);
+        D.arrow(g, x1 + 50, y1 + 18, x2 + 50, y2 + 18, c.red, 1.6, 6);
+      }
+      HOSTS.forEach((h, i) => {
+        const [x, y] = pos(i), isDec = dec.includes(i), idx = ORDER.slice(0, f.n).indexOf(i);
+        const hitHere = f.hit && ORDER[f.hit - 1] === i, lostHere = f.lost && i === 11;
+        const fill = hitHere ? tint(z, 'green', 0.45) : lostHere ? tint(z, 'red', 0.45) : isDec ? tint(z, 'purple', 0.16) : idx >= 0 ? tint(z, 'orange', 0.2) : c.surf;
+        MLZ.rr(g, x, y, 100, 36, 8, { fill: c.surf });
+        MLZ.rr(g, x, y, 100, 36, 8, { fill, stroke: isDec ? c.purple || c.ink2 : c.line, dash: isDec ? [5, 4] : undefined });
+        D.text(g, h, x + 50, y + 16, { a: 'center', s: 11.5, b: true, mono: true, c: c.ink });
+        D.text(g, isDec ? 'decoy' : i === 11 ? 'real data' : '', x + 50, y + 30, { a: 'center', s: 10, c: c.ink2 });
+        if (idx >= 0) D.text(g, String(idx + 1), x + 94, y + 12, { a: 'right', s: 10.5, b: true, c: c.red });
+      });
+      if (f.hit) {
+        banner(z, 262, `Caught on visit ${f.hit}, before the real data was reached`, true);
+        party(z, 20, 294, z.W - 40, 20, 8);
+      } else if (f.lost) {
+        banner(z, 262, 'Real data reached with no alert', false);
+        face(z, z.W - 32, 300, 13, 'sad');
+      }
+    }
+  });
+})();
