@@ -195,3 +195,77 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 1.3  Defence coverage across the 15 MITRE ATT&CK Enterprise tactics
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const TAC = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation',
+    'Stealth', 'Defense Impairment', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control',
+    'Exfiltration', 'Impact'];
+  /* for each defence: the tactics it helps with (0 nothing, 1 logs only, 2 detects or blocks) and a plain note */
+  const DEF = [
+    ['Multi factor sign in', { 2: 2, 8: 2, 10: 1 }, 'Stops most stolen password sign ins at the door.'],
+    ['Patching on time', { 2: 2, 5: 2, 10: 1 }, 'Closes the known holes that exploits use, the top way in.'],
+    ['Endpoint detection (EDR)', { 3: 2, 4: 2, 5: 2, 6: 1, 7: 2, 8: 2, 9: 1, 14: 2 }, 'Watches programs on each computer and can stop them.'],
+    ['Central logs and SIEM rules', { 2: 1, 3: 1, 4: 1, 7: 2, 9: 2, 10: 2, 11: 1, 12: 1, 13: 1 }, 'Collects logs in one place so rules can join the dots.'],
+    ['Network monitoring', { 0: 1, 10: 2, 12: 2, 13: 2 }, 'Sees unusual connections, beacons and large uploads.'],
+    ['Offline backups', { 14: 2 }, 'Lets you recover when files are encrypted or wiped.'],
+    ['Brand and domain watching', { 0: 1, 1: 2 }, 'Spots lookalike domains registered to fool your users.']
+  ];
+  const LEVELS = { basic: 2, mid: 4, full: 7 };
+  trace('ehattck', {
+    title: 'How much of the attack chain do your defences cover?',
+    sub: 'The 15 columns are the tactics of the MITRE ATT&CK Enterprise matrix: the stages of an intrusion, from planning to impact. Choose which defences an organisation has, then step through and watch each tactic turn green (detect or block), yellow (logged only) or stay grey (blind).',
+    W: 680, H: 360,
+    params: [{ k: 'lvl', label: 'Defences in place', type: 'select', v: 'mid', opts: [['basic', 'Just MFA and patching'], ['mid', 'Plus EDR and a SIEM'], ['full', 'All seven defences']] }],
+    tips: [
+      { t: 'Play it with MFA, patching, EDR and a SIEM. Most of the middle of the chain is covered.', play: true },
+      { t: 'Pick “Just MFA and patching”. The door is strong, but once inside an intruder is almost invisible.', set: { lvl: 'basic' }, play: true },
+      { t: 'Pick “All seven defences”. Even then, a few tactics are only logged, which is where hunting helps.', set: { lvl: 'full' }, play: true }
+    ],
+    frames(p) {
+      const n = LEVELS[p.lvl] || 4, use = DEF.slice(0, n);
+      const cov = TAC.map(() => 0);
+      const fr = [];
+      use.forEach((d, i) => {
+        Object.entries(d[1]).forEach(([t, v]) => { cov[t] = Math.max(cov[t], v); });
+        fr.push({ use: use.slice(0, i + 1), cov: cov.slice(), say: `Add <b>${d[0]}</b>. ${d[2]} It covers: ${Object.keys(d[1]).map(t => TAC[t]).join(', ')}.` });
+      });
+      const g = cov.filter(v => v === 2).length, y = cov.filter(v => v === 1).length;
+      const blind = TAC.filter((t, i) => !cov[i]);
+      fr.push({ use, cov: cov.slice(), end: true, g, y, say: `Result: <b>${g}</b> of 15 tactics detected or blocked, <b>${y}</b> logged only, <b>${15 - g - y}</b> blind${blind.length ? ' (' + blind.join(', ') + ')' : ''}. Coverage maps like this are how Purple teams decide what to build next.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cw = (z.W - 28) / 15, y0 = 30, h = 150;
+      TAC.forEach((t, i) => {
+        const x = 14 + i * cw, v = f.cov[i];
+        MLZ.box(z, x + 1, y0, cw - 3, h, '', { fill: v === 2 ? tint(z, 'green', 0.55) : v === 1 ? tint(z, 'yellow', 0.55) : c.surf, stroke: c.line, r: 6 });
+        z.g.save(); z.g.translate(x + cw / 2 + 4, y0 + h - 8); z.g.rotate(-Math.PI / 2);
+        D.text(z.g, t, 0, 0, { s: MLZ.fit(z.g, t, h - 16, 11, { b: true }), b: true, c: c.ink });
+        z.g.restore();
+      });
+      D.text(z.g, 'ATT&CK tactics, in the order an intrusion usually unfolds', 14, 20, { s: 11, b: true, c: c.ink2 });
+      let y = y0 + h + 22;
+      D.text(z.g, 'Defences added', 14, y, { s: 12, b: true, c: c.ink2 });
+      let x = 14; y += 8;
+      f.use.forEach(d => {
+        const w = MLZ.tw(z.g, d[0], { s: 11, b: true }) + 16;
+        if (x + w > z.W - 14) { x = 14; y += 26; }
+        EHZ.pill(z, x, y, d[0], c.accent); x += w + 6;
+      });
+      const ly = z.H - 74;
+      [['green', 'detect or block'], ['yellow', 'logged only'], ['', 'blind']].forEach(([k, l], i) => {
+        MLZ.box(z, 14 + i * 150, ly, 16, 16, '', { fill: k ? tint(z, k, 0.55) : c.surf, r: 3 });
+        D.text(z.g, l, 36 + i * 150, ly + 12, { s: 11, c: c.ink2 });
+      });
+      if (f.end) {
+        banner(z, z.H - 44, `${f.g} of 15 tactics covered, ${f.y} logged only`, f.g >= 10 ? true : f.g >= 6 ? undefined : false);
+        face(z, z.W - 40, ly + 6, 12, f.g >= 10 ? 'happy' : f.g >= 6 ? 'think' : 'sad');
+      }
+    }
+  });
+})();

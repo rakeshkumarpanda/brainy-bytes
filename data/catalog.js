@@ -11616,6 +11616,28 @@ function ehFoundModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "eh-f2", title: "Maps and a safe lab", emoji: "2", step: 2, part: "found", level: "Foundations of defence", blurb: "The frameworks defenders plan with, and a safe lab of your own to practise in.", topics: [
+      { id: "eh-frameworks", title: "Defence frameworks: MITRE ATT&CK, D3FEND, the Kill Chain, the Pyramid of Pain and NIST CSF 2.0", emoji: "2.1", page: "content/ethical-hacking/eh-frameworks.html",
+        summary: "ATT&CK tactics, D3FEND, the Kill Chain and Diamond Model, the Pyramid of Pain, NIST CSF 2.0 and CIS Controls, and a yearly cycle that uses them together.",
+        keywords: ["ATT&CK", "D3FEND", "Kill Chain", "Diamond Model", "Pyramid of Pain", "NIST CSF 2.0", "CIS Controls"],
+        minutes: 70, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why defenders use frameworks", emoji: "", group: "Lesson", keywords: ["framework", "MITRE ATT&CK", "D3FEND", "Cyber Kill Chain", "Pyramid of Pain", "Diamond Model", "NIST CSF", "CIS Controls"] },
+        { id: "attck", title: "MITRE ATT&CK: the 15 tactics", emoji: "", group: "Lesson", keywords: ["MITRE ATT&CK", "tactic", "technique", "sub technique", "T1078", "Stealth", "Defense Impairment", "TA0112", "TA0005", "detection strategy", "coverage map", "Enterprise matrix"] },
+        { id: "d3fend", title: "MITRE D3FEND: the defender’s matrix", emoji: "", group: "Lesson", keywords: ["D3FEND", "Model", "Harden", "Detect", "Isolate", "Deceive", "Evict", "Restore", "defensive technique", "NSA"] },
+        { id: "killchain", title: "The Cyber Kill Chain and the Diamond Model", emoji: "", group: "Lesson", keywords: ["Cyber Kill Chain", "Lockheed Martin", "weaponisation", "delivery", "actions on objectives", "Diamond Model", "adversary", "capability", "infrastructure", "victim"] },
+        { id: "pyramid", title: "The Pyramid of Pain: block what hurts", emoji: "", group: "Lesson", keywords: ["Pyramid of Pain", "David Bianco", "indicator of compromise", "IOC", "hash", "IP address", "domain", "artefact", "tool", "TTP", "behaviour detection"] },
+        { id: "nist", title: "NIST CSF 2.0 and the CIS Controls", emoji: "", group: "Lesson", keywords: ["NIST CSF 2.0", "Govern", "Identify", "Protect", "Detect", "Respond", "Recover", "CIS Controls v8.1", "Implementation Group 1", "IG1", "cyber hygiene", "inventory"] },
+        { id: "use", title: "Putting frameworks to work", emoji: "", group: "Lesson", keywords: ["coverage map", "threat informed defence", "purple exercise", "yearly cycle", "prioritisation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "frameworks career"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
