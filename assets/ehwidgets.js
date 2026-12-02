@@ -1084,3 +1084,99 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Network 1.1  One connection meets the firewall rules: flat network, segmented, or zero trust
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const Z = {
+    inet: { n: 'Internet', x: 14, y: 40 }, office: { n: 'Office PCs', x: 14, y: 116 }, vendor: { n: 'Vendor laptop', x: 14, y: 192 },
+    web: { n: 'Web (DMZ)', x: 196, y: 40 }, app: { n: 'App servers', x: 196, y: 116 }, db: { n: 'Payment DB', x: 196, y: 192 }
+  };
+  const BW = 128, BH = 46;
+  const FLOWS = {
+    web_app: { s: 'web', d: 'app', port: 8080, label: 'Web server to app servers (port 8080)', ok: true },
+    office_web: { s: 'office', d: 'web', port: 443, label: 'Office PC with missing updates to the website', ok: true, sick: true },
+    vendor_db: { s: 'vendor', d: 'db', port: 5432, label: 'Vendor laptop to the payment database', ok: false },
+    inet_db: { s: 'inet', d: 'db', port: 5432, label: 'Internet to the payment database', ok: false }
+  };
+  const RULES = {
+    flat: [['any', 'any', 'any', 'allow']],
+    seg: [['inet', 'web', 443, 'allow'], ['office', 'web', 443, 'allow'], ['web', 'app', 8080, 'allow'], ['app', 'db', 5432, 'allow'], ['any', 'any', 'any', 'deny']]
+  };
+  const name = k => k === 'any' ? 'any' : Z[k].n;
+  trace('ehseg', {
+    title: 'Should this connection be allowed? Follow it through the network rules',
+    sub: 'A small shop network has zones. The firewall reads its rules from the top and the first matching rule decides. Pick a connection and a network design.',
+    W: 660, H: 330,
+    params: [
+      { k: 'flow', label: 'Connection', type: 'select', v: 'vendor_db', opts: Object.entries(FLOWS).map(([k, v]) => [k, v.label]) },
+      { k: 'net', label: 'Network design', type: 'select', v: 'flat', opts: [['flat', 'Flat network'], ['seg', 'Segmented, default deny'], ['zt', 'Segmented plus zero trust']] }
+    ],
+    tips: [
+      { t: 'Play the vendor laptop on a flat network. Nothing stops it reaching the payment database. Reports on the Target breach of 2013 describe this kind of gap.', play: true },
+      { t: 'Switch to segmented with default deny. No rule allows vendor to database, so the last rule refuses it and logs it.', set: { net: 'seg' }, play: true },
+      { t: 'Choose the office PC missing updates with zero trust. The zone rule allows it, but the device health check does not.', set: { flow: 'office_web', net: 'zt' }, play: true }
+    ],
+    frames(p) {
+      const F = FLOWS[p.flow] || FLOWS.vendor_db, net = ['flat', 'seg', 'zt'].includes(p.net) ? p.net : 'flat';
+      const rules = RULES[net === 'flat' ? 'flat' : 'seg'];
+      const fr = [{ F, net, rules, say: `${F.label}. The packet reaches the firewall between zones.` }];
+      let hit = -1;
+      for (let i = 0; i < rules.length; i++) {
+        const [s, d, port, act] = rules[i];
+        const m = (s === 'any' || s === F.s) && (d === 'any' || d === F.d) && (port === 'any' || port === F.port);
+        fr.push({ F, net, rules, cur: i, m, say: `Rule ${i + 1}: ${name(s)} to ${name(d)} on port ${port}, ${act}. ${m ? 'This matches, so it decides.' : 'No match, read the next rule.'}` });
+        if (m) { hit = i; break; }
+      }
+      let allow = rules[hit][3] === 'allow';
+      let end;
+      if (!allow) end = 'deny';
+      else if (net === 'zt') {
+        fr.push({ F, net, rules, cur: hit, m: true, zt: 'id', say: 'Zero trust check 1, identity: the user or service signs in with strong authentication for this one connection. Passed.' });
+        if (F.sick) { fr.push({ F, net, rules, cur: hit, m: true, zt: 'sick', say: 'Zero trust check 2, device health: this PC is missing security updates, so the policy engine refuses until it is patched.' }); end = 'zt_deny'; allow = false; }
+        else { fr.push({ F, net, rules, cur: hit, m: true, zt: 'ok', say: 'Zero trust check 2, device health: up to date and managed. Allowed, for this session only.' }); end = 'allow'; }
+      } else end = 'allow';
+      const bad = end === 'allow' && !F.ok;
+      fr.push({ F, net, rules, cur: hit, m: true, zt: fr[fr.length - 1].zt, end: bad ? 'bad' : end === 'allow' ? 'ok' : 'stop', allow,
+        say: bad ? 'Allowed, but it should never be. On a flat network one stolen vendor password reaches the payment data. Fix: segments with default deny, and zero trust checks.' : end === 'allow' ? 'Allowed, because this connection is part of how the shop works. Logged for the SIEM.' : end === 'zt_deny' ? 'Refused until the device is healthy. The user sees how to fix it. Zero trust checks every connection, not just the network location.' : 'Refused by default deny and logged. A denied connection from vendor to payment systems is also worth an alert.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      Object.entries(Z).forEach(([k, b]) => {
+        const role = k === f.F.s ? 'src' : k === f.F.d ? 'dst' : '';
+        MLZ.box(z, b.x, b.y, BW, BH, b.n, { fill: role ? tint(z, 'blue', 0.16) : c.surf, stroke: role ? c.accent : c.line, s: 12.5, b: !!role, r: 10 });
+      });
+      const S = Z[f.F.s], T = Z[f.F.d];
+      const sx = S.x + BW, sy = S.y + BH / 2;
+      const tx = T.x + (T.x > S.x ? 0 : BW), ty = T.y + BH / 2;
+      const col = f.end ? (f.allow ? (f.end === 'bad' ? c.red : c.green) : c.red) : c.ink2;
+      if (S.x === T.x) D.arrow(z.g, S.x + BW / 2 + 20, S.y + (T.y > S.y ? BH : 0), T.x + BW / 2 + 20, T.y + (T.y > S.y ? 0 : BH), col, 2.2, 7);
+      else D.arrow(z.g, sx + 2, sy, tx - 2, ty, col, 2.2, 7);
+      if (f.end && !f.allow) { const mx = (S.x === T.x ? S.x + BW / 2 + 20 : (sx + tx) / 2), my = (S.x === T.x ? (S.y + BH + T.y) / 2 : (sy + ty) / 2); D.circle(z.g, mx, my, 11, { fill: c.red }); D.text(z.g, '✗', mx, my + 1, { a: 'center', bl: 'middle', s: 13, b: true, c: '#fff' }); }
+      /* rule table */
+      const rx = 350, rw = z.W - rx - 12;
+      D.text(z.g, f.net === 'flat' ? 'Firewall rules: flat' : f.net === 'seg' ? 'Firewall rules: segmented' : 'Rules plus zero trust', rx, 30, { s: 12.5, b: true, c: c.ink });
+      f.rules.forEach((r, i) => {
+        const y = 40 + i * 30, cur = f.cur === i;
+        MLZ.rr(z.g, rx, y, rw, 25, 6, { fill: cur ? (f.m ? tint(z, r[3] === 'allow' ? 'green' : 'red', 0.22) : tint(z, 'orange', 0.18)) : c.surf, stroke: cur ? c.ink2 : c.line });
+        D.text(z.g, `${i + 1}. ${name(r[0])} → ${name(r[1])} :${r[2]}  ${r[3]}`, rx + 8, y + 16, { s: 11.5, b: cur, mono: true, c: c.ink });
+      });
+      if (f.zt) {
+        const y = 40 + f.rules.length * 30 + 6;
+        MLZ.rr(z.g, rx, y, rw, 25, 6, { fill: tint(z, 'green', 0.18), stroke: c.line });
+        D.text(z.g, 'Identity: strong sign in ✓', rx + 8, y + 16, { s: 11.5, c: c.ink });
+        if (f.zt !== 'id') {
+          MLZ.rr(z.g, rx, y + 30, rw, 25, 6, { fill: tint(z, f.zt === 'sick' ? 'red' : 'green', 0.2), stroke: c.line });
+          D.text(z.g, f.zt === 'sick' ? 'Device health: missing updates ✗' : 'Device health: up to date ✓', rx + 8, y + 46, { s: 11.5, c: c.ink });
+        }
+      }
+      if (f.end) {
+        banner(z, 268, f.end === 'bad' ? 'Allowed, but should not be' : f.end === 'ok' ? 'Allowed: needed for business' : 'Refused and logged', f.end !== 'bad');
+      }
+    }
+  });
+})();
