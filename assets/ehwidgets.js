@@ -118,3 +118,80 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 1.2  Red, Blue and Purple on one timeline: an agreed exercise with a test account
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const LANES = [['White / Purple', 'purple'], ['Red team', 'red'], ['Blue team', 'blue']];
+  const PLANS = {
+    good: { det: 4, cont: 22, lab: 'Alert rule in place' },
+    slow: { det: 1080, cont: 1500, lab: 'Alert goes to a shared inbox' },
+    none: { det: null, cont: null, lab: 'No rule for this yet' }
+  };
+  const fmt = m => m == null ? 'never' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim();
+  trace('ehteams', {
+    title: 'One exercise, three teams: who does what, minute by minute',
+    sub: 'The exercise was agreed in writing: the Red team signs in to a test account from a lab machine in another country, as if a password had been stolen. Choose how ready the Blue team is and watch the timeline fill in.',
+    W: 660, H: 340,
+    params: [
+      { k: 'blue', label: 'Blue team readiness', type: 'select', v: 'good', opts: [['good', 'Alert rule in place'], ['slow', 'Alerts go to a shared inbox'], ['none', 'No rule for this yet']] },
+      { k: 'target', label: 'Goal agreed in the plan (minutes to detect)', type: 'select', v: '15', opts: [['15', '15 minutes'], ['60', '1 hour'], ['240', '4 hours']] }
+    ],
+    tips: [
+      { t: 'Play it. With a rule in place the Blue team spots the login in minutes and locks the test account.', play: true },
+      { t: 'Choose “No rule for this yet”. Nothing fires, and the Purple review turns that gap into a new rule.', set: { blue: 'none' }, play: true },
+      { t: 'Choose “Alerts go to a shared inbox”. The alert exists but nobody reads it until the next day.', set: { blue: 'slow' }, play: true }
+    ],
+    frames(p) {
+      const P = PLANS[p.blue] || PLANS.good, goal = +p.target;
+      const ev = [];
+      const fr = [];
+      const add = (lane, t, text, say, st) => { ev.push({ lane, t, text, st }); fr.push({ ev: ev.slice(), say }); };
+      add(0, 0, 'Plan signed', 'Before anything happens, the White team (the referees) and the Purple lead agree the exercise in writing: one test account, one lab machine, today only, and the goal is to detect it within ' + fmt(goal) + '.');
+      add(1, 1, 'Test sign in', 'Minute 1. The Red team signs in to the test account from a lab machine in another country. This is the agreed simulation of a stolen password being used.');
+      add(2, 2, 'Log arrives', 'Minute 2. The sign in is written to the identity provider’s log and sent to the SIEM, the system that collects and searches the logs.');
+      if (P.det == null) {
+        add(2, 30, 'No alert', 'Nothing fires. There is no rule that compares a sign in country with the user’s usual places, so the event sits quietly in the log.', 'bad');
+        add(0, 60, 'Purple review', 'The Purple lead shows the Blue team the exact log line. Together they write a rule: “sign in from a country this user has never used, then alert”. They run the test again to prove it fires.', 'ok');
+        fr.push({ ev: ev.slice(), end: 'gap', P, goal, say: 'Result: not detected this time, but the gap is now closed. Finding gaps safely, before a real attacker does, is the whole point of the exercise.' });
+      } else {
+        add(2, P.det, 'Alert', `${fmt(P.det)} after the sign in, an analyst sees the alert. ${p.blue === 'slow' ? 'It sat in a shared inbox overnight.' : 'The rule fired and paged the on duty analyst.'}`, P.det <= goal ? 'ok' : 'warn');
+        add(2, P.cont, 'Account locked', `At ${fmt(P.cont)} the Blue team has checked with the account owner, locked the account and signed out every session. That is containment.`, P.cont <= goal * 3 ? 'ok' : 'warn');
+        add(0, P.cont + 20, 'Purple review', P.det <= goal ? 'The Purple review confirms the rule works and records the timings. Next time they will test a harder version.' : 'The Purple review finds the slow step: alerts went to an inbox nobody watched at night. They route the alert to the on call phone.', 'ok');
+        fr.push({ ev: ev.slice(), end: P.det <= goal ? 'met' : 'missed', P, goal, say: `Time to detect: <b>${fmt(P.det)}</b> against a goal of ${fmt(goal)}. Time to contain: <b>${fmt(P.cont)}</b>. ${P.det <= goal ? 'Goal met.' : 'Goal missed, and now everyone knows exactly why.'}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 120, x1 = z.W - 24, top = 34, lh = 72;
+      const maxT = Math.max(60, ...f.ev.map(e => e.t)) * 1.08;
+      const X = t => x0 + 10 + Math.log1p(t) / Math.log1p(maxT) * (x1 - x0 - 70);
+      LANES.forEach(([nm, col], i) => {
+        const y = top + i * lh;
+        MLZ.box(z, 14, y, z.W - 28, lh - 10, '', { fill: tint(z, col, 0.1), stroke: c.line, r: 10 });
+        D.text(z.g, nm, 24, y + lh / 2 - 1, { s: 13, b: true, c: c.ink });
+      });
+      D.text(z.g, 'time since the start (stretched so early minutes are wide)', x0 + 10, top + 3 * lh + 6, { s: 11, c: c.ink2 });
+      let prev = null;
+      const laneEnd = [0, 0, 0];
+      f.ev.forEach((e, i) => {
+        const y = top + e.lane * lh + (lh - 10) / 2, x = Math.max(X(e.t), laneEnd[e.lane] + 12);
+        const fill = e.st === 'bad' ? c.red : e.st === 'warn' ? c.orange : e.st === 'ok' ? c.green : e.lane === 1 ? c.red : e.lane === 0 ? c.purple : c.accent;
+        if (prev) D.arrow(z.g, prev[0] + 4, prev[1], x - 6, y, c.ink2, 1.2, 6);
+        const w = EHZ.pill(z, x - 4, y - 10, e.text, fill);
+        D.text(z.g, fmt(e.t).replace('never', ''), x + w / 2 - 4, y + 24, { a: 'center', s: 10, c: c.ink2 });
+        prev = [x + w - 4, y];
+        laneEnd[e.lane] = x - 4 + w;
+        if (i === f.ev.length - 1 && !f.end) D.circle(z.g, x - 8, y, 4, { fill: c.ink });
+      });
+      if (f.end) {
+        const good = f.end === 'met';
+        banner(z, z.H - 40, f.end === 'gap' ? 'Gap found and fixed in the review' : good ? `Detected in ${fmt(f.P.det)}: goal met` : `Detected in ${fmt(f.P.det)}: goal missed`, f.end === 'gap' ? undefined : good);
+        face(z, z.W - 44, z.H - 62, 13, good ? 'happy' : f.end === 'gap' ? 'think' : 'sad');
+      }
+    }
+  });
+})();

@@ -11595,6 +11595,26 @@ function ehFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-teams", title: "Red, Blue, Purple and White teams in real time", emoji: "1.2", page: "content/ethical-hacking/eh-teams.html",
+        summary: "The four teams, kinds of security tests, SOC tiers and triage, the purple loop, exercises, and MTTD, MTTR and dwell time.",
+        keywords: ["red team", "blue team", "purple team", "white team", "SOC", "MTTD", "MTTR", "dwell time", "tabletop"],
+        minutes: 60, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why security is a team sport", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "white team", "M-Trends", "dwell time", "exercise", "security operations"] },
+        { id: "red", title: "The Red team: thinking like an attacker, with permission", emoji: "", group: "Lesson", keywords: ["red team", "adversary emulation", "penetration test", "vulnerability assessment", "red team engagement", "rules of engagement", "MITRE ATT&CK", "activity log"] },
+        { id: "blue", title: "The Blue team and the SOC", emoji: "", group: "Lesson", keywords: ["blue team", "SOC", "security operations centre", "tier 1", "tier 2", "tier 3", "triage", "detection engineer", "threat hunter", "CISO", "alert"] },
+        { id: "purple", title: "The Purple team: turning tests into defences", emoji: "", group: "Lesson", keywords: ["purple team", "purple exercise", "blocked", "detected", "logged only", "missed", "detection gap", "tuning", "MITRE ATT&CK mapping"] },
+        { id: "white", title: "The White team, exercises and safe play", emoji: "", group: "Lesson", keywords: ["white team", "tabletop exercise", "functional drill", "NIST SP 800-84", "full scale exercise", "code word", "emergency stop", "exercise plan"] },
+        { id: "metrics", title: "Measuring speed: MTTD, MTTR and dwell time", emoji: "", group: "Lesson", keywords: ["MTTD", "MTTR", "dwell time", "median", "mean", "triage score", "runbook", "M-Trends 2025", "M-Trends 2026"] },
+        { id: "incident", title: "A real time incident, team by team", emoji: "", group: "Lesson", keywords: ["account takeover", "escalation", "containment", "impossible travel", "MFA fatigue", "mail forwarding rule", "lessons learned", "runbook"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "SOC career"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
