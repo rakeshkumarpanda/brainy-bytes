@@ -12084,6 +12084,29 @@ function ehIdentModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-malware", title: "Malware defence: kinds of malware, hashes, YARA rules, sandboxes, ransomware protection and backups", emoji: "2.3", page: "content/ethical-hacking/eh-malware.html",
+        summary: "Why layers matter, kinds of malware, static checks, YARA, sandboxes, prevention, ransomware detection and recovery, setup and team roles.",
+        keywords: ["malware", "YARA", "sandbox", "ransomware", "controlled folder access", "backups"],
+        minutes: 85, counts: {"lessons": 12, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "What malware is, and why layers beat any single tool", emoji: "", group: "Lesson", keywords: ["malware", "layered defence", "defence in depth", "WannaCry", "kill switch", "Emotet", "Europol", "botnet", "infostealer", "Snowflake 2024", "MFA"] },
+        { id: "types", title: "The main kinds of malware", emoji: "", group: "Lesson", keywords: ["virus", "worm", "trojan", "ransomware", "infostealer", "RAT", "remote access trojan", "rootkit", "wiper", "cryptominer", "loader", "dropper", "malware families"] },
+        { id: "static", title: "First checks on a file: hashes, type and entropy", emoji: "", group: "Lesson", keywords: ["static analysis", "triage", "SHA-256", "file hash", "block list", "reputation", "magic number", "file signature", "MZ", "ELF", "entropy", "packing", "VirusTotal", "hash search"] },
+        { id: "yara", title: "YARA: describing whole malware families", emoji: "", group: "Lesson", keywords: ["YARA", "YARA rules", "strings", "condition", "malware family", "variants", "false positives", "rule testing", "threat intelligence"] },
+        { id: "dynamic", title: "Sandboxes: watching what a file does", emoji: "", group: "Lesson", keywords: ["sandbox", "dynamic analysis", "behaviour analysis", "Windows Sandbox", "CAPE", "sandbox evasion", "isolated lab", "snapshot", "password protected ZIP", "infected", "REMnux", "safe handling"] },
+        { id: "prevent", title: "Prevention on the endpoint", emoji: "", group: "Lesson", keywords: ["prevention", "Microsoft Defender Antivirus", "cloud protection", "controlled folder access", "ASR", "app control", "standard users", "password manager", "MFA", "session lifetime", "infostealers"] },
+        { id: "ransom", title: "Ransomware: detect fast, recover for sure", emoji: "", group: "Lesson", keywords: ["ransomware", "double extortion", "file rename rate", "canary files", "decoy files", "shadow copies", "backup deletion", "3-2-1 rule", "immutable backup", "offline backup", "restore testing"] },
+        { id: "detect", title: "Detecting malware activity", emoji: "", group: "Lesson", keywords: ["detection", "YARA match", "rename rate", "decoy files", "shadow copy deletion", "browser credential theft", "T1204.002", "T1027.002", "T1486", "T1490", "T1555.003"] },
+        { id: "setup", title: "Setting it up: malware defence in a lab", emoji: "", group: "Lesson", keywords: ["setup", "controlled folder access", "Set-MpPreference", "Get-MpComputerStatus", "EICAR", "YARA install", "yara-python", "file command", "sha256sum", "Get-FileHash", "Windows Sandbox", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple on malware", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "ransomware simulation", "tabletop"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "malware analysis"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

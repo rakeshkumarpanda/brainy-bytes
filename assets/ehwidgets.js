@@ -1728,3 +1728,79 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Identity 2.3  A file arrives: which check recognises it?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const { gate } = EHZ;
+  const CHECKS = ['Hash lookup', 'File type', 'YARA rules', 'Sandbox'];
+  const S = {
+    known: { label: 'A known harmful file, seen before', name: 'invoice.pdf.exe', res: [
+      ['ok', 'Hash is on the known bad list.', 'Its SHA-256 hash matches a file already reported by many security vendors. Caught at once, no further checks needed.']] , end: 'caught' },
+    variant: { label: 'A new copy with small changes', name: 'invoice_0412.doc', res: [
+      ['ask', 'Hash never seen before.', 'Changing even one byte gives a new hash, so the lookup finds nothing.'],
+      ['ask', 'Really a Word file, as named.', 'The first bytes match the name, so the type check is happy.'],
+      ['ok', 'Matches a family rule.', 'A YARA rule written for this malware family matches text and code patterns that all copies share. Caught.']], end: 'caught' },
+    novel: { label: 'Brand new, unlike anything seen', name: 'setup_helper.exe', res: [
+      ['ask', 'Hash never seen before.', 'A brand new file has no history.'],
+      ['ask', 'An ordinary program file.', 'It is a normal Windows program, which is allowed by this check.'],
+      ['ask', 'No rule matches.', 'No existing rule describes it.'],
+      ['ok', 'Odd behaviour seen.', 'In the sandbox it encrypts test files and deletes backups. Its behaviour gives it away. Caught.']], end: 'caught' },
+    evasive: { label: 'A file that hides in the sandbox', name: 'report_viewer.exe', res: [
+      ['ask', 'Hash never seen before.', 'No history.'],
+      ['ask', 'An ordinary program file.', 'Allowed by this check.'],
+      ['ask', 'No rule matches.', 'No rule describes it.'],
+      ['bad', 'Stayed quiet, marked clean.', 'It noticed the sandbox and did nothing harmful, so it was marked clean. Checks before delivery missed it.']], end: 'missed' },
+    clean: { label: 'A normal, safe document', name: 'team_photo.png', res: [
+      ['ok', 'Not on any bad list.', 'No list marks this hash as bad, and the sender is known.'],
+      ['ok', 'Really a PNG image.', 'The first bytes match the PNG signature.'],
+      ['ok', 'No rule matches.', 'No malware rule matches, as expected.'],
+      ['ok', 'Behaves normally.', 'It opens as a picture and does nothing else.']], end: 'clean' }
+  };
+  trace('ehmal', {
+    title: 'A file arrives: which check recognises it?',
+    sub: 'Files from email or downloads pass several checks before delivery. Choose a file and follow it. Green means the check did its job, orange means it could not tell, red means it let a harmful file through.',
+    W: 660, H: 330,
+    params: [{ k: 's', label: 'The file that arrives', type: 'select', v: 'variant', opts: Object.entries(S).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the new copy with small changes. The hash lookup misses it, but a YARA rule for the whole family catches it.', play: true },
+      { t: 'Choose the brand new file. Only the sandbox, which watches behaviour, can catch something nobody has seen before.', set: { s: 'novel' }, play: true },
+      { t: 'Choose the file that hides in the sandbox. Every check before delivery misses it, which is why EDR, app control and backups must stand behind them.', set: { s: 'evasive' }, play: true }
+    ],
+    frames(p) {
+      const k = S[p.s] ? p.s : 'variant', F = S[k];
+      const fr = [{ k, n: 0, say: `The file <code>${F.name}</code> arrives: <b>${F.label.toLowerCase()}</b>.` }];
+      F.res.forEach((r, i) => fr.push({ k, n: i + 1, say: `<b>${CHECKS[i]}</b>: ${r[2]}` }));
+      fr.push({ k, n: F.res.length, end: F.end, say: F.end === 'caught' ? `Blocked before it reached anyone. ${F.res.length < 4 ? 'Later checks were not needed.' : ''}` : F.end === 'clean' ? 'All checks agree it is safe, so it is delivered.' : 'Delivered, and harmful. Endpoint protection, app control, standard user rights and good backups are the next layers.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, F = S[f.k];
+      D.text(z.g, F.label, 16, 24, { s: 13, b: true, c: c.ink });
+      const w = 132, gap = 24, x0 = (z.W - (4 * w + 3 * gap)) / 2, y0 = 74;
+      D.line(z.g, 16, y0 - 7, z.W - 16, y0 - 7, c.line, 2, [6, 5]);
+      CHECKS.forEach((nm, i) => {
+        const r = F.res[i], shown = i < f.n;
+        const note = shown && r ? r[1] : (f.end && !r ? 'Not needed.' : 'Waiting.');
+        gate(z, x0 + i * (w + gap), y0, w, 120, nm, note, shown && r ? r[0] : '');
+      });
+      /* the file: a small page with a folded corner, sitting where it stopped */
+      const at = Math.min(f.n, F.res.length), stopped = f.end === 'caught';
+      const fx = at === 0 ? x0 - 2 : x0 + (at - 1) * (w + gap) + (stopped ? w / 2 - 12 : w + gap / 2 - 12);
+      const fy = 36, col = f.end === 'missed' ? c.red : f.end === 'caught' ? c.orange : c.ink2;
+      if (!(f.end === 'clean' || f.end === 'missed')) {
+        D.line(z.g, fx, fy, fx + 16, fy, col, 1.5); D.line(z.g, fx + 16, fy, fx + 24, fy + 8, col, 1.5);
+        D.line(z.g, fx + 24, fy + 8, fx + 24, fy + 30, col, 1.5); D.line(z.g, fx + 24, fy + 30, fx, fy + 30, col, 1.5);
+        D.line(z.g, fx, fy + 30, fx, fy, col, 1.5);
+      }
+      if (f.end) {
+        const good = f.end !== 'missed';
+        banner(z, 256, f.end === 'caught' ? `Blocked by: ${CHECKS[F.res.length - 1]}` : f.end === 'clean' ? 'Delivered: safe file' : 'Delivered: harmful file missed', good);
+        face(z, z.W - 32, 302, 13, good ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
