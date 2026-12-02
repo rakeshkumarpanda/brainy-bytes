@@ -2800,3 +2800,63 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Purple 2.3  Typical paths into defensive security roles
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, tint, party } = CYP;
+  const PATHS = {
+    student: { label: 'Student to SOC analyst', steps: [
+      ['Foundations', 'Networking, Linux, Windows, how the web works', '3 to 6 months'],
+      ['First certificate', 'CompTIA Security+ or ISC2 CC', '1 to 3 months'],
+      ['Hands on', 'Home lab, SIEM practice, blue team labs, BTL1', '3 to 6 months'],
+      ['SOC analyst', 'Triage alerts, write tickets, learn from seniors', 'first job']] },
+    it: { label: 'IT support to SOC analyst', steps: [
+      ['Use what you know', 'Accounts, devices, tickets, users: all useful', 'already done'],
+      ['Security basics', 'Security+, then logging and SIEM courses', '2 to 4 months'],
+      ['Show it', 'Lab write ups, SC-200 or CySA+, help with security tickets', '3 to 6 months'],
+      ['SOC analyst', 'Often an internal move', 'next role']] },
+    dev: { label: 'Developer to application security', steps: [
+      ['Secure coding', 'OWASP Top 10, input handling, auth, secrets', '2 to 3 months'],
+      ['Threat modelling', 'Design reviews, abuse cases, code review', '2 to 4 months'],
+      ['Tooling', 'SAST, dependency and secret scans in CI, fixes with teams', '3 to 6 months'],
+      ['AppSec engineer', 'Partner with developers on safe design', 'next role']] },
+    ir: { label: 'SOC analyst to incident responder', steps: [
+      ['Deeper triage', 'Lead investigations, write detections, mentor', '1 to 2 years'],
+      ['IR skills', 'Forensics, memory and disk evidence, GCIH', '6 to 12 months'],
+      ['Practise', 'Tabletops, purple exercises, real incident roles', 'ongoing'],
+      ['Incident responder', 'Lead response, talk to legal and leaders', 'next role']] }
+  };
+  trace('ehcareer', {
+    title: 'Typical paths into defensive security roles',
+    sub: 'There is no single route into security, and these are typical paths rather than rules. Choose a starting point to see common steps, example certificates and rough times. Hands on practice and clear notes about what you learned count as much as certificates.',
+    W: 660, H: 320,
+    params: [{ k: 'p', label: 'Path', type: 'select', v: 'student', opts: Object.entries(PATHS).map(([k, v]) => [k, v.label]) }],
+    tips: [
+      { t: 'Play the student path. Foundations first: most SOC work is understanding normal systems so the odd ones stand out.', play: true },
+      { t: 'Switch to IT support. Your current job already teaches half of what a SOC needs.', set: { p: 'it' }, play: true },
+      { t: 'Try developer to AppSec. Developers who understand security are some of the most wanted people in the field.', set: { p: 'dev' }, play: true }
+    ],
+    frames(p) {
+      const k = PATHS[p.p] ? p.p : 'student', S = PATHS[k].steps;
+      const fr = [{ k, n: 0, say: `Path: <b>${PATHS[k].label}</b>.` }];
+      S.forEach((s, i) => fr.push({ k, n: i + 1, say: `Step ${i + 1}, ${s[0]}: ${s[1]}. Typical time: ${s[2]}.` }));
+      fr.push({ k, n: 4, end: true, say: 'Keep notes of everything you build and learn. A short public write up of a lab often opens more doors than a certificate alone.' });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, S = PATHS[f.k].steps, w = 146, gap = 12, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      D.text(g, PATHS[f.k].label, 16, 24, { s: 13, b: true, c: c.ink });
+      S.forEach((s, i) => {
+        const x = x0 + i * (w + gap), y = 150 - i * 30, on = i < f.n;
+        MLZ.rr(g, x, y, w, 96, 10, { fill: on ? tint(z, i === 3 ? 'green' : 'blue', i === 3 ? 0.4 : 0.22) : c.surf, stroke: c.line });
+        D.text(g, `${i + 1}. ${s[0]}`, x + 8, y + 18, { s: MLZ.fit(g, `${i + 1}. ${s[0]}`, w - 16, 12.5, { b: true }), b: true, c: c.ink });
+        if (on) { MLZ.wrap(g, s[1], x + 8, y + 36, w - 16, { s: 10.5, c: c.ink2, lh: 13 }); D.text(g, s[2], x + 8, y + 88, { s: 10.5, b: true, c: c.ink }); }
+        if (i < 3) D.arrow(g, x + w + 1, y + 52, x + w + gap - 1, y + 24, c.ink2, 1.4, 4);
+      });
+      if (f.end) { banner(z, 262, `${PATHS[f.k].label}: one step at a time`, true); party(z, 20, 292, z.W - 40, 18, 9); }
+    }
+  });
+})();

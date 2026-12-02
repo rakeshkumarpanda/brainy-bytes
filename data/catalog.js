@@ -12461,6 +12461,27 @@ function ehPurpleModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-careers", title: "Careers, certifications and revision: your path in defensive security", emoji: "2.3", page: "content/ethical-hacking/eh-careers.html",
+        summary: "Why defence is a good career, the main roles, certificates, legal practice and portfolios, a study plan, a revision map, a toolkit and team roles.",
+        keywords: ["careers", "certifications", "SOC analyst", "study plan", "revision", "portfolio"],
+        minutes: 60, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why defence is a great career to start in", emoji: "", group: "Lesson", keywords: ["careers", "workforce gap", "ISC2 2024", "4.8 million", "entry points", "defensive security jobs"] },
+        { id: "roles", title: "The main defensive roles", emoji: "", group: "Lesson", keywords: ["NICE Framework", "NIST SP 800-181", "work roles", "SOC analyst", "detection engineer", "incident responder", "security engineer", "cloud security engineer", "application security", "GRC", "CISO"] },
+        { id: "certs", title: "Certificates: which ones and when", emoji: "", group: "Lesson", keywords: ["certifications", "ISC2 CC", "Security+", "SY0-701", "CySA+", "SC-200", "BTL1", "GCIH", "CISSP", "CISM", "AZ-500", "AWS Security Specialty"] },
+        { id: "practice", title: "Practising legally and showing your work", emoji: "", group: "Lesson", keywords: ["practice", "home lab", "TryHackMe", "LetsDefend", "Blue Team Labs Online", "CyberDefenders", "Boss of the SOC", "portfolio", "write ups", "GitHub", "legal practice"] },
+        { id: "plan", title: "A study plan and revision method", emoji: "", group: "Lesson", keywords: ["study plan", "hours", "spaced repetition", "revision", "self assessment", "explain simply", "quizzes"] },
+        { id: "revise", title: "Revision map of the whole subject", emoji: "", group: "Lesson", keywords: ["revision map", "checklist", "subject summary", "interview preparation"] },
+        { id: "setup", title: "Setting it up: your learning toolkit", emoji: "", group: "Lesson", keywords: ["setup", "notes", "Git", "lab", "practice platform", "calendar", "BSides", "meetups", "portfolio", "lab"] },
+        { id: "teams", title: "Where you fit in Red, Blue and Purple", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "career growth"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mentoring"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap", "finish"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
