@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt engineering: clear instructions that work · Generative AI and LLM Engineering</title>
+<meta name="description" content="prompt, prompt engineering, role, task, context, format, examples, boundaries, XML tags, delimiters, system prompt, messages, stateless, few shot, zero shot, in context learning, prompt template, prompt testing, version control, system prompt leakage">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=genai&amp;p=prompt">Generative AI and LLM Engineering learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=genai&amp;p=prompt" target="_top">Generative AI and LLM Engineering</a><span>›</span><span>Prompts and APIs</span><span>›</span><span>Step 1: Talking to models well</span><span>›</span><span>Prompt engineering</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Prompts and APIs</div>
+    <h1>Prompt engineering: clear instructions that work</h1>
+    <p class="lead">What a prompt is and why wording matters, the seven building blocks checked on your own prompt, system prompts and stateless conversations, few shot examples, and testing prompts like code.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ga-prompt" data-topic="cheatsheet" data-h="ga-prompt">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a prompt is, and why wording matters</span></a></li><li><a href="#blocks" data-l="blocks"><span class="n">2</span><span class="t">The building blocks of a good prompt</span></a></li><li><a href="#system" data-l="system"><span class="n">3</span><span class="t">System prompts and conversations</span></a></li><li><a href="#fewshot" data-l="fewshot"><span class="n">4</span><span class="t">Show, do not just tell: few shot examples</span></a></li><li><a href="#iterate" data-l="iterate"><span class="n">5</span><span class="t">Prompts are code: test and iterate</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What a prompt is, and why wording matters</h2>
+<div class="vt-talk" hidden>A prompt is everything you send the model: your instructions, any documents, examples and the question. The model cannot read your mind. It only sees the text you give it, and it fills every gap with its best guess. Ask for a summary and you might get two lines or two pages, for an expert or for a child. Prompt engineering is simply writing so clearly that the model does not have to guess. A good test from Anthropic’s guidance: show your prompt to a smart colleague who knows nothing about your project. If they would be confused about what you want, so will the model. In the animation, paste your own prompt and see which building blocks it has.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Prompt engineering is the craft of writing instructions, context and examples so a model reliably produces the output you need.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>The same model can be useless or excellent depending on the prompt. Clear prompts are the cheapest way to improve quality, long before fine tuning.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>State the role, the task, the context, the format, examples and the boundaries. Separate instructions from material with tags. Test on real inputs and keep improving.</div></div></div>
+<div class="cvz" data-viz="gaprompt"></div>
+<div class="scene"><div class="scene-h">Real world scenario: ordering food for a friend</div><p>“Get me something to eat” could mean a samosa or a three course dinner. “Get me a vegetarian wrap under 200 rupees, no onions, from the place near the station” always gets the right thing. Models need the second kind of request.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="blocks" data-l="blocks" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The building blocks of a good prompt</h2>
+<div class="vt-talk" hidden>Most strong prompts contain the same few parts. A role tells the model who to be, such as a careful lawyer or a patient tutor, and it changes tone and depth. The task is the action, stated with a clear verb. Context explains who the answer is for and why, so the model can judge what matters. The format says what shape the answer takes and how long it is. Examples show exactly what good looks like, and models copy examples closely. Boundaries say what to avoid and, most importantly, what to do when unsure, which cuts down made up answers. Finally, delimiters such as XML style tags keep pasted material apart from your instructions. You will not need all seven every time, but check for each one.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Block</th><th>Weak</th><th>Strong</th></tr></thead><tbody><tr><td>Role</td><td>(none)</td><td>You are a patient maths tutor for 10 year olds.</td></tr><tr><td>Task</td><td>Help with this.</td><td>Explain why 3/4 is bigger than 2/3.</td></tr><tr><td>Context</td><td>(none)</td><td>The student keeps comparing the bottom numbers only.</td></tr><tr><td>Format</td><td>(none)</td><td>Two short paragraphs and one drawing described in words.</td></tr><tr><td>Examples</td><td>(none)</td><td>Like this: “Imagine a pizza cut into 4 slices...”</td></tr><tr><td>Boundaries</td><td>(none)</td><td>Do not give the rule without a picture. If unsure, ask one question.</td></tr><tr><td>Delimiters</td><td>Pasted text mixed in</td><td>The student’s work is inside &lt;work&gt; tags.</td></tr></tbody></table></div>
+<div class="cv-code" data-k="template"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-prompt/template.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 template.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Put long documents first and your question at the end. Anthropic’s guidance says this can noticeably improve answers on long inputs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="system" data-l="system" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>System prompts and conversations</h2>
+<div class="vt-talk" hidden>Chat APIs take a list of messages. The system prompt sets the stage for the whole conversation: the role, the rules and any facts the model should always keep in mind. Then come alternating user and assistant messages. One surprise for beginners: the API remembers nothing between calls. To continue a conversation you send the whole list again, including the model’s earlier replies. That is why long chats get slower and more expensive, and why apps trim or summarise old turns. Put stable instructions in the system prompt, and the changing request in the latest user message.</div>
+<div class="cv-code" data-k="messages"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-prompt/messages.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 messages.py</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>first_prompt.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">client = anthropic.Anthropic()</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">reply = client.messages.create(</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    model=&quot;claude-opus-5-5&quot;,</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    max_tokens=1000,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    system=&quot;You are a friendly science teacher for 12 year olds.&quot;,</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    messages=[{</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">        &quot;role&quot;: &quot;user&quot;,</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">        &quot;content&quot;: &quot;&lt;article&gt;Plants make food from sunlight...&lt;/article&gt;\n\n&quot;</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">                   &quot;Summarise the article in 3 bullet points, under 60 words. &quot;</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">                   &quot;Use only facts from the article.&quot;,</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    }],</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">print(reply.content[0].text)</span></span></pre><ol class="pl-notes"><li><b>Line 7</b> The system prompt holds the role and lasting rules.</li><li><b>Line 10</b> Material goes inside tags, before the instructions.</li><li><b>Line 11</b> The task, format, length and boundary are explicit.</li><li><b>Line 15</b> The reply is a list of content blocks. The first is text here.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div>
+<div class="note note-warn"><b>Common mistake</b><div>Do not put secrets such as passwords or private keys in a system prompt. Users can sometimes coax a model into revealing it. OWASP lists system prompt leakage as LLM07 in its 2025 Top 10 for LLM applications.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fewshot" data-l="fewshot" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Show, do not just tell: few shot examples</h2>
+<div class="vt-talk" hidden>The GPT-3 paper in 2020 showed that a model can learn a new task from a few examples placed in the prompt, with no training at all. This is called in context learning, or few shot prompting. Zero shot means no examples, one shot means one, few shot means several. Examples are powerful because the model copies their style, length and structure very closely. That is also the danger: if all your examples are short and positive, the model will lean short and positive. Choose examples that are varied, cover tricky edge cases, and match exactly the format you want back. Wrap them in tags so the model knows where examples end and the real input begins.</div>
+<div class="vs"><div class="vs-h">How many examples</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Zero shot</th><th>Few shot</th></tr></thead><tbody><tr><td>Prompt</td><td>Only instructions</td><td>Instructions plus 2 to 5 worked examples</td></tr><tr><td>Good for</td><td>Common tasks the model already knows</td><td>Your own format, style or labels</td></tr><tr><td>Risk</td><td>Format drifts between answers</td><td>Model over copies the examples</td></tr><tr><td>Cost</td><td>Fewest tokens</td><td>More tokens per call (cache them)</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Start zero shot, add examples when the format or labels drift.</p></div>
+<div class="walk"><div class="walk-h"><span>A few shot classification prompt</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Instruction: Label each support message as billing, technical or other. Answer with the label only.</li><li>&lt;example&gt; Message: I was charged twice. Label: billing &lt;/example&gt;</li><li>&lt;example&gt; Message: The app crashes on login. Label: technical &lt;/example&gt;</li><li>&lt;example&gt; Message: Do you have a office in Pune? Label: other &lt;/example&gt;</li><li>Message: My card was declined but money left my account. Label:</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="iterate" data-l="iterate" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Prompts are code: test and iterate</h2>
+<div class="vt-talk" hidden>A prompt that worked on one example can fail on the next hundred. Treat prompts like code. Write down what success means, collect a small set of real test inputs, including hard and odd ones, run every prompt version on all of them and compare scores. Change one thing at a time. Keep prompts in version control with notes on why each change was made. The program below compares a vague and a clear prompt on the same inputs with three simple checks. The Production section covers evaluation in depth, including using a model as a judge.</div>
+<div class="cv-code" data-k="compare"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-prompt/compare.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compare.py</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>A simple prompt improvement loop</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Write the success criteria: what a perfect answer must contain and must not contain.</li><li>Collect 10 to 50 real inputs, including edge cases.</li><li>Run the current prompt on all of them and score each output.</li><li>Read the failures and change one thing in the prompt.</li><li>Run again on the whole set. Keep the change only if the score went up and nothing broke.</li></ol></div>
+<div class="ga-lab"><b>Hands on lab: Your first prompt experiment</b><div>Pick a task you do every week, such as summarising meeting notes. Write a one line prompt and a full prompt with all seven building blocks. Run both on five real notes in any chat app and compare the answers side by side. Write down which block made the biggest difference.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner writes clear requests with a task, context and format. A student uses roles, examples, tags and templates. A professional builds prompt libraries with test sets and version control, and measures every change. An expert optimises prompts automatically, studies robustness to rewording and designs prompts for agents and long running tasks.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Say exactly what you want, who it is for, and how long it should be. Give an example if you can.</p></div><div class="ld-p" data-ld="college" hidden><p>Role in the system prompt, task verb, context, format, few shot examples, boundaries for uncertainty, and XML tags around documents.</p></div><div class="ld-p" data-ld="masters" hidden><p>Templates in version control, test sets with scores, one change at a time, caching long stable prefixes, and guarding against prompt injection in pasted text.</p></div><div class="ld-p" data-ld="research" hidden><p>Automatic prompt optimisation (for example DSPy), sensitivity of models to small wording changes, prompts for long horizon agents, and prompt based evaluation.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write clear, complete prompts.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Use templates, examples and tags.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Test, version and optimise prompts at scale.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Prompt</b>: everything the model sees. Write so it does not have to guess (the smart colleague test).</li><li><b>Seven blocks</b>: role, task, context, format, examples, boundaries (what to do when unsure), delimiters.</li><li><b>System prompt</b> holds the role and lasting rules. APIs are stateless: resend the whole message list.</li><li><b>Few shot</b>: examples teach format and labels in context (GPT-3, 2020). Vary them to avoid copying bias.</li><li><b>Long documents first</b>, question last. Wrap material in tags.</li><li><b>Test</b> prompts on a fixed set, change one thing at a time, keep them in version control.</li></ol><p class="rc-next"><b>Next:</b> Prompts 1.2: advanced prompting, chain of thought and prompt chaining.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: fill a prompt template safely and check a prompt for building blocks.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ga-prompt/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ga-prompt/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ga-reason.html" data-topic="ga-reason"><small>Next topic</small><b>Reasoning and chains</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ga-prompt", "topic": "ga-prompt", "subject": "genai", "title": "Prompt engineering: clear instructions that work", "codes": {"template": {"src": "# A reusable prompt template: fixed instructions, variable parts filled in safely\nTEMPLATE = \"\"\"You are a friendly science teacher for {age} year olds.\nSummarise the article inside <article> tags in {n} bullet points, under {words} words in total.\nUse only facts from the article. If something is unclear, write \"The article does not say.\"\n\n<article>\n{article}\n<\/article>\"\"\"\n\narticle = \"Plants make their own food using sunlight, water and carbon dioxide. This is called photosynthesis.\"\nprompt = TEMPLATE.format(age=12, n=3, words=60, article=article)\nprint(prompt)\nprint(\"\\nprompt length:\", len(prompt), \"characters, about\", round(len(prompt) / 4), \"tokens\")", "stdin": "", "out": "You are a friendly science teacher for 12 year olds.\nSummarise the article inside <article> tags in 3 bullet points, under 60 words in total.\nUse only facts from the article. If something is unclear, write \"The article does not say.\"\n\n<article>\nPlants make their own food using sunlight, water and carbon dioxide. This is called photosynthesis.\n<\/article>\n\nprompt length: 355 characters, about 89 tokens"}, "messages": {"src": "# The message list most chat APIs use: a system prompt plus alternating user and assistant turns\nsystem = \"You are a concise travel assistant. Answer in at most two sentences.\"\nmessages = [\n    {\"role\": \"user\", \"content\": \"Best month to visit Kerala?\"},\n    {\"role\": \"assistant\", \"content\": \"October to March, when it is cooler and drier.\"},\n    {\"role\": \"user\", \"content\": \"And for the monsoon festivals?\"},     # depends on the earlier turns\n]\nprint(\"system:\", system)\nfor m in messages:\n    print(f\"{m['role']:9s}: {m['content']}\")\nprint(\"The API is stateless: you send the whole list every time, so the model can see the earlier turns.\")", "stdin": "", "out": "system: You are a concise travel assistant. Answer in at most two sentences.\nuser     : Best month to visit Kerala?\nassistant: October to March, when it is cooler and drier.\nuser     : And for the monsoon festivals?\nThe API is stateless: you send the whole list every time, so the model can see the earlier turns."}, "compare": {"src": "# Testing prompts: run two versions on the same inputs and score them with simple checks (made up outputs)\noutputs = {\n    \"v1 (vague)\": [\"Plants are cool and make food...\", \"Photosynthesis is a process that plants use. It is very important for life on Earth and many other things too.\"],\n    \"v2 (clear)\": [\"- Plants make food from sunlight.\", \"- Plants use water and carbon dioxide.\\n- This is called photosynthesis.\"],\n}\ndef score(text):\n    checks = [text.strip().startswith(\"-\"), len(text.split()) <= 20, \"photosynthesis\" in text.lower() or \"food\" in text.lower()]\n    return sum(checks)\n\nfor name, outs in outputs.items():\n    s = [score(o) for o in outs]\n    print(f\"{name:11s} scores per input {s}  average {sum(s) / len(s):.1f} of 3\")", "stdin": "", "out": "v1 (vague)  scores per input [2, 2]  average 2.0 of 3\nv2 (clear)  scores per input [3, 3]  average 3.0 of 3"}}, "quiz": [{"lv": "e", "q": "What is a prompt?", "o": ["The model’s weights", "Everything you send the model: instructions, material, examples and question", "Only the question", "The API key"], "a": 1, "hint": "All input.", "why": "The model sees nothing else."}, {"lv": "e", "q": "Which prompt is clearer?", "o": ["Summarise this.", "Summarise this article in 3 bullet points for 12 year olds, under 60 words.", "Do your best.", "Help."], "a": 1, "hint": "Specific.", "why": "Task, audience, format and length are stated."}, {"lv": "e", "q": "What does a system prompt usually hold?", "o": ["The user’s latest question", "The role and lasting rules for the conversation", "The API key", "The answer"], "a": 1, "hint": "Stage setting.", "why": "It applies to the whole conversation."}, {"lv": "m", "q": "Why wrap a pasted document in tags like &lt;article&gt;?", "o": ["To make it bold", "To keep material apart from instructions", "To save tokens", "It is required by HTML"], "a": 1, "hint": "Separation.", "why": "The model can tell what to follow and what to read."}, {"lv": "m", "q": "What is few shot prompting?", "o": ["Training the model again", "Putting a few examples of the task in the prompt", "Asking several models", "Using a short prompt"], "a": 1, "hint": "In context learning.", "why": "Shown in the GPT-3 paper, 2020."}, {"lv": "m", "q": "All your examples are short. What may happen?", "o": ["Nothing", "The model leans towards short answers", "The model refuses", "The API errors"], "a": 1, "hint": "Copying.", "why": "Models mirror examples closely."}, {"lv": "m", "q": "Why must you resend earlier messages in each API call?", "o": ["For billing", "The API is stateless and remembers nothing between calls", "To test the model", "It is optional"], "a": 1, "hint": "No memory.", "why": "The model only sees what you send now."}, {"lv": "h", "q": "Where should a long document go relative to the question?", "o": ["After the question", "Before the question, with the question at the end", "In a separate call", "It does not matter at all"], "a": 1, "hint": "Documents first.", "why": "Recommended in Anthropic’s guidance for long inputs."}, {"lv": "h", "q": "Which boundary reduces made up answers?", "o": ["Be creative", "If the answer is not in the document, say you do not know", "Use long sentences", "Answer fast"], "a": 1, "hint": "Permission to not know.", "why": "It gives the model a safe alternative to guessing."}, {"lv": "h", "q": "Why keep prompts in version control?", "o": ["They are secret", "To track changes, review them and roll back when quality drops", "Git makes them faster", "It is required by the API"], "a": 1, "hint": "Prompts are code.", "why": "Changes need history and review."}, {"lv": "x", "q": "In an interview: a prompt works on your 3 test inputs but fails in production. Best next step?", "o": ["Add more capital letters", "Build a larger, varied test set from real inputs and measure every change", "Switch to the largest model immediately", "Raise temperature"], "a": 1, "hint": "Evidence.", "why": "Three inputs cannot show robustness."}], "calc": [{"lv": "e", "q": "A prompt has 1,200 characters. Estimate its tokens at 4 characters per token.", "ans": "300", "hint": "Divide by 4.", "steps": ["Rule of thumb: 4 characters per token.", "1,200 / 4.", "<span class=\"eq\">300 tokens<\/span>"]}, {"lv": "e", "q": "Prompt v1 scores 12 of 20 test inputs, v2 scores 17. By how many percentage points did v2 improve?", "ans": "25", "hint": "Turn both into percents.", "steps": ["v1: 12 / 20 = 60%.", "v2: 17 / 20 = 85%.", "<span class=\"eq\">85 &minus; 60 = 25 points<\/span>"]}, {"lv": "m", "q": "Each of 4 few shot examples is 150 tokens. The rest of the prompt is 400 tokens. Total prompt tokens?", "ans": "1000", "hint": "Add them.", "steps": ["Examples: 4 &times; 150 = 600.", "Plus 400.", "<span class=\"eq\">1,000 tokens<\/span>"]}, {"lv": "m", "q": "A chat resends history each turn. Each turn adds 200 tokens. Input tokens sent on turn 10 (history of 9 turns plus the new 200)?", "ans": "2000", "hint": "All turns so far.", "steps": ["History: 9 &times; 200 = 1,800.", "Plus the new message: 200.", "<span class=\"eq\">2,000 tokens<\/span>"]}, {"lv": "m", "q": "Same chat: total input tokens over turns 1 to 10?", "ans": "11000", "hint": "Sum 200 + 400 + ... + 2,000.", "steps": ["Turn k sends 200k tokens.", "200 &times; (1 + 2 + ... + 10) = 200 &times; 55.", "<span class=\"eq\">11,000 tokens<\/span>"]}, {"lv": "h", "q": "Input price 4 dollars per million tokens. The 10 turn chat above costs how much in input? Give dollars to 3 decimals.", "ans": "0.044", "hint": "Tokens times price.", "steps": ["Input tokens: 11,000.", "11,000 &times; 4 / 1,000,000.", "<span class=\"eq\">0.044 dollars<\/span>"]}], "assign": [{"id": "fill", "lv": "e", "title": "Fill a prompt template", "task": "<p>Write <code>fill(template, values)<\/code>. Replace every <code>{name}<\/code> in template with values[name]. If a name in the template is missing from values, raise KeyError. Return the filled string.<\/p>", "starter": "def fill(template, values):\n    # your code here\n    pass\n", "tests": [{"call": "fill(\"Hi {who}, you are {age}.\", {\"who\": \"Asha\", \"age\": 12})", "want": "Hi Asha, you are 12."}, {"call": "fill(\"No fields\", {})", "want": "No fields"}, {"call": "fill(\"{a}{a}\", {\"a\": \"x\"})", "want": "xx"}], "solution": "def fill(template, values):\n    return template.format(**values)\n", "hint": "str.format with ** unpacking does exactly this and raises KeyError for missing names.", "why": "<p>Real apps keep prompt templates in files and fill them per request.<\/p>"}, {"id": "blocks", "lv": "m", "title": "A prompt building block checker", "task": "<p>Write <code>missing_blocks(prompt)<\/code>. Check (case insensitive) for: role (contains \"you are\"), format (contains any of \"bullet\", \"json\", \"table\", \"words\"), boundary (contains \"if\" and \"not sure\", or \"do not\"), delimiter (contains \"&lt;\" and \"&gt;\"). Return the sorted list of missing block names from \"boundary\", \"delimiter\", \"format\", \"role\".<\/p>", "starter": "def missing_blocks(prompt):\n    # your code here\n    pass\n", "tests": [{"call": "missing_blocks(\"Summarise this.\")", "want": ["boundary", "delimiter", "format", "role"]}, {"call": "missing_blocks(\"You are a tutor. Use 3 bullet points. Do not guess. <doc>x<\/doc>\")", "want": []}, {"call": "missing_blocks(\"you are kind. If you are not sure, ask.\")", "want": ["delimiter", "format"]}], "solution": "def missing_blocks(prompt):\n    p = prompt.lower()\n    found = {\n        \"role\": \"you are\" in p,\n        \"format\": any(w in p for w in [\"bullet\", \"json\", \"table\", \"words\"]),\n        \"boundary\": (\"if\" in p and \"not sure\" in p) or \"do not\" in p,\n        \"delimiter\": \"<\" in p and \">\" in p,\n    }\n    return sorted(k for k, ok in found.items() if not ok)\n", "hint": "A dict of checks, then keep the names that failed.", "why": "<p>Teams often lint prompts like code before they reach review.<\/p>"}], "must": [["Prompt", "Everything the model sees. Write so it does not have to guess. Smart colleague test."], ["Seven blocks", "Role, task (verb), context (who, why), format (shape, length), examples, boundaries (what to do when unsure), delimiters (XML tags)."], ["Messages", "System prompt for role and lasting rules, then user and assistant turns. Stateless: resend history. No secrets in system prompts (LLM07)."], ["Few shot", "Examples in the prompt teach format and labels (in context learning, GPT-3 2020). Vary them. Long documents first, question last."], ["Iterate", "Success criteria, real test set, one change at a time, score every version, keep prompts in version control."]], "summary": "<p>Say who, what, for whom, in what shape, with examples and boundaries, and keep material in tags. Then test prompts on real inputs like code.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"template": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 10, "ev": "line", "d": {"G.TEMPLATE": "'You are a friendly science teacher for {age} year olds.\\nSummarise the article inside ..."}}, {"l": 11, "ev": "line", "d": {"G.article": "'Plants make their own food using sunlight, water and carbon dioxide. This is called ph..."}}, {"l": 12, "ev": "line", "d": {"G.prompt": "'You are a friendly science teacher for 12 year olds.\\nSummarise the article inside <ar..."}}, {"l": 13, "ev": "line", "o": "You are a friendly science teacher for 12 year olds.\nSummarise the article inside <article> tags in 3 bullet points, under 60 words in total.\nUse only facts from the article. If something is unclear, write \"The article does not say.\"\n\n<article>\nPlants make their own food using sunlight, water and carbon dioxide. This is called photosynthesis.\n<\/article>\n"}, {"l": 13, "ev": "return", "o": "\nprompt length: 355 characters, about 89 tokens\n"}], "tail": "", "err": null, "cut": false}, "messages": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.system": "'You are a concise travel assistant. Answer in at most two sentences.'"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.messages": "[{'role': 'user', 'content': 'Best month to visit Kerala?'}, {'role': 'assistant', 'con..."}}, {"l": 9, "ev": "line", "o": "system: You are a concise travel assistant. Answer in at most two sentences.\n"}, {"l": 10, "ev": "line", "d": {"G.m": "{'role': 'user', 'content': 'Best month to visit Kerala?'}"}}, {"l": 9, "ev": "line", "o": "user     : Best month to visit Kerala?\n"}, {"l": 10, "ev": "line", "d": {"G.m": "{'role': 'assistant', 'content': 'October to March, when it is cooler and drier.'}"}}, {"l": 9, "ev": "line", "o": "assistant: October to March, when it is cooler and drier.\n"}, {"l": 10, "ev": "line", "d": {"G.m": "{'role': 'user', 'content': 'And for the monsoon festivals?'}"}}, {"l": 9, "ev": "line", "o": "user     : And for the monsoon festivals?\n"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "o": "The API is stateless: you send the whole list every time, so the model can see the earlier turns.\n"}], "tail": "", "err": null, "cut": false}, "compare": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.outputs": "{'v1 (vague)': ['Plants are cool and make food...', 'Photosynthesis is a process that p..."}}, {"l": 10, "ev": "line", "d": {"G.score": "<function score>"}}, {"l": 11, "ev": "line", "d": {"G.name": "'v1 (vague)'", "G.outs": "['Plants are cool and make food...', 'Photosynthesis is a process that plants use. It i..."}}, {"l": 6, "ev": "call", "s": ["module", "score()"], "d": {"L.text": "'Plants are cool and make food...'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.checks": "[False, True, True]"}}, {"l": 8, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.text": null, "L.checks": null}}, {"l": 6, "ev": "call", "s": ["module", "score()"], "d": {"L.text": "'Photosynthesis is a process that plants use. It is very important for life on Earth an..."}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.checks": "[False, True, True]"}}, {"l": 8, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.text": null, "L.checks": null}}, {"l": 12, "ev": "line", "d": {"G.s": "[2, 2]"}}, {"l": 10, "ev": "line", "o": "v1 (vague)  scores per input [2, 2]  average 2.0 of 3\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'v2 (clear)'", "G.outs": "['- Plants make food from sunlight.', '- Plants use water and carbon dioxide.\\n- This i..."}}, {"l": 6, "ev": "call", "s": ["module", "score()"], "d": {"L.text": "'- Plants make food from sunlight.'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.checks": "[True, True, True]"}}, {"l": 8, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.text": null, "L.checks": null}}, {"l": 6, "ev": "call", "s": ["module", "score()"], "d": {"L.text": "'- Plants use water and carbon dioxide.\\n- This is called photosynthesis.'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.checks": "[True, True, True]"}}, {"l": 8, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.text": null, "L.checks": null}}, {"l": 12, "ev": "line", "d": {"G.s": "[3, 3]"}}, {"l": 10, "ev": "line", "o": "v2 (clear)  scores per input [3, 3]  average 3.0 of 3\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
