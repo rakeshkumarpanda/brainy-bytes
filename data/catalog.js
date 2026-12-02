@@ -93,7 +93,7 @@ window.CATALOG = {
           subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
-          subjects: ['cyber-security'] },
+          subjects: ['cyber-security', 'ethical-hacking'] },
         { id: 'tools', title: 'Coding Tools', icon: 'terminal', color: '#2e7d32',
           blurb: 'Write and run code right here in seven languages, and watch it run one line at a time.',
           subjects: ['code-playground'] },
@@ -605,6 +605,33 @@ window.CATALOG = {
           intro: 'Advanced brings security to research level: models that catch attacks, attacks on models, federated learning with secure aggregation and differential privacy, and a revision chapter mapped to Security+, CySA+, CISSP and CEH.' }
       ],
       modules: cyFoundModules().concat(cyCryptoModules(), cySysModules(), cyAppModules(), cyOpsModules(), cyAdvModules(), sheetModule('cyber-security'), iqModule('cyber-security'))
+    },
+    {
+      id: 'ethical-hacking',
+      title: 'Ethical Hacking (Defence)',
+      emoji: '🛡️',
+      color: '#1d4ed8',
+      layout: 'path',
+      blurb: 'The defender side of ethical hacking in seven sections: ethics and team roles, defending web apps against the OWASP Top 10:2025, network, WiFi and email defence, identity and endpoint hardening, detection and response in a SOC, cloud and device defence, and purple teaming.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter first says in plain words what an attack puts at risk, then shows in depth how Blue teams prevent it, harden systems, detect it and respond, and what Red, Blue and Purple teams each do about it in real time. Step by step animations start empty and fill in as you press Step, with your own input, and a voice can read each step aloud. Every program runs in your browser with real Python, can be stepped through line by line and downloaded. Setup boxes walk you through installing defender tools such as Wazuh, Sysmon, Suricata and Zeek, and lab boxes point to legal training labs you run on your own computer. Only ever test systems you own or have written permission to test.',
+      tags: ['Blue team', 'Purple team', 'OWASP Top 10:2025', 'MITRE ATT&CK', 'Hardening', 'Detection', 'SIEM', 'Incident response'],
+      parts: [
+        { id: 'found', title: 'Foundations of defence', blurb: 'Ethics, law and authorisation, Red, Blue and Purple teams, defence frameworks and your home defence lab.',
+          intro: 'Start here. You learn the rules that make security testing legal, who does what in a security team during a real attack, the frameworks defenders use to plan, and how to build a safe lab on your own computer.' },
+        { id: 'web', title: 'Defending web apps', blurb: 'The OWASP Top 10:2025 from the defender side: access control, misconfiguration, supply chain, injection, XSS, CSRF, uploads, logins and sessions, design and logging, WAF and monitoring.',
+          intro: 'Each chapter names one family of web risks, then builds the defence in code, configuration and monitoring, checked against a toy app inside the page.' },
+        { id: 'net', title: 'Network, WiFi and email', blurb: 'Segmentation, firewalls and zero trust, network detection with Suricata and Zeek, WiFi defence and DNS and email defence.',
+          intro: 'Networks carry every attack. Here you learn to split them into safe zones, watch traffic for trouble, lock down wireless and stop spoofed email.' },
+        { id: 'ident', title: 'Identity and endpoint', blurb: 'Password and credential defence, Linux and Windows hardening, Active Directory defence, endpoint monitoring and malware defence.',
+          intro: 'Most breaches end with a stolen login on a weak machine. These chapters harden accounts, computers and directories, and show how to watch them.' },
+        { id: 'soc', title: 'Detection and response', blurb: 'SIEM in practice, detection engineering, threat hunting, incident response, phishing response, ransomware readiness and deception.',
+          intro: 'The daily work of a security operations centre: collect the right logs, write rules that catch attacks, hunt for what rules miss, and respond calmly when something happens.' },
+        { id: 'cloud', title: 'Cloud, devices and crypto', blurb: 'Cloud defence, container and Kubernetes defence, mobile app defence, IoT and OT defence, and cryptographic failure defence.',
+          intro: 'Modern systems run in clouds, containers, phones and devices. Learn the defences that matter most in each, and how to use cryptography without the classic mistakes.' },
+        { id: 'purple', title: 'Purple teaming', blurb: 'Purple team exercises, vulnerability management, disclosure and bug bounty programmes run by defenders, security metrics, careers and revision.',
+          intro: 'Bring it all together: test your defences with your own Red team, fix what matters first, invite outside researchers safely, measure progress and plan your career.' }
+      ],
+      modules: ehFoundModules().concat(ehWebModules(), ehNetModules(), ehIdentModules(), ehSocModules(), ehCloudModules(), ehPurpleModules())
     }
   ]
 };
@@ -11526,3 +11553,50 @@ function sqlModules() {
   ];
 }
 /* ===== end of sql-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehWebModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehNetModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehIdentModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehSocModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehCloudModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/eh-build/build.py */
+function ehPurpleModules() { return []; }
+
+/* ===== eh-found-build: Ethical Hacking (Defence) chapters. Generated by tools/eh-build/build.py, edit the topic files instead. ===== */
+function ehFoundModules() {
+  return [
+    { id: "eh-f1", title: "The rules and the teams", emoji: "1", step: 1, part: "found", level: "Foundations of defence", blurb: "Why permission matters, what the law says, and who does what in a security team.", topics: [
+      { id: "eh-ethics", title: "Ethics, law and authorisation: testing only what you are allowed to", emoji: "1.1", page: "content/ethical-hacking/eh-ethics.html",
+        summary: "Ethical hacking and the hats, the main laws, authorisation and scope, coordinated disclosure and security.txt, data handling and codes of ethics.",
+        keywords: ["ethics", "law", "authorisation", "scope", "rules of engagement", "disclosure", "security.txt", "bug bounty"],
+        minutes: 60, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "What ethical hacking is, and why defenders need it", emoji: "", group: "Lesson", keywords: ["ethical hacking", "white hat", "black hat", "grey hat", "penetration testing", "red team", "blue team", "purple team", "permission"] },
+        { id: "law", title: "The law: why permission is everything", emoji: "", group: "Lesson", keywords: ["IT Act 2000", "section 43", "section 66", "DPDP Act 2023", "Computer Misuse Act", "CFAA", "Van Buren", "Department of Justice 2022", "GDPR", "unauthorised access"] },
+        { id: "authorise", title: "Authorisation, scope and rules of engagement", emoji: "", group: "Lesson", keywords: ["authorisation letter", "statement of work", "scope", "out of scope", "rules of engagement", "emergency contact", "testing window", "Dallas County Iowa 2019", "Coalfire"] },
+        { id: "disclose", title: "Reporting what you find: coordinated disclosure", emoji: "", group: "Lesson", keywords: ["coordinated vulnerability disclosure", "CVD", "security.txt", "RFC 9116", "VDP", "bug bounty", "safe harbour", "Project Zero", "90 days", "ISO 29147", "ISO 30111"] },
+        { id: "data", title: "Handling data and evidence with care", emoji: "", group: "Lesson", keywords: ["personal data", "DPDP Act", "GDPR", "data minimisation", "masking", "evidence", "encryption", "deletion"] },
+        { id: "codes", title: "Codes of ethics and professional conduct", emoji: "", group: "Lesson", keywords: ["ISC2 code of ethics", "canons", "CISSP", "EC-Council", "CEH", "professional conduct", "honesty", "confidentiality"] },
+        { id: "lab1", title: "Your first safe practice space", emoji: "", group: "Lesson", keywords: ["practice lab", "VirtualBox", "UTM", "host only network", "internal network", "OWASP Juice Shop", "DVWA", "PortSwigger Web Security Academy"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "ethics career"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of eh-found-build ===== */
