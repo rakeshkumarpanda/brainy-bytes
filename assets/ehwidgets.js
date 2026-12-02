@@ -2618,3 +2618,64 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Purple 1.2  Which vulnerabilities first? Severity alone versus risk based priority
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* id, CVSS, EPSS, in KEV (known exploited), internet facing */
+  const V = [['A', 9.8, 0.02, false, false], ['B', 9.1, 0.004, false, true], ['C', 8.8, 0.94, true, true], ['D', 7.5, 0.001, false, false],
+             ['E', 7.2, 0.03, false, false], ['F', 6.5, 0.71, true, true], ['G', 5.3, 0.002, false, false], ['H', 4.3, 0.15, false, true]];
+  const METH = { cvss: 'Fix every CVSS 7.0 or higher first', risk: 'Fix known exploited (KEV) or likely (EPSS 10% or more) on exposed systems first' };
+  const pick = (m, v) => m === 'cvss' ? v[1] >= 7 : (v[3] || v[2] >= 0.1) && v[4];
+  trace('ehvuln', {
+    title: 'Which vulnerabilities first? Severity alone versus risk based priority',
+    sub: 'A scan found eight vulnerabilities. Each dot shows its CVSS severity (left to right) and its EPSS chance of being used by attackers in the next 30 days (bottom to top). Red rings mark ones already on CISA’s Known Exploited Vulnerabilities list. Choose a rule for what to fix first.',
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'Rule for the first fixes', type: 'select', v: 'cvss', opts: Object.entries(METH) }],
+    tips: [
+      { t: 'Play the CVSS rule. Five items go to the top, yet F, already used by attackers, waits because its score is 6.5.', play: true },
+      { t: 'Switch to the risk rule. Fewer items, and both known exploited ones are covered. Fix the rest on the normal schedule.', set: { m: 'risk' }, play: true }
+    ],
+    frames(p) {
+      const m = METH[p.m] ? p.m : 'cvss';
+      const chosen = V.filter(v => pick(m, v)).map(v => v[0]);
+      const missed = V.filter(v => v[3] && !pick(m, v)).map(v => v[0]);
+      return [
+        { m, n: 0, say: 'Eight findings from this week’s scan. Bigger CVSS means more severe on paper. Higher EPSS means attackers are more likely to use it soon.' },
+        { m, n: 1, say: 'Two of them, C and F, are on the KEV list: they are being used in real attacks right now.' },
+        { m, n: 2, chosen, say: `Rule: ${METH[m].toLowerCase()}. First fixes: <b>${chosen.join(', ')}</b> (${chosen.length} item${chosen.length > 1 ? 's' : ''}).` },
+        { m, n: 3, chosen, missed, end: true, say: missed.length ? `Known exploited but not in the first batch: <b>${missed.join(', ')}</b>. Severity alone can hide the bugs attackers actually use.` : `Every known exploited item is in the first batch, with ${chosen.length} fixes instead of ${V.filter(v => v[1] >= 7).length}. The others still get fixed, on the normal schedule.` }
+      ];
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, x0 = 56, x1 = 400, y0 = 214, y1 = 26;
+      const X = s => x0 + (s / 10) * (x1 - x0), Y = e => y0 - Math.sqrt(e) * (y0 - y1);
+      D.line(g, x0, y0, x1, y0, c.ink2, 1.2); D.line(g, x0, y0, x0, y1, c.ink2, 1.2);
+      [0, 4, 7, 9, 10].forEach(s => D.text(g, String(s), X(s), y0 + 14, { a: 'center', s: 10, c: c.ink2 }));
+      [[0, '0'], [0.1, '10%'], [0.5, '50%'], [1, '100%']].forEach(([e, t]) => D.text(g, t, x0 - 6, Y(e) + 4, { a: 'right', s: 10, c: c.ink2 }));
+      D.text(g, 'CVSS severity', (x0 + x1) / 2, y0 + 28, { a: 'center', s: 11, b: true, c: c.ink2 });
+      D.text(g, 'EPSS', 14, y1 - 6, { s: 11, b: true, c: c.ink2 });
+      if (f.m === 'cvss' && f.n >= 2) MLZ.rr(g, X(7), y1, x1 - X(7), y0 - y1, 6, { fill: tint(z, 'blue', 0.12), stroke: c.line, dash: [4, 4] });
+      if (f.m === 'risk' && f.n >= 2) MLZ.rr(g, x0, y1, x1 - x0, Y(0.1) - y1, 6, { fill: tint(z, 'blue', 0.12), stroke: c.line, dash: [4, 4] });
+      V.forEach(v => {
+        const x = X(v[1]), y = Y(v[2]), on = f.chosen && f.chosen.includes(v[0]);
+        D.circle(g, x, y, 9, { fill: on ? c.green : c.surf, stroke: c.ink2 });
+        if (f.n >= 1 && v[3]) D.circle(g, x, y, 13, { stroke: c.red, w: 2.2 });
+        D.text(g, v[0], x, y + 4, { a: 'center', s: 10.5, b: true, c: on ? '#fff' : c.ink });
+      });
+      const lx = 430;
+      D.text(g, 'ID  CVSS  EPSS   KEV  exposed', lx, 30, { s: 10.5, b: true, mono: true, c: c.ink2 });
+      V.forEach((v, i) => {
+        const on = f.chosen && f.chosen.includes(v[0]), miss = f.missed && f.missed.includes(v[0]);
+        D.text(g, `${v[0]}   ${v[1].toFixed(1)}  ${(v[2] * 100).toFixed(1).padStart(4)}%  ${v[3] ? 'yes' : ' - '}  ${v[4] ? 'yes' : ' - '}`, lx, 50 + i * 20, { s: 10.5, mono: true, b: on || miss, c: miss ? c.red : on ? c.green : c.ink });
+      });
+      if (f.end) {
+        banner(z, 250, f.missed.length ? `${f.chosen.length} first fixes, ${f.missed.length} exploited bug missed` : `${f.chosen.length} first fixes, every exploited bug covered`, !f.missed.length);
+        face(z, z.W - 32, 308, 12, f.missed.length ? 'sad' : 'happy');
+      }
+    }
+  });
+})();

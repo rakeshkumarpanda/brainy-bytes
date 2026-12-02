@@ -12399,6 +12399,26 @@ function ehPurpleModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-vuln", title: "Vulnerability management: CVSS 4.0, EPSS, KEV and fixing what matters first", emoji: "1.2", page: "content/ethical-hacking/eh-vuln.html",
+        summary: "Why priority matters, the cycle, CVSS, EPSS, KEV and SSVC, a priority policy, patching well, a lab programme and team roles.",
+        keywords: ["vulnerability management", "CVSS", "EPSS", "KEV", "SSVC", "patching"],
+        minutes: 80, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why vulnerability management is about priority, not volume", emoji: "", group: "Lesson", keywords: ["vulnerability management", "CVE", "patching", "Equifax", "Apache Struts", "MOVEit", "priority", "risk based"] },
+        { id: "cycle", title: "The vulnerability management cycle", emoji: "", group: "Lesson", keywords: ["asset inventory", "scanning", "authenticated scans", "SCA", "remediation", "mitigation", "workaround", "verification", "reporting", "trends"] },
+        { id: "signals", title: "CVSS, EPSS, KEV and SSVC", emoji: "", group: "Lesson", keywords: ["CVSS v4.0", "CVSS-BTE", "Base", "Threat", "Environmental", "qualitative rating", "EPSS", "KEV", "BOD 22-01", "SSVC", "Track", "Attend", "Act", "FIRST", "CISA"] },
+        { id: "prioritise", title: "Putting it together: a priority policy", emoji: "", group: "Lesson", keywords: ["priority policy", "SLA", "deadlines", "overdue", "exceptions", "risk acceptance", "NVD backlog", "CVE programme", "vendor advisories"] },
+        { id: "patching", title: "Patching well: speed with safety", emoji: "", group: "Lesson", keywords: ["patching", "rings", "pilot group", "rollback", "automation", "mitigation", "remediation", "compensating controls", "legacy systems"] },
+        { id: "setup", title: "Setting it up: a small vulnerability programme", emoji: "", group: "Lesson", keywords: ["setup", "OpenVAS", "Greenbone", "pip-audit", "npm audit", "OSV-Scanner", "Trivy", "Grype", "KEV CSV", "EPSS data", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple in vulnerability management", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "escalation", "exception register"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
