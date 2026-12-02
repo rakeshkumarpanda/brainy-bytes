@@ -12290,6 +12290,26 @@ function ehCloudModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-k8s", title: "Container and Kubernetes defence: images, Pod Security, RBAC, network policies and runtime", emoji: "1.2", page: "content/ethical-hacking/eh-k8s.html",
+        summary: "Why clusters need defences, trusted images, Pod Security, RBAC and secrets, network policies and runtime detection, a local lab and team roles.",
+        keywords: ["Kubernetes", "containers", "Pod Security", "RBAC", "NetworkPolicy", "Falco"],
+        minutes: 85, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why containers and Kubernetes need their own defences", emoji: "", group: "Lesson", keywords: ["containers", "Kubernetes", "nodes", "Tesla 2018", "IngressNightmare", "CVE-2025-1974", "NSA CISA hardening guide", "cluster security"] },
+        { id: "images", title: "Building trusted images", emoji: "", group: "Lesson", keywords: ["container images", "distroless", "base image", "Trivy", "Grype", "image scanning", "digest", "latest tag", "cosign", "Sigstore", "image signing", "secrets in images"] },
+        { id: "pods", title: "Pod Security: running with the least power", emoji: "", group: "Lesson", keywords: ["Pod Security Standards", "privileged", "baseline", "restricted", "Pod Security Admission", "runAsNonRoot", "allowPrivilegeEscalation", "capabilities", "seccomp", "readOnlyRootFilesystem", "automountServiceAccountToken", "PodSecurityPolicy removed"] },
+        { id: "access", title: "RBAC, secrets and the control plane", emoji: "", group: "Lesson", keywords: ["RBAC", "roles", "role bindings", "service accounts", "cluster-admin", "secrets", "encryption at rest", "Vault", "API server", "etcd", "audit logging", "kube-bench", "CIS Kubernetes Benchmark", "patching add ons"] },
+        { id: "network", title: "Network policies and runtime detection", emoji: "", group: "Lesson", keywords: ["NetworkPolicy", "default deny", "egress", "metadata address", "Falco", "runtime detection", "CNCF", "T1610", "T1611", "T1613"] },
+        { id: "setup", title: "Setting it up: a local Kubernetes lab", emoji: "", group: "Lesson", keywords: ["setup", "kind", "minikube", "Docker Desktop", "Podman", "kubectl label", "Calico", "Trivy", "kube-bench", "Falco", "Helm", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple for clusters", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "Falco alerts", "audit log"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Kyverno", "Gatekeeper"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

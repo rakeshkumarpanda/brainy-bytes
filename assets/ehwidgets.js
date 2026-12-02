@@ -2320,3 +2320,71 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud 1.2  Pod Security Admission: which pods may run in this namespace?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* rule, the lowest level that forbids breaking it */
+  const RULES = [['Privileged container', 'baseline', 'priv'], ['Host folders (hostPath)', 'baseline', 'hostPath'], ['Host network', 'baseline', 'hostNet'],
+                 ['Runs as non-root', 'restricted', 'root'], ['No privilege escalation', 'restricted', 'esc'], ['Drops all capabilities', 'restricted', 'caps']];
+  const PODS = {
+    app: { label: 'web app pod, hardened', v: { priv: 0, hostPath: 0, hostNet: 0, root: 0, esc: 0, caps: 0 } },
+    legacy: { label: 'old app pod, runs as root', v: { priv: 0, hostPath: 0, hostNet: 0, root: 1, esc: 1, caps: 1 } },
+    debug: { label: 'debug pod with full host access', v: { priv: 1, hostPath: 1, hostNet: 1, root: 1, esc: 1, caps: 1 } }
+  };
+  const RANK = { privileged: 0, baseline: 1, restricted: 2 };
+  const SHOW = { priv: ['false', 'true'], hostPath: ['none', 'mounts /'], hostNet: ['false', 'true'], root: ['yes', 'runs as root'], esc: ['false', 'allowed'], caps: ['drop ALL', 'kept'] };
+  trace('ehk8s', {
+    title: 'Pod Security Admission: which pods may run in this namespace?',
+    sub: 'Kubernetes checks each new pod against the namespace’s Pod Security level. Privileged allows anything, Baseline blocks known ways to take over the node, Restricted also demands hardened settings. Choose a pod and a level.',
+    W: 660, H: 330,
+    params: [
+      { k: 'pod', label: 'Pod', type: 'select', v: 'legacy', opts: Object.entries(PODS).map(([k, p]) => [k, p.label]) },
+      { k: 'lvl', label: 'Namespace level', type: 'select', v: 'baseline', opts: [['privileged', 'privileged'], ['baseline', 'baseline'], ['restricted', 'restricted']] }
+    ],
+    tips: [
+      { t: 'Play the old app pod at baseline. It is admitted, because baseline does not mind root, but it is not hardened.', play: true },
+      { t: 'Switch to restricted. Three rules fail, so the pod is refused until the team fixes its settings.', set: { lvl: 'restricted' }, play: true },
+      { t: 'Choose the debug pod at privileged. Nothing stops it, and it could take over the whole node. Keep privileged for system namespaces only.', set: { pod: 'debug', lvl: 'privileged' }, play: true }
+    ],
+    frames(p) {
+      const pod = PODS[p.pod] ? p.pod : 'legacy', lvl = RANK[p.lvl] !== undefined ? p.lvl : 'baseline', P = PODS[pod], res = [];
+      const fr = [{ pod, lvl, res: [], say: `A new pod, <b>${P.label}</b>, is sent to a namespace labelled <code>pod-security.kubernetes.io/enforce: ${lvl}</code>.` }];
+      let refused = 0, risky = 0;
+      RULES.forEach(([name, min, k]) => {
+        const breaks = P.v[k], enforced = RANK[lvl] >= RANK[min];
+        const st = !breaks ? 'fine' : enforced ? 'refused' : 'allowed';
+        if (st === 'refused') refused++; if (st === 'allowed') risky++;
+        res.push(st);
+        fr.push({ pod, lvl, res: res.slice(), say: `${name}: the pod says <code>${SHOW[k][breaks]}</code>. ${!breaks ? 'That meets the rule.' : enforced ? `The ${lvl} level forbids this, so it counts against the pod.` : `Breaks the rule, but only ${min} and stricter levels enforce it, so ${lvl} lets it pass.`}` });
+      });
+      fr.push({ pod, lvl, res: res.slice(), end: true, refused, risky, say: refused ? `Refused: ${refused} rule${refused > 1 ? 's' : ''} broken at the ${lvl} level. The team sees a clear error and fixes the pod spec.` : risky ? `Admitted, but ${risky} rule${risky > 1 ? 's are' : ' is'} broken. The pod runs with more power than it needs.` : 'Admitted, and the pod meets every rule. This is what restricted asks of normal apps.' });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, P = PODS[f.pod];
+      D.text(g, `Pod: ${P.label}   ·   level: ${f.lvl}`, 16, 22, { s: 13, b: true, c: c.ink });
+      D.text(g, 'Rule', 16, 46, { s: 11, b: true, c: c.ink2 }); D.text(g, 'Enforced from', 210, 46, { s: 11, b: true, c: c.ink2 });
+      D.text(g, 'Pod setting', 330, 46, { s: 11, b: true, c: c.ink2 }); D.text(g, 'Result', 500, 46, { s: 11, b: true, c: c.ink2 });
+      RULES.forEach(([name, min, k], i) => {
+        const y = 54 + i * 28, st = f.res[i];
+        const fill = !st ? c.surf : st === 'fine' ? tint(z, 'green', 0.3) : st === 'refused' ? tint(z, 'red', 0.3) : tint(z, 'orange', 0.35);
+        MLZ.rr(g, 12, y, z.W - 24, 24, 6, { fill, stroke: c.line });
+        D.text(g, name, 20, y + 16, { s: 11.5, b: true, c: c.ink });
+        D.text(g, min, 210, y + 16, { s: 11, mono: true, c: c.ink2 });
+        if (st) {
+          D.text(g, SHOW[k][P.v[k]], 330, y + 16, { s: 11, mono: true, c: c.ink });
+          D.text(g, st === 'fine' ? 'fine' : st === 'refused' ? 'breaks rule, enforced' : 'breaks rule, allowed', 500, y + 16, { s: 11, b: true, c: st === 'fine' ? c.green : st === 'refused' ? c.red : c.orange });
+        }
+      });
+      if (f.end) {
+        const good = f.refused > 0 || f.risky === 0;
+        banner(z, 236, f.refused ? 'Pod refused until it is fixed' : f.risky ? `Pod admitted with ${f.risky} weak setting${f.risky > 1 ? 's' : ''}` : 'Pod admitted, fully hardened', f.refused ? true : f.risky ? (f.risky > 3 ? false : undefined) : true);
+        face(z, z.W - 32, 296, 13, good ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
