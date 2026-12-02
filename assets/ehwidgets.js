@@ -343,3 +343,65 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 1.1  One request through an access control layer: signed in, role, owner, tenant, then log
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const USERS = {
+    asha: { name: 'Asha (customer, owns order 1002)', role: 'customer', org: 'shop' },
+    ravi: { name: 'Ravi (another customer)', role: 'customer', org: 'shop' },
+    meena: { name: 'Meena (support agent)', role: 'support', org: 'shop' },
+    priya: { name: 'Priya (admin of a different shop)', role: 'admin', org: 'other' },
+    anon: { name: 'Nobody signed in', role: null, org: null }
+  };
+  const ORDER = { id: 1002, owner: 'asha', org: 'shop' };
+  const ALLOW = { view: ['customer', 'support', 'admin'], edit: ['customer', 'admin'], delete: ['admin'] };
+  trace('ehaccess', {
+    title: 'Who may touch order 1002? Follow one request through the checks',
+    sub: 'Every request for an object passes the same four checks in one shared place, and every refusal is logged. Choose who asks and what they want to do.',
+    W: 660, H: 330,
+    params: [
+      { k: 'who', label: 'Who sends the request', type: 'select', v: 'ravi', opts: Object.entries(USERS).map(([k, u]) => [k, u.name]) },
+      { k: 'act', label: 'What they ask for', type: 'select', v: 'view', opts: [['view', 'View the order'], ['edit', 'Change the address'], ['delete', 'Delete the order']] }
+    ],
+    tips: [
+      { t: 'Play it: Ravi asks for Asha’s order. He is signed in and his role may view orders, but he is not the owner, so the owner check refuses.', play: true },
+      { t: 'Choose Asha and “Change the address”. Every check passes.', set: { who: 'asha', act: 'edit' }, play: true },
+      { t: 'Choose Priya. She is an admin, but of a different shop, so the tenant check stops her.', set: { who: 'priya', act: 'delete' }, play: true }
+    ],
+    frames(p) {
+      const U = USERS[p.who] || USERS.ravi, act = p.act;
+      const res = [];
+      const fr = [{ U, act, res: [], say: `<b>${U.name}</b> asks to <b>${act}</b> order ${ORDER.id}. The request reaches the access control layer before any database work.` }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ U, act, res: res.slice(), say }); return st === 'ok'; };
+      let ok = add(U.role ? 'ok' : 'bad', U.role ? 'Valid session.' : 'No session.', U.role ? 'Check 1, authentication: the session token is valid, so we know who this is.' : 'Check 1, authentication: there is no valid session. Answer 401 and stop.');
+      if (ok) ok = add(ALLOW[act].includes(U.role) ? 'ok' : 'bad', ALLOW[act].includes(U.role) ? `A ${U.role} may ${act}.` : `A ${U.role} may not ${act}.`, `Check 2, function level: the policy says “${act}” is allowed for ${ALLOW[act].join(', ')}. ${ALLOW[act].includes(U.role) ? 'This role is on the list.' : 'This role is not on the list, so stop.'}`);
+      if (ok) ok = add(U.org === ORDER.org ? 'ok' : 'bad', U.org === ORDER.org ? 'Same shop.' : 'Different shop.', `Check 3, tenant: the order belongs to shop “${ORDER.org}” and the caller belongs to “${U.org}”. ${U.org === ORDER.org ? 'Same tenant.' : 'Different tenant. Even an admin of another shop must be refused.'}`);
+      if (ok) {
+        const owner = p.who === ORDER.owner || U.role !== 'customer';
+        ok = add(owner ? 'ok' : 'bad', owner ? (p.who === ORDER.owner ? 'Owner.' : `Staff role.`) : 'Not the owner.', `Check 4, object level: ${p.who === ORDER.owner ? 'the caller owns this order.' : U.role !== 'customer' ? 'staff may handle any order in their own shop, and the access is written to an audit log.' : 'the order belongs to Asha, not to the caller. This is the check that stops IDOR, insecure direct object references.'}`);
+      }
+      fr.push({ U, act, res: res.slice(), end: ok, say: ok ? `Allowed. The action runs and an audit line records who did what, when.` : `Refused with ${U.role ? '404 Not Found, which reveals less than 403' : '401'}. A log line is written: user, object id, rule that refused. Many refusals from one user in a short time raise an alert.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Signed in?', 'Role allows it?', 'Same tenant?', 'Owner or staff?'];
+      MLZ.wrap(z.g, `${f.U.name} wants to ${f.act} order 1002`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 138, gap = 14, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 120, nm, r ? r[1] : (f.res.length > i || f.end !== undefined ? 'Not reached.' : 'Waiting.'), r ? r[0] : '');
+        if (i < 3) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 108, x0 + (i + 1) * (w + gap) - 1, 108, c.ink2, 1.5, 6);
+      });
+      if (f.end !== undefined) {
+        MLZ.box(z, 16, 214, z.W - 32, 34, f.end ? `audit: user=${f.U.name.split(' ')[0].toLowerCase()} order=1002 action=${f.act} allowed` : `security log: user=${f.U.role ? f.U.name.split(' ')[0].toLowerCase() : 'none'} order=1002 action=${f.act} refused`, { mono: true, s: 12, fill: c.surf, r: 8 });
+        banner(z, 268, f.end ? 'Allowed and recorded' : 'Refused and logged', f.end);
+        face(z, z.W - 40, 196, 13, f.end ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
