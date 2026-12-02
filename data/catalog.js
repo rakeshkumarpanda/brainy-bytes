@@ -11742,6 +11742,27 @@ function ehWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-xss", title: "Cross site scripting defence: output encoding, sanitising, CSP and Trusted Types", emoji: "2.2", page: "content/ethical-hacking/eh-xss.html",
+        summary: "What XSS is, output encoding, context rules, sanitising rich text, strict CSP and Trusted Types, setup, detection and team roles.",
+        keywords: ["XSS", "output encoding", "CSP", "Trusted Types", "DOMPurify", "textContent"],
+        minutes: 75, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "XSS: when a reader’s text becomes page code", emoji: "", group: "Lesson", keywords: ["XSS", "cross site scripting", "A05:2025", "stored XSS", "reflected XSS", "DOM based XSS", "Samy worm", "MySpace", "TweetDeck"] },
+        { id: "encode", title: "The main fix: encode output for where it lands", emoji: "", group: "Lesson", keywords: ["output encoding", "HTML encoding", "html.escape", "entity", "textContent", "innerHTML", "auto escaping", "Jinja2", "React", "Angular", "Vue", "Thymeleaf"] },
+        { id: "context", title: "Context matters: text, attributes, URLs and script", emoji: "", group: "Lesson", keywords: ["context", "attribute encoding", "URL encoding", "encodeURIComponent", "JSON", "data attribute", "OWASP Java Encoder", "Encode.forHtml", "javascript scheme"] },
+        { id: "rich", title: "Rich text and sanitising with an allow list", emoji: "", group: "Lesson", keywords: ["sanitise", "sanitizer", "allow list", "DOMPurify", "rich text", "Markdown", "html.parser", "attributes"] },
+        { id: "csp", title: "Safety nets: strict CSP, Trusted Types and cookie flags", emoji: "", group: "Lesson", keywords: ["CSP", "Content Security Policy", "strict CSP", "nonce", "strict-dynamic", "object-src", "base-uri", "Trusted Types", "require-trusted-types-for", "Report-Only", "HttpOnly", "SameSite", "Secure cookie"] },
+        { id: "setup", title: "Setting up CSP on common servers", emoji: "", group: "Lesson", keywords: ["setup", "Helmet", "Express", "django-csp", "Nginx", "add_header", "Reporting-Endpoints", "report-to", "CSP Evaluator", "developer tools"] },
+        { id: "detect", title: "Detecting XSS problems and attempts", emoji: "", group: "Lesson", keywords: ["detection", "CSP reports", "SAST", "ESLint", "document.write", "eval", "dangerouslySetInnerHTML", "WAF", "XSS worm", "T1189", "T1539", "session rotation"] },
+        { id: "teams", title: "Red, Blue and Purple on XSS", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "Juice Shop", "PortSwigger Web Security Academy", "lint rules"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

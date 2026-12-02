@@ -650,3 +650,103 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Web 2.2  Putting a comment on a page: as markup, or as encoded text
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  /* split text into plain text and anything shaped like an HTML tag */
+  function tags(s) {
+    const out = []; const re = /<\/?[a-zA-Z][^<>]*>/g; let last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push({ t: s.slice(last, m.index), k: 'txt' });
+      out.push({ t: m[0], k: 'tag' }); last = re.lastIndex;
+    }
+    if (last < s.length) out.push({ t: s.slice(last), k: 'txt' });
+    return out;
+  }
+  const enc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  trace('ehencode', {
+    title: 'Does your comment show as text, or does it turn into page code?',
+    sub: 'A blog shows each reader comment on the page. Type a comment with a harmless tag such as &lt;b&gt;, then compare pasting it in as markup with encoding it as text first.',
+    W: 660, H: 330,
+    params: [
+      { k: 'msg', label: 'Comment typed by a reader', type: 'text', v: 'Fish <b>and</b> chips' },
+      { k: 'how', label: 'How the page shows it', type: 'select', v: 'raw', opts: [['raw', 'Paste as markup (innerHTML, unsafe)'], ['enc', 'Encode as text (textContent, safe)']] }
+    ],
+    tips: [
+      { t: 'Play with the bold tag pasted as markup. The browser obeys the tag, so a reader’s text has become part of the page’s code.', play: true },
+      { t: 'Switch to encoding. The angle brackets are turned into <code>&amp;lt;</code> and <code>&amp;gt;</code>, so the browser shows them as plain characters.', set: { how: 'enc' }, play: true },
+      { t: 'Try Tom & Jerry with encoding. The &amp; becomes <code>&amp;amp;</code> in the source and still shows correctly on screen.', set: { msg: 'Tom & Jerry', how: 'enc' }, play: true }
+    ],
+    frames(p) {
+      const msg = String(p.msg).slice(0, 44);
+      const parts = tags(msg), hasTag = parts.some(t => t.k === 'tag');
+      const fr = [];
+      if (p.how === 'raw') {
+        fr.push({ mode: 'raw', msg, say: 'The page has a comment box, and the code does <code>box.innerHTML = comment</code>, which tells the browser to read the comment as HTML.' });
+        fr.push({ mode: 'raw', msg, parts, src: true, say: hasTag ? 'The browser reads the page source. The parts in red look like tags, so the browser treats them as instructions, not words.' : 'The browser reads the page source. Nothing looks like a tag this time, so it is all shown as words.' });
+        fr.push({ mode: 'raw', msg, parts, src: true, shown: true, say: hasTag ? 'On screen the tag has vanished and changed how the text looks. A harmless bold tag proves the reader controls the page’s code. A script tag would run with the site’s full trust. That is cross site scripting, XSS.' : 'It looks fine, but only by luck. The next comment with a tag will be obeyed.' });
+        fr.push({ mode: 'raw', msg, parts, src: true, shown: true, end: hasTag ? 'bad' : 'warn', say: 'Fix: put text on pages as text. Use textContent in the browser, or let a template engine encode it on the server.' });
+      } else {
+        const e = enc(msg);
+        fr.push({ mode: 'enc', msg, say: 'This time the code does <code>box.textContent = comment</code>, or the server template encodes the comment before sending it.' });
+        fr.push({ mode: 'enc', msg, e, src: true, say: `Encoding swaps the five special characters for safe codes. The source now holds <code>${MLZ.esc(e)}</code>.` });
+        fr.push({ mode: 'enc', msg, e, src: true, shown: true, say: 'The browser turns the codes back into characters for display, but never reads them as tags. The reader sees exactly what was typed.' });
+        fr.push({ mode: 'enc', msg, e, src: true, shown: true, end: 'ok', say: 'Input stayed text. This one habit, encoding output for where it lands, stops most XSS.' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = z.W;
+      const mono = (s, x, y, col, b) => D.text(z.g, s, x, y, { s: 13, mono: true, c: col || c.ink, b });
+      D.text(z.g, f.mode === 'raw' ? 'Unsafe: comment pasted in as markup' : 'Safe: comment encoded as text', 16, 24, { s: 13, b: true, c: c.ink });
+      D.text(z.g, 'What the reader typed', 16, 50, { s: 11.5, b: true, c: c.ink2 });
+      MLZ.box(z, 14, 58, W - 28, 34, '', { fill: c.surf, r: 8 });
+      mono(f.msg, 26, 80, c.ink);
+      if (f.src) {
+        D.text(z.g, 'Page source the browser reads', 16, 116, { s: 11.5, b: true, c: c.ink2 });
+        MLZ.box(z, 14, 124, W - 28, 34, '', { fill: c.surf, r: 8 });
+        let x = 26; const y = 146;
+        const pre = '<p>', post = '</p>';
+        mono(pre, x, y, c.ink2); x += MLZ.tw(z.g, pre, { s: 13, mono: true });
+        if (f.mode === 'raw') {
+          f.parts.forEach(t => {
+            const w = MLZ.tw(z.g, t.t, { s: 13, mono: true });
+            if (x + w > W - 70) return;
+            if (t.k === 'tag') MLZ.rr(z.g, x - 1, y - 14, w + 2, 20, 4, { fill: tint(z, 'red', 0.2) });
+            mono(t.t, x, y, t.k === 'tag' ? c.red : c.green, t.k === 'tag');
+            x += w;
+          });
+        } else {
+          const s = f.e.length > 46 ? f.e.slice(0, 45) + '…' : f.e;
+          const w = MLZ.tw(z.g, s, { s: 13, mono: true });
+          MLZ.rr(z.g, x - 1, y - 14, w + 2, 20, 4, { fill: tint(z, 'green', 0.2) });
+          mono(s, x, y, c.green); x += w;
+        }
+        mono(post, x, y, c.ink2);
+      }
+      if (f.shown) {
+        D.text(z.g, 'What the screen shows', 16, 182, { s: 11.5, b: true, c: c.ink2 });
+        MLZ.box(z, 14, 190, W - 28, 34, '', { fill: '#ffffff', stroke: c.line, r: 8 });
+        let x = 26; const y = 212;
+        if (f.mode === 'raw') {
+          let bold = false;
+          f.parts.forEach(t => {
+            if (t.k === 'tag') { if (/^<b>$/i.test(t.t) || /^<strong>$/i.test(t.t)) bold = true; if (/^<\/(b|strong)>$/i.test(t.t)) bold = false; return; }
+            const w = MLZ.tw(z.g, t.t, { s: 14, b: bold });
+            D.text(z.g, t.t, x, y, { s: 14, b: bold, c: '#111' }); x += w;
+          });
+        } else {
+          D.text(z.g, f.msg, x, y, { s: 14, c: '#111' });
+        }
+      }
+      if (f.end) {
+        banner(z, 244, f.end === 'ok' ? 'Comment stayed text: safe' : f.end === 'bad' ? 'Comment became page code: XSS' : 'Works by luck: still unsafe', f.end === 'ok' ? true : f.end === 'bad' ? false : undefined);
+        face(z, W - 40, 300, 15, f.end === 'ok' ? 'happy' : f.end === 'bad' ? 'sad' : 'think');
+      }
+    }
+  });
+})();
