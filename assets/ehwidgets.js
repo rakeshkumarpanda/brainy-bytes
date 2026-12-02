@@ -1315,3 +1315,65 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Network 2.2  Is this email really from shop.example? SPF, DKIM and DMARC step by step
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const MAILS = {
+    real: { label: 'Sent by the shop’s own mail service', from: 'billing@shop.example', spf: 'pass', dkim: 'pass', why: 'the shop’s own server' },
+    forward: { label: 'The shop’s mail, forwarded by a mailing list', from: 'billing@shop.example', spf: 'fail', dkim: 'pass', why: 'a mailing list server that forwarded it' },
+    spoof: { label: 'A stranger’s server using the shop’s name', from: 'billing@shop.example', spf: 'fail', dkim: 'none', why: 'an unknown server' },
+    look: { label: 'A look alike domain: shop-example.co', from: 'billing@shop-example.co', spf: 'pass', dkim: 'pass', why: 'a server of the look alike domain', other: true }
+  };
+  const POL = { none: 'p=none (only report)', quarantine: 'p=quarantine (spam folder)', reject: 'p=reject (refuse)' };
+  trace('ehmail', {
+    title: 'Is this email really from shop.example? Three checks the receiving server makes',
+    sub: 'A customer’s mail server receives a message saying it is from billing@shop.example. Choose where it really came from and the shop’s DMARC policy, then follow the checks. Green means a check passed, red means it failed.',
+    W: 660, H: 330,
+    params: [
+      { k: 'mail', label: 'Where the email really came from', type: 'select', v: 'spoof', opts: Object.entries(MAILS).map(([k, v]) => [k, v.label]) },
+      { k: 'pol', label: 'The shop’s DMARC policy', type: 'select', v: 'none', opts: Object.entries(POL) }
+    ],
+    tips: [
+      { t: 'Play the stranger’s server with p=none. SPF and DKIM both fail, but the policy only asks for reports, so the message is still delivered.', play: true },
+      { t: 'Switch to p=reject. The same message is now refused before it reaches the customer.', set: { pol: 'reject' }, play: true },
+      { t: 'Choose the look alike domain. Every check passes, because it is a different, real domain. DMARC protects your exact name only, so look alike domains need monitoring and user awareness.', set: { mail: 'look', pol: 'reject' }, play: true }
+    ],
+    frames(p) {
+      const M = MAILS[p.mail] || MAILS.spoof, pol = POL[p.pol] ? p.pol : 'none';
+      const dom = M.other ? 'shop-example.co' : 'shop.example';
+      const res = [];
+      const fr = [{ M, pol, res: [], say: `A message arrives with From: <code>${M.from}</code>. It really came from ${M.why}.` }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ M, pol, res: res.slice(), say }); };
+      add(M.spf === 'pass' ? 'ok' : 'bad', M.spf === 'pass' ? 'Server is listed.' : 'Server not listed.', `Check 1, SPF: the receiver looks up the SPF record of the sending domain in DNS, which lists the servers allowed to send for it. ${M.spf === 'pass' ? 'The sending server is on the list.' : M.dkim === 'pass' ? 'The forwarding server is not on the shop’s list, so SPF fails. Forwarding often breaks SPF.' : 'This server is not on the list.'}`);
+      add(M.dkim === 'pass' ? 'ok' : 'bad', M.dkim === 'pass' ? `Signed by ${dom}.` : 'No valid signature.', `Check 2, DKIM: ${M.dkim === 'pass' ? `the message carries a digital signature for ${dom}. The receiver fetches the public key from DNS and the signature checks out, so the content was not changed on the way.` : 'there is no valid signature for the shop’s domain, because only the shop holds the private signing key.'}`);
+      const aligned = M.dkim === 'pass' || M.spf === 'pass';
+      add(aligned ? 'ok' : 'bad', aligned ? 'Pass, aligned with From.' : 'Fail.', `Check 3, DMARC: at least one of SPF or DKIM must pass for the same domain as the visible From address. ${aligned ? `Here ${M.dkim === 'pass' ? 'DKIM' : 'SPF'} passes for ${dom}, so DMARC passes.` : `Neither passes for ${dom}, so DMARC fails, and the receiver applies the domain owner’s policy: ${POL[pol]}.`}`);
+      let end;
+      if (aligned) end = M.other ? 'look' : 'deliver';
+      else end = pol === 'reject' ? 'reject' : pol === 'quarantine' ? 'spam' : 'deliver_bad';
+      fr.push({ M, pol, res: res.slice(), end, say: end === 'deliver' ? `Delivered. ${M.spf === 'fail' ? 'DKIM survived the forwarding, which is why signing all mail matters.' : 'Genuine mail passes cleanly.'} A daily DMARC report tells the shop what was seen.` : end === 'look' ? 'Delivered, because this really is mail from shop-example.co, a different domain that someone registered. Defences here are look alike domain monitoring, external sender banners and teaching people to check the address.' : end === 'reject' ? 'Refused. The customer never sees it, and the shop’s DMARC report shows the attempt.' : end === 'spam' ? 'Sent to the spam folder. Better, but some people still open spam. Move to p=reject when reports look clean.' : 'Delivered to the inbox, even though it failed. With p=none the shop only receives reports. That is fine for the first weeks of a rollout, but not as the final setting.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['SPF', 'DKIM', 'DMARC'];
+      MLZ.wrap(z.g, `From: ${f.M.from}  ·  policy ${POL[f.pol]}`, 16, 22, z.W - 32, { s: 12.5, b: true, c: c.ink, lh: 15 });
+      const w = 178, gap = 24, x0 = (z.W - (3 * w + 2 * gap)) / 2;
+      names.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, nm, r ? r[1] : 'Waiting.', r ? r[0] : '');
+        if (i < 2) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 6);
+      });
+      if (f.end) {
+        const good = f.end === 'deliver' || f.end === 'reject' || f.end === 'spam';
+        MLZ.box(z, 16, 222, z.W - 32, 34, `Authentication-Results: spf=${f.M.spf} dkim=${f.M.dkim} dmarc=${f.res[2][0] === 'ok' ? 'pass' : 'fail'} header.from=${f.M.other ? 'shop-example.co' : 'shop.example'}`, { mono: true, s: 11.5, fill: c.surf, r: 8 });
+        banner(z, 276, f.end === 'deliver' ? 'Genuine: delivered' : f.end === 'reject' ? 'Forged: refused' : f.end === 'spam' ? 'Forged: spam folder' : f.end === 'look' ? 'Look alike domain: delivered, needs other defences' : 'Forged but delivered: policy is only p=none', f.end === 'look' ? undefined : good);
+        face(z, z.W - 26, 198, 13, f.end === 'look' ? 'think' : good ? 'happy' : 'sad');
+      }
+    }
+  });
+})();

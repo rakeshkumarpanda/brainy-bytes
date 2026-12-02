@@ -11942,6 +11942,28 @@ function ehNetModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-dnsmail", title: "DNS and email defence: SPF, DKIM, DMARC, MTA-STS and protecting your domains", emoji: "2.2", page: "content/ethical-hacking/eh-dnsmail.html",
+        summary: "Why email and DNS are targeted, SPF, DKIM, DMARC, extra email protections, DNS protection, setup, detection and team roles.",
+        keywords: ["SPF", "DKIM", "DMARC", "MTA-STS", "DNSSEC", "business email compromise"],
+        minutes: 80, counts: {"lessons": 11, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why DNS and email are prime targets", emoji: "", group: "Lesson", keywords: ["DNS", "email", "spoofing", "business email compromise", "BEC", "FBI IC3", "Sea Turtle", "DNS hijacking", "CISA ED 19-01"] },
+        { id: "spf", title: "SPF: which servers may send for you", emoji: "", group: "Lesson", keywords: ["SPF", "RFC 7208", "TXT record", "ip4", "include", "-all", "~all", "10 lookup limit", "envelope sender", "Return-Path"] },
+        { id: "dkim", title: "DKIM: a signature on every message", emoji: "", group: "Lesson", keywords: ["DKIM", "RFC 6376", "digital signature", "selector", "_domainkey", "public key", "RSA 2048", "Ed25519", "key rotation", "forwarding"] },
+        { id: "dmarc", title: "DMARC: tie it to the visible From address and set a policy", emoji: "", group: "Lesson", keywords: ["DMARC", "RFC 7489", "alignment", "p=none", "p=quarantine", "p=reject", "rua", "aggregate reports", "Google Yahoo bulk sender requirements", "parked domains"] },
+        { id: "more", title: "More email protections: MTA-STS, banners and look alike domains", emoji: "", group: "Lesson", keywords: ["MTA-STS", "RFC 8461", "TLS-RPT", "RFC 8460", "external sender banner", "display name spoofing", "look alike domain", "typosquatting", "call back verification", "BIMI"] },
+        { id: "dns", title: "Protecting DNS itself", emoji: "", group: "Lesson", keywords: ["DNS security", "registrar lock", "registry lock", "MFA", "DNS monitoring", "dangling DNS", "subdomain takeover", "DNSSEC", "protective DNS", "DoH", "DoT", "RFC 8484", "RFC 7858"] },
+        { id: "setup", title: "Setting it up and checking it", emoji: "", group: "Lesson", keywords: ["setup", "dig", "nslookup", "Authentication-Results", "DKIM-Signature", "Google Workspace", "Microsoft 365", "dig +dnssec", "Quad9"] },
+        { id: "detect", title: "Detecting email and DNS abuse", emoji: "", group: "Lesson", keywords: ["detection", "DMARC reports", "display name", "look alike domains", "payment fraud", "DNS monitoring", "protective DNS logs", "T1566", "T1583.001"] },
+        { id: "teams", title: "Red, Blue and Purple on DNS and email", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "dig", "lab"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
