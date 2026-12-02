@@ -12222,6 +12222,27 @@ function ehSocModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-phish", title: "Phishing response: SPF, DKIM, DMARC, lookalikes, the playbook and people", emoji: "2.2", page: "content/ethical-hacking/eh-phish.html",
+        summary: "Why phishing matters, its kinds, SPF, DKIM and DMARC, lookalikes and safe links, the response playbook, people and MFA, setup and team roles.",
+        keywords: ["phishing", "DMARC", "SPF", "DKIM", "business email compromise", "report button"],
+        minutes: 80, counts: {"lessons": 10, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why phishing is still the front door", emoji: "", group: "Lesson", keywords: ["phishing", "business email compromise", "BEC", "IC3 2024", "DBIR 2024", "21 seconds", "fake invoices", "Google", "Facebook", "report button"] },
+        { id: "kinds", title: "The many shapes of phishing", emoji: "", group: "Lesson", keywords: ["spear phishing", "whaling", "BEC", "smishing", "vishing", "quishing", "QR code", "callback phishing", "adversary in the middle", "T1566"] },
+        { id: "auth", title: "SPF, DKIM and DMARC: proving where email came from", emoji: "", group: "Lesson", keywords: ["SPF", "DKIM", "DMARC", "RFC 7208", "RFC 6376", "RFC 7489", "alignment", "p=none", "p=quarantine", "p=reject", "aggregate reports", "Authentication-Results", "Google Yahoo 2024", "parked domains"] },
+        { id: "lookalike", title: "Lookalike domains and handling links safely", emoji: "", group: "Lesson", keywords: ["lookalike domains", "typosquatting", "homoglyphs", "certificate transparency", "external banner", "defang", "hxxp", "link check", "sandbox", "block list"] },
+        { id: "respond", title: "The phishing playbook: from one report to a clean mailbox", emoji: "", group: "Lesson", keywords: ["phishing playbook", "scope", "purge", "search and delete", "proxy logs", "DNS logs", "password reset", "revoke sessions", "MFA methods", "inbox rules", "forwarding", "T1114.003", "T1564.008"] },
+        { id: "people", title: "People as the last layer: reporting, MFA and payment rules", emoji: "", group: "Lesson", keywords: ["report button", "security awareness", "training", "phishing simulation", "phishing resistant MFA", "passkeys", "FIDO2", "security keys", "CISA", "call back rule", "payment verification"] },
+        { id: "setup", title: "Setting it up: email defences you can practise with", emoji: "", group: "Lesson", keywords: ["setup", "Show original", "message source", "nslookup", "dig", "parsedmarc", "TheHive", "phishing simulation", "lab"] },
+        { id: "teams", title: "Red, Blue and Purple against phishing", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "phishing simulation", "detection"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

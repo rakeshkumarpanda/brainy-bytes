@@ -2132,3 +2132,91 @@ const EHZ = (() => {
   });
   function fmt(h) { return h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${+h.toFixed(1)} h` : `${+(h / 24).toFixed(1)} days`; }
 })();
+
+/* =====================================================================================================
+   SOC 2.2  One email through five checks: which layer catches which kind of phishing?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner } = CYP;
+  const { gate } = EHZ;
+  const MSG = {
+    real: { label: 'A real newsletter from your bank', from: 'news@bank.example' },
+    spoof: { label: 'Fake email using your own company’s address', from: 'payroll@ourco.example' },
+    look: { label: 'Fake email from a lookalike domain', from: 'payroll@0urco.example' },
+    bec: { label: 'Invoice from a real supplier whose mailbox was taken over', from: 'accounts@supplier.example' }
+  };
+  const NAMES = ['SPF', 'DKIM', 'DMARC', 'Lookalike check', 'People'];
+  trace('ehphish', {
+    title: 'One email, five checks: which layer catches which kind of phishing?',
+    sub: 'Choose an email and how well the company is defended. Weak means DMARC is only watching (p=none), there is no lookalike check, and staff have no rule to verify payment changes. Strong means DMARC p=reject, lookalike alerts and a call back rule. Green means the check did its job, orange means it could not tell, red means it let the wrong thing through.',
+    W: 660, H: 330,
+    params: [
+      { k: 'm', label: 'Email', type: 'select', v: 'spoof', opts: Object.entries(MSG).map(([k, v]) => [k, v.label]) },
+      { k: 'd', label: 'Defences', type: 'select', v: 'weak', opts: [['weak', 'Weak: DMARC p=none, no extra checks'], ['strong', 'Strong: p=reject, lookalike alerts, call back rule']] }
+    ],
+    tips: [
+      { t: 'Play the fake email using your own address with weak defences. SPF and DKIM both notice, but DMARC p=none only watches, so it lands in the inbox.', play: true },
+      { t: 'Switch to strong. DMARC p=reject tells the receiving server to refuse it, and nobody ever sees it.', set: { d: 'strong' }, play: true },
+      { t: 'Choose the supplier invoice with strong defences. Every technical check passes because the mailbox is real. Only the call back rule saves the money.', set: { m: 'bec', d: 'strong' }, play: true }
+    ],
+    frames(p) {
+      const m = MSG[p.m] ? p.m : 'spoof', strong = p.d === 'strong', d = strong ? 'strong' : 'weak', res = [];
+      const fr = [{ m, d, res: [], say: `An email arrives claiming to be from <code>${MSG[m].from}</code>. The mail filter runs its checks one by one.` }];
+      const add = (st, note, say) => { res.push([st, note]); fr.push({ m, d, res: res.slice(), say }); };
+      let end;
+      if (m === 'real') {
+        add('ok', 'pass', 'SPF: the sending server is on the bank’s published list of allowed senders.');
+        add('ok', 'pass', 'DKIM: the bank’s digital signature matches, so the message was not changed on the way.');
+        add('ok', 'pass, aligned', 'DMARC: the domains checked by SPF and DKIM match the From address the reader sees.');
+        add('ok', 'Known domain.', 'Lookalike and link check: the domain is the real one and the links go to the bank’s own site.');
+        add('ok', 'Nothing to report.', 'People: the reader sees a normal newsletter. Good checks never get in the way of real mail.');
+        end = 'ok';
+      } else if (m === 'spoof') {
+        add('ok', 'fail', 'SPF: the sending server is not on ourco.example’s list of allowed senders. SPF notices.');
+        add('ok', 'no signature', 'DKIM: there is no valid ourco.example signature. DKIM notices too.');
+        if (strong) { add('ok', 'p=reject: refused', 'DMARC: neither check passed with an aligned domain, and the policy is reject. The receiving server refuses the email.'); end = 'stop'; }
+        else {
+          add('bad', 'p=none: delivered', 'DMARC: the checks failed, but the policy is p=none, which only collects reports. The email is delivered.');
+          add('', 'Not checked.', 'Lookalike and link check: this company has none.');
+          add('bad', 'Password entered.', 'People: the email looks internal. Someone opens the link and types their password on the fake page.');
+          end = 'bad';
+        }
+      } else if (m === 'look') {
+        add('ask', 'pass for 0urco', 'SPF: passes, because the sender owns 0urco.example and listed their own server. SPF proves the domain, not honesty.');
+        add('ask', 'pass for 0urco', 'DKIM: passes for 0urco.example. A real signature, for the wrong domain.');
+        add('ask', 'pass for 0urco', 'DMARC: passes too. All three only check that the sender really owns the domain in the From address.');
+        if (strong) { add('ok', 'Lookalike: held', 'Lookalike check: 0urco.example differs from ourco.example by one character (zero for o) and was registered last week. The email is held and the SOC is alerted.'); end = 'stop'; }
+        else {
+          add('', 'Not checked.', 'Lookalike and link check: this company has none.');
+          add('bad', 'Password entered.', 'People: the zero looks like an o in most fonts. Someone signs in on the fake page.');
+          end = 'bad';
+        }
+      } else {
+        add('ask', 'pass', 'SPF: passes. The email really came from the supplier’s mail service.');
+        add('ask', 'pass', 'DKIM: passes. The supplier’s own signature is genuine.');
+        add('ask', 'pass, aligned', 'DMARC: passes. Someone took over the supplier’s real mailbox, so every technical check is satisfied.');
+        add('ask', 'Real domain.', 'Lookalike and link check: the domain is the real supplier and there are no links, only new bank details in the text.');
+        if (strong) { add('ok', 'Call back: fake', 'People: the rule says any change of bank details needs a call to a number already on file. The real supplier says they changed nothing. Payment stopped.'); end = 'stop'; }
+        else { add('bad', 'Paid to criminals.', 'People: there is no call back rule. Finance updates the bank details and pays the invoice to the criminals’ account.'); end = 'bad'; }
+      }
+      fr.push({ m, d, res: res.slice(), end, say: end === 'ok' ? 'Delivered, as it should be.' : end === 'stop' ? 'Stopped. Each kind of phishing is caught by a different layer, which is why you need all of them.' : 'The wrong thing got through. Each kind of phishing needs a different layer: DMARC for exact spoofing, lookalike checks for similar domains, and a call back rule for business email compromise.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `From: ${MSG[f.m].from}  ·  defences: ${f.d}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16, mono: false });
+      const w = 116, gap = 14, x0 = (z.W - (5 * w + 4 * gap)) / 2;
+      NAMES.forEach((nm, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 120, nm, r ? r[1] : (f.end !== undefined ? 'Not reached.' : 'Waiting.'), r ? r[0] : '');
+        if (i < 4) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 108, x0 + (i + 1) * (w + gap) - 1, 108, c.ink2, 1.5, 5);
+      });
+      if (f.end) {
+        const ok = f.end !== 'bad';
+        banner(z, 236, f.end === 'ok' ? 'Real email delivered' : f.end === 'stop' ? 'Phishing stopped before harm' : 'Phishing got through', ok);
+        face(z, z.W - 32, 296, 13, ok ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
