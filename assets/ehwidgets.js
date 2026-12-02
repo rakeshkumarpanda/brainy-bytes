@@ -2561,3 +2561,60 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Purple 1.1  One purple test, two rounds: what did the defences see?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, party } = CYP;
+  const { gate } = EHZ;
+  const STAGES = ['Blocked', 'Logged', 'Alerted', 'Handled'];
+  const TESTS = {
+    admin: { label: 'A new local admin account is created (T1136.001)',
+      r1: [['ask', 'Allowed.', 'Admins may create accounts, so blocking is not expected here.'], ['ok', 'Event 4720.', 'Windows recorded the new account and the SIEM received it.'], ['bad', 'No alert.', 'No rule looked at new local admins on servers.'], ['', 'Not reached.', 'Nobody was told, so nobody acted.']],
+      r2: [['ask', 'Allowed.', 'Still allowed, by design.'], ['ok', 'Event 4720.', 'Logged as before.'], ['ok', 'Alert in 1 min.', 'A new Sigma rule alerts when a local admin is added outside a change window.'], ['ok', 'Ticket checked.', 'The analyst matched it to the test ticket within 10 minutes.']] },
+    task: { label: 'A scheduled task is created for persistence (T1053.005)',
+      r1: [['ask', 'Allowed.', 'Many tools create tasks, so it is not blocked.'], ['bad', 'Not collected.', 'Task creation events were not forwarded to the SIEM.'], ['bad', 'No alert.', 'Without the log, no rule can fire.'], ['', 'Not reached.', 'Nothing to handle.']],
+      r2: [['ask', 'Allowed.', 'Still allowed.'], ['ok', 'Event 4698.', 'Task creation events are now forwarded.'], ['ok', 'Alert in 2 min.', 'A rule flags tasks that run from user folders.'], ['ok', 'Triaged.', 'The analyst confirmed the harmless test task and closed it.']] },
+    rename: { label: 'Many test files are renamed quickly (T1486 signal)',
+      r1: [['bad', 'Not blocked.', 'No automatic action was set for mass renames.'], ['ok', 'Logged.', 'EDR recorded every rename.'], ['ok', 'Alert in 1 min.', 'The EDR mass rename rule fired.'], ['bad', '40 min to act.', 'The alert sat in a shared queue, and isolation took 40 minutes.']],
+      r2: [['ok', 'Auto isolated.', 'EDR now isolates the test host automatically after 200 renames in a minute.'], ['ok', 'Logged.', 'As before.'], ['ok', 'Alert in 1 min.', 'As before.'], ['ok', 'Paged at once.', 'High severity alerts now page the on call analyst.']] }
+  };
+  trace('ehpurple', {
+    title: 'One purple test, two rounds: what did the defences see?',
+    sub: 'In a purple exercise, both teams sit together. A harmless, agreed test copies one behaviour of a real attack, and everyone watches four questions: was it blocked, logged, alerted on and handled? Then the blue team improves, and the test runs again.',
+    W: 660, H: 330,
+    params: [
+      { k: 't', label: 'Test', type: 'select', v: 'task', opts: Object.entries(TESTS).map(([k, v]) => [k, v.label]) },
+      { k: 'r', label: 'Round', type: 'select', v: 'r1', opts: [['r1', 'Round 1: before tuning'], ['r2', 'Round 2: after the fixes']] }
+    ],
+    tips: [
+      { t: 'Play the scheduled task test in round 1. The log never reached the SIEM, so nothing further could happen.', play: true },
+      { t: 'Switch to round 2. One forwarding fix and one rule turn logged, alerted and handled green. Blocking stays orange, because admins create tasks every day.', set: { r: 'r2' }, play: true },
+      { t: 'Try the file rename test in round 1. Detection worked, but people were slow. Purple work fixes process as well as rules.', set: { t: 'rename', r: 'r1' }, play: true }
+    ],
+    frames(p) {
+      const t = TESTS[p.t] ? p.t : 'task', r = p.r === 'r2' ? 'r2' : 'r1', T = TESTS[t], res = [];
+      const fr = [{ t, r, res: [], say: `${r === 'r1' ? 'Round 1' : 'Round 2'}: the red team runs the agreed, harmless test <b>${T.label}</b> on a test machine, and tells the blue team the time.` }];
+      T[r].forEach(([st, note, say], i) => { res.push([st, note]); fr.push({ t, r, res: res.slice(), say: `${STAGES[i]}? ${say}` }); });
+      const gaps = res.filter(x => x[0] === 'bad' || x[0] === '').length;
+      fr.push({ t, r, res: res.slice(), end: true, gaps, say: gaps ? `${gaps} gap${gaps > 1 ? 's' : ''} found. Each becomes a fix with an owner, and the test is run again after the fix.` : 'No gaps. The result is recorded as evidence, and the test joins the regular regression set.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.wrap(z.g, `${TESTS[f.t].label}  ·  ${f.r === 'r1' ? 'round 1' : 'round 2'}`, 16, 24, z.W - 32, { s: 13, b: true, c: c.ink, lh: 16 });
+      const w = 142, gap = 18, x0 = (z.W - (4 * w + 3 * gap)) / 2;
+      STAGES.forEach((s, i) => {
+        const r = f.res[i];
+        gate(z, x0 + i * (w + gap), 48, w, 116, s, r ? r[1] : 'Waiting.', r ? r[0] : '');
+        if (i < 3) D.arrow(z.g, x0 + i * (w + gap) + w + 1, 106, x0 + (i + 1) * (w + gap) - 1, 106, c.ink2, 1.5, 5);
+      });
+      if (f.end) {
+        banner(z, 236, f.gaps ? `${f.gaps} gap${f.gaps > 1 ? 's' : ''} to fix, then test again` : 'Every stage worked', !f.gaps);
+        if (f.gaps) face(z, z.W - 32, 296, 13, 'sad'); else party(z, 20, 278, z.W - 40, 20, 5);
+      }
+    }
+  });
+})();
