@@ -2442,3 +2442,69 @@ const EHZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud 2.2  The Purdue model: which connections should reach the plant floor?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { face, banner, tint } = CYP;
+  const LV = [['5', 'Internet and cloud'], ['4', 'Business network (office)'], ['3.5', 'IT/OT DMZ (jump host, data copies)'], ['3', 'Site operations (historian)'], ['2', 'Control (HMI screens)'], ['1', 'Controllers (PLCs)'], ['0', 'Process (pumps, valves)']];
+  const CONN = {
+    office: { label: 'Office PC talks straight to a PLC', from: 1, to: 5, legit: false },
+    internet: { label: 'Someone on the internet reaches an HMI', from: 0, to: 4, legit: false },
+    vendor: { label: 'Vendor support connects to an HMI', from: 0, to: 4, legit: true },
+    historian: { label: 'Office reports read plant data', from: 3, to: 1, legit: true }
+  };
+  trace('ehot', {
+    title: 'The Purdue model: which connections should reach the plant floor?',
+    sub: 'Factories, water works and power plants arrange their networks in levels, from the internet at the top to the physical process at the bottom. Choose a connection and whether the site is one flat network or split into zones with a DMZ between IT and OT.',
+    W: 660, H: 340,
+    params: [
+      { k: 'c', label: 'Connection', type: 'select', v: 'office', opts: Object.entries(CONN).map(([k, v]) => [k, v.label]) },
+      { k: 'n', label: 'Network design', type: 'select', v: 'flat', opts: [['flat', 'Flat: everything can reach everything'], ['zoned', 'Zoned: firewalls and a DMZ between IT and OT']] }
+    ],
+    tips: [
+      { t: 'Play the office PC on a flat network. Malware on one office laptop could reach the controllers that run the pumps.', play: true },
+      { t: 'Switch to zoned. The firewall above the DMZ refuses any direct path from the office to level 1.', set: { n: 'zoned' }, play: true },
+      { t: 'Choose vendor support with zoning. It still works, through a jump host in the DMZ with MFA and a recorded session.', set: { c: 'vendor', n: 'zoned' }, play: true }
+    ],
+    frames(p) {
+      const c = CONN[p.c] ? p.c : 'office', zoned = p.n === 'zoned', n = zoned ? 'zoned' : 'flat', C = CONN[c];
+      const fr = [{ c, n, say: `${C.label}. ${C.legit ? 'This is a real business need.' : 'No normal job needs this path.'}` }];
+      let res, say;
+      if (!zoned) {
+        res = C.legit ? 'warn' : 'bad';
+        say = C.legit ? 'On a flat network it works, but with no MFA, no recording and no single place to check it. The same open path serves intruders too.' : 'On a flat network nothing stands in the way. This is how office malware or an internet scan can reach equipment that moves real things.';
+      } else if (c === 'vendor') { res = 'ok'; say = 'The vendor signs in to a jump host in the DMZ with MFA, for an approved time window. The session is recorded, and only that host may talk to the HMI.'; }
+      else if (c === 'historian') { res = 'ok'; say = 'The historian copies data up to a server in the DMZ. The office reads the copy there and never touches level 3 or below.'; }
+      else { res = 'ok'; say = 'The firewall at the DMZ refuses the connection, because no rule allows this path. The attempt is logged and the SOC is alerted.'; }
+      fr.push({ c, n, path: true, res, say });
+      fr.push({ c, n, path: true, res, end: true, say: res === 'ok' ? 'Only the paths the plant really needs exist, and each goes through the DMZ.' : res === 'bad' ? 'A flat network lets one mistake in IT become a safety problem in OT. Zones and conduits, as in IEC 62443, fix this.' : 'It works, but every path through a flat network is also a path for intruders. Route it through a DMZ jump host instead.' });
+      return fr;
+    },
+    paint(z, f) {
+      const g = z.g, c = z.col, C = CONN[f.c], top = 18, rh = 30, x0 = 16, w = 380;
+      LV.forEach(([num, name], i) => {
+        const y = top + i * rh, ot = i >= 3;
+        MLZ.rr(g, x0, y, w, rh - 6, 6, { fill: i === 2 ? tint(z, 'yellow', 0.3) : ot ? tint(z, 'orange', 0.18) : tint(z, 'blue', 0.16), stroke: c.line });
+        D.text(g, `L${num}`, x0 + 10, y + 16, { s: 11, b: true, mono: true, c: c.ink });
+        D.text(g, name, x0 + 50, y + 16, { s: 11.5, c: c.ink });
+      });
+      if (f.n === 'zoned') [2, 3].forEach(i => { const y = top + i * rh - 4; D.line(g, x0 - 4, y, x0 + w + 4, y, c.red, 2.5); D.text(g, 'firewall', x0 + w + 8, y + 4, { s: 10, b: true, c: c.red }); });
+      D.text(g, 'IT', x0 + w + 70, top + 40, { s: 12, b: true, c: c.ink2 }); D.text(g, 'OT', x0 + w + 70, top + 150, { s: 12, b: true, c: c.ink2 });
+      if (f.path) {
+        const ya = top + C.from * rh + 12, yb = top + C.to * rh + 12, xa = x0 + w - 60;
+        const col = f.res === 'ok' ? c.green : f.res === 'bad' ? c.red : c.orange;
+        const via = f.n === 'zoned' && C.legit, blocked = f.n === 'zoned' && !C.legit;
+        if (blocked) { const yb2 = top + 3 * rh - 8; D.arrow(g, xa, ya, xa, yb2, c.red, 2.2, 7); D.text(g, '✗', xa + 10, yb2 + 2, { s: 16, b: true, c: c.red }); }
+        else if (via) { const ym = top + 2 * rh + 12; D.arrow(g, xa, ya, xa, ym, col, 2.2, 7); D.circle(g, xa, ym, 6, { fill: col }); D.arrow(g, xa, ym, xa, yb, col, 2.2, 7); }
+        else D.arrow(g, xa, ya, xa, yb, col, 2.2, 7);
+      }
+      if (f.end) {
+        banner(z, 250, f.res === 'ok' ? (C.legit ? 'Allowed, only through the DMZ' : 'Blocked at the IT/OT boundary') : f.res === 'bad' ? 'Reached the plant floor unchecked' : 'Works, but with no control point', f.res === 'ok' ? true : f.res === 'bad' ? false : undefined);
+        face(z, z.W - 32, 308, 13, f.res === 'bad' ? 'sad' : 'happy');
+      }
+    }
+  });
+})();

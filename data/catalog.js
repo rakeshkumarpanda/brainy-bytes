@@ -12333,6 +12333,26 @@ function ehCloudModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "eh-iot", title: "IoT and OT defence: default passwords, the Purdue model, zones and passive monitoring", emoji: "2.2", page: "content/ethical-hacking/eh-iot.html",
+        summary: "Why IoT and OT matter, IoT basics and laws, how OT differs, Purdue zones and remote access, passive monitoring, a safe lab and team roles.",
+        keywords: ["IoT", "OT", "Purdue model", "IEC 62443", "default passwords", "Modbus"],
+        minutes: 80, counts: {"lessons": 9, "problems": 8, "quiz": 14, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why IoT and OT defence matters", emoji: "", group: "Lesson", keywords: ["IoT", "OT", "ICS", "SCADA", "Mirai", "Dyn", "Ukraine 2015", "Triton", "safety", "physical effects"] },
+        { id: "iot", title: "Consumer and office IoT: the basics that stop most problems", emoji: "", group: "Lesson", keywords: ["default passwords", "firmware updates", "ETSI EN 303 645", "UK PSTI", "29 April 2024", "EU Cyber Resilience Act", "Cyber Trust Mark", "IoT segment", "support period", "inventory"] },
+        { id: "ot", title: "OT is different: safety, uptime and old systems", emoji: "", group: "Lesson", keywords: ["OT vs IT", "safety first", "availability", "legacy systems", "Modbus", "NIST SP 800-82 Rev 3", "ISA/IEC 62443", "passive monitoring", "planned outages"] },
+        { id: "zones", title: "The Purdue model, zones and conduits", emoji: "", group: "Lesson", keywords: ["Purdue model", "levels 0 to 5", "PLC", "HMI", "historian", "DMZ", "level 3.5", "zones and conduits", "IEC 62443", "jump host", "remote access", "Shodan exposure", "Modbus 502", "BACnet 47808"] },
+        { id: "monitor", title: "Monitoring OT without disturbing it", emoji: "", group: "Lesson", keywords: ["passive monitoring", "SPAN port", "mirror port", "Zeek", "Malcolm", "Idaho National Laboratory", "baseline", "function codes", "ATT&CK for ICS", "T0883", "T0886", "T0855"] },
+        { id: "setup", title: "Setting it up: a safe IoT and OT learning lab", emoji: "", group: "Lesson", keywords: ["setup", "guest network", "pymodbus", "Modbus simulator", "Wireshark", "Malcolm", "lab", "safety rule"] },
+        { id: "teams", title: "Red, Blue and Purple for IoT and OT", emoji: "", group: "Lesson", keywords: ["red team", "blue team", "purple team", "tabletop", "plant team"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
