@@ -2102,3 +2102,63 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.5  Passing a string into WebAssembly: encode, copy into linear memory, call, read back
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const enc = s => Array.from(new TextEncoder().encode(s));
+  trace('rswasm', {
+    title: 'A string crosses into WebAssembly',
+    sub: 'wasm functions only take numbers. To pass text, JavaScript encodes it as UTF-8 bytes, copies them into the module’s linear memory, and passes the start (pointer) and the length. Type some text and pick what the Rust function does.',
+    W: 660, H: 400,
+    params: [
+      { k: 'text', label: 'Text from JavaScript', type: 'text', v: 'hi café' },
+      { k: 'fn', label: 'Rust function', type: 'select', v: 'upper', opts: [['upper', 'shout: make a to z capitals in place'], ['count', 'vowels: count a e i o u'], ['rev', 'reverse the bytes (breaks é)']] }
+    ],
+    tips: [
+      { t: 'Capitals in place. é is two bytes and stays as it is.', set: { text: 'hi café', fn: 'upper' }, play: true },
+      { t: 'Only a number comes back: no copy out needed.', set: { text: 'webassembly', fn: 'count' }, play: true },
+      { t: 'Reversing bytes splits é in half: invalid UTF-8.', set: { text: 'café', fn: 'rev' }, play: true }
+    ],
+    frames(p) {
+      let text = String(p.text).slice(0, 14); while (enc(text).length > 24) text = text.slice(0, -1);
+      const fn = p.fn, bytes = enc(text), ptr = 8, n = bytes.length;
+      const mem = new Array(32).fill(0);
+      const fr = [{ mem: [...mem], say: `JavaScript has the string "${text}". wasm cannot take it directly, only numbers.` }];
+      fr.push({ mem: [...mem], bytes, say: `TextEncoder turns it into ${n} UTF-8 bytes: ${bytes.join(' ')}.${bytes.some(b => b > 127) ? ' Characters like é take more than one byte.' : ''}` });
+      fr.push({ mem: [...mem], bytes, alloc: true, say: `Rust’s alloc function reserves ${n} bytes in linear memory and returns pointer ${ptr}.` });
+      bytes.forEach((b, i) => { mem[ptr + i] = b; });
+      fr.push({ mem: [...mem], bytes, alloc: true, copied: true, say: `JavaScript copies the bytes into memory.buffer at ${ptr} to ${ptr + n - 1}. Now the call: ${fn === 'upper' ? 'shout' : fn === 'count' ? 'vowels' : 'reverse'}(${ptr}, ${n}). Two plain numbers.` });
+      let ret = 'nothing';
+      if (fn === 'upper') { let k = 0; for (let i = 0; i < n; i++) if (mem[ptr + i] >= 97 && mem[ptr + i] <= 122) { mem[ptr + i] -= 32; k++; } ret = k; }
+      else if (fn === 'count') { ret = bytes.filter(b => 'aeiouAEIOU'.includes(String.fromCharCode(b))).length; }
+      else { const r = bytes.slice().reverse(); r.forEach((b, i) => { mem[ptr + i] = b; }); ret = 'nothing'; }
+      fr.push({ mem: [...mem], bytes, alloc: true, copied: true, ran: true, say: fn === 'count' ? `Rust reads the bytes and returns the number ${ret}. A number comes straight back to JavaScript.` : fn === 'upper' ? `Rust changes ${ret} bytes in place (a to z only). The bytes of é are not a to z, so they are untouched.` : 'Rust reverses the bytes in place.' });
+      if (fn === 'count') { fr.push({ mem: [...mem], bytes, alloc: true, copied: true, ran: true, end: true, ok: true, say: `Result: ${ret}. Then dealloc frees the ${n} bytes.` }); return fr; }
+      const back = mem.slice(ptr, ptr + n);
+      let out, ok = true;
+      try { out = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(back)); } catch (e) { ok = false; out = 'invalid UTF-8'; }
+      fr.push({ mem: [...mem], bytes, alloc: true, copied: true, ran: true, end: true, ok, out, say: ok ? `JavaScript reads ${n} bytes back from memory and decodes them: "${out}". Then dealloc frees them.` : 'Decoding fails: the two bytes of é are now in the wrong order, which is not valid UTF-8. Rust’s String type would never allow this, which is why wasm-bindgen works with whole strings, not raw bytes.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, ptr = 8, n = (f.bytes || []).length;
+      D.text(z.g, 'JavaScript', 16, 26, { s: 12, b: true, c: c.ink2 });
+      D.text(z.g, `"${String(z.p.text).slice(0, 14)}"`, 16, 50, { s: 14, mono: true, c: c.ink });
+      if (f.bytes) D.text(z.g, `UTF-8: [${f.bytes.join(', ')}]`.slice(0, 70), 200, 50, { s: 11, mono: true, c: c.ink2 });
+      D.text(z.g, 'WebAssembly linear memory (bytes 0 to 31)', 16, 100, { s: 12, b: true, c: c.ink2 });
+      for (let i = 0; i < 32; i++) {
+        const x = 16 + (i % 16) * 39, y = 110 + Math.floor(i / 16) * 62, mine = f.alloc && i >= ptr && i < ptr + n;
+        MLZ.rr(z.g, x, y, 35, 34, 4, { fill: mine ? (f.ran ? CYP.tint(z, 'green', 0.35) : f.copied ? CYP.tint(z, 'blue', 0.3) : CYP.tint(z, 'yellow', 0.4)) : c.surf, stroke: c.line, w: 1 });
+        D.text(z.g, String(f.mem[i]), x + 5, y + 22, { s: 10.5, mono: true, c: mine ? c.ink : c.ink2 });
+        D.text(z.g, String(i), x + 10, y + 48, { s: 9, mono: true, c: c.ink2 });
+      }
+      if (f.alloc) D.text(z.g, `ptr = ${ptr}, len = ${n}`, 16, 258, { s: 12, b: true, mono: true, c: c.cv });
+      if (f.out !== undefined) D.text(z.g, `back in JavaScript: ${f.ok ? '"' + f.out + '"' : f.out}`, 16, 290, { s: 13, b: true, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Round trip done' : 'Broken text: invalid UTF-8', f.ok); face(z, z.W - 40, 26, 11, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();

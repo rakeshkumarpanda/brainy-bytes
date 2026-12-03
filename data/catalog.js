@@ -14454,6 +14454,22 @@ function rsAppsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-wasm", title: "WebAssembly: Rust in the browser", emoji: "4.5", page: "content/rust/rs-wasm.html",
+        summary: "wasm32 builds, linear memory, wasm-bindgen and wasm-pack.",
+        keywords: ["WebAssembly", "wasm", "wasm-bindgen", "wasm-pack", "browser"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Rust in the browser", emoji: "", group: "Lesson", keywords: ["WebAssembly", "wasm", "browser", "Figma", "W3C", "near native speed"] },
+        { id: "first", title: "Your first wasm module", emoji: "", group: "Lesson", keywords: ["wasm32-unknown-unknown", "no_mangle", "extern \"C\"", "cdylib", "WebAssembly.instantiate", "BigInt", "size"] },
+        { id: "memory", title: "Linear memory and strings", emoji: "", group: "Lesson", keywords: ["linear memory", "pointer", "length", "copying", "Game of Life", "memory.buffer", "UTF-8"] },
+        { id: "bindgen", title: "wasm-bindgen and wasm-pack", emoji: "", group: "Lesson", keywords: ["wasm-bindgen", "wasm-pack", "web-sys", "Leptos", "Yew", "Dioxus", "Trunk", "WASI"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

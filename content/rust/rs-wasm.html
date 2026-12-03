@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebAssembly: Rust in the browser · Rust</title>
+<meta name="description" content="Rust WebAssembly, wasm, wasm32-unknown-unknown, cdylib, no_mangle, extern C, WebAssembly.instantiate, BigInt, linear memory, pointer and length, wasm-bindgen, wasm-pack, web-sys, Game of Life, Leptos, Yew, Figma">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=apps">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=apps" target="_top">Rust</a><span>›</span><span>Real world Rust</span><span>›</span><span>Step 2: Services</span><span>›</span><span>WebAssembly</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Advanced</div>
+    <h1>WebAssembly: Rust in the browser</h1>
+    <p class="lead">Compile Rust to WebAssembly, call it from JavaScript, understand linear memory and how strings cross over, and package real web modules with wasm-bindgen and wasm-pack.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-wasm" data-topic="cheatsheet" data-h="rs-wasm">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Rust in the browser</span></a></li><li><a href="#first" data-l="first"><span class="n">2</span><span class="t">Your first wasm module</span></a></li><li><a href="#memory" data-l="memory"><span class="n">3</span><span class="t">Linear memory and strings</span></a></li><li><a href="#bindgen" data-l="bindgen"><span class="n">4</span><span class="t">wasm-bindgen and wasm-pack</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Rust in the browser</h2>
+<div class="vt-talk" hidden>Browsers have run JavaScript for decades. Since 2017 every major browser also runs WebAssembly, wasm for short, a compact binary format that runs at close to native speed. Rust can compile to it. That means heavy work like image editing, games, maps, video, or a whole physics engine can run inside a web page, written in Rust, while JavaScript handles the page itself.</div>
+<div class="scene"><div class="scene-h">Real world scenario: Figma</div><p>Figma is a design tool that runs completely in the browser. Its rendering engine was compiled to WebAssembly, and in June 2017 the team wrote that this cut the load time of documents by 3 times. Since then many apps have done the same: Google Earth, AutoCAD on the web, Photoshop on the web, and Rust based tools such as the Ruff playground and parts of 1Password.</p></div>
+<div class="vs"><div class="vs-h">JavaScript or WebAssembly</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>JavaScript</th><th>WebAssembly from Rust</th></tr></thead><tbody><tr><td>Good for</td><td>Pages, buttons, the DOM</td><td>Heavy maths, image and audio work, games</td></tr><tr><td>Speed</td><td>Fast after warming up</td><td>Steady, close to native</td></tr><tr><td>Can touch the page directly</td><td>Yes</td><td>Through JavaScript (web-sys does it for you)</td></tr><tr><td>Download</td><td>Text</td><td>Compact binary</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> WebAssembly 1.0 became a W3C Recommendation on 5 December 2019. It also runs outside browsers, in Node.js, Cloudflare Workers and tools like wasmtime.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Your first wasm module</h2>
+<div class="vt-talk" hidden>The simplest wasm module needs no extra tools at all. Mark functions no mangle and extern C so JavaScript can find them, and build for the wasm32 target. Below, the same Rust file was really compiled and run with Node.js when this page was built. Numbers cross the boundary directly. A u64 arrives in JavaScript as a BigInt, which is why 27n has an n.</div>
+<div class="pl"><div class="pl-h"><span>lib.rs</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">// lib.rs: three functions exported to JavaScript with the C calling convention</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">#[unsafe(no_mangle)]</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">pub extern &quot;C&quot; fn add(a: i32, b: i32) -&gt; i32 {</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    a + b</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">#[unsafe(no_mangle)]</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">pub extern &quot;C&quot; fn collatz_steps(mut n: u64) -&gt; u32 {</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    let mut steps = 0;</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    while n &gt; 1 {</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">        steps += 1;</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    steps</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">#[unsafe(no_mangle)]</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">pub extern &quot;C&quot; fn sum_primes_below(limit: u32) -&gt; u64 {</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">    let mut sieve = vec![true; limit as usize];</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    let mut total = 0u64;</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">    for i in 2..limit as usize {</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">        if sieve[i] {</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c">            total += i as u64;</span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">            let mut j = i * i;</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c">            while j &lt; limit as usize {</span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c">                sieve[j] = false;</span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">                j += i;</span></span><span class="pl-r"><span class="pl-n">28</span><span class="pl-c">            }</span></span><span class="pl-r"><span class="pl-n">29</span><span class="pl-c">        }</span></span><span class="pl-r"><span class="pl-n">30</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">31</span><span class="pl-c">    total</span></span><span class="pl-r"><span class="pl-n">32</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> no_mangle keeps the name add so JavaScript can find it.</li><li><b>Line 3</b> extern "C" uses a calling convention that wasm understands.</li><li><b>Line 9</b> A u64 becomes a BigInt in JavaScript.</li><li><b>Line 19</b> Memory for the Vec lives inside the module’s own linear memory.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>run.mjs</span><small>javascript</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">// run.mjs: load the .wasm file and call the Rust functions from JavaScript</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">import { readFile } from &#x27;node:fs/promises&#x27;;</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">const bytes = await readFile(&#x27;calc.wasm&#x27;);</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">const { instance } = await WebAssembly.instantiate(bytes);</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">const { add, collatz_steps, sum_primes_below } = instance.exports;</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">console.log(&#x27;add(2, 3) =&#x27;, add(2, 3));</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">console.log(&#x27;collatz_steps(27n) =&#x27;, collatz_steps(27n));</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">console.log(&#x27;sum_primes_below(1000000) =&#x27;, sum_primes_below(1000000));</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">console.log(&#x27;wasm file size:&#x27;, bytes.length, &#x27;bytes&#x27;);</span></span></pre><ol class="pl-notes"><li><b>Line 3</b> Read the compiled file.</li><li><b>Line 4</b> Compile and start it.</li><li><b>Line 5</b> The Rust functions are now plain JavaScript functions.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real output, built when this page was made</span><small>shell</small></div><pre class="pl-b">$ rustup target add wasm32-unknown-unknown
+$ rustc --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=s -C strip=symbols -C panic=abort lib.rs -o calc.wasm
+$ node run.mjs
+add(2, 3) = 5
+collatz_steps(27n) = 111
+sum_primes_below(1000000) = 37548466742n
+wasm file size: 15817 bytes</pre></div>
+<div class="note note-tip"><b>Remember</b><div>The whole module is only 15817 bytes. opt-level=s optimises for size, strip removes debug names, and panic=abort leaves out the unwinding code. Size matters on the web because every byte is downloaded.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="memory" data-l="memory" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Linear memory and strings</h2>
+<div class="vt-talk" hidden>A wasm module has one big array of bytes called linear memory. Numbers can be passed directly, but a string or an array cannot. JavaScript must copy the bytes into the module’s memory, then pass where they start and how long they are. The result comes back the same way. Copying costs time, so fast apps keep big data, like the Game of Life grid, inside wasm memory and let JavaScript only read it to draw.</div>
+<div class="cvz" data-viz="rswasm"></div>
+<div class="cv-code" data-k="life"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-wasm/life.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>In the browser version of Game of Life, the Vec of cells lives in wasm memory. JavaScript asks for a pointer to it once and reads the bytes straight from memory.buffer each frame, so nothing is copied while the animation runs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bindgen" data-l="bindgen" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>wasm-bindgen and wasm-pack</h2>
+<div class="vt-talk" hidden>Copying strings by hand gets tiring. wasm-bindgen writes that glue for you: mark a function with wasm bindgen and it can take and return Strings, structs and even JavaScript objects. wasm-pack builds the module and a small JavaScript package around it, ready for a web page or npm. web-sys gives typed access to browser APIs like the document, canvas and fetch.</div>
+<div class="pl"><div class="pl-h"><span>src/lib.rs with wasm-bindgen</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">use wasm_bindgen::prelude::*;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">#[wasm_bindgen]</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">pub fn greet(name: &amp;str) -&gt; String {</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    format!(&quot;Hello, {name}, from Rust!&quot;)</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">#[wasm_bindgen]</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">pub fn shout(text: &amp;str) -&gt; String {</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    text.to_uppercase()</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 3</b> This attribute generates the JavaScript glue.</li><li><b>Line 4</b> A &amp;str parameter: wasm-bindgen copies the text in for you.</li><li><b>Line 5</b> The returned String is copied back out as a JavaScript string.</li></ol></div>
+<div class="walk"><div class="walk-h"><span>Build it for a web page</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install the tool: <code>cargo install wasm-pack</code> (on Windows, macOS and Linux).</li><li><code>cargo new --lib hello-wasm</code>, then in Cargo.toml add <code>[lib]</code> with <code>crate-type = ["cdylib"]</code>.</li><li><code>cargo add wasm-bindgen</code> and write the code above in src/lib.rs.</li><li><code>wasm-pack build --target web</code> makes a pkg folder with the .wasm and a .js wrapper.</li><li>In index.html: <code>import init, { greet } from "./pkg/hello_wasm.js"</code>, then <code>await init()</code> and <code>greet("Asha")</code> inside a script of type module.</li><li>Serve the folder with any local web server, for example <code>python3 -m http.server</code>, and open it in the browser.</li></ol></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>wasm-bindgen</td><td>Glue between Rust and JavaScript types</td><td>Every browser project</td></tr><tr><td>wasm-pack</td><td>Builds and packages for the web and npm</td><td>Publishing a library</td></tr><tr><td>web-sys and js-sys</td><td>Browser and JavaScript APIs from Rust</td><td>Canvas, DOM, fetch</td></tr><tr><td>Leptos, Yew, Dioxus</td><td>Full front end frameworks in Rust</td><td>Whole web apps in Rust</td></tr><tr><td>Trunk</td><td>Build tool and dev server for Rust web apps</td><td>Yew and Leptos apps</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>WebAssembly runs fast binary code in the browser. Rust compiles to it.</p></div><div class="ld-p" data-ld="college" hidden><p>Export functions with no_mangle and extern "C", build for wasm32-unknown-unknown, load with WebAssembly.instantiate.</p></div><div class="ld-p" data-ld="masters" hidden><p>Strings and arrays are copied through linear memory as pointer and length. wasm-bindgen and wasm-pack do it for you.</p></div><div class="ld-p" data-ld="research" hidden><p>Keep big data in wasm memory and read it from JavaScript without copying. WASI and the component model run wasm outside browsers with access to files and networks.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>WebAssembly</b> runs compiled code in every major browser at near native speed.</li><li>Build with <b>--target wasm32-unknown-unknown</b> and <b>crate-type cdylib</b>.</li><li>Numbers pass directly. Strings and arrays go through <b>linear memory</b> as pointer and length.</li><li><b>wasm-bindgen</b> writes the glue, <b>wasm-pack</b> packages it.</li><li>Keep heavy data inside wasm, let JavaScript draw.</li></ol><p class="rc-next"><b>Next:</b> Real world Rust 4.6: Cargo like a pro.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: count live neighbours, one Game of Life step, and uppercase text inside a byte buffer like wasm memory.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-wasm/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-wasm/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-db.html" data-topic="rs-db"><small>Previous topic</small><b>Databases</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-wasm", "topic": "rs-wasm", "subject": "rust", "title": "WebAssembly: Rust in the browser", "codes": {"life": {"src": "// The heart of the Rust and WebAssembly book's Game of Life, run natively here.\n// In the browser the same struct sits in WebAssembly memory and JavaScript only draws it.\n#[derive(Clone, PartialEq)]\nstruct Universe {\n    w: usize,\n    h: usize,\n    cells: Vec<bool>,\n}\n\nimpl Universe {\n    fn live_neighbours(&self, r: usize, c: usize) -> u8 {\n        let mut n = 0;\n        for dr in [self.h - 1, 0, 1] {\n            for dc in [self.w - 1, 0, 1] {\n                if dr == 0 && dc == 0 { continue }\n                let (rr, cc) = ((r + dr) % self.h, (c + dc) % self.w);   // the edges wrap around\n                n += self.cells[rr * self.w + cc] as u8;\n            }\n        }\n        n\n    }\n\n    fn tick(&mut self) {\n        let mut next = self.cells.clone();\n        for r in 0..self.h {\n            for c in 0..self.w {\n                let alive = self.cells[r * self.w + c];\n                next[r * self.w + c] = matches!((alive, self.live_neighbours(r, c)), (true, 2) | (true, 3) | (false, 3));\n            }\n        }\n        self.cells = next;\n    }\n\n    fn draw(&self) -> String {\n        self.cells.chunks(self.w).map(|row| row.iter().map(|&a| if a { '#' } else { '.' }).collect::<String>()).collect::<Vec<_>>().join(\"\\n\")\n    }\n}\n\nfn main() {\n    let mut u = Universe { w: 6, h: 6, cells: vec![false; 36] };\n    for (r, c) in [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)] {   // a glider\n        u.cells[r * 6 + c] = true;\n    }\n    for step in 0..3 {\n        println!(\"generation {step}\\n{}\\n\", u.draw());\n        u.tick();\n    }\n}", "stdin": "", "out": "generation 0\n.#....\n..#...\n###...\n......\n......\n......\n\ngeneration 1\n......\n#.#...\n.##...\n.#....\n......\n......\n\ngeneration 2\n......\n..#...\n#.#...\n.##...\n......\n......"}}, "quiz": [{"lv": "e", "q": "What is WebAssembly?", "o": ["A JavaScript library", "A compact binary format that browsers run at near native speed", "A Rust crate", "A web server"], "a": 1, "hint": "Binary format.", "why": "Rust compiles to it."}, {"lv": "e", "q": "Which target builds Rust for the browser?", "o": ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown", "arm-none", "js32"], "a": 1, "hint": "wasm32.", "why": "rustup target add it first."}, {"lv": "e", "q": "Which attribute keeps a function’s name for JavaScript?", "o": ["#[inline]", "#[unsafe(no_mangle)]", "#[test]", "#[derive]"], "a": 1, "hint": "no_mangle.", "why": "With extern \"C\"."}, {"lv": "m", "q": "How does a string get into a wasm function?", "o": ["Directly as a value", "Copied into linear memory, then passed as pointer and length", "Through a file", "It cannot"], "a": 1, "hint": "Pointer and length.", "why": "wasm-bindgen automates it."}, {"lv": "m", "q": "A Rust u64 arrives in JavaScript as what?", "o": ["A Number", "A BigInt", "A String", "An Array"], "a": 1, "hint": "BigInt.", "why": "Number cannot hold all 64 bit values exactly."}, {"lv": "m", "q": "Which tool builds a wasm package for the web or npm?", "o": ["cargo-expand", "wasm-pack", "clippy", "rustfmt"], "a": 1, "hint": "wasm-pack.", "why": "wasm-pack build --target web."}, {"lv": "m", "q": "Why does opt-level=s help on the web?", "o": ["Faster compiling", "It makes the file smaller to download", "It adds debugging", "No reason"], "a": 1, "hint": "Size.", "why": "Every byte is downloaded."}, {"lv": "h", "q": "Why keep the Game of Life grid in wasm memory?", "o": ["It is required", "JavaScript can read it directly each frame with no copying", "It is smaller", "For security only"], "a": 1, "hint": "No copies.", "why": "Copying is the slow part."}, {"lv": "h", "q": "Which crate gives Rust typed access to the DOM and canvas?", "o": ["serde", "web-sys", "tokio", "clap"], "a": 1, "hint": "web-sys.", "why": "js-sys covers JavaScript built ins."}, {"lv": "h", "q": "Which of these is a Rust front end framework?", "o": ["axum", "Leptos", "sqlx", "rayon"], "a": 1, "hint": "Leptos.", "why": "Yew and Dioxus too."}, {"lv": "x", "q": "When did WebAssembly 1.0 become a W3C Recommendation?", "o": ["2015", "December 2019", "2022", "2024"], "a": 1, "hint": "5 December 2019.", "why": "All major browsers shipped it in 2017."}], "calc": [{"lv": "e", "q": "What does add(2, 3) return?", "ans": "5", "hint": "Add.", "steps": ["2 + 3.", "Computed inside wasm.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "How many Collatz steps does 6 take to reach 1?", "ans": "8", "hint": "Follow the rule.", "steps": ["6, 3, 10, 5, 16, 8, 4, 2, 1.", "Count the arrows.", "<span class=\"eq\">8<\/span>"]}, {"lv": "m", "q": "The text \"héllo\" is how many UTF-8 bytes? (é takes 2)", "ans": "6", "hint": "Count bytes.", "steps": ["h, l, l, o are 1 each = 4.", "é is 2.", "<span class=\"eq\">6<\/span>"]}, {"lv": "m", "q": "A 6 × 6 Game of Life grid stored as one bool byte per cell uses how many bytes?", "ans": "36", "hint": "Multiply.", "steps": ["6 × 6.", "One byte each.", "<span class=\"eq\">36<\/span>"]}, {"lv": "h", "q": "One wasm memory page is 64 KiB. How many bytes is that?", "ans": "65536", "hint": "64 × 1024.", "steps": ["64 × 1024.", "Memory grows a page at a time.", "<span class=\"eq\">65536<\/span>"]}, {"lv": "h", "q": "A 1000 × 1000 grid with one byte per cell, copied to JavaScript 60 times a second. How many MB per second? (1 MB = 1,000,000 bytes)", "ans": "60", "hint": "Multiply.", "steps": ["1,000,000 bytes per copy.", "× 60.", "<span class=\"eq\">60 MB per second, which is why we avoid copying<\/span>"]}], "assign": [{"id": "neigh", "lv": "e", "title": "Count live neighbours", "task": "<p>The grid is a Vec&lt;bool&gt; of w × h cells, row by row. Write <code>neighbours(cells: &amp;[bool], w: usize, h: usize, r: usize, c: usize) -&gt; u8<\/code> counting the live cells around (r, c), with edges wrapping around.<\/p>", "starter": "fn neighbours(cells: &[bool], w: usize, h: usize, r: usize, c: usize) -> u8 {\n    todo!()\n}\n\nfn grid(rows: &[&str]) -> Vec<bool> {\n    rows.iter().flat_map(|r| r.chars().map(|ch| ch == '#')).collect()\n}\n", "tests": [{"call": "neighbours(&grid(&[\"...\", \"###\", \"...\"]), 3, 3, 0, 1)", "want": "3"}, {"call": "neighbours(&grid(&[\"#..\", \"...\", \"...\"]), 3, 3, 2, 2)", "want": "1"}, {"call": "neighbours(&grid(&[\"....\", \".#..\", \"....\", \"....\"]), 4, 4, 1, 1)", "want": "0"}], "solution": "fn neighbours(cells: &[bool], w: usize, h: usize, r: usize, c: usize) -> u8 {\n    let mut n = 0;\n    for dr in [h - 1, 0, 1] {\n        for dc in [w - 1, 0, 1] {\n            if dr == 0 && dc == 0 {\n                continue;\n            }\n            n += cells[((r + dr) % h) * w + (c + dc) % w] as u8;\n        }\n    }\n    n\n}\n\nfn grid(rows: &[&str]) -> Vec<bool> {\n    rows.iter().flat_map(|r| r.chars().map(|ch| ch == '#')).collect()\n}\n", "hint": "Adding h - 1 and taking % h moves up one row without going below zero.", "why": "<p>The modulo trick avoids negative numbers, which usize cannot hold.<\/p>"}, {"id": "step", "lv": "m", "title": "One Game of Life step", "task": "<p>Write <code>step(rows: &amp;[&amp;str]) -&gt; Vec&lt;String&gt;<\/code> that applies one generation with wrapping edges. A live cell with 2 or 3 live neighbours stays, a dead cell with exactly 3 becomes alive, everything else is dead.<\/p>", "starter": "fn step(rows: &[&str]) -> Vec<String> {\n    todo!()\n}\n", "tests": [{"call": "step(&[\".....\", \"..#..\", \"..#..\", \"..#..\", \".....\"])", "want": "[\".....\", \".....\", \".###.\", \".....\", \".....\"]"}, {"call": "step(&[\"....\", \".##.\", \".##.\", \"....\"])", "want": "[\"....\", \".##.\", \".##.\", \"....\"]"}], "solution": "fn step(rows: &[&str]) -> Vec<String> {\n    let h = rows.len();\n    let w = rows[0].len();\n    let g: Vec<Vec<bool>> = rows.iter().map(|r| r.chars().map(|c| c == '#').collect()).collect();\n    (0..h)\n        .map(|r| {\n            (0..w)\n                .map(|c| {\n                    let mut n = 0;\n                    for dr in [h - 1, 0, 1] {\n                        for dc in [w - 1, 0, 1] {\n                            if (dr, dc) != (0, 0) && g[(r + dr) % h][(c + dc) % w] {\n                                n += 1;\n                            }\n                        }\n                    }\n                    if matches!((g[r][c], n), (true, 2) | (true, 3) | (false, 3)) { '#' } else { '.' }\n                })\n                .collect()\n        })\n        .collect()\n}\n", "hint": "Read the old grid, build a new one: never change cells while you are still counting.", "why": "<p>The blinker flips between a column and a row, and the block never changes. Both are classic test patterns.<\/p>"}, {"id": "upper", "lv": "h", "title": "Work inside a byte buffer", "task": "<p>Linear memory is just bytes. Write <code>upper_in(mem: &amp;mut [u8], ptr: usize, len: usize) -&gt; Option&lt;usize&gt;<\/code> that turns ASCII letters a to z in <code>mem[ptr..ptr + len]<\/code> into capitals and returns how many changed, or None if the range is outside mem. <code>demo<\/code> is given.<\/p>", "starter": "fn upper_in(mem: &mut [u8], ptr: usize, len: usize) -> Option<usize> {\n    todo!()\n}\n\nfn demo(text: &str, ptr: usize, len: usize) -> (Option<usize>, String) {\n    let mut mem = text.as_bytes().to_vec();\n    let r = upper_in(&mut mem, ptr, len);\n    (r, String::from_utf8(mem).unwrap())\n}\n", "tests": [{"call": "demo(\"hello wasm\", 0, 5)", "want": "(Some(5), \"HELLO wasm\")"}, {"call": "demo(\"hi 2 you\", 3, 5)", "want": "(Some(3), \"hi 2 YOU\")"}, {"call": "demo(\"abc\", 2, 5)", "want": "(None, \"abc\")"}], "solution": "fn upper_in(mem: &mut [u8], ptr: usize, len: usize) -> Option<usize> {\n    let part = mem.get_mut(ptr..ptr.checked_add(len)?)?;\n    let mut changed = 0;\n    for b in part {\n        if b.is_ascii_lowercase() {\n            *b = b.to_ascii_uppercase();\n            changed += 1;\n        }\n    }\n    Some(changed)\n}\n\nfn demo(text: &str, ptr: usize, len: usize) -> (Option<usize>, String) {\n    let mut mem = text.as_bytes().to_vec();\n    let r = upper_in(&mut mem, ptr, len);\n    (r, String::from_utf8(mem).unwrap())\n}\n", "hint": "get_mut with a range returns None when it is out of bounds. checked_add avoids overflow.", "why": "<p>A real wasm function receiving a pointer and length must check them exactly like this, or it could write outside the buffer.<\/p>"}], "must": [["WebAssembly", "A compact binary format, near native speed, in every major browser and beyond."], ["Build", "rustup target add wasm32-unknown-unknown, crate-type cdylib, no_mangle and extern \"C\"."], ["Memory", "Numbers pass directly. Strings and arrays go through linear memory as pointer and length."], ["Tools", "wasm-bindgen for glue, wasm-pack to package, web-sys for browser APIs, Leptos or Yew for apps."], ["Speed", "Keep heavy data in wasm, avoid copying, optimise for size with opt-level s."]], "summary": "<p>Rust compiles to small, fast WebAssembly modules. Numbers cross directly, text goes through linear memory, and wasm-bindgen with wasm-pack packages it all for the web.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"life": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
