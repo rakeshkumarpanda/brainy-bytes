@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The performance testing life cycle: targets to report · Performance Testing with JMeter</title>
+<meta name="description" content="performance testing life cycle, non functional requirements, NFR, SLI, SLO, SLA, error budget, workload model, transaction mix, test environment, stubs, CLI mode, analysis, tuning, performance test report">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=found">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=found" target="_top">Performance Testing with JMeter</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Numbers and process</span><span>›</span><span>Testing life cycle</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Foundations</div>
+    <h1>The performance testing life cycle: targets to report</h1>
+    <p class="lead">Every step of a real performance test: measurable targets with SLIs, SLOs and error budgets, a workload model from production data, a production like environment, running in CLI mode, tuning one change at a time, and a report that ends in a decision.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-process" data-topic="cheatsheet" data-h="jm-process">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#cycle" data-l="cycle"><span class="n">1</span><span class="t">The life cycle at a glance</span></a></li><li><a href="#targets" data-l="targets"><span class="n">2</span><span class="t">Targets: NFRs, SLIs, SLOs and SLAs</span></a></li><li><a href="#workload" data-l="workload"><span class="n">3</span><span class="t">The workload model</span></a></li><li><a href="#env" data-l="env"><span class="n">4</span><span class="t">The test environment and the run</span></a></li><li><a href="#report" data-l="report"><span class="n">5</span><span class="t">Analyse, tune and report</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="cycle" data-l="cycle" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>The life cycle at a glance</h2>
+<div class="vt-talk" hidden>Good performance testing follows the same steps every time. First write down the targets, called non functional requirements. Then model the workload: who does what, how often, at the busiest time. Prepare a test environment as close to production as you can. Write scripts and test data. Run the tests, starting with a smoke test. Analyse results together with server numbers, tune, and test again. Finally write a report that ends in a clear decision. Skipping the first step is the most common mistake: without targets, nobody can say whether 900 milliseconds is good or bad.</div>
+<div class="cvz" data-viz="jmlife"></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A repeatable sequence from targets to a go or no go decision.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without targets and a workload model, numbers mean nothing and tests are not repeatable.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Requirements, workload model, environment, scripts and data, execution, analysis and tuning, report.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="targets" data-l="targets" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Targets: NFRs, SLIs, SLOs and SLAs</h2>
+<div class="vt-talk" hidden>A target must be measurable. "The site should be fast" is not a target. "95 percent of search requests finish within 800 milliseconds at 300 requests per second, with fewer than 1 percent errors" is. Site reliability engineers use three related words. A service level indicator, SLI, is the thing you measure, like p95 latency. A service level objective, SLO, is the goal for it, like under 800 milliseconds. A service level agreement, SLA, is a contract with customers that says what happens, often money back, if it is missed. The error budget is how much failure the SLO still allows.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>NFR</td><td>A written, measurable non functional requirement</td><td>p95 search under 800 ms at 300 req/s</td></tr><tr><td>SLI</td><td>What you measure</td><td>Share of requests under 800 ms</td></tr><tr><td>SLO</td><td>The goal for the SLI</td><td>99 percent of requests under 800 ms each month</td></tr><tr><td>SLA</td><td>A contract with customers</td><td>Credit if availability is below 99.9 percent</td></tr><tr><td>Error budget</td><td>Failure the SLO still allows</td><td>0.1 percent of 30 million requests is 30,000</td></tr></tbody></table></div>
+<div class="cv-code" data-k="nfr"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-process/nfr.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 nfr.py</code>.</span></div>
+<div class="cv-code" data-k="budget"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-process/budget.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 budget.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="workload" data-l="workload" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The workload model</h2>
+<div class="vt-talk" hidden>A workload model says what the virtual users will do. It comes from real data where possible: web server logs, analytics, APM tools or the business forecast for a sale. It lists the user journeys, such as browse, search and buy, the share of users on each, the busiest hour throughput, think times, and the test data needed. In JMeter, each journey often becomes a thread group or a section under a Throughput Controller, and the shares become thread counts or percentages.</div>
+<div class="cv-code" data-k="mix"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-process/mix.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 mix.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part of the model</th><th>Where it comes from</th><th>Where it goes in JMeter</th></tr></thead><tbody><tr><td>Journeys</td><td>Analytics, logs, product owners</td><td>Thread groups or controllers</td></tr><tr><td>Mix in percent</td><td>Log counts per page</td><td>Thread counts or Throughput Controller percentages</td></tr><tr><td>Peak throughput</td><td>Busiest hour of the busiest day, plus growth</td><td>Thread count, timers, Constant Throughput Timer</td></tr><tr><td>Think time</td><td>Time between clicks in analytics</td><td>Timers</td></tr><tr><td>Test data</td><td>Masked or generated data</td><td>CSV Data Set Config</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Workload modelling in depth</b><span>The Pro section builds a full model from logs and checks it with Little's law.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-workload" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="env" data-l="env" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The test environment and the run</h2>
+<div class="vt-talk" hidden>The test environment should match production as closely as you can afford: the same software versions, similar server sizes, the same settings, and realistic amounts of data. If it is half the size, results do not simply double, so be careful when scaling numbers. Outside services such as payment gateways are usually replaced by stubs or mocks, so a test does not charge real cards. The load generators, the machines running JMeter, must be healthy too. JMeter’s own documentation says to build and debug in the GUI, and to run real load only in CLI mode, which uses far less memory and processor time.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Check before running</th><th>Why</th></tr></thead><tbody><tr><td>Versions and settings match production</td><td>Different settings give different limits</td></tr><tr><td>Data volume is realistic</td><td>A database with 100 rows is fast for the wrong reason</td></tr><tr><td>Third party services stubbed</td><td>No real payments or emails, and stable timing</td></tr><tr><td>Monitoring is on</td><td>Server numbers explain client numbers</td></tr><tr><td>JMeter machines are healthy</td><td>A busy load generator makes the server look slow</td></tr><tr><td>Everyone is told</td><td>Nobody mistakes the test for an attack, nobody deploys during it</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Run the real load in CLI mode, never in the GUI. The JMeter manual says: GUI mode should only be used for creating the test script.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Analyse, tune and report</h2>
+<div class="vt-talk" hidden>After each run, compare the numbers with the targets, look at how they change over time, and line them up with server numbers to find the bottleneck. Fix one thing at a time and run the same test again, so you know which change helped. The report is for decision makers. Start with the answer, go or no go, then the targets against results in a simple table, the main risks, and what was changed. Put graphs and the full HTML dashboard in an appendix.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Report section</th><th>What goes in it</th></tr></thead><tbody><tr><td>Decision</td><td>Go, no go, or go with named risks</td></tr><tr><td>Targets against results</td><td>One row per target with pass or fail</td></tr><tr><td>Findings</td><td>Bottlenecks found, fixes made, before and after numbers</td></tr><tr><td>Risks</td><td>What was not tested and what could still fail</td></tr><tr><td>Appendix</td><td>HTML dashboard, test plan version, environment details</td></tr></tbody></table></div>
+<div class="scene"><div class="scene-h">Real world scenario: a doctor’s check up</div><p>A doctor measures blood pressure, compares it with healthy ranges, orders one more test if something looks off, and ends with a clear answer: you are fine, or start this medicine. A performance report works the same way: measure, compare with targets, investigate, then a clear decision.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner follows the steps. A student writes measurable targets. A professional builds workload models from real data and writes clear reports. An expert runs performance testing continuously, with SLOs and error budgets driving decisions in every release.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Decide what fast means, test, and say if it passed.</p></div><div class="ld-p" data-ld="college" hidden><p>Measurable NFRs, a workload model, smoke then load, a short report.</p></div><div class="ld-p" data-ld="masters" hidden><p>Models from logs, production like environments, tuning cycles, risk based reports.</p></div><div class="ld-p" data-ld="research" hidden><p>Continuous performance engineering with SLOs, error budgets and automated gates.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write one measurable target.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Plan a full test cycle.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run performance as a continuous practice.</div></div></div>
+<details class="deep"><summary>Going deeper: shift left and shift right</summary><div class="deep-b"><p>Shift left means testing performance early, for example small API load tests in every build. Shift right means learning from production: real user monitoring, synthetic checks and canary releases. Mature teams do both and feed production data back into their workload models.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Life cycle</b>: requirements, workload model, environment, scripts and data, run, analyse and tune, report.</li><li><b>Targets</b> must be measurable: SLI, SLO, SLA, error budget.</li><li><b>Workload</b> from real data: journeys, mix, peak throughput, think time, test data.</li><li><b>Run</b> in a production like environment, CLI mode, monitoring on, everyone told.</li><li><b>Report</b>: decision first, targets against results, risks, appendix.</li></ol><p class="rc-next"><b>Next:</b> Setup 1.1: install Java and JMeter.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check results against targets and build a workload mix.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-process/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-process/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-metrics.html" data-topic="jm-metrics"><small>Previous topic</small><b>The numbers that matter</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-process", "topic": "jm-process", "subject": "jmeter", "title": "The performance testing life cycle: targets to report", "codes": {"nfr": {"src": "# Check test results against written targets (non functional requirements)\ntargets = {\"p95_ms\": 1000, \"error_pct\": 1.0, \"throughput\": 40}\nresult = {\"p95_ms\": 870, \"error_pct\": 0.4, \"throughput\": 46.2}\n\nok = True\nfor key, limit in targets.items():\n    if key == \"throughput\":\n        good = result[key] >= limit        # more is better\n    else:\n        good = result[key] <= limit        # less is better\n    ok = ok and good\n    print(f\"{key:10s} target {limit:>6} result {result[key]:>6} -> {'PASS' if good else 'FAIL'}\")\nprint(\"release decision:\", \"GO\" if ok else \"NO GO\")", "stdin": "", "out": "p95_ms     target   1000 result    870 -> PASS\nerror_pct  target    1.0 result    0.4 -> PASS\nthroughput target     40 result   46.2 -> PASS\nrelease decision: GO"}, "mix": {"src": "# Turn a day of production logs into a workload mix in percent\ncounts = {\"home\": 42000, \"search\": 26000, \"product\": 21000, \"add to cart\": 7000, \"checkout\": 4000}\ntotal = sum(counts.values())\nfor page, c in counts.items():\n    print(f\"{page:12s} {100 * c / total:5.1f}%\")\nprint(\"total requests:\", total)", "stdin": "", "out": "home          42.0%\nsearch        26.0%\nproduct       21.0%\nadd to cart    7.0%\ncheckout       4.0%\ntotal requests: 100000"}, "budget": {"src": "# An error budget: with an SLO of 99.9 percent successful requests, how many may fail this month?\nrequests_per_month = 30_000_000\nslo = 99.9\nbudget = requests_per_month * (100 - slo) / 100\nprint(\"allowed failures:\", int(budget))\nfailed_so_far = 18_500\nprint(\"budget left:\", int(budget - failed_so_far), f\"({100 * (budget - failed_so_far) / budget:.0f}% left)\")", "stdin": "", "out": "allowed failures: 29999\nbudget left: 11499 (38% left)"}}, "quiz": [{"lv": "e", "q": "The first step of the life cycle is", "o": ["Running the test", "Writing measurable targets", "Buying servers", "The report"], "a": 1, "hint": "Know what good means.", "why": "Without targets no result can pass or fail."}, {"lv": "e", "q": "An SLO is", "o": ["A contract with money back", "A goal for a measured indicator", "A JMeter element", "A log file"], "a": 1, "hint": "Objective.", "why": "The SLA is the contract."}, {"lv": "e", "q": "Where should the real load be run from?", "o": ["The JMeter GUI", "JMeter CLI mode", "A browser", "A spreadsheet"], "a": 1, "hint": "Command line.", "why": "The GUI is for building and debugging."}, {"lv": "m", "q": "Which target is measurable?", "o": ["The site should be fast", "95 percent of searches under 800 ms at 300 req/s with under 1 percent errors", "Users should be happy", "As fast as possible"], "a": 1, "hint": "Numbers and load.", "why": "It names the indicator, the limit and the load."}, {"lv": "m", "q": "Why stub a payment gateway in tests?", "o": ["It is too fast", "So no real money moves and timing is stable", "JMeter cannot call it", "To skip the cart"], "a": 1, "hint": "Safety.", "why": "Stubs also avoid hitting partner limits."}, {"lv": "m", "q": "A workload mix usually comes from", "o": ["Guessing", "Production logs and analytics", "The JMeter manual", "Random numbers"], "a": 1, "hint": "Real data.", "why": "Add expected growth for future events."}, {"lv": "m", "q": "During tuning, how many changes should you make between runs?", "o": ["As many as possible", "One, so you know what helped", "None", "Ten"], "a": 1, "hint": "Cause and effect.", "why": "Change one thing and retest."}, {"lv": "h", "q": "An SLO of 99.9 percent on 10 million requests gives an error budget of", "o": ["1,000", "10,000", "100,000", "99,900"], "a": 1, "hint": "0.1 percent.", "why": "10,000,000 &times; 0.001."}, {"lv": "h", "q": "The test environment is half the size of production. Can you double the throughput result?", "o": ["Yes exactly", "No, systems rarely scale in a straight line", "Always triple", "Only for errors"], "a": 1, "hint": "Not linear.", "why": "Shared parts like databases do not double."}, {"lv": "h", "q": "What should the first line of a performance report be?", "o": ["The JMeter version", "The decision: go, no go, or go with risks", "A graph", "The tester's name"], "a": 1, "hint": "Decision makers.", "why": "Details go after the answer."}, {"lv": "x", "q": "Interview: walk me through how you plan a performance test for a new checkout service.", "o": ["Just run 1,000 users", "Agree measurable NFRs, build a workload model from analytics and forecasts, prepare a production like environment with stubs, script with correlation and CSV data, smoke then load, stress and soak, monitor servers, tune one change at a time, and report a decision", "Ask developers if it is fast", "Only run a unit test"], "a": 1, "hint": "Full life cycle.", "why": "Interviewers look for targets first and decisions last."}], "calc": [{"lv": "e", "q": "Logs show 4,000 checkouts out of 100,000 requests. What percent is checkout?", "ans": "4", "hint": "Part over total.", "steps": ["4,000 / 100,000 = 0.04.", "&times; 100.", "<span class=\"eq\">4 percent<\/span>"]}, {"lv": "e", "q": "Target p95 is 1,000 ms and the result is 870 ms. By how many ms does it pass?", "ans": "130", "hint": "Target minus result.", "steps": ["1,000 ms.", "- 870 ms.", "<span class=\"eq\">130 ms to spare<\/span>"]}, {"lv": "m", "q": "SLO 99.9 percent, 30 million requests a month. Error budget?", "ans": "30000", "hint": "The 0.1 percent.", "steps": ["100 - 99.9 = 0.1 percent.", "30,000,000 &times; 0.001.", "<span class=\"eq\">30,000 failures allowed<\/span>"]}, {"lv": "m", "q": "Budget is 30,000 and 18,500 failed so far. Percent of budget left? Round to whole.", "ans": "38", "hint": "Left over budget.", "steps": ["Left: 11,500.", "11,500 / 30,000 = 0.383.", "<span class=\"eq\">38 percent<\/span>"], "tol": 0.5}, {"lv": "h", "q": "Peak last year was 200 requests per second and 40 percent growth is forecast. What peak should the test use?", "ans": "280", "hint": "Add the growth.", "steps": ["Growth: 200 &times; 0.4 = 80.", "200 + 80.", "<span class=\"eq\">280 per second<\/span>"]}, {"lv": "h", "q": "A test plan has 5 journeys with shares 42, 26, 21, 7 and 4 percent of 300 users. How many users run checkout (4 percent)?", "ans": "12", "hint": "Share times users.", "steps": ["0.04 &times; 300.", "= 12.", "<span class=\"eq\">12 users<\/span>"]}], "assign": [{"id": "verdict", "lv": "e", "title": "Pass or fail against targets", "task": "<p>Write <code>verdict(p95, err, p95_max, err_max)<\/code> that returns \"PASS\" if p95 is at most p95_max and err is at most err_max, else \"FAIL\".<\/p>", "starter": "def verdict(p95, err, p95_max, err_max):\n    # your code here\n    pass\n", "tests": [{"call": "verdict(870, 0.4, 1000, 1.0)", "want": "PASS"}, {"call": "verdict(1200, 0.4, 1000, 1.0)", "want": "FAIL"}, {"call": "verdict(900, 2.0, 1000, 1.0)", "want": "FAIL"}, {"call": "verdict(1000, 1.0, 1000, 1.0)", "want": "PASS"}], "solution": "def verdict(p95, err, p95_max, err_max):\n    return \"PASS\" if p95 <= p95_max and err <= err_max else \"FAIL\"\n", "hint": "Both must hold.", "why": "<p>Automated pass or fail checks like this become performance gates in CI.<\/p>"}, {"id": "mix", "lv": "m", "title": "Workload mix from logs", "task": "<p>Write <code>mix(counts)<\/code>. counts maps a page name to how many requests it had. Return a dictionary from page name to its share in percent, rounded to 1 decimal.<\/p>", "starter": "def mix(counts):\n    # your code here\n    pass\n", "tests": [{"call": "mix({\"a\": 1, \"b\": 3})", "want": {"a": 25.0, "b": 75.0}}, {"call": "mix({\"home\": 2, \"buy\": 1, \"search\": 1})", "want": {"home": 50.0, "buy": 25.0, "search": 25.0}}, {"call": "mix({\"x\": 1, \"y\": 2})", "want": {"x": 33.3, "y": 66.7}}], "solution": "def mix(counts):\n    total = sum(counts.values())\n    return {k: round(100 * v / total, 1) for k, v in counts.items()}\n", "hint": "Divide each count by the total.", "why": "<p>The mix decides how many threads run each journey.<\/p>"}], "must": [["Life cycle", "Requirements, workload model, environment, scripts and data, run (smoke first), analyse and tune, report."], ["Targets", "Measurable NFRs with indicator, limit and load. SLI measured, SLO goal, SLA contract, error budget = (100 - SLO) percent of requests."], ["Workload", "From logs and analytics: journeys, mix, peak throughput plus growth, think time, test data."], ["Environment and run", "Production like, third parties stubbed, monitoring on, team told. Build in the GUI, run load in CLI mode."], ["Report", "Decision first, targets against results, findings with before and after, risks, appendix with the HTML dashboard."]], "summary": "<p>Write measurable targets, model the workload from real data, run in a production like environment from the command line, tune one change at a time, and report a clear decision.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"nfr": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.targets": "{'p95_ms': 1000, 'error_pct': 1.0, 'throughput': 40}"}}, {"l": 5, "ev": "line", "d": {"G.result": "{'p95_ms': 870, 'error_pct': 0.4, 'throughput': 46.2}"}}, {"l": 6, "ev": "line", "d": {"G.ok": "True"}}, {"l": 7, "ev": "line", "d": {"G.key": "'p95_ms'", "G.limit": "1000"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.good": "True"}}, {"l": 12, "ev": "line"}, {"l": 6, "ev": "line", "o": "p95_ms     target   1000 result    870 -> PASS\n"}, {"l": 7, "ev": "line", "d": {"G.key": "'error_pct'", "G.limit": "1.0"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 6, "ev": "line", "o": "error_pct  target    1.0 result    0.4 -> PASS\n"}, {"l": 7, "ev": "line", "d": {"G.key": "'throughput'", "G.limit": "40"}}, {"l": 8, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 6, "ev": "line", "o": "throughput target     40 result   46.2 -> PASS\n"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "o": "release decision: GO\n"}], "tail": "", "err": null, "cut": false}, "mix": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.counts": "{'home': 42000, 'search': 26000, 'product': 21000, 'add to cart': 7000, 'checkout': 4000}"}}, {"l": 4, "ev": "line", "d": {"G.total": "100000"}}, {"l": 5, "ev": "line", "d": {"G.page": "'home'", "G.c": "42000"}}, {"l": 4, "ev": "line", "o": "home          42.0%\n"}, {"l": 5, "ev": "line", "d": {"G.page": "'search'", "G.c": "26000"}}, {"l": 4, "ev": "line", "o": "search        26.0%\n"}, {"l": 5, "ev": "line", "d": {"G.page": "'product'", "G.c": "21000"}}, {"l": 4, "ev": "line", "o": "product       21.0%\n"}, {"l": 5, "ev": "line", "d": {"G.page": "'add to cart'", "G.c": "7000"}}, {"l": 4, "ev": "line", "o": "add to cart    7.0%\n"}, {"l": 5, "ev": "line", "d": {"G.page": "'checkout'", "G.c": "4000"}}, {"l": 4, "ev": "line", "o": "checkout       4.0%\n"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "o": "total requests: 100000\n"}], "tail": "", "err": null, "cut": false}, "budget": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.requests_per_month": "30000000"}}, {"l": 4, "ev": "line", "d": {"G.slo": "99.9"}}, {"l": 5, "ev": "line", "d": {"G.budget": "29999.999999998297"}}, {"l": 6, "ev": "line", "o": "allowed failures: 29999\n"}, {"l": 7, "ev": "line", "d": {"G.failed_so_far": "18500"}}, {"l": 7, "ev": "return", "o": "budget left: 11499 (38% left)\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

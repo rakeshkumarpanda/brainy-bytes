@@ -81,7 +81,7 @@ window.CATALOG = {
           subjects: ['python', 'java', 'javascript'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
           blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG and security testing.',
-          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing'] },
+          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing', 'jmeter'] },
         { id: 'dsa', title: 'Data Structures and Algorithms', icon: 'account_tree', color: '#1565c0',
           blurb: 'Arrays to graphs, recursion to dynamic programming, with every program in Java, JavaScript, Python and TypeScript.',
           subjects: ['dsa'] },
@@ -423,6 +423,31 @@ window.CATALOG = {
       intro: 'Follow the path one step at a time. You start with what Git is and the three areas of a repository, learn branching, merging, rebase, undo, stash, tags and ignore rules, work with remotes and team workflows, and open the .git folder to see objects, refs and packs. Then you learn CI/CD: what a pipeline is, GitHub Actions and GitLab CI/CD in depth, each built from an empty repository to a green pipeline in baby steps, with separate developer and QA views of what to change and why, and how to publish and download build artifacts. Every topic has animations you can type commands into, worked problems and quizzes, and the subject ends with exam revision, a cheatsheet and interview questions.',
       tags: ['Git', 'Branching', 'Rebase', 'Internals', 'GitHub Actions', 'GitLab CI', 'Artifacts'],
       modules: gitModules().concat(sheetModule('git'), iqModule('git'))
+    },
+    {
+      id: 'jmeter',
+      title: 'Performance Testing with JMeter',
+      emoji: '⏱️',
+      color: '#d22128',
+      layout: 'path',
+      blurb: 'Load, stress, spike and soak testing with Apache JMeter in six sections: performance basics and metrics, installing Java and JMeter on Windows, macOS and Linux, building test plans, data, correlation and Groovy, running at scale with the CLI, HTML reports, distributed tests, Grafana and CI, and finding bottlenecks.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real sale days and outages from the news, and then goes all the way to the level of a performance engineer. Setup chapters give every install and configuration step for Windows, macOS and Linux. Every test plan is a real .jmx file you can download, and each one was run with Apache JMeter 5.6.3 against Brainy Shop, a tiny practice web shop you also download and run on your own computer, so the page shows the real output. Step by step animations take your own input, and a voice can read each step aloud. Python programs that analyse results run in your browser and can be stepped through line by line. It pairs with the k6 subject in the Performance Testing group.',
+      tags: ['Load testing', 'Stress and soak', 'Percentiles', "Little's law", 'Install on Windows, macOS, Linux', 'Thread groups', 'HTTP samplers', 'Recording', 'Assertions', 'CSV data', 'Correlation', 'Groovy', 'CLI mode', 'HTML dashboard', 'Distributed testing', 'Grafana', 'CI/CD'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What performance testing is and why it matters, the kinds of performance tests, the numbers that matter with Little\'s law, and the performance testing life cycle.',
+          intro: 'Start here, no tools needed. You learn why slow and crashing sites lose money with real sale day and launch day stories, meet load, stress, spike, soak and capacity tests, learn to read response times, percentiles, throughput and error rates, and follow a performance test from requirements to the final report.' },
+        { id: 'setup', title: 'Setup and first plan', blurb: 'Install Java and JMeter on Windows, macOS and Linux, tour the GUI and learn the order elements run in, build and run your first test plan, and configure JMeter with properties and plugins.',
+          intro: 'Get JMeter running on your own computer with every step shown for Windows, macOS and Linux, then build and run your first real test plan against Brainy Shop, the practice web shop of this subject.' },
+        { id: 'build', title: 'Building test plans', blurb: 'Thread groups and load shapes, HTTP requests and their managers, recording with the HTTP(S) Test Script Recorder, logic controllers, timers and think time, assertions and listeners.',
+          intro: 'Learn every building block of a test plan. Each chapter adds one family of elements, explains every field you fill in, and runs a real plan that uses it.' },
+        { id: 'data', title: 'Data and scripting', blurb: 'CSV data and functions, extractors, correlation of dynamic values, Groovy scripting with JSR223, REST API testing with tokens, and JDBC and other protocols.',
+          intro: 'Make virtual users behave like real people: each with its own login and data, each catching the tokens the server sends back, with Groovy for anything the elements cannot do.' },
+        { id: 'run', title: 'Running at scale', blurb: 'CLI mode and its options, the HTML dashboard report, distributed testing with many machines, live monitoring with InfluxDB and Grafana, and performance tests in CI/CD with Jenkins, GitHub Actions and Docker.',
+          intro: 'Run real load tests the way professionals do: from the command line, across many machines, watched live on a dashboard, and gated automatically in a pipeline.' },
+        { id: 'pro', title: 'Analysis and pro skills', blurb: 'Reading results and finding bottlenecks, workload modelling and capacity planning, tuning JMeter itself, JMeter in the cloud and what is new, and careers with revision.',
+          intro: 'Turn numbers into answers. Find the bottleneck, model real traffic, plan capacity, keep JMeter itself from becoming the bottleneck, and get ready for performance testing interviews.' }
+      ],
+      modules: jmFoundModules().concat(jmSetupModules(), jmBuildModules(), jmDataModules(), jmRunModules(), jmProModules(), sheetModule('jmeter'), iqModule('jmeter'))
     },
     {
       id: 'playwright',
@@ -13844,3 +13869,102 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/jmeter-build/build.py */
+function jmSetupModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/jmeter-build/build.py */
+function jmBuildModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/jmeter-build/build.py */
+function jmDataModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/jmeter-build/build.py */
+function jmRunModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/jmeter-build/build.py */
+function jmProModules() { return []; }
+
+/* ===== jm-found-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmFoundModules() {
+  return [
+    { id: "jm-f1", title: "Why performance matters", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What performance testing is, the real outages that show why it matters, and the kinds of tests.", topics: [
+      { id: "jm-intro", title: "What performance testing is and why it matters", emoji: "1.1", page: "content/jmeter/jm-intro.html",
+        summary: "Why speed under load matters, the basic words, and where JMeter fits.",
+        keywords: ["performance testing", "load testing", "virtual users", "JMeter"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What performance testing is", emoji: "", group: "Lesson", keywords: ["performance testing", "virtual users", "load", "response time", "non functional testing"] },
+        { id: "why", title: "Why it matters: real launch day stories", emoji: "", group: "Lesson", keywords: ["Ticketmaster", "Eras Tour", "Pokemon GO", "HealthCare.gov", "outage", "bounce rate", "business impact"] },
+        { id: "words", title: "The basic words: load, virtual user, request, response", emoji: "", group: "Lesson", keywords: ["request", "response time", "virtual user", "thread", "load", "throughput", "capacity", "error rate"] },
+        { id: "jmeter", title: "Where JMeter fits", emoji: "", group: "Lesson", keywords: ["Apache JMeter", "open source", "Java", "protocols", "k6", "Gatling", "LoadRunner", "Locust"] },
+        { id: "roles", title: "Who does performance testing, and the practice rule", emoji: "", group: "Lesson", keywords: ["performance engineer", "roles", "ethics", "permission", "practice server"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "tail latency", "percentiles"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-types", title: "Kinds of performance tests: load, stress, spike, soak and more", emoji: "1.2", page: "content/jmeter/jm-types.html",
+        summary: "Every kind of performance test, its shape and the question it answers.",
+        keywords: ["load test", "stress test", "spike test", "soak test", "breakpoint test"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "family", title: "One tool, many questions", emoji: "", group: "Lesson", keywords: ["test types", "load test", "stress test", "spike test", "soak test", "smoke test", "breakpoint test"] },
+        { id: "load", title: "Load and stress tests", emoji: "", group: "Lesson", keywords: ["load test", "stress test", "resilience", "recovery", "step load"] },
+        { id: "spike", title: "Spike, soak and breakpoint tests", emoji: "", group: "Lesson", keywords: ["spike test", "soak test", "endurance test", "breakpoint", "capacity test", "headroom", "memory leak", "scalability"] },
+        { id: "jm", title: "How each shape is built in JMeter", emoji: "", group: "Lesson", keywords: ["Thread Group", "Open Model Thread Group", "Concurrency Thread Group", "Ultimate Thread Group", "load shape"] },
+        { id: "more", title: "Other names you will hear", emoji: "", group: "Lesson", keywords: ["volume test", "concurrency test", "configuration test", "baseline", "benchmark", "ISTQB"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "open model", "closed model"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-f2", title: "Numbers and process", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The numbers every performance test reports, and the life cycle from requirements to report.", topics: [
+      { id: "jm-metrics", title: "The numbers that matter: response time, percentiles, throughput and Little's law", emoji: "2.1", page: "content/jmeter/jm-metrics.html",
+        summary: "Read every number a load test gives, and size a test with Little's law.",
+        keywords: ["percentiles", "throughput", "latency", "Apdex", "Little's law"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "time", title: "Response time, latency and connect time", emoji: "", group: "Lesson", keywords: ["elapsed time", "response time", "latency", "time to first byte", "connect time", "TLS handshake"] },
+        { id: "pct", title: "Average, median and percentiles", emoji: "", group: "Lesson", keywords: ["average", "median", "percentile", "p90", "p95", "p99", "90 percent line", "standard deviation", "tail latency"] },
+        { id: "tput", title: "Throughput, errors and bytes", emoji: "", group: "Lesson", keywords: ["throughput", "requests per second", "error rate", "error percent", "KB per second", "bandwidth"] },
+        { id: "apdex", title: "Apdex: one score for user happiness", emoji: "", group: "Lesson", keywords: ["Apdex", "satisfied", "tolerating", "frustrated", "apdex_satisfied_threshold"] },
+        { id: "little", title: "Little's law: users, throughput and think time", emoji: "", group: "Lesson", keywords: ["Little's law", "think time", "concurrent users", "throughput", "workload"] },
+        { id: "server", title: "Numbers from the server side", emoji: "", group: "Lesson", keywords: ["server metrics", "CPU", "memory", "garbage collection", "database connections", "APM", "Prometheus", "Grafana"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["coordinated omission", "SLO", "histogram"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-process", title: "The performance testing life cycle: targets to report", emoji: "2.2", page: "content/jmeter/jm-process.html",
+        summary: "Plan a performance test from measurable targets to a clear decision.",
+        keywords: ["life cycle", "NFR", "SLO", "workload model", "report"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "cycle", title: "The life cycle at a glance", emoji: "", group: "Lesson", keywords: ["performance testing life cycle", "non functional requirements", "NFR", "workload model", "test environment"] },
+        { id: "targets", title: "Targets: NFRs, SLIs, SLOs and SLAs", emoji: "", group: "Lesson", keywords: ["NFR", "SLI", "SLO", "SLA", "error budget", "acceptance criteria"] },
+        { id: "workload", title: "The workload model", emoji: "", group: "Lesson", keywords: ["workload model", "user journeys", "transaction mix", "peak hour", "analytics", "logs"] },
+        { id: "env", title: "The test environment and the run", emoji: "", group: "Lesson", keywords: ["test environment", "production like", "stubs", "mocks", "load generator", "CLI mode"] },
+        { id: "report", title: "Analyse, tune and report", emoji: "", group: "Lesson", keywords: ["analysis", "tuning", "report", "go no go", "bottleneck", "retest"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["shift left", "shift right", "continuous performance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-found-build ===== */

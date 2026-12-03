@@ -1,0 +1,320 @@
+/* ===== Performance Testing with JMeter animations.
+   Every animation is a step by step trace built on MLZ.trace (assets/mlwidgets.js). It starts empty. Each press of
+   Step adds one piece of the picture and explains it in plain words under the picture, and assets/voiceteach.js
+   reads that line aloud when the voice is on. Reset puts every setting back. The helpers CYP (assets/cywidgets4.js)
+   draw faces and banners. Servers and users here are small made up simulations that run inside the page. ===== */
+const JMZ = (() => {
+  const { D } = MLZ;
+  /* a line chart. series: [{ pts: [[x, y], ...], col, label, dash }]. Returns the mapping { X, Y } */
+  function chart(z, area, xr, yr, series, o = {}) {
+    const P = MLZ.plot(z, area, xr, yr, { xl: o.xl, yl: o.yl, dx: o.dx ?? 0, dy: o.dy ?? 0 });
+    const g = z.g;
+    series.forEach(s => {
+      if (!s.pts.length) return;
+      g.save(); g.beginPath(); g.rect(P.x0, P.y0, P.w, P.h); g.clip();
+      g.strokeStyle = s.col; g.lineWidth = s.w || 2.4; if (s.dash) g.setLineDash(s.dash);
+      g.beginPath();
+      s.pts.forEach(([x, y], i) => i ? g.lineTo(P.X(x), P.Y(y)) : g.moveTo(P.X(x), P.Y(y)));
+      g.stroke(); g.restore();
+      if (s.dot) s.pts.forEach(([x, y]) => D.circle(g, P.X(x), P.Y(y), 3, { fill: s.col }));
+    });
+    if (o.legend) {
+      let lx = area[0] + 40;
+      series.filter(s => s.label).forEach(s => {
+        const ly = area[1] + area[3] + 14;
+        D.line(g, lx, ly - 4, lx + 18, ly - 4, s.col, 3, s.dash);
+        D.text(g, s.label, lx + 22, ly, { s: 11.5, b: true, c: z.col.ink2 });
+        lx += 30 + MLZ.tw(g, s.label, { s: 11.5, b: true }) + 18;
+      });
+    }
+    return P;
+  }
+  /* a fluid queue model of a server, one row per second.
+     rate: requests arriving per second (number or function of t), workers, svc: ms of work per request, qmax: waiting room */
+  function serve(o) {
+    const cap = o.workers * 1000 / o.svc, rows = [];
+    let q = 0;
+    for (let t = 1; t <= o.secs; t++) {
+      const a = typeof o.rate === 'function' ? o.rate(t) : o.rate;
+      let done = Math.min(cap, q + a), left = q + a - done, err = 0;
+      if (left > o.qmax) { err = left - o.qmax; left = o.qmax; }
+      q = left;
+      const rt = o.svc + (q / cap) * 1000;
+      rows.push({ t, a, done, q, err, rt, cap });
+    }
+    return rows;
+  }
+  /* the percentile the way JMeter's Aggregate Report counts (org.apache.jorphan.math.StatCalculator): the value at
+     rank round(p x n) in the sorted list, at least rank 1 */
+  const rank = (p, n) => Math.min(n, Math.max(1, Math.round(p / 100 * n)));
+  function pct(sorted, p) {
+    if (!sorted.length) return NaN;
+    return sorted[rank(p, sorted.length) - 1];
+  }
+  const r0 = v => Math.round(v);
+  return { chart, serve, pct, rank, r0 };
+})();
+
+/* =====================================================================================================
+   Foundations 1.1  A sale day: visitors arrive faster than the shop can serve them
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { chart, serve, r0 } = JMZ;
+  const { banner, face } = CYP;
+  trace('jmsale', {
+    title: 'Sale day: what happens when visitors arrive faster than the shop can serve',
+    sub: 'Set how many visitors arrive each second at the sale, how many workers the server has and how long one request takes. Each step is one second of the sale. Watch the waiting line, the response time and the errors.',
+    W: 660, H: 380,
+    params: [
+      { k: 'rate', label: 'Visitors per second at the peak', type: 'range', v: 300, min: 50, max: 800, step: 50 },
+      { k: 'workers', label: 'Server workers', type: 'range', v: 8, min: 2, max: 32, step: 2 },
+      { k: 'svc', label: 'Work per request (ms)', type: 'range', v: 40, min: 10, max: 100, step: 10 },
+      { k: 'qmax', label: 'Waiting room size (requests)', type: 'range', v: 600, min: 100, max: 2000, step: 100 }
+    ],
+    tips: [
+      { t: 'Play it: 300 per second is more than the 200 the server can do.', play: true },
+      { t: 'Double the workers. The line never builds.', set: { workers: 16 }, play: true },
+      { t: 'A huge spike of 800 per second fills the waiting room and errors start.', set: { rate: 800, workers: 8 }, play: true }
+    ],
+    frames(p) {
+      const rate = t => t <= 2 ? p.rate * 0.3 : t <= 8 ? p.rate : p.rate * 0.3;
+      const rows = serve({ rate, workers: p.workers, svc: p.svc, qmax: p.qmax, secs: 12 });
+      const cap = rows[0].cap, fr = [{ i: 0, say: `The server has ${p.workers} workers. Each request needs ${p.svc} ms of work, so one worker serves ${r0(1000 / p.svc)} requests a second and the whole server about <b>${r0(cap)} per second</b>. That is its capacity.` }];
+      rows.forEach((r, i) => {
+        let s = `Second ${r.t}: ${r0(r.a)} visitors arrive, ${r0(r.done)} are served. `;
+        if (r.err > 0) s += `The waiting room is full, so <b>${r0(r.err)} visitors get an error</b>. `;
+        else if (r.q > 0) s += `${r0(r.q)} wait in line, so a visitor now waits about <b>${r0(r.rt)} ms</b>. `;
+        else s += 'Nobody waits, so the response time stays at the plain work time. ';
+        fr.push({ i: i + 1, say: s });
+      });
+      const worst = rows.reduce((m, r) => Math.max(m, r.rt), 0), errs = rows.reduce((m, r) => m + r.err, 0);
+      fr.push({ i: rows.length, end: true, ok: errs === 0 && worst < 1000, say: errs ? `In total ${r0(errs)} visitors saw an error and the slowest wait was ${r0(worst)} ms. A load test before the sale would have shown this with fake users, not real customers.` : `The slowest wait was ${r0(worst)} ms and nobody saw an error. ${worst > 1000 ? 'Still, over a second feels slow to shoppers.' : 'The server copes with this sale.'}` });
+      fr.rows = rows;
+      return fr;
+    },
+    paint(z, f, fr) {
+      const rows = fr.rows || serve({ rate: 1, workers: 1, svc: 1, qmax: 1, secs: 1 }), c = z.col;
+      const sh = rows.slice(0, f.i);
+      const ymax = Math.max(...rows.map(r => Math.max(r.a, r.q)), rows[0].cap) * 1.1;
+      chart(z, [16, 14, 400, 220], [0, 12], [0, ymax], [
+        { pts: [[0, rows[0].cap], [12, rows[0].cap]], col: c.green, dash: [6, 4], label: 'Capacity' },
+        { pts: sh.map(r => [r.t, r.a]), col: c.accent || '#2563eb', label: 'Arriving', dot: true },
+        { pts: sh.map(r => [r.t, r.q]), col: c.orange || '#ea580c', label: 'Waiting', dot: true }
+      ], { legend: true, xl: 'second' });
+      const last = sh[sh.length - 1];
+      const box = (y, label, val, col) => { MLZ.rr(z.g, 430, y, 214, 52, 10, { fill: CYP.tint(z, col, 0.18), stroke: c.line }); D.text(z.g, label, 442, y + 20, { s: 12, b: true, c: c.ink2 }); D.text(z.g, val, 442, y + 42, { s: 17, b: true, c: c.ink }); };
+      box(14, 'Server capacity', `${r0(rows[0].cap)} per second`, 'green');
+      box(74, 'Response time now', last ? `${r0(last.rt)} ms` : '-', last && last.rt > 1000 ? 'red' : 'blue');
+      box(134, 'Errors so far', `${r0(sh.reduce((m, r) => m + r.err, 0))}`, 'red');
+      box(194, 'In the waiting line', last ? `${r0(last.q)}` : '0', 'orange');
+      if (f.end) { banner(z, z.H - 40, f.ok ? 'The shop survives the sale' : 'Customers wait or fail: test before the sale', f.ok); face(z, z.W - 34, z.H - 64, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 1.2  The shapes of performance tests: users over time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { chart } = JMZ;
+  const { banner } = CYP;
+  const T = {
+    load: { n: 'Load test', pts: [[0, 0], [10, 100], [50, 100], [60, 0]], q: 'Does the system meet its targets at the normal busy hour load?', look: 'Response time percentiles and errors stay inside the targets for the whole steady part.' },
+    stress: { n: 'Stress test', pts: [[0, 0], [10, 100], [20, 100], [25, 150], [35, 150], [40, 200], [50, 200], [55, 250], [60, 0]], q: 'What happens above the normal load, and how does it fail?', look: 'Which part breaks first, whether errors are clean, and whether it recovers afterwards.' },
+    spike: { n: 'Spike test', pts: [[0, 0], [5, 80], [20, 80], [21, 400], [26, 400], [27, 80], [55, 80], [60, 0]], q: 'Can it survive a sudden jump, like a sale opening at 12 noon?', look: 'Errors during the jump, auto scaling speed, and recovery time after it.' },
+    soak: { n: 'Soak (endurance) test', pts: [[0, 0], [5, 90], [57, 90], [60, 0]], q: 'Does it stay healthy for hours at a normal load?', look: 'Memory that keeps growing, slowly rising response times, full disks, connection leaks.' },
+    breakpoint: { n: 'Breakpoint (capacity) test', pts: [[0, 0], [60, 300]], q: 'At what load does it stop meeting its targets?', look: 'The load where response time shoots up or errors pass the limit. That is the capacity.' },
+    scal: { n: 'Scalability test', pts: [[0, 0], [10, 100], [20, 100], [21, 200], [35, 200], [36, 300], [50, 300], [60, 0]], q: 'If we add servers, does capacity grow in step?', look: 'Throughput per added server. Perfect scaling doubles throughput when servers double.' }
+  };
+  trace('jmshape', {
+    title: 'Pick a kind of performance test and watch its load shape build',
+    sub: 'Each kind of test answers one question. Choose one. Step draws the number of virtual users over a one hour test, then shows the question it answers and what to watch.',
+    W: 660, H: 360,
+    params: [{ k: 'kind', label: 'Kind of test', type: 'select', v: 'load', opts: Object.entries(T).map(([k, v]) => [k, v.n]) }],
+    tips: [
+      { t: 'Play a load test.', play: true },
+      { t: 'A spike test jumps up in one minute.', set: { kind: 'spike' }, play: true },
+      { t: 'A soak test is long and flat.', set: { kind: 'soak' }, play: true }
+    ],
+    frames(p) {
+      const K = T[p.kind], fr = [];
+      for (let i = 1; i < K.pts.length; i++) {
+        const [a, b] = [K.pts[i - 1], K.pts[i]];
+        const what = b[1] > a[1] ? `users rise from ${a[1]} to ${b[1]}` : b[1] < a[1] ? `users fall from ${a[1]} to ${b[1]}` : `users stay at ${b[1]}`;
+        fr.push({ n: i + 1, say: `Minute ${a[0]} to ${b[0]}: ${what}.` });
+      }
+      fr.push({ n: K.pts.length, q: true, say: `This is a <b>${K.n}</b>. It answers: ${K.q}` });
+      fr.push({ n: K.pts.length, q: true, end: true, say: `Watch for: ${K.look}` });
+      return fr;
+    },
+    paint(z, f) {
+      const K = T[z.p.kind], c = z.col;
+      const ymax = Math.max(...K.pts.map(p => p[1])) * 1.15;
+      chart(z, [16, 14, z.W - 32, 220], [0, 60], [0, ymax], [{ pts: K.pts.slice(0, f.n), col: c.accent || '#2563eb', dot: true, w: 3 }], { xl: 'minutes', yl: 'virtual users' });
+      if (f.q) {
+        MLZ.rr(z.g, 16, 246, z.W - 32, 66, 10, { fill: CYP.tint(z, 'blue', 0.14), stroke: c.line });
+        D.text(z.g, K.n, 28, 268, { s: 13, b: true, c: c.ink });
+        MLZ.wrap(z.g, f.end ? 'Watch: ' + K.look : 'Question: ' + K.q, 28, 288, z.W - 56, { s: 12, c: c.ink2 });
+      }
+      if (f.end) banner(z, z.H - 38, 'Each test shape answers one question', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.1  Average, median and percentiles from your own response times
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { pct, r0 } = JMZ;
+  const { banner } = CYP;
+  trace('jmpct', {
+    title: 'Average or percentile? Work it out from your own response times',
+    sub: 'Type response times in milliseconds. The trace sorts them, then finds the average, the median and the 90th, 95th and 99th percentiles the way JMeter\'s Aggregate Report does: the value at rank round(p &times; n) of the sorted list.',
+    W: 660, H: 360,
+    params: [{ k: 'ms', label: 'Response times in ms', type: 'text', v: '120 95 110 130 105 3000 115 100 125 98' }],
+    tips: [
+      { t: 'Play it. One slow request of 3000 ms pulls the average far up.', play: true },
+      { t: 'Remove the 3000 and compare.', set: { ms: '120 95 110 130 105 140 115 100 125 98' }, play: true },
+      { t: 'Twenty values with two slow ones.', set: { ms: '80 82 85 90 91 92 95 96 98 99 100 101 103 105 110 112 115 120 900 1500' }, play: true }
+    ],
+    frames(p) {
+      const v = MLZ.nums(p.ms).filter(x => x >= 0);
+      if (v.length < 2) throw new Error('Type at least two response times, for example 120 95 3000');
+      if (v.length > 30) throw new Error('Use 30 values or fewer so they fit on the picture');
+      const s = v.slice().sort((a, b) => a - b), n = s.length, avg = v.reduce((a, b) => a + b, 0) / n;
+      const at = q => JMZ.rank(q, n);
+      const fr = [
+        { st: 0, say: `You typed ${n} response times. First they are shown in the order they arrived.` },
+        { st: 1, say: 'Now they are sorted from fastest to slowest. Percentiles are read from this sorted list.' },
+        { st: 2, avg, say: `Average: add them all (${r0(avg * n)} ms) and divide by ${n}. Average = <b>${MLZ.f2(avg, 1)} ms</b>. One slow value can pull it far away from what most users saw.` },
+        { st: 3, mark: at(50), say: `Median (50th percentile): rank round(0.5 &times; ${n}) = ${at(50)}, value <b>${pct(s, 50)} ms</b>. Half of the users waited this long or less.` },
+        { st: 4, mark: at(90), say: `90th percentile: rank round(0.9 &times; ${n}) = ${at(90)}, value <b>${pct(s, 90)} ms</b>. 90 percent of users waited this long or less.` },
+        { st: 5, mark: at(95), say: `95th percentile: rank ${at(95)}, value <b>${pct(s, 95)} ms</b>.` },
+        { st: 6, mark: at(99), say: `99th percentile: rank ${at(99)}, value <b>${pct(s, 99)} ms</b>. This is the slow tail that 1 in 100 users feels.` },
+        { st: 7, end: true, say: `Targets are written with percentiles, for example "95 percent of requests under 500 ms". Here the 95th percentile is ${pct(s, 95)} ms, ${pct(s, 95) <= 500 ? 'which meets' : 'which misses'} that target, while the average says ${MLZ.f2(avg, 1)} ms.` }
+      ];
+      fr.v = v; fr.s = s;
+      return fr;
+    },
+    paint(z, f, fr) {
+      const c = z.col, list = f.st >= 1 ? fr.s : fr.v, n = list.length, max = Math.max(...list);
+      const x0 = 30, w = (z.W - 60) / n, base = 210;
+      list.forEach((v, i) => {
+        const h = Math.max(2, v / max * 160), x = x0 + i * w;
+        const marked = f.st >= 3 && [50, 90, 95, 99].some(q => JMZ.rank(q, n) - 1 === i && f.st >= { 50: 3, 90: 4, 95: 5, 99: 6 }[q]);
+        MLZ.rr(z.g, x + 2, base - h, w - 4, h, 3, { fill: marked ? c.red : (c.accent || '#2563eb') });
+        if (n <= 20) D.text(z.g, String(v), x + w / 2, base + 14, { a: 'center', s: MLZ.fit(z.g, String(v), w - 2, 11), c: c.ink2 });
+      });
+      D.line(z.g, x0, base, z.W - 30, base, c.line, 1.2);
+      if (f.st >= 2) {
+        const y = base - fr.avg / max * 160;
+        D.line(z.g, x0, y, z.W - 30, y, c.orange || '#ea580c', 2, [6, 4]);
+        D.text(z.g, `average ${MLZ.f2(fr.avg, 1)}`, z.W - 32, y - 5, { a: 'right', s: 12, b: true, c: c.orange || '#ea580c' });
+      }
+      const s = fr.s, lab = [['Median', 50, 3], ['P90', 90, 4], ['P95', 95, 5], ['P99', 99, 6]];
+      lab.forEach(([nm, q, st], i) => {
+        if (f.st < st) return;
+        MLZ.box(z, 30 + i * 150, 248, 140, 40, `${nm}: ${JMZ.pct(s, q)} ms`, { fill: CYP.tint(z, 'red', 0.16), b: true });
+      });
+      if (f.end) banner(z, z.H - 38, 'Write targets with percentiles, not averages', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.1  Little's law: users, throughput, response time and think time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmlittle', {
+    title: "Little's law: how many virtual users do I need?",
+    sub: 'Give the throughput you must reach, the response time you expect and the think time between clicks. Each step builds the formula N = X × (R + Z) and the answer.',
+    W: 660, H: 340,
+    params: [
+      { k: 'x', label: 'Target throughput X (requests per second)', type: 'range', v: 50, min: 5, max: 500, step: 5 },
+      { k: 'r', label: 'Response time R (seconds)', type: 'range', v: 0.5, min: 0.1, max: 5, step: 0.1 },
+      { k: 'zz', label: 'Think time Z (seconds)', type: 'range', v: 4.5, min: 0, max: 30, step: 0.5 }
+    ],
+    tips: [
+      { t: 'Play it: 50 requests per second with 5 second cycles needs 250 users.', play: true },
+      { t: 'No think time: far fewer users give the same load.', set: { zz: 0 }, play: true },
+      { t: 'A slower server holds each user longer.', set: { zz: 4.5, r: 2 }, play: true }
+    ],
+    frames(p) {
+      const x = +p.x, r = +p.r, zt = +p.zz, cyc = r + zt, n = x * cyc;
+      return [
+        { k: 1, say: `Each virtual user does a cycle: wait for the answer (R = ${MLZ.f2(r, 1)} s), then think (Z = ${MLZ.f2(zt, 1)} s). One cycle takes R + Z = <b>${MLZ.f2(cyc, 1)} s</b>.` },
+        { k: 2, say: `So one user sends 1 / ${MLZ.f2(cyc, 1)} = <b>${MLZ.f2(1 / cyc, 3)}</b> requests per second.` },
+        { k: 3, say: `You need X = ${x} requests per second in total. Little's law says users N = X &times; (R + Z).` },
+        { k: 4, end: true, n, say: `N = ${x} &times; ${MLZ.f2(cyc, 1)} = <b>${MLZ.f2(n, 1)}</b>, so about <b>${Math.ceil(n)} virtual users</b>. ${zt === 0 ? 'With no think time each user hammers the server, which is not how real people behave.' : 'Think time makes each user gentle, so you need many of them, just like real shoppers.'}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, x = +z.p.x, r = +z.p.r, zt = +z.p.zz, cyc = r + zt;
+      const L = 30, W = z.W - 60, s = W / Math.max(cyc, 0.1);
+      if (f.k >= 1) {
+        MLZ.rr(z.g, L, 30, r * s, 40, 6, { fill: CYP.tint(z, 'blue', 0.4), stroke: c.line });
+        if (zt > 0) MLZ.rr(z.g, L + r * s, 30, zt * s, 40, 6, { fill: CYP.tint(z, 'green', 0.3), stroke: c.line });
+        D.text(z.g, `R ${MLZ.f2(r, 1)} s`, L + 6, 55, { s: MLZ.fit(z.g, 'R 0.0 s', Math.max(r * s - 8, 20), 12), b: true, c: c.ink });
+        if (zt > 0) D.text(z.g, `think Z ${MLZ.f2(zt, 1)} s`, L + r * s + 8, 55, { s: 12, b: true, c: c.ink });
+        D.text(z.g, 'one user cycle', L, 22, { s: 12, b: true, c: c.ink2 });
+      }
+      if (f.k >= 2) MLZ.box(z, L, 90, 280, 40, `one user: ${MLZ.f2(1 / cyc, 3)} req/s`, { fill: CYP.tint(z, 'purple', 0.16), b: true });
+      if (f.k >= 3) MLZ.box(z, L + 300, 90, W - 300, 40, `need X = ${x} req/s`, { fill: CYP.tint(z, 'orange', 0.18), b: true });
+      if (f.k >= 3) { MLZ.rr(z.g, L, 150, W, 70, 12, { fill: c.surf, stroke: c.line }); D.text(z.g, 'N = X × (R + Z)', z.W / 2, 180, { a: 'center', s: 22, b: true, c: c.ink }); if (f.n !== undefined) D.text(z.g, `N = ${x} × ${MLZ.f2(cyc, 1)} = ${MLZ.f2(f.n, 1)}`, z.W / 2, 208, { a: 'center', s: 15, b: true, c: c.ink2 }); }
+      if (f.end) banner(z, z.H - 40, `About ${Math.ceil(f.n)} virtual users`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.2  The performance testing life cycle for a real project
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages, panel } = (() => {
+    function stages(z, names, y, st) {
+      const c = z.col, n = names.length, gap = 8, w = (z.W - 32 - gap * (n - 1)) / n, h = 54;
+      names.forEach((nm, i) => {
+        const x = 16 + i * (w + gap), s = st[i] || '';
+        const fill = s === 'cur' ? CYP.tint(z, 'blue', 0.3) : s === 'ok' ? CYP.tint(z, 'green', 0.25) : c.surf;
+        MLZ.rr(z.g, x, y, w, h, 9, { fill, stroke: s === 'cur' ? c.cv : c.line, w: s === 'cur' ? 2.2 : 1.2 });
+        String(nm).split('\n').forEach((ln, k, a) => MLZ.D.text(z.g, ln, x + w / 2, y + h / 2 + 5 + (k - (a.length - 1) / 2) * 15, { a: 'center', s: MLZ.fit(z.g, ln, w - 8, 12, { b: true }), b: true, c: c.ink }));
+      });
+    }
+    function panel(z, x, y, w, h, title, text, col) {
+      MLZ.rr(z.g, x, y, w, h, 10, { fill: CYP.tint(z, col, 0.14), stroke: z.col.line });
+      MLZ.D.text(z.g, title, x + 12, y + 22, { s: 13, b: true, c: z.col.ink });
+      MLZ.wrap(z.g, text, x + 12, y + 42, w - 24, { s: 12, c: z.col.ink2 });
+    }
+    return { stages, panel };
+  })();
+  const { banner } = CYP;
+  const ST = ['Requirements\nand targets', 'Workload\nmodel', 'Test\nenvironment', 'Scripts\nand data', 'Run the\ntests', 'Analyse\nand tune', 'Report'];
+  const APP = {
+    shop: { n: 'an online shop before a big sale', d: ['95 percent of checkout pages under 2 s at 3 times the normal peak, under 1 percent errors.', 'From last year\'s sale logs: 60 percent browse, 30 percent search, 10 percent buy.', 'A copy of production sized like it, with test payment gateway stubs.', 'Record browse, search and buy. Correlate the cart id. 5,000 test accounts in a CSV file.', 'Smoke, then load at peak, stress to 3 times peak, a 1 hour spike at sale start.', 'Checkout database queries were slow. An index cut p95 from 4.1 s to 1.2 s.', 'Go for the sale, with a watch on the payment service.'] },
+    bank: { n: 'a bank app at month end', d: ['Login and balance p95 under 1 s for 20,000 users in the busy hour.', 'Salary day traffic: logins jump at 9 AM, transfers peak at noon.', 'Isolated test bank with masked customer data, same server sizes.', 'Login with one time password stubbed, transfer with token correlation.', 'Load at month end peak, soak for 8 hours to catch memory leaks.', 'Session store memory grew all night. A cache setting fixed it.', 'Pass with one risk: the statement PDF service needs a second server.'] },
+    exam: { n: 'an exam results website', d: ['Results page p95 under 3 s for 200,000 students in the first 10 minutes.', 'Almost everyone arrives in the first minutes after the announcement.', 'Cloud copy with the same load balancer and CDN setup.', 'Search by roll number from a CSV file of fake roll numbers.', 'Spike test to 200,000 users in 2 minutes, then hold.', 'The database hit its connection limit. Results were moved behind a cache.', 'Pass after the cache change, retest planned a week before results day.'] }
+  };
+  trace('jmlife', {
+    title: 'The performance testing life cycle for a real project',
+    sub: 'Choose a project. Each step moves to the next stage of the life cycle and shows what the team writes down or does at that stage for that project.',
+    W: 660, H: 330,
+    params: [{ k: 'app', label: 'Project', type: 'select', v: 'shop', opts: Object.entries(APP).map(([k, v]) => [k, v.n]) }],
+    tips: [{ t: 'Play the online shop.', play: true }, { t: 'The bank app needs a soak test.', set: { app: 'bank' }, play: true }, { t: 'Exam results are one big spike.', set: { app: 'exam' }, play: true }],
+    frames(p) {
+      const A = APP[p.app];
+      return ST.map((s, i) => ({ k: i, end: i === ST.length - 1, say: `<b>${s.replace('\n', ' ')}</b> for ${A.n}: ${A.d[i]}` }));
+    },
+    paint(z, f) {
+      const A = APP[z.p.app];
+      stages(z, ST, 20, ST.map((_, i) => i === f.k ? 'cur' : i < f.k ? 'ok' : ''));
+      panel(z, 16, 100, z.W - 32, 110, ST[f.k].replace('\n', ' '), A.d[f.k], 'blue');
+      if (f.end) banner(z, z.H - 40, 'Targets first, tests second, decisions last', true);
+    }
+  });
+})();

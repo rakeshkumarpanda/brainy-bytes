@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinds of performance tests: load, stress, spike, soak and more · Performance Testing with JMeter</title>
+<meta name="description" content="types of performance testing, smoke test, load test, stress test, spike test, soak test, endurance test, breakpoint test, capacity test, scalability test, volume test, concurrency test, open and closed workload model">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=found">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=found" target="_top">Performance Testing with JMeter</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why performance matters</span><span>›</span><span>Kinds of tests</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Foundations</div>
+    <h1>Kinds of performance tests: load, stress, spike, soak and more</h1>
+    <p class="lead">Smoke, load, stress, spike, soak, breakpoint, scalability, volume and concurrency tests: the load shape of each, the question it answers, how long it runs, and how to build it in JMeter.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-types" data-topic="cheatsheet" data-h="jm-types">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#family" data-l="family"><span class="n">1</span><span class="t">One tool, many questions</span></a></li><li><a href="#load" data-l="load"><span class="n">2</span><span class="t">Load and stress tests</span></a></li><li><a href="#spike" data-l="spike"><span class="n">3</span><span class="t">Spike, soak and breakpoint tests</span></a></li><li><a href="#jm" data-l="jm"><span class="n">4</span><span class="t">How each shape is built in JMeter</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">Other names you will hear</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="family" data-l="family" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>One tool, many questions</h2>
+<div class="vt-talk" hidden>All performance tests use the same tool and the same scripts. What changes is the shape of the load over time and the question you are asking. A load test checks the normal busy hour. A stress test goes beyond it to see what breaks. A spike test jumps suddenly, like a sale opening at noon. A soak test, also called an endurance test, keeps a normal load for many hours to catch slow problems like memory leaks. A breakpoint or capacity test keeps raising the load until targets fail. A scalability test adds servers and checks that capacity grows with them. Teams also run a smoke test first: a tiny load of one to five users just to prove the script works.</div>
+<div class="cvz" data-viz="jmshape"></div>
+<div class="cv-code" data-k="pick"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-types/pick.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pick.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Always start with a smoke test of 1 to 5 users. If the script is broken at 1 user, a 1,000 user test only gives you 1,000 times the same error.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="load" data-l="load" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Load and stress tests</h2>
+<div class="vt-talk" hidden>A load test uses the expected busy hour load, held steady long enough to measure, often 30 to 60 minutes after a ramp up. Its result is a pass or fail against targets, such as 95 percent of requests under 500 milliseconds with less than 1 percent errors. A stress test goes further, in steps, to 150, 200 or 300 percent of the normal peak. It asks two questions. Which part breaks first, the database, the web servers, the network or a third party? And does the system fail politely, with clear errors, and recover when the load drops? A system that recovers by itself is called resilient.</div>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>Load test</th><th>Stress test</th></tr></thead><tbody><tr><td>Load</td><td>Expected peak, for example 100 percent</td><td>Above peak in steps, 150 to 300 percent or more</td></tr><tr><td>Question</td><td>Do we meet the targets?</td><td>What breaks first, and do we recover?</td></tr><tr><td>Length</td><td>Ramp up plus 30 to 60 minutes steady</td><td>Steps of 10 to 15 minutes each</td></tr><tr><td>Result</td><td>Pass or fail against targets</td><td>The weak part, the failure mode, the recovery time</td></tr></tbody></table></div>
+<div class="cv-code" data-k="shape"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-types/shape.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 shape.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: a lift in an office tower</div><p>A lift is rated for 10 people. A load test puts 10 people in it many times and checks it still moves at normal speed. A stress test (in a safe lab) adds people to see whether the lift refuses to move with a clear alarm, or gets stuck between floors. A good lift refuses politely and works again when people step out.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="spike" data-l="spike" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Spike, soak and breakpoint tests</h2>
+<div class="vt-talk" hidden>A spike test jumps from normal to many times normal in seconds or a minute. Think of exam results at 10 AM, a cricket final ticket sale, or a flash sale. It checks whether auto scaling reacts in time and whether queues and rate limits protect the system. A soak test holds a normal load for hours, sometimes a whole night or a weekend. Slow problems show up only then: memory that grows and never comes back, database connections that leak, log files that fill the disk. A breakpoint test, also called a capacity test, raises the load slowly and steadily until a target fails. The load at that moment is the capacity, and the gap to your expected peak is your headroom.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Test</th><th>Load shape</th><th>Typical length</th><th>What it catches</th></tr></thead><tbody><tr><td>Spike</td><td>Sudden jump, then back down</td><td>Minutes</td><td>Slow auto scaling, missing rate limits, cold caches</td></tr><tr><td>Soak or endurance</td><td>Normal load held flat</td><td>4 to 24 hours or more</td><td>Memory leaks, connection leaks, disk filling, slow drift</td></tr><tr><td>Breakpoint or capacity</td><td>Slow steady rise</td><td>Until a target fails</td><td>The real capacity and the headroom</td></tr><tr><td>Scalability</td><td>Same test with 1, 2, 4 servers</td><td>One run per size</td><td>Whether adding servers adds throughput</td></tr></tbody></table></div>
+<div class="cv-code" data-k="soak"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-types/soak.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 soak.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>A soak test that looks fine for one hour can still fail at hour seven. Graph memory and response time over the whole run, not only the final averages.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jm" data-l="jm" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>How each shape is built in JMeter</h2>
+<div class="vt-talk" hidden>In JMeter the shape comes from the thread group. The plain Thread Group has a number of threads, a ramp up time and a loop count or a duration, which is enough for smoke and load tests. For step shapes like stress tests, testers often use the free JMeter Plugins: the Concurrency Thread Group and the Ultimate Thread Group let you draw steps and holds. Since JMeter 5.5 there is also the built in Open Model Thread Group, which takes a schedule written as text, for example rate of 10 per second for 5 minutes then rate of 50 per second, so you control arrivals per second instead of users. The Thread groups chapter builds each of these.</div>
+<div class="vs"><div class="vs-h">Which thread group for which test</div><div class="tw"><table class="cvt "><thead><tr><th>Test</th><th>Built in choice</th><th>Plugin choice</th></tr></thead><tbody><tr><td>Smoke</td><td>Thread Group, 1 to 5 threads, 1 loop</td><td>Not needed</td></tr><tr><td>Load</td><td>Thread Group with ramp up and a duration</td><td>Concurrency Thread Group</td></tr><tr><td>Stress (steps)</td><td>Several Thread Groups with start delays, or Open Model Thread Group</td><td>Concurrency or Ultimate Thread Group</td></tr><tr><td>Spike</td><td>Open Model Thread Group: rate() then a higher rate()</td><td>Ultimate Thread Group</td></tr><tr><td>Soak</td><td>Thread Group with a long duration</td><td>Concurrency Thread Group</td></tr><tr><td>Breakpoint</td><td>Open Model Thread Group with a rising rate</td><td>Arrivals Thread Group</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Start with the plain Thread Group. Reach for the Open Model Thread Group or plugins when you need steps or a fixed arrival rate.</p></div>
+<div class="ml-link ga-see"><div><b>Thread groups and load shapes</b><span>Builds every one of these shapes as a real .jmx plan.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-threads" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Other names you will hear</h2>
+<div class="vt-talk" hidden>You will meet more names in job posts and the ISTQB performance testing syllabus. Volume testing checks the system with a large amount of data, such as a database with ten years of orders. Concurrency testing checks many users doing the same thing at the same moment, like everyone pressing pay at once. Configuration testing compares settings, such as two database pool sizes. Baseline and benchmark tests record numbers to compare future releases against. Component or micro benchmark tests measure one function or one API alone. All of them are planned with the same life cycle.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Name</th><th>What it checks</th></tr></thead><tbody><tr><td>Volume test</td><td>Behaviour with large amounts of data, not many users</td></tr><tr><td>Concurrency test</td><td>Many users doing the same action at the same moment</td></tr><tr><td>Configuration test</td><td>Which settings give the best performance</td></tr><tr><td>Baseline test</td><td>Numbers recorded today to compare with every later release</td></tr><tr><td>Component test</td><td>One API, query or service alone</td></tr><tr><td>Smoke test</td><td>A tiny load to prove the script and environment work</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>Interviewers often ask the difference between load, stress, spike and soak. Answer with the load shape and the question each one answers.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can name the test types. A student can draw their shapes and say what each one finds. A professional chooses the right mix for a release and builds the shapes in JMeter. An expert ties each test to a business risk and a decision, and runs them continuously.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Normal busy day, too busy, sudden rush, and a very long day are four different tests.</p></div><div class="ld-p" data-ld="college" hidden><p>Load, stress, spike, soak, breakpoint and scalability tests, each with its shape and question.</p></div><div class="ld-p" data-ld="masters" hidden><p>Choose the mix from risks, build the shapes with thread groups or the Open Model Thread Group, and read recovery.</p></div><div class="ld-p" data-ld="research" hidden><p>Continuous performance testing, chaos and load combined, capacity models that predict the breakpoint.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Name six test types.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build their shapes in JMeter.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Choose tests from business risk.</div></div></div>
+<details class="deep"><summary>Going deeper: closed and open workload models</summary><div class="deep-b"><p>In a closed model a fixed number of users loop, so when the server slows down, they send fewer requests. In an open model new users arrive at a fixed rate whatever the server does, which is closer to the real internet. A closed test can hide overload, because slow responses automatically slow the load. The Open Model Thread Group and the Constant Throughput Timer help create open style load in JMeter.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Smoke</b>: 1 to 5 users to prove the script works.</li><li><b>Load</b>: the normal peak, pass or fail against targets.</li><li><b>Stress</b>: above peak in steps, what breaks first and does it recover.</li><li><b>Spike, soak, breakpoint, scalability</b>: sudden rush, long run, rising until failure, more servers.</li><li><b>In JMeter</b>: Thread Group for most, Open Model Thread Group or plugins for steps and arrival rates.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: the numbers that matter.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: total length of a step load and spotting a leak in soak data.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-types/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-types/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-intro.html" data-topic="jm-intro"><small>Previous topic</small><b>Why performance matters</b></a><a class="next" href="./jm-metrics.html" data-topic="jm-metrics"><small>Next topic</small><b>The numbers that matter</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-types", "topic": "jm-types", "subject": "jmeter", "title": "Kinds of performance tests: load, stress, spike, soak and more", "codes": {"shape": {"src": "# Write the load shape of a stress test as steps: (users, minutes to hold)\nsteps = [(100, 10), (150, 10), (200, 10), (250, 10)]\nt = 0\nfor users, hold in steps:\n    print(f\"minute {t:3d} to {t + hold:3d}: {users} users\")\n    t += hold\nprint(\"total minutes:\", t)", "stdin": "", "out": "minute   0 to  10: 100 users\nminute  10 to  20: 150 users\nminute  20 to  30: 200 users\nminute  30 to  40: 250 users\ntotal minutes: 40"}, "pick": {"src": "# Which test answers which question?\nQUESTIONS = {\n    \"Do we meet targets at the normal busy hour?\": \"load test\",\n    \"What breaks first above normal load?\": \"stress test\",\n    \"Can we survive a sudden jump at 12 noon?\": \"spike test\",\n    \"Does memory leak after 8 hours?\": \"soak test\",\n    \"How many users before targets fail?\": \"breakpoint test\",\n    \"Do two servers give twice the throughput?\": \"scalability test\",\n}\nfor q, test in QUESTIONS.items():\n    print(f\"{test:17s} <- {q}\")", "stdin": "", "out": "load test         <- Do we meet targets at the normal busy hour?\nstress test       <- What breaks first above normal load?\nspike test        <- Can we survive a sudden jump at 12 noon?\nsoak test         <- Does memory leak after 8 hours?\nbreakpoint test   <- How many users before targets fail?\nscalability test  <- Do two servers give twice the throughput?"}, "soak": {"src": "# Memory readings every hour during a soak test, in MB. Is it leaking?\nmem = [512, 540, 566, 590, 617, 641, 668, 693]\ngrowth = [b - a for a, b in zip(mem, mem[1:])]\nprint(\"growth per hour:\", growth)\navg = sum(growth) / len(growth)\nprint(f\"average growth {avg:.1f} MB per hour\")\nprint(\"hours until 2048 MB:\", round((2048 - mem[-1]) / avg, 1))", "stdin": "", "out": "growth per hour: [28, 26, 24, 27, 24, 27, 25]\naverage growth 25.9 MB per hour\nhours until 2048 MB: 52.4"}}, "quiz": [{"lv": "e", "q": "A test that holds the normal load for 8 hours is a", "o": ["Spike test", "Soak test", "Smoke test", "Unit test"], "a": 1, "hint": "Long and flat.", "why": "It catches memory leaks and slow drift."}, {"lv": "e", "q": "What should you always run before a big load test?", "o": ["A soak test", "A smoke test with 1 to 5 users", "A stress test", "Nothing"], "a": 1, "hint": "Prove the script.", "why": "A broken script at 1 user is broken at 1,000."}, {"lv": "e", "q": "A sudden jump in users, like a sale at noon, is tested with a", "o": ["Spike test", "Volume test", "Baseline test", "Soak test"], "a": 0, "hint": "Sudden.", "why": "It checks scaling and protection during the jump."}, {"lv": "m", "q": "A stress test mainly answers", "o": ["Is the page blue", "What breaks first above normal load and does it recover", "How many bugs exist", "Is the code formatted"], "a": 1, "hint": "Beyond peak.", "why": "Failure mode and recovery are the results."}, {"lv": "m", "q": "A breakpoint test raises load until", "o": ["The tester goes home", "A target fails, which gives the capacity", "Exactly 100 users", "One hour"], "a": 1, "hint": "Find the limit.", "why": "The gap to expected peak is the headroom."}, {"lv": "m", "q": "Volume testing is about", "o": ["Many users", "Large amounts of data", "Sound volume", "Many servers"], "a": 1, "hint": "Data size.", "why": "For example a database with years of orders."}, {"lv": "m", "q": "Which built in JMeter element (since 5.5) takes a text schedule of arrival rates?", "o": ["Loop Controller", "Open Model Thread Group", "Constant Timer", "CSV Data Set"], "a": 1, "hint": "Open model.", "why": "Example: rate(10/sec) random_arrivals(5 min)."}, {"lv": "h", "q": "Why can a closed workload hide overload?", "o": ["It uses fewer servers", "When the server slows, the fixed users send fewer requests, so the load drops by itself", "It ignores errors", "It never ramps up"], "a": 1, "hint": "Feedback.", "why": "Open models keep arriving at a fixed rate."}, {"lv": "h", "q": "Doubling servers raised throughput from 400 to 560 per second. Scaling is", "o": ["Perfect", "Partial, about 70 percent of ideal", "Negative", "Unknown"], "a": 1, "hint": "Ideal would be 800.", "why": "560 / 800 = 0.7."}, {"lv": "h", "q": "A soak test shows memory rising 25 MB every hour and never dropping. The likely problem is", "o": ["Network latency", "A memory leak", "Too few threads", "A slow disk"], "a": 1, "hint": "Never comes back.", "why": "Leaks show only in long runs."}, {"lv": "x", "q": "Interview: a cricket final ticket sale opens at 10 AM. Which tests and why?", "o": ["Only a smoke test", "Smoke, a load test at the expected peak, a spike test from normal to many times normal in a minute, and a stress test to find the breaking point, plus checks that queues and rate limits work", "Only a soak test", "A unit test"], "a": 1, "hint": "Sudden rush plus limits.", "why": "Spike behaviour and recovery are the main risks."}], "calc": [{"lv": "e", "q": "A stress test has 4 steps of 15 minutes each. How long is it in minutes?", "ans": "60", "hint": "Steps times length.", "steps": ["4 steps.", "&times; 15 minutes.", "<span class=\"eq\">60 minutes<\/span>"]}, {"lv": "e", "q": "Normal peak is 200 users. A stress step at 150 percent uses how many users?", "ans": "300", "hint": "1.5 times.", "steps": ["200 users.", "&times; 1.5.", "<span class=\"eq\">300 users<\/span>"]}, {"lv": "m", "q": "Capacity is 1,200 users and the expected peak is 800. What is the headroom in percent of the peak?", "ans": "50", "hint": "Extra over peak.", "steps": ["Extra: 1,200 - 800 = 400.", "400 / 800 = 0.5.", "<span class=\"eq\">50 percent<\/span>"]}, {"lv": "m", "q": "Memory grows from 512 MB to 692 MB in 6 hours. How many MB per hour?", "ans": "30", "hint": "Change over hours.", "steps": ["Change: 180 MB.", "Over 6 hours.", "<span class=\"eq\">30 MB per hour<\/span>"]}, {"lv": "h", "q": "Memory is 692 MB and grows 30 MB per hour. The limit is 2,048 MB. After how many hours is it reached? Give 1 decimal.", "ans": "45.2", "hint": "Room left over growth.", "steps": ["Room: 2,048 - 692 = 1,356 MB.", "1,356 / 30 = 45.2.", "<span class=\"eq\">45.2 hours<\/span>"]}, {"lv": "h", "q": "One server gives 400 requests per second and three give 1,020. What is the scaling efficiency in percent?", "ans": "85", "hint": "Real over ideal.", "steps": ["Ideal: 3 &times; 400 = 1,200.", "1,020 / 1,200 = 0.85.", "<span class=\"eq\">85 percent<\/span>"]}], "assign": [{"id": "duration", "lv": "e", "title": "Length of a step load", "task": "<p>Write <code>total_minutes(steps)<\/code>. steps is a list of (users, minutes) pairs. Return the total minutes.<\/p>", "starter": "def total_minutes(steps):\n    # your code here\n    pass\n", "tests": [{"call": "total_minutes([(100, 10), (150, 10)])", "want": 20}, {"call": "total_minutes([])", "want": 0}, {"call": "total_minutes([(5, 1), (50, 30), (5, 2)])", "want": 33}], "solution": "def total_minutes(steps):\n    return sum(m for u, m in steps)\n", "hint": "Add the second item of each pair.", "why": "<p>Knowing the length lets you book the test environment and warn the team.<\/p>"}, {"id": "leak", "lv": "m", "title": "Is it leaking?", "task": "<p>Write <code>leaking(mem)<\/code>. mem is a list of memory readings taken every hour of a soak test. Return True if every reading is higher than the one before it and the last is at least 20 percent above the first, else False.<\/p>", "starter": "def leaking(mem):\n    # your code here\n    pass\n", "tests": [{"call": "leaking([500, 550, 610, 650])", "want": true}, {"call": "leaking([500, 520, 510, 530])", "want": false}, {"call": "leaking([500, 501, 502])", "want": false}, {"call": "leaking([100, 130])", "want": true}], "solution": "def leaking(mem):\n    rising = all(b > a for a, b in zip(mem, mem[1:]))\n    return rising and mem[-1] >= mem[0] * 1.2\n", "hint": "Check pairs with zip, then compare last with first.", "why": "<p>A healthy service goes up and down as garbage is collected. Steady growth with no drops is the leak pattern.<\/p>"}], "must": [["Smoke first", "1 to 5 users to prove the script and environment before any real test."], ["Load and stress", "Load: normal peak, pass or fail against targets. Stress: above peak in steps, what breaks first, does it recover."], ["Spike, soak, breakpoint", "Spike: sudden jump. Soak: hours at normal load for leaks. Breakpoint: raise until targets fail to find capacity and headroom."], ["Scalability and volume", "Scalability: more servers, more throughput? Efficiency = real over ideal. Volume: large data, not many users."], ["In JMeter", "Thread Group for smoke, load and soak. Open Model Thread Group (5.5 and later) or Concurrency and Ultimate Thread Group plugins for steps and arrival rates."]], "summary": "<p>Every performance test uses the same scripts. The load shape over time and the question you ask decide whether it is a load, stress, spike, soak, breakpoint or scalability test.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"shape": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.steps": "[(100, 10), (150, 10), (200, 10), (250, 10)]"}}, {"l": 4, "ev": "line", "d": {"G.t": "0"}}, {"l": 5, "ev": "line", "d": {"G.users": "100", "G.hold": "10"}}, {"l": 6, "ev": "line", "o": "minute   0 to  10: 100 users\n"}, {"l": 4, "ev": "line", "d": {"G.t": "10"}}, {"l": 5, "ev": "line", "d": {"G.users": "150"}}, {"l": 6, "ev": "line", "o": "minute  10 to  20: 150 users\n"}, {"l": 4, "ev": "line", "d": {"G.t": "20"}}, {"l": 5, "ev": "line", "d": {"G.users": "200"}}, {"l": 6, "ev": "line", "o": "minute  20 to  30: 200 users\n"}, {"l": 4, "ev": "line", "d": {"G.t": "30"}}, {"l": 5, "ev": "line", "d": {"G.users": "250"}}, {"l": 6, "ev": "line", "o": "minute  30 to  40: 250 users\n"}, {"l": 4, "ev": "line", "d": {"G.t": "40"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "o": "total minutes: 40\n"}], "tail": "", "err": null, "cut": false}, "pick": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.QUESTIONS": "{'Do we meet targets at the normal busy hour?': 'load test', 'What breaks first above n..."}}, {"l": 11, "ev": "line", "d": {"G.q": "'Do we meet targets at the normal busy hour?'", "G.test": "'load test'"}}, {"l": 10, "ev": "line", "o": "load test         <- Do we meet targets at the normal busy hour?\n"}, {"l": 11, "ev": "line", "d": {"G.q": "'What breaks first above normal load?'", "G.test": "'stress test'"}}, {"l": 10, "ev": "line", "o": "stress test       <- What breaks first above normal load?\n"}, {"l": 11, "ev": "line", "d": {"G.q": "'Can we survive a sudden jump at 12 noon?'", "G.test": "'spike test'"}}, {"l": 10, "ev": "line", "o": "spike test        <- Can we survive a sudden jump at 12 noon?\n"}, {"l": 11, "ev": "line", "d": {"G.q": "'Does memory leak after 8 hours?'", "G.test": "'soak test'"}}, {"l": 10, "ev": "line", "o": "soak test         <- Does memory leak after 8 hours?\n"}, {"l": 11, "ev": "line", "d": {"G.q": "'How many users before targets fail?'", "G.test": "'breakpoint test'"}}, {"l": 10, "ev": "line", "o": "breakpoint test   <- How many users before targets fail?\n"}, {"l": 11, "ev": "line", "d": {"G.q": "'Do two servers give twice the throughput?'", "G.test": "'scalability test'"}}, {"l": 10, "ev": "line", "o": "scalability test  <- Do two servers give twice the throughput?\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "soak": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.mem": "[512, 540, 566, 590, 617, 641, 668, 693]"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.growth": "[28, 26, 24, 27, 24, 27, 25]"}}, {"l": 5, "ev": "line", "o": "growth per hour: [28, 26, 24, 27, 24, 27, 25]\n"}, {"l": 6, "ev": "line", "d": {"G.avg": "25.857142857142858"}}, {"l": 7, "ev": "line", "o": "average growth 25.9 MB per hour\n"}, {"l": 7, "ev": "return", "o": "hours until 2048 MB: 52.4\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
