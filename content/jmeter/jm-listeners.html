@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listeners: read results and save them the right way · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter listeners, View Results Tree, Summary Report, Aggregate Report, median, 90% line, 95% line, 99% line, throughput, error percent, Aggregate Graph, Response Time Graph, Simple Data Writer, results file, jtl columns, latency, connect time, Browse results file, listeners in CLI mode">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=build">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=build" target="_top">Performance Testing with JMeter</a><span>›</span><span>Building test plans</span><span>›</span><span>Step 2: Logic, timing and checks</span><span>›</span><span>Listeners and results</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 4 of 4 · Building test plans</div>
+    <h1>Listeners: read results and save them the right way</h1>
+    <p class="lead">View Results Tree for debugging, the Summary and Aggregate Report columns, percentiles the JMeter way, the results file, and how to read results after a CLI run.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-listeners" data-topic="cheatsheet" data-h="jm-listeners">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a listener does</span></a></li><li><a href="#tree" data-l="tree"><span class="n">2</span><span class="t">View Results Tree: your debugger</span></a></li><li><a href="#tables" data-l="tables"><span class="n">3</span><span class="t">Summary and Aggregate Reports: read the columns</span></a></li><li><a href="#real" data-l="real"><span class="n">4</span><span class="t">A real run, and the results file</span></a></li><li><a href="#files" data-l="files"><span class="n">5</span><span class="t">Listeners and files: the right way at scale</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What a listener does</h2>
+<div class="vt-talk" hidden>Every time a sampler finishes, JMeter makes a sample result: when it started, how long it took, its label, code, success, size, latency and connect time. A listener receives these results and shows them as a tree, a table or a graph, or writes them to a file. Listeners see the samples in their scope, so a listener under the test plan sees everything. They are your window into a test, but every window costs memory and CPU. In the GUI that is fine with a few users. For real load, JMeter writes the results file with dash l and you build reports after the test.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Listener</th><th>Shows</th><th>Use it for</th></tr></thead><tbody><tr><td>View Results Tree</td><td>Every request and response in full</td><td>Debugging with 1 or 2 users only</td></tr><tr><td>Summary Report</td><td>One row per label: count, average, min, max, std dev, error %, throughput, KB/sec, avg bytes</td><td>A quick overview</td></tr><tr><td>Aggregate Report</td><td>One row per label with median, 90%, 95%, 99% lines</td><td>Percentiles for targets</td></tr><tr><td>Aggregate Graph</td><td>The Aggregate Report as a bar chart</td><td>Pictures for a report</td></tr><tr><td>Response Time Graph</td><td>Response time over time per label</td><td>Seeing slowdowns during a run</td></tr><tr><td>Simple Data Writer</td><td>Nothing on screen, only writes a results file</td><td>Saving results in the GUI</td></tr><tr><td>Generate Summary Results</td><td>Summary lines in the log and console</td><td>What CLI mode prints</td></tr><tr><td>Backend Listener</td><td>Sends numbers to InfluxDB or Graphite live</td><td>Live dashboards (Run 4)</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tree" data-l="tree" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>View Results Tree: your debugger</h2>
+<div class="vt-talk" hidden>You met View Results Tree in the first plan. The left side lists samples, green for success, red for failure. The right side has three tabs. Sampler result has the numbers. Request shows exactly what was sent, headers and body. Response data shows what came back. The drop down at the top of the list changes how the response is shown: Text, HTML, JSON, XML, and testers for CSS selectors, JSON path, regular expressions and boundaries, which are perfect for building extractors in the next section. Untick Successes or Errors to see only failures.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-run-tree.png" alt="View Results Tree during the first run: green shields for passed samples." loading="lazy"><figcaption>View Results Tree during the first run: green shields for passed samples. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<figure class="py-shot jm-shot"><img src="./img/gui-run-sample.png" alt="One sample: load time, connect time, latency, size and the response code." loading="lazy"><figcaption>One sample: load time, connect time, latency, size and the response code. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="jm-cfg"><b>Sampler result fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Load time</td><td>46</td><td>Elapsed: from just before sending to the last byte received, in ms</td></tr><tr><td>Connect Time</td><td>17</td><td>Time to open the connection, including the TLS handshake</td></tr><tr><td>Latency</td><td>41</td><td>Time to the first byte of the response</td></tr><tr><td>Size in bytes</td><td>527</td><td>Headers plus body</td></tr><tr><td>Response code</td><td>200</td><td>And the response message</td></tr></tbody></table></div></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>View Results Tree keeps every response in memory. Never leave it on in a load test, and disable it before you run in CLI mode.</div></div>
+<div class="cv-code" data-k="mem"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-listeners/mem.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 mem.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tables" data-l="tables" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Summary and Aggregate Reports: read the columns</h2>
+<div class="vt-talk" hidden>The Summary Report and the Aggregate Report are tables with one row per label and a TOTAL row. The Aggregate Report is the one to learn by heart, because it has the percentiles. The 90 percent line means 90 percent of samples were this fast or faster. The median is the 50 percent line. The average is pulled up by a few slow samples, which is why targets are written with percentiles. Throughput is the number of samples divided by the time from the first sample start to the last sample end. Use the animation to fill a row yourself.</div>
+<div class="cvz" data-viz="jmagg"></div>
+<figure class="py-shot jm-shot"><img src="./img/gui-run-summary.png" alt="The Summary Report of the first run." loading="lazy"><figcaption>The Summary Report of the first run. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="tw"><table class="cvt "><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody><tr><td># Samples</td><td>How many samples had this label</td></tr><tr><td>Average</td><td>Sum of elapsed times divided by the count, in ms</td></tr><tr><td>Median</td><td>Half the samples were faster than this</td></tr><tr><td>90% Line, 95% Line, 99% Line</td><td>This share of samples was this fast or faster</td></tr><tr><td>Min, Max</td><td>Fastest and slowest sample</td></tr><tr><td>Std. Dev.</td><td>How spread out the times are (Summary Report)</td></tr><tr><td>Error %</td><td>Failed samples over all samples</td></tr><tr><td>Throughput</td><td>Samples per second (or minute) from first start to last end</td></tr><tr><td>Received KB/sec, Sent KB/sec</td><td>Network traffic</td></tr><tr><td>Avg. Bytes</td><td>Average response size (Summary Report)</td></tr></tbody></table></div>
+<div class="cv-code" data-k="agg"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-listeners/agg.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 agg.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>The numbers that matter</b><span>Foundations 2.1 explains percentiles and throughput with pictures.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-metrics" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>A real run, and the results file</h2>
+<div class="vt-talk" hidden>Here is a real run of 5 users for 10 loops. The search request waits a random time between 40 and 220 milliseconds and has a Duration Assertion of 200 milliseconds, so some searches fail and the percentiles spread out. The plan also has a Summary Report listener with a file name, so it writes summary dot csv while the test runs, just like dash l does. The table below is worked out from the results file in the same way as the Aggregate Report. Compare the average and the 90 percent line of Search: the 90 percent line is much higher, which is the real experience of the slower users.</div>
+<div class="jm-plan"><div class="jm-plan-h">Five users, ten loops, two labels</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Results for reports</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product list</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Search</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Faster than 200 ms</b><small>Duration Assertion</small></span></li></ul></li><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Think time 100 ms</b><small>Constant Timer</small></span></li></ul></li><li class="jt-listen"><span class="jt-n"><i class="jt-i" title="Listener"></i><b>Summary Report</b><small>Summary Report</small></span></li><li class="jt-listen jt-off"><span class="jt-n"><i class="jt-i" title="Listener"></i><b>View Results Tree</b><small>View Results Tree</small></span></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Search</b> Waits 40 to 220 ms at random. A Duration Assertion of 200 ms fails the slowest ones.</li><li><b>Summary Report</b> With the filename summary.csv it saves every sample while the test runs.</li><li><b>View Results Tree</b> Disabled for the run.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-listeners/listen.jmx" download>Download listen.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t listen.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 100 samples in 7.6 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t listen.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using listen.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =    100 in 00:00:05 =   19.5/s Avg:    78 Min:    21 Max:   241 Err:     4 (4.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Product list</td><td>50</td><td>22</td><td>22</td><td>22</td><td>23</td><td>55</td><td>21</td><td>55</td><td>0.00%</td><td>10.8/sec</td></tr><tr><td>Search</td><td>50</td><td>134</td><td>131</td><td>198</td><td>214</td><td>241</td><td>63</td><td>241</td><td>8.00%</td><td>10.5/sec</td></tr><tr><td>TOTAL</td><td>100</td><td>78</td><td>55</td><td>181</td><td>198</td><td>219</td><td>21</td><td>241</td><td>4.00%</td><td>20.4/sec</td></tr></tbody></table></div><div class="jm-fails"><b>Failed samples in this run</b><ul><li><b>Search</b> code 200: The operation lasted too long: It took 210 milliseconds, but should not have lasted longer than 200 milliseconds.</li><li><b>Search</b> code 200: The operation lasted too long: It took 214 milliseconds, but should not have lasted longer than 200 milliseconds.</li><li><b>Search</b> code 200: The operation lasted too long: It took 219 milliseconds, but should not have lasted longer than 200 milliseconds.</li><li><b>Search</b> code 200: The operation lasted too long: It took 241 milliseconds, but should not have lasted longer than 200 milliseconds.</li></ul></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="jm-cfg"><b>Results file (.jtl CSV) columns</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>timeStamp</td><td>1764748800000</td><td>Start time in epoch milliseconds</td></tr><tr><td>elapsed</td><td>46</td><td>Response time in ms</td></tr><tr><td>label</td><td>Product list</td><td>Sampler name</td></tr><tr><td>responseCode, responseMessage</td><td>200, OK</td><td>From the server</td></tr><tr><td>threadName</td><td>Shoppers 1-3</td><td>Which virtual user</td></tr><tr><td>success, failureMessage</td><td>false, The operation lasted too long</td><td>Assertion result</td></tr><tr><td>bytes, sentBytes</td><td>527, 118</td><td>Received and sent</td></tr><tr><td>grpThreads, allThreads</td><td>5, 5</td><td>Active threads at that moment</td></tr><tr><td>Latency, IdleTime, Connect</td><td>41, 0, 17</td><td>First byte, idle time, connect time</td></tr></tbody></table></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="files" data-l="files" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Listeners and files: the right way at scale</h2>
+<div class="vt-talk" hidden>Here is the professional habit. During a load test, run in CLI mode with no listeners in the plan, or with all of them disabled, and write samples with dash l. After the test, open JMeter, add any listener, click Browse next to Filename and pick the results file. The listener reads the file and draws the table or graph as if it had watched the run. Even better, build the HTML dashboard from the file with dash g, which you will learn in Run 2. The Configure button next to the file name chooses which fields are saved.</div>
+<div class="walk"><div class="walk-h"><span>Look at a results file after the test</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Run the test: <code>jmeter -n -t plan.jmx -l results.jtl</code>.</li><li>Open the JMeter GUI. Right click Test Plan, Add, Listener, <b>Aggregate Report</b>.</li><li>Click <b>Browse</b> next to Filename and choose results.jtl. The table fills in.</li><li>Add a <b>Response Time Graph</b> the same way to see times over the run.</li><li>Click <b>Save Table Data</b> in the Aggregate Report to export it as CSV.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>In CLI mode, listeners in the plan still receive every sample. Disabled listeners cost nothing. Use dash l for the results and keep the plan free of heavy listeners.</div></div>
+<div class="ml-link ga-see"><div><b>The HTML dashboard</b><span>Run 2: one command turns a results file into a full report.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-report" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner watches View Results Tree. A student reads the Aggregate Report and explains every column. A professional runs with no listeners, saves a results file, and loads it into listeners or the dashboard afterwards. An expert streams live numbers with the Backend Listener and keeps raw results for later comparison.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>View Results Tree to see each request.</p></div><div class="ld-p" data-ld="college" hidden><p>Summary and Aggregate Reports, percentiles, error percent, throughput.</p></div><div class="ld-p" data-ld="masters" hidden><p>No listeners during load, -l results file, listeners and dashboards built afterwards.</p></div><div class="ld-p" data-ld="research" hidden><p>Live metrics with the Backend Listener, raw results stored for trend analysis.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read every column of the Aggregate Report.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Load a results file into a listener.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run without listeners and compare JMeter CPU use.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Listeners</b> show or save sample results in their scope.</li><li><b>View Results Tree</b> is for debugging only: it keeps everything in memory.</li><li><b>Aggregate Report</b>: average, median, 90/95/99% lines, min, max, error %, throughput.</li><li><b>Percentile</b> in the Aggregate Report: the value at rank round(p &times; n).</li><li><b>At scale</b>: no listeners, -l results.jtl, then Browse in a listener or build the dashboard.</li></ol><p class="rc-next"><b>Next:</b> Data 1.1: CSV data and functions.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: an Aggregate Report row and the 90% line.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-listeners/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-listeners/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-assert.html" data-topic="jm-assert"><small>Previous topic</small><b>Assertions</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-listeners", "topic": "jm-listeners", "subject": "jmeter", "title": "Listeners: read results and save them the right way", "codes": {"agg": {"src": "# Build an Aggregate Report row from raw samples, the way JMeter does\nsamples = [120, 95, 140, 110, 900, 130, 105, 160, 98, 115]   # ms\nfailed = 1\nseconds = 5.0                     # first start to last end\ns = sorted(samples)\nn = len(s)\ndef line(p):                      # JMeter rank: round(p x n), at least 1\n    return s[max(1, round(p / 100 * n)) - 1]\nprint(\"samples :\", n)\nprint(\"average :\", sum(s) / n)\nprint(\"median  :\", line(50))\nprint(\"90% line:\", line(90))\nprint(\"min, max:\", s[0], s[-1])\nprint(\"error % :\", 100 * failed / n)\nprint(\"throughput per second:\", n / seconds)", "stdin": "", "out": "samples : 10\naverage : 197.3\nmedian  : 115\n90% line: 160\nmin, max: 95 900\nerror % : 10.0\nthroughput per second: 2.0"}, "mem": {"src": "# Why View Results Tree is dangerous under load: it keeps every response in memory\nrps, minutes, body_kb = 200, 10, 20\nsamples = rps * 60 * minutes\nprint(f\"{samples:,} samples x {body_kb} KB = {samples * body_kb / 1024 / 1024:,.1f} GB kept in the heap\")", "stdin": "", "out": "120,000 samples x 20 KB = 2.3 GB kept in the heap"}}, "quiz": [{"lv": "e", "q": "Which listener shows the full request and response?", "o": ["Summary Report", "View Results Tree", "Aggregate Graph", "Simple Data Writer"], "a": 1, "hint": "The tree.", "why": "Debug only."}, {"lv": "e", "q": "Which listener has the 90% Line column?", "o": ["Summary Report", "Aggregate Report", "View Results Tree", "Response Time Graph"], "a": 1, "hint": "Aggregate.", "why": "Also 95% and 99%."}, {"lv": "e", "q": "Latency in JMeter means", "o": ["Time to the last byte", "Time to the first byte", "Connect time only", "Think time"], "a": 1, "hint": "First byte.", "why": "Elapsed is to the last byte."}, {"lv": "m", "q": "90% Line is 800 ms. This means", "o": ["90 samples took 800 ms", "90 percent of samples took 800 ms or less", "The average is 800", "10 percent failed"], "a": 1, "hint": "Percentile.", "why": "10 percent were slower."}, {"lv": "m", "q": "Why can the average be misleading?", "o": ["It is always wrong", "A few very slow samples pull it up, hiding what most users saw", "It ignores errors", "It is in seconds"], "a": 1, "hint": "Outliers.", "why": "Use percentiles for targets."}, {"lv": "m", "q": "How do you see an Aggregate Report for a CLI run?", "o": ["You cannot", "Add the listener in the GUI and Browse to the results file", "Run again in the GUI", "Open the jmx"], "a": 1, "hint": "Load the file.", "why": "Or build the HTML dashboard."}, {"lv": "m", "q": "Throughput in the Aggregate Report is samples divided by", "o": ["Threads", "Time from the first sample start to the last sample end", "Average time", "Loop count"], "a": 1, "hint": "Wall clock.", "why": "From the JMeter glossary."}, {"lv": "h", "q": "A test of 200 per second for 10 minutes with View Results Tree on. Main risk?", "o": ["Nothing", "JMeter runs out of heap and slows down, so the results lie", "More errors on the server", "Smaller files"], "a": 1, "hint": "Memory.", "why": "Disable it."}, {"lv": "h", "q": "10 samples, JMeter rank for the 90% line is", "o": ["9", "10", "1", "5"], "a": 0, "hint": "round(0.9 &times; 10).", "why": "The 9th smallest value."}, {"lv": "h", "q": "allThreads in a results file is", "o": ["Total threads ever", "Active threads in all groups when the sample was taken", "Failed threads", "Thread name"], "a": 1, "hint": "Active at that moment.", "why": "Plot it against response time."}, {"lv": "x", "q": "Interview: what do you report after a load test?", "o": ["Only the average", "Per transaction: samples, median, 90/95/99 percentiles against targets, error % and reasons, throughput, and how they changed with load", "Only errors", "The jmx file"], "a": 1, "hint": "Percentiles, errors, throughput.", "why": "Always against targets."}], "calc": [{"lv": "e", "q": "10 samples in 4 s. Throughput per second?", "ans": "2.5", "hint": "Samples over time.", "steps": ["10.", "/ 4.", "<span class=\"eq\">2.5 per second<\/span>"]}, {"lv": "e", "q": "Times 100, 200, 300. Average?", "ans": "200", "hint": "Sum over count.", "steps": ["600.", "/ 3.", "<span class=\"eq\">200 ms<\/span>"]}, {"lv": "m", "q": "20 samples sorted. Rank of the 90% line?", "ans": "18", "hint": "round(0.9 &times; 20).", "steps": ["0.9 &times; 20 = 18.", "round(18) = 18.", "<span class=\"eq\">18th value<\/span>"]}, {"lv": "m", "q": "7 samples. Rank of the 95% line?", "ans": "7", "hint": "round(0.95 &times; 7).", "steps": ["0.95 &times; 7 = 6.65.", "round = 7.", "<span class=\"eq\">7th, the maximum<\/span>"]}, {"lv": "h", "q": "Times 95, 98, 105, 110, 115, 120, 130, 140, 160, 900. 90% line?", "ans": "160", "hint": "Rank 9.", "steps": ["Sorted already, n = 10.", "round(0.9 &times; 10) = 9.", "<span class=\"eq\">9th value = 160 ms<\/span>"]}, {"lv": "h", "q": "Same data. Average? 1 decimal.", "ans": "197.3", "hint": "Sum over count.", "steps": ["Sum = 1,973.", "/ 10.", "<span class=\"eq\">197.3 ms, pulled up by the 900<\/span>"]}], "assign": [{"id": "row", "lv": "m", "title": "An Aggregate Report row", "task": "<p>Write <code>row(times, failed, seconds)<\/code> that returns a dictionary with keys <code>samples<\/code>, <code>avg<\/code> (1 decimal), <code>median<\/code>, <code>p90<\/code> (JMeter rank round(p &times; n), at least 1), <code>error<\/code> (percent, 2 decimals) and <code>tput<\/code> (per second, 1 decimal).<\/p>", "starter": "def row(times, failed, seconds):\n    # your code here\n    pass\n", "tests": [{"call": "row([120, 95, 140, 110, 900, 130, 105, 160, 98, 115], 1, 5)", "want": {"samples": 10, "avg": 197.3, "median": 115, "p90": 160, "error": 10.0, "tput": 2.0}}], "solution": "def row(times, failed, seconds):\n    s = sorted(times)\n    n = len(s)\n    def line(p):\n        return s[max(1, round(p / 100 * n)) - 1]\n    return {\"samples\": n, \"avg\": round(sum(s) / n, 1), \"median\": line(50), \"p90\": line(90),\n            \"error\": round(100 * failed / n, 2), \"tput\": round(n / seconds, 1)}\n", "hint": "Sort once, then read ranks.", "why": "<p>Exactly the columns you read after every test.<\/p>"}, {"id": "pline", "lv": "e", "title": "Any percentile line", "task": "<p>Write <code>pline(times, p)<\/code> that returns the p percent line with the JMeter rank: sort, rank = round(p / 100 * n) but at least 1, return the value at that rank.<\/p>", "starter": "def pline(times, p):\n    # your code here\n    pass\n", "tests": [{"call": "pline([5, 1, 3, 2, 4], 50)", "want": 2}, {"call": "pline([10, 20, 30, 40], 90)", "want": 40}, {"call": "pline([7], 99)", "want": 7}, {"call": "pline([3, 1, 2], 1)", "want": 1}], "solution": "def pline(times, p):\n    s = sorted(times)\n    return s[max(1, round(p / 100 * len(s))) - 1]\n", "hint": "Python round uses round half to even, which is fine for these tests.", "why": "<p>JMeter uses Math.round, which rounds halves up. The two can differ only when p &times; n ends in .5.<\/p>"}], "must": [["Listeners", "View Results Tree (debug), Summary Report, Aggregate Report, Aggregate Graph, Response Time Graph, Simple Data Writer, Backend Listener."], ["Sample fields", "Elapsed (to last byte), latency (first byte), connect time, bytes, code, success, threadName, allThreads."], ["Aggregate Report", "Samples, average, median, 90/95/99% lines, min, max, error %, throughput, KB/sec. Percentile = value at rank round(p x n)."], ["At scale", "No heavy listeners during load. -l results.jtl, then Browse in a listener or build the HTML dashboard."], ["Memory", "View Results Tree keeps every response in memory. Disable it with Ctrl+T before load."]], "summary": "<p>Debug with View Results Tree and few users. Read percentiles in the Aggregate Report. At scale, save a results file and build tables and graphs from it after the run.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"agg": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.samples": "[120, 95, 140, 110, 900, 130, 105, 160, 98, 115]"}}, {"l": 4, "ev": "line", "d": {"G.failed": "1"}}, {"l": 5, "ev": "line", "d": {"G.seconds": "5.0"}}, {"l": 6, "ev": "line", "d": {"G.s": "[95, 98, 105, 110, 115, 120, 130, 140, 160, 900]"}}, {"l": 7, "ev": "line", "d": {"G.n": "10"}}, {"l": 9, "ev": "line", "d": {"G.line": "<function line>"}}, {"l": 10, "ev": "line", "o": "samples : 10\n"}, {"l": 11, "ev": "line", "o": "average : 197.3\n"}, {"l": 7, "ev": "call", "s": ["module", "line()"], "d": {"L.p": "50"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"L.p": null}, "o": "median  : 115\n"}, {"l": 7, "ev": "call", "s": ["module", "line()"], "d": {"L.p": "90"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.p": null}, "o": "90% line: 160\n"}, {"l": 14, "ev": "line", "o": "min, max: 95 900\n"}, {"l": 15, "ev": "line", "o": "error % : 10.0\n"}, {"l": 15, "ev": "return", "o": "throughput per second: 2.0\n"}], "tail": "", "err": null, "cut": false}, "mem": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.rps": "200", "G.minutes": "10", "G.body_kb": "20"}}, {"l": 4, "ev": "line", "d": {"G.samples": "120000"}}, {"l": 4, "ev": "return", "o": "120,000 samples x 20 KB = 2.3 GB kept in the heap\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

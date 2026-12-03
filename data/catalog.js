@@ -14164,6 +14164,24 @@ function jmBuildModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-listeners", title: "Listeners: read results and save them the right way", emoji: "2.4", page: "content/jmeter/jm-listeners.html",
+        summary: "Read every column of the JMeter reports and keep listeners out of load tests.",
+        keywords: ["View Results Tree", "Aggregate Report", "90% line", "results file", "throughput"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a listener does", emoji: "", group: "Lesson", keywords: ["listener", "sample result", "View Results Tree", "Summary Report", "Aggregate Report", "Simple Data Writer"] },
+        { id: "tree", title: "View Results Tree: your debugger", emoji: "", group: "Lesson", keywords: ["View Results Tree", "Sampler result", "Request tab", "Response data", "load time", "latency", "connect time", "renderers"] },
+        { id: "tables", title: "Summary and Aggregate Reports: read the columns", emoji: "", group: "Lesson", keywords: ["Aggregate Report columns", "median", "90% line", "95% line", "99% line", "throughput", "error %", "std dev", "percentile"] },
+        { id: "real", title: "A real run, and the results file", emoji: "", group: "Lesson", keywords: ["real run", "results file", "jtl columns", "summary.csv", "timeStamp", "elapsed", "allThreads"] },
+        { id: "files", title: "Listeners and files: the right way at scale", emoji: "", group: "Lesson", keywords: ["results file", "Browse", "Configure save fields", "CLI mode listeners", "Save Table Data", "after the test"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

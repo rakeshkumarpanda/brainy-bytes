@@ -850,3 +850,57 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 2.4  How the Aggregate Report turns samples into one row
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { pct, rank, r0 } = JMZ;
+  const { banner } = CYP;
+  trace('jmagg', {
+    title: 'From samples to one Aggregate Report row',
+    sub: 'Type the response times of one label in ms, put an x after a time to mark a failed sample, and give the seconds from the first start to the last end. Each step fills one column.',
+    W: 660, H: 330,
+    params: [
+      { k: 'times', label: 'Response times in ms (x marks a failure)', type: 'text', v: '120 95 140 110 900x 130 105 160 98 115' },
+      { k: 'secs', label: 'Seconds from first start to last end', type: 'range', v: 5, min: 1, max: 60, step: 1 }
+    ],
+    tips: [{ t: 'Play it: one slow failure moves the average but not the median.', play: true }, { t: 'Remove the slow one.', set: { times: '120 95 140 110 130 105 160 98 115' }, play: true }],
+    frames(p) {
+      const raw = String(p.times).split(/[\s,]+/).filter(Boolean);
+      const xs = raw.map(s => ({ v: parseFloat(s), bad: /x$/i.test(s) })).filter(o => isFinite(o.v));
+      const n = xs.length || 1, vals = xs.map(o => o.v), sorted = vals.slice().sort((a, b) => a - b);
+      const avg = vals.reduce((a, b) => a + b, 0) / n, err = xs.filter(o => o.bad).length;
+      const cols = [
+        ['# Samples', `${xs.length}`, `There are ${xs.length} samples.`],
+        ['Average', `${r0(avg)}`, `Average = sum / count = ${r0(vals.reduce((a, b) => a + b, 0))} / ${n} = <b>${r0(avg)} ms</b>.`],
+        ['Median', `${pct(sorted, 50)}`, `Sort the times. The median is the value at rank round(0.5 &times; ${n}) = ${rank(50, n)}: <b>${pct(sorted, 50)} ms</b>. Half the users were faster.`],
+        ['90% Line', `${pct(sorted, 90)}`, `90% Line: rank round(0.9 &times; ${n}) = ${rank(90, n)}, so <b>${pct(sorted, 90)} ms</b>. 90 percent of samples took this long or less.`],
+        ['Min / Max', `${sorted[0]} / ${sorted[sorted.length - 1]}`, `Fastest ${sorted[0]} ms, slowest ${sorted[sorted.length - 1]} ms.`],
+        ['Error %', `${(100 * err / n).toFixed(2)}%`, `${err} failed of ${n}, so Error % = <b>${(100 * err / n).toFixed(2)}%</b>.`],
+        ['Throughput', `${(n / +p.secs).toFixed(1)}/sec`, `Throughput = samples / time from first start to last end = ${n} / ${p.secs} s = <b>${(n / +p.secs).toFixed(1)} per second</b>.`]
+      ];
+      const fr = [{ k: -1, cols, sorted, say: 'Every listener row is worked out from the same sample records: time, label, success, bytes and so on.' }];
+      cols.forEach((c, i) => fr.push({ k: i, cols, sorted, say: c[2] }));
+      fr[fr.length - 1].end = true;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, s = f.sorted, mx = Math.max(1, ...s);
+      const bw = Math.min(40, (z.W - 40) / Math.max(1, s.length));
+      s.forEach((v, i) => {
+        const h = 110 * v / mx;
+        MLZ.rr(z.g, 20 + i * bw, 130 - h, bw - 4, h, 3, { fill: CYP.tint(z, 'blue', 0.45), stroke: c.line });
+      });
+      D.text(z.g, 'sorted response times', 20, 148, { s: 11, c: c.ink2 });
+      f.cols.forEach((col, i) => {
+        const x = 20 + (i % 4) * 158, y = 166 + Math.floor(i / 4) * 56, on = i <= f.k;
+        MLZ.rr(z.g, x, y, 148, 46, 8, { fill: on ? CYP.tint(z, 'green', i === f.k ? 0.4 : 0.18) : c.surf, stroke: c.line });
+        D.text(z.g, col[0], x + 10, y + 18, { s: 11.5, b: true, c: c.ink2 });
+        D.text(z.g, on ? col[1] : '?', x + 10, y + 37, { s: 14, b: true, c: c.ink });
+      });
+      if (f.end) banner(z, z.H - 34, 'One row of the Aggregate Report', true);
+    }
+  });
+})();

@@ -68,6 +68,7 @@ def gotcha(text):
 ICON = {
     'TestPlan': ('plan', 'Test Plan'), 'ThreadGroup': ('users', 'Thread Group'), 'SetupThreadGroup': ('users', 'setUp Thread Group'),
     'PostThreadGroup': ('users', 'tearDown Thread Group'), 'OpenModelThreadGroup': ('users', 'Open Model Thread Group'),
+    'com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup': ('users', 'Concurrency Thread Group'),
     'HTTPSamplerProxy': ('sampler', 'HTTP Request'), 'JSR223Sampler': ('sampler', 'JSR223 Sampler'), 'DebugSampler': ('sampler', 'Debug Sampler'),
     'JDBCSampler': ('sampler', 'JDBC Request'), 'ConfigTestElement': ('config', 'HTTP Request Defaults'), 'HeaderManager': ('config', 'HTTP Header Manager'),
     'CookieManager': ('config', 'HTTP Cookie Manager'), 'CacheManager': ('config', 'HTTP Cache Manager'), 'CSVDataSet': ('config', 'CSV Data Set Config'),
