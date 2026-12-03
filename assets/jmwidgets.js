@@ -746,3 +746,59 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 2.2  Timers: think time between requests, and what it does to the request rate
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const T = { constant: 'Constant Timer', uniform: 'Uniform Random Timer', gauss: 'Gaussian Random Timer', poisson: 'Poisson Random Timer' };
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function delay(p, r) {
+    const base = +p.base, rand = +p.rand;
+    if (p.kind === 'constant') return base;
+    if (p.kind === 'uniform') return base + r() * rand;
+    if (p.kind === 'gauss') { const g = Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()); return Math.max(0, base + g * rand); }
+    let L = Math.exp(-rand / 100), k = 0, q = 1; do { k++; q *= r(); } while (q > L && k < 1000); return base + (k - 1) * 100;
+  }
+  trace('jmtimer', {
+    title: 'Think time: one user on a timeline',
+    sub: 'A timer pauses the thread before each sampler in its scope. Choose the timer and its numbers and watch six requests of one user. The rate of the whole test follows from it.',
+    W: 660, H: 340,
+    params: [
+      { k: 'kind', label: 'Timer', type: 'select', v: 'uniform', opts: Object.entries(T) },
+      { k: 'base', label: 'Constant delay or offset (ms)', type: 'range', v: 1000, min: 0, max: 3000, step: 250 },
+      { k: 'rand', label: 'Random range, deviation or lambda (ms)', type: 'range', v: 1000, min: 0, max: 2000, step: 250 },
+      { k: 'resp', label: 'Server response time (ms)', type: 'range', v: 300, min: 50, max: 2000, step: 50 },
+      { k: 'users', label: 'Threads (users)', type: 'range', v: 50, min: 10, max: 500, step: 10 }
+    ],
+    tips: [{ t: 'Play it with a Uniform Random Timer.', play: true }, { t: 'No think time: the same 50 users hit much harder.', set: { base: 0, rand: 0 }, play: true }],
+    frames(p) {
+      const r = rng(7), fr = [], ev = [];
+      let t = 0;
+      for (let i = 0; i < 6; i++) {
+        const d = Math.round(delay(p, r));
+        ev.push({ t0: t, d, r: +p.resp });
+        t += d + +p.resp;
+        fr.push({ n: i + 1, ev: ev.slice(), say: `Request ${i + 1}: the ${T[p.kind]} waits <b>${d} ms</b>, then the sampler takes ${p.resp} ms.` });
+      }
+      const cycle = t / 6, rate = +p.users * 1000 / cycle;
+      fr.push({ n: 6, ev: ev.slice(), end: true, rate, say: `On average one cycle takes ${Math.round(cycle)} ms (think time plus response). So ${p.users} users send about <b>${rate.toFixed(1)} requests per second</b>. Formula: rate = users &times; 1000 / (think + response).` });
+      fr.total = t;
+      return fr;
+    },
+    paint(z, f, fr) {
+      const c = z.col, W = z.W - 40, sc = W / Math.max(1, fr.total || 1);
+      D.text(z.g, 'time', 16, 22, { s: 11, c: c.ink2 });
+      f.ev.forEach((e, i) => {
+        const y = 36 + i * 34, x0 = 20 + e.t0 * sc, xd = x0 + e.d * sc;
+        MLZ.rr(z.g, x0, y, Math.max(2, e.d * sc), 22, 5, { fill: CYP.tint(z, 'yellow', 0.45), stroke: c.line });
+        MLZ.rr(z.g, xd, y, Math.max(2, e.r * sc), 22, 5, { fill: CYP.tint(z, 'blue', 0.45), stroke: c.line });
+        D.text(z.g, `${e.d} ms`, Math.min(x0 + 4, z.W - 120), y + 15, { s: 11, c: c.ink });
+      });
+      D.text(z.g, 'yellow = timer pause, blue = request', 20, 254, { s: 12, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, `${f.rate.toFixed(1)} requests per second from ${z.p.users} users`, true);
+    }
+  });
+})();

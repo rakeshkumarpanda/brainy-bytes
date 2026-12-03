@@ -14127,6 +14127,25 @@ function jmBuildModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-timers", title: "Timers: think time, pacing and target rates", emoji: "2.2", page: "content/jmeter/jm-timers.html",
+        summary: "Add realistic think time and hold a target request rate with timers.",
+        keywords: ["think time", "Constant Throughput Timer", "Uniform Random Timer", "timer scope", "Synchronizing Timer"],
+        minutes: 35, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why real users need think time", emoji: "", group: "Lesson", keywords: ["think time", "pacing", "request rate", "Little's law", "realistic load"] },
+        { id: "scope", title: "Where a timer acts: scope rules", emoji: "", group: "Lesson", keywords: ["timer scope", "before each sampler", "timers add up", "Flow Control Action"] },
+        { id: "kinds", title: "The timers you can choose", emoji: "", group: "Lesson", keywords: ["Constant Timer", "Uniform Random Timer", "Gaussian Random Timer", "Poisson Random Timer", "JSR223 Timer"] },
+        { id: "ctt", title: "Constant Throughput Timer: aim for a rate", emoji: "", group: "Lesson", keywords: ["Constant Throughput Timer", "samples per minute", "calculation mode", "target rate"] },
+        { id: "precise", title: "Precise Throughput Timer and better choices", emoji: "", group: "Lesson", keywords: ["Precise Throughput Timer", "throughput period", "schedule", "Open Model"] },
+        { id: "sync", title: "Synchronizing Timer: everybody at once", emoji: "", group: "Lesson", keywords: ["Synchronizing Timer", "spike", "simultaneous users", "timeout"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
