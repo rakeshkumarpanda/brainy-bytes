@@ -1806,3 +1806,74 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.1  clap parsing: the shell splits the words, then each word is matched to a field
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const FIELDS = [['name', 'String', 'required, position 1'], ['times', 'u8', '-t, --times, default 1'], ['shout', 'bool', '--shout, default false']];
+  trace('rsargs', {
+    title: 'How clap reads a command line',
+    sub: 'Type a command for the greet program from the lesson. The shell splits it into words (quotes keep spaces together), then clap matches each word to a field of the Cli struct, checks the types and fills in defaults.',
+    W: 660, H: 380,
+    params: [{ k: 'cmd', label: 'Command', type: 'text', v: 'greet Asha --times 2 --shout' }],
+    tips: [
+      { t: 'All three arguments.', set: { cmd: 'greet Asha --times 2 --shout' }, play: true },
+      { t: 'Quotes and a short option, shout left at its default.', set: { cmd: 'greet "Asha Rao" -t 3' }, play: true },
+      { t: 'A value of the wrong type.', set: { cmd: 'greet Asha --times many' }, play: true },
+      { t: 'The required name is missing.', set: { cmd: 'greet --shout' }, play: true }
+    ],
+    frames(p) {
+      const words = (String(p.cmd).match(/"[^"]*"|'[^']*'|\S+/g) || []).map(w => w.replace(/^["']|["']$/g, ''));
+      const args = words.slice(1);
+      const val = { name: null, times: null, shout: null };
+      const fr = [{ words, i: -1, val: { ...val }, say: `The shell splits the line into ${words.length} words. args[0] = ${words[0] || '(empty)'} is the program, clap looks at the other ${args.length}.` }];
+      const stop = (i, msg) => { fr.push({ words, i, val: { ...val }, end: true, ok: false, err: msg, say: `${msg} clap prints this with a usage line and exits with code 2. Your main never runs.` }); return fr; };
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i], wi = i + 1;
+        if (a === '--help' || a === '-h') { fr.push({ words, i: wi, val: { ...val }, end: true, ok: true, help: true, say: '--help: clap prints the help page built from your doc comments and exits with code 0.' }); return fr; }
+        if (a === '--shout') { val.shout = 'true'; fr.push({ words, i: wi, val: { ...val }, hot: 'shout', say: '--shout is a flag, it takes no value. shout = true.' }); continue; }
+        if (a === '--times' || a === '-t') {
+          const v = args[i + 1];
+          if (v === undefined) return stop(wi, `error: a value is required for '--times <TIMES>' but none was supplied.`);
+          if (!/^\d+$/.test(v) || +v > 255) return stop(wi + 1, `error: invalid value '${v}' for '--times <TIMES>': ${/^\d+$/.test(v) ? 'number too large to fit in target type' : 'invalid digit found in string'}.`);
+          val.times = v; fr.push({ words, i: wi + 1, val: { ...val }, hot: 'times', say: `${a} takes the next word as its value. "${v}" parses as a u8, so times = ${v}.` }); i++; continue;
+        }
+        if (a.startsWith('-')) return stop(wi, `error: unexpected argument '${a}' found.`);
+        if (val.name === null) { val.name = `"${a}"`; fr.push({ words, i: wi, val: { ...val }, hot: 'name', say: `"${a}" does not start with a dash, so it fills the first positional field: name.` }); continue; }
+        return stop(wi, `error: unexpected argument '${a}' found.`);
+      }
+      if (val.name === null) return stop(-1, 'error: the following required arguments were not provided: <NAME>.');
+      const filled = [];
+      if (val.times === null) { val.times = '1'; filled.push('times = 1'); }
+      if (val.shout === null) { val.shout = 'false'; filled.push('shout = false'); }
+      if (filled.length) fr.push({ words, i: -1, val: { ...val }, say: `Defaults fill the rest: ${filled.join(', ')}.` });
+      fr.push({ words, i: -1, val: { ...val }, end: true, ok: true, say: `Cli {{ name: ${val.name}, times: ${val.times}, shout: ${val.shout} }} is ready, and main prints the greeting ${val.times} time${val.times === '1' ? '' : 's'}.`.replace('{{', '{').replace('}}', '}') });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'words from the shell', 16, 24, { s: 11.5, b: true, c: c.ink2 });
+      let x = 16;
+      f.words.slice(0, 8).forEach((w, i) => {
+        const t = w.length > 12 ? w.slice(0, 11) + '…' : w, wd = Math.max(46, t.length * 8 + 18);
+        if (x + wd > z.W - 16) return;
+        MLZ.rr(z.g, x, 34, wd, 30, 6, { fill: i === 0 ? c.bg : f.i === i ? CYP.tint(z, 'yellow', 0.5) : c.surf, stroke: c.ink2, w: 1 });
+        D.text(z.g, t, x + 9, 54, { s: 11.5, mono: true, c: i === 0 ? c.ink2 : c.ink });
+        D.text(z.g, `[${i}]`, x + 4, 80, { s: 10, mono: true, c: c.ink2 });
+        x += wd + 8;
+      });
+      D.text(z.g, 'struct Cli', 16, 118, { s: 11.5, b: true, mono: true, c: c.ink2 });
+      FIELDS.forEach(([k, ty, how], i) => {
+        const y = 128 + i * 52, v = f.val[k];
+        MLZ.rr(z.g, 16, y, 628, 42, 8, { fill: f.hot === k ? CYP.tint(z, 'green', 0.35) : v !== null ? CYP.tint(z, 'blue', 0.12) : c.surf, stroke: c.ink2, w: 1 });
+        D.text(z.g, `${k}: ${ty}`, 28, y + 26, { s: 12.5, b: true, mono: true, c: c.ink });
+        D.text(z.g, how, 200, y + 26, { s: 11, c: c.ink2 });
+        D.text(z.g, v === null ? 'not set yet' : `= ${v.length > 16 ? v.slice(0, 15) + '…' : v}`, 470, y + 26, { s: 12, mono: true, c: v === null ? c.ink2 : c.ink });
+      });
+      if (f.end) { banner(z, z.H - 44, f.help ? 'Help printed, exit code 0' : f.ok ? 'Parsed, main runs' : 'Error, exit code 2', f.ok); face(z, z.W - 40, 100, 12, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
