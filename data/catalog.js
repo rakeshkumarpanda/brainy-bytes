@@ -14162,6 +14162,23 @@ function k6ScriptModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-auth", title: "Correlation, cookies and authentication", emoji: "6.3", page: "content/k6/k6-auth.html",
+        summary: "Correlation of dynamic values, form logins, cookies and tokens.",
+        keywords: ["correlation", "csrf", "cookies", "bearer token", "submitForm"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What correlation means", emoji: "", group: "Lesson", keywords: ["correlation", "dynamic data", "csrf token", "session id", "recorded scripts fail", "extract values"] },
+        { id: "fail", title: "What goes wrong without correlation", emoji: "", group: "Lesson", keywords: ["403 Forbidden", "hard coded token", "recorded script", "form post"] },
+        { id: "csrf", title: "Log in through a real form", emoji: "", group: "Lesson", keywords: ["csrf", "res.html()", "find", "attr", "submitForm", "form login", "redirect 303", "cookie jar"] },
+        { id: "cookies", title: "Cookies: kept per VU, cleared per iteration", emoji: "", group: "Lesson", keywords: ["cookies", "cookie jar", "cookiesForURL", "noCookiesReset", "session cookie", "per iteration reset"] },
+        { id: "tokens", title: "Bearer tokens and other log in types", emoji: "", group: "Lesson", keywords: ["bearer token", "Authorization header", "JWT", "OAuth", "basic auth", "NTLM", "mTLS", "token per VU", "token expiry"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "form login"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

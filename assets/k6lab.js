@@ -235,7 +235,18 @@ const K6LAB = (() => {
           if (sel) sel.replace(/\[(\d+)\]/g, '.$1').split('.').forEach(k => { if (k === '#') v = v.length; else v = v == null ? undefined : v[k]; });
           return v;
         },
-        html() { return htmlDoc(this.body || ''); }
+        html() { return htmlDoc(this.body || ''); },
+        /* like Response.submitForm: keep the form's hidden inputs, add the given fields, send it with its method */
+        submitForm(o = {}) {
+          const b = String(this.body || ''), fm = b.match(/<form\b([^>]*)>([\s\S]*?)<\/form>/i);
+          if (!fm) throw new Error('submitForm: no form found in the response');
+          const at = k => { const a = fm[1].match(new RegExp(`\\b${k}="([^"]*)"`)); return a ? a[1] : ''; };
+          const fields = {};
+          fm[2].replace(/<input\b([^>]*)>/g, (_, a) => { const n = a.match(/\bname="([^"]*)"/), v = a.match(/\bvalue="([^"]*)"/); if (n) fields[n[1]] = v ? v[1] : ''; return ''; });
+          Object.assign(fields, o.fields || {});
+          const act = at('action') || url.replace(BASE, '');
+          return request((o.submitSelector ? 'POST' : at('method') || 'GET').toUpperCase(), act.startsWith('http') ? act : BASE + act, fields, o.params || {});
+        }
       };
       return out;
     }
@@ -388,7 +399,7 @@ const K6LAB = (() => {
     }
     let setupData;
     function runIter(v, t, s) {
-      cur = v; NOW = t; v.group = ''; v.iterSeen = v.iterSeen && true;
+      cur = v; NOW = t; v.group = ''; v.iterSeen = v.iterSeen && true; if (!OPTS.noCookiesReset) v.jar = {};   // k6 empties the cookie jar before every iteration
       vuGlobals.__VU = v.id; vuGlobals.__ITER = v.iter;
       const f = __ex[s.exec || 'default'];
       if (typeof f !== 'function') throw new Error(`STOP:The scenario "${s.name}" runs the function "${s.exec || 'default'}", but the script does not export it.`);

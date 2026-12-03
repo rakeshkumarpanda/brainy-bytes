@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation, cookies and authentication · Performance Testing with k6</title>
+<meta name="description" content="k6 correlation, dynamic data, csrf token, res.html, submitForm, cookies, cookie jar, noCookiesReset, bearer token, basic auth, NTLM, mTLS, token expiry">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 6: Metrics, data and auth</span><span>›</span><span>Correlation and auth</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 6 · Topic 3 of 3 · Intermediate</div>
+    <h1>Correlation, cookies and authentication</h1>
+    <p class="lead">Catch dynamic values such as csrf tokens and session ids and send them back, log in through a real HTML form with res.html() and submitForm, see how k6 keeps cookies per VU, and choose where to log in with bearer tokens and other login types.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-auth" data-topic="cheatsheet" data-h="k6-auth">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What correlation means</span></a></li><li><a href="#fail" data-l="fail"><span class="n">2</span><span class="t">What goes wrong without correlation</span></a></li><li><a href="#csrf" data-l="csrf"><span class="n">3</span><span class="t">Log in through a real form</span></a></li><li><a href="#cookies" data-l="cookies"><span class="n">4</span><span class="t">Cookies: kept per VU, cleared per iteration</span></a></li><li><a href="#tokens" data-l="tokens"><span class="n">5</span><span class="t">Bearer tokens and other log in types</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What correlation means</h2>
+<div class="vt-talk" hidden>At a busy bakery you take a number from the machine, say 47, and when 47 is called you show it to get served. The number is different for every visit. If you came back tomorrow with yesterday’s ticket, nobody would serve you. Web apps work the same way. The server hands out values such as session ids, csrf tokens and order ids, and expects them back on the next request. Correlation means catching such a value from one response and sending it in the next request. Scripts recorded in a browser contain yesterday’s ticket, and fail until you correlate them.</div>
+<div class="cvz" data-viz="k6corr"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Dynamic value</th><th>Where it appears</th><th>How k6 gets it</th></tr></thead><tbody><tr><td>Token in a JSON API</td><td>Response body, for example {"token": "..."}</td><td><code>res.json(&#39;token&#39;)</code></td></tr><tr><td>csrf token in a form</td><td>A hidden input in the HTML</td><td><code>res.html().find(&#39;input[name=csrf]&#39;).attr(&#39;value&#39;)</code> or <code>res.submitForm()</code></td></tr><tr><td>Session cookie</td><td>Set-Cookie header</td><td>Nothing to do: k6 keeps cookies per VU automatically</td></tr><tr><td>New order id</td><td>Body or Location header</td><td><code>res.json(&#39;id&#39;)</code> or <code>res.headers.Location</code></td></tr><tr><td>Anything else in text</td><td>Body</td><td>A regular expression, <code>res.body.match(/id=(\w+)/)[1]</code></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fail" data-l="fail" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>What goes wrong without correlation</h2>
+<div class="vt-talk" hidden>Here is a script written the way a recorder would write it. It posts the login form with the csrf token that was on the page when someone recorded it. The server has never heard of that token today, so it refuses with 403 Forbidden. Notice that k6 itself does not complain. Without a check, this test would happily measure a thousand refused logins.</div>
+<div class="se-tri se-solo k6-ex" data-k="auth-hard"><div class="cc-bar se-bar"><span class="lbl">A recorded token: the server says 403</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="auth-hard">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/auth-hard.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.post(&#x27;http://localhost:3333/login&#x27;, {</span><span class="ln" data-n="8">    csrf: &#x27;4b1c9d2e7f001122&#x27;,</span><span class="ln">    username: &#x27;asha&#x27;,</span><span class="ln">    password: &#x27;pass123&#x27;,</span><span class="ln" data-n="11">  });</span><span class="ln">  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  console.log(`status ${res.status}: ${res.html().find(&#x27;p&#x27;).text()}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">copied from a recording, long expired</li><li data-n="11">an object body is sent as an HTML form</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;status 403: The form token is missing or old. Load the form again.&quot; source=console</pre></div><pre class="k6-src" hidden data-k="auth-hard" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.post(&#x27;http://localhost:3333/login&#x27;, {
+    csrf: &#x27;4b1c9d2e7f001122&#x27;,
+    username: &#x27;asha&#x27;,
+    password: &#x27;pass123&#x27;,
+  });
+  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });
+  console.log(`status ${res.status}: ${res.html().find(&#x27;p&#x27;).text()}`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="csrf" data-l="csrf" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Log in through a real form</h2>
+<div class="vt-talk" hidden>The fix has three steps. Load the form, read the hidden csrf value out of the HTML, and send it back with the username and password. k6 parses HTML with res.html(), which works like jQuery: find an element with a CSS selector and read an attribute. When the server answers 303 and sets a session cookie, k6 follows the redirect to the account page and sends the cookie for you, because every VU has its own cookie jar.</div>
+<div class="se-tri se-solo k6-ex" data-k="auth-csrf"><div class="cc-bar se-bar"><span class="lbl">Load the form, copy the token, post it back</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="auth-csrf">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/auth-csrf.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln">const B = &#x27;http://localhost:3333&#x27;;</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="8">  const form = http.get(`${B}/login`);</span><span class="ln" data-n="9">  const csrf = form.html().find(&#x27;input[name=csrf]&#x27;).attr(&#x27;value&#x27;);</span><span class="ln">  console.log(`token from the page: ${csrf}`);</span><span class="ln"> </span><span class="ln" data-n="12">  const res = http.post(`${B}/login`, { csrf, username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; });</span><span class="ln">  check(res, {</span><span class="ln" data-n="14">    &#x27;landed on account&#x27;: (r) =&gt; r.url.endsWith(&#x27;/account&#x27;),</span><span class="ln">    &#x27;signed in&#x27;: (r) =&gt; r.html().find(&#x27;#who&#x27;).text() === &#x27;Signed in as asha&#x27;,</span><span class="ln">  });</span><span class="ln">  console.log(`${res.status} ${res.url}: ${res.html().find(&#x27;#who&#x27;).text()}`);</span><span class="ln" data-n="18">  console.log(`cookies now: ${Object.keys(http.cookieJar().cookiesForURL(B)).join(&#x27;, &#x27;)}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">step 1: load the form</li><li data-n="9">step 2: read today's token</li><li data-n="12">step 3: send it back</li><li data-n="14">k6 followed the 303 redirect</li><li data-n="18">the session cookie is kept</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;token from the page: 518c6f03b13f601b&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;200 http://localhost:3333/account: Signed in as asha&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;cookies now: sid&quot; source=console</pre></div><pre class="k6-src" hidden data-k="auth-csrf" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { iterations: 1 };
+const B = &#x27;http://localhost:3333&#x27;;
+
+export default function () {
+  const form = http.get(`${B}/login`);
+  const csrf = form.html().find(&#x27;input[name=csrf]&#x27;).attr(&#x27;value&#x27;);
+  console.log(`token from the page: ${csrf}`);
+
+  const res = http.post(`${B}/login`, { csrf, username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; });
+  check(res, {
+    &#x27;landed on account&#x27;: (r) =&gt; r.url.endsWith(&#x27;/account&#x27;),
+    &#x27;signed in&#x27;: (r) =&gt; r.html().find(&#x27;#who&#x27;).text() === &#x27;Signed in as asha&#x27;,
+  });
+  console.log(`${res.status} ${res.url}: ${res.html().find(&#x27;#who&#x27;).text()}`);
+  console.log(`cookies now: ${Object.keys(http.cookieJar().cookiesForURL(B)).join(&#x27;, &#x27;)}`);
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="auth-submit"><div class="cc-bar se-bar"><span class="lbl">The short way: res.submitForm fills the form for you</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="auth-submit">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/auth-submit.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const page = http.get(&#x27;http://localhost:3333/login&#x27;);</span><span class="ln" data-n="7">  const res = page.submitForm({</span><span class="ln">    formSelector: &#x27;form&#x27;,</span><span class="ln">    fields: { username: &#x27;meera&#x27;, password: &#x27;pass123&#x27; },</span><span class="ln">  });</span><span class="ln">  console.log(`${res.status}: ${res.html().find(&#x27;#who&#x27;).text()}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">finds the form, keeps hidden fields like csrf</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;200: Signed in as meera&quot; source=console</pre></div><pre class="k6-src" hidden data-k="auth-submit" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const page = http.get(&#x27;http://localhost:3333/login&#x27;);
+  const res = page.submitForm({
+    formSelector: &#x27;form&#x27;,
+    fields: { username: &#x27;meera&#x27;, password: &#x27;pass123&#x27; },
+  });
+  console.log(`${res.status}: ${res.html().find(&#x27;#who&#x27;).text()}`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cookies" data-l="cookies" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Cookies: kept per VU, cleared per iteration</h2>
+<div class="vt-talk" hidden>Cookies are small notes the server asks the browser to keep and send back, such as your session id. k6 behaves like a browser here. Each VU has its own cookie jar, cookies from responses go in automatically and are sent on matching requests. At the end of every iteration the jar is emptied, so each iteration starts like a fresh visitor. You can read the jar, set a cookie yourself, or keep cookies between iterations with the option noCookiesReset.</div>
+<div class="se-tri se-solo k6-ex" data-k="auth-cookies"><div class="cc-bar se-bar"><span class="lbl">The session cookie disappears between iterations</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="auth-cookies">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/auth-cookies.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 2 };</span><span class="ln">const B = &#x27;http://localhost:3333&#x27;;</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  const before = http.get(`${B}/account`);</span><span class="ln" data-n="8">  console.log(`iteration ${__ITER} starts on ${before.url.replace(B, &#x27;&#x27;)}`);</span><span class="ln">  before.submitForm({ formSelector: &#x27;form&#x27;, fields: { username: &#x27;john&#x27;, password: &#x27;pass123&#x27; } });</span><span class="ln" data-n="10">  const jar = http.cookieJar();</span><span class="ln">  console.log(`iteration ${__ITER} ends with sid=${jar.cookiesForURL(B).sid ? &#x27;set&#x27; : &#x27;missing&#x27;}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">logged in already?</li><li data-n="8">redirected to /login when not</li><li data-n="10">this VU's cookie jar</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;iteration 0 starts on /login&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;iteration 0 ends with sid=set&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;iteration 1 starts on /login&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;iteration 1 ends with sid=set&quot; source=console</pre></div><pre class="k6-src" hidden data-k="auth-cookies" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { vus: 1, iterations: 2 };
+const B = &#x27;http://localhost:3333&#x27;;
+
+export default function () {
+  const before = http.get(`${B}/account`);
+  console.log(`iteration ${__ITER} starts on ${before.url.replace(B, &#x27;&#x27;)}`);
+  before.submitForm({ formSelector: &#x27;form&#x27;, fields: { username: &#x27;john&#x27;, password: &#x27;pass123&#x27; } });
+  const jar = http.cookieJar();
+  console.log(`iteration ${__ITER} ends with sid=${jar.cookiesForURL(B).sid ? &#x27;set&#x27; : &#x27;missing&#x27;}`);
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Task</th><th>Code</th></tr></thead><tbody><tr><td>Read cookies for a site</td><td><code>http.cookieJar().cookiesForURL(url)</code></td></tr><tr><td>Set a cookie</td><td><code>http.cookieJar().set(url, &#39;theme&#39;, &#39;dark&#39;)</code></td></tr><tr><td>Send a cookie on one request only</td><td><code>http.get(url, { cookies: { theme: &#39;dark&#39; } })</code></td></tr><tr><td>Read cookies a response set</td><td><code>res.cookies.sid[0].value</code></td></tr><tr><td>Keep cookies between iterations</td><td><code>options.noCookiesReset = true</code></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tokens" data-l="tokens" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Bearer tokens and other log in types</h2>
+<div class="vt-talk" hidden>Most APIs use a bearer token: log in once, then send Authorization: Bearer and the token on every request. Where to log in depends on what you want to copy. Logging in once in setup shares one account across all VUs. Logging in on the first iteration of each VU, and keeping the token in a variable, gives every VU its own session, which is closer to real users and still avoids logging in on every iteration.</div>
+<div class="se-tri se-solo k6-ex" data-k="auth-token"><div class="cc-bar se-bar"><span class="lbl">Each VU logs in once and reuses its token</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="auth-token">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/auth-token.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 6 };</span><span class="ln">const B = &#x27;http://localhost:3333&#x27;;</span><span class="ln">const users = [&#x27;ravi&#x27;, &#x27;fatima&#x27;];</span><span class="ln" data-n="7">let token;</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="10">  if (!token) {</span><span class="ln">    const u = users[(__VU - 1) % users.length];</span><span class="ln">    token = http.post(`${B}/api/login`, JSON.stringify({ username: u, password: &#x27;pass123&#x27; }),</span><span class="ln">      { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } }).json(&#x27;token&#x27;);</span><span class="ln">    console.log(`VU ${__VU} logged in as ${u}`);</span><span class="ln">  }</span><span class="ln">  const me = http.get(`${B}/api/me`, { headers: { Authorization: `Bearer ${token}` } });</span><span class="ln">  check(me, { &#x27;token works&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">top level: one per VU, kept between iterations</li><li data-n="10">only on this VU's first iteration</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;VU 2 logged in as fatima&quot; source=console
+time=&quot;2026-12-03T15:23:39Z&quot; level=info msg=&quot;VU 1 logged in as ravi&quot; source=console</pre></div><pre class="k6-src" hidden data-k="auth-token" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { vus: 2, iterations: 6 };
+const B = &#x27;http://localhost:3333&#x27;;
+const users = [&#x27;ravi&#x27;, &#x27;fatima&#x27;];
+let token;
+
+export default function () {
+  if (!token) {
+    const u = users[(__VU - 1) % users.length];
+    token = http.post(`${B}/api/login`, JSON.stringify({ username: u, password: &#x27;pass123&#x27; }),
+      { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } }).json(&#x27;token&#x27;);
+    console.log(`VU ${__VU} logged in as ${u}`);
+  }
+  const me = http.get(`${B}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+  check(me, { &#x27;token works&#x27;: (r) =&gt; r.status === 200 });
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Log in type</th><th>How in k6</th></tr></thead><tbody><tr><td>Bearer token (JWT, OAuth access token)</td><td><code>headers: { Authorization: `Bearer ${token}` }</code></td></tr><tr><td>Basic auth</td><td><code>http.get(&#39;https://user:pass@host/path&#39;)</code></td></tr><tr><td>Digest or NTLM</td><td><code>{ auth: &#39;digest&#39; }</code> or <code>{ auth: &#39;ntlm&#39; }</code> in params, with user:pass in the URL</td></tr><tr><td>API key</td><td>A header such as <code>X-Api-Key</code>, value from k6/secrets</td></tr><tr><td>Client certificate (mTLS)</td><td><code>options.tlsAuth</code> with the certificate and key</td></tr><tr><td>OAuth with a browser login page</td><td>Get a token in setup from the token endpoint, or use the browser module</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Tokens expire. In a long soak test, check the expiry time and log in again before it runs out, or the second half of the test will be all 401 errors.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Correlation is the skill that turns a recording into a working test.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Copy a token from a JSON response into the next request.</p></div><div class="ld-p" data-ld="college" hidden><p>Extract from HTML with res.html(), use submitForm, understand cookie jars and redirects.</p></div><div class="ld-p" data-ld="masters" hidden><p>Find every dynamic value in a recorded flow, log in once per VU, handle token expiry.</p></div><div class="ld-p" data-ld="research" hidden><p>Build reusable auth helpers for OAuth, mTLS and single sign on, shared across a team.</p></div></div>
+<div class="k6-challenge" data-id="auth-ch"><b>Challenge: Log in by form, then order by API</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Log in by form, then order by API&quot;, &quot;task&quot;: &quot;Log in through the HTML form as ravi (load /login, copy the csrf token, post the form), and check the account page says Signed in as ravi. Then log in through /api/login to get a token and place one order for itemId 5 with a 201 check.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { iterations: 1 };\nconst B = &#x27;http://localhost:3333&#x27;;\n\nexport default function () {\n  // 1. the form log in with the csrf token\n  // 2. the API log in and one order\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;The form was posted with a token&quot;, &quot;test&quot;: &quot;r.reqLog.some(x =&gt; x.method === &#x27;POST&#x27; &amp;&amp; x.url === &#x27;/login&#x27;)&quot;}, {&quot;t&quot;: &quot;An order was placed&quot;, &quot;test&quot;: &quot;r.reqLog.some(x =&gt; x.url === &#x27;/api/orders&#x27; &amp;&amp; x.status === 201)&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.length &gt;= 2 &amp;&amp; r.checks.every(c =&gt; c.fail === 0)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export default function () {
+  const form = http.get(`${B}/login`);
+  const csrf = form.html().find(&#x27;input[name=csrf]&#x27;).attr(&#x27;value&#x27;);
+  const acc = http.post(`${B}/login`, { csrf, username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; });
+  check(acc, { &#x27;signed in&#x27;: (r) =&gt; r.html().find(&#x27;#who&#x27;).text() === &#x27;Signed in as ravi&#x27; });
+
+  const H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };
+  const token = http.post(`${B}/api/login`, JSON.stringify({ username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; }), { headers: H }).json(&#x27;token&#x27;);
+  const order = http.post(`${B}/api/orders`, JSON.stringify({ itemId: 5, qty: 1 }), { headers: { ...H, Authorization: `Bearer ${token}` } });
+  check(order, { &#x27;order 201&#x27;: (r) =&gt; r.status === 201 });
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Pass a token along.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Log in through forms and cookies.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build auth helpers for any login type.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Correlation</b>: catch a dynamic value from one response and send it in the next. Recorded scripts need it.</li><li><b>Extract</b>: res.json(path), res.html().find(selector).attr(name), regular expressions, headers, res.cookies.</li><li><b>Forms</b>: an object body is form encoded, res.submitForm keeps hidden fields, redirects are followed.</li><li><b>Cookies</b>: one jar per VU, emptied each iteration unless noCookiesReset, http.cookieJar() to read or set.</li><li><b>Tokens</b>: log in once per VU or in setup, Authorization: Bearer, watch expiry in long tests.</li></ol><p class="rc-next"><b>Next:</b> Metrics, data and auth 6.4: modules, TypeScript and extensions.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-data.html" data-topic="k6-data"><small>Previous topic</small><b>Test data</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-auth", "topic": "k6-auth", "subject": "k6", "title": "Correlation, cookies and authentication", "codes": {}, "quiz": [{"lv": "e", "q": "What is correlation in load testing?", "o": ["Comparing two tests", "Catching a dynamic value from a response and sending it in a later request", "A statistic", "Running tests together"], "a": 1, "hint": "Pass it along.", "why": "Tokens, ids, session values."}, {"lv": "e", "q": "A recorded script fails with 403 on the login form. Most likely cause?", "o": ["The server is down", "An old csrf token copied from the recording", "Too many VUs", "Wrong k6 version"], "a": 1, "hint": "Yesterday’s ticket.", "why": "Extract today’s token."}, {"lv": "e", "q": "How do you read a value out of a JSON response?", "o": ["res.find()", "res.json(&#39;token&#39;)", "res.cookie()", "res.text()"], "a": 1, "hint": "JSON path.", "why": "res.json() alone gives the whole body."}, {"lv": "m", "q": "What does res.html().find(&#39;input[name=csrf]&#39;).attr(&#39;value&#39;) return?", "o": ["The whole page", "The value of the hidden csrf input", "The cookie", "The status"], "a": 1, "hint": "jQuery style.", "why": "CSS selector, then attribute."}, {"lv": "m", "q": "If you pass a plain object as the POST body, k6 sends", "o": ["JSON", "an HTML form (x-www-form-urlencoded)", "XML", "nothing"], "a": 1, "hint": "Like a browser form.", "why": "Use JSON.stringify for JSON."}, {"lv": "m", "q": "What happens to a VU’s cookies at the end of an iteration?", "o": ["Kept forever", "Cleared, unless noCookiesReset is true", "Shared with other VUs", "Sent to teardown"], "a": 1, "hint": "Fresh visitor.", "why": "Each VU has its own jar."}, {"lv": "m", "q": "What does res.submitForm() do?", "o": ["Clears cookies", "Finds a form, keeps its hidden fields, fills your fields and submits it", "Takes a screenshot", "Retries a request"], "a": 1, "hint": "Form helper.", "why": "Great for csrf protected forms."}, {"lv": "h", "q": "Why keep a token in a top level variable and log in only when it is empty?", "o": ["It is required", "Each VU logs in once and reuses its own session, like a real user, without logging in every iteration", "Tokens cannot be in setup", "To share it with all VUs"], "a": 1, "hint": "Once per VU.", "why": "Top level variables are per VU."}, {"lv": "h", "q": "A 4 hour soak test shows 401 errors starting after 1 hour. Likely cause?", "o": ["k6 memory", "Tokens expired and were not refreshed", "Too few VUs", "DNS"], "a": 1, "hint": "Expiry.", "why": "Refresh before the expiry time."}, {"lv": "h", "q": "How many redirects does k6 follow by default?", "o": ["0", "5", "10", "100"], "a": 2, "hint": "maxRedirects.", "why": "Change with maxRedirects or params.redirects."}, {"lv": "x", "q": "Interview: how do you correlate a recorded HAR based script?", "o": ["Delete dynamic values", "Run it once, find values that change between runs (tokens, ids), find which response first returns each, extract it there and replace the recorded value with the variable", "Increase VUs", "Use only GET requests"], "a": 1, "hint": "Find the source of each value.", "why": "Then add checks to prove it works."}], "calc": [{"lv": "e", "q": "A journey has 3 dynamic values and each needs 1 extraction. How many extractions?", "ans": "3", "hint": "One each.", "steps": ["3 values.", "1 extraction each.", "<span class=\"eq\">3<\/span>"]}, {"lv": "e", "q": "100 VUs log in once each, then run 20 iterations. How many log ins?", "ans": "100", "hint": "Once per VU.", "steps": ["100 VUs.", "1 log in each.", "<span class=\"eq\">100<\/span>"]}, {"lv": "m", "q": "Same test, but logging in every iteration. How many log ins?", "ans": "2000", "hint": "VUs × iterations.", "steps": ["100 × 20.", "= 2000.", "<span class=\"eq\">2,000 log ins<\/span>"]}, {"lv": "m", "q": "Tokens last 60 minutes. A soak test runs 4 hours. At least how many log ins per VU?", "ans": "4", "hint": "Hours ÷ token life.", "steps": ["240 min ÷ 60 min.", "= 4.", "<span class=\"eq\">4 log ins<\/span>"]}, {"lv": "h", "q": "A recorded flow has 12 requests. 3 of them carry an old token and fail with 403. What percent fail?", "ans": "25", "hint": "Part ÷ whole.", "steps": ["3 ÷ 12 = 0.25.", "× 100.", "<span class=\"eq\">25%<\/span>"]}, {"lv": "h", "q": "Without correlation each login fails in 5 ms, with it each takes 25 ms. The broken test looked how many times faster?", "ans": "5", "hint": "Divide.", "steps": ["25 ÷ 5.", "= 5.", "<span class=\"eq\">5 times faster, a false result<\/span>"]}], "assign": [], "must": [["Correlation", "Extract a dynamic value from a response and send it in the next request: tokens, csrf values, ids."], ["Extracting", "res.json('token'), res.html().find('input[name=csrf]').attr('value'), regex on res.body, res.headers, res.cookies."], ["Forms", "Object body = form post. res.submitForm({ formSelector, fields }) keeps hidden fields. Redirects followed up to 10."], ["Cookies", "One jar per VU, cleared each iteration unless noCookiesReset. http.cookieJar() to read or set."], ["Tokens", "Authorization: Bearer token. Log in once per VU or in setup. Refresh before expiry in long tests."]], "summary": "<p>Correlation copies values the server gives you into the next request. k6 keeps cookies per VU, parses HTML for form tokens and sends bearer tokens in headers.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
