@@ -14329,6 +14329,23 @@ function rsSysModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-async", title: "Async and await with Tokio", emoji: "3.4", page: "content/rust/rs-async.html",
+        summary: "Futures, await, Tokio, tasks, select and timeouts.",
+        keywords: ["async", "await", "future", "tokio", "spawn", "select"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why async: waiting without wasting", emoji: "", group: "Lesson", keywords: ["async", "await", "concurrency", "non blocking", "Discord", "threads vs async"] },
+        { id: "future", title: "Futures are lazy", emoji: "", group: "Lesson", keywords: ["Future", "poll", "Poll::Ready", "Pending", "executor", "Pin", "Waker", "lazy"] },
+        { id: "tokio", title: "Tokio: running async code", emoji: "", group: "Lesson", keywords: ["tokio", "#[tokio::main]", "runtime", "join!", "sleep", "cargo add tokio"] },
+        { id: "tasks", title: "Tasks: spawn thousands", emoji: "", group: "Lesson", keywords: ["tokio::spawn", "task", "JoinHandle", "spawn_blocking", "blocking", "work stealing"] },
+        { id: "select", title: "Timeouts, select and channels", emoji: "", group: "Lesson", keywords: ["select!", "timeout", "cancellation", "tokio::sync::mpsc", "async channel", "async fn in traits"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -30,6 +30,11 @@ def practice(T, solved):
     for n, a in enumerate(T['assign'], 1):
         code = a['solution'] if solved else a['starter']
         keep = []
+        for chunk in code.strip('\n').split('\n\n'):
+            if chunk.startswith('fn ') and 'todo!()' not in chunk and chunk in seen:
+                code = code.replace(chunk, '', 1)  # a shared helper (like block_on) appears once per file
+            elif chunk.startswith('fn ') and 'todo!()' not in chunk:
+                seen.add(chunk)
         for line in code.rstrip('\n').split('\n'):
             if re.match(r'use [\w:{}, ]+;$', line):
                 if line in seen:

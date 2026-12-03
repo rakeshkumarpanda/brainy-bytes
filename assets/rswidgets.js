@@ -1619,3 +1619,62 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.4  One executor, several futures: awaiting one by one versus join, on a timeline
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const parse = s => String(s).split(',').map(x => Math.round(+x.trim())).filter(x => x > 0 && x <= 900).slice(0, 4);
+  trace('rsasync', {
+    title: 'One runtime, many waiting futures',
+    sub: 'Each future waits for a timer (think: a web request). Type the wait times in ms. With await one by one, the next future starts only when the last is Ready. With join, all start at once and the runtime polls whichever a waker reports ready.',
+    W: 660, H: 380,
+    params: [
+      { k: 'mode', label: 'How the futures are awaited', type: 'select', v: 'seq', opts: [['seq', 'a.await then b.await (one by one)'], ['join', 'tokio::join!(a, b, ...)']] },
+      { k: 'waits', label: 'Wait times in ms, comma separated (up to 4)', type: 'text', v: '300, 200, 400' }
+    ],
+    tips: [
+      { t: 'One by one: the total is the sum of the waits.', set: { mode: 'seq', waits: '300, 200, 400' }, play: true },
+      { t: 'join: the total is only the longest wait.', set: { mode: 'join', waits: '300, 200, 400' }, play: true },
+      { t: 'Four requests of 500 ms: 2000 ms versus 500 ms.', set: { mode: 'join', waits: '500, 500, 500, 500' }, play: true }
+    ],
+    frames(p) {
+      const w = parse(p.waits); if (!w.length) w.push(300);
+      const seq = p.mode === 'seq', n = w.length;
+      const start = [], end = [];
+      let t = 0;
+      for (let i = 0; i < n; i++) { start[i] = seq ? t : 0; end[i] = start[i] + w[i]; if (seq) t = end[i]; }
+      const total = Math.max(...end);
+      const fr = [{ now: 0, start, end, total, state: w.map(() => 'not started'), say: `${n} futures created. Nothing runs yet, futures are lazy. Mode: ${seq ? 'await one by one' : 'join'}.` }];
+      const events = [];
+      for (let i = 0; i < n; i++) { events.push([start[i], 's', i]); events.push([end[i], 'e', i]); }
+      events.sort((a, b) => a[0] - b[0] || (a[1] === 'e' ? -1 : 1));
+      const state = w.map(() => 'not started');
+      for (const [time, kind, i] of events) {
+        if (kind === 's') { state[i] = 'Pending'; fr.push({ now: time, start, end, total, state: [...state], hot: i, say: `t = ${time} ms: the runtime polls future ${i + 1}. It starts its ${w[i]} ms timer and returns Pending. The thread is free.` }); }
+        else { state[i] = 'Ready'; fr.push({ now: time, start, end, total, state: [...state], hot: i, say: `t = ${time} ms: the timer fires and wakes future ${i + 1}. The runtime polls it again and it returns Ready.` }); }
+      }
+      const sum = w.reduce((a, b) => a + b, 0);
+      fr.push({ now: total, start, end, total, state: [...state], end_: true, say: `All Ready at ${total} ms. ${seq ? `One by one costs the sum of the waits, ${sum} ms.` : `join costs only the longest wait, ${total} ms instead of ${sum} ms.`} The thread itself was idle almost the whole time.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.start.length, x0 = 130, x1 = z.W - 30, scale = (x1 - x0) / Math.max(f.total, 1);
+      D.text(z.g, 'time (ms)', x0, 26, { s: 11, b: true, c: c.ink2 });
+      for (let k = 0; k <= 4; k++) { const v = Math.round(f.total * k / 4), x = x0 + v * scale; D.line(z.g, x, 34, x, 50 + n * 60, c.line, 1, [3, 3]); D.text(z.g, String(v), x - 8, 46 + n * 60 + 16, { s: 10.5, mono: true, c: c.ink2 }); }
+      for (let i = 0; i < n; i++) {
+        const y = 44 + i * 60, st = f.state[i];
+        D.text(z.g, `future ${i + 1}`, 16, y + 20, { s: 12, b: true, c: c.ink });
+        D.text(z.g, st, 16, y + 38, { s: 11, mono: true, c: st === 'Ready' ? c.cv : c.ink2 });
+        const a = f.start[i], b = Math.min(f.end[i], f.now);
+        MLZ.rr(z.g, x0 + a * scale, y + 8, (f.end[i] - a) * scale, 30, 6, { fill: c.bg, stroke: c.line, w: 1, dash: [4, 3] });
+        if (b > a) MLZ.rr(z.g, x0 + a * scale, y + 8, (b - a) * scale, 30, 6, { fill: st === 'Ready' ? CYP.tint(z, 'green', 0.35) : CYP.tint(z, 'yellow', f.hot === i ? 0.5 : 0.3), stroke: c.ink2, w: 1 });
+      }
+      const nx = x0 + f.now * scale;
+      D.line(z.g, nx, 30, nx, 50 + n * 60, c.cv, 2);
+      if (f.end_) { banner(z, z.H - 44, `Done in ${f.total} ms`, true); face(z, z.W - 40, z.H - 74, 13, 'happy'); }
+    }
+  });
+})();

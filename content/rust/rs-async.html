@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async and await with Tokio · Rust</title>
+<meta name="description" content="Rust async, await, Future trait, poll, Pending, Ready, executor, Pin, Waker, tokio, tokio::main, tokio::spawn, join!, select!, timeout, sleep, spawn_blocking, async channel, cancellation, Discord">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=sys">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=sys" target="_top">Rust</a><span>›</span><span>Memory and concurrency</span><span>›</span><span>Step 2: Shared state and async</span><span>›</span><span>Async</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Advanced</div>
+    <h1>Async and await with Tokio</h1>
+    <p class="lead">Understand futures and polling, write async functions, run them with Tokio, spawn thousands of tasks, and handle timeouts, select and async channels.</p>
+    <div class="cv-chips"><span class="cv-chip">About 60 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-async" data-topic="cheatsheet" data-h="rs-async">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why async: waiting without wasting</span></a></li><li><a href="#future" data-l="future"><span class="n">2</span><span class="t">Futures are lazy</span></a></li><li><a href="#tokio" data-l="tokio"><span class="n">3</span><span class="t">Tokio: running async code</span></a></li><li><a href="#tasks" data-l="tasks"><span class="n">4</span><span class="t">Tasks: spawn thousands</span></a></li><li><a href="#select" data-l="select"><span class="n">5</span><span class="t">Timeouts, select and channels</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why async: waiting without wasting</h2>
+<div class="vt-talk" hidden>Most programs spend their time waiting: for a web page, a database, a file, a timer. A thread that waits still holds memory, around a few kilobytes to megabytes of stack each, so a server with ten thousand slow clients cannot have ten thousand threads easily. Async code lets one thread juggle thousands of waiting jobs. Think of one waiter in a restaurant. They take an order, and while the kitchen cooks they serve another table, instead of standing at the kitchen door.</div>
+<div class="scene"><div class="scene-h">Real world scenario: Discord read states</div><p>Discord keeps track of which messages every user has read, billions of small updates. In February 2020 the team wrote that their Go version had regular latency spikes caused by garbage collection. They rewrote the service in async Rust with Tokio. With no garbage collector, the spikes went away and the service used less memory and CPU. Cloudflare, AWS (Firecracker and parts of S3) and many others run async Rust in production for the same reasons.</p></div>
+<div class="vs"><div class="vs-h">Threads or async</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Threads</th><th>Async tasks</th></tr></thead><tbody><tr><td>Best for</td><td>Heavy CPU work</td><td>Lots of waiting (network, files, timers)</td></tr><tr><td>Cost of one</td><td>An OS thread with its own stack</td><td>A small state machine, often a few hundred bytes</td></tr><tr><td>Who switches</td><td>The operating system, any time</td><td>Your code, only at .await</td></tr><tr><td>How many</td><td>Hundreds to a few thousand</td><td>Hundreds of thousands</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> async and await became stable in Rust 1.39 in November 2019.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="future" data-l="future" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Futures are lazy</h2>
+<div class="vt-talk" hidden>An async fn does not run when you call it. It returns a future, a value that describes work to be done later, like an order slip that nobody has cooked yet. Something has to keep asking it: are you done yet. That asking is called polling, and the thing that polls is the executor, also called the runtime. Each poll returns Ready with the value, or Pending, meaning ask me again later.</div>
+<div class="cv-code" data-k="lazy"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/lazy.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>The compiler turns each async fn into a state machine, an enum with one variant for each await point that stores the local variables needed after it. That is why futures are small and need no heap stack. Because the state machine may point into itself, it must not move once polling starts, which is what Pin guarantees.</div></div>
+<details class="deep"><summary>Going deeper: The Future trait and wakers</summary><div class="deep-b"><p>The trait is <code>fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context) -&gt; Poll&lt;Self::Output&gt;</code>. When a future returns Pending it keeps the Waker from cx. When its data arrives, for example the network card says bytes are ready, it calls wake, and the executor polls it again. This is why an idle async program uses no CPU: nobody polls until something wakes. The standard library defines the trait but ships no executor, so you pick one: Tokio is the most used, smol and embassy are others.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tokio" data-l="tokio" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Tokio: running async code</h2>
+<div class="vt-talk" hidden>To run futures you need a runtime. Tokio is the most popular one. Add it with one command, then mark main with the tokio main attribute. Inside an async function, .await means: start this, and while it waits, let the runtime do other things. Awaiting one by one is still sequential. To wait for several at the same time, use join.</div>
+<div class="walk"><div class="walk-h"><span>Set up a Tokio project</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install Rust with rustup if you have not (see Foundations 1.1).</li><li><code>cargo new weather-app</code> then <code>cd weather-app</code>.</li><li><code>cargo add tokio --features full</code> adds tokio to Cargo.toml with every feature switched on.</li><li>Write <code>#[tokio::main]</code> above <code>async fn main()</code>.</li><li><code>cargo run</code>. The first build downloads and compiles tokio, later builds are quick.</li></ol></div>
+<div class="cv-code" data-k="first"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/first.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsasync"></div>
+<div class="note note-warn"><b>Common mistake</b><div>A common mistake is to await things one after another when they do not depend on each other. Two 300 ms and 200 ms calls take 500 ms that way, but only 300 ms with join.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tasks" data-l="tasks" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Tasks: spawn thousands</h2>
+<div class="vt-talk" hidden>tokio spawn starts a task, the async version of a thread. Tasks are so cheap that ten thousand of them, each waiting half a second, finish in about half a second in total. The runtime runs them on a small pool of threads, one per core by default, and moves tasks between threads when one is busy. That is why spawned futures must be Send and own their data, just like thread spawn.</div>
+<div class="cv-code" data-k="spawn"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/spawn.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="many"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/many.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never call a blocking function, like std::thread::sleep or a long loop, inside an async task. It holds the thread so no other task on it can run. Use tokio time sleep for waiting, and spawn blocking for heavy CPU work or blocking libraries.</div></div>
+<div class="cv-code" data-k="blocking"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/blocking.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="select" data-l="select" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Timeouts, select and channels</h2>
+<div class="vt-talk" hidden>Real servers must not wait forever. timeout wraps a future and gives up after a deadline. select races several futures and keeps the first that finishes, dropping the others, which cancels them. Dropping a future is how cancellation works in Rust: no special call, the unfinished work simply stops at its last await. Tokio also has async channels, which wait with .await instead of blocking a thread.</div>
+<div class="cv-code" data-k="select"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/select.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="channel"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-async/channel.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>tokio::join!(a, b)</code></td><td>Runs both, waits for both</td></tr><tr><td><code>tokio::select!</code></td><td>Runs several, keeps the first, drops the rest</td></tr><tr><td><code>tokio::time::timeout(d, f)</code></td><td>Err if f takes longer than d</td></tr><tr><td><code>tokio::spawn(f)</code></td><td>Runs f as an independent task</td></tr><tr><td><code>tokio::sync::mpsc</code></td><td>Async channel, recv().await</td></tr><tr><td><code>tokio::sync::Mutex</code></td><td>A lock you may hold across .await</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>async fn returns a future. .await waits for it without blocking the thread.</p></div><div class="ld-p" data-ld="college" hidden><p>Futures are lazy and need a runtime like Tokio. join runs futures together, spawn makes independent tasks.</p></div><div class="ld-p" data-ld="masters" hidden><p>select and timeout handle races and deadlines. Dropping a future cancels it. Use spawn_blocking for CPU heavy or blocking work.</p></div><div class="ld-p" data-ld="research" hidden><p>Futures are state machines polled through Pin and woken by Wakers. Since Rust 1.75 traits can have async fn methods. Holding a std Mutex guard across .await makes a future non Send.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>async fn</b> returns a lazy <b>future</b>. Nothing runs until it is polled.</li><li><b>.await</b> pauses this future and lets the runtime run others while it waits.</li><li><b>Tokio</b> is the usual runtime: tokio main, spawn, join, select, timeout, sleep.</li><li>Tasks are cheap. Use async for waiting, threads for heavy CPU work.</li><li>Never block inside async code. Use spawn_blocking.</li></ol><p class="rc-next"><b>Next:</b> Memory and concurrency 3.5: unsafe Rust.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks with a tiny executor built in: lazy futures, adding async results, and an async retry loop.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-async/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-async/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-sync.html" data-topic="rs-sync"><small>Previous topic</small><b>Shared state</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-async", "topic": "rs-async", "subject": "rust", "title": "Async and await with Tokio", "codes": {"lazy": {"src": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nasync fn make_tea() -> &'static str {\n    println!(\"  (the tea is being made now)\");\n    \"tea is ready\"\n}\n\nfn main() {\n    let fut = make_tea();                       // nothing runs yet\n    println!(\"I have a future, but no tea has been made\");\n    let mut fut = pin!(fut);                    // a future must stay in one place while polled\n    let mut cx = Context::from_waker(Waker::noop());\n    match fut.as_mut().poll(&mut cx) {          // this is what an executor does\n        Poll::Ready(v) => println!(\"poll gave Ready: {v}\"),\n        Poll::Pending => println!(\"poll gave Pending\"),\n    }\n}", "stdin": "", "out": "I have a future, but no tea has been made\n  (the tea is being made now)\npoll gave Ready: tea is ready"}, "first": {"src": "use std::time::{Duration, Instant};\nuse tokio::time::sleep;\n\nasync fn fetch(name: &str, ms: u64) -> String {\n    sleep(Duration::from_millis(ms)).await;    // waiting here frees the thread for others\n    format!(\"{name} done after {ms} ms\")\n}\n\n#[tokio::main]\nasync fn main() {\n    let start = Instant::now();\n    let a = fetch(\"weather\", 300).await;\n    let b = fetch(\"news\", 200).await;\n    println!(\"{a}\\n{b}\");\n    println!(\"one after another took about {} ms\", start.elapsed().as_millis() / 100 * 100);\n\n    let start = Instant::now();\n    let (a, b) = tokio::join!(fetch(\"weather\", 300), fetch(\"news\", 200));\n    println!(\"{a}\\n{b}\");\n    println!(\"together took about {} ms\", start.elapsed().as_millis() / 100 * 100);\n}", "stdin": "", "out": "weather done after 300 ms\nnews done after 200 ms\none after another took about 500 ms\nweather done after 300 ms\nnews done after 200 ms\ntogether took about 300 ms"}, "spawn": {"src": "use std::time::Duration;\nuse tokio::time::sleep;\n\n#[tokio::main]\nasync fn main() {\n    let mut handles = Vec::new();\n    for id in 1..=3 {\n        handles.push(tokio::spawn(async move {   // a task: very cheap, not an OS thread\n            sleep(Duration::from_millis(100 * (4 - id))).await;\n            println!(\"task {id} finished\");\n            id * 10\n        }));\n    }\n    let mut total = 0;\n    for h in handles {\n        total += h.await.unwrap();                // JoinHandle is a future too\n    }\n    println!(\"total of results: {total}\");\n}", "stdin": "", "out": "task 3 finished\ntask 2 finished\ntask 1 finished\ntotal of results: 60"}, "many": {"src": "use std::time::{Duration, Instant};\nuse tokio::time::sleep;\n\n#[tokio::main]\nasync fn main() {\n    let start = Instant::now();\n    let mut handles = Vec::new();\n    for i in 0..10_000 {\n        handles.push(tokio::spawn(async move {\n            sleep(Duration::from_millis(500)).await;\n            i\n        }));\n    }\n    let mut sum: u64 = 0;\n    for h in handles {\n        sum += h.await.unwrap();\n    }\n    println!(\"10000 tasks each waited 500 ms, sum of ids {sum}\");\n    println!(\"total time under one second: {}\", start.elapsed() < Duration::from_secs(1));\n}", "stdin": "", "out": "10000 tasks each waited 500 ms, sum of ids 49995000\ntotal time under one second: true"}, "select": {"src": "use std::time::Duration;\nuse tokio::time::{sleep, timeout};\n\nasync fn slow_server() -> &'static str {\n    sleep(Duration::from_millis(500)).await;\n    \"server reply\"\n}\n\n#[tokio::main]\nasync fn main() {\n    match timeout(Duration::from_millis(200), slow_server()).await {\n        Ok(v) => println!(\"got {v}\"),\n        Err(_) => println!(\"gave up after 200 ms\"),\n    }\n    tokio::select! {\n        v = slow_server() => println!(\"server first: {v}\"),\n        _ = sleep(Duration::from_millis(100)) => println!(\"timer first, the server future is dropped\"),\n    }\n}", "stdin": "", "out": "gave up after 200 ms\ntimer first, the server future is dropped"}, "channel": {"src": "use std::time::Duration;\nuse tokio::sync::mpsc;\n\n#[tokio::main]\nasync fn main() {\n    let (tx, mut rx) = mpsc::channel(8);          // bounded, like sync_channel\n    for id in 1..=2 {\n        let tx = tx.clone();\n        tokio::spawn(async move {\n            for n in 1..=2 {\n                tokio::time::sleep(Duration::from_millis(50 * id)).await;\n                tx.send(format!(\"sensor {id} reading {n}\")).await.unwrap();\n            }\n        });\n    }\n    drop(tx);\n    while let Some(msg) = rx.recv().await {\n        println!(\"{msg}\");\n    }\n    println!(\"all sensors stopped\");\n}", "stdin": "", "out": "sensor 1 reading 1\nsensor 2 reading 1\nsensor 1 reading 2\nsensor 2 reading 2\nall sensors stopped"}, "blocking": {"src": "use std::time::Duration;\n\nfn heavy_sum(n: u64) -> u64 {\n    std::thread::sleep(Duration::from_millis(100));   // pretend this is slow CPU work\n    (1..=n).sum()\n}\n\n#[tokio::main]\nasync fn main() {\n    let result = tokio::task::spawn_blocking(|| heavy_sum(1000)).await.unwrap();\n    println!(\"sum computed on a blocking thread: {result}\");\n    let words = tokio::spawn(async { \"the async threads stayed free meanwhile\" }).await.unwrap();\n    println!(\"{words}\");\n}", "stdin": "", "out": "sum computed on a blocking thread: 500500\nthe async threads stayed free meanwhile"}}, "quiz": [{"lv": "e", "q": "What does calling an async fn return?", "o": ["The result", "A future", "A thread", "Nothing"], "a": 1, "hint": "Future.", "why": "It runs only when awaited or polled."}, {"lv": "e", "q": "What is async best for?", "o": ["Heavy maths", "Programs that wait a lot, like servers", "Small scripts only", "Graphics"], "a": 1, "hint": "Waiting.", "why": "Use threads for CPU work."}, {"lv": "e", "q": "What does .await do?", "o": ["Blocks the thread", "Waits for a future while letting other tasks run", "Starts a new thread", "Cancels the future"], "a": 1, "hint": "Pause.", "why": "The runtime switches tasks."}, {"lv": "m", "q": "Why does the standard library alone not run async code?", "o": ["It is broken", "It has no executor, you choose one like Tokio", "Async is unstable", "It does"], "a": 1, "hint": "Runtime.", "why": "std defines Future only."}, {"lv": "m", "q": "Two independent calls take 300 ms and 200 ms. About how long does tokio::join! take?", "o": ["500 ms", "300 ms", "200 ms", "100 ms"], "a": 1, "hint": "The longest.", "why": "They wait at the same time."}, {"lv": "m", "q": "What happens to the losing branches of select!?", "o": ["They keep running", "They are dropped, which cancels them", "They panic", "They restart"], "a": 1, "hint": "Drop.", "why": "Cancellation is dropping."}, {"lv": "m", "q": "What does poll return when a future is not finished?", "o": ["Ready", "Pending", "Err", "None"], "a": 1, "hint": "Ask again.", "why": "A Waker will say when."}, {"lv": "h", "q": "Why is std::thread::sleep inside a Tokio task a bug?", "o": ["It does not compile", "It blocks the worker thread, so other tasks on it stall", "It is too short", "It is fine"], "a": 1, "hint": "Blocking.", "why": "Use tokio::time::sleep."}, {"lv": "h", "q": "Where should slow CPU work go in a Tokio program?", "o": ["Directly in the task", "tokio::task::spawn_blocking or a thread pool like Rayon", "select!", "A channel"], "a": 1, "hint": "Off the async threads.", "why": "Keep async threads free."}, {"lv": "h", "q": "Why must a future not move once polled?", "o": ["Speed", "It may hold pointers into itself, so Pin keeps it in place", "Ownership rules", "It can move"], "a": 1, "hint": "Self references.", "why": "That is what Pin is for."}, {"lv": "x", "q": "In which Rust version did async and await become stable?", "o": ["1.0", "1.31", "1.39", "1.75"], "a": 2, "hint": "November 2019.", "why": "async fn in traits came in 1.75."}], "calc": [{"lv": "e", "q": "Three downloads of 400, 250 and 300 ms are awaited one after another. Total ms?", "ans": "950", "hint": "Add.", "steps": ["400 + 250 + 300.", "Each waits for the last.", "<span class=\"eq\">950 ms<\/span>"]}, {"lv": "e", "q": "The same three with tokio::join!. Total ms?", "ans": "400", "hint": "The longest one.", "steps": ["They wait together.", "max(400, 250, 300).", "<span class=\"eq\">400 ms<\/span>"]}, {"lv": "m", "q": "In the spawn example tasks return id × 10 for ids 1, 2, 3. What is the total?", "ans": "60", "hint": "Add.", "steps": ["10 + 20 + 30.", "Order does not matter for a sum.", "<span class=\"eq\">60<\/span>"]}, {"lv": "m", "q": "Sum of ids 0 to 9999 in the many tasks example?", "ans": "49995000", "hint": "n(n-1)/2 with n = 10000.", "steps": ["10000 × 9999 / 2.", "Every task returns its id.", "<span class=\"eq\">49995000<\/span>"]}, {"lv": "h", "q": "A server keeps 10000 connections. Threads with 2 MB stacks each: how many GB of stack is reserved? (1 GB = 1000 MB)", "ans": "20", "hint": "Multiply.", "steps": ["10000 × 2 MB = 20000 MB.", "Divide by 1000.", "<span class=\"eq\">20 GB<\/span>"]}, {"lv": "h", "q": "The same 10000 connections as tasks of 500 bytes each. How many MB? (1 MB = 1000000 bytes)", "ans": "5", "hint": "Multiply.", "steps": ["10000 × 500 = 5000000 bytes.", "Divide by 1000000.", "<span class=\"eq\">5 MB<\/span>"]}], "assign": [{"id": "double", "lv": "e", "title": "Your first async fn", "task": "<p>A tiny executor <code>block_on<\/code> is given. Write <code>async fn double(x: i32) -&gt; i32<\/code> and <code>fn run(x: i32) -&gt; i32<\/code> that runs it with block_on.<\/p>", "starter": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\nasync fn double(x: i32) -> i32 {\n    todo!()\n}\n\nfn run(x: i32) -> i32 {\n    todo!()\n}\n", "tests": [{"call": "run(21)", "want": "42"}, {"call": "run(0)", "want": "0"}, {"call": "run(-4)", "want": "-8"}], "solution": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\nasync fn double(x: i32) -> i32 {\n    x * 2\n}\n\nfn run(x: i32) -> i32 {\n    block_on(double(x))\n}\n", "hint": "double returns x * 2. run calls block_on(double(x)).", "why": "<p>double(x) only builds the future. block_on polls it until it is Ready.<\/p>"}, {"id": "chain", "lv": "m", "title": "Awaiting inside async", "task": "<p>Write <code>async fn price(item: &amp;str) -&gt; Option&lt;u32&gt;<\/code> that knows \"tea\" is 30 and \"cake\" is 120, and <code>async fn bill(items: &amp;[&amp;str]) -&gt; Option&lt;u32&gt;<\/code> that awaits price for each item and adds them up, giving None if any item is unknown. <code>fn total(items: &amp;[&amp;str]) -&gt; Option&lt;u32&gt;<\/code> runs it.<\/p>", "starter": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\nasync fn price(item: &str) -> Option<u32> {\n    todo!()\n}\n\nasync fn bill(items: &[&str]) -> Option<u32> {\n    todo!()\n}\n\nfn total(items: &[&str]) -> Option<u32> {\n    block_on(bill(items))\n}\n", "tests": [{"call": "total(&[\"tea\", \"cake\", \"tea\"])", "want": "Some(180)"}, {"call": "total(&[\"tea\", \"soup\"])", "want": "None"}, {"call": "total(&[])", "want": "Some(0)"}], "solution": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\nasync fn price(item: &str) -> Option<u32> {\n    match item {\n        \"tea\" => Some(30),\n        \"cake\" => Some(120),\n        _ => None,\n    }\n}\n\nasync fn bill(items: &[&str]) -> Option<u32> {\n    let mut sum = 0;\n    for item in items {\n        sum += price(item).await?;\n    }\n    Some(sum)\n}\n\nfn total(items: &[&str]) -> Option<u32> {\n    block_on(bill(items))\n}\n", "hint": "Loop, and write <code>sum += price(item).await?<\/code>. The ? works on Option inside an async fn too.", "why": "<p>.await gives the Option, and ? returns None early, exactly like in normal functions.<\/p>"}, {"id": "retry", "lv": "h", "title": "An async retry loop", "task": "<p>Write <code>async fn retry(fails: u32, max: u32) -&gt; Result&lt;u32, String&gt;<\/code>. It calls the given <code>attempt(n, fails)<\/code> with n = 1, 2, 3 and so on, up to max tries, and returns Ok(n) with the number of the first try that worked. If every try fails, return Err(\"gave up after max tries\") with the number in it. <code>fn go(fails: u32, max: u32)<\/code> runs it.<\/p>", "starter": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\n// a pretend network call: the first `fails` tries fail\nasync fn attempt(n: u32, fails: u32) -> Result<(), String> {\n    if n <= fails { Err(format!(\"try {n} failed\")) } else { Ok(()) }\n}\n\nasync fn retry(fails: u32, max: u32) -> Result<u32, String> {\n    todo!()\n}\n\nfn go(fails: u32, max: u32) -> Result<u32, String> {\n    block_on(retry(fails, max))\n}\n", "tests": [{"call": "go(0, 3)", "want": "Ok(1)"}, {"call": "go(2, 5)", "want": "Ok(3)"}, {"call": "go(4, 3)", "want": "Err(\"gave up after 3 tries\")"}], "solution": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn block_on<F: Future>(f: F) -> F::Output {\n    let mut f = pin!(f);\n    let mut cx = Context::from_waker(Waker::noop());\n    loop {\n        if let Poll::Ready(v) = f.as_mut().poll(&mut cx) {\n            return v;\n        }\n    }\n}\n\n// a pretend network call: the first `fails` tries fail\nasync fn attempt(n: u32, fails: u32) -> Result<(), String> {\n    if n <= fails { Err(format!(\"try {n} failed\")) } else { Ok(()) }\n}\n\nasync fn retry(fails: u32, max: u32) -> Result<u32, String> {\n    for n in 1..=max {\n        if attempt(n, fails).await.is_ok() {\n            return Ok(n);\n        }\n    }\n    Err(format!(\"gave up after {max} tries\"))\n}\n\nfn go(fails: u32, max: u32) -> Result<u32, String> {\n    block_on(retry(fails, max))\n}\n", "hint": "A for loop from 1 to max, return Ok(n) on the first success, Err after the loop.", "why": "<p>In a real program you would add <code>tokio::time::sleep(delay).await<\/code> between tries and double the delay each time (exponential backoff).<\/p>"}], "must": [["Lazy futures", "async fn returns a future. It does nothing until awaited or polled by an executor."], ["await", ".await pauses this future and lets the runtime run others while it waits."], ["Tokio", "tokio main, spawn, join, select, timeout and sleep. cargo add tokio --features full."], ["Threads or async", "Async for many waiting jobs, threads or spawn_blocking for heavy CPU work."], ["No blocking", "Never call blocking functions inside async tasks. Dropping a future cancels it."]], "summary": "<p>async functions return lazy futures that a runtime like Tokio polls. .await lets one thread juggle thousands of waiting tasks, and select, timeout and drop handle races and cancellation.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"lazy": {"steps": [], "tail": "", "err": null, "cut": false}, "first": {"steps": [], "tail": "", "err": null, "cut": false}, "spawn": {"steps": [], "tail": "", "err": null, "cut": false}, "many": {"steps": [], "tail": "", "err": null, "cut": false}, "select": {"steps": [], "tail": "", "err": null, "cut": false}, "channel": {"steps": [], "tail": "", "err": null, "cut": false}, "blocking": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
