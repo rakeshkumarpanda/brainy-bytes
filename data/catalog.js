@@ -14177,6 +14177,25 @@ function rsAbsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-a2", title: "Lifetimes and closures", emoji: "2", step: 2, part: "abs", level: "Intermediate", blurb: "How long references live, and functions that capture their surroundings.", topics: [
+      { id: "rs-lifetimes", title: "Lifetimes: how long references live", emoji: "2.4", page: "content/rust/rs-lifetimes.html",
+        summary: "Lifetimes, annotations, structs with references, elision and static.",
+        keywords: ["lifetime", "'a", "elision", "'static", "borrow checker"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why lifetimes exist", emoji: "", group: "Lesson", keywords: ["lifetime", "borrow checker", "E0597", "dangling reference", "scope"] },
+        { id: "annot", title: "Lifetime annotations in functions", emoji: "", group: "Lesson", keywords: ["'a", "lifetime annotation", "longest", "E0106", "generic lifetime parameter"] },
+        { id: "structs", title: "Lifetimes in structs and methods", emoji: "", group: "Lesson", keywords: ["struct lifetime", "ImportantExcerpt", "impl<'a>", "method lifetime"] },
+        { id: "elision", title: "Lifetime elision: when you can leave them out", emoji: "", group: "Lesson", keywords: ["lifetime elision", "elision rules", "&self", "anonymous lifetime"] },
+        { id: "static", title: "The 'static lifetime", emoji: "", group: "Lesson", keywords: ["'static", "string literal", "T: 'static", "Box::leak"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

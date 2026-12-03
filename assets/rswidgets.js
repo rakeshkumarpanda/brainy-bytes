@@ -1080,3 +1080,62 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.4  Lifetimes: the result of longest<'a> lives only as long as the shorter input
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  function lifeSrc(p) {
+    return p.inner
+      ? ['fn main() {', '    let string1 = String::from("..."); ', '    let result;', '    {   let string2 = String::from("...");', '        result = longest(&string1, &string2);', p.late ? '        // nothing here' : '        println!("{result}");', '    }', p.late ? '    println!("{result}");' : '    // nothing here', '}']
+      : ['fn main() {', '    let string1 = String::from("...");', '    let string2 = String::from("...");', '    let result;', '    result = longest(&string1, &string2);', p.late ? '    // nothing here' : '    println!("{result}");', '    // ...', p.late ? '    println!("{result}");' : '    // nothing here', '}'];
+  }
+  trace('rslife', {
+    title: 'Where can the result of longest be used?',
+    sub: 'fn longest&lt;\'a&gt;(x: &amp;\'a str, y: &amp;\'a str) -&gt; &amp;\'a str says the result lives no longer than the shorter of x and y. Choose where string2 is made and where the result is printed, then step through the bars the borrow checker draws.',
+    W: 660, H: 400,
+    params: [
+      { k: 'inner', label: 'Make string2 inside an inner block', type: 'check', v: true },
+      { k: 'late', label: 'Print the result after the inner block ends', type: 'check', v: false },
+      { k: 'a', label: 'string1', type: 'text', v: 'long string is long' },
+      { k: 'b', label: 'string2', type: 'text', v: 'xyz' }
+    ],
+    tips: [
+      { t: 'The book example that compiles: the result is used inside the block.', set: { inner: true, late: false }, play: true },
+      { t: 'Use the result after string2 is dropped: error E0597.', set: { inner: true, late: true }, play: true },
+      { t: 'Even when string1 is longer, the checker does not look at values, only at lifetimes.', set: { inner: true, late: true, a: 'a very long text', b: 'hi' }, play: true },
+      { t: 'Both strings in the outer scope: no problem.', set: { inner: false, late: true }, play: true }
+    ],
+    frames(p) {
+      const src = lifeSrc(p), A = String(p.a), B = String(p.b), res = A.length >= B.length ? A : B;
+      const s2end = p.inner ? 6 : src.length - 1, use = p.late ? 7 : 5;
+      const fr = [{ l: 1, bars: { s1: [1, src.length - 1] }, say: `string1 owns "${RSZ.say(A)}". Its lifetime runs from here to the end of main.` }];
+      fr.push({ l: p.inner ? 3 : 2, bars: { s1: [1, src.length - 1], s2: [p.inner ? 3 : 2, s2end] }, say: p.inner ? `Inside the block, string2 owns "${RSZ.say(B)}". It will be dropped at the closing brace on line 7.` : `string2 owns "${RSZ.say(B)}" in the outer scope, so it lives to the end of main too.` });
+      fr.push({ l: 4, bars: { s1: [1, src.length - 1], s2: [p.inner ? 3 : 2, s2end], a: [4, Math.min(src.length - 1, s2end)] }, say: `longest is called. 'a becomes the overlap of both borrows: lines 5 to ${s2end + 1}. The compiler does not know which string will be returned, so the result must be safe for either.` });
+      if (use > s2end) {
+        fr.push({ l: use, bad: true, bars: { s1: [1, src.length - 1], s2: [3, s2end], a: [4, s2end], r: [4, use] }, say: 'error[E0597]: string2 does not live long enough. The result is used on line 8, outside \'a. If longest had returned string2, it would point at freed memory.' });
+        fr.push({ l: use, bad: true, end: true, bars: { s1: [1, src.length - 1], s2: [3, s2end], a: [4, s2end], r: [4, use] }, say: `It does not matter that "${RSZ.say(res)}" is the longer one here. Lifetimes are checked from the signatures, never from the values at run time. Fix: move the println inside the block, or make string2 live longer.` });
+        return fr;
+      }
+      fr.push({ l: use, bars: { s1: [1, src.length - 1], s2: [p.inner ? 3 : 2, s2end], a: [4, s2end], r: [4, use] }, say: `The result is used on line ${use + 1}, inside 'a. It prints: The longest string is ${RSZ.say(res)}` });
+      fr.push({ l: use, end: true, bars: { s1: [1, src.length - 1], s2: [p.inner ? 3 : 2, s2end], a: [4, s2end], r: [4, use] }, say: 'It compiles. Every use of the result falls inside the lifetime that both inputs share.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, src = lifeSrc(z.p), lh = 19, top = 14;
+      codePanel(z, 16, top, 380, src, f.l, { bad: f.bad ? f.l : -1, s: 11.5 });
+      const cols = [['s1', 'string1', c.cv], ['s2', 'string2', c.purple || c.cv], ['a', "'a", c.orange], ['r', 'result used', f.bad ? c.red || c.orange : c.green || c.cv]];
+      cols.forEach(([k, name, col], i) => {
+        const x = 420 + i * 58;
+        D.text(z.g, name, x + 10, top + 4, { a: 'center', s: 10.5, b: true, mono: true, c: c.ink2 });
+        const b = f.bars[k]; if (!b) return;
+        const y0 = top + 7 + b[0] * lh, y1 = top + 7 + (b[1] + 1) * lh;
+        MLZ.rr(z.g, x + 2, y0 + 2, 16, y1 - y0 - 4, 6, { fill: col, stroke: c.ink2, w: 0.8 });
+      });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0597]: string2 does not live long enough' : 'Compiles: the result stays inside \'a', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
