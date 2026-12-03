@@ -14365,6 +14365,23 @@ function rsSysModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-macros", title: "Macros: code that writes code", emoji: "3.6", page: "content/rust/rs-macros.html",
+        summary: "macro_rules!, fragments, repetition, hygiene, derive.",
+        keywords: ["macro", "macro_rules", "derive", "procedural", "hygiene"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Code that writes code", emoji: "", group: "Lesson", keywords: ["macro", "macros", "println!", "vec!", "compile time", "sqlx", "serde derive"] },
+        { id: "rules", title: "macro_rules!: matching patterns", emoji: "", group: "Lesson", keywords: ["macro_rules!", "fragment specifier", "expr", "ident", "ty", "tt", "stringify!", "no rules expected"] },
+        { id: "repeat", title: "Repetition and recursion", emoji: "", group: "Lesson", keywords: ["repetition", "$( ),*", "recursion", "vec!", "my_vec", "count", "trailing comma"] },
+        { id: "hygiene", title: "Hygiene and common traps", emoji: "", group: "Lesson", keywords: ["hygiene", "side effects", "cargo expand", "macro_export", "double evaluation"] },
+        { id: "proc", title: "Derive and procedural macros", emoji: "", group: "Lesson", keywords: ["procedural macro", "derive", "attribute macro", "proc-macro", "syn", "quote", "TokenStream", "dbg!"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

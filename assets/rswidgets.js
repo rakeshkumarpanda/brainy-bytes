@@ -1746,3 +1746,63 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.6  macro_rules! expansion: match the input against the pattern, then fill in the template
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const split = s => { const out = []; let depth = 0, cur = ''; for (const ch of String(s)) { if ('([{'.includes(ch)) depth++; if (')]}'.includes(ch)) depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
+  trace('rsmacro', {
+    title: 'How my_vec! expands',
+    sub: 'Type what goes inside my_vec![ ... ]. The compiler matches it against the pattern, captures each $x, then writes the template once for every capture. Try a trailing comma with and without the $(,)? part of the pattern.',
+    W: 660, H: 400,
+    params: [
+      { k: 'input', label: 'Inside my_vec![ ... ]', type: 'text', v: '1, 2 + 3, 4' },
+      { k: 'trail', label: 'Pattern allows a trailing comma: $(,)?', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Three expressions: three push lines.', set: { input: '1, 2 + 3, 4', trail: true }, play: true },
+      { t: 'A trailing comma when the pattern allows it.', set: { input: '"red", "green",', trail: true }, play: true },
+      { t: 'The same input when the pattern does not allow it.', set: { input: '"red", "green",', trail: false }, play: true }
+    ],
+    frames(p) {
+      const raw = String(p.input).trim(), trail = p.trail === true || p.trail === 'true';
+      let parts = raw === '' ? [] : split(raw);
+      const hasTrail = parts.length > 0 && parts[parts.length - 1] === '';
+      if (hasTrail) parts = parts.slice(0, -1);
+      const empty = parts.some(x => x === '');
+      const pat = trail ? '( $( $x:expr ),* $(,)? )' : '( $( $x:expr ),* )';
+      const fr = [{ pat, parts: [], lines: [], say: `The compiler sees my_vec![${raw}] and tries the rule ${pat}.` }];
+      if (empty) { fr.push({ pat, parts: [], lines: [], end: true, ok: false, err: 'expected an expression', say: 'Two commas in a row: there is no expression between them, so the pattern cannot match. error: no rules expected ,' }); return fr; }
+      parts.forEach((x, i) => fr.push({ pat, parts: parts.slice(0, i + 1), lines: [], say: `Capture ${i + 1}: $x = ${x}. It is a whole expression, so it stays one unit.` }));
+      if (hasTrail && !trail) { fr.push({ pat, parts, lines: [], end: true, ok: false, err: 'unexpected end of macro invocation', say: 'A comma is left over after the last expression, and this pattern has no $(,)? to accept it. error: unexpected end of macro invocation. Add $(,)? to the pattern.' }); return fr; }
+      if (hasTrail) fr.push({ pat, parts, lines: [], say: 'The last comma is taken by $(,)?, which matches zero or one comma.' });
+      const lines = ['{', '    let mut v = Vec::new();'];
+      fr.push({ pat, parts, lines: [...lines], say: 'Matched. Now the template is written out. These first lines appear once.' });
+      parts.forEach((x, i) => { lines.push(`    v.push(${x});`); fr.push({ pat, parts, lines: [...lines], hot: lines.length - 1, say: `$( v.push($x); )* repeats: line for capture ${i + 1}.` }); });
+      lines.push('    v', '}');
+      fr.push({ pat, parts, lines: [...lines], end: true, ok: true, say: `Done. ${parts.length} push line${parts.length === 1 ? '' : 's'}. This is the code that actually gets compiled, cargo expand would show the same.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'pattern', 16, 26, { s: 11.5, b: true, c: c.ink2 });
+      MLZ.rr(z.g, 16, 34, 300, 30, 6, { fill: c.surf, stroke: c.ink2, w: 1 });
+      D.text(z.g, f.pat, 26, 54, { s: 11.5, mono: true, c: c.ink });
+      D.text(z.g, 'captures', 16, 92, { s: 11.5, b: true, c: c.ink2 });
+      f.parts.slice(0, 6).forEach((x, i) => {
+        MLZ.rr(z.g, 16, 100 + i * 34, 300, 28, 6, { fill: CYP.tint(z, 'blue', 0.18), stroke: c.cv, w: 1 });
+        D.text(z.g, `$x = ${x.length > 30 ? x.slice(0, 29) + '…' : x}`, 26, 119 + i * 34, { s: 11.5, mono: true, c: c.ink });
+      });
+      D.text(z.g, 'expanded code', 340, 26, { s: 11.5, b: true, c: c.ink2 });
+      MLZ.rr(z.g, 340, 34, 304, 300, 8, { fill: c.surf, stroke: c.ink2, w: 1 });
+      f.lines.slice(0, 13).forEach((l, i) => {
+        if (f.hot === i) MLZ.rr(z.g, 344, 40 + i * 22, 296, 20, 4, { fill: CYP.tint(z, 'yellow', 0.45) });
+        D.text(z.g, l.length > 38 ? l.slice(0, 37) + '…' : l, 352, 55 + i * 22, { s: 11.5, mono: true, c: c.ink });
+      });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Expanded' : 'error: ' + f.err, f.ok); face(z, z.W - 40, z.H - 70, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
