@@ -20,6 +20,10 @@
 .gop .go-run .py-dlrow{margin:0; padding:6px 12px 8px; border-top:1px solid var(--line)}
 .gop .go-run .py-local{margin:6px 12px}
 .gop .go-run .psd-tryrow{padding:0 12px 4px}
+.gop .go-proj .go-tree{padding:6px 12px 8px; border-bottom:1px solid var(--line); background:var(--surface2)}
+.gop .go-proj .go-tree b{font-size:13px; color:var(--ink2)}
+.gop .go-proj .go-tree pre{margin:4px 0 0; font:500 13px/1.5 "JetBrains Mono", monospace}
+.gop .go-proj .go-mf .pl-h{background:var(--surface2); color:var(--ink); font-size:13px; border-top:1px solid var(--line)}
 
 /* line by line viewer (assets/gostep.js) */
 .gop .gs-bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 12px; border-top:1px solid var(--line)}

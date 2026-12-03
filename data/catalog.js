@@ -13961,6 +13961,40 @@ function goFoundModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-funcs", title: "Functions, closures and defer", emoji: "2.3", page: "content/golang/go-funcs.html",
+        summary: "Functions, many results, variadic, closures, recursion, defer, panic and recover.",
+        keywords: ["function", "closure", "defer", "panic", "variadic"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "basics", title: "Writing a function", emoji: "", group: "Lesson", keywords: ["function", "func", "parameters", "return", "pass by value", "exported names"] },
+        { id: "multi", title: "Many results and errors", emoji: "", group: "Lesson", keywords: ["multiple return values", "error", "nil", "named results", "bare return", "blank identifier"] },
+        { id: "variadic", title: "Variadic functions and function values", emoji: "", group: "Lesson", keywords: ["variadic", "...", "function values", "higher order function", "function literal", "anonymous function"] },
+        { id: "closures", title: "Closures and recursion", emoji: "", group: "Lesson", keywords: ["closure", "captured variable", "recursion", "base case", "call stack", "factorial"] },
+        { id: "defer", title: "defer, panic and recover", emoji: "", group: "Lesson", keywords: ["defer", "panic", "recover", "LIFO", "cleanup", "runtime error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "min max"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-modules", title: "Packages, modules and go.mod", emoji: "2.4", page: "content/golang/go-modules.html",
+        summary: "Packages, exported names, init order, go.mod, go.sum, versions and workspaces.",
+        keywords: ["package", "module", "go.mod", "go get", "workspace"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pkgs", title: "Packages: folders of code", emoji: "", group: "Lesson", keywords: ["package", "import", "exported", "unexported", "internal package", "import path", "import cycle"] },
+        { id: "init", title: "How a program starts: init order", emoji: "", group: "Lesson", keywords: ["init", "package initialization", "initialization order", "package level variables"] },
+        { id: "mods", title: "Modules, go.mod and go.sum", emoji: "", group: "Lesson", keywords: ["module", "go.mod", "go.sum", "require", "indirect", "go get", "go mod tidy", "tool directive", "ignore directive", "GOPROXY", "GOPRIVATE"] },
+        { id: "mvs", title: "Choosing versions: semver and MVS", emoji: "", group: "Lesson", keywords: ["semantic versioning", "semver", "minimal version selection", "MVS", "major version suffix", "pseudo version"] },
+        { id: "work", title: "Workspaces and replace", emoji: "", group: "Lesson", keywords: ["go work", "workspace", "go.work", "replace", "local module", "multi module"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "retract", "publish module"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

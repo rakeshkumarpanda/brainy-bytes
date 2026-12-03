@@ -16,6 +16,10 @@ lab, stack).
     gofile(key, src, notes, title, lang='go')
                              a file that is shown and downloaded but not run here (go.mod, a test file, a Dockerfile, a
                              program that needs a third party module)
+    gomodule(key, files, cmd, notes, title, want_error=False)
+                             a small project of several files ({'go.mod': ..., 'shop/cart.go': ...}). The build writes it
+                             to a temp folder and runs cmd (default go run .) with real Go, then shows every file and the
+                             real terminal output. notes = {'path': {line: text}}. Files are saved for download.
     sh(lines, title)         a terminal session (pykit term)
     task(id, lv, title, text, starter, solution, want, hint)
                              a practice task: the starter code (Try it in the playground) and a model solution behind a
@@ -184,6 +188,54 @@ def gofile(key, src, notes=None, title='', lang='go'):
     return (f'<div class="go-run go-file"><div class="pl-h"><span>{_h.escape(title or key)}</span><small>{lang}</small></div>'
             f'<pre class="go-src go-plain" data-no-try="1">{_lines(src.rstrip(chr(10)))}</pre>{_notes(notes)}'
             f'<div class="py-dlrow"><a class="py-dl" href="./files/{STATE["slug"]}/{key}" download>Download {key}</a></div></div>')
+
+
+def _real_module(files, cmd):
+    with tempfile.TemporaryDirectory() as d:
+        for path, src in files.items():
+            full = os.path.join(d, path)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            open(full, 'w', encoding='utf-8').write(src)
+        env = dict(os.environ, GOTOOLCHAIN='go' + GO_VERSION, GOFLAGS='-mod=mod', GO111MODULE='on')
+        out = ''
+        code = 0
+        for c in cmd:
+            r = subprocess.run(c, cwd=d, capture_output=True, text=True, timeout=300, env=env)
+            out += '$ ' + ' '.join(c) + '\n' + (r.stdout + r.stderr).replace(d + '/', '').replace(d, '.')
+            code = r.returncode
+            if code:
+                break
+        return out, code
+
+
+def gomodule(key, files, cmd=(('go', 'run', '.'),), notes=None, title='', want_error=False):
+    files = {k: v.strip('\n') + '\n' for k, v in files.items()}
+    for k, v in files.items():
+        if k.endswith('.go') and '\t' not in v and re.search(r'^ {4}', v, re.M):
+            raise SystemExit(f'gomodule({key}): indent {k} with tabs')
+    sig = hashlib.sha256(json.dumps([GO_VERSION, files, cmd], sort_keys=True).encode()).hexdigest()[:24]
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, 'm' + sig + '.json')
+    if os.path.exists(path):
+        out, code = json.load(open(path))
+    else:
+        out, code = _real_module(files, [list(c) for c in cmd])
+        json.dump([out, code], open(path, 'w'))
+    if code and not want_error:
+        raise SystemExit(f'gomodule({key}) in {STATE["slug"]} failed with real Go:\n{out}')
+    if want_error and not code:
+        raise SystemExit(f'gomodule({key}) in {STATE["slug"]} should fail but did not')
+    notes = notes or {}
+    parts = []
+    for k, v in files.items():
+        _save(key + '__' + k.replace('/', '__'), v)
+        lang = 'Go' if k.endswith('.go') else k.rsplit('.', 1)[-1]
+        parts.append(f'<div class="go-mf"><div class="pl-h"><span>{_h.escape(k)}</span><small>{_h.escape(lang)}</small></div>'
+                     f'<pre class="go-src go-plain" data-no-try="1">{_lines(v.rstrip(chr(10)))}</pre>{_notes(notes.get(k))}</div>')
+    tree = '\n'.join(sorted(files))
+    return (f'<div class="go-run go-proj" data-k="{key}"><div class="pl-h"><span>{_h.escape(title or key)}</span><small>{len(files)} files</small></div>'
+            f'<div class="go-tree"><b>Folder</b><pre>{_h.escape(tree)}</pre></div>{"".join(parts)}'
+            f'<div class="go-out"><b>Real run with Go {GO_VERSION}</b><pre>{_h.escape(out.rstrip(chr(10)))}</pre></div></div>')
 
 
 def sh(lines, title='Terminal'):

@@ -1,0 +1,53 @@
+--- a/interp/run.go	2026-12-03 10:30:19.660488005 +0000
++++ b/interp/run.go	2026-12-03 10:30:19.680046986 +0000
+@@ -940,7 +940,7 @@
+ 			val := make([]reflect.Value, len(in)+1)
+ 			inTypes := make([]reflect.Type, len(in))
+ 			for i, v := range in {
+-				val[i+1] = v(f)
++				val[i+1] = bbCopy(v(f))
+ 				inTypes[i] = val[i+1].Type()
+ 			}
+ 			outTypes := make([]reflect.Type, len(out))
+@@ -1296,7 +1296,7 @@
+ 			val := make([]reflect.Value, len(values)+1)
+ 			val[0] = value(f)
+ 			for i, v := range values {
+-				val[i+1] = v(f)
++				val[i+1] = bbCopy(v(f))
+ 			}
+ 			f.deferred = append([][]reflect.Value{val}, f.deferred...)
+ 			return tnext
+@@ -1573,7 +1573,7 @@
+ 			val := make([]reflect.Value, l+1)
+ 			val[0] = value(f)
+ 			for i, v := range values {
+-				val[i+1] = getBinValue(getMapType, v, f)
++				val[i+1] = bbCopy(getBinValue(getMapType, v, f))
+ 			}
+ 			f.deferred = append([][]reflect.Value{val}, f.deferred...)
+ 			return tnext
+@@ -1583,7 +1583,7 @@
+ 		n.exec = func(f *frame) bltn {
+ 			in := make([]reflect.Value, l)
+ 			for i, v := range values {
+-				in[i] = getBinValue(getMapType, v, f)
++				in[i] = bbCopy(getBinValue(getMapType, v, f))
+ 			}
+ 			go callFn(value(f), in)
+ 			return tnext
+@@ -4179,3 +4179,14 @@
+ 		n.gen = nop
+ 	}
+ }
++
++// bbCopy (Brainy Bytes) detaches a value from its frame slot, so the arguments of defer and go are fixed when the
++// statement runs, as the Go specification says, and later changes to the variable are not seen.
++func bbCopy(v reflect.Value) reflect.Value {
++	if !v.IsValid() || !v.CanAddr() {
++		return v
++	}
++	c := reflect.New(v.Type()).Elem()
++	c.Set(v)
++	return c
++}
