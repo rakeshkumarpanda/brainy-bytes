@@ -14189,6 +14189,74 @@ function goConcModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-c2", title: "Safe sharing and cancellation", emoji: "2", step: 2, part: "conc", level: "Advanced", blurb: "Locks, atomics, the race detector and context.", topics: [
+      { id: "go-sync", title: "Mutexes, atomics and the race detector", emoji: "2.1", page: "content/golang/go-sync.html",
+        summary: "Data races, the race detector, Mutex, RWMutex, atomics and Once.",
+        keywords: ["mutex", "race", "atomic", "Once", "sync"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "race", title: "The problem: a data race", emoji: "", group: "Lesson", keywords: ["data race", "race condition", "race detector", "-race", "lost update", "counter++"] },
+        { id: "mutex", title: "Mutex and RWMutex", emoji: "", group: "Lesson", keywords: ["sync.Mutex", "Lock", "Unlock", "defer Unlock", "RWMutex", "RLock", "critical section", "copylocks"] },
+        { id: "atomic", title: "Atomics and Once", emoji: "", group: "Lesson", keywords: ["sync/atomic", "atomic.Int64", "atomic.Bool", "CompareAndSwap", "sync.Once", "OnceValue", "Go 1.21"] },
+        { id: "choose", title: "Channels or locks", emoji: "", group: "Lesson", keywords: ["channel versus mutex", "shared state", "ownership", "sync.Cond"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe counter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-context", title: "context: cancel, deadlines and values", emoji: "2.2", page: "content/golang/go-context.html",
+        summary: "Context cancellation, deadlines, the context tree and request values.",
+        keywords: ["context", "cancel", "timeout", "deadline", "ctx.Done"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why context exists", emoji: "", group: "Lesson", keywords: ["context", "cancellation", "deadline", "request scoped", "context.Background"] },
+        { id: "cancel", title: "Cancel and deadlines in code", emoji: "", group: "Lesson", keywords: ["ctx.Done", "ctx.Err", "context.Canceled", "DeadlineExceeded", "WithTimeout", "defer cancel"] },
+        { id: "tree", title: "The context tree", emoji: "", group: "Lesson", keywords: ["context tree", "parent context", "child context", "WithCancelCause", "context.Cause", "propagation"] },
+        { id: "values", title: "Values and the rules of context", emoji: "", group: "Lesson", keywords: ["context.WithValue", "request ID", "context key type", "context rules", "context.TODO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "stop a worker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-c3", title: "Patterns and the memory model", emoji: "3", step: 3, part: "conc", level: "Advanced", blurb: "Worker pools, fan in, limits, the memory model and leaks.", topics: [
+      { id: "go-patterns", title: "Concurrency patterns", emoji: "3.1", page: "content/golang/go-patterns.html",
+        summary: "Worker pools, fan out and fan in, semaphores, errgroup and rate limits.",
+        keywords: ["worker pool", "fan in", "semaphore", "errgroup", "rate limit"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pool", title: "Worker pools", emoji: "", group: "Lesson", keywords: ["worker pool", "bounded concurrency", "jobs channel", "results channel"] },
+        { id: "fan", title: "Fan out, fan in", emoji: "", group: "Lesson", keywords: ["fan out", "fan in", "merge channels", "multiplexing"] },
+        { id: "limit", title: "Semaphores, errgroup and rate limits", emoji: "", group: "Lesson", keywords: ["semaphore", "buffered channel semaphore", "errgroup", "SetLimit", "rate limiting", "token bucket"] },
+        { id: "pitfalls", title: "Common mistakes", emoji: "", group: "Lesson", keywords: ["goroutine leak", "common mistakes", "concurrency bugs", "review checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "pool of squares"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-memmodel", title: "The memory model, leaks and testing concurrency", emoji: "3.2", page: "content/golang/go-memmodel.html",
+        summary: "Happens before, safe publishing, goroutine leaks, -race and synctest.",
+        keywords: ["memory model", "happens before", "leak", "synctest", "race"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "hb", title: "Happens before", emoji: "", group: "Lesson", keywords: ["memory model", "happens before", "synchronized before", "reordering", "visibility", "sequential consistency"] },
+        { id: "publish", title: "Publishing data safely", emoji: "", group: "Lesson", keywords: ["publish data", "close channel", "ready signal", "safe initialisation"] },
+        { id: "leaks", title: "Goroutine leaks", emoji: "", group: "Lesson", keywords: ["goroutine leak", "blocked forever", "NumGoroutine", "pprof goroutine", "goroutineleak profile", "Go 1.27"] },
+        { id: "test", title: "Testing concurrent code with synctest", emoji: "", group: "Lesson", keywords: ["testing/synctest", "Go 1.25", "fake clock", "flaky tests", "synctest.Wait", "t.Context"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "publish safely"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
