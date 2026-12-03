@@ -36,7 +36,7 @@ fn main() {
     println!("Task 2: Change through &mut");
     {
         { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", add_all(&mut vec![1, 2, 3], 10)))); let w = format!("{:?}", [11, 12, 13]); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", add_all(&mut vec![], 5)))); let w = format!("{:?}", Vec::<i32>::new()); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", add_all(&mut vec![], 5)))); let w = String::from("[]"); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
         { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", add_all(&mut vec![-1], 1)))); let w = format!("{:?}", [0]); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
     }
     println!("Task 3: Return a slice");

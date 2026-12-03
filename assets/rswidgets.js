@@ -631,3 +631,153 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ownership 1.3  Struct layout: fields, alignment, padding, and how rustc reorders fields
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const SZ = { u8: 1, bool: 1, i8: 1, u16: 2, i16: 2, char: 4, u32: 4, i32: 4, f32: 4, u64: 8, i64: 8, f64: 8, usize: 8, '&str': 16, String: 24 };
+  const AL = t => t === '&str' || t === 'String' ? 8 : SZ[t];
+  const lay = fields => { let off = 0, al = 1; const out = []; fields.forEach(f => { const a = AL(f.t); al = Math.max(al, a); const pad = (a - off % a) % a; if (pad) out.push({ pad, at: off }); off += pad; out.push({ ...f, at: off, sz: SZ[f.t] }); off += SZ[f.t]; }); const tail = (al - off % al) % al; if (tail) out.push({ pad: tail, at: off }); return { out, size: off + tail, al }; };
+  trace('rsstruct', {
+    title: 'How a struct sits in memory',
+    sub: 'List the fields of a struct as name: type. Step through to see each field placed at an address that fits its alignment, the padding bytes this needs, and how rustc reorders fields to waste less space.',
+    W: 660, H: 400,
+    params: [{ k: 'src', label: 'Fields (types: u8 bool u16 u32 i32 f32 char u64 i64 f64 usize &str String)', type: 'area', v: 'active: bool\nid: u64\nage: u8\nscore: u32' }],
+    tips: [
+      { t: 'The default: 1 + 8 + 1 + 4 bytes of data, laid out two ways.', play: true },
+      { t: 'A User like the Rust book: two Strings, a bool and a u64.', set: { src: 'active: bool\nusername: String\nemail: String\nsign_in_count: u64' }, play: true },
+      { t: 'Already sorted fields waste nothing.', set: { src: 'a: u64\nb: u32\nc: u16\nd: u8\ne: u8' }, play: true }
+    ],
+    frames(p) {
+      const fields = String(p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8).map((s, i) => {
+        const m = s.match(/^([a-z_][a-z0-9_]*)\s*:\s*(\S+)$/i);
+        if (!m) throw new Error(`Line ${i + 1}: write it as name: type, for example age: u8`);
+        if (!(m[2] in SZ)) throw new Error(`Line ${i + 1}: ${m[2]} is not in the type list. Try u8, u32, u64, bool, char, f64, &str or String.`);
+        return { n: m[1], t: m[2] };
+      });
+      if (!fields.length) throw new Error('Add at least one field.');
+      const c = lay(fields), sorted = [...fields].sort((a, b) => AL(b.t) - AL(a.t)), r = lay(sorted);
+      const data = fields.reduce((s, f) => s + SZ[f.t], 0);
+      const fr = [{ show: 0, c, r, say: `${fields.length} fields with ${data} bytes of real data. Each type must start at an address that is a multiple of its alignment: u8 at any byte, u32 at multiples of 4, u64 at multiples of 8.` }];
+      c.out.forEach((o, i) => fr.push({ show: i + 1, c, r, say: o.pad ? `${o.pad} padding byte${o.pad > 1 ? 's' : ''} at offset ${o.at}, so the next field ${o.at + o.pad === c.size ? 'and the whole struct end on a multiple of ' + c.al : 'starts on its alignment'}.` : `${o.n}: ${o.t} takes ${o.sz} byte${o.sz > 1 ? 's' : ''} at offset ${o.at}.` }));
+      fr.push({ show: 99, c, r, say: `In the order you wrote them (what #[repr(C)] keeps) the struct is ${c.size} bytes, ${c.size - data} of them padding.` });
+      fr.push({ show: 99, both: true, end: true, c, r, say: `Without repr(C), rustc may reorder fields. Today it puts the largest alignment first, giving ${r.size} bytes. std::mem::size_of shows the real size, and the chapter program prints it.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = z.W - 40, row = (L, y, lab, upto) => {
+        D.text(z.g, lab, 20, y - 8, { s: 12, b: true, c: c.ink2 });
+        const sc = Math.min(18, W / Math.max(L.size, 1));
+        L.out.forEach((o, i) => {
+          if (i >= upto) return;
+          const x = 20 + o.at * sc, w = (o.pad || o.sz) * sc;
+          MLZ.rr(z.g, x, y, w - 1, 38, 4, { fill: o.pad ? c.bg : CYP.tint(z, ['blue', 'green', 'purple', 'orange', 'yellow'][i % 5], 0.3), stroke: o.pad ? c.line : c.ink2, w: 1, dash: o.pad ? [3, 3] : undefined });
+          const t = o.pad ? 'pad' : o.n;
+          if (w > 22) D.text(z.g, t, x + w / 2, y + 16, { a: 'center', s: MLZ.fit(z.g, t, w - 4, 11.5, { mono: true }), mono: true, c: o.pad ? c.ink2 : c.ink });
+          if (w > 22 && !o.pad) D.text(z.g, o.t, x + w / 2, y + 31, { a: 'center', s: MLZ.fit(z.g, o.t, w - 4, 10, { mono: true }), mono: true, c: c.ink2 });
+          D.text(z.g, String(o.at), x, y + 52, { s: 9.5, mono: true, c: c.ink2 });
+        });
+      };
+      row(f.c, 60, 'Order as written, #[repr(C)]', f.show);
+      if (f.show === 99) D.text(z.g, `${f.c.size} bytes`, z.W - 20, 52, { a: 'right', s: 12.5, b: true, c: c.ink });
+      if (f.both) { row(f.r, 170, 'Default Rust layout (rustc reorders)', 99); D.text(z.g, `${f.r.size} bytes`, z.W - 20, 162, { a: 'right', s: 12.5, b: true, c: c.ink }); }
+      if (f.end) { banner(z, z.H - 44, f.r.size < f.c.size ? `Reordering saves ${f.c.size - f.r.size} bytes per value` : 'No padding to save here', true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ownership 1.4  match: arms are tried top to bottom, and the compiler checks every value is covered
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  /* one arm: a pattern over a u8, an optional guard and a result text */
+  function arm(line, i) {
+    const m = line.match(/^(.+?)\s*=>\s*(.+)$/);
+    if (!m) throw new Error(`Arm ${i + 1}: write it as pattern => result, for example 2 | 3 => "small"`);
+    let pat = m[1].trim(), guard = null;
+    const g = pat.match(/^(.+?)\s+if\s+(.+)$/);
+    if (g) { pat = g[1].trim(); guard = g[2].trim(); }
+    const parts = pat.split('|').map(s => s.trim());
+    let bind = null;
+    const sets = parts.map(p => {
+      let r;
+      if (p === '_') return [0, 255];
+      if (/^[a-z_][a-z0-9_]*$/.test(p)) { bind = p; return [0, 255]; }
+      if ((r = p.match(/^(\d+)\s*\.\.=\s*(\d+)$/))) return [+r[1], +r[2]];
+      if ((r = p.match(/^(\d+)\s*\.\.\s*(\d+)$/))) return [+r[1], +r[2] - 1];
+      if (/^\d+$/.test(p)) return [+p, +p];
+      throw new Error(`Arm ${i + 1}: "${p}" is not a pattern this animation knows. Use a number, a range like 4..=9, a name like x, or _.`);
+    });
+    sets.forEach(([a, b]) => { if (a > 255 || b > 255) throw new Error(`Arm ${i + 1}: n is a u8, so values stop at 255.`); });
+    if (guard && !/^[a-z_][a-z0-9_]*\s*(%\s*\d+\s*)?(==|!=|<|>|<=|>=)\s*\d+$/.test(guard)) throw new Error(`Arm ${i + 1}: keep the guard simple, like x % 2 == 0 or x > 100.`);
+    return { pat, guard, sets, bind, res: m[2].trim(), text: line.trim() };
+  }
+  const test = (a, n) => {
+    if (!a.sets.some(([x, y]) => n >= x && n <= y)) return false;
+    if (!a.guard) return true;
+    const g = a.guard.replace(/^[a-z_][a-z0-9_]*/, String(n)).replace(/(\d+)\s*%\s*(\d+)/, (_, p, q) => String(+p % +q));
+    const r = g.match(/^(\d+)\s*(==|!=|<=|>=|<|>)\s*(\d+)$/);
+    const [x, op, y] = [+r[1], r[2], +r[3]];
+    return { '==': x === y, '!=': x !== y, '<': x < y, '>': x > y, '<=': x <= y, '>=': x >= y }[op];
+  };
+  trace('rsmatch', {
+    title: 'match tries each arm in order',
+    sub: 'Pick a number n (a u8, 0 to 255) and write the arms. Step through to see each pattern tested top to bottom, and whether the compiler accepts the match as covering every possible value.',
+    W: 660, H: 400,
+    params: [
+      { k: 'n', label: 'n', type: 'range', v: 7, min: 0, max: 255 },
+      { k: 'src', label: 'Arms (pattern => result)', type: 'area', v: '0 => "zero"\n1 | 2 | 3 => "small"\n4..=9 => "a digit"\nx if x % 2 == 0 => "even"\n_ => "something else"' }
+    ],
+    tips: [
+      { t: 'n = 7 falls into the range 4..=9.', set: { n: 7 }, play: true },
+      { t: 'n = 42 skips the ranges and hits the guard.', set: { n: 42 }, play: true },
+      { t: 'Remove the _ arm: the compiler says E0004, because odd numbers above 9 have no arm.', set: { n: 42, src: '0 => "zero"\n1 | 2 | 3 => "small"\n4..=9 => "a digit"\nx if x % 2 == 0 => "even"' }, play: true },
+      { t: 'Ranges that cover 0 to 255 need no _ at all.', set: { n: 200, src: '0..=99 => "low"\n100..=199 => "mid"\n200..=255 => "high"' }, play: true }
+    ],
+    frames(p) {
+      const n = +p.n, arms = String(p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8).map(arm);
+      if (!arms.length) throw new Error('Write at least one arm.');
+      const cov = new Array(256).fill(false);
+      arms.forEach(a => { if (!a.guard) a.sets.forEach(([x, y]) => { for (let v = x; v <= y; v++) cov[v] = true; }); });
+      const miss = cov.indexOf(false);
+      const fr = [{ l: -1, say: `The compiler first checks that every u8 from 0 to 255 has an arm. Guards (if ...) do not count, because the compiler cannot know they will be true.` }];
+      if (miss >= 0) {
+        const gaps = []; for (let v = 0; v < 256; v++) if (!cov[v]) { let to = v; while (to < 255 && !cov[to + 1]) to++; gaps.push([v, to]); v = to; }
+        const nm = v => v === 255 ? 'u8::MAX' : v + '_u8', gt = gaps.map(([a, b]) => '`' + (a === b ? nm(a) : nm(a) + '..=' + nm(b)) + '`');
+        const list = gt.length > 3 ? gt.slice(0, 3).join(', ') + ` and ${gt.length - 3} more` : gt.length > 1 ? gt.slice(0, -1).join(', ') + ' and ' + gt[gt.length - 1] : gt[0];
+        fr.push({ l: -1, bad: true, end: true, gaps, say: `error[E0004]: non-exhaustive patterns: ${list} not covered. The program does not compile. Add an arm for these values or a catch all _ arm.` });
+        return fr;
+      }
+      fr.push({ l: -1, say: 'Every value is covered, so it compiles. Now the program runs with n = ' + n + '.' });
+      for (let i = 0; i < arms.length; i++) {
+        const a = arms[i], hit = test(a, n), inPat = a.sets.some(([x, y]) => n >= x && n <= y);
+        fr.push({ l: i, hit, say: hit ? `Arm ${i + 1}: ${a.pat} matches ${n}${a.guard ? ` and the guard ${a.guard} is true` : ''}${a.bind ? `. ${a.bind} is bound to ${n}` : ''}.` : inPat && a.guard ? `Arm ${i + 1}: the pattern ${a.pat} fits, but the guard ${a.guard} is false for ${n}, so move on.` : `Arm ${i + 1}: ${a.pat} does not match ${n}. Try the next arm.` });
+        if (hit) { fr.push({ l: i, hit: true, end: true, res: a.res, say: `The match gives ${a.res}. Later arms are never tried: the first match wins.` }); return fr; }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, lines = String(z.p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8);
+      const src = [`match n {   // n = ${z.p.n}`, ...lines.map(s => '    ' + s + ','), '}'];
+      codePanel(z, 16, 12, 400, src, f.l >= 0 ? f.l + 1 : -1, { bad: f.l >= 0 && !f.hit ? f.l + 1 : -1 });
+      const x0 = 436, y0 = 30, cell = 12;
+      D.text(z.g, 'Values 0 to 255 (16 per row)', x0, y0 - 8, { s: 11.5, b: true, c: c.ink2 });
+      const arms = (() => { try { return lines.map(arm); } catch (e) { return []; } })();
+      for (let v = 0; v < 256; v++) {
+        const k = arms.findIndex(a => !a.guard && a.sets.some(([x, y]) => v >= x && v <= y));
+        const missed = f.gaps && f.gaps.some(([a, b]) => v >= a && v <= b);
+        const col = missed ? CYP.tint(z, 'red', 0.6) : k < 0 ? c.bg : CYP.tint(z, ['blue', 'green', 'purple', 'orange', 'yellow', 'blue', 'green', 'purple'][k], 0.35);
+        z.g.fillStyle = col; z.g.fillRect(x0 + (v % 16) * cell, y0 + Math.floor(v / 16) * cell, cell - 1, cell - 1);
+        if (v === +z.p.n) { z.g.strokeStyle = c.ink; z.g.lineWidth = 2; z.g.strokeRect(x0 + (v % 16) * cell - 1, y0 + Math.floor(v / 16) * cell - 1, cell + 1, cell + 1); }
+      }
+      if (f.res) MLZ.box(z, 16, z.H - 100, 400, 36, `result: ${f.res}`, { b: true, mono: true, fill: CYP.tint(z, 'green', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0004]: non-exhaustive patterns' : 'Matched arm ' + (f.l + 1), !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

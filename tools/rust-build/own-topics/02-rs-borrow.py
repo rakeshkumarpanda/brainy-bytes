@@ -264,7 +264,7 @@ K.assign('bump', 'm', 'Change through &mut',
 fn add_all(nums: &mut Vec<i32>, by: i32) -> Vec<i32> {
     todo!()
 }
-''', [('add_all(&mut vec![1, 2, 3], 10)', '[11, 12, 13]'), ('add_all(&mut vec![], 5)', 'Vec::<i32>::new()'), ('add_all(&mut vec![-1], 1)', '[0]')],
+''', [('add_all(&mut vec![1, 2, 3], 10)', '[11, 12, 13]'), ('add_all(&mut vec![], 5)', '[]'), ('add_all(&mut vec![-1], 1)', '[0]')],
          '''
 fn add_all(nums: &mut Vec<i32>, by: i32) -> Vec<i32> {
     for n in nums.iter_mut() {

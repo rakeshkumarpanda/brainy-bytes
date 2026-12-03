@@ -125,7 +125,7 @@ def run_code(key, c):
     global RUSTC
     RUSTC = RUSTC or version()
     h = hashlib.sha1(json.dumps([STAMP, RUSTC, c['src'], c['stdin'], c.get('fail'), c.get('panic'), c.get('deps'),
-                                 c.get('trace', True), c.get('flags'), c.get('args')]).encode()).hexdigest()
+                                 c.get('trace', True), c.get('flags'), c.get('args')] + (['stderr'] if 'dbg!' in c['src'] or 'eprint' in c['src'] else [])).encode()).hexdigest()
     cf = os.path.join(CACHE, 'run', h + '.json')
     if os.path.exists(cf):
         out, rec = json.load(open(cf))
@@ -149,6 +149,8 @@ def run_code(key, c):
             out = r.stdout.rstrip('\n')
             if c.get('panic'):
                 out = (out + '\n' + clean(r.stderr, d)).strip('\n')
+            elif r.stderr.strip():
+                out = (out + '\n\n[standard error]\n' + clean(r.stderr, d).rstrip('\n')).strip('\n')
             rec = {'steps': [], 'tail': '', 'err': None, 'cut': False}
             if c.get('trace', True) and not c.get('deps') and not c.get('args'):
                 rec = record(key, exe, c, d)
@@ -177,12 +179,18 @@ def record(key, exe, c, d):
 
 
 # ---------- assignments ----------
+def wexpr(w):
+    """Debug text of the wanted value. Bare None and [] cannot infer a type on their own, and their Debug text is
+    the same as their source, so they are compared as text."""
+    return f'String::from("{w}")' if w.strip() in ('None', '[]') else f'format!("{{:?}}", {w})'
+
+
 def harness(code, tests):
     """The test program. assets/rsplay.js builds exactly the same text in the browser (keep the two in step)."""
     body = []
     for i, t in enumerate(tests):
         body.append(f'    {{ let __g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{{:?}}", {t["call"]}))); '
-                    f'let __w = format!("{{:?}}", {t["want"]}); match __g {{ Ok(g) if g == __w => println!("@@T{i} ok"), '
+                    f'let __w = {wexpr(t["want"])}; match __g {{ Ok(g) if g == __w => println!("@@T{i} ok"), '
                     f'Ok(g) => println!("@@T{i} got {{}}", g), Err(_) => println!("@@T{i} panic") }} }}')
     return ('#![allow(unused, dead_code, unused_variables, unused_mut, unused_imports)]\n' + code.rstrip('\n') +
             '\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n' + '\n'.join(body) + '\n}\n')

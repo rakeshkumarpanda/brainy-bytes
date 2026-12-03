@@ -14043,6 +14043,44 @@ function rsOwnModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-o2", title: "Data types of your own", emoji: "2", step: 2, part: "own", level: "Beginner", blurb: "Structs, enums and pattern matching to model real data.", topics: [
+      { id: "rs-structs", title: "Structs and methods", emoji: "1.3", page: "content/rust/rs-structs.html",
+        summary: "Structs, tuple structs, Debug, methods and associated functions.",
+        keywords: ["struct", "impl", "method", "Self", "Debug", "newtype"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "define", title: "Defining and making a struct", emoji: "", group: "Lesson", keywords: ["struct", "field", "field init shorthand", "struct update syntax", "instance"] },
+        { id: "kinds", title: "Tuple structs and unit structs", emoji: "", group: "Lesson", keywords: ["tuple struct", "unit struct", "newtype", "destructure"] },
+        { id: "debug", title: "Printing structs: Debug and dbg!", emoji: "", group: "Lesson", keywords: ["derive Debug", "{:?}", "{:#?}", "dbg!", "Display"] },
+        { id: "methods", title: "Methods with impl", emoji: "", group: "Lesson", keywords: ["method", "impl", "&self", "&mut self", "self", "automatic referencing"] },
+        { id: "assoc", title: "Associated functions and Self", emoji: "", group: "Lesson", keywords: ["associated function", "Self", "new", "constructor", "::"] },
+        { id: "layout", title: "How a struct is laid out in memory", emoji: "", group: "Lesson", keywords: ["memory layout", "alignment", "padding", "repr(C)", "size_of"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-enums", title: "Enums, Option and match", emoji: "1.4", page: "content/rust/rs-enums.html",
+        summary: "Enums, Option, match, patterns, if let and let else.",
+        keywords: ["enum", "Option", "match", "pattern", "if let", "let else"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "enum", title: "Enums: one of several kinds", emoji: "", group: "Lesson", keywords: ["enum", "variant", "IpAddr", "Message", "sum type", "algebraic data type"] },
+        { id: "option", title: "Option: no more null", emoji: "", group: "Lesson", keywords: ["Option", "Some", "None", "null", "billion dollar mistake", "E0277"] },
+        { id: "match", title: "match: the control flow for enums", emoji: "", group: "Lesson", keywords: ["match", "pattern", "arm", "exhaustive", "E0004", "binding"] },
+        { id: "patterns", title: "More patterns: |, ranges, guards and _", emoji: "", group: "Lesson", keywords: ["or pattern", "range pattern", "match guard", "wildcard", "_", "catch all"] },
+        { id: "iflet", title: "if let, let else and matches!", emoji: "", group: "Lesson", keywords: ["if let", "let else", "matches!", "early return"] },
+        { id: "mem", title: "How enums sit in memory", emoji: "", group: "Lesson", keywords: ["enum size", "tag", "discriminant", "niche optimisation", "size_of"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

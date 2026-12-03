@@ -6,6 +6,9 @@ import subprocess
 import tempfile
 
 
+def wexpr(w):
+    """Debug text of the wanted value. Bare None and [] are compared as text, since they cannot infer a type."""
+    return f'String::from("{w}")' if w.strip() in ('None', '[]') else f'format!("{{:?}}", {w})'
 
 def header(T, what):
     return (f'// {T["badge"]} {T["title"]}\n// {what}\n'
@@ -23,7 +26,7 @@ def practice(T, solved):
         body.append(f'    println!("Task {n}: {a["title"]}");\n    {{')
         for i, t in enumerate(a['tests']):
             body.append(f'        {{ let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{{:?}}", {t["call"]}))); '
-                        f'let w = format!("{{:?}}", {t["want"]}); match g {{ Ok(g) if g == w => println!("  test {i + 1} ok"), '
+                        f'let w = {wexpr(t["want"])}; match g {{ Ok(g) if g == w => println!("  test {i + 1} ok"), '
                         f'Ok(g) => println!("  test {i + 1} FAILED, got {{}} want {{}}", g, w), Err(_) => println!("  test {i + 1} FAILED, it panicked") }} }}')
         body.append('    }')
     parts.append('\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n' + '\n'.join(body) + '\n}\n')

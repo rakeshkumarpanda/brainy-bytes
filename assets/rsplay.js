@@ -55,7 +55,7 @@ const RSPLAY = (() => {
   }
 
   function harness(code, tests) {
-    const body = tests.map((t, i) => `    { let __g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", ${t.call}))); let __w = format!("{:?}", ${t.want}); match __g { Ok(g) if g == __w => println!("@@T${i} ok"), Ok(g) => println!("@@T${i} got {}", g), Err(_) => println!("@@T${i} panic") } }`);
+    const body = tests.map((t, i) => `    { let __g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", ${t.call}))); let __w = ${/^\s*(None|\[\])\s*$/.test(t.want) ? `String::from("${t.want.trim()}")` : `format!("{:?}", ${t.want})`}; match __g { Ok(g) if g == __w => println!("@@T${i} ok"), Ok(g) => println!("@@T${i} got {}", g), Err(_) => println!("@@T${i} panic") } }`);
     return '#![allow(unused, dead_code, unused_variables, unused_mut, unused_imports)]\n' + code.replace(/\n+$/, '') +
       '\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n' + body.join('\n') + '\n}\n';
   }
