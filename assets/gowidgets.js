@@ -707,3 +707,352 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Concurrency 1.1  the scheduler: goroutines (G) run on processors (P), each with a local run queue
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const WORK = [3, 1, 2, 4, 2, 1, 3, 2, 1, 2, 3, 1];
+  trace('gosched', {
+    title: 'How Go runs many goroutines on a few CPU cores',
+    sub: 'Each P (processor, GOMAXPROCS of them) has a queue of goroutines and runs one at a time for a short slice. A P with an empty queue steals half of another P\'s queue. Numbers are units of work left.',
+    W: 620, H: 330,
+    params: [
+      { k: 'g', label: 'Goroutines started', type: 'range', v: 8, min: 1, max: 12 },
+      { k: 'p', label: 'GOMAXPROCS (Ps)', type: 'range', v: 2, min: 1, max: 4 },
+      { k: 'slice', label: 'Time slice (units before a goroutine is switched out)', type: 'range', v: 2, min: 1, max: 4 }
+    ],
+    tips: [{ t: 'Play it. New goroutines go to the queue of the P that started them, so P1 soon has nothing and steals.', play: true }, { t: 'Set GOMAXPROCS to 1. Everything still finishes, just one at a time: concurrency without parallelism.', set: { p: 1 }, play: true }],
+    frames(p) {
+      const G = Array.from({ length: p.g }, (_, i) => ({ id: i + 1, w: WORK[i] }));
+      const P = Array.from({ length: p.p }, () => ({ q: [], run: null, used: 0 }));
+      P[0].q = G.map(g => g.id);
+      const left = {}; G.forEach(g => { left[g.id] = g.w; });
+      const done = [];
+      const snap = (say, t) => ({ t, P: P.map(x => ({ q: x.q.slice(), run: x.run })), left: { ...left }, done: done.slice(), say });
+      const fr = [snap(`main starts ${p.g} goroutine${p.g > 1 ? 's' : ''} with <code>go work(i)</code>. They all land in the local queue of P0, the processor running main. Starting a goroutine costs about 2 KB of stack, so even a million is fine.`, 0)];
+      let t = 0;
+      while (done.length < G.length && t < 40) {
+        t++;
+        const notes = [];
+        P.forEach((x, i) => {
+          if (x.run === null) {
+            if (!x.q.length) {
+              const v = P.map((y, j) => [y.q.length, j]).filter(a => a[1] !== i).sort((a, b) => b[0] - a[0])[0];
+              if (v && v[0] > 1) { const take = Math.floor(v[0] / 2); x.q = P[v[1]].q.splice(P[v[1]].q.length - take, take); notes.push(`P${i} was idle and <b>stole</b> ${take} goroutine${take > 1 ? 's' : ''} from P${v[1]}.`); }
+            }
+            if (x.q.length) { x.run = x.q.shift(); x.used = 0; }
+          }
+          if (x.run !== null) {
+            left[x.run]--; x.used++;
+            if (left[x.run] === 0) { notes.push(`G${x.run} finished on P${i}.`); done.push(x.run); x.run = null; }
+            else if (x.used >= p.slice) { notes.push(`G${x.run} used its time slice on P${i} and goes to the back of the queue.`); x.q.push(x.run); x.run = null; }
+          }
+        });
+        fr.push(snap(`Time ${t}. ${notes.join(' ') || 'Every P keeps running its goroutine.'}`, t));
+      }
+      fr.push({ ...snap(`All ${G.length} goroutines finished after ${t} time units with ${p.p} P${p.p > 1 ? 's' : ''}. The total work was ${G.reduce((a, g) => a + g.w, 0)} units, so ${p.p} Ps split it. Real Go switches goroutines in nanoseconds and also preempts any goroutine that runs longer than about 10 ms.`, t), done: done.slice(), fin: true });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const n = f.P.length, h = Math.min(70, 230 / n);
+      f.P.forEach((x, i) => {
+        const y = 14 + i * (h + 8);
+        box(z, 14, y, 60, h, `P${i}`, { b: true, fill: tint(z, c.cv, 0.15) });
+        box(z, 84, y, 90, h, x.run ? `G${x.run} (${f.left[x.run]})` : 'idle', { b: !!x.run, mono: true, s: 12.5, fill: x.run ? tint(z, c.green, 0.3) : c.surf });
+        D.text(z.g, 'queue', 186, y + 14, { s: 10.5, c: c.ink2 });
+        x.q.slice(0, 9).forEach((g, k) => box(z, 186 + k * 46, y + 20, 42, h - 26, `G${g}`, { mono: true, s: 11.5 }));
+      });
+      D.text(z.g, `done: ${f.done.map(d => 'G' + d).join(' ') || '-'}`, 14, 300, { s: 13, b: true, mono: true, c: c.ink });
+      D.text(z.g, `time ${f.t}`, 606, 300, { a: 'right', s: 13, b: true, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 1.2  a channel: buffer, waiting senders and waiting receivers
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, words } = GOZ;
+  trace('gochan', {
+    title: 'What happens inside a channel',
+    sub: 'ch := make(chan int, capacity). Each word below is done by its own goroutine: s5 sends 5, r receives, close closes. Watch the buffer and the goroutines that have to wait.',
+    W: 620, H: 320,
+    params: [
+      { k: 'cap', label: 'Capacity (0 = unbuffered)', type: 'range', v: 0, min: 0, max: 3 },
+      { k: 'ops', label: 'Operations in order', type: 'text', v: 's1 s2 r r s3 close r r' }
+    ],
+    tips: [{ t: 'Play with capacity 0. Every send waits until a receiver comes: a hand to hand delivery.', play: true }, { t: 'Set capacity 2. Sends finish at once while there is room in the buffer.', set: { cap: 2 }, play: true }, { t: 'Send after close: s9 after close panics.', set: { ops: 's1 close s9' }, play: true }],
+    frames(p) {
+      const ops = words(p.ops).slice(0, 12);
+      const buf = [], sq = [], rq = [], got = [];
+      let closed = false, gid = 0, err = null;
+      const fr = [{ buf: [], sq: [], rq: [], got: [], say: `<code>ch := make(chan int, ${p.cap})</code>. ${p.cap ? `It can hold ${p.cap} value${p.cap > 1 ? 's' : ''} without anyone receiving.` : 'Unbuffered: a send and a receive must meet.'}` }];
+      const snap = say => fr.push({ buf: buf.slice(), sq: sq.map(x => ({ ...x })), rq: rq.slice(), got: got.slice(), closed, err, say });
+      for (const op of ops) {
+        if (err) break;
+        gid++;
+        if (/^s-?\d+$/.test(op)) {
+          const v = +op.slice(1);
+          if (closed) { err = 'panic: send on closed channel'; snap(`G${gid}: <code>ch &lt;- ${v}</code> on a closed channel. <b>panic: send on closed channel</b>. Only the sender should close, and only when it is done sending.`); break; }
+          if (rq.length) { const r = rq.shift(); got.push(`G${r} got ${v}`); snap(`G${gid}: <code>ch &lt;- ${v}</code>. G${r} was already waiting to receive, so ${v} is handed straight to it. Both carry on.`); }
+          else if (buf.length < p.cap) { buf.push(v); snap(`G${gid}: <code>ch &lt;- ${v}</code>. There is room in the buffer, so it is stored and G${gid} carries on.`); }
+          else { sq.push({ g: gid, v }); snap(`G${gid}: <code>ch &lt;- ${v}</code>. ${p.cap ? 'The buffer is full' : 'No receiver is waiting'}, so G${gid} <b>blocks</b> and waits in the send queue.`); }
+        } else if (op === 'r') {
+          if (buf.length) { const v = buf.shift(); got.push(`G${gid} got ${v}`); let more = ''; if (sq.length) { const s = sq.shift(); buf.push(s.v); more = ` A waiting sender G${s.g} now moves ${s.v} into the freed slot and wakes up.`; } snap(`G${gid}: <code>v := &lt;-ch</code> takes ${v} from the front of the buffer.${more}`); }
+          else if (sq.length) { const s = sq.shift(); got.push(`G${gid} got ${s.v}`); snap(`G${gid}: <code>v := &lt;-ch</code>. G${s.g} was waiting to send ${s.v}, so it is handed over directly and G${s.g} wakes up.`); }
+          else if (closed) { got.push(`G${gid} got 0, ok=false`); snap(`G${gid}: <code>v, ok := &lt;-ch</code>. The channel is closed and empty, so it returns at once with the zero value 0 and ok = false. This is how <code>for v := range ch</code> knows to stop.`); }
+          else { rq.push(gid); snap(`G${gid}: <code>v := &lt;-ch</code>. Nothing to take, so G${gid} <b>blocks</b> and waits in the receive queue.`); }
+        } else if (op === 'close') {
+          if (closed) { err = 'panic: close of closed channel'; snap('<code>close(ch)</code> again: <b>panic: close of closed channel</b>.'); break; }
+          closed = true;
+          const woke = rq.splice(0); woke.forEach(r => got.push(`G${r} got 0, ok=false`));
+          snap(`<code>close(ch)</code>. No more values will come.${woke.length ? ` The ${woke.length} waiting receiver${woke.length > 1 ? 's wake' : ' wakes'} up with 0 and ok = false.` : ''} Values already in the buffer can still be received.${sq.length ? ' The senders still waiting will panic.' : ''}`);
+        } else snap(`"${op}" is not understood. Use s followed by a number, r, or close.`);
+      }
+      const last = fr[fr.length - 1];
+      fr.push({ ...last, done: true, say: last.err ? 'The program crashed with that panic.' : `Finished. ${sq.length + rq.length ? `${sq.length + rq.length} goroutine${sq.length + rq.length > 1 ? 's are' : ' is'} still blocked forever. If main also waits, Go reports <b>fatal error: all goroutines are asleep - deadlock!</b>` : 'Nobody is left waiting.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cap = z.p.cap;
+      D.text(z.g, `buffer (cap ${cap})${f.closed ? '  CLOSED' : ''}`, 200, 30, { s: 12.5, b: true, c: f.closed ? c.red : c.ink2 });
+      for (let i = 0; i < Math.max(cap, 1); i++) box(z, 200 + i * 60, 40, 54, 44, cap ? (f.buf[i] !== undefined ? String(f.buf[i]) : '') : '—', { mono: true, b: true, fill: f.buf[i] !== undefined ? tint(z, c.cv, 0.3) : c.surf, dash: cap ? undefined : [4, 3] });
+      D.text(z.g, 'waiting senders', 14, 120, { s: 12.5, b: true, c: c.ink2 });
+      f.sq.forEach((s, i) => box(z, 14 + i * 96, 130, 90, 36, `G${s.g} → ${s.v}`, { mono: true, fill: tint(z, c.orange, 0.25) }));
+      D.text(z.g, 'waiting receivers', 330, 120, { s: 12.5, b: true, c: c.ink2 });
+      f.rq.forEach((r, i) => box(z, 330 + i * 70, 130, 64, 36, `G${r}`, { mono: true, fill: tint(z, c.orange, 0.25) }));
+      D.text(z.g, 'received', 14, 196, { s: 12.5, b: true, c: c.ink2 });
+      f.got.slice(-6).forEach((g, i) => D.text(z.g, g, 14 + (i % 3) * 200, 220 + Math.floor(i / 3) * 22, { s: 12.5, mono: true, c: c.ink }));
+      if (f.err) box(z, 14, 268, 590, 36, f.err, { b: true, mono: true, fill: tint(z, c.red, 0.3) });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 1.3  select: wait on several channels, pick one ready case at random
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('goselect', {
+    title: 'How select chooses a case',
+    sub: 'select { case v := <-orders: ... case m := <-chat: ... case <-time.After(timeout): ... default: ... }. Choose what is ready when select runs.',
+    W: 620, H: 300,
+    params: [
+      { k: 'a', label: 'orders has a value ready', type: 'check', v: true },
+      { k: 'b', label: 'chat has a value ready', type: 'check', v: true },
+      { k: 'def', label: 'select has a default case', type: 'check', v: false },
+      { k: 'late', label: 'If nothing is ready, a value arrives on chat after (ms)', type: 'range', v: 300, min: 0, max: 2000, step: 100 },
+      { k: 'to', label: 'Timeout (ms)', type: 'range', v: 1000, min: 100, max: 2000, step: 100 },
+      { k: 'seed', label: 'Random roll when both are ready', type: 'range', v: 1, min: 1, max: 6 }
+    ],
+    tips: [{ t: 'Both ready: Go picks one at random, so no channel can starve the other. Change the roll.', play: true }, { t: 'Nothing ready and no default: select waits. Make the late value slower than the timeout to see the timeout win.', set: { a: false, b: false, late: 1500 }, play: true }, { t: 'Add default with nothing ready: select does not wait at all.', set: { a: false, b: false, def: true }, play: true }],
+    frames(p) {
+      const ready = [p.a && 'orders', p.b && 'chat'].filter(Boolean);
+      const fr = [{ st: 0, ready, say: `select looks at every case at once. Ready now: ${ready.length ? ready.join(' and ') : 'nothing'}.` }];
+      let win;
+      if (ready.length === 2) { win = p.seed % 2 ? 'orders' : 'chat'; fr.push({ st: 1, ready, win, say: `More than one case is ready, so Go picks one <b>uniformly at random</b> (roll ${p.seed}): <b>${win}</b>. The other value stays in its channel for next time.` }); }
+      else if (ready.length === 1) { win = ready[0]; fr.push({ st: 1, ready, win, say: `Only ${win} is ready, so that case runs.` }); }
+      else if (p.def) { win = 'default'; fr.push({ st: 1, ready, win, say: 'Nothing is ready and there is a default case, so default runs at once. This makes a <b>non blocking</b> send or receive.' }); }
+      else {
+        fr.push({ st: 1, ready, say: 'Nothing is ready and there is no default, so the goroutine <b>blocks</b> until one case can go.' });
+        win = p.late < p.to ? 'chat' : 'timeout';
+        fr.push({ st: 2, ready, win, say: win === 'chat' ? `After ${p.late} ms a value arrives on chat, before the ${p.to} ms timeout. The chat case runs.` : `${p.to} ms pass with nothing on the channels. time.After fires and the <b>timeout</b> case runs. This is how you stop waiting forever.` });
+      }
+      fr.push({ st: 3, ready, win, done: true, say: `Ran the <b>${win}</b> case. A select with no cases at all, <code>select {}</code>, blocks forever.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const cases = ['orders', 'chat', 'timeout', 'default'];
+      cases.forEach((k, i) => {
+        const y = 20 + i * 58, rd = f.ready.includes(k), on = f.win === k;
+        const off = k === 'default' && !z.p.def;
+        box(z, 20, y, 300, 46, `case ${k === 'orders' ? 'v := <-orders' : k === 'chat' ? 'm := <-chat' : k === 'timeout' ? `<-time.After(${z.p.to}ms)` : 'default'}`, { mono: true, b: on, fill: on ? tint(z, c.green, 0.35) : rd ? tint(z, c.cv, 0.18) : c.surf, dash: off ? [4, 3] : undefined, c: off ? c.ink2 : c.ink });
+        D.text(z.g, on ? 'chosen' : rd ? 'ready' : off ? 'not in this select' : 'not ready', 340, y + 28, { s: 13, b: on, c: on ? c.green : rd ? c.cv : c.ink2 });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 2.1  a data race: counter++ is read, add, write. Two goroutines can lose an update
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('gorace', {
+    title: 'Why counter++ from two goroutines loses updates',
+    sub: 'Goroutines A and B each run counter++ several times. counter++ is three steps: read, add 1, write back. Watch the steps interleave.',
+    W: 620, H: 300,
+    params: [
+      { k: 'n', label: 'counter++ per goroutine', type: 'range', v: 2, min: 1, max: 4 },
+      { k: 'mu', label: 'Protect it with mu.Lock() and mu.Unlock()', type: 'check', v: false }
+    ],
+    tips: [{ t: 'Play without the mutex. A and B both read the same old value, so one increment disappears.', play: true }, { t: 'Tick the mutex. Only one goroutine is inside at a time, and the total is always right.', set: { mu: true }, play: true }],
+    frames(p) {
+      let mem = 0;
+      const regs = { A: null, B: null }, cnt = { A: 0, B: 0 };
+      const fr = [{ mem, regs: { ...regs }, say: `counter starts at 0. The right answer is ${2 * p.n}.` }];
+      const step = (g, what) => {
+        if (what === 'read') { regs[g] = mem; fr.push({ mem, regs: { ...regs }, g, say: `${g} reads counter: ${mem}.` }); }
+        if (what === 'add') { regs[g]++; fr.push({ mem, regs: { ...regs }, g, say: `${g} adds 1 in its own register: ${regs[g]}.` }); }
+        if (what === 'write') { mem = regs[g]; cnt[g]++; fr.push({ mem, regs: { ...regs }, g, say: `${g} writes ${mem} back to counter.` }); }
+      };
+      if (p.mu) {
+        for (let i = 0; i < p.n; i++) for (const g of ['A', 'B']) {
+          fr.push({ mem, regs: { ...regs }, g, lock: g, say: `${g} calls mu.Lock(). It gets the lock, so the other goroutine has to wait.` });
+          step(g, 'read'); step(g, 'add'); step(g, 'write');
+          fr.push({ mem, regs: { ...regs }, g, say: `${g} calls mu.Unlock().` });
+        }
+      } else {
+        for (let i = 0; i < p.n; i++) { step('A', 'read'); step('B', 'read'); step('A', 'add'); step('B', 'add'); step('A', 'write'); step('B', 'write'); }
+      }
+      const ok = mem === 2 * p.n;
+      fr.push({ mem, regs: { ...regs }, done: true, ok, say: ok ? `counter = ${mem}, correct. A sync.Mutex (or atomic.Int64) makes the read, add and write happen as one.` : `counter = <b>${mem}</b>, but ${2 * p.n} increments ran. ${2 * p.n - mem} were lost because both read the same value. <code>go run -race</code> reports this as a DATA RACE.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      box(z, 220, 20, 180, 60, `counter = ${f.mem}`, { b: true, s: 17, mono: true, fill: f.done ? tint(z, f.ok ? c.green : c.red, 0.3) : tint(z, c.cv, 0.15) });
+      ['A', 'B'].forEach((g, i) => {
+        const x = i ? 420 : 20;
+        panel(z, x, 120, 180, 110, `goroutine ${g}${f.lock === g ? '  (has the lock)' : ''}`, [{ t: `register: ${f.regs[g] === null ? '-' : f.regs[g]}`, s: 15, b: true }], { fill: f.g === g ? tint(z, c.cv, 0.18) : c.surf });
+        D.arrow(z.g, x + 90, 118, i ? 380 : 240, 82, f.g === g ? c.cv : c.line, f.g === g ? 2.4 : 1.2);
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 2.2  context: cancel and deadlines flow down the tree of calls, never up
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('goctx', {
+    title: 'A deadline flows down to every call',
+    sub: 'An HTTP handler makes ctx with a timeout and passes it to a database query and a cache lookup. Each one stops when its own work is done or when ctx is cancelled.',
+    W: 620, H: 300,
+    params: [
+      { k: 'to', label: 'Handler timeout (ms)', type: 'range', v: 500, min: 100, max: 1000, step: 100 },
+      { k: 'db', label: 'Database query takes (ms)', type: 'range', v: 800, min: 100, max: 1200, step: 100 },
+      { k: 'cache', label: 'Cache lookup takes (ms)', type: 'range', v: 100, min: 100, max: 1200, step: 100 },
+      { k: 'user', label: 'The user closes the page after (ms, 0 = never)', type: 'range', v: 0, min: 0, max: 1000, step: 100 }
+    ],
+    tips: [{ t: 'Play it. The cache answers in time, the slow query is cancelled at 500 ms and returns context.DeadlineExceeded.', play: true }, { t: 'The user leaves at 200 ms. The request context is cancelled and everything below stops with context.Canceled.', set: { user: 200 }, play: true }],
+    frames(p) {
+      const stopAt = p.user && p.user < p.to ? p.user : p.to, why = p.user && p.user < p.to ? 'Canceled' : 'DeadlineExceeded';
+      const kids = [['db.QueryContext', p.db], ['cache.Get', p.cache]];
+      const fr = [{ t: 0, st: {}, say: `<code>ctx, cancel := context.WithTimeout(r.Context(), ${p.to}*time.Millisecond)</code> and <code>defer cancel()</code>. Both calls get ctx.` }];
+      const events = [...kids.map(k => [k[1], k[0]]), [stopAt, 'ctx']].sort((a, b) => a[0] - b[0]);
+      const st = {};
+      for (const [t, who] of events) {
+        if (who === 'ctx') {
+          const cut = kids.filter(k => !st[k[0]]).map(k => k[0]);
+          cut.forEach(k => { st[k] = 'stop'; });
+          st.ctx = why;
+          fr.push({ t, st: { ...st }, say: `${t} ms: ctx is done (<code>ctx.Err()</code> = context.${why}). ${cut.length ? `${cut.join(' and ')} see <code>&lt;-ctx.Done()</code> close and give up at once, freeing the database connection.` : 'Both calls had already finished.'}` });
+          if (!cut.length) break;
+        } else if (!st[who]) {
+          st[who] = 'ok';
+          fr.push({ t, st: { ...st }, say: `${t} ms: ${who} finished in time.` });
+        }
+      }
+      fr.push({ t: fr[fr.length - 1].t, st: { ...st }, done: true, say: `Cancellation goes <b>down</b> from parent to children, never up. A child calling its own cancel does not stop the parent. Always pass ctx as the first parameter and always call cancel.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const col = s => s === 'ok' ? tint(z, c.green, 0.3) : s === 'stop' ? tint(z, c.red, 0.25) : c.surf;
+      box(z, 200, 14, 220, 46, 'r.Context() (request)', { mono: true, s: 12.5, fill: f.st.ctx === 'Canceled' ? tint(z, c.red, 0.25) : c.surf });
+      box(z, 200, 90, 220, 46, `WithTimeout ${z.p.to}ms`, { mono: true, s: 12.5, b: true, fill: f.st.ctx ? tint(z, c.red, 0.25) : tint(z, c.cv, 0.15) });
+      D.arrow(z.g, 310, 62, 310, 88, c.ink2);
+      [['db.QueryContext', 90, z.p.db], ['cache.Get', 390, z.p.cache]].forEach(([k, x, ms]) => {
+        box(z, x, 180, 160, 56, '', { fill: col(f.st[k]) });
+        D.text(z.g, k, x + 80, 202, { a: 'center', s: 12.5, b: true, mono: true, c: c.ink });
+        D.text(z.g, f.st[k] === 'ok' ? 'done' : f.st[k] === 'stop' ? 'cancelled' : `needs ${ms} ms`, x + 80, 224, { a: 'center', s: 12, c: c.ink2 });
+        D.arrow(z.g, 310, 138, x + 80, 178, c.ink2);
+      });
+      D.text(z.g, `t = ${f.t} ms`, 606, 286, { a: 'right', s: 13, b: true, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 3.1  a worker pool: N jobs shared by K workers through a channel
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  const DUR = [3, 1, 2, 4, 2, 1, 3, 2, 1, 2, 3, 1];
+  trace('gopool', {
+    title: 'A worker pool on a timeline',
+    sub: 'Jobs go into a jobs channel. K worker goroutines each take the next job when they are free. Job lengths are 3, 1, 2, 4, 2, 1 ... seconds.',
+    W: 620, H: 320,
+    params: [
+      { k: 'jobs', label: 'Jobs', type: 'range', v: 8, min: 1, max: 12 },
+      { k: 'w', label: 'Workers', type: 'range', v: 3, min: 1, max: 5 }
+    ],
+    tips: [{ t: 'Play it. Each free worker grabs the next job from the channel, so short jobs do not wait behind long ones.', play: true }, { t: 'Try 1 worker, then 5. More workers help until the longest job or the number of jobs is the limit.', set: { w: 1 }, play: true }],
+    frames(p) {
+      const free = Array(p.w).fill(0), bars = [];
+      const fr = [{ bars: [], say: `${p.jobs} jobs are sent into <code>jobs := make(chan Job)</code>, and ${p.w} worker${p.w > 1 ? 's run' : ' runs'} <code>for j := range jobs</code>.` }];
+      for (let j = 0; j < p.jobs; j++) {
+        const w = free.indexOf(Math.min(...free));
+        const s = free[w], d = DUR[j];
+        free[w] = s + d;
+        bars.push({ j, w, s, d });
+        fr.push({ bars: bars.slice(), say: `Job ${j + 1} (${d}s) goes to worker ${w + 1}, the first one free, at ${s}s. It finishes at ${s + d}s.` });
+      }
+      const total = Math.max(...free), seq = DUR.slice(0, p.jobs).reduce((a, b) => a + b, 0);
+      fr.push({ bars, total, done: true, say: `All done at <b>${total}s</b>, against ${seq}s one by one: ${(seq / total).toFixed(1)} times faster. Close the jobs channel so workers exit, and use a WaitGroup to wait for them.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = z.p.w, sc = 540 / Math.max(10, DUR.slice(0, z.p.jobs).reduce((a, b) => a + b, 0) / Math.max(1, W / 1.5));
+      const X = s => 60 + s * Math.min(40, sc), h = Math.min(44, 240 / W);
+      for (let i = 0; i < W; i++) D.text(z.g, `w${i + 1}`, 14, 30 + i * (h + 6) + h / 2, { s: 12.5, b: true, c: c.ink2 });
+      f.bars.forEach(b => box(z, X(b.s), 20 + b.w * (h + 6), X(b.s + b.d) - X(b.s) - 2, h, `J${b.j + 1}`, { s: 12, b: true, fill: tint(z, b.j % 2 ? c.cv : c.green, 0.3) }));
+      if (f.total) { D.line(z.g, X(f.total), 14, X(f.total), 20 + W * (h + 6), c.red, 2); D.text(z.g, `${f.total}s`, X(f.total) + 4, 28 + W * (h + 6), { s: 12.5, b: true, c: c.red }); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Concurrency 3.2  happens before: why a plain flag is not enough to publish data
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('gohb', {
+    title: 'Happens before: publishing data safely',
+    sub: 'Goroutine A sets data = 42 and then marks it ready. Goroutine B waits for ready and then reads data. Choose how ready is signalled.',
+    W: 620, H: 300,
+    params: [{ k: 'how', label: 'ready is signalled with', type: 'select', v: 'flag', opts: [['flag', 'a plain bool variable'], ['chan', 'a channel: close(done)'], ['atomic', 'an atomic.Bool'], ['mutex', 'a sync.Mutex around both']] }],
+    tips: [{ t: 'Play with a plain bool. Nothing orders the two goroutines, so B may see ready but an old data, or never see ready at all.', play: true }, { t: 'Switch to a channel. close(done) happens before the receive that sees it, so B must see 42.', set: { how: 'chan' }, play: true }],
+    frames(p) {
+      const safe = p.how !== 'flag';
+      const sig = { flag: ['ready = true', 'for !ready { }'], chan: ['close(done)', '<-done'], atomic: ['ready.Store(true)', 'for !ready.Load() { }'], mutex: ['mu.Unlock()', 'mu.Lock()'] }[p.how];
+      return [
+        { st: 1, safe, sig, say: 'A writes <code>data = 42</code>.' },
+        { st: 2, safe, sig, say: `A signals with <code>${sig[0]}</code>.` },
+        { st: 3, safe, sig, say: `B waits with <code>${sig[1]}</code>.` },
+        { st: 4, safe, sig, say: safe ? `The Go memory model says <code>${sig[0]}</code> is <b>synchronized before</b> <code>${sig[1]}</code> that observes it. So everything A did before (data = 42) happens before everything B does after.` : 'A plain variable creates <b>no</b> happens before edge. The compiler may keep ready in a register so B loops forever, and the CPU or compiler may reorder the two writes in A.' },
+        { st: 5, safe, sig, done: true, say: safe ? 'B reads data and is guaranteed to get <b>42</b>.' : 'B may read data = 0, or hang. This is a data race, and the race detector (go run -race) reports it. Do not reason about it, synchronise it.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      panel(z, 20, 20, 210, 200, 'goroutine A', [{ t: 'data = 42', b: f.st >= 1 }, { t: f.sig[0], b: f.st >= 2 }], { fill: f.st <= 2 ? tint(z, c.cv, 0.15) : c.surf });
+      panel(z, 390, 20, 210, 200, 'goroutine B', [{ t: f.sig[1], b: f.st >= 3 }, { t: 'print(data)', b: f.st >= 5 }], { fill: f.st >= 3 ? tint(z, c.cv, 0.15) : c.surf });
+      if (f.st >= 4) { D.arrow(z.g, 234, 80, 386, 80, f.safe ? c.green : c.red, 3, 9); D.text(z.g, f.safe ? 'happens before' : 'no ordering', 310, 70, { a: 'center', s: 12.5, b: true, c: f.safe ? c.green : c.red }); }
+      if (f.done) box(z, 20, 240, 580, 44, f.safe ? 'B prints 42, always' : 'B may print 0, or never finish', { b: true, s: 15, fill: tint(z, f.safe ? c.green : c.red, 0.25) });
+    }
+  });
+})();

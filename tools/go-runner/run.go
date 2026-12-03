@@ -337,6 +337,7 @@ func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration
 	res.Notes = []string{}
 	col := &collector{}
 	sym.Exited = false
+	interp.BBStopping.Store(false)
 	os.Setenv("YAEGI_SPECIAL_STDIO", "1")
 	I := interp.New(interp.Options{
 		Stdin:  strings.NewReader(stdin),
@@ -426,6 +427,7 @@ func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration
 		evCount++
 		if evCount > 300*maxSteps && !stopped {
 			stopped = true
+			interp.BBStopping.Store(true)
 			dbg.Terminate()
 			return false
 		}
@@ -496,7 +498,8 @@ func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration
 			}
 			if len(steps) >= maxSteps && !stopped {
 				stopped = true
-				dbg.Terminate()
+				interp.BBStopping.Store(true)
+			dbg.Terminate()
 				return false
 			}
 		}
@@ -526,6 +529,7 @@ func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration
 	case <-finished:
 	case <-ctx.Done():
 		stopped = true
+		interp.BBStopping.Store(true)
 		go dbg.Terminate()
 	}
 	_, err = dbg.Wait()

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goroutines · Go Programming</title>
+<meta name="description" content="Go goroutines, go statement, sync.WaitGroup, WaitGroup.Go Go 1.25, scheduler, GMP, GOMAXPROCS, work stealing, preemption, NumGoroutine, concurrency versus parallelism, goroutine versus thread, goroutine leak">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=conc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=conc" target="_top">Go Programming</a><span>›</span><span>Concurrency</span><span>›</span><span>Step 1: Goroutines and channels</span><span>›</span><span>Goroutines</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Intermediate</div>
+    <h1>Goroutines</h1>
+    <p class="lead">Run many things at once with goroutines, wait for them with WaitGroup and wg.Go, and see how the G, M, P scheduler shares a few cores among thousands of goroutines.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-goroutines" data-topic="cheatsheet" data-h="go-goroutines">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Goroutines: many things at once</span></a></li><li><a href="#wait" data-l="wait"><span class="n">2</span><span class="t">Waiting with sync.WaitGroup</span></a></li><li><a href="#sched" data-l="sched"><span class="n">3</span><span class="t">How Go runs goroutines</span></a></li><li><a href="#versus" data-l="versus"><span class="n">4</span><span class="t">Concurrency is not parallelism</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Goroutines: many things at once</h2>
+<div class="vt-talk" hidden>A goroutine is a function running on its own, alongside the rest of your program. You start one by writing go before a function call. Think of a restaurant kitchen: one chef can start the rice, then chop vegetables while it cooks, then stir the curry. Nothing waits idle. Goroutines are very cheap, they start with a stack of about 2 kilobytes, so a Go server can run hundreds of thousands of them, one for every user connected.</div>
+<div class="go-run" data-k="first"><div class="pl-h"><span>first.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func cook(dish string, minutes int) {</span>
+<span class="ln">	time.Sleep(time.Duration(minutes) * 10 * time.Millisecond)</span>
+<span class="ln">	fmt.Println(dish, &quot;is ready&quot;)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	go cook(&quot;rice&quot;, 3)</span>
+<span class="ln">	go cook(&quot;curry&quot;, 2)</span>
+<span class="ln">	cook(&quot;salad&quot;, 1)</span>
+<span class="ln">	time.Sleep(40 * time.Millisecond)</span>
+<span class="ln">	fmt.Println(&quot;all served&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> go starts cook in a new goroutine and moves on at once.</li><li><b>Line 16</b> This one runs in main itself. Salad (10 ms) is ready first even though it started last.</li><li><b>Line 17</b> A crude wait so the others can finish. The next lesson shows the right way.</li><li><b>Line 18</b> Everything took about 50 ms, not 60, because the dishes cooked at the same time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>salad is ready
+curry is ready
+rice is ready
+all served</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;salad\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;rice\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;3&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;curry\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;2&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;salad\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;salad\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;salad\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;salad\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;curry\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;2&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;curry\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;2&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;curry\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;2&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;curry\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;2&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;rice\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;3&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;rice\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;3&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:44,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;rice\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;3&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:44,&quot;stack&quot;:[{&quot;fn&quot;:&quot;cook&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;dish&quot;,&quot;\&quot;rice\&quot;&quot;,&quot;&quot;],[&quot;minutes&quot;,&quot;3&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:44,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:44,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;salad is ready\ncurry is ready\nrice is ready\nall served\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-goroutines/first.go" download>Download first.go</a><span>Run it with <code>go run first.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>When main returns, the program ends, even if other goroutines are still running. They are not waited for.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="wait" data-l="wait" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Waiting with sync.WaitGroup</h2>
+<div class="vt-talk" hidden>Sleeping and hoping is not a plan. A WaitGroup is a counter of jobs still running, like a teacher counting heads before the school bus leaves. Add one before you start each goroutine, the goroutine calls Done when it finishes, and Wait blocks until the count is back to zero. Since Go 1.25 there is a shortcut, wg dot Go, that does the add, the go and the done for you.</div>
+<div class="go-run" data-k="waitgroup"><div class="pl-h"><span>waitgroup.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func fetch(id int, sizes []int, wg *sync.WaitGroup) {</span>
+<span class="ln">	defer wg.Done()</span>
+<span class="ln">	sizes[id] = (id + 1) * 100</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	sizes := make([]int, 4)</span>
+<span class="ln">	for i := range 4 {</span>
+<span class="ln">		wg.Add(1)</span>
+<span class="ln">		go fetch(i, sizes, &amp;wg)</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	fmt.Println(sizes)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> Pass the WaitGroup as a pointer. A copy would have its own counter.</li><li><b>Line 9</b> Done when the function returns, even on an early return.</li><li><b>Line 10</b> Each goroutine writes only its own slot, so there is no conflict.</li><li><b>Line 17</b> Add before go, never inside the goroutine.</li><li><b>Line 20</b> Wait blocks until all four called Done.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>[100 200 300 400]</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;sizes&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;sizes&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:4294967296} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:4294967296} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:4294967296} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:4294967296} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:4294967296} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:8589934592} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:8589934592} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:8589934592} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:8589934592} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:8589934592} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;id&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[0 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;id&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:17179869184} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:12884901888} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;id&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:12884901889} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 0]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:12884901889} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:12884901889} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;id&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:12884901889} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;id&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:8589934593} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 0 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:8589934593} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:8589934593} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;id&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:8589934593} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;id&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:4294967297} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 0 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:4294967297} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;id&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:4294967297} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetch&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;id&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;&amp;{noCopy:{} state:{_:{} _:{} v:4294967297} sema:0}&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;sizes&quot;,&quot;[100 200 300 400]&quot;,&quot;&quot;],[&quot;wg&quot;,&quot;{noCopy:{} state:{_:{} _:{} v:0} sema:0}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;[100 200 300 400]\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-goroutines/waitgroup.go" download>Download waitgroup.go</a><span>Run it with <code>go run waitgroup.go</code></span></div></div>
+<div class="go-run" data-k="wggo"><div class="pl-h"><span>wggo.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	results := make([]string, 3)</span>
+<span class="ln">	for i, city := range []string{&quot;Pune&quot;, &quot;Delhi&quot;, &quot;Chennai&quot;} {</span>
+<span class="ln">		wg.Go(func() {</span>
+<span class="ln">			results[i] = &quot;weather for &quot; + city</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	fmt.Println(results)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> Go 1.25: wg.Go(f) runs f in a goroutine and counts it. No Add or Done to forget.</li><li><b>Line 13</b> Since Go 1.22 each loop pass has its own i and city, so this is safe.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>[weather for Pune weather for Delhi weather for Chennai]</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (undefined method: Go). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-goroutines/wggo.go" download>Download wggo.go</a><span>Run it with <code>go run wggo.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sched" data-l="sched" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How Go runs goroutines</h2>
+<div class="vt-talk" hidden>Your computer has a few CPU cores, but you may have thousands of goroutines. The Go scheduler shares them out. It uses three parts: G for a goroutine, M for a real operating system thread, and P for a processor slot that holds a queue of goroutines ready to run. There are GOMAXPROCS Ps, normally one per core. Each P runs one goroutine at a time and switches when it waits or has run long enough. An idle P steals work from a busy one. Play with the numbers below.</div>
+<div class="cvz" data-viz="gosched"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it is</th><th>How many</th></tr></thead><tbody><tr><td>G</td><td>A goroutine: its stack and where it is in the code</td><td>as many as you start</td></tr><tr><td>M</td><td>An operating system thread that runs Go code</td><td>grows when goroutines block in system calls</td></tr><tr><td>P</td><td>A processor slot with a local run queue (up to 256 goroutines)</td><td>GOMAXPROCS, default = CPU cores</td></tr><tr><td>Global run queue</td><td>Overflow queue shared by all Ps</td><td>one</td></tr></tbody></table></div>
+<div class="go-run" data-k="runtime"><div class="pl-h"><span>runtime.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;runtime&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;cores:&quot;, runtime.NumCPU() &gt; 0)</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	for range 100 {</span>
+<span class="ln">		wg.Add(1)</span>
+<span class="ln">		go func(wg *sync.WaitGroup) {</span>
+<span class="ln">			defer wg.Done()</span>
+<span class="ln">		}(&amp;wg)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;goroutines started, more than 1 running:&quot;, runtime.NumGoroutine() &gt;= 1)</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	runtime.GC()</span>
+<span class="ln">	fmt.Println(&quot;after Wait:&quot;, runtime.NumGoroutine())</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> NumCPU is the number of logical cores. The exact number depends on your computer.</li><li><b>Line 12</b> Start 100 goroutines. Even 100000 would be fine.</li><li><b>Line 18</b> NumGoroutine counts the live goroutines, including main.</li><li><b>Line 21</b> Only main is left.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>cores: true
+goroutines started, more than 1 running: true
+after Wait: 1</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner could not run it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-goroutines/runtime.go" download>Download runtime.go</a><span>Run it with <code>go run runtime.go</code></span></div></div>
+<details class="deep"><summary>Going deeper: preemption and containers</summary><div class="deep-b"><p>Since Go 1.14 the runtime can interrupt a goroutine that runs a tight loop for more than about 10 ms, so one busy goroutine cannot freeze a P. Since Go 1.25, on Linux, GOMAXPROCS also respects the CPU limit of the container (cgroup), so a pod limited to 2 CPUs gets 2 Ps even on a 64 core machine.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versus" data-l="versus" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Concurrency is not parallelism</h2>
+<div class="vt-talk" hidden>Concurrency means dealing with many things at once, like one cook handling three dishes by switching between them. Parallelism means doing many things at the very same moment, like three cooks each making one dish. Go lets you write concurrent programs, and if the machine has several cores, the scheduler runs them in parallel for free. Set GOMAXPROCS to 1 in the animation: the program is still concurrent and still correct, it just is not parallel.</div>
+<div class="vs"><div class="vs-h">Goroutines against operating system threads</div><div class="tw"><table class="cvt "><thead><tr><th>Feature</th><th>Goroutine</th><th>OS thread</th></tr></thead><tbody><tr><td>Starting stack</td><td>About 2 KB, grows as needed</td><td>Often 1 to 8 MB, fixed</td></tr><tr><td>Created by</td><td>The Go runtime, very fast</td><td>The operating system, slower</td></tr><tr><td>Switching</td><td>In user space, nanoseconds</td><td>Kernel context switch, microseconds</td></tr><tr><td>Practical count</td><td>Hundreds of thousands</td><td>Thousands</td></tr><tr><td>Identity</td><td>No ID you can read, on purpose</td><td>Thread ID</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Goroutines are cheap enough to use one per task, which keeps code simple.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>Goroutines that wait forever never get cleaned up. This is a goroutine leak. Every goroutine you start should have a clear way to finish.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Start goroutines with go and wait for them with a WaitGroup.</p></div><div class="ld-p" data-ld="college" hidden><p>Pass data as parameters, avoid sharing writes, use wg.Go, know that main does not wait.</p></div><div class="ld-p" data-ld="masters" hidden><p>The G, M, P scheduler, GOMAXPROCS, preemption, leaks, and when more goroutines stop helping.</p></div><div class="ld-p" data-ld="research" hidden><p>Reading scheduler traces (GODEBUG=schedtrace, go tool trace), blocking system calls and handoff, and tuning for containers.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Start goroutines.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Coordinate them.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Understand the scheduler.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Squares in parallel</b></div><div class="go-task-t"><p>Use goroutines and a WaitGroup to fill <code>out[i] = i * i</code> for i from 0 to 4, then print <code>[0 1 4 9 16]</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>[0 1 4 9 16]</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	out := make([]int, 5)</span>
+<span class="ln">	_ = &amp;wg</span>
+<span class="ln">	fmt.Println(out)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Add before go, Done in the goroutine, Wait before printing.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func square(i int, out []int, wg *sync.WaitGroup) {</span>
+<span class="ln">	defer wg.Done()</span>
+<span class="ln">	out[i] = i * i</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	out := make([]int, 5)</span>
+<span class="ln">	for i := range 5 {</span>
+<span class="ln">		wg.Add(1)</span>
+<span class="ln">		go square(i, out, &amp;wg)</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	fmt.Println(out)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>go f()</b> runs f in a new goroutine. Goroutines are tiny (about 2 KB to start).</li><li><b>main does not wait</b>. Use sync.WaitGroup: Add, Done, Wait, or wg.Go since Go 1.25.</li><li><b>Scheduler</b>: Gs run on Ms through GOMAXPROCS Ps, with local queues, work stealing and preemption.</li><li><b>Concurrency</b> is structure, parallelism is running at the same time. Go gives you both.</li><li><b>Every goroutine needs an exit</b>, or it leaks.</li></ol><p class="rc-next"><b>Next:</b> Concurrency 1.2: channels.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./go-channels.html" data-topic="go-channels"><small>Next topic</small><b>Channels</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-goroutines", "topic": "go-goroutines", "subject": "golang", "title": "Goroutines", "codes": {}, "quiz": [{"lv": "e", "q": "How do you start a goroutine?", "o": ["thread f()", "go f()", "async f()", "spawn f()"], "a": 1, "hint": "Two letters.", "why": "The go statement."}, {"lv": "e", "q": "What happens to running goroutines when main returns?", "o": ["main waits", "The program ends and they stop", "They keep running", "They restart"], "a": 1, "hint": "No waiting.", "why": "Use a WaitGroup."}, {"lv": "e", "q": "About how big is a new goroutine stack?", "o": ["2 KB", "1 MB", "8 MB", "64 bytes"], "a": 0, "hint": "Tiny.", "why": "It starts small and grows."}, {"lv": "e", "q": "Which call blocks until a WaitGroup reaches zero?", "o": ["Done", "Wait", "Add", "Go"], "a": 1, "hint": "Wait.", "why": "Wait blocks."}, {"lv": "m", "q": "Where should wg.Add(1) go?", "o": ["Inside the goroutine", "Before the go statement", "After Wait", "Anywhere"], "a": 1, "hint": "Before go.", "why": "Otherwise Wait might run before Add."}, {"lv": "m", "q": "What does wg.Go(f) do (Go 1.25)?", "o": ["Runs f now", "Adds 1, runs f in a goroutine, calls Done when f returns", "Waits", "Panics"], "a": 1, "hint": "Shortcut.", "why": "It replaces Add, go and Done."}, {"lv": "m", "q": "What is GOMAXPROCS by default?", "o": ["1", "The number of CPU cores (or the container CPU limit)", "256", "Unlimited"], "a": 1, "hint": "One P per core.", "why": "Go 1.25 also respects container limits."}, {"lv": "m", "q": "What does a P do when its queue is empty?", "o": ["Sleeps forever", "Steals goroutines from another P", "Exits", "Spins one goroutine"], "a": 1, "hint": "Work stealing.", "why": "It takes half of a busy queue."}, {"lv": "h", "q": "Why pass a *sync.WaitGroup and not a WaitGroup?", "o": ["Style", "A copy has its own counter, so Done would not reach the original", "Speed", "Required by vet only"], "a": 1, "hint": "Copies.", "why": "go vet warns about copying locks."}, {"lv": "h", "q": "Since which Go version can the runtime preempt a goroutine in a tight loop?", "o": ["Go 1.0", "Go 1.14", "Go 1.21", "Go 1.5"], "a": 1, "hint": "Async preemption.", "why": "Go 1.14 added signal based preemption."}, {"lv": "x", "q": "Interview: concurrency against parallelism?", "o": ["Same", "Concurrency is structuring independent tasks, parallelism is running them at the same instant", "Parallelism is slower", "Concurrency needs many cores"], "a": 1, "hint": "Rob Pike.", "why": "Concurrency is about dealing with lots of things, parallelism about doing lots of things."}], "calc": [{"lv": "e", "q": "Three dishes take 30, 20 and 10 ms. Cooked at the same time, about how long in total?", "ans": "30", "hint": "The longest one.", "steps": ["They overlap.", "The slowest is 30 ms.", "<span class=\"eq\">about 30 ms<\/span>"]}, {"lv": "e", "q": "Same dishes one after another?", "ans": "60", "hint": "Add them.", "steps": ["30 + 20 + 10.", "No overlap.", "<span class=\"eq\">60 ms<\/span>"]}, {"lv": "m", "q": "100000 goroutines at 2 KB each. About how many MB of stack?", "ans": "200", "hint": "Multiply.", "steps": ["100000 &times; 2 KB = 200000 KB.", "/ 1000.", "<span class=\"eq\">about 200 MB<\/span>"], "tol": 5}, {"lv": "m", "q": "Work of 12 units split evenly over 4 Ps. Time if perfectly parallel?", "ans": "3", "hint": "Divide.", "steps": ["12 / 4.", "No overhead.", "<span class=\"eq\">3 units<\/span>"]}, {"lv": "h", "q": "A P with 8 goroutines is robbed by an idle P. How many move?", "ans": "4", "hint": "Half.", "steps": ["Stealing takes half.", "8 / 2.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "A tight loop holds a P. After about how many ms can Go preempt it?", "ans": "10", "hint": "Async preemption.", "steps": ["sysmon checks running goroutines.", "Time slice about 10 ms.", "<span class=\"eq\">about 10 ms<\/span>"]}], "assign": [], "must": [["go", "go f(x) starts a goroutine. Arguments are evaluated now. main does not wait."], ["WaitGroup", "Add before go, defer Done inside, Wait to block. wg.Go(f) since Go 1.25. Pass by pointer."], ["Scheduler", "G, M, P. GOMAXPROCS Ps (cores or container limit). Local queues, work stealing, preemption after about 10 ms."], ["Cost", "About 2 KB stack to start, grows on demand. Hundreds of thousands are fine."], ["Hygiene", "Every goroutine needs a way to end. Pass values as parameters. Write to separate slots or synchronise."]], "summary": "<p>A goroutine is a cheap concurrent function. Start it with go, wait with a WaitGroup, and let the scheduler spread the work over the cores.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
