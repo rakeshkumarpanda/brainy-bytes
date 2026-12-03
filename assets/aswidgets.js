@@ -1134,3 +1134,328 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Governance 1.1  Tier a model: impact, autonomy and opacity decide how deep the checks go
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const NEEDS = {
+    1: 'Independent validation before launch, yearly revalidation, monthly monitoring, committee approval, fairness and robustness tests.',
+    2: 'Independent validation before launch, revalidation every 2 years, quarterly monitoring, owner sign off.',
+    3: 'Light review by a peer, revalidation every 3 years, basic monitoring, listed in the inventory.'
+  };
+  trace('asmrm', {
+    title: 'Tier a model: how much checking does it need?',
+    sub: 'Score three factors. Impact counts double because harm matters most. The total sets the tier, and the tier sets the checks. A simplified made up scheme, similar in spirit to real bank frameworks.',
+    W: 660, H: 280,
+    params: [
+      { k: 'imp', label: 'Impact of a wrong answer', type: 'select', v: '3', opts: [['1', 'Low: internal convenience'], ['2', 'Medium: money or service quality'], ['3', 'High: loans, health, jobs, safety']] },
+      { k: 'aut', label: 'How automatic is the decision?', type: 'select', v: '2', opts: [['0', 'Human decides, model is one input'], ['1', 'Model recommends, human approves'], ['2', 'Model decides, humans sample'], ['3', 'Fully automatic']] },
+      { k: 'opa', label: 'How hard to understand?', type: 'select', v: '2', opts: [['0', 'Simple rules'], ['1', 'Scorecard or linear model'], ['2', 'Boosted trees'], ['3', 'Deep network or LLM']] }
+    ],
+    tips: [
+      { t: 'Play it: a credit model that decides with sampling.', play: true },
+      { t: 'An internal email sorter with simple rules.', set: { imp: '1', aut: '3', opa: '0' }, play: true },
+      { t: 'A staff helper chatbot built on an LLM.', set: { imp: '2', aut: '1', opa: '3' }, play: true }
+    ],
+    frames(p) {
+      const v = [+p.imp * 2, +p.aut, +p.opa], sc = v[0] + v[1] + v[2], tier = sc >= 9 ? 1 : sc >= 6 ? 2 : 3;
+      return [
+        { s: 1, v, say: `Impact scores ${p.imp}, counted double: ${v[0]} points.` },
+        { s: 2, v, say: `Autonomy adds ${v[1]} point${v[1] === 1 ? '' : 's'}. The more the model acts alone, the more a mistake costs.` },
+        { s: 3, v, say: `Opacity adds ${v[2]}. Harder to understand means harder to validate.` },
+        { s: 4, v, sc, tier, end: true, say: `Total ${sc} out of 12, so tier ${tier}. ${NEEDS[tier]}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Impact (double)', 'Autonomy', 'Opacity'], max = [6, 3, 3], bw = 240;
+      names.forEach((nm, i) => {
+        if (f.s < i + 1) return;
+        const y = 30 + i * 52;
+        D.text(z.g, nm, 16, y, { s: 12.5, b: true, c: c.ink });
+        MLZ.rr(z.g, 16, y + 10, bw, 18, 5, { fill: c.surf, stroke: c.line, w: 1 });
+        MLZ.rr(z.g, 16, y + 10, Math.max(4, bw * f.v[i] / max[i]), 18, 5, { fill: CYP.tint(z, 'blue', 0.7) });
+        D.text(z.g, `${f.v[i]} of ${max[i]}`, 16 + bw + 10, y + 24, { s: 12, b: true, c: c.ink });
+      });
+      if (f.end) {
+        const col = f.tier === 1 ? 'red' : f.tier === 2 ? 'orange' : 'green';
+        MLZ.rr(z.g, 340, 16, z.W - 356, 50, 10, { fill: CYP.tint(z, col, 0.35), stroke: c.line, w: 1.2 });
+        D.text(z.g, `Score ${f.sc} of 12: tier ${f.tier}`, 340 + (z.W - 356) / 2, 47, { a: 'center', s: 15, b: true, c: c.ink });
+        panel(z, 340, 76, z.W - 356, 110, 'Checks this tier needs', NEEDS[f.tier], col);
+        banner(z, z.H - 40, `Tier ${f.tier} model`, f.tier === 3);
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Governance 1.2  The NIST AI RMF cycle for one system: Govern underneath, then Map, Measure, Manage
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel } = ASZ;
+  const { banner } = CYP;
+  const SYS = {
+    hr: { t: 'CV screening model for hiring', acts: [
+      'Policy says hiring AI is high risk. HR director owns it. Tolerance: no group below 0.8 impact ratio.',
+      'Purpose: shortlist applicants. Affected: every applicant. Laws: NYC LL 144, EU AI Act Annex III. Top risk: unfair rejection.',
+      'Test impact ratios and true positive rates by group, robustness to CV formats, explanation quality.',
+      'Ratio 0.72 for one group fails. Reweigh data, retest, add human review of rejections, publish the audit.'] },
+    bot: { t: 'Customer support chatbot', acts: [
+      'Policy allows customer chatbots with grounding and logging. Support head owns it. No invented policies tolerated.',
+      'Purpose: answer questions about orders. Risks: confabulation, prompt injection, personal data leaks.',
+      'Measure groundedness on 300 real questions, injection success in a red team sandbox, leak tests.',
+      'Groundedness 0.93 below 0.95. Add retrieval citations and refusal for unknowns, retest, monitor weekly.'] },
+    med: { t: 'X-ray triage assistant', acts: [
+      'Clinical safety board approves any medical AI. Tolerance: no drop in detection for any patient group.',
+      'Purpose: flag urgent scans first. Affected: patients. Laws: medical device rules, EU AI Act Annex I.',
+      'Measure sensitivity by age, sex and scanner type, and test with radiologists in a reader study.',
+      'Weaker on one scanner type. Restrict use to tested scanners, keep radiologist review, monitor drift.'] }
+  };
+  const FN = ['Govern', 'Map', 'Measure', 'Manage'];
+  trace('asnist', {
+    title: 'Walk one AI system through the NIST AI RMF',
+    sub: 'Govern sets the rules for everything. Then Map, Measure and Manage run for each system, and repeat when it changes. Pick a system to see example activities. The systems and results are made up.',
+    W: 660, H: 330,
+    params: [{ k: 'sys', label: 'AI system', type: 'select', v: 'bot', opts: Object.entries(SYS).map(([k, v]) => [k, v.t]) }],
+    tips: [
+      { t: 'Play the chatbot through all four functions.', play: true },
+      { t: 'A hiring model, where fairness drives the work.', set: { sys: 'hr' }, play: true },
+      { t: 'A medical triage tool.', set: { sys: 'med' }, play: true }
+    ],
+    frames(p) {
+      const S = SYS[p.sys];
+      return FN.map((f, i) => ({ k: i, say: `${f}: ${S.acts[i]}` })).concat([{ k: 4, end: true, say: 'The cycle repeats with every new version, new data or new use. Govern stays underneath the whole time.' }]);
+    },
+    paint(z, f) {
+      const c = z.col, S = SYS[z.p.sys];
+      MLZ.rr(z.g, 16, 108, z.W - 32, 40, 10, { fill: f.k === 0 ? CYP.tint(z, 'blue', 0.3) : CYP.tint(z, 'purple', 0.18), stroke: f.k === 0 ? c.cv : c.line, w: f.k === 0 ? 2.2 : 1.2 });
+      D.text(z.g, 'GOVERN: policy, roles, risk tolerance, culture (underneath everything)', z.W / 2, 133, { a: 'center', s: MLZ.fit(z.g, 'GOVERN: policy, roles, risk tolerance, culture (underneath everything)', z.W - 60, 12.5, { b: true }), b: true, c: c.ink });
+      const st = [1, 2, 3].map(i => i === f.k ? 'cur' : i < f.k || f.end ? 'ok' : '');
+      const xs = stages(z, ['Map', 'Measure', 'Manage'], 20, st, { h: 58 });
+      if (f.end) { D.line(z.g, xs[2], 80, xs[2], 90, c.ink2, 1.6); D.line(z.g, xs[2], 90, xs[0], 90, c.ink2, 1.6); D.arrow(z.g, xs[0], 90, xs[0], 81, c.ink2, 1.6); D.text(z.g, 'repeat when the model, data or use changes', xs[1], 100, { a: 'center', s: 11, b: true, c: c.ink2 }); }
+      panel(z, 16, 160, z.W - 32, 96, f.k < 4 ? `${FN[f.k]}: ${S.t}` : `Next round: ${S.t}`, f.k < 4 ? S.acts[f.k] : 'A new version, new data or a new use starts the loop again: map the change, measure again, and update the risk decisions. Keep the evidence for audits.', f.k < 4 ? 'blue' : 'green');
+      if (f.end) banner(z, z.H - 40, 'Govern, Map, Measure, Manage, then repeat', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Governance 1.3  The road to ISO/IEC 42001 certification: what happens if a step is skipped?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages, panel } = ASZ;
+  const { banner } = CYP;
+  const ST = ['Scope and\npolicy', 'Risks and\nSoA', 'Run the\ncontrols', 'Internal\naudit', 'Management\nreview', 'Stage 1\naudit', 'Stage 2\naudit'];
+  const TXT = [
+    'Leaders define which AI systems are in scope and approve an AI policy.',
+    'The team assesses AI risks and impacts, chooses controls, and records them in the Statement of Applicability.',
+    'Controls run for a few months so there are real records: impact assessments, data checks, monitoring.',
+    'An internal auditor checks the system against the standard before outsiders do.',
+    'Top management reviews results, risks and audit findings, and decides changes.',
+    'The certification body reads the documents and checks readiness for the main audit.',
+    'Auditors interview staff and sample records to see the system really works.'
+  ];
+  trace('asiso', {
+    title: 'The road to ISO/IEC 42001 certification',
+    sub: 'Seven steps lead to a certificate. Switch off a step the organisation skipped and see where the auditors catch it. A simplified, made up example.',
+    W: 660, H: 250,
+    params: [
+      { k: 'soa', label: 'Risk assessment and SoA done', type: 'check', v: true },
+      { k: 'run', label: 'Controls run with records', type: 'check', v: true },
+      { k: 'ia', label: 'Internal audit done', type: 'check', v: false },
+      { k: 'mr', label: 'Management review done', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it: the internal audit was skipped.', play: true },
+      { t: 'Everything done properly.', set: { ia: true }, play: true },
+      { t: 'No risk assessment and no records.', set: { soa: false, run: false, ia: true }, play: true }
+    ],
+    frames(p) {
+      const done = [true, !!p.soa, !!p.run, !!p.ia, !!p.mr], st = [], fr = [];
+      for (let i = 0; i < 5; i++) { st[i] = done[i] ? 'ok' : 'off'; fr.push({ st: st.slice(), k: i, say: done[i] ? TXT[i] : `Skipped: ${ST[i].replace('\n', ' ').toLowerCase()}. ${TXT[i]} Nobody did this.` }); }
+      const s1miss = !p.soa, s2miss = [!p.soa && 'no risk assessment', !p.run && 'no records of controls running', !p.ia && 'no internal audit', !p.mr && 'no management review'].filter(Boolean);
+      st[5] = s1miss ? 'hit' : 'ok';
+      fr.push({ st: st.slice(), k: 5, say: s1miss ? 'Stage 1 finds there is no risk assessment or Statement of Applicability. The main audit cannot go ahead yet.' : TXT[5] });
+      if (!s1miss) { st[6] = s2miss.length ? 'hit' : 'ok'; fr.push({ st: st.slice(), k: 6, say: s2miss.length ? `Stage 2 raises a major finding: ${s2miss.join(' and ')}.` : TXT[6] }); }
+      const ok = !s1miss && !s2miss.length;
+      fr.push({ st: st.slice(), k: ok ? 6 : s1miss ? 5 : 6, end: true, ok, miss: s2miss, say: ok ? 'No major findings. The certificate is issued for three years, with yearly surveillance audits.' : 'No certificate yet. Fix the findings, show evidence, and the auditors return.' });
+      return fr;
+    },
+    paint(z, f) {
+      stages(z, ST, 20, f.st, { gap: 8, h: 62 });
+      if (f.end) panel(z, 16, 100, z.W - 32, 90, f.ok ? 'Certified' : 'Findings to fix', f.ok ? 'Keep running the loop: monitor, audit, review and improve, because surveillance audits check it every year.' : `Missing: ${f.miss.length ? f.miss.join(', ') : 'risk assessment and Statement of Applicability'}. Each one is a required part of the standard, so it blocks the certificate.`, f.ok ? 'green' : 'red');
+      else panel(z, 16, 100, z.W - 32, 90, ST[f.k].replace('\n', ' '), f.st[f.k] === 'off' ? 'Skipped. ' + TXT[f.k] : TXT[f.k], f.st[f.k] === 'hit' ? 'red' : f.st[f.k] === 'off' ? 'orange' : 'blue');
+      if (f.end) banner(z, z.H - 40, f.ok ? 'Certificate issued' : 'Certificate held back', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Governance 2.1  Sort an AI use case through the EU AI Act's questions
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages, panel } = ASZ;
+  const { banner } = CYP;
+  const ST = ['Banned?\nArticle 5', 'High risk?\nAnnex I or III', 'Transparency?\nArticle 50', 'Minimal\nrisk'];
+  const USE = {
+    score: { t: 'Social scoring of citizens by a city', at: 0, why: 'Social scoring is a prohibited practice.', duty: 'Must not be placed on the EU market or used.', when: 'Banned since 2 February 2025', fine: 'Up to 35 million euros or 7 percent of turnover' },
+    emo: { t: 'Emotion recognition of office workers', at: 0, why: 'Emotion recognition at work is banned, except for medical or safety reasons.', duty: 'Stop using it.', when: 'Banned since 2 February 2025', fine: 'Up to 35 million euros or 7 percent of turnover' },
+    nudify: { t: 'App that makes fake intimate images', at: 0, why: 'Added to the banned list by the 2026 Digital Omnibus.', duty: 'Must not be offered in the EU.', when: 'Banned from 2 December 2026', fine: 'Up to 35 million euros or 7 percent of turnover' },
+    cv: { t: 'CV ranking for hiring', at: 1, why: 'Employment is an Annex III high risk area.', duty: 'Risk management, data and bias checks, documentation, logs, oversight, robustness and security, conformity assessment, registration.', when: 'From 2 December 2027', fine: 'Up to 15 million euros or 3 percent of turnover' },
+    med: { t: 'AI in a medical imaging device', at: 1, why: 'Medical devices are Annex I products needing third party checks.', duty: 'High risk duties folded into the medical device conformity assessment.', when: 'From 2 August 2028', fine: 'Up to 15 million euros or 3 percent of turnover' },
+    bot: { t: 'Customer service chatbot', at: 2, why: 'It talks to people, so they must know it is AI.', duty: 'Tell users they are talking to an AI unless obvious.', when: 'From 2 August 2026', fine: 'Up to 15 million euros or 3 percent of turnover' },
+    gen: { t: 'Image generator for marketing', at: 2, why: 'It generates synthetic images.', duty: 'Mark outputs in a machine readable way, and disclose deepfakes.', when: 'From 2 August 2026, or 2 December 2026 if already on the market', fine: 'Up to 15 million euros or 3 percent of turnover' },
+    spam: { t: 'Email spam filter', at: 3, why: 'No ban, no high risk area, no transparency trigger.', duty: 'No new duties. Voluntary codes and AI literacy measures still apply.', when: 'Nothing new', fine: 'None specific' }
+  };
+  trace('aseuact', {
+    title: 'Which EU AI Act tier is this use case in?',
+    sub: 'Every use case goes through the same questions in order, strictest first. It stops at the first yes. A learning aid with simplified examples, not legal advice.',
+    W: 660, H: 300,
+    params: [{ k: 'use', label: 'Use case', type: 'select', v: 'cv', opts: Object.entries(USE).map(([k, v]) => [k, v.t]) }],
+    tips: [
+      { t: 'Play it: a CV ranking tool.', play: true },
+      { t: 'A customer chatbot.', set: { use: 'bot' }, play: true },
+      { t: 'An app that makes fake intimate images.', set: { use: 'nudify' }, play: true }
+    ],
+    frames(p) {
+      const U = USE[p.use], fr = [], st = [];
+      for (let i = 0; i <= U.at; i++) {
+        st[i] = i === U.at ? (i === 0 ? 'hit' : i === 1 ? 'warn' : i === 2 ? 'cur' : 'ok') : 'ok';
+        fr.push({ st: st.slice(), k: i, say: i < U.at ? `${ST[i].replace('\n', ' ')} No, move on.` : i === 3 ? `None of the questions apply. ${U.why}` : `${ST[i].replace('\n', ' ')} Yes. ${U.why}` });
+      }
+      fr.push({ st: st.slice(), k: U.at, end: true, say: `${U.duty} ${U.when}. Maximum fine: ${U.fine.toLowerCase()}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const U = USE[z.p.use];
+      stages(z, ST, 20, f.st, { h: 62 });
+      const tier = ['Prohibited', 'High risk', 'Transparency duties', 'Minimal risk'][U.at];
+      if (f.end) panel(z, 16, 100, z.W - 32, 140, `${tier}: ${U.t}`, `${U.duty} When: ${U.when}. Maximum fine: ${U.fine}.`, U.at === 0 ? 'red' : U.at === 1 ? 'orange' : U.at === 2 ? 'blue' : 'green');
+      else panel(z, 16, 100, z.W - 32, 140, U.t, f.k < U.at ? `${ST[f.k].replace('\n', ' ')} No.` : U.why, 'blue');
+      if (f.end) banner(z, z.H - 40, tier, U.at >= 2);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Governance 2.2  One product, six markets: which AI rule applies where?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const J = ['EU', 'United States', 'India', 'China', 'United Kingdom', 'South Korea'];
+  const P = {
+    gen: { t: 'An AI image generator', r: [
+      'AI Act Article 50: machine readable marks and deepfake disclosure from 2 August 2026.',
+      'TAKE IT DOWN Act: remove intimate deepfakes within 48 hours of a request.',
+      'IT Rules 2026: labels and metadata, takedown in 3 hours, 2 for intimate images.',
+      'Labelling measures from 1 September 2025: visible and hidden labels.',
+      'Online Safety Act 2023: sharing intimate deepfakes is a crime, platforms must act.',
+      'AI Basic Act from 22 January 2026: label generative AI output.'] },
+    hire: { t: 'An AI hiring tool', r: [
+      'AI Act Annex III high risk: full provider duties from 2 December 2027.',
+      'NYC Local Law 144 bias audits. Colorado duties from 1 January 2027.',
+      'No AI specific law. DPDP Act 2023 for personal data, plus voluntary AI guidelines.',
+      'PIPL Article 24: transparency and a right to refuse some automated decisions.',
+      'Equality Act 2010 and UK GDPR rules on automated decisions apply.',
+      'AI Basic Act: hiring is high impact AI, needing risk management and explanation.'] },
+    frontier: { t: 'A frontier model lab', r: [
+      'GPAI with systemic risk above 10^25 FLOPs: testing, incident reports, security.',
+      'California SB 53 from 1 January 2026: publish a safety framework, report incidents.',
+      'Mostly voluntary: IndiaAI Mission programs and the AI Governance Guidelines.',
+      'Security assessment and registration before a public generative AI service.',
+      'Voluntary testing with the AI Security Institute. No AI specific law.',
+      'AI Basic Act: extra safety duties for very high compute models.'] }
+  };
+  trace('asglobal', {
+    title: 'One AI product, six markets: what applies where?',
+    sub: 'Pick a product. The trace visits six markets and shows the main AI rule that applies there. A simplified learning map, not legal advice. Dates as checked in December 2026.',
+    W: 660, H: 340,
+    params: [{ k: 'p', label: 'Product', type: 'select', v: 'gen', opts: Object.entries(P).map(([k, v]) => [k, v.t]) }],
+    tips: [
+      { t: 'Play it: an image generator.', play: true },
+      { t: 'An AI hiring tool.', set: { p: 'hire' }, play: true },
+      { t: 'A lab training frontier models.', set: { p: 'frontier' }, play: true }
+    ],
+    frames(p) {
+      const R = P[p.p].r;
+      return J.map((j, i) => ({ k: i, say: `${j}: ${R[i]}` })).concat([{ k: 6, end: true, say: 'Six markets, six different rules. Shared controls such as labels, risk assessment, logging and oversight cover most of them. Local add ons cover the rest.' }]);
+    },
+    paint(z, f) {
+      const c = z.col, R = P[z.p.p].r, gap = 10, w = (z.W - 32 - gap * 2) / 3, h = 128;
+      J.forEach((j, i) => {
+        const x = 16 + (i % 3) * (w + gap), y = 12 + Math.floor(i / 3) * (h + gap), on = i <= f.k;
+        MLZ.rr(z.g, x, y, w, h, 10, { fill: on ? CYP.tint(z, i === f.k ? 'blue' : 'green', i === f.k ? 0.3 : 0.16) : c.surf, stroke: i === f.k ? c.cv : c.line, w: i === f.k ? 2.2 : 1.2 });
+        D.text(z.g, j, x + 10, y + 20, { s: 13, b: true, c: c.ink });
+        if (on) MLZ.wrap(z.g, R[i], x + 10, y + 40, w - 20, { s: 11.5, c: c.ink2 });
+      });
+      if (f.end) banner(z, z.H - 40, 'Build the shared core once, add local extras', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Governance 2.3  A risk on the heat map: inherent risk, then controls move it, then compare with appetite
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const APP = 6;
+  const RISK = {
+    hire: { t: 'Hiring model rejects a group unfairly', l: 4, i: 5, c: [['Bias testing before each release', 'l', 2], ['Human review of every rejection', 'i', 1]] },
+    bot: { t: 'Chatbot invents a refund rule', l: 4, i: 3, c: [['Answers grounded in the policy text', 'l', 2], ['Refunds above a limit need staff approval', 'i', 1]] },
+    leak: { t: 'Prompt injection leaks customer data', l: 3, i: 5, c: [['Input and output filters, least privilege tools', 'l', 1], ['Data masking so leaks hold no real data', 'i', 2]] }
+  };
+  trace('asimpact', {
+    title: 'Move a risk on the heat map with controls',
+    sub: 'Likelihood goes up, impact goes right, both from 1 to 5. The score is likelihood times impact. Cells above the risk appetite of 6 are red or orange. Turn controls on and watch the risk move. Made up scores.',
+    W: 660, H: 330,
+    params: [
+      { k: 'r', label: 'Risk', type: 'select', v: 'hire', opts: Object.entries(RISK).map(([k, v]) => [k, v.t]) },
+      { k: 'c0', label: 'First control on (reduces likelihood)', type: 'check', v: true },
+      { k: 'c1', label: 'Second control on (reduces impact)', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it: both controls on the hiring risk.', play: true },
+      { t: 'Only the first control. Is it enough?', set: { c1: false }, play: true },
+      { t: 'The chatbot risk with both controls.', set: { r: 'bot', c1: true }, play: true }
+    ],
+    frames(p) {
+      const R = RISK[p.r], fr = [], pts = [[R.l, R.i]];
+      let l = R.l, i = R.i;
+      fr.push({ pts: pts.slice(), l, i, say: `Inherent risk: likelihood ${l} times impact ${i} = ${l * i}, before any control.` });
+      R.c.forEach(([name, ax, d], k) => {
+        if (!p['c' + k]) { fr.push({ pts: pts.slice(), l, i, say: `${name}: switched off, so the risk does not move.` }); return; }
+        if (ax === 'l') l = Math.max(1, l - d); else i = Math.max(1, i - d);
+        pts.push([l, i]);
+        fr.push({ pts: pts.slice(), l, i, say: `${name} lowers ${ax === 'l' ? 'likelihood' : 'impact'} by ${d}. Now ${l} times ${i} = ${l * i}.` });
+      });
+      const s = l * i;
+      fr.push({ pts, l, i, end: true, s, say: s <= APP ? `Residual risk ${s} is within the appetite of ${APP}. The owner can accept it and set a review date.` : `Residual risk ${s} is above the appetite of ${APP}. Add more controls, or a senior owner must sign to accept it.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cs = 46, x0 = 70, y0 = 14, X = v => x0 + (v - 0.5) * cs, Y = v => y0 + (5.5 - v) * cs;
+      for (let l = 1; l <= 5; l++) for (let i = 1; i <= 5; i++) {
+        const s = l * i, col = s > 12 ? 'red' : s > APP ? 'orange' : 'green';
+        MLZ.rr(z.g, x0 + (i - 1) * cs, y0 + (5 - l) * cs, cs - 2, cs - 2, 4, { fill: CYP.tint(z, col, s > 12 ? 0.45 : 0.3) });
+        D.text(z.g, String(s), x0 + (i - 1) * cs + 5, y0 + (5 - l) * cs + 12, { s: 10, c: c.ink2 });
+      }
+      for (let v = 1; v <= 5; v++) { D.text(z.g, String(v), x0 - 10, Y(v) + 4, { a: 'right', s: 11, c: c.ink2 }); D.text(z.g, String(v), X(v), y0 + 5 * cs + 14, { a: 'center', s: 11, c: c.ink2 }); }
+      D.text(z.g, 'likelihood', 16, y0 + 10, { s: 11, b: true, c: c.ink2 });
+      D.text(z.g, 'impact', x0 + 5 * cs, y0 + 5 * cs + 14, { s: 11, b: true, c: c.ink2 });
+      f.pts.forEach(([l, i], k) => { if (k) D.arrow(z.g, X(f.pts[k - 1][1]) + 3, Y(f.pts[k - 1][0]) + 4, X(i) + 3, Y(l) + 4, c.ink, 2); });
+      f.pts.forEach(([l, i], k) => D.circle(z.g, X(i) + 3, Y(l) + 4, 7, { fill: k === f.pts.length - 1 ? c.ink : c.surf, stroke: c.ink, w: 2 }));
+      const R = RISK[z.p.r];
+      panel(z, 360, 14, z.W - 376, 130, R.t, `Inherent ${R.l} x ${R.i} = ${R.l * R.i}. Now ${f.l} x ${f.i} = ${f.l * f.i}. Appetite ${APP}. Filled dot: current position. Hollow: earlier positions.`, 'blue');
+      if (f.end) banner(z, z.H - 40, f.s <= APP ? `Residual ${f.s}: within appetite` : `Residual ${f.s}: above appetite`, f.s <= APP);
+    }
+  });
+})();
