@@ -286,6 +286,154 @@
   ],
   "when": "2026-12-03"
  },
+ "jm-recorder/recorded": {
+  "cmd": "jmeter -n -t recorded.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using recorded.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =      5 in 00:00:00 =   12.2/s Avg:    64 Min:    40 Max:    87 Err:     1 (20.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [
+   [
+    "",
+    "",
+    "Number of samples in transaction : 5, number of failing samples : 1"
+   ],
+   [
+    "/login-4",
+    "403",
+    "Forbidden"
+   ]
+  ],
+  "log": [],
+  "samples": 8,
+  "seconds": 2.9,
+  "sig": "57c2c4fe4e046210",
+  "table": [
+   [
+    "/-1",
+    1,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    "0.00%",
+    "25.0/sec"
+   ],
+   [
+    "/api/products-2",
+    1,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    "0.00%",
+    "15.4/sec"
+   ],
+   [
+    "/login-3",
+    1,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    "0.00%",
+    "15.9/sec"
+   ],
+   [
+    "/login-4",
+    1,
+    67,
+    67,
+    67,
+    67,
+    67,
+    67,
+    67,
+    "100.00%",
+    "14.9/sec"
+   ],
+   [
+    "/account-5",
+    1,
+    87,
+    87,
+    87,
+    87,
+    87,
+    87,
+    87,
+    "0.00%",
+    "11.5/sec"
+   ],
+   [
+    "/account-5-0",
+    1,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    "0.00%",
+    "47.6/sec"
+   ],
+   [
+    "/account-5-1",
+    1,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    "0.00%",
+    "15.4/sec"
+   ],
+   [
+    "",
+    1,
+    322,
+    322,
+    322,
+    322,
+    322,
+    322,
+    322,
+    "100.00%",
+    "3.1/sec"
+   ],
+   [
+    "TOTAL",
+    8,
+    91,
+    65,
+    87,
+    322,
+    322,
+    21,
+    322,
+    "25.00%",
+    "20.9/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
  "jm-threads/life": {
   "cmd": "jmeter -n -t life.jmx -l results.jtl",
   "console": [

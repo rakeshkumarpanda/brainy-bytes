@@ -14087,6 +14087,25 @@ function jmBuildModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-recorder", title: "Record a script with the HTTP(S) Test Script Recorder", emoji: "1.3", page: "content/jmeter/jm-recorder.html",
+        summary: "Record a browser journey, replay it and clean it into a reliable test.",
+        keywords: ["recorder", "proxy 8888", "certificate", "replay", "Import from cURL"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why record a script", emoji: "", group: "Lesson", keywords: ["recorder", "proxy", "record script", "port 8888", "import from cURL"] },
+        { id: "setup", title: "Set up recording, step by step", emoji: "", group: "Lesson", keywords: ["Recording template", "Templates", "Start recorder", "Firefox proxy", "ApacheJMeterTemporaryRootCA", "certificate", "Add suggested Excludes"] },
+        { id: "result", title: "What a real recording looks like", emoji: "", group: "Lesson", keywords: ["Recording Controller", "recorded samplers", "Header Manager", "grouping", "naming scheme", "exclude patterns"] },
+        { id: "replay", title: "Replay it: why recordings break", emoji: "", group: "Lesson", keywords: ["replay", "csrf", "403 Forbidden", "dynamic values", "correlation", "session id"] },
+        { id: "clean", title: "Clean up a recording", emoji: "", group: "Lesson", keywords: ["clean recording", "rename samplers", "third party", "variables", "validate"] },
+        { id: "curl", title: "Import one request from cURL", emoji: "", group: "Lesson", keywords: ["Import from cURL", "Copy as cURL", "developer tools", "Network tab"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

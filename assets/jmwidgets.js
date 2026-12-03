@@ -638,3 +638,50 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 1.3  The HTTP(S) Test Script Recorder: a proxy between the browser and the site
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmproxy', {
+    title: 'Recording: JMeter sits between your browser and the site',
+    sub: 'Type the addresses your browser loads, one per line, and a pattern to exclude. Each step sends one request through the recorder on port 8888.',
+    W: 660, H: 360,
+    params: [
+      { k: 'urls', label: 'Browser loads (one per line)', type: 'area', v: 'GET /\nGET /static/shop.css\nGET /static/logo.svg\nGET /login\nPOST /login\nGET /account' },
+      { k: 'ex', label: 'URL Patterns to Exclude (regular expression)', type: 'text', v: '.*\\.(css|svg|png|js)' },
+      { k: 'https', label: 'The site uses https', type: 'check', v: false }
+    ],
+    tips: [{ t: 'Play it: static files are filtered out.', play: true }, { t: 'Remove the pattern: everything is recorded.', set: { ex: '' }, play: true }],
+    frames(p) {
+      let re = null;
+      try { re = String(p.ex).trim() ? new RegExp('^' + String(p.ex).trim() + '$') : null; } catch (e) { re = null; }
+      const reqs = String(p.urls).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8);
+      const fr = [{ i: -1, rec: [], say: `The browser is set to use the proxy localhost port 8888. ${p.https ? 'For https, JMeter makes a certificate for each site on the fly, signed by its own root certificate ApacheJMeterTemporaryRootCA, which you install in the browser first.' : 'For plain http no certificate is needed.'}` }];
+      const rec = [];
+      reqs.forEach((r, i) => {
+        const path = r.split(/\s+/)[1] || '/';
+        const skip = re && re.test(path);
+        if (!skip) rec.push(r);
+        fr.push({ i, rec: rec.slice(), skip, say: `The browser asks for <b>${r}</b>. JMeter passes it on to the site and sends the answer back. ${skip ? 'The path matches the exclude pattern, so <b>no sampler</b> is made.' : `It is saved as sampler <b>${path}-${rec.length}</b> in the Recording Controller.`}` });
+      });
+      fr.push({ i: reqs.length, rec: rec.slice(), end: true, say: `Recording done: ${rec.length} samplers from ${reqs.length} requests. Next you clean it up: rename samplers, remove extra headers, and replace recorded values like the csrf token with variables.` });
+      fr.reqs = reqs;
+      return fr;
+    },
+    paint(z, f, fr) {
+      const c = z.col, reqs = fr.reqs || [];
+      const node = (x, t, col) => { MLZ.rr(z.g, x, 20, 150, 50, 10, { fill: CYP.tint(z, col, 0.25), stroke: c.line }); D.text(z.g, t, x + 12, 50, { s: 13, b: true, c: c.ink }); };
+      node(16, 'Browser', 'blue'); node(255, 'JMeter :8888', 'orange'); node(494, 'Brainy Shop', 'green');
+      D.arrow(z.g, 168, 45, 253, 45, c.line, 1.6); D.arrow(z.g, 407, 45, 492, 45, c.line, 1.6);
+      if (f.i >= 0 && f.i < reqs.length) D.text(z.g, reqs[f.i], 170, 36, { s: 11, c: c.ink2, mono: true });
+      MLZ.rr(z.g, 255, 90, 389, 200, 10, { fill: c.surf, stroke: c.line });
+      D.text(z.g, 'Recording Controller', 268, 112, { s: 13, b: true, c: c.ink });
+      f.rec.forEach((r, i) => D.text(z.g, `${r.split(/\s+/)[1] || '/'}-${i + 1}   (${r.split(/\s+/)[0]})`, 272, 136 + i * 20, { s: 12, c: c.ink, mono: true }));
+      if (f.skip) { MLZ.rr(z.g, 16, 90, 220, 40, 10, { fill: CYP.tint(z, 'red', 0.2), stroke: c.line }); D.text(z.g, 'Filtered out', 28, 115, { s: 12.5, b: true, c: c.ink }); }
+      if (f.end) banner(z, z.H - 36, `${f.rec.length} samplers recorded`, true);
+    }
+  });
+})();
