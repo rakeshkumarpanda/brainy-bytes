@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What AI security and responsible AI are · AI Security and Responsible AI</title>
+<meta name="description" content="AI security, responsible AI, trustworthy AI, AI incidents, Tay, COMPAS, Amazon recruiting, stop sign stickers, Dutch benefits scandal, Air Canada chatbot, Arup deepfake, CIA triad, risk score, NIST AI 100-2">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=found">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=found" target="_top">AI Security and Responsible AI</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why AI needs its own security</span><span>›</span><span>AI security intro</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Foundations</div>
+    <h1>What AI security and responsible AI are</h1>
+    <p class="lead">Why AI systems fail in new ways, the real incidents that shaped the field, the CIA triad for AI, who does this work and how to think in risk.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-intro" data-topic="cheatsheet" data-h="as-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What AI security and responsible AI are</span></a></li><li><a href="#different" data-l="different"><span class="n">2</span><span class="t">Why AI fails in new ways</span></a></li><li><a href="#incidents" data-l="incidents"><span class="n">3</span><span class="t">Real incidents that shaped the field</span></a></li><li><a href="#cia" data-l="cia"><span class="n">4</span><span class="t">The CIA triad for AI</span></a></li><li><a href="#who" data-l="who"><span class="n">5</span><span class="t">Who does this work</span></a></li><li><a href="#risk" data-l="risk"><span class="n">6</span><span class="t">Thinking in risk</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What AI security and responsible AI are</h2>
+<div class="vt-talk" hidden>AI is now inside phones, banks, hospitals, cars and government offices. That makes two questions very important. First, can someone trick, break or steal the AI? That is AI security. Second, even with nobody attacking it, is the AI fair, honest, safe and legal? That is responsible AI. The two overlap a lot. A chatbot that leaks a customer’s data is a security failure and a privacy failure at the same time. This subject teaches both, always from the side of the defender.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>AI security protects AI systems from people who want to misuse them. Responsible AI makes sure AI systems are fair, transparent, safe, private and accountable even when nobody attacks them.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>AI makes decisions about loans, jobs, health and safety, and it fails in new ways that normal software does not. Laws such as the EU AI Act now require both.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Learn the new attacks in plain words, then the defences: careful design, testing in a sandbox, monitoring, documentation, governance and the law.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a new school bus</div><p>A school buys a new bus. Security asks: can a stranger get the keys, change the route or tamper with the brakes? Responsibility asks: is the driver trained, does the bus stop for every child, not only some, and does someone check it every morning? A safe school needs both answers to be yes. An AI system is the same.</p></div>
+<div class="note note-tip"><b>Remember</b><div>In this subject every attack is explained only in plain words, so that you can recognise it and defend against it. You will never be asked to attack a system you do not own.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="different" data-l="different" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Why AI fails in new ways</h2>
+<div class="vt-talk" hidden>Normal software follows rules a programmer wrote, line by line. A machine learning model learns its own rules from examples. So its behaviour depends on its data, and nobody can read every rule it learned. Large language models go further: they take orders written in plain language, so any text they read might try to give them orders. These three facts create new risks: poisoned data, inputs crafted to confuse the model, private data remembered by the model, and instructions hidden inside documents.</div>
+<div class="vs"><div class="vs-h">Normal software against AI systems</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Normal software</th><th>AI system</th></tr></thead><tbody><tr><td>Where do the rules come from</td><td>A programmer writes them</td><td>Learned from data</td></tr><tr><td>Can you read every rule</td><td>Yes, in the code</td><td>No, they are millions of numbers</td></tr><tr><td>Same input, same output</td><td>Always</td><td>Not always for LLMs</td></tr><tr><td>What can an attacker change</td><td>Code and inputs</td><td>Code, inputs, training data, prompts, documents it reads</td></tr><tr><td>How do you test it</td><td>Check every rule</td><td>Measure on many examples and watch it in use</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> AI needs everything normal security does, plus new defences for data, models and prompts.</p></div>
+<div class="as-risk"><b>What is at risk</b><div>If an AI system is not defended, attackers can steer its answers, steal private data it learned, copy the model, or make it take harmful actions through the tools it can use. Even with no attacker, it can treat groups of people unfairly or invent facts that people rely on.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="incidents" data-l="incidents" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Real incidents that shaped the field</h2>
+<div class="vt-talk" hidden>Every rule in this subject came from something that really went wrong. In March 2016 Microsoft’s Tay chatbot learned offensive replies from users on Twitter and was taken offline within a day. In 2018 Reuters reported that Amazon dropped a recruiting model that scored women lower, because it learned from ten years of mostly male hiring. In 2016 ProPublica showed that the COMPAS risk score used in American courts made different kinds of mistakes for Black and white defendants. In the Netherlands, a benefits fraud system wrongly accused thousands of families, and the government resigned in January 2021. Researchers in 2018 showed that a few stickers could make a road sign model read a stop sign as a speed limit sign. In February 2024 a tribunal made Air Canada pay for a refund rule its chatbot invented. And in early 2024 a finance worker at the engineering firm Arup in Hong Kong paid out about 200 million Hong Kong dollars after a video call in which every other person was a deepfake.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Year</th><th>Incident</th><th>Type</th><th>Lesson for defenders</th></tr></thead><tbody><tr><td>2016</td><td>Tay chatbot learned offensive replies</td><td>Security (poisoning by users)</td><td>Never let live users train a model without filters</td></tr><tr><td>2016</td><td>COMPAS risk scores</td><td>Responsible AI (fairness)</td><td>Measure error rates for every group</td></tr><tr><td>2018</td><td>Amazon recruiting model</td><td>Responsible AI (bias)</td><td>Old data carries old bias</td></tr><tr><td>2018</td><td>Stop sign stickers</td><td>Security (evasion)</td><td>Test robustness in the real world</td></tr><tr><td>2021</td><td>Dutch benefits scandal</td><td>Responsible AI (governance)</td><td>People must be able to challenge a decision</td></tr><tr><td>2024</td><td>Air Canada chatbot</td><td>Responsible AI (misinformation)</td><td>The company owns what its bot says</td></tr><tr><td>2024</td><td>Arup deepfake video call</td><td>Security (social engineering)</td><td>Verify payments through a second channel</td></tr></tbody></table></div>
+<div class="cv-code" data-k="sort"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-intro/sort.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 sort.py</code>.</span></div>
+<div class="cvz" data-viz="asmap"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cia" data-l="cia" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>The CIA triad for AI</h2>
+<div class="vt-talk" hidden>Security people judge every problem against three goals, called the CIA triad. Confidentiality means secrets stay secret. Integrity means things are not changed by the wrong person. Availability means the system works when people need it. AI adds new ways to break each goal. A model can leak its training data, which hurts confidentiality. Poisoned data or a hidden prompt can change its behaviour, which hurts integrity. Huge or endless requests can overload it or run up a huge bill, which hurts availability. Responsible AI adds more goals: fairness, transparency, accountability and human oversight.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Goal</th><th>What it means</th><th>An AI way to break it</th><th>A defence</th></tr></thead><tbody><tr><td>Confidentiality</td><td>Secrets stay secret</td><td>Model repeats private training data</td><td>Remove personal data, differential privacy, output filters</td></tr><tr><td>Integrity</td><td>Only the right people change things</td><td>Poisoned data or hidden instructions</td><td>Data checks, signed models, prompt isolation</td></tr><tr><td>Availability</td><td>It works when needed</td><td>Floods of huge prompts</td><td>Rate limits, token caps, budgets</td></tr></tbody></table></div>
+<div class="cv-code" data-k="cia"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-intro/cia.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cia.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>The CIA triad in Cybersecurity</b><span>The Cybersecurity subject teaches the triad and classic threats from the start. This chapter adds what is new for AI.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-intro" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="who" data-l="who" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Who does this work</h2>
+<div class="vt-talk" hidden>AI security and responsible AI are team sports. An AI security engineer threat models AI apps and builds defences. A machine learning engineer cleans data and tests models for robustness. An AI red teamer, with written permission, tests the company’s own systems for weaknesses in a sandbox. A responsible AI or AI governance lead writes policies, keeps the list of every model, and runs impact assessments. Lawyers and compliance staff map the work to laws such as the EU AI Act. The people affected, such as customers or patients, should have a way to complain and to reach a human.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Role</th><th>Main job</th><th>Main tools</th></tr></thead><tbody><tr><td>AI security engineer</td><td>Threat model and defend AI apps</td><td>OWASP lists, MITRE ATLAS, guardrails</td></tr><tr><td>ML engineer</td><td>Clean data, robust training, monitoring</td><td>Data checks, eval sets, drift alerts</td></tr><tr><td>AI red teamer</td><td>Authorised testing in a sandbox</td><td>Eval harnesses, test plans, reports</td></tr><tr><td>AI governance lead</td><td>Policy, model inventory, impact assessments</td><td>NIST AI RMF, ISO/IEC 42001</td></tr><tr><td>Compliance and legal</td><td>Map work to laws and contracts</td><td>EU AI Act, DPDP Act, sector rules</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>How the subject is laid out</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Foundations: threats, principles and threat models.</li><li>LLM and agent security: prompt injection and the OWASP lists.</li><li>Securing ML models: adversarial examples, poisoning, privacy, supply chain.</li><li>Responsible AI: fairness, explainability, documentation, deepfakes, human oversight.</li><li>Governance, risk and law: model risk, NIST, ISO, the EU AI Act and other laws.</li><li>Testing and operations: red teaming in a sandbox, evals, monitoring, careers.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="risk" data-l="risk" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Thinking in risk</h2>
+<div class="vt-talk" hidden>Nobody can remove every risk, so defenders rank them. The simplest way is to give each risk a likelihood from 1 to 5 and an impact from 1 to 5, then multiply. A score of 15 or more is high and gets fixed first. This is the same idea used by NIST and ISO frameworks you will meet later, which add owners, deadlines and regular reviews.</div>
+<div class="cv-code" data-k="score"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-intro/score.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 score.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Risk equals likelihood times impact. A rare problem with a huge impact, such as leaking medical records, can still be high.</div></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Inventory</td><td>A list of every AI system and who owns it</td><td>Governance team</td></tr><tr><td>Threat model</td><td>A drawing of what could go wrong and where</td><td>Design review</td></tr><tr><td>Testing</td><td>Evals and authorised red teaming before launch</td><td>Release pipeline</td></tr><tr><td>Monitoring</td><td>Alerts on strange inputs, outputs and costs</td><td>Production</td></tr><tr><td>Incident plan</td><td>Who does what when something goes wrong</td><td>Operations</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that AI can be tricked and can be unfair. A student can name the main attacks and harms and the defence for each. A professional threat models real systems and maps them to frameworks and laws. An expert designs whole programs that keep many AI systems safe, and follows new research.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>AI learns from examples, so bad examples or tricky inputs can mislead it. It can also be unfair without anyone meaning it.</p></div><div class="ld-p" data-ld="college" hidden><p>The CIA triad for AI, the main attack families (evasion, poisoning, privacy, misuse) and the responsible AI principles.</p></div><div class="ld-p" data-ld="masters" hidden><p>Threat models with MITRE ATLAS, OWASP reviews, fairness metrics, risk registers and the EU AI Act duties.</p></div><div class="ld-p" data-ld="research" hidden><p>Running an AI governance program under ISO/IEC 42001, red team strategy, and research on robustness and alignment.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know why AI needs defending.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Defend one AI app.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead AI security and governance.</div></div></div>
+<details class="deep"><summary>Going deeper: the four attack families in NIST AI 100-2</summary><div class="deep-b"><p>NIST AI 100-2 E2025 (March 2025) sorts attacks on AI into evasion (inputs that fool a trained model), poisoning (bad data or code put in during training), privacy attacks (learning secrets about the data or the model) and misuse of generative AI. Each family gets its own chapter in this subject, with the defences.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Two questions</b>: can it be attacked (AI security), and is it fair, safe and lawful anyway (responsible AI).</li><li><b>New because</b>: models learn rules from data, cannot be read line by line, and LLMs take orders in plain text.</li><li><b>Incidents</b>: Tay 2016, COMPAS 2016, Amazon recruiting 2018, stop sign stickers 2018, Dutch benefits 2021, Air Canada 2024, Arup deepfake 2024.</li><li><b>CIA for AI</b>: leaks hurt confidentiality, poisoning and injection hurt integrity, floods hurt availability.</li><li><b>Risk</b>: likelihood times impact, then inventory, threat model, test, monitor and plan.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: the AI threat landscape across the whole life of a model.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: sort incidents and score risks.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-intro/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-intro/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./as-threats.html" data-topic="as-threats"><small>Next topic</small><b>Threat landscape</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-intro", "topic": "as-intro", "subject": "ai-security", "title": "What AI security and responsible AI are", "codes": {"sort": {"src": "# Sort real AI incidents into \"security\" (someone attacked it) and \"responsible AI\" (it harmed people on its own)\nincidents = [\n    (\"Tay chatbot learned offensive replies from users\", \"attack\", \"2016\"),\n    (\"Recruiting model scored women lower\", \"harm\", \"2018\"),\n    (\"Stickers made a stop sign look like a speed sign\", \"attack\", \"2018\"),\n    (\"Benefits fraud model wrongly flagged families\", \"harm\", \"2019\"),\n    (\"Airline chatbot invented a refund rule\", \"harm\", \"2024\"),\n    (\"Deepfake video call tricked a finance worker\", \"attack\", \"2024\"),\n]\n\nsecurity = [name for name, kind, year in incidents if kind == \"attack\"]\nresponsible = [name for name, kind, year in incidents if kind == \"harm\"]\n\nprint(\"AI security (an attacker was involved):\")\nfor s in security:\n    print(\"  -\", s)\nprint(\"Responsible AI (no attacker, the system itself caused harm):\")\nfor r in responsible:\n    print(\"  -\", r)\nprint(f\"{len(security)} security, {len(responsible)} responsible AI. Both need defending.\")", "stdin": "", "out": "AI security (an attacker was involved):\n  - Tay chatbot learned offensive replies from users\n  - Stickers made a stop sign look like a speed sign\n  - Deepfake video call tricked a finance worker\nResponsible AI (no attacker, the system itself caused harm):\n  - Recruiting model scored women lower\n  - Benefits fraud model wrongly flagged families\n  - Airline chatbot invented a refund rule\n3 security, 3 responsible AI. Both need defending."}, "cia": {"src": "# Map AI problems to the classic security goals: Confidentiality, Integrity, Availability (CIA)\nproblems = {\n    \"model reveals a customer's phone number\": \"C\",\n    \"poisoned data plants a hidden rule\": \"I\",\n    \"prompt injection makes a bot do the wrong thing\": \"I\",\n    \"someone copies the model by asking millions of questions\": \"C\",\n    \"huge prompts make the service slow for everyone\": \"A\",\n    \"tiny sticker changes what a camera model sees\": \"I\",\n}\nnames = {\"C\": \"Confidentiality\", \"I\": \"Integrity\", \"A\": \"Availability\"}\n\ncount = {\"C\": 0, \"I\": 0, \"A\": 0}\nfor problem, goal in problems.items():\n    count[goal] += 1\n    print(f\"{names[goal]:16s} <- {problem}\")\nprint(\"totals:\", count)", "stdin": "", "out": "Confidentiality  <- model reveals a customer's phone number\nIntegrity        <- poisoned data plants a hidden rule\nIntegrity        <- prompt injection makes a bot do the wrong thing\nConfidentiality  <- someone copies the model by asking millions of questions\nAvailability     <- huge prompts make the service slow for everyone\nIntegrity        <- tiny sticker changes what a camera model sees\ntotals: {'C': 2, 'I': 3, 'A': 1}"}, "score": {"src": "# A first risk score: likelihood (1 to 5) times impact (1 to 5) for an AI help desk bot\nrisks = [\n    (\"prompt injection through emails\", 4, 4),\n    (\"bot invents a refund rule\", 3, 4),\n    (\"training data leaks in answers\", 2, 5),\n    (\"cost runs away from spam requests\", 3, 2),\n]\nfor name, likely, impact in sorted(risks, key=lambda r: -r[1] * r[2]):\n    score = likely * impact\n    level = \"HIGH\" if score >= 15 else \"MEDIUM\" if score >= 8 else \"LOW\"\n    print(f\"{score:3d} {level:6s} {name}\")", "stdin": "", "out": " 16 HIGH   prompt injection through emails\n 12 MEDIUM bot invents a refund rule\n 10 MEDIUM training data leaks in answers\n  6 LOW    cost runs away from spam requests"}}, "quiz": [{"lv": "e", "q": "AI security mainly asks", "o": ["Is the AI fast", "Can someone trick, break or steal the AI", "Is the AI cheap", "Is the AI pretty"], "a": 1, "hint": "Think of an attacker.", "why": "Responsible AI asks the other question: is it fair and safe anyway."}, {"lv": "e", "q": "Which incident is a responsible AI problem with no attacker?", "o": ["Stop sign stickers", "A recruiting model that scored women lower", "A deepfake video call", "A stolen model"], "a": 1, "hint": "Nobody attacked it.", "why": "It learned bias from old hiring data."}, {"lv": "e", "q": "The A in the CIA triad stands for", "o": ["Accuracy", "Availability", "Agency", "Audit"], "a": 1, "hint": "Does it work when needed.", "why": "Floods of huge prompts can hurt availability."}, {"lv": "m", "q": "Why can you not read every rule a model learned?", "o": ["They are secret by law", "They are stored as millions of learned numbers", "They are deleted", "They are in another language"], "a": 1, "hint": "Weights.", "why": "So we measure behaviour with tests instead."}, {"lv": "m", "q": "Poisoned training data mostly hurts", "o": ["Confidentiality", "Integrity", "Availability", "Speed"], "a": 1, "hint": "Behaviour changed by the wrong person.", "why": "Integrity."}, {"lv": "m", "q": "What did the Air Canada ruling (2024) decide?", "o": ["Chatbots are people", "The company is responsible for what its chatbot says", "Users must check every answer", "Refunds are illegal"], "a": 1, "hint": "Ownership.", "why": "Ground policy answers in the real policy."}, {"lv": "m", "q": "What is the best defence against a deepfake payment request?", "o": ["A faster computer", "Verify through a second, known channel before paying", "Trust video calls", "Ask the caller to smile"], "a": 1, "hint": "Arup 2024.", "why": "Process controls beat eyesight."}, {"lv": "h", "q": "NIST AI 100-2 E2025 groups attacks into", "o": ["Red, blue, green", "Evasion, poisoning, privacy and misuse", "Small, medium, large", "Web, mobile, cloud"], "a": 1, "hint": "Four families.", "why": "Each family has its own chapter here."}, {"lv": "h", "q": "A risk has likelihood 2 and impact 5. With the rule \"15 or more is high\", it is", "o": ["High", "Medium (10)", "Low", "Zero"], "a": 1, "hint": "Multiply.", "why": "2 times 5 is 10."}, {"lv": "h", "q": "Why did Tay go wrong so fast?", "o": ["A power cut", "It learned from live users without filters", "It was too small", "It used images"], "a": 1, "hint": "Learning from the crowd.", "why": "Never let live input train a model without checks."}, {"lv": "x", "q": "Interview: what is the difference between AI security and AI safety or responsible AI?", "o": ["They are the same", "Security defends against people misusing the AI. Safety and responsible AI cover harm the AI causes even without an attacker. Programs need both.", "Safety is only about robots", "Security is only about passwords"], "a": 1, "hint": "Attacker or not.", "why": "Many incidents involve both."}], "calc": [{"lv": "e", "q": "A risk has likelihood 4 and impact 4. What is its score?", "ans": "16", "hint": "Multiply.", "steps": ["Likelihood 4.", "Impact 4.", "<span class=\"eq\">4 &times; 4 = 16<\/span>"]}, {"lv": "e", "q": "Of 6 incidents, 2 involved an attacker. What percent did not? Give a whole number.", "ans": "67", "hint": "Non attack over total.", "steps": ["No attacker: 4.", "4 / 6 = 0.667.", "<span class=\"eq\">67 percent<\/span>"], "tol": 0.5}, {"lv": "m", "q": "The Arup fraud was about 200 million Hong Kong dollars. At 7.8 HK dollars per US dollar, about how many million US dollars is that? Give 1 decimal.", "ans": "25.6", "hint": "Divide.", "steps": ["200 / 7.8.", "= 25.64.", "<span class=\"eq\">about 25.6 million US dollars<\/span>"], "tol": 0.05}, {"lv": "m", "q": "Tay was online for about 16 hours. How many minutes is that?", "ans": "960", "hint": "Hours times 60.", "steps": ["16 hours.", "&times; 60.", "<span class=\"eq\">960 minutes<\/span>"]}, {"lv": "h", "q": "A model makes 1,000,000 decisions a year with a 0.5 percent error rate. How many wrong decisions is that?", "ans": "5000", "hint": "Rate times count.", "steps": ["0.5 percent = 0.005.", "1,000,000 &times; 0.005.", "<span class=\"eq\">5,000 wrong decisions<\/span>"]}, {"lv": "h", "q": "Four risks score 16, 12, 10 and 6. What is the average score? Give 1 decimal.", "ans": "11.0", "hint": "Sum over count.", "steps": ["16 + 12 + 10 + 6 = 44.", "44 / 4.", "<span class=\"eq\">11.0<\/span>"]}], "assign": [{"id": "goal", "lv": "e", "title": "Pick the CIA goal", "task": "<p>Write <code>goal(problem)<\/code>. Return \"C\" if the text contains \"leak\" or \"copy\", \"A\" if it contains \"slow\" or \"flood\", otherwise \"I\". Check in that order and ignore upper or lower case.<\/p>", "starter": "def goal(problem):\n    # your code here\n    pass\n", "tests": [{"call": "goal(\"Model may LEAK phone numbers\")", "want": "C"}, {"call": "goal(\"flood of prompts\")", "want": "A"}, {"call": "goal(\"poisoned data\")", "want": "I"}, {"call": "goal(\"someone could copy the model\")", "want": "C"}], "solution": "def goal(problem):\n    p = problem.lower()\n    if \"leak\" in p or \"copy\" in p:\n        return \"C\"\n    if \"slow\" in p or \"flood\" in p:\n        return \"A\"\n    return \"I\"\n", "hint": "Lower case first, then three checks.", "why": "<p>Labelling each risk with a goal is the first step of any threat model.<\/p>"}, {"id": "rank", "lv": "m", "title": "Rank risks", "task": "<p>Write <code>rank(risks)<\/code>. Each risk is a tuple (name, likelihood, impact). Return the names sorted by likelihood times impact, highest first. Keep the original order for equal scores.<\/p>", "starter": "def rank(risks):\n    # your code here\n    pass\n", "tests": [{"call": "rank([(\"a\", 1, 2), (\"b\", 4, 4), (\"c\", 2, 5)])", "want": ["b", "c", "a"]}, {"call": "rank([(\"x\", 2, 2), (\"y\", 1, 4)])", "want": ["x", "y"]}, {"call": "rank([])", "want": []}], "solution": "def rank(risks):\n    return [r[0] for r in sorted(risks, key=lambda r: -r[1] * r[2])]\n", "hint": "sorted is stable, so ties keep their order.", "why": "<p>A ranked risk list tells a team what to fix first.<\/p>"}], "must": [["Two questions", "AI security defends against misuse. Responsible AI covers fairness, safety, privacy and accountability even with no attacker."], ["Why AI is different", "Rules are learned from data, cannot be read line by line, and LLMs take orders in plain text, so data, inputs and documents become attack paths."], ["Incidents", "Tay 2016, COMPAS 2016, Amazon recruiting 2018, stop sign stickers 2018, Dutch benefits 2021, Air Canada 2024, Arup deepfake 2024."], ["CIA for AI", "Leaks of training data (C), poisoning and prompt injection (I), floods and runaway cost (A)."], ["Risk", "Likelihood times impact, then inventory, threat model, testing, monitoring and an incident plan."]], "summary": "<p>AI learns its rules from data and takes orders in plain words, so it can be attacked and can cause harm in new ways. Defenders rank the risks and cover both.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"sort": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 11, "ev": "line", "d": {"G.incidents": "[('Tay chatbot learned offensive replies from users', 'attack', '2016'), ('Recruiting m..."}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.security": "['Tay chatbot learned offensive replies from users', 'Stickers made a stop sign look li..."}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.responsible": "['Recruiting model scored women lower', 'Benefits fraud model wrongly flagged families'..."}}, {"l": 15, "ev": "line", "o": "AI security (an attacker was involved):\n"}, {"l": 16, "ev": "line", "d": {"G.s": "'Tay chatbot learned offensive replies from users'"}}, {"l": 15, "ev": "line", "o": "  - Tay chatbot learned offensive replies from users\n"}, {"l": 16, "ev": "line", "d": {"G.s": "'Stickers made a stop sign look like a speed sign'"}}, {"l": 15, "ev": "line", "o": "  - Stickers made a stop sign look like a speed sign\n"}, {"l": 16, "ev": "line", "d": {"G.s": "'Deepfake video call tricked a finance worker'"}}, {"l": 15, "ev": "line", "o": "  - Deepfake video call tricked a finance worker\n"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "o": "Responsible AI (no attacker, the system itself caused harm):\n"}, {"l": 19, "ev": "line", "d": {"G.r": "'Recruiting model scored women lower'"}}, {"l": 18, "ev": "line", "o": "  - Recruiting model scored women lower\n"}, {"l": 19, "ev": "line", "d": {"G.r": "'Benefits fraud model wrongly flagged families'"}}, {"l": 18, "ev": "line", "o": "  - Benefits fraud model wrongly flagged families\n"}, {"l": 19, "ev": "line", "d": {"G.r": "'Airline chatbot invented a refund rule'"}}, {"l": 18, "ev": "line", "o": "  - Airline chatbot invented a refund rule\n"}, {"l": 20, "ev": "line"}, {"l": 20, "ev": "return", "o": "3 security, 3 responsible AI. Both need defending.\n"}], "tail": "", "err": null, "cut": false}, "cia": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.problems": "{\"model reveals a customer's phone number\": 'C', 'poisoned data plants a hidden rule': ..."}}, {"l": 12, "ev": "line", "d": {"G.names": "{'C': 'Confidentiality', 'I': 'Integrity', 'A': 'Availability'}"}}, {"l": 13, "ev": "line", "d": {"G.count": "{'C': 0, 'I': 0, 'A': 0}"}}, {"l": 14, "ev": "line", "d": {"G.problem": "\"model reveals a customer's phone number\"", "G.goal": "'C'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 1, 'I': 0, 'A': 0}"}}, {"l": 13, "ev": "line", "o": "Confidentiality  <- model reveals a customer's phone number\n"}, {"l": 14, "ev": "line", "d": {"G.problem": "'poisoned data plants a hidden rule'", "G.goal": "'I'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 1, 'I': 1, 'A': 0}"}}, {"l": 13, "ev": "line", "o": "Integrity        <- poisoned data plants a hidden rule\n"}, {"l": 14, "ev": "line", "d": {"G.problem": "'prompt injection makes a bot do the wrong thing'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 1, 'I': 2, 'A': 0}"}}, {"l": 13, "ev": "line", "o": "Integrity        <- prompt injection makes a bot do the wrong thing\n"}, {"l": 14, "ev": "line", "d": {"G.problem": "'someone copies the model by asking millions of questions'", "G.goal": "'C'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 2, 'I': 2, 'A': 0}"}}, {"l": 13, "ev": "line", "o": "Confidentiality  <- someone copies the model by asking millions of questions\n"}, {"l": 14, "ev": "line", "d": {"G.problem": "'huge prompts make the service slow for everyone'", "G.goal": "'A'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 2, 'I': 2, 'A': 1}"}}, {"l": 13, "ev": "line", "o": "Availability     <- huge prompts make the service slow for everyone\n"}, {"l": 14, "ev": "line", "d": {"G.problem": "'tiny sticker changes what a camera model sees'", "G.goal": "'I'"}}, {"l": 15, "ev": "line", "d": {"G.count": "{'C': 2, 'I': 3, 'A': 1}"}}, {"l": 13, "ev": "line", "o": "Integrity        <- tiny sticker changes what a camera model sees\n"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "o": "totals: {'C': 2, 'I': 3, 'A': 1}\n"}], "tail": "", "err": null, "cut": false}, "score": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 8, "ev": "line", "d": {"G.risks": "[('prompt injection through emails', 4, 4), ('bot invents a refund rule', 3, 4), ('trai..."}}, {"l": 8, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.r": "('prompt injection through emails', 4, 4)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 8, "ev": "call", "d": {"L.r": "('bot invents a refund rule', 3, 4)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 8, "ev": "call", "d": {"L.r": "('training data leaks in answers', 2, 5)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 8, "ev": "call", "d": {"L.r": "('cost runs away from spam requests', 3, 2)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.name": "'prompt injection through emails'", "G.likely": "4", "G.impact": "4", "L.r": null}}, {"l": 10, "ev": "line", "d": {"G.score": "16"}}, {"l": 11, "ev": "line", "d": {"G.level": "'HIGH'"}}, {"l": 8, "ev": "line", "o": " 16 HIGH   prompt injection through emails\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'bot invents a refund rule'", "G.likely": "3"}}, {"l": 10, "ev": "line", "d": {"G.score": "12"}}, {"l": 11, "ev": "line", "d": {"G.level": "'MEDIUM'"}}, {"l": 8, "ev": "line", "o": " 12 MEDIUM bot invents a refund rule\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'training data leaks in answers'", "G.likely": "2", "G.impact": "5"}}, {"l": 10, "ev": "line", "d": {"G.score": "10"}}, {"l": 11, "ev": "line"}, {"l": 8, "ev": "line", "o": " 10 MEDIUM training data leaks in answers\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'cost runs away from spam requests'", "G.likely": "3", "G.impact": "2"}}, {"l": 10, "ev": "line", "d": {"G.score": "6"}}, {"l": 11, "ev": "line", "d": {"G.level": "'LOW'"}}, {"l": 8, "ev": "line", "o": "  6 LOW    cost runs away from spam requests\n"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

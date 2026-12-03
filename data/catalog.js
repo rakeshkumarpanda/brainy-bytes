@@ -89,8 +89,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -577,6 +577,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'ai-security',
+      title: 'AI Security and Responsible AI',
+      emoji: '🛡️',
+      color: '#be123c',
+      layout: 'path',
+      blurb: 'Keep AI systems safe, fair and lawful in six sections: the AI threat landscape, defending LLM apps and agents against prompt injection and data leaks, securing machine learning models and their supply chain, fairness, explainability and content provenance, model risk management with NIST AI RMF, ISO/IEC 42001 and the EU AI Act, and testing and running AI safely.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real incidents from the news, and then goes all the way to the level of an AI security engineer or AI governance lead. This subject is about defence: each attack is named in plain words, and the chapter goes deep on how to prevent it, spot it, govern it and test for it safely in your own sandbox. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Every program runs in your browser with real Python on made up data, can be stepped through line by line and downloaded. Laws and standards are checked against official and expert sources up to December 2026. It pairs with the Cybersecurity, Ethical Hacking (Defence) and Generative AI subjects, and chapters link to them instead of repeating them.',
+      tags: ['Prompt injection defence', 'OWASP LLM Top 10', 'Agent security', 'Adversarial ML', 'Data poisoning', 'Differential privacy', 'AI supply chain', 'Fairness', 'Explainability', 'Deepfakes and C2PA', 'Model risk', 'NIST AI RMF', 'ISO/IEC 42001', 'EU AI Act', 'MITRE ATLAS', 'AI red teaming'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What AI security and responsible AI are, the AI threat landscape, responsible AI principles and threat modelling an AI system.',
+          intro: 'Start here. You learn why AI systems fail in new ways, meet the real incidents that shaped the field, learn the principles every responsible AI program follows, and draw a threat model of an AI app with MITRE ATLAS.' },
+        { id: 'llm', title: 'LLM and agent security', blurb: 'Prompt injection defence, jailbreaks and content safety, data leakage and system prompts, safe output handling and RAG security, agent and tool security, and runaway cost.',
+          intro: 'Defend apps built on large language models. Every chapter maps to the OWASP Top 10 for LLM applications or for agentic applications and builds the defences layer by layer.' },
+        { id: 'ml', title: 'Securing ML models', blurb: 'Adversarial examples and robustness, data poisoning and backdoors, privacy attacks and differential privacy, model extraction and IP protection, and the AI supply chain.',
+          intro: 'Protect the model itself. You see how small changes fool a classifier, how poisoned data plants hidden behaviour, how models can leak their training data, and how to defend each one with robust training, data checks, differential privacy and signed models.' },
+        { id: 'resp', title: 'Responsible AI', blurb: 'Fairness and bias metrics, explainability with SHAP and LIME, model cards and documentation, deepfakes, watermarks and content provenance, and human oversight.',
+          intro: 'Make AI fair, understandable and honest. Measure bias with real formulas, explain single predictions, document models so others can trust them, label synthetic media and keep people in charge.' },
+        { id: 'gov', title: 'Governance, risk and law', blurb: 'Model risk management, the NIST AI Risk Management Framework, ISO/IEC 42001, the EU AI Act, AI laws around the world and AI impact assessments.',
+          intro: 'Run AI like a regulated business. Learn model risk management, the main frameworks and standards, what the EU AI Act asks of whom and when, the laws of India, the US, China and others, and how to write an impact assessment.' },
+        { id: 'ops', title: 'Testing and operations', blurb: 'AI red teaming in authorised sandboxes, safety evaluation, monitoring and AI incident response, the secure AI development lifecycle, and careers with revision.',
+          intro: 'Prove it is safe and keep it safe. Plan an authorised red team exercise, build safety eval sets, watch AI systems in production, respond to AI incidents, and bring it all together for interviews and certifications.' }
+      ],
+      modules: asFoundModules().concat(asLlmModules(), asMlModules(), asRespModules(), asGovModules(), asOpsModules(), sheetModule('ai-security'), iqModule('ai-security'))
     },
     {
       id: 'ai',
@@ -1539,6 +1564,7 @@ function sheetModule(sid) {
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
+    'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
     'sql': ['content/sql/cheatsheet.html', 'Every syntax card, key idea, table, memory aid and common mistake from the SQL and Databases chapters on one page, from SELECT, WHERE and NULL to GROUP BY, joins, subqueries, CREATE, UPSERT, views, normal forms, window functions, recursive CTEs, indexes, query plans, transactions, triggers, security, scaling and dialects. Search it, filter it, print it or download the PDF.', ['SELECT', 'WHERE', 'NULL', 'GROUP BY', 'HAVING', 'JOIN', 'subquery', 'UPSERT', 'CTE', 'normal forms', 'window functions', 'WITH RECURSIVE', 'index', 'EXPLAIN', 'ACID', 'isolation levels', 'SQL injection'], 'four'],
@@ -1612,6 +1638,7 @@ function iqModule(sid) {
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
+    'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
     'computer-vision': ['content/computer-vision/interview-questions.html', 'Computer vision interview questions on images and filters, edges, Harris, SIFT and HOG, optical flow, CNN arithmetic, anchors, IoU, NMS, focal loss, precision, recall and mAP, segmentation metrics, U-Net, ViT, CLIP and SAM, with debugging scenarios and system design.', ['convolution output size', 'parameter count', 'receptive field', 'Harris', 'optical flow', 'IoU', 'NMS', 'anchor boxes', 'focal loss', 'mAP50-95', 'mIoU', 'Dice', 'U-Net', 'transposed convolution', 'ViT', 'CLIP', 'SAM', 'domain shift']],
@@ -13178,3 +13205,618 @@ function gaProdModules() {
   ];
 }
 /* ===== end of ga-prod-build ===== */
+
+/* ===== as-found-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asFoundModules() {
+  return [
+    { id: "as-f1", title: "Why AI needs its own security", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What AI security and responsible AI are, and the threats across the life of a model.", topics: [
+      { id: "as-intro", title: "What AI security and responsible AI are", emoji: "1.1", page: "content/ai-security/as-intro.html",
+        summary: "Why AI needs both security and responsibility, with real incidents and the CIA triad.",
+        keywords: ["AI security", "responsible AI", "AI incidents", "CIA triad", "risk"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What AI security and responsible AI are", emoji: "", group: "Lesson", keywords: ["AI security", "responsible AI", "trustworthy AI", "AI safety", "defence", "overview"] },
+        { id: "different", title: "Why AI fails in new ways", emoji: "", group: "Lesson", keywords: ["machine learning risk", "learned rules", "non determinism", "attack surface", "LLM", "data dependence"] },
+        { id: "incidents", title: "Real incidents that shaped the field", emoji: "", group: "Lesson", keywords: ["Tay", "COMPAS", "Amazon recruiting", "stop sign stickers", "Dutch benefits scandal", "Air Canada", "Arup deepfake", "AI incidents"] },
+        { id: "cia", title: "The CIA triad for AI", emoji: "", group: "Lesson", keywords: ["CIA triad", "confidentiality", "integrity", "availability", "fairness", "accountability"] },
+        { id: "who", title: "Who does this work", emoji: "", group: "Lesson", keywords: ["AI security engineer", "AI red team", "AI governance", "responsible AI lead", "compliance", "roles"] },
+        { id: "risk", title: "Thinking in risk", emoji: "", group: "Lesson", keywords: ["risk score", "likelihood", "impact", "risk register", "controls", "inventory"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "NIST AI 100-2", "evasion", "poisoning", "privacy", "misuse"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-threats", title: "The AI threat landscape: attacks across the life of a model", emoji: "1.2", page: "content/ai-security/as-threats.html",
+        summary: "The four attack families, MITRE ATLAS and the OWASP lists, across the life of a model.",
+        keywords: ["threat landscape", "MITRE ATLAS", "evasion", "poisoning", "OWASP"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "map", title: "The life of a model and where it can be attacked", emoji: "", group: "Lesson", keywords: ["AI lifecycle", "attack surface", "data collection", "training", "deployment", "inference"] },
+        { id: "families", title: "The four attack families", emoji: "", group: "Lesson", keywords: ["NIST AI 100-2", "evasion", "poisoning", "privacy attack", "misuse", "taxonomy"] },
+        { id: "knowledge", title: "What the attacker knows: white, gray and black box", emoji: "", group: "Lesson", keywords: ["white box", "black box", "gray box", "threat actor", "attacker knowledge", "query access"] },
+        { id: "atlas", title: "MITRE ATLAS: a map of real attacks on AI", emoji: "", group: "Lesson", keywords: ["MITRE ATLAS", "tactics", "techniques", "mitigations", "case studies", "ML Model Access", "ML Attack Staging", "ATT&CK"] },
+        { id: "owasp", title: "The OWASP lists for AI", emoji: "", group: "Lesson", keywords: ["OWASP ML Top 10", "OWASP LLM Top 10", "OWASP Agentic Top 10", "checklist", "security review"] },
+        { id: "real", title: "Classic IT attacks still hit AI", emoji: "", group: "Lesson", keywords: ["supply chain", "torchtriton", "dependency confusion", "ShadowRay", "Ray", "patching", "exposed clusters"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "threat intelligence"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-f2", title: "Principles and threat models", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The values responsible AI rests on, and how to draw what could go wrong.", topics: [
+      { id: "as-principles", title: "Responsible AI principles: from values to checks", emoji: "2.1", page: "content/ai-security/as-principles.html",
+        summary: "Responsible AI principles and the seven NIST characteristics, turned into checks.",
+        keywords: ["responsible AI", "OECD", "UNESCO", "NIST characteristics", "AI policy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why principles come first", emoji: "", group: "Lesson", keywords: ["responsible AI principles", "values", "ethics", "governance", "trustworthy AI"] },
+        { id: "frameworks", title: "The main principle sets", emoji: "", group: "Lesson", keywords: ["OECD AI Principles", "UNESCO Recommendation", "EU HLEG", "NIST AI RMF", "NITI Aayog", "India AI Governance Guidelines", "seven sutras"] },
+        { id: "seven", title: "The seven NIST characteristics in plain words", emoji: "", group: "Lesson", keywords: ["valid and reliable", "safe", "secure and resilient", "accountable", "transparent", "explainable", "privacy enhanced", "fair", "harmful bias"] },
+        { id: "tension", title: "When principles pull against each other", emoji: "", group: "Lesson", keywords: ["trade off", "fairness versus privacy", "accuracy versus explainability", "transparency versus security"] },
+        { id: "practice", title: "From principles to practice", emoji: "", group: "Lesson", keywords: ["AI policy", "inventory", "launch checklist", "appeal", "AI literacy", "evidence"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "principles versus law"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-threatmodel", title: "Threat modelling AI systems: STRIDE, trust boundaries and ATLAS", emoji: "2.2", page: "content/ai-security/as-threatmodel.html",
+        summary: "Draw an AI system, mark trust boundaries, apply STRIDE and AI lists, then rank and own threats.",
+        keywords: ["threat modelling", "STRIDE", "trust boundary", "ATLAS", "SAIF"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a threat model is", emoji: "", group: "Lesson", keywords: ["threat model", "four questions", "Adam Shostack", "design review", "secure by design"] },
+        { id: "draw", title: "Draw the system: data flows and trust boundaries", emoji: "", group: "Lesson", keywords: ["data flow diagram", "trust boundary", "DFD", "zones", "external content", "indirect input"] },
+        { id: "stride", title: "STRIDE for AI systems", emoji: "", group: "Lesson", keywords: ["STRIDE", "spoofing", "tampering", "repudiation", "information disclosure", "denial of service", "elevation of privilege"] },
+        { id: "ai", title: "Add AI specific checklists", emoji: "", group: "Lesson", keywords: ["MITRE ATLAS mapping", "OWASP LLM", "SAIF", "Secure AI Framework", "responsible AI questions"] },
+        { id: "rank", title: "Rank, own and track", emoji: "", group: "Lesson", keywords: ["risk ranking", "owner", "accepted risk", "Threat Dragon", "Microsoft Threat Modeling Tool", "living threat model"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "attack tree"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-found-build ===== */
+
+/* ===== as-llm-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asLlmModules() {
+  return [
+    { id: "as-l1", title: "Prompt level threats", emoji: "1", step: 1, part: "llm", level: "LLM and agent security", blurb: "Prompt injection, jailbreaks and leaks, and how to contain them.", topics: [
+      { id: "as-inject", title: "Prompt injection defence: containment patterns and layers", emoji: "1.1", page: "content/ai-security/as-inject.html",
+        summary: "Contain prompt injection with design patterns, break the lethal trifecta, and layer detection.",
+        keywords: ["prompt injection", "lethal trifecta", "dual LLM", "CaMeL", "spotlighting"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What prompt injection is", emoji: "", group: "Lesson", keywords: ["prompt injection", "direct prompt injection", "indirect prompt injection", "LLM01", "instructions versus data"] },
+        { id: "why", title: "Why it is so hard to fix", emoji: "", group: "Lesson", keywords: ["SQL injection comparison", "instruction hierarchy", "Bing Chat", "Greshake", "EchoLeak", "CVE-2025-32711", "containment"] },
+        { id: "trifecta", title: "The lethal trifecta: when injection becomes theft", emoji: "", group: "Lesson", keywords: ["lethal trifecta", "private data", "untrusted content", "exfiltration", "Simon Willison", "image link"] },
+        { id: "patterns", title: "Design patterns that contain injection", emoji: "", group: "Lesson", keywords: ["dual LLM", "plan then execute", "CaMeL", "action selector", "map reduce", "context minimisation", "design patterns"] },
+        { id: "layers", title: "Layered defences around the model", emoji: "", group: "Lesson", keywords: ["spotlighting", "delimiting", "datamarking", "encoding", "Prompt Shields", "Prompt Guard", "output check", "defence in depth"] },
+        { id: "detect", title: "Detect and test, safely", emoji: "", group: "Lesson", keywords: ["detection", "canary", "logging", "tool call monitoring", "staging", "eval cases"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "instruction hierarchy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-jailbreak", title: "Jailbreaks and content safety: measuring and layering defences", emoji: "1.2", page: "content/ai-security/as-jailbreak.html",
+        summary: "Measure jailbreak risk with ASR and over refusal, and stack safety layers.",
+        keywords: ["jailbreak", "content safety", "ASR", "over refusal", "classifier"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a jailbreak is", emoji: "", group: "Lesson", keywords: ["jailbreak", "safety training", "refusal", "role play", "jailbreak versus prompt injection"] },
+        { id: "kinds", title: "Families of jailbreaks, named not taught", emoji: "", group: "Lesson", keywords: ["role play", "many shot jailbreaking", "obfuscation", "multi turn", "automated jailbreak", "eval set"] },
+        { id: "measure", title: "Measuring safety: two error rates", emoji: "", group: "Lesson", keywords: ["attack success rate", "ASR", "over refusal", "false positive", "threshold", "trade off"] },
+        { id: "layers", title: "Layers of content safety", emoji: "", group: "Lesson", keywords: ["RLHF", "Constitutional AI", "Llama Guard", "Constitutional Classifiers", "hazard categories", "AILuminate", "safe completion"] },
+        { id: "ops", title: "Running content safety in production", emoji: "", group: "Lesson", keywords: ["monitoring", "safety eval", "release gate", "content moderation", "reviewer wellbeing", "bug bounty"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-leak", title: "Data leakage and system prompts: keeping secrets secret", emoji: "1.3", page: "content/ai-security/as-leak.html",
+        summary: "Stop LLM apps leaking personal data, secrets and system prompts.",
+        keywords: ["data leakage", "PII", "system prompt", "redaction", "DPDP"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "How LLM apps leak data", emoji: "", group: "Lesson", keywords: ["data leakage", "LLM02", "LLM07", "sensitive information disclosure", "Samsung", "ChatGPT March 2023 bug", "training data extraction", "system prompt leakage"] },
+        { id: "minimise", title: "Send less, redact the rest", emoji: "", group: "Lesson", keywords: ["data minimisation", "redaction", "PII", "Presidio", "masking", "PAN", "Aadhaar", "card numbers"] },
+        { id: "secrets", title: "Keep secrets out of prompts", emoji: "", group: "Lesson", keywords: ["system prompt", "secrets", "API keys", "secret manager", "canary", "entropy", "enforce in code"] },
+        { id: "access", title: "Access control, isolation and retention", emoji: "", group: "Lesson", keywords: ["access control", "tenant isolation", "permission aware retrieval", "cache", "retention", "zero data retention", "vendor terms"] },
+        { id: "law", title: "The law on personal data in AI", emoji: "", group: "Lesson", keywords: ["DPDP Act", "DPDP Rules 2025", "GDPR", "consent", "purpose limitation", "breach reporting", "right to erasure"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "memorisation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-l2", title: "Outputs, agents and cost", emoji: "2", step: 2, part: "llm", level: "LLM and agent security", blurb: "Safe outputs and retrieval, agents with tools, and runaway cost.", topics: [
+      { id: "as-output", title: "Output handling and RAG security: safe answers from safe sources", emoji: "2.1", page: "content/ai-security/as-output.html",
+        summary: "Handle model output safely and secure the retrieval behind it.",
+        keywords: ["output handling", "RAG security", "XSS", "vector database", "misinformation"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "untrusted", title: "Treat model output as untrusted input", emoji: "", group: "Lesson", keywords: ["improper output handling", "LLM05", "cross site scripting", "XSS", "escaping", "untrusted output"] },
+        { id: "where", title: "Safe handling for each destination", emoji: "", group: "Lesson", keywords: ["Content Security Policy", "markdown rendering", "parameterised queries", "sandbox", "schema validation", "link allow list", "image exfiltration"] },
+        { id: "rag", title: "Securing retrieval: vector and embedding weaknesses", emoji: "", group: "Lesson", keywords: ["RAG security", "LLM08", "vector database", "access control", "multi tenant", "embedding inversion", "PoisonedRAG", "ingestion"] },
+        { id: "misinfo", title: "Misinformation: when the output is simply wrong", emoji: "", group: "Lesson", keywords: ["misinformation", "LLM09", "hallucination", "grounding", "citations", "Air Canada", "groundedness"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "source and sink"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-agent", title: "Agent and tool security: least privilege for AI that acts", emoji: "2.2", page: "content/ai-security/as-agent.html",
+        summary: "Fence in AI agents with least privilege, a policy engine, secure tool connections and hard limits.",
+        keywords: ["agent security", "OWASP Agentic", "MCP security", "policy engine", "least privilege"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Why agents raise the stakes", emoji: "", group: "Lesson", keywords: ["AI agents", "agent security", "excessive agency", "LLM06", "Replit incident", "tool use"] },
+        { id: "owasp", title: "The OWASP Top 10 for Agentic Applications", emoji: "", group: "Lesson", keywords: ["OWASP Agentic Top 10", "ASI01", "agent goal hijack", "tool misuse", "identity abuse", "memory poisoning", "cascading failures", "rogue agents"] },
+        { id: "policy", title: "Least privilege and a policy engine", emoji: "", group: "Lesson", keywords: ["least privilege", "policy engine", "allow ask deny", "human approval", "deny by default", "approval screen"] },
+        { id: "mcp", title: "Securing MCP and other tool connections", emoji: "", group: "Lesson", keywords: ["MCP security", "tool poisoning", "rug pull", "confused deputy", "OAuth", "token passthrough", "Invariant Labs", "agent identity"] },
+        { id: "limits", title: "Sandboxes, limits and kill switches", emoji: "", group: "Lesson", keywords: ["sandbox", "code execution", "step limit", "budget", "kill switch", "audit log", "read only production"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-dos", title: "Unbounded consumption: rate limits, quotas and budgets", emoji: "2.3", page: "content/ai-security/as-dos.html",
+        summary: "Stop runaway AI costs and outages with rate limits, caps, quotas, budgets and key protection.",
+        keywords: ["unbounded consumption", "rate limit", "token bucket", "denial of wallet", "LLMjacking"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Unbounded consumption: when use becomes abuse", emoji: "", group: "Lesson", keywords: ["unbounded consumption", "LLM10", "denial of service", "denial of wallet", "LLMjacking", "model extraction", "cost abuse"] },
+        { id: "limits", title: "Rate limits with a token bucket", emoji: "", group: "Lesson", keywords: ["rate limit", "token bucket", "HTTP 429", "burst", "refill rate", "requests per minute", "tokens per minute"] },
+        { id: "caps", title: "Caps, quotas and budgets", emoji: "", group: "Lesson", keywords: ["max_tokens", "input cap", "timeout", "quota", "budget alert", "hard limit", "caching"] },
+        { id: "keys", title: "Protect the keys, watch the bill", emoji: "", group: "Lesson", keywords: ["API keys", "secret manager", "key rotation", "secret scanning", "usage monitoring", "LLMjacking", "anomaly"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fair queuing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-llm-build ===== */
+
+/* ===== as-ml-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asMlModules() {
+  return [
+    { id: "as-m1", title: "Attacks on the model", emoji: "1", step: 1, part: "ml", level: "Securing ML models", blurb: "Adversarial examples, poisoned data and privacy leaks from trained models.", topics: [
+      { id: "as-evasion", title: "Adversarial examples and robustness: measuring and hardening models", emoji: "1.1", page: "content/ai-security/as-evasion.html",
+        summary: "Measure and improve the robustness of ML models against small input changes.",
+        keywords: ["adversarial examples", "robustness", "adversarial training", "certified robustness"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What an adversarial example is", emoji: "", group: "Lesson", keywords: ["adversarial example", "evasion attack", "ML01", "input manipulation", "stop sign stickers", "robustness"] },
+        { id: "why", title: "Why models are fragile", emoji: "", group: "Lesson", keywords: ["decision boundary", "margin", "high dimensions", "linearity", "robustness radius", "norm"] },
+        { id: "measure", title: "Measuring robustness", emoji: "", group: "Lesson", keywords: ["robust accuracy", "epsilon", "robustness evaluation", "Adversarial Robustness Toolbox", "ART", "RobustBench", "release pipeline"] },
+        { id: "defend", title: "Defences that work, and ones that do not", emoji: "", group: "Lesson", keywords: ["adversarial training", "Madry", "PGD", "randomized smoothing", "certified robustness", "ensembles", "gradient masking", "obfuscated gradients"] },
+        { id: "system", title: "System level defences", emoji: "", group: "Lesson", keywords: ["sensor fusion", "second opinion", "human review", "query monitoring", "confidence", "safe fallback"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "physical world"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-poison", title: "Data poisoning and backdoors: guarding what models learn from", emoji: "1.2", page: "content/ai-security/as-poison.html",
+        summary: "Guard training data with provenance, hashes and cleaning, and test models for backdoors.",
+        keywords: ["data poisoning", "backdoor", "provenance", "sanitisation"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What data poisoning is", emoji: "", group: "Lesson", keywords: ["data poisoning", "OWASP ML02", "LLM04", "Tay", "LAION", "split view poisoning", "expired domains", "250 documents"] },
+        { id: "kinds", title: "Kinds of poisoning", emoji: "", group: "Lesson", keywords: ["availability poisoning", "targeted poisoning", "backdoor", "BadNets", "clean label", "Sleeper Agents", "trigger"] },
+        { id: "pipeline", title: "Defend the data pipeline", emoji: "", group: "Lesson", keywords: ["data provenance", "integrity hash", "SHA-256", "versioning", "dataset snapshot", "access control", "feedback loops"] },
+        { id: "clean", title: "Clean the data", emoji: "", group: "Lesson", keywords: ["data sanitisation", "nearest neighbours", "outlier detection", "spectral signatures", "activation clustering", "Neural Cleanse", "mislabelled data"] },
+        { id: "test", title: "Test the trained model for backdoors", emoji: "", group: "Lesson", keywords: ["trusted test set", "slice testing", "backdoor detection", "trigger scan", "rollback", "monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "scale"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-privacy", title: "Privacy attacks and differential privacy: models that forget the details", emoji: "1.3", page: "content/ai-security/as-privacy.html",
+        summary: "Audit ML models for privacy leaks and train them with differential privacy.",
+        keywords: ["membership inference", "differential privacy", "DP-SGD", "privacy audit"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "How models leak their training data", emoji: "", group: "Lesson", keywords: ["privacy attacks", "membership inference", "model inversion", "training data extraction", "OWASP ML03", "OWASP ML04", "memorisation"] },
+        { id: "overfit", title: "Overfitting is the root cause", emoji: "", group: "Lesson", keywords: ["overfitting", "generalisation gap", "loss", "regularisation", "early stopping", "outliers"] },
+        { id: "audit", title: "Audit your model before release", emoji: "", group: "Lesson", keywords: ["privacy audit", "membership advantage", "true positive rate", "false positive rate", "low FPR", "ML Privacy Meter", "LiRA"] },
+        { id: "dp", title: "Differential privacy for training", emoji: "", group: "Lesson", keywords: ["differential privacy", "epsilon", "delta", "DP-SGD", "gradient clipping", "noise multiplier", "Opacus", "TensorFlow Privacy", "US Census 2020"] },
+        { id: "more", title: "More privacy defences", emoji: "", group: "Lesson", keywords: ["data minimisation", "deduplication", "output rounding", "federated learning", "machine unlearning", "right to erasure", "GDPR Article 17"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "choosing epsilon"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-m2", title: "Protecting models and their parts", emoji: "2", step: 2, part: "ml", level: "Securing ML models", blurb: "Keeping models from being copied or stolen, and securing everything they are built from.", topics: [
+      { id: "as-extract", title: "Model extraction and theft: protecting the model itself", emoji: "2.1", page: "content/ai-security/as-extract.html",
+        summary: "Stop models being copied through their API or stolen as files, and prove ownership.",
+        keywords: ["model extraction", "model theft", "watermark", "weights security"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What model extraction and theft are", emoji: "", group: "Lesson", keywords: ["model extraction", "model stealing", "model theft", "OWASP ML05", "weights leak", "LLaMA leak", "intellectual property"] },
+        { id: "how", title: "How extraction works, in plain words", emoji: "", group: "Lesson", keywords: ["equation solving", "decision boundary", "binary search", "distillation", "probabilities versus labels", "surrogate model"] },
+        { id: "api", title: "Defend the API", emoji: "", group: "Lesson", keywords: ["output rounding", "rate limiting", "PRADA", "query monitoring", "account verification", "terms of service"] },
+        { id: "weights", title: "Protect the weights", emoji: "", group: "Lesson", keywords: ["model weights security", "RAND SL1 to SL5", "encryption", "access control", "insider threat", "audit logs", "on device models"] },
+        { id: "mark", title: "Watermarks and fingerprints", emoji: "", group: "Lesson", keywords: ["model watermark", "fingerprinting", "backdoor watermark", "text watermark", "Kirchenbauer", "ownership proof"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fidelity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-supply", title: "The AI supply chain: models, packages and tools you did not build", emoji: "2.2", page: "content/ai-security/as-supply.html",
+        summary: "Bring in outside models and packages safely: safe formats, pins, signatures, scans and an AI BOM.",
+        keywords: ["supply chain", "safetensors", "model signing", "AI BOM"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What the AI supply chain is", emoji: "", group: "Lesson", keywords: ["AI supply chain", "OWASP ML06", "OWASP LLM03", "Hugging Face", "pretrained models", "third party risk"] },
+        { id: "files", title: "Why some model files can run code", emoji: "", group: "Lesson", keywords: ["pickle", "safetensors", "torch.load weights_only", "PyTorch 2.6", "picklescan", "nullifAI", "malicious models"] },
+        { id: "pin", title: "Pin, verify and sign", emoji: "", group: "Lesson", keywords: ["pinning", "SHA-256", "lock file", "model signing", "OpenSSF", "Sigstore", "torchtriton", "dependency confusion", "Ultralytics", "revision"] },
+        { id: "tools", title: "Tools, extensions and AI written code", emoji: "", group: "Lesson", keywords: ["Amazon Q extension", "IDE extensions", "slopsquatting", "package hallucination", "plugins", "dependency review"] },
+        { id: "bom", title: "Know what you run: the AI bill of materials", emoji: "", group: "Lesson", keywords: ["AI BOM", "ML-BOM", "CycloneDX 1.5", "SPDX 3.0 AI profile", "SLSA", "inventory", "provenance"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "model intake"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-ml-build ===== */
+
+/* ===== as-resp-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asRespModules() {
+  return [
+    { id: "as-r1", title: "Fair, explainable and documented", emoji: "1", step: 1, part: "resp", level: "Responsible AI in practice", blurb: "Measuring and reducing bias, explaining decisions, and writing down how models were built.", topics: [
+      { id: "as-fair", title: "Fairness and bias: measuring and reducing unfair outcomes", emoji: "1.1", page: "content/ai-security/as-fair.html",
+        summary: "Measure bias per group with impact ratios and TPR, pick metrics from the harm, and reduce it.",
+        keywords: ["fairness", "bias", "four fifths rule", "equal opportunity"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What fairness and bias mean for AI", emoji: "", group: "Lesson", keywords: ["fairness", "bias", "discrimination", "Amazon recruiting", "Gender Shades", "health algorithm", "protected attributes"] },
+        { id: "where", title: "Where bias comes from", emoji: "", group: "Lesson", keywords: ["historical bias", "representation bias", "measurement bias", "proxy variables", "aggregation bias", "evaluation bias", "deployment bias"] },
+        { id: "measure", title: "How to measure fairness", emoji: "", group: "Lesson", keywords: ["demographic parity", "four fifths rule", "impact ratio", "adverse impact", "equal opportunity", "equalised odds", "true positive rate", "NYC Local Law 144"] },
+        { id: "tradeoff", title: "Why you cannot have every fairness at once", emoji: "", group: "Lesson", keywords: ["COMPAS", "ProPublica", "impossibility", "calibration", "base rates", "trade offs"] },
+        { id: "fix", title: "How to reduce bias", emoji: "", group: "Lesson", keywords: ["reweighing", "fairness constraints", "threshold adjustment", "Fairlearn", "AIF360", "EU AI Act Article 10", "bias audit"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "intersectional"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-explain", title: "Explainability: showing why a model decided", emoji: "1.2", page: "content/ai-security/as-explain.html",
+        summary: "Explain models globally and per decision with SHAP, LIME and counterfactuals, and meet legal duties.",
+        keywords: ["explainability", "SHAP", "LIME", "counterfactual"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What explainability means", emoji: "", group: "Lesson", keywords: ["explainability", "interpretability", "XAI", "pneumonia asthma model", "husky wolf", "shortcut learning"] },
+        { id: "kinds", title: "Global and local explanations", emoji: "", group: "Lesson", keywords: ["global explanation", "local explanation", "interpretable models", "Rudin", "permutation importance", "post hoc"] },
+        { id: "shap", title: "SHAP: sharing the credit fairly", emoji: "", group: "Lesson", keywords: ["SHAP", "Shapley values", "game theory", "waterfall plot", "feature attribution", "Lundberg"] },
+        { id: "counter", title: "LIME and counterfactuals", emoji: "", group: "Lesson", keywords: ["LIME", "counterfactual explanations", "actionable recourse", "Wachter", "local surrogate", "explanation limits"] },
+        { id: "law", title: "Explanations and the law", emoji: "", group: "Lesson", keywords: ["GDPR Article 22", "right to explanation", "EU AI Act Article 86", "ECOA", "adverse action notice", "CFPB Circular 2022-03", "reason codes"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "faithfulness", "mechanistic interpretability"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-transp", title: "Transparency and documentation: model cards, datasheets and system cards", emoji: "1.3", page: "content/ai-security/as-transp.html",
+        summary: "Document data, models and systems with datasheets, model cards and system cards, and keep them honest.",
+        keywords: ["model cards", "datasheets", "system cards", "transparency"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Why transparency matters", emoji: "", group: "Lesson", keywords: ["transparency", "documentation", "Foundation Model Transparency Index", "accountability", "disclosure"] },
+        { id: "cards", title: "Model cards and datasheets", emoji: "", group: "Lesson", keywords: ["model cards", "Mitchell 2019", "datasheets for datasets", "Gebru", "intended use", "out of scope", "disaggregated evaluation", "Hugging Face"] },
+        { id: "system", title: "System cards, AI BOMs and the law", emoji: "", group: "Lesson", keywords: ["system cards", "GPT-4 system card", "AI BOM", "EU AI Act Annex IV", "Article 13", "Article 53", "training content summary"] },
+        { id: "practice", title: "Making documentation real", emoji: "", group: "Lesson", keywords: ["docs as code", "release gate", "honest limitations", "plain language", "Hugging Face model card template"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "layered disclosure"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-r2", title: "Content and people", emoji: "2", step: 2, part: "resp", level: "Responsible AI in practice", blurb: "Marking AI made content, and keeping people in charge of important decisions.", topics: [
+      { id: "as-content", title: "Deepfakes, watermarks and content provenance", emoji: "2.1", page: "content/ai-security/as-content.html",
+        summary: "Spot and stop deepfake harm with credentials, watermarks, labels, fast takedown and verification steps.",
+        keywords: ["deepfakes", "C2PA", "watermark", "labelling laws"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What deepfakes are and why they matter", emoji: "", group: "Lesson", keywords: ["deepfakes", "synthetic media", "Arup fraud", "voice cloning", "election deepfakes", "liar’s dividend"] },
+        { id: "provenance", title: "Content credentials and watermarks", emoji: "", group: "Lesson", keywords: ["C2PA", "Content Credentials", "provenance", "SynthID", "invisible watermark", "text watermarking", "metadata stripping"] },
+        { id: "detect", title: "Detection, and why process beats it", emoji: "", group: "Lesson", keywords: ["deepfake detection", "callback verification", "second approver", "code words", "false positives", "NCII"] },
+        { id: "law", title: "The new labelling laws", emoji: "", group: "Lesson", keywords: ["labelling laws", "EU AI Act Article 50", "India IT Rules 2026", "China labelling measures", "TAKE IT DOWN Act", "takedown"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "camera provenance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-human", title: "Human oversight and automation bias", emoji: "2.2", page: "content/ai-security/as-human.html",
+        summary: "Keep people really in charge: route the right cases, give time and reasons, and watch for rubber stamping.",
+        keywords: ["human oversight", "automation bias", "Article 14", "review design"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What human oversight means", emoji: "", group: "Lesson", keywords: ["human oversight", "human in the loop", "Dutch childcare benefits scandal", "Robodebt", "accountability", "meaningful human control"] },
+        { id: "bias", title: "Automation bias and complacency", emoji: "", group: "Lesson", keywords: ["automation bias", "complacency", "Parasuraman", "Uber Tempe crash", "UK exam algorithm 2020", "human on the loop", "human in command"] },
+        { id: "design", title: "Designing oversight that works", emoji: "", group: "Lesson", keywords: ["confidence routing", "review design", "seeded cases", "override rate", "appeals", "stop button", "workload"] },
+        { id: "law", title: "What the law asks for", emoji: "", group: "Lesson", keywords: ["EU AI Act Article 14", "Article 26", "Article 4 AI literacy", "GDPR Article 22", "two person verification", "right to contest"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "agent oversight"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-resp-build ===== */
+
+/* ===== as-gov-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asGovModules() {
+  return [
+    { id: "as-g1", title: "Frameworks and standards", emoji: "1", step: 1, part: "gov", level: "Governance, risk and law", blurb: "Model risk management, the NIST AI RMF and the ISO AI standards that organisations build on.", topics: [
+      { id: "as-mrm", title: "Model risk management: inventory, tiers and independent validation", emoji: "1.1", page: "content/ai-security/as-mrm.html",
+        summary: "Know every model, tier it by impact, validate it independently and watch it over time.",
+        keywords: ["model risk", "SR 11-7", "inventory", "validation"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What model risk is", emoji: "", group: "Lesson", keywords: ["model risk", "model risk management", "London Whale", "Zillow Offers", "model definition", "MRM"] },
+        { id: "sr117", title: "SR 11-7 and the core ideas", emoji: "", group: "Lesson", keywords: ["SR 11-7", "OCC 2011-12", "effective challenge", "validation", "outcomes analysis", "backtesting", "PRA SS1/23"] },
+        { id: "tier", title: "Inventory and tiering", emoji: "", group: "Lesson", keywords: ["model inventory", "tiering", "materiality", "shadow AI", "validation frequency", "model owner"] },
+        { id: "lines", title: "Who does what: three lines", emoji: "", group: "Lesson", keywords: ["three lines model", "first line", "second line", "internal audit", "model risk committee", "findings"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "generative AI validation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-nist", title: "The NIST AI Risk Management Framework: Govern, Map, Measure, Manage", emoji: "1.2", page: "content/ai-security/as-nist.html",
+        summary: "Use NIST’s four functions to govern, map, measure and manage the risks of every AI system.",
+        keywords: ["NIST AI RMF", "Govern", "Generative AI Profile", "risk register"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What the NIST AI RMF is", emoji: "", group: "Lesson", keywords: ["NIST AI RMF", "AI 100-1", "voluntary framework", "January 2023", "Playbook", "risk management"] },
+        { id: "trust", title: "Seven traits of trustworthy AI", emoji: "", group: "Lesson", keywords: ["trustworthy AI", "valid and reliable", "safe", "secure and resilient", "accountable", "explainable", "privacy enhanced", "fair"] },
+        { id: "functions", title: "Govern, Map, Measure, Manage", emoji: "", group: "Lesson", keywords: ["Govern", "Map", "Measure", "Manage", "risk tolerance", "risk register", "metrics", "treatment"] },
+        { id: "genai", title: "The Generative AI Profile and other profiles", emoji: "", group: "Lesson", keywords: ["NIST AI 600-1", "Generative AI Profile", "confabulation", "12 risks", "profiles", "CAISI", "NIST AI 100-2"] },
+        { id: "use", title: "Putting it to work", emoji: "", group: "Lesson", keywords: ["implementation", "AI policy", "context sheet", "thresholds", "crosswalk", "ISO 42001 mapping"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Govern culture"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-iso", title: "ISO/IEC 42001 and the AI standards family", emoji: "1.3", page: "content/ai-security/as-iso.html",
+        summary: "Run AI through a certifiable management system: policy, risk, controls, audits and improvement.",
+        keywords: ["ISO 42001", "AI management system", "certification", "ISO 23894"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What ISO/IEC 42001 is", emoji: "", group: "Lesson", keywords: ["ISO/IEC 42001", "AI management system", "AIMS", "certification", "December 2023", "ISO 27001"] },
+        { id: "structure", title: "How the standard is built", emoji: "", group: "Lesson", keywords: ["clauses 4 to 10", "Annex A controls", "Statement of Applicability", "PDCA", "management review", "internal audit"] },
+        { id: "family", title: "The rest of the family", emoji: "", group: "Lesson", keywords: ["ISO/IEC 22989", "ISO/IEC 23053", "ISO/IEC 23894", "ISO 31000", "ISO/IEC 42005", "ISO/IEC 42006", "SC 42", "JTC 21", "harmonised standards"] },
+        { id: "cert", title: "Getting certified", emoji: "", group: "Lesson", keywords: ["gap analysis", "Stage 1 audit", "Stage 2 audit", "surveillance audit", "major finding", "minor finding", "corrective action"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lead auditor", "AI Act relationship"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-g2", title: "Laws and assessments", emoji: "2", step: 2, part: "gov", level: "Governance, risk and law", blurb: "The EU AI Act, AI laws around the world, and the impact assessments that tie them together.", topics: [
+      { id: "as-euact", title: "The EU AI Act: risk tiers, duties, dates and fines", emoji: "2.1", page: "content/ai-security/as-euact.html",
+        summary: "Classify AI systems under the EU AI Act and meet each tier’s duties by its date.",
+        keywords: ["EU AI Act", "high risk", "GPAI", "Digital Omnibus"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What the EU AI Act is", emoji: "", group: "Lesson", keywords: ["EU AI Act", "Regulation 2024/1689", "risk based approach", "extraterritorial", "provider", "deployer"] },
+        { id: "tiers", title: "The four risk tiers", emoji: "", group: "Lesson", keywords: ["prohibited practices", "Article 5", "high risk", "Annex I", "Annex III", "Article 50", "limited risk", "minimal risk", "social scoring"] },
+        { id: "high", title: "Duties for high risk systems", emoji: "", group: "Lesson", keywords: ["Article 9", "Article 10", "Article 15", "conformity assessment", "CE marking", "EU database", "Article 26", "Article 27", "FRIA", "post market monitoring", "serious incident"] },
+        { id: "gpai", title: "General purpose AI models", emoji: "", group: "Lesson", keywords: ["general purpose AI", "GPAI", "Article 53", "Article 55", "systemic risk", "10^25 FLOPs", "Code of Practice", "AI Office"] },
+        { id: "dates", title: "Dates, fines and the 2026 changes", emoji: "", group: "Lesson", keywords: ["timeline", "Digital Omnibus", "Regulation 2026/1744", "Article 99 fines", "SME relief", "Article 4a", "application dates"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "roles", "substantial modification"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-global", title: "AI laws around the world: US, India, China, UK, Korea and more", emoji: "2.2", page: "content/ai-security/as-global.html",
+        summary: "Map AI laws across the US, India, China, the UK and Korea to one common control set.",
+        keywords: ["AI laws", "India", "China", "US states"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Why AI law differs around the world", emoji: "", group: "Lesson", keywords: ["global AI regulation", "patchwork", "comprehensive law", "sector approach", "compliance mapping"] },
+        { id: "us", title: "United States", emoji: "", group: "Lesson", keywords: ["United States", "AI Action Plan", "California SB 53", "Colorado SB 26-189", "TRAIGA", "state AI laws", "executive order"] },
+        { id: "asia", title: "India, China, Korea and Japan", emoji: "", group: "Lesson", keywords: ["India AI governance guidelines", "IT Rules 2026", "DPDP Act", "China generative AI measures", "deep synthesis", "PIPL", "Korea AI Basic Act", "Japan AI Promotion Act"] },
+        { id: "others", title: "UK, Canada and international agreements", emoji: "", group: "Lesson", keywords: ["UK sector approach", "AI Security Institute", "Canada AIDA", "OECD AI Principles", "UNESCO", "Council of Europe convention", "G7 Hiroshima"] },
+        { id: "work", title: "Working across many laws", emoji: "", group: "Lesson", keywords: ["common controls", "law register", "horizon scanning", "launch checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Brussels effect"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-impact", title: "Impact assessments and the AI risk register", emoji: "2.3", page: "content/ai-security/as-impact.html",
+        summary: "Assess who an AI system could hurt before launch and keep a living risk register.",
+        keywords: ["impact assessment", "FRIA", "DPIA", "risk register"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What an impact assessment is", emoji: "", group: "Lesson", keywords: ["impact assessment", "DPIA", "FRIA", "ISO/IEC 42005", "GDPR Article 35", "EU AI Act Article 27", "algorithmic impact assessment"] },
+        { id: "kinds", title: "DPIA, FRIA and algorithmic impact assessments", emoji: "", group: "Lesson", keywords: ["DPIA", "FRIA", "Canada Directive on Automated Decision-Making", "AIA tool", "impact levels", "bias audit", "Digital Omnibus FRIA template"] },
+        { id: "register", title: "The AI risk register", emoji: "", group: "Lesson", keywords: ["risk register", "likelihood", "impact", "inherent risk", "residual risk", "risk appetite", "heat map", "risk owner"] },
+        { id: "how", title: "Running a good assessment", emoji: "", group: "Lesson", keywords: ["assessment steps", "stakeholder consultation", "review triggers", "sign off", "GRC"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "severity override"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-gov-build ===== */
+
+/* ===== as-ops-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asOpsModules() {
+  return [
+    { id: "as-o1", title: "Testing AI systems", emoji: "1", step: 1, part: "ops", level: "Testing, operations and careers", blurb: "Red teaming and evaluation: finding failures before users do, and measuring how often they happen.", topics: [
+      { id: "as-redteam", title: "AI red teaming: authorised testing to find failures first", emoji: "1.1", page: "content/ai-security/as-redteam.html",
+        summary: "Plan and run permitted AI red team engagements, triage findings and confirm fixes.",
+        keywords: ["red teaming", "PyRIT", "rules of engagement", "retest"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What AI red teaming is", emoji: "", group: "Lesson", keywords: ["AI red teaming", "authorised testing", "Microsoft AI Red Team", "DEF CON 31", "Article 55", "adversarial testing"] },
+        { id: "plan", title: "Planning: scope, rules and coverage", emoji: "", group: "Lesson", keywords: ["rules of engagement", "scope", "coverage plan", "OWASP LLM Top 10", "MITRE ATLAS", "risk based testing", "diverse testers"] },
+        { id: "tools", title: "Tools and automation", emoji: "", group: "Lesson", keywords: ["PyRIT", "garak", "Inspect", "promptfoo", "automation", "CI testing", "human review"] },
+        { id: "report", title: "Findings, fixes and retests", emoji: "", group: "Lesson", keywords: ["findings", "triage", "severity", "retest", "regression", "over refusal", "reporting"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "evaluation versus red teaming"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-eval", title: "Evaluating AI systems: test sets, metrics and confidence", emoji: "1.2", page: "content/ai-security/as-eval.html",
+        summary: "Measure AI quality and safety with representative tests, intervals and release gates.",
+        keywords: ["evaluation", "confidence interval", "LLM judge", "release gate"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What evaluation is for", emoji: "", group: "Lesson", keywords: ["evaluation", "test set", "metrics", "thresholds", "benchmarks", "task evaluation"] },
+        { id: "metrics", title: "What to measure", emoji: "", group: "Lesson", keywords: ["accuracy", "groundedness", "faithfulness", "RAGAS", "harmful output rate", "over refusal", "XSTest", "HELM", "lm-evaluation-harness", "Inspect"] },
+        { id: "stats", title: "How sure are you? Confidence and comparisons", emoji: "", group: "Lesson", keywords: ["confidence interval", "sample size", "statistical significance", "z test", "noise", "comparison"] },
+        { id: "pitfalls", title: "Judges, contamination and other traps", emoji: "", group: "Lesson", keywords: ["LLM as a judge", "position bias", "verbosity bias", "self preference", "contamination", "private test set", "release gate"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "agent evaluation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-o2", title: "Running AI safely", emoji: "2", step: 2, part: "ops", level: "Testing, operations and careers", blurb: "Monitoring and incident response, the secure AI lifecycle, and your path into AI security and governance work.", topics: [
+      { id: "as-monitor", title: "Monitoring and AI incident response", emoji: "2.1", page: "content/ai-security/as-monitor.html",
+        summary: "Watch AI in production for drift and abuse, and contain, fix and report incidents fast.",
+        keywords: ["monitoring", "drift", "incident response", "Article 73"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Why AI needs watching after launch", emoji: "", group: "Lesson", keywords: ["monitoring", "incident response", "Tay", "Air Canada chatbot", "Gemini image pause", "post market monitoring"] },
+        { id: "drift", title: "Drift and what to watch", emoji: "", group: "Lesson", keywords: ["data drift", "concept drift", "PSI", "population stability index", "guardrail metrics", "logging", "privacy in logs"] },
+        { id: "respond", title: "AI incident response", emoji: "", group: "Lesson", keywords: ["AI incident", "incident response", "kill switch", "rollback", "feature flag", "NIST SP 800-61", "blameless review", "containment"] },
+        { id: "report", title: "Reporting incidents and learning from others", emoji: "", group: "Lesson", keywords: ["Article 72", "Article 73", "serious incident", "AI Incident Database", "OECD AI Incidents Monitor", "reporting deadlines"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "tabletop exercise"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-sdlc", title: "The secure AI lifecycle: from design to retirement", emoji: "2.2", page: "content/ai-security/as-sdlc.html",
+        summary: "Put security gates into every stage of the AI lifecycle using the main frameworks.",
+        keywords: ["secure AI lifecycle", "SAIF", "NCSC", "MLSecOps"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a secure AI lifecycle is", emoji: "", group: "Lesson", keywords: ["secure AI lifecycle", "shift left", "SAIF", "NCSC CISA guidelines", "AI Cyber Security Code of Practice", "secure by design"] },
+        { id: "frameworks", title: "The main frameworks", emoji: "", group: "Lesson", keywords: ["NCSC CISA four areas", "SAIF six elements", "UK Code of Practice 13 principles", "AI data security", "OWASP AI Exchange"] },
+        { id: "gates", title: "Security gates stage by stage", emoji: "", group: "Lesson", keywords: ["security gates", "threat model", "abuse cases", "data provenance", "dependency pinning", "MLSecOps", "CI CD"] },
+        { id: "culture", title: "People and process", emoji: "", group: "Lesson", keywords: ["security champions", "training", "secure templates", "paved road", "joint review", "lessons loop"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "retirement", "decommissioning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-careers", title: "Careers in AI security and responsible AI, and revision", emoji: "2.3", page: "content/ai-security/as-careers.html",
+        summary: "Choose a role, build a defensive portfolio, pick useful credentials and revise the subject.",
+        keywords: ["careers", "AIGP", "portfolio", "revision"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Careers in AI security and responsible AI", emoji: "", group: "Lesson", keywords: ["careers", "AI security jobs", "responsible AI jobs", "AI governance jobs", "career paths"] },
+        { id: "roles", title: "The main roles", emoji: "", group: "Lesson", keywords: ["AI security engineer", "AI red teamer", "ML security engineer", "AI governance analyst", "responsible AI scientist", "AI auditor"] },
+        { id: "certs", title: "Credentials and learning", emoji: "", group: "Lesson", keywords: ["AIGP", "IAPP", "AAIA", "AAISM", "ISACA", "ISO 42001 lead auditor", "study plan"] },
+        { id: "portfolio", title: "Building a portfolio", emoji: "", group: "Lesson", keywords: ["portfolio", "projects", "write ups", "evidence", "GitHub"] },
+        { id: "revise", title: "Revision: the whole subject on one page", emoji: "", group: "Lesson", keywords: ["revision", "summary of subject", "cheatsheet", "interview preparation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "continuous learning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-ops-build ===== */

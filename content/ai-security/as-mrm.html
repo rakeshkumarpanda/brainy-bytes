@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model risk management: inventory, tiers and independent validation · AI Security and Responsible AI</title>
+<meta name="description" content="model risk management, MRM, SR 11-7, OCC 2011-12, PRA SS1/23, effective challenge, model inventory, tiering, validation, backtesting, outcomes analysis, three lines model, London Whale, Zillow Offers, AI governance">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=gov">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=gov" target="_top">AI Security and Responsible AI</a><span>›</span><span>Governance, risk and law</span><span>›</span><span>Step 1: Frameworks and standards</span><span>›</span><span>Model risk management</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Governance, risk and law</div>
+    <h1>Model risk management: inventory, tiers and independent validation</h1>
+    <p class="lead">What model risk is, the SR 11-7 and PRA SS1/23 approach, keeping an inventory, tiering by impact, independent validation and monitoring, and the three lines that share the work.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-mrm" data-topic="cheatsheet" data-h="as-mrm">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What model risk is</span></a></li><li><a href="#sr117" data-l="sr117"><span class="n">2</span><span class="t">SR 11-7 and the core ideas</span></a></li><li><a href="#tier" data-l="tier"><span class="n">3</span><span class="t">Inventory and tiering</span></a></li><li><a href="#lines" data-l="lines"><span class="n">4</span><span class="t">Who does what: three lines</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What model risk is</h2>
+<div class="vt-talk" hidden>A model is any method that turns data into an estimate or decision, from a spreadsheet formula to a large language model. Model risk is the chance of harm when a model is wrong, or when a right model is used the wrong way. Banks learned this the hard way. In 2012 JPMorgan’s “London Whale” trades lost about 6.2 billion dollars, and a US Senate report found the risk model behind them had been changed with spreadsheet errors that understated risk. In 2021 Zillow shut down its home buying business after its price model bought homes for more than it could sell them for, writing down hundreds of millions of dollars. AI raises the stakes because models are more complex, change faster and are used in more places.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Model risk management (MRM) is the discipline of knowing every model you use, testing it independently, using it only as intended, and watching it over time.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Wrong or misused models cause money losses, unfair decisions, safety problems and legal trouble, and they often fail quietly.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Keep an inventory, tier models by impact, validate them independently, monitor outcomes, and give a senior group the power to say no.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>Without MRM, nobody knows how many models the organisation runs, who owns them, or whether they still work. A model built for one market or one year keeps running long after the world it learned from has changed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sr117" data-l="sr117" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>SR 11-7 and the core ideas</h2>
+<div class="vt-talk" hidden>The best known guidance is SR 11-7, issued by the US Federal Reserve together with the OCC in April 2011. Although written for banks, it is now used for AI models in many industries. It defines a model broadly, says model risk comes from fundamental errors and from incorrect or inappropriate use, and sets out three parts: sound development, implementation and use, then independent validation, and finally strong governance with policies, roles and an inventory. Its central idea is “effective challenge”: critical review by people who are objective, skilled and have enough influence that their concerns lead to change. The UK PRA’s SS1/23, effective from 17 May 2024, sets five principles for banks, including identifying and tiering models, governance, independent validation and risk mitigants, and it explicitly covers AI and machine learning models.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it means</th><th>For an AI model</th></tr></thead><tbody><tr><td>Development and use</td><td>Clear purpose, sound method, good data, documented limits</td><td>Model card, data checks, intended use</td></tr><tr><td>Validation</td><td>Independent review of design, data, code and results</td><td>Separate team tests accuracy, fairness, robustness</td></tr><tr><td>Ongoing monitoring</td><td>Checks that it still works</td><td>Drift, outcome and override tracking</td></tr><tr><td>Outcomes analysis</td><td>Compare predictions with what happened</td><td>Backtesting by score band</td></tr><tr><td>Governance</td><td>Policy, inventory, roles, board reporting</td><td>AI inventory, tiering, risk committee</td></tr></tbody></table></div>
+<div class="cv-code" data-k="backtest"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-mrm/backtest.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 backtest.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tier" data-l="tier" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Inventory and tiering</h2>
+<div class="vt-talk" hidden>You cannot manage models you do not know about. The first step is an inventory: every model with its owner, purpose, data, version, tier and last validation date. AI makes this harder because staff can build or buy models quickly, and features in bought software may hide models too. Tiering decides how much attention each model gets. A model that approves loans or reads medical scans needs deep validation before launch and frequent reviews. A model that sorts internal emails needs much less. Typical factors are the impact of a wrong answer, how automatic the decision is, how hard the model is to understand, and how many people it touches.</div>
+<div class="cvz" data-viz="asmrm"></div>
+<div class="cv-code" data-k="tier"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-mrm/tier.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 tier.py</code>.</span></div>
+<div class="cv-code" data-k="inventory"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-mrm/inventory.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 inventory.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="lines" data-l="lines" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Who does what: three lines</h2>
+<div class="vt-talk" hidden>Most organisations split the work into three lines, a model described by the Institute of Internal Auditors in 2020. The first line builds and uses the model and owns its risk day to day. The second line, often a model risk or AI risk team, sets the rules, validates models independently and challenges the first line. The third line, internal audit, checks that the whole system works. A senior committee approves high tier models and can stop them. For AI, the second line needs new skills, such as testing fairness, robustness and prompt injection, and the inventory must include generative AI tools and vendor models.</div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Model policy</td><td>Defines what counts as a model and the rules</td><td>Second line, board approved</td></tr><tr><td>Inventory and tiering</td><td>Lists every model and its risk level</td><td>Second line system</td></tr><tr><td>Independent validation</td><td>Effective challenge before launch and on schedule</td><td>Second line validators</td></tr><tr><td>Ongoing monitoring</td><td>Drift, outcomes, overrides</td><td>First line with second line review</td></tr><tr><td>Model risk committee</td><td>Approves, restricts or retires models</td><td>Senior management</td></tr><tr><td>Internal audit</td><td>Checks the whole framework works</td><td>Third line</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt as-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Model used outside its approved purpose</td><td>Usage reviews, inventory checks</td><td>Restrict use, revalidate</td></tr><tr><td>Outcomes drift away from predictions</td><td>Backtesting reports</td><td>Investigate, recalibrate or retire</td></tr><tr><td>Untracked model found in a business process</td><td>Inventory sweeps, procurement checks</td><td>Add to inventory, tier, validate</td></tr><tr><td>Validation findings left open past deadline</td><td>Findings tracker</td><td>Escalate to committee</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that models can be wrong and need checking. A student understands inventory, tiering and validation. A professional validates models, runs monitoring and reports to committees. An expert designs MRM frameworks that cover AI and generative AI and works with regulators.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A model is a tool that can be wrong. Someone else should check it.</p></div><div class="ld-p" data-ld="college" hidden><p>SR 11-7, inventory, tiers, validation, backtesting.</p></div><div class="ld-p" data-ld="masters" hidden><p>Effective challenge, three lines, findings tracking, AI specific tests.</p></div><div class="ld-p" data-ld="research" hidden><p>MRM frameworks for generative AI, PRA SS1/23, links to the AI Act and ISO 42001.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Check your models.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Validate and monitor.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design the framework.</div></div></div>
+<details class="deep"><summary>Going deeper: validating a generative AI model</summary><div class="deep-b"><p>Classic validation compares predictions with outcomes. For a language model there is often no single right answer. Validators instead test the system on representative tasks with rubrics, measure groundedness, refusals and harmful output rates, check prompt injection resistance, and confirm the vendor’s documentation. They validate the whole system, including prompts and retrieval, not just the model.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Model risk</b>: harm from wrong models or wrong use. London Whale (2012), Zillow Offers (2021).</li><li><b>SR 11-7</b> (April 2011): development and use, independent validation, governance. Effective challenge.</li><li><b>PRA SS1/23</b> (effective 17 May 2024): five principles, covers AI and ML.</li><li><b>Inventory and tiers</b>: every model, owner, tier, validation date. Depth follows impact.</li><li><b>Three lines</b>: builders, independent risk, internal audit, with a committee that can say no.</li></ol><p class="rc-next"><b>Next:</b> Governance, risk and law 1.2: the NIST AI Risk Management Framework.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: tier a model and find overdue validations.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-mrm/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-mrm/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./as-nist.html" data-topic="as-nist"><small>Next topic</small><b>NIST AI RMF</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-mrm", "topic": "as-mrm", "subject": "ai-security", "title": "Model risk management: inventory, tiers and independent validation", "codes": {"tier": {"src": "# Tier a model by how much harm a wrong answer could do. Higher tiers get deeper, more frequent validation.\ndef tier(impact, autonomy, opacity):\n    score = {\"low\": 1, \"medium\": 2, \"high\": 3}[impact] * 2 + autonomy + opacity   # impact counts double\n    return 1 if score >= 9 else 2 if score >= 6 else 3\n\nprint(\"credit decision model:\", \"tier\", tier(\"high\", 2, 2))\nprint(\"chat helper for staff:\", \"tier\", tier(\"medium\", 1, 3))\nprint(\"spam filter:\", \"tier\", tier(\"low\", 2, 1))", "stdin": "", "out": "credit decision model: tier 1\nchat helper for staff: tier 2\nspam filter: tier 3"}, "inventory": {"src": "# A model inventory check: every model has an owner, a tier and a validation that is not overdue\nfrom datetime import date\n\nTODAY = date(2026, 12, 3)\nDUE_MONTHS = {1: 12, 2: 24, 3: 36}\nmodels = [\n    {\"name\": \"credit-score\", \"owner\": \"risk\", \"tier\": 1, \"validated\": date(2025, 10, 1)},\n    {\"name\": \"churn\", \"owner\": \"\", \"tier\": 2, \"validated\": date(2025, 1, 15)},\n    {\"name\": \"support-bot\", \"owner\": \"cx\", \"tier\": 1, \"validated\": None},\n]\nfor m in models:\n    issues = []\n    if not m[\"owner\"]:\n        issues.append(\"no owner\")\n    if m[\"validated\"] is None:\n        issues.append(\"never validated\")\n    elif (TODAY - m[\"validated\"]).days > DUE_MONTHS[m[\"tier\"]] * 30:\n        issues.append(\"validation overdue\")\n    print(m[\"name\"], \"OK\" if not issues else issues)", "stdin": "", "out": "credit-score ['validation overdue']\nchurn ['no owner']\nsupport-bot ['never validated']"}, "backtest": {"src": "# Outcomes analysis: does the model's predicted default rate match what really happened in each score band?\nbands = [(\"A\", 0.02, 0.021), (\"B\", 0.05, 0.048), (\"C\", 0.10, 0.17)]   # band, predicted, actual\n\nfor band, pred, actual in bands:\n    ratio = actual / pred\n    flag = \"OK\" if 0.8 <= ratio <= 1.25 else \"INVESTIGATE\"\n    print(band, \"predicted\", pred, \"actual\", actual, \"ratio\", round(ratio, 2), flag)", "stdin": "", "out": "A predicted 0.02 actual 0.021 ratio 1.05 OK\nB predicted 0.05 actual 0.048 ratio 0.96 OK\nC predicted 0.1 actual 0.17 ratio 1.7 INVESTIGATE"}}, "quiz": [{"lv": "e", "q": "Model risk comes from", "o": ["Only bad data", "Wrong models or using a model the wrong way", "Fast computers", "Open source"], "a": 1, "hint": "Two sources.", "why": "SR 11-7."}, {"lv": "e", "q": "A model inventory lists", "o": ["Office furniture", "Every model, its owner, purpose, tier and validation date", "Only AI chatbots", "Passwords"], "a": 1, "hint": "Know what you run.", "why": "First step of MRM."}, {"lv": "e", "q": "Tiering means", "o": ["Ranking models by speed", "Giving models more review when wrong answers do more harm", "Deleting models", "Buying GPUs"], "a": 1, "hint": "Depth follows impact.", "why": "Tier 1 gets most attention."}, {"lv": "m", "q": "SR 11-7 was issued in", "o": ["1999", "2011", "2023", "2026"], "a": 1, "hint": "After the financial crisis.", "why": "Federal Reserve and OCC, April 2011."}, {"lv": "m", "q": "Effective challenge needs reviewers who are", "o": ["Friends of the builders", "Objective, skilled and influential enough to force change", "Junior only", "External only"], "a": 1, "hint": "Real power.", "why": "Core SR 11-7 idea."}, {"lv": "m", "q": "Outcomes analysis compares", "o": ["Code style", "Predictions with what really happened", "Salaries", "Model sizes"], "a": 1, "hint": "Backtesting.", "why": "By score band."}, {"lv": "m", "q": "In the three lines model, the second line", "o": ["Builds the model", "Sets rules, validates and challenges", "Is the customer", "Is the regulator"], "a": 1, "hint": "Risk function.", "why": "Internal audit is third."}, {"lv": "h", "q": "The UK PRA supervisory statement on model risk is", "o": ["SS1/23", "GDPR", "SR 11-7", "ISO 9001"], "a": 0, "hint": "UK.", "why": "Effective 17 May 2024."}, {"lv": "h", "q": "The London Whale case shows", "o": ["Models never fail", "Changes to a risk model, including spreadsheet errors, can hide real risk", "AI is always wrong", "Banks need no models"], "a": 1, "hint": "Model change control.", "why": "About 6.2 billion dollars lost."}, {"lv": "h", "q": "Validating a generative AI system focuses on", "o": ["Only accuracy on one number", "Representative tasks with rubrics, groundedness, harmful output, injection resistance and the whole system", "Only cost", "Only speed"], "a": 1, "hint": "Whole system.", "why": "No single right answer."}, {"lv": "x", "q": "Interview: your company finds 60 unregistered AI tools in use. What do you do?", "o": ["Ban all", "Add them to the inventory with owners, tier them by impact, validate the high tier ones first, restrict or retire risky uses, set a policy that new tools must be registered, and report progress to the risk committee", "Ignore", "Let each team decide alone"], "a": 1, "hint": "Inventory, tier, validate.", "why": "Shadow AI is common."}], "calc": [{"lv": "e", "q": "An inventory has 80 models and 20 are tier 1. What percent are tier 1?", "ans": "25", "hint": "20 / 80 &times; 100.", "steps": ["20 / 80 = 0.25.", "&times; 100.", "<span class=\"eq\">25 percent<\/span>"]}, {"lv": "e", "q": "Tier 1 models are validated every 12 months. How many validations a year for 20 tier 1 models?", "ans": "20", "hint": "One each.", "steps": ["20 &times; 1.", "= 20.", "<span class=\"eq\">20<\/span>"]}, {"lv": "m", "q": "Predicted default rate 0.10, actual 0.17. What is actual divided by predicted?", "ans": "1.7", "hint": "Divide.", "steps": ["0.17 / 0.10.", "= 1.7.", "<span class=\"eq\">1.7, outside 0.8 to 1.25<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Tier score = impact &times; 2 + autonomy + opacity. Impact 3, autonomy 2, opacity 2. Score?", "ans": "10", "hint": "Double the impact.", "steps": ["3 &times; 2 = 6.", "6 + 2 + 2.", "<span class=\"eq\">10, tier 1<\/span>"]}, {"lv": "h", "q": "A validation takes 15 days for tier 1, 6 for tier 2 and 2 for tier 3. There are 20, 30 and 30 models, validated every 1, 2 and 3 years. How many validation days per year?", "ans": "410", "hint": "Days times models, divided by years, for each tier.", "steps": ["20 &times; 15 / 1 = 300.", "30 &times; 6 / 2 = 90 and 30 &times; 2 / 3 = 20.", "<span class=\"eq\">300 + 90 + 20 = 410 days<\/span>"]}, {"lv": "h", "q": "A model loses 0.5 percent on 200 million dollars of decisions. Loss in millions?", "ans": "1", "hint": "Multiply.", "steps": ["200 &times; 0.005.", "= 1.", "<span class=\"eq\">1 million dollars<\/span>"]}], "assign": [{"id": "t", "lv": "e", "title": "Tier a model", "task": "<p>Write <code>model_tier(impact, autonomy, opacity)<\/code>. impact is 1 to 3, autonomy and opacity are 0 to 3. Score = impact &times; 2 + autonomy + opacity. Return 1 if score is 9 or more, 2 if 6 or more, otherwise 3.<\/p>", "starter": "def model_tier(impact, autonomy, opacity):\n    # your code here\n    pass\n", "tests": [{"call": "model_tier(3, 2, 2)", "want": 1}, {"call": "model_tier(2, 1, 1)", "want": 2}, {"call": "model_tier(1, 1, 0)", "want": 3}], "solution": "def model_tier(impact, autonomy, opacity):\n    score = impact * 2 + autonomy + opacity\n    return 1 if score >= 9 else 2 if score >= 6 else 3\n", "hint": "Compute the score, then compare.", "why": "<p>Real frameworks add more factors, but the idea is the same.<\/p>"}, {"id": "od", "lv": "m", "title": "Find overdue validations", "task": "<p>Write <code>overdue(models, today)<\/code>. models is a list of dicts with \"name\", \"tier\" and \"age_days\" (days since last validation, or None if never). Limits are 365 days for tier 1, 730 for tier 2, 1095 for tier 3. Return the sorted names that were never validated or are over their limit.<\/p>", "starter": "def overdue(models, today=None):\n    # your code here\n    pass\n", "tests": [{"call": "overdue([{\"name\": \"a\", \"tier\": 1, \"age_days\": 400}, {\"name\": \"b\", \"tier\": 2, \"age_days\": 400}])", "want": ["a"]}, {"call": "overdue([{\"name\": \"z\", \"tier\": 3, \"age_days\": None}])", "want": ["z"]}, {"call": "overdue([])", "want": []}], "solution": "def overdue(models, today=None):\n    limit = {1: 365, 2: 730, 3: 1095}\n    return sorted(m[\"name\"] for m in models if m[\"age_days\"] is None or m[\"age_days\"] > limit[m[\"tier\"]])\n", "hint": "None means never validated.", "why": "<p>Report overdue items to the committee.<\/p>"}], "must": [["Model risk", "Harm from wrong models or wrong use. London Whale (2012, about 6.2 billion dollars), Zillow Offers (2021)."], ["SR 11-7", "Federal Reserve and OCC, April 2011: development and use, independent validation, governance, effective challenge."], ["PRA SS1/23", "UK, effective 17 May 2024: five principles including tiering, governance, validation and mitigants, covers AI."], ["Inventory and tiers", "Every model with owner, purpose, tier, validation date. Depth and frequency follow impact."], ["Three lines", "First line builds and owns, second line validates and challenges, third line audits, committee can say no."]], "summary": "<p>List every model, give the risky ones the deepest checks by someone independent, compare predictions with what really happened, and keep a group with the power to say stop.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"tier": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.tier": "<function tier>"}}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.impact": "'high'", "L.autonomy": "2", "L.opacity": "2"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "10"}}, {"l": 4, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.impact": null, "L.autonomy": null, "L.opacity": null, "L.score": null}, "o": "credit decision model: tier 1\n"}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.impact": "'medium'", "L.autonomy": "1", "L.opacity": "3"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "8"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.impact": null, "L.autonomy": null, "L.opacity": null, "L.score": null}, "o": "chat helper for staff: tier 2\n"}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.impact": "'low'", "L.autonomy": "2", "L.opacity": "1"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "5"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "return", "s": ["module"], "d": {"L.impact": null, "L.autonomy": null, "L.opacity": null, "L.score": null}, "o": "spam filter: tier 3\n"}], "tail": "", "err": null, "cut": false}, "inventory": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.date": "<type date>"}}, {"l": 5, "ev": "line", "d": {"G.TODAY": "datetime.date(2026, 12, 3)"}}, {"l": 7, "ev": "line", "d": {"G.DUE_MONTHS": "{1: 12, 2: 24, 3: 36}"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.models": "[{'name': 'credit-score', 'owner': 'risk', 'tier': 1, 'validated': datetime.date(2025, ..."}}, {"l": 12, "ev": "line", "d": {"G.m": "{'name': 'credit-score', 'owner': 'risk', 'tier': 1, 'validated': datetime.date(2025, 1..."}}, {"l": 13, "ev": "line", "d": {"G.issues": "[]"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 19, "ev": "line", "d": {"G.issues": "['validation overdue']"}}, {"l": 11, "ev": "line", "o": "credit-score ['validation overdue']\n"}, {"l": 12, "ev": "line", "d": {"G.m": "{'name': 'churn', 'owner': '', 'tier': 2, 'validated': datetime.date(2025, 1, 15)}"}}, {"l": 13, "ev": "line", "d": {"G.issues": "[]"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.issues": "['no owner']"}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 11, "ev": "line", "o": "churn ['no owner']\n"}, {"l": 12, "ev": "line", "d": {"G.m": "{'name': 'support-bot', 'owner': 'cx', 'tier': 1, 'validated': None}"}}, {"l": 13, "ev": "line", "d": {"G.issues": "[]"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 19, "ev": "line", "d": {"G.issues": "['never validated']"}}, {"l": 11, "ev": "line", "o": "support-bot ['never validated']\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}, "backtest": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.bands": "[('A', 0.02, 0.021), ('B', 0.05, 0.048), ('C', 0.1, 0.17)]"}}, {"l": 5, "ev": "line", "d": {"G.band": "'A'", "G.pred": "0.02", "G.actual": "0.021"}}, {"l": 6, "ev": "line", "d": {"G.ratio": "1.05"}}, {"l": 7, "ev": "line", "d": {"G.flag": "'OK'"}}, {"l": 4, "ev": "line", "o": "A predicted 0.02 actual 0.021 ratio 1.05 OK\n"}, {"l": 5, "ev": "line", "d": {"G.band": "'B'", "G.pred": "0.05", "G.actual": "0.048"}}, {"l": 6, "ev": "line", "d": {"G.ratio": "0.96"}}, {"l": 7, "ev": "line"}, {"l": 4, "ev": "line", "o": "B predicted 0.05 actual 0.048 ratio 0.96 OK\n"}, {"l": 5, "ev": "line", "d": {"G.band": "'C'", "G.pred": "0.1", "G.actual": "0.17"}}, {"l": 6, "ev": "line", "d": {"G.ratio": "1.7"}}, {"l": 7, "ev": "line", "d": {"G.flag": "'INVESTIGATE'"}}, {"l": 4, "ev": "line", "o": "C predicted 0.1 actual 0.17 ratio 1.7 INVESTIGATE\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

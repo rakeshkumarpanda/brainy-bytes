@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring and AI incident response · AI Security and Responsible AI</title>
+<meta name="description" content="AI monitoring, data drift, concept drift, population stability index, guardrail metrics, AI incident response, kill switch, rollback, NIST SP 800-61, EU AI Act Article 72, Article 73 serious incidents, AI Incident Database, OECD AI Incidents Monitor, tabletop exercise">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ops">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ops" target="_top">AI Security and Responsible AI</a><span>›</span><span>Testing, operations and careers</span><span>›</span><span>Step 2: Running AI safely</span><span>›</span><span>Monitoring and incidents</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Testing, operations and careers</div>
+    <h1>Monitoring and AI incident response</h1>
+    <p class="lead">Why AI must be watched after launch, how to track drift and safety signals, how to contain and fix AI incidents, and the reporting duties under the EU AI Act.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-monitor" data-topic="cheatsheet" data-h="as-monitor">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why AI needs watching after launch</span></a></li><li><a href="#drift" data-l="drift"><span class="n">2</span><span class="t">Drift and what to watch</span></a></li><li><a href="#respond" data-l="respond"><span class="n">3</span><span class="t">AI incident response</span></a></li><li><a href="#report" data-l="report"><span class="n">4</span><span class="t">Reporting incidents and learning from others</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why AI needs watching after launch</h2>
+<div class="vt-talk" hidden>An AI system that passed every test can still fail later, because the world changes. Customers change, fraudsters change tactics, language changes, and the data a model learned from grows old. Models also meet situations nobody tested. In 2016 Microsoft took its Tay chatbot offline within a day after users taught it offensive replies. In February 2024 a Canadian tribunal held Air Canada responsible for a refund rule its chatbot made up. In the same month Google paused its Gemini model’s generation of images of people after widely shared inaccurate results. Monitoring catches problems early. Incident response limits the harm when they happen.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Monitoring watches an AI system’s inputs, outputs and outcomes in production. Incident response is the plan for when something goes wrong.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Data drifts, attackers adapt, and rare failures appear only at scale. Laws such as the EU AI Act require post market monitoring and incident reports.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Log safely, track drift, quality, safety and abuse signals with alerts, keep a kill switch and rollback ready, and practise a written incident playbook.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>Without monitoring, a model can be wrong for weeks before anyone notices, and the first alert comes from a journalist, a regulator or an angry customer.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="drift" data-l="drift" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Drift and what to watch</h2>
+<div class="vt-talk" hidden>Data drift is when inputs change, such as a new group of customers. Concept drift is when the link between inputs and the right answer changes, such as new fraud tricks. A common measure of data drift is the population stability index (PSI). By a rule of thumb from credit risk, below 0.1 is stable, 0.1 to 0.25 is some shift, and above 0.25 is a major shift that needs action. For language model systems, also watch the rate of filter blocks, refusals, user complaints, groundedness on sampled answers, unusual tool calls, and cost per request, which can signal abuse. Log prompts and outputs carefully, masking personal data, because logs are both evidence and a privacy risk.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Population stability index</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">PSI = &Sigma; (actual &minus; expected) &times; ln(actual / expected)</div><div class="fx-n">Summed over bands. Below 0.1 stable, 0.1 to 0.25 some shift, above 0.25 major shift.</div></div>
+<div class="cvz" data-viz="asmonitor"></div>
+<div class="cv-code" data-k="psi"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-monitor/psi.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 psi.py</code>.</span></div>
+<div class="cv-code" data-k="alerts"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-monitor/alerts.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 alerts.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="respond" data-l="respond" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>AI incident response</h2>
+<div class="vt-talk" hidden>An AI incident is any event where an AI system causes or nearly causes harm, from a data leak through prompt injection to a wave of unfair decisions. Use the same phases as security incident handling, such as those in NIST SP 800-61: prepare, detect and analyse, contain, eradicate, recover, and learn. Containment for AI has special tools: a kill switch or feature flag to turn the AI feature off, rolling back to the last good model or prompt, tightening filters, and switching to a human process. Keep evidence: the model version, prompt, retrieved documents and logs at the time. Tell affected people and regulators when required, and do a blameless review afterwards.</div>
+<div class="walk"><div class="walk-h"><span>An AI incident playbook</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Prepare: owners, on call rota, kill switch, rollback plan, contact list, report templates.</li><li>Detect and analyse: alerts, user reports, red team findings. Confirm scope and severity.</li><li>Contain: turn the feature off or roll back, tighten filters, move to a human process.</li><li>Eradicate: fix the cause in data, prompt, model, tool permissions or retrieval sources.</li><li>Recover: release the fix behind a flag, watch metrics closely, then widen.</li><li>Learn: blameless review, new tests in the regression suite, update the risk register.</li></ol></div>
+<div class="tw"><table class="cvt as-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Sudden rise in filter blocks or refusals</td><td>Guardrail dashboards</td><td>Check for an attack wave or a broken update</td></tr><tr><td>PSI above 0.25 on key inputs</td><td>Drift monitor</td><td>Review model fitness, consider retraining or fallback</td></tr><tr><td>Agent tool calls to unusual destinations</td><td>Tool call logs</td><td>Kill switch for the agent, investigate</td></tr><tr><td>Complaints about wrong policy answers</td><td>Support tickets</td><td>Check retrieval sources and grounding, roll back prompt</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Reporting incidents and learning from others</h2>
+<div class="vt-talk" hidden>Under the EU AI Act, providers of high risk systems must run post market monitoring (Article 72) and report serious incidents to authorities (Article 73), at the latest 15 days after becoming aware, 10 days if a person died, and 2 days for a widespread infringement or a serious disruption of critical infrastructure. General purpose models with systemic risk also have incident duties. You can also learn from other organisations’ incidents. The AI Incident Database, launched in November 2020, collects thousands of public reports of AI harms, and the OECD AI Incidents Monitor, launched in 2023, tracks incidents from news worldwide. Reading them is one of the cheapest ways to find risks you had not thought of.</div>
+<div class="tw"><table class="cvt as-law"><thead><tr><th>When</th><th>What happened or applies</th></tr></thead><tbody><tr><td>Article 72</td><td>Post market monitoring plan and system for high risk AI</td></tr><tr><td>Article 73</td><td>Serious incidents: report within 15 days, 10 days for a death, 2 days for widespread or critical infrastructure events</td></tr><tr><td>Article 55</td><td>Systemic risk GPAI providers track and report serious incidents</td></tr></tbody></table></div>
+<div class="cv-code" data-k="deadline"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-monitor/deadline.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 deadline.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>What AI security and responsible AI are</b><span>The real incidents introduced in the first chapter are good material for playbook drills.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-intro" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows AI must be watched after launch. A student computes drift and sets alerts. A professional runs monitoring, on call and incident playbooks, and meets reporting duties. An expert designs organisation wide AI operations and learns from incidents across the industry.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The world changes, so AI must be watched and fixed fast.</p></div><div class="ld-p" data-ld="college" hidden><p>Data and concept drift, PSI, alerts on safety signals.</p></div><div class="ld-p" data-ld="masters" hidden><p>Kill switches, rollback, playbooks, Article 72 and 73 duties, safe logging.</p></div><div class="ld-p" data-ld="research" hidden><p>AI operations programs, incident sharing, monitoring for agents at scale.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Watch after launch.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Monitor and respond.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run AI operations.</div></div></div>
+<details class="deep"><summary>Going deeper: practise before it happens</summary><div class="deep-b"><p>Run tabletop exercises: a short meeting where the team walks through a made up incident, such as a chatbot leaking order details, and checks who does what, whether the kill switch works, and who talks to customers and regulators. Problems found in a drill are far cheaper than problems found in a real incident.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: the world changes. Tay (2016), Air Canada (2024), Gemini images (2024).</li><li><b>Watch</b>: data and concept drift (PSI below 0.1 stable, above 0.25 major), blocks, refusals, complaints, tool calls, cost.</li><li><b>Respond</b>: prepare, detect, contain (kill switch, rollback, human fallback), eradicate, recover, learn.</li><li><b>Report</b>: AI Act Articles 72 and 73 (15, 10 and 2 days), GPAI incident duties.</li><li><b>Learn</b>: AI Incident Database (2020), OECD AIM (2023), tabletop drills.</li></ol><p class="rc-next"><b>Next:</b> Testing, operations and careers 2.2: the secure AI lifecycle.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: classify drift and find alert days.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-monitor/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-monitor/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-eval.html" data-topic="as-eval"><small>Previous topic</small><b>AI evaluation</b></a><a class="next" href="./as-sdlc.html" data-topic="as-sdlc"><small>Next topic</small><b>Secure AI lifecycle</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-monitor", "topic": "as-monitor", "subject": "ai-security", "title": "Monitoring and AI incident response", "codes": {"psi": {"src": "# Population stability index: how much has the input data shifted since training?\nimport math\n\ndef psi(expected, actual):\n    total = 0.0\n    for e, a in zip(expected, actual):\n        e, a = max(e, 1e-6), max(a, 1e-6)\n        total += (a - e) * math.log(a / e)\n    return total\n\ntraining = [0.25, 0.35, 0.25, 0.15]          # share of customers in four income bands at training time\nthis_month = [0.15, 0.30, 0.30, 0.25]\nvalue = psi(training, this_month)\nprint(\"PSI:\", round(value, 3), \"->\", \"stable\" if value < 0.1 else \"some shift\" if value < 0.25 else \"major shift\")", "stdin": "", "out": "PSI: 0.119 -> some shift"}, "alerts": {"src": "# Simple guardrail monitoring: alert when a safety signal rises well above its normal level\ndaily_block_rate = [0.010, 0.012, 0.011, 0.009, 0.010, 0.031, 0.034]   # share of requests blocked by filters\nbaseline = sum(daily_block_rate[:5]) / 5\n\nfor day, rate in enumerate(daily_block_rate, start=1):\n    if rate > 2 * baseline:\n        print(\"day\", day, \"ALERT: block rate\", rate, \"is over twice the baseline\", round(baseline, 4))", "stdin": "", "out": "day 6 ALERT: block rate 0.031 is over twice the baseline 0.0104\nday 7 ALERT: block rate 0.034 is over twice the baseline 0.0104"}, "deadline": {"src": "# EU AI Act Article 73: latest reporting deadline for a serious incident, counted from when the provider becomes aware\nfrom datetime import date, timedelta\n\nDAYS = {\"default\": 15, \"death\": 10, \"widespread or critical infrastructure\": 2}\n\ndef report_by(aware, kind):\n    return aware + timedelta(days=DAYS[kind])\n\naware = date(2026, 12, 3)\nfor kind in DAYS:\n    print(kind.ljust(38), report_by(aware, kind))", "stdin": "", "out": "default                                2026-12-18\ndeath                                  2026-12-13\nwidespread or critical infrastructure  2026-12-05"}}, "quiz": [{"lv": "e", "q": "Why monitor AI after launch?", "o": ["It is fun", "The world and data change, and new failures appear at scale", "To slow it down", "It is not needed"], "a": 1, "hint": "Change.", "why": "Catch problems early."}, {"lv": "e", "q": "A kill switch lets you", "o": ["Delete data", "Turn an AI feature off quickly", "Train faster", "Hide logs"], "a": 1, "hint": "Containment.", "why": "Test it before you need it."}, {"lv": "e", "q": "Concept drift means", "o": ["Inputs change", "The link between inputs and the right answer changes", "The model file is lost", "Slow servers"], "a": 1, "hint": "New patterns.", "why": "Like new fraud tricks."}, {"lv": "m", "q": "A PSI of 0.3 means", "o": ["Stable", "Some shift", "Major shift", "No data"], "a": 2, "hint": "Above 0.25.", "why": "Needs action."}, {"lv": "m", "q": "Why mask personal data in logs?", "o": ["To save disk", "Logs are evidence but also a privacy risk", "For speed", "Laws forbid logs"], "a": 1, "hint": "Privacy.", "why": "Keep what you need, safely."}, {"lv": "m", "q": "Which tribunal ruling made a company honour a chatbot’s invented rule?", "o": ["Air Canada, February 2024", "Tay, 2016", "Zillow, 2021", "Arup, 2024"], "a": 0, "hint": "Air Canada.", "why": "The company is responsible for its chatbot."}, {"lv": "m", "q": "The first step of containment is often", "o": ["Retraining", "Turning the feature off or rolling back", "A press release", "Deleting logs"], "a": 1, "hint": "Stop the harm.", "why": "Then fix."}, {"lv": "h", "q": "Under Article 73, a serious incident involving a death must be reported within", "o": ["2 days", "10 days", "15 days", "90 days"], "a": 1, "hint": "Shorter than default.", "why": "15 is the default, 2 for widespread."}, {"lv": "h", "q": "The AI Incident Database was launched in", "o": ["November 2020", "2010", "2026", "1999"], "a": 0, "hint": "Late 2020.", "why": "Now run by the Responsible AI Collaborative."}, {"lv": "h", "q": "A tabletop exercise is", "o": ["Furniture testing", "A walk through of a made up incident to test roles and tools", "A benchmark", "A training run"], "a": 1, "hint": "Practice.", "why": "Cheap lessons."}, {"lv": "x", "q": "Interview: at 2 a.m. your support chatbot starts sharing other customers’ order details. What do you do?", "o": ["Wait for morning", "Page the on call owner, switch the chatbot off with the kill switch and route to humans, preserve logs and versions, find the cause (for example retrieval or tool permissions), fix and test it, check who was affected and notify them and regulators as required, then run a blameless review and add regression tests", "Delete the logs", "Retrain immediately"], "a": 1, "hint": "Contain first, then investigate.", "why": "Personal data breach rules may apply too."}], "calc": [{"lv": "e", "q": "Baseline block rate 0.010. Alert at twice the baseline. Alert level?", "ans": "0.02", "hint": "Double it.", "steps": ["0.010 &times; 2.", "= 0.020.", "<span class=\"eq\">0.02<\/span>"], "tol": 0.0001}, {"lv": "e", "q": "Aware of a serious incident on day 0. Default Article 73 deadline is which day?", "ans": "15", "hint": "Add 15.", "steps": ["0 + 15.", "= 15.", "<span class=\"eq\">day 15<\/span>"]}, {"lv": "m", "q": "One band: expected 0.25, actual 0.15. Compute (a − e) &times; ln(a / e). Give 3 decimals.", "ans": "0.051", "hint": "ln(0.6) is about −0.511.", "steps": ["a − e = −0.10.", "−0.10 &times; −0.511.", "<span class=\"eq\">0.051<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Four bands give 0.051, 0.008, 0.009 and 0.051. Total PSI?", "ans": "0.119", "hint": "Add.", "steps": ["0.051 + 0.008 + 0.009 + 0.051.", "= 0.119.", "<span class=\"eq\">0.119, some shift<\/span>"], "tol": 0.001}, {"lv": "h", "q": "A rollback takes 10 minutes and the chatbot handles 300 requests a minute. Requests exposed if the incident runs 10 minutes before rollback starts?", "ans": "6000", "hint": "Total minutes times rate.", "steps": ["10 + 10 = 20 minutes.", "20 &times; 300.", "<span class=\"eq\">6,000 requests<\/span>"]}, {"lv": "h", "q": "A kill switch cuts response time from 20 minutes to 1. At 300 requests a minute, how many fewer requests exposed?", "ans": "5700", "hint": "Difference in minutes times rate.", "steps": ["20 − 1 = 19.", "19 &times; 300.", "<span class=\"eq\">5,700 fewer<\/span>"]}], "assign": [{"id": "drift", "lv": "e", "title": "Classify drift", "task": "<p>Write <code>drift_level(psi)<\/code>. Return \"stable\" below 0.1, \"some shift\" from 0.1 up to 0.25, and \"major shift\" above 0.25.<\/p>", "starter": "def drift_level(psi):\n    # your code here\n    pass\n", "tests": [{"call": "drift_level(0.05)", "want": "stable"}, {"call": "drift_level(0.2)", "want": "some shift"}, {"call": "drift_level(0.3)", "want": "major shift"}, {"call": "drift_level(0.25)", "want": "some shift"}], "solution": "def drift_level(psi):\n    if psi < 0.1:\n        return \"stable\"\n    return \"some shift\" if psi <= 0.25 else \"major shift\"\n", "hint": "Two comparisons.", "why": "<p>Thresholds are rules of thumb. Set your own from history.<\/p>"}, {"id": "alert", "lv": "m", "title": "Alert days", "task": "<p>Write <code>alert_days(rates, base_days, factor)<\/code>. The baseline is the average of the first base_days values. Return the 1 based day numbers after the baseline period where the rate is above factor times the baseline.<\/p>", "starter": "def alert_days(rates, base_days, factor):\n    # your code here\n    pass\n", "tests": [{"call": "alert_days([1, 1, 1, 1, 3], 4, 2)", "want": [5]}, {"call": "alert_days([2, 2, 2, 3], 3, 2)", "want": []}, {"call": "alert_days([1, 1, 5, 0, 9], 2, 2)", "want": [3, 5]}], "solution": "def alert_days(rates, base_days, factor):\n    base = sum(rates[:base_days]) / base_days\n    return [i + 1 for i in range(base_days, len(rates)) if rates[i] > factor * base]\n", "hint": "Average the first values, then scan the rest.", "why": "<p>Real systems also use seasonality and minimum volumes.<\/p>"}], "must": [["Why", "Data and the world change. Tay (2016), Air Canada chatbot ruling (February 2024), Gemini image pause (February 2024)."], ["Watch", "Data and concept drift, PSI (below 0.1 stable, above 0.25 major), blocks, refusals, complaints, tool calls, cost. Mask personal data in logs."], ["Respond", "Prepare, detect, contain (kill switch, rollback, human fallback), eradicate, recover, learn (blameless review, regression tests)."], ["Report", "EU AI Act Article 72 monitoring, Article 73 serious incidents within 15 days, 10 for a death, 2 for widespread or critical infrastructure."], ["Learn", "AI Incident Database (November 2020), OECD AI Incidents Monitor (2023), tabletop exercises."]], "summary": "<p>Keep watching after launch, set alerts on the signals that matter, keep an off switch ready, and learn from every incident, yours and others’.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"psi": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.psi": "<function psi>"}}, {"l": 12, "ev": "line", "d": {"G.training": "[0.25, 0.35, 0.25, 0.15]"}}, {"l": 13, "ev": "line", "d": {"G.this_month": "[0.15, 0.3, 0.3, 0.25]"}}, {"l": 4, "ev": "call", "s": ["module", "psi()"], "d": {"L.expected": "[0.25, 0.35, 0.25, 0.15]", "L.actual": "[0.15, 0.3, 0.3, 0.25]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.total": "0.0"}}, {"l": 7, "ev": "line", "d": {"L.e": "0.25", "L.a": "0.15"}}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.total": "0.051082562376599076"}}, {"l": 7, "ev": "line", "d": {"L.e": "0.35", "L.a": "0.3"}}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.total": "0.05879009636796199"}}, {"l": 7, "ev": "line", "d": {"L.e": "0.25"}}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.total": "0.06790617420765971"}}, {"l": 7, "ev": "line", "d": {"L.e": "0.15", "L.a": "0.25"}}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.total": "0.11898873658425879"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"G.value": "0.11898873658425879", "L.expected": null, "L.actual": null, "L.total": null, "L.e": null, "L.a": null}}, {"l": 14, "ev": "return", "o": "PSI: 0.119 -> some shift\n"}], "tail": "", "err": null, "cut": false}, "alerts": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.daily_block_rate": "[0.01, 0.012, 0.011, 0.009, 0.01, 0.031, 0.034]"}}, {"l": 5, "ev": "line", "d": {"G.baseline": "0.0104"}}, {"l": 6, "ev": "line", "d": {"G.day": "1", "G.rate": "0.01"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.day": "2", "G.rate": "0.012"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.day": "3", "G.rate": "0.011"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.day": "4", "G.rate": "0.009"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.day": "5", "G.rate": "0.01"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.day": "6", "G.rate": "0.031"}}, {"l": 7, "ev": "line"}, {"l": 5, "ev": "line", "o": "day 6 ALERT: block rate 0.031 is over twice the baseline 0.0104\n"}, {"l": 6, "ev": "line", "d": {"G.day": "7", "G.rate": "0.034"}}, {"l": 7, "ev": "line"}, {"l": 5, "ev": "line", "o": "day 7 ALERT: block rate 0.034 is over twice the baseline 0.0104\n"}, {"l": 5, "ev": "return"}], "tail": "", "err": null, "cut": false}, "deadline": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.date": "<type date>", "G.timedelta": "<type timedelta>"}}, {"l": 6, "ev": "line", "d": {"G.DAYS": "{'default': 15, 'death': 10, 'widespread or critical infrastructure': 2}"}}, {"l": 9, "ev": "line", "d": {"G.report_by": "<function report_by>"}}, {"l": 10, "ev": "line", "d": {"G.aware": "datetime.date(2026, 12, 3)"}}, {"l": 11, "ev": "line", "d": {"G.kind": "'default'"}}, {"l": 6, "ev": "call", "s": ["module", "report_by()"], "d": {"L.aware": "datetime.date(2026, 12, 3)", "L.kind": "'default'"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.aware": null, "L.kind": null}, "o": "default                                2026-12-18\n"}, {"l": 11, "ev": "line", "d": {"G.kind": "'death'"}}, {"l": 6, "ev": "call", "s": ["module", "report_by()"], "d": {"L.aware": "datetime.date(2026, 12, 3)", "L.kind": "'death'"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.aware": null, "L.kind": null}, "o": "death                                  2026-12-13\n"}, {"l": 11, "ev": "line", "d": {"G.kind": "'widespread or critical infrastructure'"}}, {"l": 6, "ev": "call", "s": ["module", "report_by()"], "d": {"L.aware": "datetime.date(2026, 12, 3)", "L.kind": "'widespread or critical infrastructure'"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.aware": null, "L.kind": null}, "o": "widespread or critical infrastructure  2026-12-05\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

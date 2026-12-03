@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human oversight and automation bias · AI Security and Responsible AI</title>
+<meta name="description" content="human oversight, human in the loop, human on the loop, automation bias, complacency, rubber stamping, Dutch childcare benefits scandal, Robodebt, UK exam algorithm, confidence routing, override rate, EU AI Act Article 14, Article 26, AI literacy, GDPR Article 22">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=resp">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=resp" target="_top">AI Security and Responsible AI</a><span>›</span><span>Responsible AI in practice</span><span>›</span><span>Step 2: Content and people</span><span>›</span><span>Human oversight</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Responsible AI in practice</div>
+    <h1>Human oversight and automation bias</h1>
+    <p class="lead">What real human control over AI looks like, why people over trust machines, real failures, how to design review that works, and what the EU AI Act and GDPR require.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-human" data-topic="cheatsheet" data-h="as-human">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What human oversight means</span></a></li><li><a href="#bias" data-l="bias"><span class="n">2</span><span class="t">Automation bias and complacency</span></a></li><li><a href="#design" data-l="design"><span class="n">3</span><span class="t">Designing oversight that works</span></a></li><li><a href="#law" data-l="law"><span class="n">4</span><span class="t">What the law asks for</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What human oversight means</h2>
+<div class="vt-talk" hidden>Many laws and policies say a human should stay in charge of important AI decisions. But a person who clicks “approve” on hundreds of AI suggestions an hour is not really in charge. Human oversight means a person can understand what the system does, notice when it goes wrong, and has the time, skill and power to step in or stop it. When that is missing, the results can be terrible. In the Netherlands, a risk scoring system in the childcare benefits system helped wrongly label thousands of families as fraudsters. The government resigned over the scandal in January 2021, and the Dutch data protection authority fined the tax administration 2.75 million euros. In Australia, the automated Robodebt scheme sent wrong debt notices for years, and a Royal Commission condemned it in July 2023.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Human oversight is real, informed human control over an AI system: understanding it, watching it, and being able to override or stop it.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>AI makes mistakes, and people affected need someone accountable who can catch errors, consider the full situation and fix harm.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Design the work so people can check properly: the right cases, enough time, clear explanations, training, the power to override, and monitoring of the reviewers too.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>A “human in the loop” who is overloaded, untrained or afraid to disagree gives the look of safety without the substance. Errors still flow through, and now they carry a human signature.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bias" data-l="bias" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Automation bias and complacency</h2>
+<div class="vt-talk" hidden>Automation bias is our habit of trusting a machine’s suggestion too much. People skip their own checks when a system seems confident, and they miss problems the system did not flag. Researchers Parasuraman and Manzey reviewed decades of studies in 2010 and found that this happens to experts and beginners alike, and gets worse with heavy workload. A sad example is the Uber self driving test car that hit and killed a pedestrian in Tempe, Arizona in March 2018. The safety driver was meant to watch the road but was looking at a phone, and the investigators named automation complacency as a factor. In August 2020 the UK used an algorithm to set exam grades, lowering about 39 percent of teacher assessed grades, and withdrew it within days after public outcry.</div>
+<div class="cvz" data-viz="ashuman"></div>
+<div class="vs"><div class="vs-h">Three ways to place a human</div><div class="tw"><table class="cvt "><thead><tr><th>Setup</th><th>What the human does</th><th>Main risk</th></tr></thead><tbody><tr><td>Human in the loop</td><td>Approves each decision before it takes effect</td><td>Rubber stamping under heavy load</td></tr><tr><td>Human on the loop</td><td>Watches a running system and can step in</td><td>Complacency, slow reactions</td></tr><tr><td>Human in command</td><td>Decides whether and how to use the system at all</td><td>Too far from daily details</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Choose the setup from the harm a wrong decision can do, then design the job so the human can really check.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="design" data-l="design" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Designing oversight that works</h2>
+<div class="vt-talk" hidden>Good oversight is designed, not assumed. Send people the cases where their judgement adds most, such as low confidence or high impact cases, and let clear cases flow with random sampling. Give reviewers enough time per case and show the evidence and the model’s reasons, not just its answer. Some teams ask reviewers to form their own view first and only then see the AI’s suggestion. Mix in known test cases to check reviewers stay alert. Track how often they override the model: a rate near zero can mean rubber stamping. Make overriding easy and never punish people for disagreeing with the machine. And give affected people a way to appeal to a human.</div>
+<div class="cv-code" data-k="route"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-human/route.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 route.py</code>.</span></div>
+<div class="cv-code" data-k="override"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-human/override.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 override.py</code>.</span></div>
+<div class="cv-code" data-k="seeded"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-human/seeded.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 seeded.py</code>.</span></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Confidence routing</td><td>Humans see the cases that need them</td><td>Decision workflow</td></tr><tr><td>Evidence and reasons on screen</td><td>Lets reviewers judge, not just accept</td><td>Review interface</td></tr><tr><td>Seeded test cases</td><td>Checks reviewers stay alert</td><td>Quality assurance</td></tr><tr><td>Override rate monitoring</td><td>Spots rubber stamping</td><td>Dashboards</td></tr><tr><td>Stop button and fallback</td><td>Lets people halt the system safely</td><td>Operations</td></tr><tr><td>Appeal to a human</td><td>Lets affected people challenge decisions</td><td>Customer process</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="law" data-l="law" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>What the law asks for</h2>
+<div class="vt-talk" hidden>The EU AI Act, Article 14, says high risk AI systems must be designed so that people can effectively oversee them. Overseers must be able to understand the system’s abilities and limits, stay aware of automation bias, interpret its output, decide not to use it or override it, and stop it. For remote biometric identification, a match must be checked by at least two people before action, with narrow exceptions. Article 26 makes deployers assign oversight to people with the right skills, training and authority. Article 4, applying since 2 February 2025, requires AI literacy for staff who use AI systems. Under the GDPR, Article 22 limits decisions based only on automated processing that have legal or similarly significant effects, and gives rights to human involvement and to contest.</div>
+<div class="tw"><table class="cvt as-law"><thead><tr><th>When</th><th>What happened or applies</th></tr></thead><tbody><tr><td>2018</td><td>GDPR Article 22: limits on solely automated decisions, right to human involvement</td></tr><tr><td>2 February 2025</td><td>EU AI Act Article 4: AI literacy for staff</td></tr><tr><td>As high risk rules phase in</td><td>EU AI Act Article 14 human oversight by design, Article 26 deployer duties</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>A human who only signs off without real power or information does not meet the spirit of these rules. Regulators look at what reviewers actually do.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows not to trust a machine blindly. A student understands automation bias and the different human roles. A professional designs routing, review screens, seeded tests and monitoring that keep oversight real. An expert sets oversight policy for high risk systems and studies how people and AI work together.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Computers can be wrong. A person should check the important decisions.</p></div><div class="ld-p" data-ld="college" hidden><p>Automation bias, in the loop, on the loop, in command.</p></div><div class="ld-p" data-ld="masters" hidden><p>Confidence routing, review design, override monitoring, appeals, Article 14 duties.</p></div><div class="ld-p" data-ld="research" hidden><p>Human AI teaming research, oversight policy, accountability frameworks.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Question the machine.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Design real review.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Set oversight policy.</div></div></div>
+<details class="deep"><summary>Going deeper: oversight of agents</summary><div class="deep-b"><p>AI agents take many small actions quickly, so a human cannot approve each one. Oversight shifts to limits and checkpoints: what tools the agent may use, spending caps, approval only for risky steps, full logs, and a way to pause every agent at once.</p></div></details>
+<div class="ml-link ga-see"><div><b>Agent and tool security: least privilege for AI that acts</b><span>Approval steps and limits for agents are covered in the LLM section.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>What</b>: real control: understand, watch, override, stop. Dutch benefits scandal (2021) and Robodebt (2023 report) show the cost of failure.</li><li><b>Automation bias</b>: people over trust machines, worse under load (Parasuraman and Manzey 2010). Uber Tempe 2018, UK grades 2020.</li><li><b>Roles</b>: in the loop, on the loop, in command.</li><li><b>Design</b>: confidence routing, evidence on screen, seeded cases, override rates, appeals, a stop button.</li><li><b>Law</b>: EU AI Act Articles 14, 26 and 4, GDPR Article 22.</li></ol><p class="rc-next"><b>Next:</b> Governance, risk and law 1.1: model risk management.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: route cases by confidence and compute an override rate.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-human/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-human/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-content.html" data-topic="as-content"><small>Previous topic</small><b>Deepfakes and provenance</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-human", "topic": "as-human", "subject": "ai-security", "title": "Human oversight and automation bias", "codes": {"route": {"src": "# Route cases by the model's confidence: sure cases go ahead, unsure ones go to a person with time to check\ncases = [(\"loan 1\", 0.97), (\"loan 2\", 0.55), (\"loan 3\", 0.91), (\"loan 4\", 0.62), (\"loan 5\", 0.99)]\nTHRESHOLD = 0.9\n\nfor name, conf in cases:\n    where = \"automatic, with sampling\" if conf >= THRESHOLD else \"human review\"\n    print(name, conf, \"->\", where)", "stdin": "", "out": "loan 1 0.97 -> automatic, with sampling\nloan 2 0.55 -> human review\nloan 3 0.91 -> automatic, with sampling\nloan 4 0.62 -> human review\nloan 5 0.99 -> automatic, with sampling"}, "override": {"src": "# Is the human really checking? Track how often reviewers disagree with the model\nlog = [(\"approve\", \"approve\")] * 197 + [(\"decline\", \"approve\")] * 1 + [(\"approve\", \"approve\")] * 2\n\nchanged = sum(1 for ai, final in log if ai != final)\nrate = changed / len(log)\nprint(\"override rate:\", rate)\nif rate < 0.01:\n    print(\"Warning: reviewers almost never disagree. Check for rubber stamping, workload and training.\")", "stdin": "", "out": "override rate: 0.005\nWarning: reviewers almost never disagree. Check for rubber stamping, workload and training."}, "seeded": {"src": "# Keep reviewers alert: mix in known test cases where the model is deliberately wrong, and score who catches them\nreviews = {\"Asha\": [True, True, False, True], \"Ben\": [False, False, False, True]}   # caught each seeded error?\n\nfor name, caught in reviews.items():\n    share = sum(caught) / len(caught)\n    print(name, \"caught\", f\"{share:.0%}\", \"of seeded errors\", \"\" if share >= 0.75 else \"-> refresher training\")", "stdin": "", "out": "Asha caught 75% of seeded errors \nBen caught 25% of seeded errors -> refresher training"}}, "quiz": [{"lv": "e", "q": "Human oversight means", "o": ["A human exists somewhere", "A person can understand, watch, override and stop the system", "Humans do all the work", "No AI is used"], "a": 1, "hint": "Real control.", "why": "Not just a signature."}, {"lv": "e", "q": "Automation bias is", "o": ["A bias in data", "Trusting a machine’s suggestion too much", "A slow computer", "A type of chip"], "a": 1, "hint": "Over trust.", "why": "Worse under heavy load."}, {"lv": "e", "q": "Rubber stamping means", "o": ["Careful review", "Approving AI suggestions without really checking", "Printing", "Training a model"], "a": 1, "hint": "Look of safety only.", "why": "Watch override rates."}, {"lv": "m", "q": "Which scandal led the Dutch government to resign in January 2021?", "o": ["A data breach", "Childcare benefits fraud labelling", "A bank failure", "A power cut"], "a": 1, "hint": "Benefits.", "why": "Families wrongly labelled."}, {"lv": "m", "q": "A human on the loop", "o": ["Approves each case", "Watches a running system and can step in", "Never sees the system", "Writes the code"], "a": 1, "hint": "Supervises.", "why": "Risk is complacency."}, {"lv": "m", "q": "Confidence routing sends to humans", "o": ["Every case", "Low confidence or high impact cases", "No cases", "Only easy cases"], "a": 1, "hint": "Where judgement adds most.", "why": "Sample the rest."}, {"lv": "m", "q": "A very low override rate can mean", "o": ["Perfect model", "Rubber stamping, so check workload and training", "Fast servers", "Good weather"], "a": 1, "hint": "Maybe not checking.", "why": "Investigate."}, {"lv": "h", "q": "EU AI Act Article 14 requires overseers to be able to", "o": ["Retrain the model", "Understand limits, watch for automation bias, override and stop the system", "Write the law", "Delete logs"], "a": 1, "hint": "Oversight by design.", "why": "For high risk systems."}, {"lv": "h", "q": "Seeded test cases help by", "o": ["Speeding up the model", "Checking reviewers still catch known errors", "Hiding bias", "Reducing cost only"], "a": 1, "hint": "Alertness check.", "why": "Score and retrain reviewers."}, {"lv": "h", "q": "What did investigators name in the 2018 Uber Tempe crash?", "o": ["Bad weather", "Automation complacency of the safety driver", "A hacked car", "A broken road"], "a": 1, "hint": "Complacency.", "why": "The driver looked at a phone."}, {"lv": "x", "q": "Interview: a bank wants humans to “review” all 5,000 AI loan decisions a day with 3 staff. What do you say?", "o": ["Fine as is", "That is about 1,700 each, so review would be rubber stamping. Route low confidence and high impact cases to people with enough time, sample the rest, show reasons and evidence, seed test cases, watch override rates, and give applicants a human appeal", "Remove the humans", "Hire one more person"], "a": 1, "hint": "Real review needs time.", "why": "Design the work."}], "calc": [{"lv": "e", "q": "5,000 cases a day and 3 reviewers. Roughly how many cases each? Round to the nearest whole number.", "ans": "1667", "hint": "Divide.", "steps": ["5,000 / 3.", "= 1666.7.", "<span class=\"eq\">1667 cases each<\/span>"], "tol": 1}, {"lv": "e", "q": "An 8 hour shift is 480 minutes. At 1,667 cases, how many minutes per case? Give 2 decimals.", "ans": "0.29", "hint": "Divide.", "steps": ["480 / 1,667.", "= 0.288.", "<span class=\"eq\">0.29 minutes, about 17 seconds<\/span>"], "tol": 0.005}, {"lv": "m", "q": "If only 10 percent of 5,000 cases are routed to humans, how many cases is that?", "ans": "500", "hint": "Multiply.", "steps": ["5,000 &times; 0.10.", "= 500.", "<span class=\"eq\">500<\/span>"]}, {"lv": "m", "q": "Reviewers changed 3 of 500 AI decisions. What is the override rate in percent?", "ans": "0.6", "hint": "3 / 500 &times; 100.", "steps": ["3 / 500 = 0.006.", "&times; 100.", "<span class=\"eq\">0.6 percent, worth a check<\/span>"], "tol": 0.001}, {"lv": "h", "q": "The AI is wrong on 40 of 1,000 cases. A biased reviewer catches 30 percent of those. How many errors get through?", "ans": "28", "hint": "Errors times miss rate.", "steps": ["40 &times; 0.7.", "= 28.", "<span class=\"eq\">28<\/span>"]}, {"lv": "h", "q": "With routing, 32 of the 40 errors reach a careful reviewer who catches 85 percent. The other 8 pass. Errors through?", "ans": "12.8", "hint": "Missed routed plus unrouted.", "steps": ["32 &times; 0.15 = 4.8.", "4.8 + 8.", "<span class=\"eq\">12.8, less than half of 28<\/span>"], "tol": 0.01}], "assign": [{"id": "rt", "lv": "e", "title": "Route by confidence", "task": "<p>Write <code>route(conf, threshold, high_impact)<\/code>. Return \"human\" if conf is below threshold or high_impact is True, otherwise \"auto\".<\/p>", "starter": "def route(conf, threshold, high_impact):\n    # your code here\n    pass\n", "tests": [{"call": "route(0.95, 0.9, False)", "want": "auto"}, {"call": "route(0.5, 0.9, False)", "want": "human"}, {"call": "route(0.99, 0.9, True)", "want": "human"}], "solution": "def route(conf, threshold, high_impact):\n    return \"human\" if conf < threshold or high_impact else \"auto\"\n", "hint": "Two reasons to send to a human.", "why": "<p>Also sample some automatic cases for quality checks.<\/p>"}, {"id": "ov", "lv": "m", "title": "Override rate", "task": "<p>Write <code>override_rate(log)<\/code>. log is a list of (ai_decision, final_decision) pairs. Return the share where they differ, rounded to 3 decimals. Return 0.0 for an empty log.<\/p>", "starter": "def override_rate(log):\n    # your code here\n    pass\n", "tests": [{"call": "override_rate([(\"a\", \"a\"), (\"a\", \"b\")])", "want": 0.5}, {"call": "override_rate([])", "want": 0.0}, {"call": "override_rate([(\"x\", \"x\")] * 999 + [(\"x\", \"y\")])", "want": 0.001}], "solution": "def override_rate(log):\n    if not log:\n        return 0.0\n    return round(sum(1 for a, f in log if a != f) / len(log), 3)\n", "hint": "Count pairs that differ.", "why": "<p>Near zero is a prompt to look closer, not proof of a problem.<\/p>"}], "must": [["What", "Real control: understand, watch, override, stop. Dutch benefits scandal (government resigned January 2021), Robodebt (Royal Commission July 2023)."], ["Automation bias", "Over trust in machines, worse under load (Parasuraman and Manzey 2010). Uber Tempe 2018, UK grading algorithm 2020."], ["Roles", "In the loop approves each case, on the loop supervises, in command decides use. Pick from the harm."], ["Design", "Confidence and impact routing, evidence on screen, seeded cases, override rate monitoring, appeals, stop button."], ["Law", "EU AI Act Article 14 oversight, Article 26 deployers, Article 4 AI literacy (2 February 2025), GDPR Article 22."]], "summary": "<p>A human check only works if the person has time, information, training and the power to say no. Design for that and measure it.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"route": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.cases": "[('loan 1', 0.97), ('loan 2', 0.55), ('loan 3', 0.91), ('loan 4', 0.62), ('loan 5', 0.99)]"}}, {"l": 5, "ev": "line", "d": {"G.THRESHOLD": "0.9"}}, {"l": 6, "ev": "line", "d": {"G.name": "'loan 1'", "G.conf": "0.97"}}, {"l": 7, "ev": "line", "d": {"G.where": "'automatic, with sampling'"}}, {"l": 5, "ev": "line", "o": "loan 1 0.97 -> automatic, with sampling\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'loan 2'", "G.conf": "0.55"}}, {"l": 7, "ev": "line", "d": {"G.where": "'human review'"}}, {"l": 5, "ev": "line", "o": "loan 2 0.55 -> human review\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'loan 3'", "G.conf": "0.91"}}, {"l": 7, "ev": "line", "d": {"G.where": "'automatic, with sampling'"}}, {"l": 5, "ev": "line", "o": "loan 3 0.91 -> automatic, with sampling\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'loan 4'", "G.conf": "0.62"}}, {"l": 7, "ev": "line", "d": {"G.where": "'human review'"}}, {"l": 5, "ev": "line", "o": "loan 4 0.62 -> human review\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'loan 5'", "G.conf": "0.99"}}, {"l": 7, "ev": "line", "d": {"G.where": "'automatic, with sampling'"}}, {"l": 5, "ev": "line", "o": "loan 5 0.99 -> automatic, with sampling\n"}, {"l": 5, "ev": "return"}], "tail": "", "err": null, "cut": false}, "override": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.log": "[('approve', 'approve'), ('approve', 'approve'), ('approve', 'approve'), ('approve', 'a..."}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fec739e0700>"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.ai": "'approve'", "L.final": "'approve'"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.ai": "'decline'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.ai": "'approve'"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"G.changed": "1", "L..0": null, "L.ai": null, "L.final": null}}, {"l": 6, "ev": "line", "d": {"G.rate": "0.005"}}, {"l": 7, "ev": "line", "o": "override rate: 0.005\n"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "o": "Warning: reviewers almost never disagree. Check for rubber stamping, workload and training.\n"}], "tail": "", "err": null, "cut": false}, "seeded": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.reviews": "{'Asha': [True, True, False, True], 'Ben': [False, False, False, True]}"}}, {"l": 5, "ev": "line", "d": {"G.name": "'Asha'", "G.caught": "[True, True, False, True]"}}, {"l": 6, "ev": "line", "d": {"G.share": "0.75"}}, {"l": 4, "ev": "line", "o": "Asha caught 75% of seeded errors \n"}, {"l": 5, "ev": "line", "d": {"G.name": "'Ben'", "G.caught": "[False, False, False, True]"}}, {"l": 6, "ev": "line", "d": {"G.share": "0.25"}}, {"l": 4, "ev": "line", "o": "Ben caught 25% of seeded errors -> refresher training\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

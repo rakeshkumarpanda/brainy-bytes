@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairness and bias: measuring and reducing unfair outcomes · AI Security and Responsible AI</title>
+<meta name="description" content="AI fairness, bias, discrimination, demographic parity, four fifths rule, impact ratio, equal opportunity, equalised odds, COMPAS, Gender Shades, Amazon recruiting, NYC Local Law 144, Fairlearn, AIF360, reweighing, EU AI Act Article 10">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=resp">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=resp" target="_top">AI Security and Responsible AI</a><span>›</span><span>Responsible AI in practice</span><span>›</span><span>Step 1: Fair, explainable and documented</span><span>›</span><span>Fairness and bias</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Responsible AI in practice</div>
+    <h1>Fairness and bias: measuring and reducing unfair outcomes</h1>
+    <p class="lead">Real cases of biased AI, where bias comes from, how to measure it with impact ratios and true positive rates, why fairness metrics conflict, and how to reduce bias in data, training and decisions.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">2 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-fair" data-topic="cheatsheet" data-h="as-fair">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What fairness and bias mean for AI</span></a></li><li><a href="#where" data-l="where"><span class="n">2</span><span class="t">Where bias comes from</span></a></li><li><a href="#measure" data-l="measure"><span class="n">3</span><span class="t">How to measure fairness</span></a></li><li><a href="#tradeoff" data-l="tradeoff"><span class="n">4</span><span class="t">Why you cannot have every fairness at once</span></a></li><li><a href="#fix" data-l="fix"><span class="n">5</span><span class="t">How to reduce bias</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What fairness and bias mean for AI</h2>
+<div class="vt-talk" hidden>An AI system is unfair when it treats people worse because of who they are, such as their gender, caste, religion, skin colour, age or disability, rather than what matters for the decision. This is not just a theory. In 2018 Reuters reported that Amazon dropped a recruiting model that had learned to mark down CVs containing the word “women’s”. The same year the Gender Shades study found commercial face analysis tools made errors of up to about 35 percent for darker skinned women, but under 1 percent for lighter skinned men. In 2019 a study in Science showed that a US health algorithm used past spending as a stand in for health need, so Black patients had to be sicker than white patients to get the same score.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Bias is a systematic difference in how a model treats groups of people. Fairness is the work of measuring that difference and reducing it to an acceptable, justified level.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Unfair models harm real people at scale, break equality and anti discrimination laws, and destroy trust in the organisation that uses them.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Find where bias enters, measure it with the right fairness metric for the decision, fix it at the data, the model or the threshold, and keep watching after launch.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>A biased model repeats past unfairness thousands of times a day, quietly, and with an air of objectivity. People may not even know a model judged them, so they cannot complain.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Where bias comes from</h2>
+<div class="vt-talk" hidden>Bias can enter at every stage, which is why one check at the end is not enough. Suresh and Guttag (2021) describe the main sources. Historical bias is when the world itself was unfair, so even perfect data copies the unfairness. Representation bias is when some groups are missing or rare in the data. Measurement bias is when the thing you measure is a poor stand in for what you care about, like spending for health need. Aggregation bias is when one model is forced to fit groups that behave differently. Evaluation bias is when the test set does not represent everyone. Deployment bias is when a model is used for a purpose or a population it was not built for.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Source</th><th>Plain meaning</th><th>Everyday example</th></tr></thead><tbody><tr><td>Historical</td><td>The past was unfair</td><td>Old hiring data with few women in tech roles</td></tr><tr><td>Representation</td><td>Some groups barely in the data</td><td>Face photos mostly of lighter skinned men</td></tr><tr><td>Measurement</td><td>A poor stand in for the real goal</td><td>Medical spending used for medical need</td></tr><tr><td>Aggregation</td><td>One model for groups that differ</td><td>One blood sugar model for all ethnic groups</td></tr><tr><td>Evaluation</td><td>Test set misses people</td><td>Speech model tested only on one accent</td></tr><tr><td>Deployment</td><td>Used where it does not fit</td><td>A city model reused in villages</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Removing the protected column, such as gender, does not remove bias. Other columns like name, college or postcode can act as proxies and carry the same signal.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="measure" data-l="measure" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>How to measure fairness</h2>
+<div class="vt-talk" hidden>There are several fairness metrics, and each answers a different question. Demographic parity asks whether each group is selected at the same rate. In US hiring, the 1978 Uniform Guidelines use the four fifths rule: if one group’s selection rate is below 80 percent of the highest group’s rate, that is a warning sign of adverse impact. New York City’s Local Law 144, enforced from 5 July 2023, requires a yearly independent bias audit with such impact ratios for automated hiring tools. Equal opportunity, from Hardt and colleagues (2016), asks whether qualified people in each group are selected at the same rate, which means equal true positive rates. Equalised odds also asks for equal false positive rates.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Impact ratio</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">impact ratio = <span class="fr"><span>selection rate of the lower group</span><span>selection rate of the highest group</span></span></div><div class="fx-n">Below 0.8 fails the four fifths rule and needs a closer look.</div></div>
+<div class="fx"><div class="fx-h"><span>Equal opportunity gap</span></div><div class="fx-b">gap = TPR<sub>A</sub> &minus; TPR<sub>B</sub></div><div class="fx-n">TPR is the share of truly qualified people the model picks. Near 0 is fair by this measure.</div></div>
+<div class="cvz" data-viz="asfair"></div>
+<div class="cv-code" data-k="rates"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-fair/rates.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 rates.py</code>.</span></div>
+<div class="cv-code" data-k="eqopp"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-fair/eqopp.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 eqopp.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tradeoff" data-l="tradeoff" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Why you cannot have every fairness at once</h2>
+<div class="vt-talk" hidden>In 2016 ProPublica studied COMPAS, a tool used in US courts to predict reoffending. It found that Black defendants who did not reoffend were almost twice as likely as white defendants to be wrongly labelled high risk. The tool’s maker replied that its scores were equally accurate for both groups. Both were right about different metrics. Kleinberg and colleagues (2016) and Chouldechova (2017) proved that when groups have different base rates, a model cannot satisfy calibration and equal error rates at the same time, except in special cases. So fairness is a choice, not a single number. The team must decide which harm matters most for this decision, write down why, and involve the people affected.</div>
+<div class="vs"><div class="vs-h">Picking a fairness metric</div><div class="tw"><table class="cvt "><thead><tr><th>Decision</th><th>Main worry</th><th>Metric to lead with</th></tr></thead><tbody><tr><td>Job shortlist</td><td>Qualified people from a group are missed</td><td>Equal opportunity, impact ratio</td></tr><tr><td>Loan approval</td><td>Scores mean different things for different groups</td><td>Calibration by group, plus error rates</td></tr><tr><td>Fraud alerts</td><td>Innocent people from one group are flagged more</td><td>Equal false positive rates</td></tr><tr><td>Medical screening</td><td>Sick people from a group are missed</td><td>Equal true positive rates</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Choose the metric from the harm, write the reason down, and report more than one number.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fix" data-l="fix" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>How to reduce bias</h2>
+<div class="vt-talk" hidden>Fixes come in three places. Before training, fix the data: collect more from missing groups, check labels, and reweigh records so that groups and outcomes are balanced, as Kamiran and Calders proposed in 2012. During training, add a fairness constraint so the model is penalised for unfair gaps. After training, adjust decision thresholds or review borderline cases by hand. Each choice has legal and ethical limits, so involve your legal team. The EU AI Act, Article 10, requires providers of high risk systems to examine their data for possible biases and take measures to detect, prevent and reduce them.</div>
+<div class="cv-code" data-k="reweigh"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-fair/reweigh.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 reweigh.py</code>.</span></div>
+<div class="ga-setup"><b>Set it up: Fairness checks with Fairlearn</b><ol><li><b>Install</b> <code>pip install fairlearn scikit-learn</code></li><li><b>Measure</b> Use <code>MetricFrame</code> with your metric, true labels, predictions and the sensitive feature to see each group’s numbers.</li><li><b>Compare</b> Read <code>.by_group</code> and <code>.difference()</code> to find the gap.</li><li><b>Mitigate</b> Try <code>ThresholdOptimizer</code> or <code>ExponentiatedGradient</code> and compare accuracy and gaps.</li><li><b>Alternative</b> IBM’s AIF360 toolkit offers similar metrics and reweighing.</li></ol></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Data review</td><td>Find missing groups and proxies</td><td>Before training</td></tr><tr><td>Reweighing or resampling</td><td>Balances groups and outcomes</td><td>Data preparation</td></tr><tr><td>Fairness constraints</td><td>Penalises gaps while learning</td><td>Training</td></tr><tr><td>Threshold review</td><td>Checks gaps at the decision point</td><td>After training</td></tr><tr><td>Bias audit and monitoring</td><td>Repeats the measures on live data</td><td>In production</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt as-law"><thead><tr><th>When</th><th>What happened or applies</th></tr></thead><tbody><tr><td>1978</td><td>US Uniform Guidelines on Employee Selection Procedures, four fifths rule</td></tr><tr><td>5 July 2023</td><td>New York City Local Law 144 enforcement starts, yearly bias audits for hiring tools</td></tr><tr><td>2024 onward</td><td>EU AI Act Article 10, data governance and bias checks for high risk systems</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that AI can treat groups unfairly. A student measures selection rates and true positive rates for each group. A professional chooses metrics from the harm, runs audits and mitigations, and reports them. An expert designs fairness programs, handles trade offs with affected communities and lawyers, and researches new methods.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>AI can be unfair to groups of people, and it can learn this from old data.</p></div><div class="ld-p" data-ld="college" hidden><p>Selection rates, the four fifths rule, true positive rates by group.</p></div><div class="ld-p" data-ld="masters" hidden><p>Bias sources, metric choice, Fairlearn, reweighing, audits, monitoring.</p></div><div class="ld-p" data-ld="research" hidden><p>Impossibility results, intersectional fairness, causal fairness, community involvement.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Spot unfair outcomes.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Measure and fix gaps.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run fairness programs.</div></div></div>
+<details class="deep"><summary>Going deeper: intersectional fairness</summary><div class="deep-b"><p>A model can look fair for women overall and for darker skinned people overall, yet be very unfair for darker skinned women. Gender Shades showed exactly this. Always check combinations of groups where you have enough data.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Real harm</b>: Amazon recruiting (2018), Gender Shades (2018), COMPAS (2016), a US health algorithm (2019).</li><li><b>Sources</b>: historical, representation, measurement, aggregation, evaluation, deployment. Proxies carry bias.</li><li><b>Measure</b>: impact ratio and the four fifths rule, equal opportunity, equalised odds, calibration.</li><li><b>Trade off</b>: different base rates mean not all metrics can match. Choose from the harm, write it down.</li><li><b>Fix</b>: data, training or threshold, then audit and monitor. NYC LL 144, EU AI Act Article 10.</li></ol><p class="rc-next"><b>Next:</b> Responsible AI in practice 1.2: explainability.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute an impact ratio and a true positive rate.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-fair/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-fair/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./as-explain.html" data-topic="as-explain"><small>Next topic</small><b>Explainability</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-fair", "topic": "as-fair", "subject": "ai-security", "title": "Fairness and bias: measuring and reducing unfair outcomes", "codes": {"rates": {"src": "# Selection rate for each group, and the impact ratio used by the four fifths rule\npicked = {\"group A\": (30, 100), \"group B\": (18, 100)}     # (selected, applicants)\n\nrates = {g: s / n for g, (s, n) in picked.items()}\nfor g, r in rates.items():\n    print(g, \"selection rate:\", r)\nratio = min(rates.values()) / max(rates.values())\nprint(\"impact ratio:\", round(ratio, 2))\nprint(\"passes the four fifths rule:\", ratio >= 0.8)", "stdin": "", "out": "group A selection rate: 0.3\ngroup B selection rate: 0.18\nimpact ratio: 0.6\npasses the four fifths rule: False"}, "eqopp": {"src": "# Equal opportunity: among people who really are qualified, does each group get picked at the same rate?\npeople = [  # (group, really qualified, model picked)\n    (\"A\", 1, 1), (\"A\", 1, 1), (\"A\", 1, 0), (\"A\", 0, 0), (\"A\", 0, 1),\n    (\"B\", 1, 1), (\"B\", 1, 0), (\"B\", 1, 0), (\"B\", 0, 0), (\"B\", 0, 0),\n]\n\ndef true_positive_rate(group):\n    qualified = [p for p in people if p[0] == group and p[1] == 1]\n    return sum(p[2] for p in qualified) / len(qualified)\n\na, b = true_positive_rate(\"A\"), true_positive_rate(\"B\")\nprint(\"TPR group A:\", round(a, 2), \" TPR group B:\", round(b, 2))\nprint(\"equal opportunity gap:\", round(a - b, 2))", "stdin": "", "out": "TPR group A: 0.67  TPR group B: 0.33\nequal opportunity gap: 0.33"}, "reweigh": {"src": "# Reweighing (Kamiran and Calders 2012): give each (group, label) cell the weight that makes group and label independent\ncounts = {(\"A\", 1): 40, (\"A\", 0): 20, (\"B\", 1): 10, (\"B\", 0): 30}\ntotal = sum(counts.values())\ngroup = {g: sum(v for (gg, _), v in counts.items() if gg == g) for g in \"AB\"}\nlabel = {y: sum(v for (_, yy), v in counts.items() if yy == y) for y in (0, 1)}\n\nfor (g, y), n in counts.items():\n    expected = group[g] * label[y] / total\n    print(g, y, \"weight:\", round(expected / n, 2))", "stdin": "", "out": "A 1 weight: 0.75\nA 0 weight: 1.5\nB 1 weight: 2.0\nB 0 weight: 0.67"}}, "quiz": [{"lv": "e", "q": "A model is unfair when it", "o": ["Is slow", "Treats people worse because of who they are rather than what matters", "Uses Python", "Has many layers"], "a": 1, "hint": "Group based harm.", "why": "Measure it per group."}, {"lv": "e", "q": "Why did Amazon drop its recruiting model?", "o": ["It was too slow", "It marked down CVs mentioning “women’s”", "It cost too much", "It had no data"], "a": 1, "hint": "Reuters, 2018.", "why": "Historical bias."}, {"lv": "e", "q": "Removing the gender column always removes gender bias.", "o": ["True", "False, other columns can act as proxies"], "a": 1, "hint": "Proxies.", "why": "Names, colleges, postcodes."}, {"lv": "m", "q": "The four fifths rule flags a problem when", "o": ["Selection rates are equal", "A group’s selection rate is below 80 percent of the highest group’s", "Accuracy is 80 percent", "There are five groups"], "a": 1, "hint": "Ratio below 0.8.", "why": "US Uniform Guidelines, 1978."}, {"lv": "m", "q": "Equal opportunity compares", "o": ["Selection rates overall", "True positive rates across groups", "Training time", "Model size"], "a": 1, "hint": "Qualified people picked.", "why": "Hardt et al., 2016."}, {"lv": "m", "q": "Using medical spending as a stand in for health need is", "o": ["Historical bias", "Measurement bias", "Evaluation bias", "No bias"], "a": 1, "hint": "Poor stand in.", "why": "Science, 2019."}, {"lv": "m", "q": "NYC Local Law 144 requires", "o": ["Free AI", "Yearly independent bias audits for automated hiring tools", "Banning AI", "Open source models"], "a": 1, "hint": "Hiring tools.", "why": "Enforced from 5 July 2023."}, {"lv": "h", "q": "COMPAS shows that", "o": ["Fairness is one number", "Different fairness metrics can conflict when base rates differ", "Models are always fair", "Courts never use AI"], "a": 1, "hint": "Both sides were right on different metrics.", "why": "Kleinberg 2016, Chouldechova 2017."}, {"lv": "h", "q": "Reweighing works by", "o": ["Deleting a group", "Giving each group and label combination a weight so they look independent", "Changing the model size", "Adding noise to outputs"], "a": 1, "hint": "Balance before training.", "why": "Kamiran and Calders, 2012."}, {"lv": "h", "q": "Gender Shades showed the value of", "o": ["Faster GPUs", "Checking combinations of groups, not each group alone", "Bigger models", "Removing tests"], "a": 1, "hint": "Intersectional.", "why": "Darker skinned women had the most errors."}, {"lv": "x", "q": "Interview: your bank’s loan model approves 50 percent of men and 35 percent of women. What do you do?", "o": ["Ignore it", "Compute the impact ratio (0.7, below 0.8), check whether qualified applicants are approved at equal rates, look for proxies and data gaps, test mitigations such as reweighing or threshold review with legal advice, document the choice, and monitor after the fix", "Delete the gender column only", "Approve everyone"], "a": 1, "hint": "Measure, explain, fix, monitor.", "why": "Write down the reasoning."}], "calc": [{"lv": "e", "q": "Group A: 30 of 100 selected. What is the selection rate?", "ans": "0.3", "hint": "Divide.", "steps": ["30 / 100.", "= 0.3.", "<span class=\"eq\">0.3<\/span>"], "tol": 0.001}, {"lv": "e", "q": "Group B: 18 of 100 selected. Impact ratio against group A (0.3)?", "ans": "0.6", "hint": "Lower over higher.", "steps": ["0.18 / 0.3.", "= 0.6.", "<span class=\"eq\">0.6, fails the four fifths rule<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Group A rate is 0.5. What is the lowest rate for group B that passes the four fifths rule?", "ans": "0.4", "hint": "0.8 times the top rate.", "steps": ["0.8 &times; 0.5.", "= 0.4.", "<span class=\"eq\">0.4<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Of 40 qualified people in group B, the model picks 26. What is the TPR?", "ans": "0.65", "hint": "Picked over qualified.", "steps": ["26 / 40.", "= 0.65.", "<span class=\"eq\">0.65<\/span>"], "tol": 0.001}, {"lv": "h", "q": "TPR is 0.8 for group A and 0.65 for group B. Equal opportunity gap in percentage points?", "ans": "15", "hint": "Subtract, then times 100.", "steps": ["0.8 &minus; 0.65 = 0.15.", "&times; 100.", "<span class=\"eq\">15 points<\/span>"], "tol": 0.01}, {"lv": "h", "q": "Reweighing: 100 records, group A 60, label 1 has 50, cell (A, 1) has 40. Weight = (60 &times; 50 / 100) / 40?", "ans": "0.75", "hint": "Expected over actual.", "steps": ["60 &times; 50 / 100 = 30.", "30 / 40.", "<span class=\"eq\">0.75<\/span>"], "tol": 0.001}], "assign": [{"id": "ratio", "lv": "e", "title": "Compute an impact ratio", "task": "<p>Write <code>impact_ratio(rates)<\/code>. rates is a dict of group to selection rate. Return the lowest rate divided by the highest, rounded to 2 decimals. If the highest rate is 0, return 1.0.<\/p>", "starter": "def impact_ratio(rates):\n    # your code here\n    pass\n", "tests": [{"call": "impact_ratio({\"A\": 0.3, \"B\": 0.18})", "want": 0.6}, {"call": "impact_ratio({\"A\": 0.5, \"B\": 0.5, \"C\": 0.45})", "want": 0.9}, {"call": "impact_ratio({\"A\": 0, \"B\": 0})", "want": 1.0}], "solution": "def impact_ratio(rates):\n    hi = max(rates.values())\n    if hi == 0:\n        return 1.0\n    return round(min(rates.values()) / hi, 2)\n", "hint": "min and max over rates.values().", "why": "<p>Below 0.8 is a warning sign, not automatic proof of discrimination.<\/p>"}, {"id": "tpr", "lv": "m", "title": "True positive rate", "task": "<p>Write <code>tpr(y_true, y_pred)<\/code>. Both are lists of 0 and 1. Return the share of true 1s that were predicted 1, rounded to 2 decimals. Return 0.0 if there are no true 1s.<\/p>", "starter": "def tpr(y_true, y_pred):\n    # your code here\n    pass\n", "tests": [{"call": "tpr([1, 1, 0, 1], [1, 0, 1, 1])", "want": 0.67}, {"call": "tpr([0, 0], [1, 1])", "want": 0.0}, {"call": "tpr([1, 1], [1, 1])", "want": 1.0}], "solution": "def tpr(y_true, y_pred):\n    pos = [p for t, p in zip(y_true, y_pred) if t == 1]\n    if not pos:\n        return 0.0\n    return round(sum(pos) / len(pos), 2)\n", "hint": "Keep predictions where the truth is 1.", "why": "<p>Compute it for each group and compare.<\/p>"}], "must": [["Real harm", "Amazon recruiting (Reuters 2018), Gender Shades (2018), COMPAS (ProPublica 2016), US health algorithm (Science 2019)."], ["Sources", "Historical, representation, measurement, aggregation, evaluation, deployment bias. Dropping a column leaves proxies."], ["Metrics", "Impact ratio with the four fifths rule (1978), equal opportunity (TPR), equalised odds, calibration."], ["Trade off", "With different base rates, calibration and equal error rates cannot both hold. Choose from the harm and document it."], ["Fix and law", "Reweighing, constraints, thresholds, audits (Fairlearn, AIF360). NYC LL 144 (July 2023), EU AI Act Article 10."]], "summary": "<p>Count outcomes for every group, ask which mistake hurts most, fix the data or the decision, and keep checking after launch.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"rates": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.picked": "{'group A': (30, 100), 'group B': (18, 100)}"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rates": "{'group A': 0.3, 'group B': 0.18}"}}, {"l": 6, "ev": "line", "d": {"G.g": "'group A'", "G.r": "0.3"}}, {"l": 5, "ev": "line", "o": "group A selection rate: 0.3\n"}, {"l": 6, "ev": "line", "d": {"G.g": "'group B'", "G.r": "0.18"}}, {"l": 5, "ev": "line", "o": "group B selection rate: 0.18\n"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.ratio": "0.6"}}, {"l": 9, "ev": "line", "o": "impact ratio: 0.6\n"}, {"l": 9, "ev": "return", "o": "passes the four fifths rule: False\n"}], "tail": "", "err": null, "cut": false}, "eqopp": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 7, "ev": "line", "d": {"G.people": "[('A', 1, 1), ('A', 1, 1), ('A', 1, 0), ('A', 0, 0), ('A', 0, 1), ('B', 1, 1), ('B', 1,..."}}, {"l": 11, "ev": "line", "d": {"G.true_positive_rate": "<function true_positive_rate>"}}, {"l": 7, "ev": "call", "s": ["module", "true_positive_rate()"], "d": {"L.group": "'A'"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 1, 1)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 1, 0)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 0, 0)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 0, 1)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 1, 1)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 1, 0)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 0, 0)"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.qualified": "[('A', 1, 1), ('A', 1, 1), ('A', 1, 0)]", "L.p": null}}, {"l": 9, "ev": "call", "s": ["module", "true_positive_rate()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f4d3a5e0700>", "L.group": null, "L.qualified": null}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.p": "('A', 1, 1)"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.p": "('A', 1, 0)"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "return", "s": ["module", "true_positive_rate()"], "d": {"L.group": "'A'", "L.qualified": "[('A', 1, 1), ('A', 1, 1), ('A', 1, 0)]", "L..0": null, "L.p": null}}, {"l": 7, "ev": "call", "d": {"L.group": "'B'", "L.qualified": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 1, 1)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 1, 0)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 0, 0)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('A', 0, 1)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 1, 1)"}}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 1, 0)"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.p": "('B', 0, 0)"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.qualified": "[('B', 1, 1), ('B', 1, 0), ('B', 1, 0)]", "L.p": null}}, {"l": 9, "ev": "call", "s": ["module", "true_positive_rate()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f4d3a5e0700>", "L.group": null, "L.qualified": null}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.p": "('B', 1, 1)"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.p": "('B', 1, 0)"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "return", "s": ["module", "true_positive_rate()"], "d": {"L.group": "'B'", "L.qualified": "[('B', 1, 1), ('B', 1, 0), ('B', 1, 0)]", "L..0": null, "L.p": null}}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.a": "0.6666666666666666", "G.b": "0.3333333333333333", "L.group": null, "L.qualified": null}}, {"l": 13, "ev": "line", "o": "TPR group A: 0.67  TPR group B: 0.33\n"}, {"l": 13, "ev": "return", "o": "equal opportunity gap: 0.33\n"}], "tail": "", "err": null, "cut": false}, "reweigh": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.counts": "{('A', 1): 40, ('A', 0): 20, ('B', 1): 10, ('B', 0): 30}"}}, {"l": 4, "ev": "line", "d": {"G.total": "100"}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7f83ba13d0d0>", "L.g": "'A'"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.gg": "'A'", "L._": "1", "L.v": "40"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L._": "0", "L.v": "20"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.gg": "'B'", "L._": "1", "L.v": "10"}}, {"l": 4, "ev": "line", "d": {"L._": "0", "L.v": "30"}}, {"l": 4, "ev": "return"}, {"l": 4, "ev": "line", "s": ["module"], "d": {"L..0": null, "L.gg": null, "L._": null, "L.v": null, "L.g": null}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7f83ba13d0d0>", "L.g": "'B'"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.gg": "'A'", "L._": "1", "L.v": "40"}}, {"l": 4, "ev": "line", "d": {"L._": "0", "L.v": "20"}}, {"l": 4, "ev": "return", "d": {"L.gg": "'B'", "L._": "1", "L.v": "10"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L._": "0", "L.v": "30"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 4, "ev": "line", "s": ["module"], "d": {"L..0": null, "L.gg": null, "L._": null, "L.v": null, "L.g": null}}, {"l": 5, "ev": "line", "d": {"G.group": "{'A': 60, 'B': 40}"}}, {"l": 5, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7f83ba13d0d0>", "L.y": "0"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L._": "'A'", "L.yy": "1", "L.v": "40"}}, {"l": 5, "ev": "return", "d": {"L.yy": "0", "L.v": "20"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L._": "'B'", "L.yy": "1", "L.v": "10"}}, {"l": 5, "ev": "return", "d": {"L.yy": "0", "L.v": "30"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"L..0": null, "L._": null, "L.yy": null, "L.v": null, "L.y": null}}, {"l": 5, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<dict_itemiterator object at 0x7f83ba13d0d0>", "L.y": "1"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L._": "'A'", "L.yy": "1", "L.v": "40"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.yy": "0", "L.v": "20"}}, {"l": 5, "ev": "return", "d": {"L._": "'B'", "L.yy": "1", "L.v": "10"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.yy": "0", "L.v": "30"}}, {"l": 5, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"L..0": null, "L._": null, "L.yy": null, "L.v": null, "L.y": null}}, {"l": 7, "ev": "line", "d": {"G.label": "{0: 50, 1: 50}"}}, {"l": 8, "ev": "line", "d": {"G.g": "'A'", "G.y": "1", "G.n": "40"}}, {"l": 9, "ev": "line", "d": {"G.expected": "30.0"}}, {"l": 7, "ev": "line", "o": "A 1 weight: 0.75\n"}, {"l": 8, "ev": "line", "d": {"G.y": "0", "G.n": "20"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "o": "A 0 weight: 1.5\n"}, {"l": 8, "ev": "line", "d": {"G.g": "'B'", "G.y": "1", "G.n": "10"}}, {"l": 9, "ev": "line", "d": {"G.expected": "20.0"}}, {"l": 7, "ev": "line", "o": "B 1 weight: 2.0\n"}, {"l": 8, "ev": "line", "d": {"G.y": "0", "G.n": "30"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "o": "B 0 weight: 0.67\n"}, {"l": 7, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

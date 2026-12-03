@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The secure AI lifecycle: from design to retirement · AI Security and Responsible AI</title>
+<meta name="description" content="secure AI lifecycle, shift left, secure by design, NCSC CISA guidelines for secure AI system development, Google SAIF, UK AI Cyber Security Code of Practice, AI data security, MLSecOps, security gates, threat model, secure templates, decommissioning">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ops">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ops" target="_top">AI Security and Responsible AI</a><span>›</span><span>Testing, operations and careers</span><span>›</span><span>Step 2: Running AI safely</span><span>›</span><span>Secure AI lifecycle</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Testing, operations and careers</div>
+    <h1>The secure AI lifecycle: from design to retirement</h1>
+    <p class="lead">How to build security into every stage of an AI system using the NCSC and CISA guidelines, Google SAIF and the UK Code of Practice, with gates, MLSecOps automation, secure templates and clean retirement.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-sdlc" data-topic="cheatsheet" data-h="as-sdlc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a secure AI lifecycle is</span></a></li><li><a href="#frameworks" data-l="frameworks"><span class="n">2</span><span class="t">The main frameworks</span></a></li><li><a href="#gates" data-l="gates"><span class="n">3</span><span class="t">Security gates stage by stage</span></a></li><li><a href="#culture" data-l="culture"><span class="n">4</span><span class="t">People and process</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What a secure AI lifecycle is</h2>
+<div class="vt-talk" hidden>Security that is added at the end is expensive and weak. A secure lifecycle builds it into every stage: design, data, building and training, testing, deployment, and operation. This idea, often called shifting left, is old in software, and it matters even more for AI because problems in data or design get baked into a trained model and can be costly to remove. Several groups have written guidance. Google published its Secure AI Framework (SAIF) in June 2023. On 27 November 2023 the UK NCSC and US CISA published Guidelines for secure AI system development, co-sealed by agencies from 18 countries. The UK published an AI Cyber Security Code of Practice on 31 January 2025.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A secure AI lifecycle puts security and safety checks into every stage of building and running an AI system, from design to retirement.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Problems found early are far cheaper to fix, and many AI problems, such as poisoned data or an over powered agent design, cannot be patched easily later.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use a recognised framework, add gates at each stage, automate checks in the pipeline (MLSecOps), and keep feeding lessons from operation back into design.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>If security only appears at launch, the threat model is missing, data sources are unknown, the agent already has too many permissions, and the fix means retraining or redesign under deadline pressure.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="frameworks" data-l="frameworks" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The main frameworks</h2>
+<div class="vt-talk" hidden>The NCSC and CISA guidelines group advice into four areas: secure design (understand risks and threat model, design for security), secure development (supply chain, documentation, managing technical debt), secure deployment (protect infrastructure and models, incident plans, responsible release), and secure operation and maintenance (monitoring, updates, information sharing). Google’s SAIF has six core elements, including extending strong security foundations to AI, extending detection and response, automating defences, harmonising platform controls, adapting controls with faster feedback loops, and putting AI risks in business context. The UK Code of Practice sets 13 principles across the lifecycle for developers and operators. In May 2025 CISA and partner agencies added joint guidance on securing the data used to train and run AI. The OWASP AI Exchange collects open guidance and maps it to standards.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Framework</th><th>From</th><th>Shape</th></tr></thead><tbody><tr><td>Guidelines for secure AI system development</td><td>NCSC and CISA, 27 November 2023</td><td>Four areas: design, development, deployment, operation</td></tr><tr><td>Secure AI Framework (SAIF)</td><td>Google, June 2023</td><td>Six core elements</td></tr><tr><td>AI Cyber Security Code of Practice</td><td>UK government, 31 January 2025</td><td>13 principles across the lifecycle</td></tr><tr><td>AI Data Security guidance</td><td>CISA and partners, May 2025</td><td>Protecting training and operating data</td></tr><tr><td>OWASP AI Exchange</td><td>OWASP community</td><td>Open threats and controls, mapped to standards</td></tr></tbody></table></div>
+<div class="cv-code" data-k="mapping"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-sdlc/mapping.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 mapping.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gates" data-l="gates" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Security gates stage by stage</h2>
+<div class="vt-talk" hidden>At design, write a threat model and abuse cases, choose least privilege for any tools, and decide what data the system may touch. At the data stage, verify sources, scan for personal data, and record provenance. At build, pin and verify dependencies and model files, prefer safe formats, and keep secrets out of code and prompts. At test, run security suites, red team findings as regression tests, and the evaluation gate. At deploy, require authentication, rate limits, logging and a rollback plan. In operation, monitor, patch and review. Automating these gates in the pipeline is often called MLSecOps.</div>
+<div class="cvz" data-viz="assdlc"></div>
+<div class="cv-code" data-k="gates"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-sdlc/gates.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 gates.py</code>.</span></div>
+<div class="cv-code" data-k="cost"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-sdlc/cost.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cost.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="culture" data-l="culture" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>People and process</h2>
+<div class="vt-talk" hidden>Tools are not enough. Give data scientists and ML engineers short security training focused on AI risks they will actually meet. Pair every AI project with a security champion. Keep secure templates, such as a starter repository with logging, filters and safe loading already in place, so the easy path is the safe path. Review designs for high risk systems with security and responsible AI experts together, because many problems sit on both sides, such as a data leak that is also a privacy harm. Finally, close the loop: every incident and red team finding should change a template, a test or a gate.</div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Threat model at design</td><td>Finds risks before code exists</td><td>Design review</td></tr><tr><td>Data provenance and scanning</td><td>Stops unknown or personal data entering training</td><td>Data pipeline</td></tr><tr><td>Supply chain checks</td><td>Pins and verifies models and packages</td><td>Build pipeline</td></tr><tr><td>Security and evaluation gates</td><td>Blocks unsafe versions</td><td>CI before release</td></tr><tr><td>Secure templates</td><td>Makes the safe way the easy way</td><td>Platform team</td></tr><tr><td>Lessons loop</td><td>Turns incidents into new tests and gates</td><td>Post incident review</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Threat modelling AI systems: STRIDE, trust boundaries and ATLAS</b><span>How to write the threat model that starts the lifecycle.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-threatmodel" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows security should start at design. A student lists gates for each stage. A professional builds them into pipelines and templates. An expert sets organisation wide AI security standards and contributes to frameworks.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Think about safety and security from the start, not at the end.</p></div><div class="ld-p" data-ld="college" hidden><p>Stage by stage gates, NCSC and CISA four areas, SAIF.</p></div><div class="ld-p" data-ld="masters" hidden><p>MLSecOps pipelines, secure templates, champions, lessons loops.</p></div><div class="ld-p" data-ld="research" hidden><p>Organisation standards, mapping to ISO 42001 and the AI Act, framework work.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Start secure.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Gate every stage.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Set the standard.</div></div></div>
+<details class="deep"><summary>Going deeper: retiring an AI system</summary><div class="deep-b"><p>The lifecycle has an end. When a model is retired, remove its endpoints, revoke its keys and tool permissions, archive or delete its data and logs according to policy, update the inventory, and tell users what replaces it. Forgotten old endpoints are a common way in for attackers.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>What</b>: security in every stage, shift left. Fixing late costs far more.</li><li><b>Frameworks</b>: NCSC and CISA guidelines (27 November 2023, four areas, 18 countries), SAIF (June 2023), UK Code of Practice (31 January 2025, 13 principles), AI Data Security (May 2025), OWASP AI Exchange.</li><li><b>Gates</b>: design threat model, data provenance, build supply chain, test suites and evals, deploy auth and limits, operate monitoring.</li><li><b>People</b>: training, champions, secure templates, joint reviews, lessons loop.</li><li><b>End</b>: retire systems cleanly.</li></ol><p class="rc-next"><b>Next:</b> Testing, operations and careers 2.3: careers and revision.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: find the first failing gate and compute fix cost.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-sdlc/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-sdlc/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-monitor.html" data-topic="as-monitor"><small>Previous topic</small><b>Monitoring and incidents</b></a><a class="next" href="./as-careers.html" data-topic="as-careers"><small>Next topic</small><b>Careers and revision</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-sdlc", "topic": "as-sdlc", "subject": "ai-security", "title": "The secure AI lifecycle: from design to retirement", "codes": {"gates": {"src": "# Security gates in an AI pipeline: each stage lists the checks that must pass before the next stage\npipeline = [\n    (\"design\", {\"threat model\": True, \"abuse cases\": True}),\n    (\"data\", {\"source verified\": True, \"personal data scan\": False}),\n    (\"build\", {\"pinned dependencies\": True, \"safe model format\": True}),\n    (\"test\", {\"security test suite\": True, \"evaluation gate\": True}),\n    (\"deploy\", {\"auth on endpoint\": True, \"rate limits\": True, \"logging\": True}),\n]\nfor stage, checks in pipeline:\n    failed = [c for c, ok in checks.items() if not ok]\n    print(stage.ljust(7), \"PASS\" if not failed else \"BLOCKED by \" + \", \".join(failed))\n    if failed:\n        break", "stdin": "", "out": "design  PASS\ndata    BLOCKED by personal data scan"}, "cost": {"src": "# Why shift left: the later a problem is found, the more it costs to fix (relative units, a common rule of thumb)\nCOST = {\"design\": 1, \"data\": 2, \"build\": 5, \"test\": 10, \"deploy\": 20, \"operate\": 100}\nfound_at = [\"design\", \"test\", \"operate\", \"data\"]\nprint(\"cost of these four fixes:\", sum(COST[s] for s in found_at))\nprint(\"if all were found at design:\", 4 * COST[\"design\"])", "stdin": "", "out": "cost of these four fixes: 113\nif all were found at design: 4"}, "mapping": {"src": "# Map one team's practices to the four areas of the NCSC and CISA guidelines to spot gaps\nareas = {\"secure design\": [\"threat model\", \"abuse cases\"],\n         \"secure development\": [\"supply chain checks\", \"documented data sources\"],\n         \"secure deployment\": [\"endpoint auth\", \"incident plan\"],\n         \"secure operation and maintenance\": [\"monitoring\", \"update process\"]}\nteam_does = {\"threat model\", \"supply chain checks\", \"endpoint auth\", \"monitoring\", \"documented data sources\"}\n\nfor area, practices in areas.items():\n    missing = [p for p in practices if p not in team_does]\n    print(area.ljust(34), \"complete\" if not missing else \"missing: \" + \", \".join(missing))", "stdin": "", "out": "secure design                      missing: abuse cases\nsecure development                 complete\nsecure deployment                  missing: incident plan\nsecure operation and maintenance   missing: update process"}}, "quiz": [{"lv": "e", "q": "Shift left means", "o": ["Move servers", "Do security checks early in the lifecycle", "Use the left hand", "Delay testing"], "a": 1, "hint": "Earlier.", "why": "Cheaper fixes."}, {"lv": "e", "q": "Which document starts a secure AI lifecycle?", "o": ["A press release", "A threat model", "An invoice", "A logo"], "a": 1, "hint": "Design stage.", "why": "With abuse cases."}, {"lv": "e", "q": "MLSecOps means", "o": ["Manual checks only", "Automating security checks in ML pipelines", "A GPU", "A law"], "a": 1, "hint": "Automation.", "why": "Gates in CI."}, {"lv": "m", "q": "The NCSC and CISA guidelines group advice into", "o": ["2 areas", "4 areas: design, development, deployment, operation", "10 areas", "No areas"], "a": 1, "hint": "Four.", "why": "27 November 2023."}, {"lv": "m", "q": "Google’s SAIF was published in", "o": ["June 2023", "2010", "2026", "1999"], "a": 0, "hint": "Mid 2023.", "why": "Six core elements."}, {"lv": "m", "q": "The UK AI Cyber Security Code of Practice has", "o": ["3 principles", "13 principles", "100 principles", "None"], "a": 1, "hint": "Thirteen.", "why": "31 January 2025."}, {"lv": "m", "q": "Why are secure templates useful?", "o": ["They look nice", "They make the safe way the easy way", "They are required by law", "They are faster GPUs"], "a": 1, "hint": "Paved road.", "why": "Logging and filters built in."}, {"lv": "h", "q": "Why is fixing AI problems late often costly?", "o": ["It is not", "Issues in data or design get baked into trained models and need retraining or redesign", "Laws forbid it", "Only cost of coffee"], "a": 1, "hint": "Baked in.", "why": "Shift left."}, {"lv": "h", "q": "When retiring a model you should", "o": ["Leave endpoints running", "Remove endpoints, revoke keys and permissions, handle data and update the inventory", "Delete the inventory", "Nothing"], "a": 1, "hint": "Clean exit.", "why": "Old endpoints are a way in."}, {"lv": "h", "q": "A lessons loop means", "o": ["Repeating mistakes", "Turning incidents and findings into new tests, templates and gates", "Looping music", "A training epoch"], "a": 1, "hint": "Learn and harden.", "why": "Close the loop."}, {"lv": "x", "q": "Interview: design security for a new RAG assistant from day one.", "o": ["Add a firewall at launch", "Threat model with abuse cases, least privilege retrieval and tools, verified document sources with access controls, pinned dependencies and safe formats, security and evaluation gates in CI, authenticated endpoints with rate limits and logging, monitoring and an incident plan, and a lessons loop", "Only encrypt", "Let users decide"], "a": 1, "hint": "Every stage.", "why": "Map to NCSC and CISA areas."}], "calc": [{"lv": "e", "q": "A fix costs 1 unit at design and 100 in operation. How many times more in operation?", "ans": "100", "hint": "Divide.", "steps": ["100 / 1.", "= 100.", "<span class=\"eq\">100 times<\/span>"]}, {"lv": "e", "q": "The NCSC guidelines have 4 areas. A team covers 3. How many missing?", "ans": "1", "hint": "Subtract.", "steps": ["4 − 3.", "= 1.", "<span class=\"eq\">1<\/span>"]}, {"lv": "m", "q": "Costs: design 1, data 2, build 5, test 10, deploy 20, operate 100. Fixes found at design, test, operate and data cost?", "ans": "113", "hint": "Add.", "steps": ["1 + 10 + 100 + 2.", "= 113.", "<span class=\"eq\">113 units<\/span>"]}, {"lv": "m", "q": "If all four were found at design, what would they cost?", "ans": "4", "hint": "4 &times; 1.", "steps": ["4 &times; 1.", "= 4.", "<span class=\"eq\">4 units<\/span>"]}, {"lv": "h", "q": "What percent of the 113 units would shifting all fixes to design save? Give 1 decimal.", "ans": "96.5", "hint": "(113 − 4) / 113 &times; 100.", "steps": ["109 / 113 = 0.9646.", "&times; 100.", "<span class=\"eq\">96.5 percent<\/span>"], "tol": 0.05}, {"lv": "h", "q": "A pipeline has 5 gates, each catching 60 percent of issues that reach it. What share of issues slip past all five? Give 4 decimals.", "ans": "0.0102", "hint": "0.4 to the power 5.", "steps": ["0.4<sup>5<\/sup>.", "= 0.01024.", "<span class=\"eq\">0.0102, about 1 percent<\/span>"], "tol": 0.0001}], "assign": [{"id": "first", "lv": "e", "title": "First failing gate", "task": "<p>Write <code>first_failure(pipeline)<\/code>. pipeline is a list of (stage, checks) where checks maps check names to True or False. Return the first stage with a failing check, or None if all pass.<\/p>", "starter": "def first_failure(pipeline):\n    # your code here\n    pass\n", "tests": [{"call": "first_failure([(\"design\", {\"a\": True}), (\"data\", {\"b\": False})])", "want": "data"}, {"call": "first_failure([(\"x\", {\"a\": True})])", "want": null}, {"call": "first_failure([(\"x\", {\"a\": False}), (\"y\", {\"b\": False})])", "want": "x"}], "solution": "def first_failure(pipeline):\n    for stage, checks in pipeline:\n        if not all(checks.values()):\n            return stage\n    return None\n", "hint": "all(checks.values()) is True when every check passed.", "why": "<p>Stop the pipeline there.<\/p>"}, {"id": "fixcost", "lv": "m", "title": "Fix cost", "task": "<p>Write <code>fix_cost(found_at, cost)<\/code>. found_at is a list of stage names and cost maps stage names to costs. Return the total cost, counting unknown stages as 100.<\/p>", "starter": "def fix_cost(found_at, cost):\n    # your code here\n    pass\n", "tests": [{"call": "fix_cost([\"design\", \"test\"], {\"design\": 1, \"test\": 10})", "want": 11}, {"call": "fix_cost([], {\"design\": 1})", "want": 0}, {"call": "fix_cost([\"mystery\"], {})", "want": 100}], "solution": "def fix_cost(found_at, cost):\n    return sum(cost.get(s, 100) for s in found_at)\n", "hint": "Use cost.get with a default of 100.", "why": "<p>Track where issues are found to show the value of early gates.<\/p>"}], "must": [["What", "Security in every stage of the AI lifecycle, shift left, because late fixes may need retraining or redesign."], ["Frameworks", "NCSC and CISA guidelines (27 November 2023, four areas, 18 countries), Google SAIF (June 2023), UK Code of Practice (31 January 2025, 13 principles), AI Data Security (May 2025)."], ["Gates", "Design threat model, data provenance and scanning, supply chain checks, security and evaluation gates, deploy auth and limits, operate monitoring."], ["People", "AI security training, champions, secure templates, joint security and responsible AI reviews, lessons loop."], ["End", "Retire cleanly: remove endpoints, revoke keys and tool permissions, handle data, update inventory."]], "summary": "<p>Start with a threat model, check at every stage, automate the checks, learn from every incident, and switch old systems off cleanly.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"gates": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.pipeline": "[('design', {'threat model': True, 'abuse cases': True}), ('data', {'source verified': ..."}}, {"l": 10, "ev": "line", "d": {"G.stage": "'design'", "G.checks": "{'threat model': True, 'abuse cases': True}"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.failed": "[]"}}, {"l": 12, "ev": "line", "o": "design  PASS\n"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.stage": "'data'", "G.checks": "{'source verified': True, 'personal data scan': False}"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.failed": "['personal data scan']"}}, {"l": 12, "ev": "line", "o": "data    BLOCKED by personal data scan\n"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}], "tail": "", "err": null, "cut": false}, "cost": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.COST": "{'design': 1, 'data': 2, 'build': 5, 'test': 10, 'deploy': 20, 'operate': 100}"}}, {"l": 4, "ev": "line", "d": {"G.found_at": "['design', 'test', 'operate', 'data']"}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f1abbbe0700>"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.s": "'design'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.s": "'test'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.s": "'operate'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.s": "'data'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"L..0": null, "L.s": null}, "o": "cost of these four fixes: 113\n"}, {"l": 5, "ev": "return", "o": "if all were found at design: 4\n"}], "tail": "", "err": null, "cut": false}, "mapping": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.areas": "{'secure design': ['threat model', 'abuse cases'], 'secure development': ['supply chain..."}}, {"l": 8, "ev": "line", "d": {"G.team_does": "{'monitoring', 'documented data sources', 'endpoint auth', 'supply chain checks', 'thre..."}}, {"l": 9, "ev": "line", "d": {"G.area": "'secure design'", "G.practices": "['threat model', 'abuse cases']"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.missing": "['abuse cases']"}}, {"l": 8, "ev": "line", "o": "secure design                      missing: abuse cases\n"}, {"l": 9, "ev": "line", "d": {"G.area": "'secure development'", "G.practices": "['supply chain checks', 'documented data sources']"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.missing": "[]"}}, {"l": 8, "ev": "line", "o": "secure development                 complete\n"}, {"l": 9, "ev": "line", "d": {"G.area": "'secure deployment'", "G.practices": "['endpoint auth', 'incident plan']"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.missing": "['incident plan']"}}, {"l": 8, "ev": "line", "o": "secure deployment                  missing: incident plan\n"}, {"l": 9, "ev": "line", "d": {"G.area": "'secure operation and maintenance'", "G.practices": "['monitoring', 'update process']"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.missing": "['update process']"}}, {"l": 8, "ev": "line", "o": "secure operation and maintenance   missing: update process\n"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

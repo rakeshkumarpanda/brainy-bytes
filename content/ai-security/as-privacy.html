@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy attacks and differential privacy: models that forget the details · AI Security and Responsible AI</title>
+<meta name="description" content="membership inference, model inversion, training data extraction, privacy audit, membership advantage, overfitting, differential privacy, epsilon, DP-SGD, gradient clipping, Opacus, ML Privacy Meter, federated learning, machine unlearning, OWASP ML03, ML04">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ml">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ml" target="_top">AI Security and Responsible AI</a><span>›</span><span>Securing ML models</span><span>›</span><span>Step 1: Attacks on the model</span><span>›</span><span>Model privacy</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Securing ML models</div>
+    <h1>Privacy attacks and differential privacy: models that forget the details</h1>
+    <p class="lead">How models leak training data through membership inference, inversion and extraction, why overfitting is the root cause, auditing models before release, DP-SGD training and other privacy defences.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">2 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-privacy" data-topic="cheatsheet" data-h="as-privacy">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">How models leak their training data</span></a></li><li><a href="#overfit" data-l="overfit"><span class="n">2</span><span class="t">Overfitting is the root cause</span></a></li><li><a href="#audit" data-l="audit"><span class="n">3</span><span class="t">Audit your model before release</span></a></li><li><a href="#dp" data-l="dp"><span class="n">4</span><span class="t">Differential privacy for training</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">More privacy defences</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>How models leak their training data</h2>
+<div class="vt-talk" hidden>A trained model is a summary of its training data, and sometimes it remembers too much. Researchers have shown several kinds of privacy attack. Membership inference, shown by Shokri and colleagues in 2017, guesses whether a person’s record was in the training data, which can itself be sensitive, for example for a model trained on hospital patients with one disease. Model inversion, shown in 2015, rebuilds typical features of a class, such as a face. Training data extraction, shown on GPT-2 in 2021, gets a model to repeat rare text it saw, such as a phone number. OWASP’s machine learning list includes model inversion as ML03 and membership inference as ML04.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Privacy attacks on models try to learn who or what was in the training data, or to recover the data itself.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Models are trained on medical records, messages, photos and financial data, and laws require that personal data stays protected.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Collect less, remove duplicates and personal data, reduce overfitting, train with differential privacy where needed, limit outputs and queries, and audit models before release.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>A leaky model can reveal that a person was a patient in a study, recover parts of private messages, or let someone rebuild a face or other personal features from a model’s answers.</div></div>
+<div class="ml-link ga-see"><div><b>Differential privacy</b><span>The Cybersecurity subject teaches the maths of differential privacy from randomised response to DP-SGD. This chapter applies it to protecting models.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-dp" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="overfit" data-l="overfit" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Overfitting is the root cause</h2>
+<div class="vt-talk" hidden>A model that memorises its training data behaves differently on records it has seen. Its loss, the measure of error, is much lower on training records than on new ones. That difference is exactly what membership inference uses. So the first privacy defence is plain good machine learning: enough data, regularisation, early stopping and data augmentation. Watch the gap between training and test loss. A growing gap is a privacy warning as well as an accuracy warning.</div>
+<div class="cv-code" data-k="gap"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-privacy/gap.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 gap.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Rare records leak most. A person who appears once with unusual values is easier to spot than a typical one. Check privacy for outliers, not only on average.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="audit" data-l="audit" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Audit your model before release</h2>
+<div class="vt-talk" hidden>Before releasing a model trained on personal data, run a privacy audit on it. The simplest audit tries a membership inference attack with a loss threshold on records you know were in or out. The true positive rate is the share of members it spots. The false positive rate is the share of non members it wrongly flags. The difference is the attack’s advantage. Carlini and colleagues argued in 2022 that the true positive rate at a very low false positive rate is the fairest measure, because an attack that is confident about even a few people is a real harm. Tools such as ML Privacy Meter run these audits for you. Use the animation to see how overfitting and differential privacy change the advantage.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Membership advantage</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">advantage = TPR &minus; FPR</div><div class="fx-n">TPR is members correctly flagged, FPR is non members wrongly flagged. Near 0 is good.</div></div>
+<div class="cvz" data-viz="asmia"></div>
+<div class="cv-code" data-k="audit"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-privacy/audit.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 audit.py</code>.</span></div>
+<div class="as-sandbox"><b>Test it safely</b><div>Privacy audits run on your own models with your own held out data, by your team, in a secure environment. The goal is a number in the model card, not exposing any real person.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dp" data-l="dp" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Differential privacy for training</h2>
+<div class="vt-talk" hidden>Differential privacy, defined by Dwork and colleagues in 2006, is a mathematical promise: the result barely changes whether or not any one person’s record is included, so nobody can tell from the result if you were in it. The budget epsilon measures how strong the promise is, and smaller is more private. DP-SGD, from Abadi and colleagues in 2016, makes training private with two steps on every batch: clip each example’s gradient so no single record can push the model too far, and add random noise. The US Census Bureau used differential privacy for the 2020 Census. Libraries such as Opacus for PyTorch and TensorFlow Privacy make DP training practical.</div>
+<div class="fx"><div class="fx-h"><span>Differential privacy</span></div><div class="fx-b">P[ M(D) in S ] &le; e<sup>&epsilon;</sup> &middot; P[ M(D&prime;) in S ] + &delta;</div><div class="fx-n">D and D&prime; differ by one person. Smaller epsilon and delta mean stronger privacy.</div></div>
+<div class="cv-code" data-k="dpsgd"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-privacy/dpsgd.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 dpsgd.py</code>.</span></div>
+<div class="ga-setup"><b>Set it up: Opacus (DP training in PyTorch)</b><ol><li><b>Install</b> <code>pip install opacus</code> alongside PyTorch.</li><li><b>Wrap</b> create a <code>PrivacyEngine</code> and call <code>make_private</code> with your model, optimiser and data loader.</li><li><b>Choose</b> a noise multiplier and a maximum gradient norm, or a target epsilon and delta.</li><li><b>Train</b> as usual. The engine clips, adds noise and tracks the privacy budget spent.</li><li><b>Report</b> the final epsilon and delta in the model card, next to accuracy.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>More privacy defences</h2>
+<div class="vt-talk" hidden>Differential privacy is the strongest tool, and others help too. Collect only the data you need and remove direct identifiers. Deduplicate, because repeated records are memorised most. Return only labels or rounded scores instead of full probabilities, which gives attackers less signal. Limit and monitor queries. Federated learning keeps raw data on users’ devices, though it still needs differential privacy to be truly private. And when a person asks for their data to be deleted, under laws such as GDPR Article 17, you need a plan: retrain without them or use machine unlearning methods, and record what you did.</div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Data minimisation</td><td>Train only on what is needed, drop identifiers</td><td>Data pipeline</td></tr><tr><td>Deduplication</td><td>Repeated records are memorised most</td><td>Data pipeline</td></tr><tr><td>DP training</td><td>Mathematical limit on what one record can reveal</td><td>Training</td></tr><tr><td>Coarse outputs</td><td>Labels or rounded scores, not full probabilities</td><td>Serving API</td></tr><tr><td>Query limits</td><td>Slows attacks that need many questions</td><td>Gateway</td></tr><tr><td>Deletion plan</td><td>Retrain or unlearn when a person asks</td><td>Governance</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Federated learning in full</b><span>Keeping data on devices and the attacks on federated learning are covered in the Cybersecurity subject.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-fedlearn" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows models can remember personal data. A student measures overfitting and runs a simple audit. A professional trains with DP where needed, audits every release and handles deletion requests. An expert designs privacy accounting and new attacks and defences.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A model can remember the people in its data, so be careful what you train on.</p></div><div class="ld-p" data-ld="college" hidden><p>Membership inference, overfitting gaps, advantage = TPR minus FPR.</p></div><div class="ld-p" data-ld="masters" hidden><p>DP-SGD with Opacus, epsilon in model cards, audits at low FPR, deletion plans.</p></div><div class="ld-p" data-ld="research" hidden><p>Privacy accounting, auditing DP implementations, unlearning research.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know models remember.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Audit and add DP.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead privacy for ML.</div></div></div>
+<details class="deep"><summary>Going deeper: choosing epsilon</summary><div class="deep-b"><p>There is no single right epsilon. Values below 1 are a strong promise, values up to around 10 are common in deployed systems. Always report epsilon, delta, and what one record means, such as one message or one user, because the promise depends on that unit.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Attacks</b>: membership inference (2017), model inversion (2015), extraction (2021). OWASP ML03 and ML04.</li><li><b>Root cause</b>: overfitting. Watch the train and test loss gap, especially for rare records.</li><li><b>Audit</b>: advantage = TPR minus FPR, judge at low FPR, tools like ML Privacy Meter, own models only.</li><li><b>DP</b>: Dwork 2006, DP-SGD clip plus noise (2016), Opacus, report epsilon and delta.</li><li><b>More</b>: minimise, deduplicate, coarse outputs, query limits, federated learning, deletion plans.</li></ol><p class="rc-next"><b>Next:</b> Securing ML models 2.1: model extraction and protecting model IP.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute audit advantage and clip gradients.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-privacy/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-privacy/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-poison.html" data-topic="as-poison"><small>Previous topic</small><b>Data poisoning</b></a><a class="next" href="./as-extract.html" data-topic="as-extract"><small>Next topic</small><b>Model theft</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-privacy", "topic": "as-privacy", "subject": "ai-security", "title": "Privacy attacks and differential privacy: models that forget the details", "codes": {"gap": {"src": "# The first privacy check: the gap between training and test loss. A big gap means the model remembers its data.\ntrain_loss = {\"epoch 5\": 0.42, \"epoch 20\": 0.18, \"epoch 60\": 0.03}\ntest_loss = {\"epoch 5\": 0.45, \"epoch 20\": 0.31, \"epoch 60\": 0.52}\nfor e in train_loss:\n    gap = test_loss[e] - train_loss[e]\n    print(f\"{e}: train {train_loss[e]:.2f}  test {test_loss[e]:.2f}  gap {gap:.2f}  {'RISK: memorising' if gap > 0.2 else 'ok'}\")", "stdin": "", "out": "epoch 5: train 0.42  test 0.45  gap 0.03  ok\nepoch 20: train 0.18  test 0.31  gap 0.13  ok\nepoch 60: train 0.03  test 0.52  gap 0.49  RISK: memorising"}, "audit": {"src": "# A membership inference audit of your own model: can a simple loss threshold tell members from non members?\nmembers = [0.02, 0.05, 0.04, 0.10, 0.03, 0.08, 0.06, 0.01, 0.12, 0.07]       # losses on training records\nothers = [0.35, 0.12, 0.50, 0.28, 0.09, 0.61, 0.40, 0.22, 0.31, 0.47]        # losses on records never trained on\n\nt = 0.11                                         # guess \"member\" when the loss is below t\ntpr = sum(l < t for l in members) / len(members)  # members correctly spotted\nfpr = sum(l < t for l in others) / len(others)    # non members wrongly called members\nprint(f\"true positive rate {tpr:.0%}, false positive rate {fpr:.0%}, advantage {tpr - fpr:.0%}\")\nprint(\"Advantage near 0 means the model does not reveal who was in the training data.\")", "stdin": "", "out": "true positive rate 90%, false positive rate 10%, advantage 80%\nAdvantage near 0 means the model does not reveal who was in the training data."}, "dpsgd": {"src": "# The two steps that make DP-SGD private: clip each example's gradient, then add Gaussian noise to the sum\nimport numpy as np\n\nrng = np.random.default_rng(0)\ngrads = np.array([[0.2, 0.1], [5.0, -4.0], [0.3, 0.2]])     # one example (a rare record) has a huge gradient\nC, sigma = 1.0, 1.1                                        # clip norm and noise multiplier\n\nnorms = np.linalg.norm(grads, axis=1, keepdims=True)\nclipped = grads * np.minimum(1, C / norms)                 # no single record can push more than C\nnoisy_sum = clipped.sum(axis=0) + rng.normal(0, sigma * C, size=2)\nprint(\"norms before clipping:\", norms.ravel().round(2))\nprint(\"norms after clipping: \", np.linalg.norm(clipped, axis=1).round(2))\nprint(\"noisy average gradient:\", (noisy_sum / len(grads)).round(3))", "stdin": "", "out": "norms before clipping: [0.22 6.4  0.36]\nnorms after clipping:  [0.22 1.   0.36]\nnoisy average gradient: [ 0.473 -0.157]"}}, "quiz": [{"lv": "e", "q": "Membership inference tries to learn", "o": ["The model size", "Whether a record was in the training data", "The GPU type", "The price"], "a": 1, "hint": "In or out.", "why": "That fact can itself be sensitive."}, {"lv": "e", "q": "What makes membership inference easier?", "o": ["More data", "Overfitting", "Regularisation", "Smaller models"], "a": 1, "hint": "Memorising.", "why": "The loss gap gives it away."}, {"lv": "e", "q": "A smaller epsilon in differential privacy means", "o": ["Weaker privacy", "Stronger privacy", "Faster training", "No change"], "a": 1, "hint": "Smaller is stronger.", "why": "It limits what one record can change."}, {"lv": "m", "q": "DP-SGD does two things to each batch", "o": ["Sorts and shuffles", "Clips each example’s gradient and adds noise", "Deletes and copies", "Encrypts and compresses"], "a": 1, "hint": "Abadi 2016.", "why": "Clipping bounds one record’s effect."}, {"lv": "m", "q": "Membership advantage is", "o": ["TPR plus FPR", "TPR minus FPR", "Accuracy", "Loss"], "a": 1, "hint": "Better than guessing by how much.", "why": "Near 0 is good."}, {"lv": "m", "q": "Returning only labels instead of full probabilities", "o": ["Leaks more", "Gives attackers less signal", "Is illegal", "Changes accuracy"], "a": 1, "hint": "Coarse outputs.", "why": "A cheap extra layer."}, {"lv": "m", "q": "Which body used differential privacy for its 2020 count?", "o": ["A bank", "The US Census Bureau", "A football club", "A school"], "a": 1, "hint": "Census.", "why": "A big real deployment."}, {"lv": "h", "q": "Why judge attacks by TPR at a low FPR?", "o": ["It is easier", "Being confident about even a few people is a real harm", "It hides results", "It is required by GPUs"], "a": 1, "hint": "Carlini 2022.", "why": "Averages can hide risk to individuals."}, {"lv": "h", "q": "Federated learning alone", "o": ["Guarantees privacy", "Keeps raw data on devices but still needs DP for strong privacy", "Is the same as DP", "Removes the need for audits"], "a": 1, "hint": "Updates can leak.", "why": "Combine with DP and secure aggregation."}, {"lv": "h", "q": "Why deduplicate training data for privacy?", "o": ["To save disk only", "Repeated records are memorised most", "Duplicates are illegal", "For colour"], "a": 1, "hint": "Repetition.", "why": "Also improves quality."}, {"lv": "x", "q": "Interview: you must release a model trained on patient records. What privacy steps do you take?", "o": ["Just release it", "Minimise and de identify data, deduplicate, regularise, train with DP-SGD and report epsilon, audit membership inference at low FPR, return coarse outputs, limit queries, document in a model card, and have a deletion plan", "Only encrypt the file", "Train longer"], "a": 1, "hint": "Layers plus audit.", "why": "Health data needs the strongest care."}], "calc": [{"lv": "e", "q": "Train loss 0.03, test loss 0.52. What is the gap?", "ans": "0.49", "hint": "Subtract.", "steps": ["0.52 - 0.03.", "= 0.49.", "<span class=\"eq\">0.49, a privacy warning<\/span>"]}, {"lv": "e", "q": "An audit spots 9 of 10 members. What is the TPR in percent?", "ans": "90", "hint": "Divide.", "steps": ["9 / 10.", "= 0.9.", "<span class=\"eq\">90 percent<\/span>"]}, {"lv": "m", "q": "It also flags 2 of 10 non members. What is the advantage in percentage points?", "ans": "70", "hint": "TPR minus FPR.", "steps": ["FPR = 20 percent.", "90 - 20.", "<span class=\"eq\">70 points<\/span>"]}, {"lv": "m", "q": "A gradient (3, 4) is clipped to norm 1. What is its first component after clipping? Give 1 decimal.", "ans": "0.6", "hint": "Divide by the norm.", "steps": ["Norm = 5.", "3 / 5.", "<span class=\"eq\">0.6<\/span>"]}, {"lv": "h", "q": "With epsilon = 1, the result can be at most how many times more likely with you than without you? Give 2 decimals.", "ans": "2.72", "hint": "e to the epsilon.", "steps": ["e<sup>1<\/sup>.", "&asymp; 2.718.", "<span class=\"eq\">about 2.72 times<\/span>"], "tol": 0.005}, {"lv": "h", "q": "With epsilon = 0.1, what is that factor? Give 3 decimals.", "ans": "1.105", "hint": "e to the 0.1.", "steps": ["e<sup>0.1<\/sup>.", "&asymp; 1.10517.", "<span class=\"eq\">about 1.105<\/span>"], "tol": 0.0005}], "assign": [{"id": "adv", "lv": "e", "title": "Audit advantage", "task": "<p>Write <code>advantage(members, others, t)<\/code>. A loss below t is guessed as a member. Return TPR minus FPR rounded to 2 decimals.<\/p>", "starter": "def advantage(members, others, t):\n    # your code here\n    pass\n", "tests": [{"call": "advantage([0.1, 0.2], [0.5, 0.05], 0.3)", "want": 0.5}, {"call": "advantage([0.5], [0.5], 0.3)", "want": 0.0}, {"call": "advantage([0.01, 0.02], [0.9, 0.8], 0.1)", "want": 1.0}], "solution": "def advantage(members, others, t):\n    tpr = sum(l < t for l in members) / len(members)\n    fpr = sum(l < t for l in others) / len(others)\n    return round(tpr - fpr, 2)\n", "hint": "Two shares, then subtract.", "why": "<p>Report this number for every model trained on personal data.<\/p>"}, {"id": "clip", "lv": "m", "title": "Clip gradients", "task": "<p>Write <code>clip(grads, C)<\/code>. grads is a list of gradient lists. Scale each one so its length is at most C (leave shorter ones unchanged). Round every number to 3 decimals.<\/p>", "starter": "import math\n\ndef clip(grads, C):\n    # your code here\n    pass\n", "tests": [{"call": "clip([[3, 4]], 1)", "want": [[0.6, 0.8]]}, {"call": "clip([[0.3, 0.4], [6, 8]], 1)", "want": [[0.3, 0.4], [0.6, 0.8]]}, {"call": "clip([[0, 0]], 1)", "want": [[0, 0]]}], "solution": "import math\n\ndef clip(grads, C):\n    out = []\n    for g in grads:\n        n = math.sqrt(sum(v * v for v in g))\n        s = min(1, C / n) if n > 0 else 1\n        out.append([round(v * s, 3) for v in g])\n    return out\n", "hint": "Scale by min(1, C / norm), and guard against a zero norm.", "why": "<p>Clipping is the half of DP-SGD that bounds each person’s influence.<\/p>"}], "must": [["Attacks", "Membership inference (Shokri 2017), model inversion (2015), training data extraction (2021). OWASP ML03, ML04."], ["Root cause", "Overfitting: a big train and test loss gap means memorising. Rare records leak most."], ["Audit", "Advantage = TPR minus FPR, judged at low FPR (Carlini 2022). Tools: ML Privacy Meter. Own models only."], ["Differential privacy", "Dwork 2006. DP-SGD clips each gradient and adds noise (Abadi 2016). Opacus, TensorFlow Privacy. Report epsilon and delta. US Census 2020."], ["More defences", "Minimise, deduplicate, coarse outputs, query limits, federated learning plus DP, deletion plans for GDPR Article 17 and DPDP."]], "summary": "<p>A model should learn patterns, not people. Reduce overfitting, audit what it reveals, and use differential privacy when the data is personal.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"gap": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.train_loss": "{'epoch 5': 0.42, 'epoch 20': 0.18, 'epoch 60': 0.03}"}}, {"l": 4, "ev": "line", "d": {"G.test_loss": "{'epoch 5': 0.45, 'epoch 20': 0.31, 'epoch 60': 0.52}"}}, {"l": 5, "ev": "line", "d": {"G.e": "'epoch 5'"}}, {"l": 6, "ev": "line", "d": {"G.gap": "0.030000000000000027"}}, {"l": 4, "ev": "line", "o": "epoch 5: train 0.42  test 0.45  gap 0.03  ok\n"}, {"l": 5, "ev": "line", "d": {"G.e": "'epoch 20'"}}, {"l": 6, "ev": "line", "d": {"G.gap": "0.13"}}, {"l": 4, "ev": "line", "o": "epoch 20: train 0.18  test 0.31  gap 0.13  ok\n"}, {"l": 5, "ev": "line", "d": {"G.e": "'epoch 60'"}}, {"l": 6, "ev": "line", "d": {"G.gap": "0.49"}}, {"l": 4, "ev": "line", "o": "epoch 60: train 0.03  test 0.52  gap 0.49  RISK: memorising\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}, "audit": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.members": "[0.02, 0.05, 0.04, 0.1, 0.03, 0.08, 0.06, 0.01, 0.12, 0.07]"}}, {"l": 5, "ev": "line", "d": {"G.others": "[0.35, 0.12, 0.5, 0.28, 0.09, 0.61, 0.4, 0.22, 0.31, 0.47]"}}, {"l": 6, "ev": "line", "d": {"G.t": "0.11"}}, {"l": 6, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f45dbb88700>"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.02"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.05"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.04"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.1"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.03"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.08"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.06"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.01"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.12"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.l": "0.07"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"G.tpr": "0.9", "L..0": null, "L.l": null}}, {"l": 7, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f45dbb88700>"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.35"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.12"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.5"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.28"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.09"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.61"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.4"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.22"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.31"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.l": "0.47"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"G.fpr": "0.1", "L..0": null, "L.l": null}}, {"l": 9, "ev": "line", "o": "true positive rate 90%, false positive rate 10%, advantage 80%\n"}, {"l": 9, "ev": "return", "o": "Advantage near 0 means the model does not reveal who was in the training data.\n"}], "tail": "", "err": null, "cut": false}, "dpsgd": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7F612B74DA80"}}, {"l": 6, "ev": "line", "d": {"G.grads": "array([[ 0.2,  0.1],\n       [ 5. , -4. ],\n       [ 0.3,  0.2]])"}}, {"l": 8, "ev": "line", "d": {"G.C": "1.0", "G.sigma": "1.1"}}, {"l": 9, "ev": "line", "d": {"G.norms": "array([[0.2236068 ],\n       [6.40312424],\n       [0.36055513]])"}}, {"l": 10, "ev": "line", "d": {"G.clipped": "array([[ 0.2       ,  0.1       ],\n       [ 0.78086881, -0.62469505],\n       [ 0.3     ..."}}, {"l": 11, "ev": "line", "d": {"G.noisy_sum": "array([ 1.41917205, -0.4700104 ])"}}, {"l": 12, "ev": "line", "o": "norms before clipping: [0.22 6.4  0.36]\n"}, {"l": 13, "ev": "line", "o": "norms after clipping:  [0.22 1.   0.36]\n"}, {"l": 13, "ev": "return", "o": "noisy average gradient: [ 0.473 -0.157]\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

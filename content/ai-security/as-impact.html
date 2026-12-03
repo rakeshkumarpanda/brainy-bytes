@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impact assessments and the AI risk register · AI Security and Responsible AI</title>
+<meta name="description" content="AI impact assessment, DPIA, FRIA, GDPR Article 35, EU AI Act Article 27, ISO/IEC 42005, Canada Algorithmic Impact Assessment, risk register, likelihood, impact, inherent risk, residual risk, risk appetite, heat map">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=gov">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=gov" target="_top">AI Security and Responsible AI</a><span>›</span><span>Governance, risk and law</span><span>›</span><span>Step 2: Laws and assessments</span><span>›</span><span>Impact assessments</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Governance, risk and law</div>
+    <h1>Impact assessments and the AI risk register</h1>
+    <p class="lead">How to assess who an AI system could affect before launch, the DPIA, FRIA and algorithmic impact assessments that laws require, and how to keep an AI risk register with inherent and residual risk.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-impact" data-topic="cheatsheet" data-h="as-impact">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What an impact assessment is</span></a></li><li><a href="#kinds" data-l="kinds"><span class="n">2</span><span class="t">DPIA, FRIA and algorithmic impact assessments</span></a></li><li><a href="#register" data-l="register"><span class="n">3</span><span class="t">The AI risk register</span></a></li><li><a href="#how" data-l="how"><span class="n">4</span><span class="t">Running a good assessment</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What an impact assessment is</h2>
+<div class="vt-talk" hidden>Before a new bridge opens, engineers check what loads it must carry and what happens if it fails. An AI impact assessment does the same for an AI system. It asks who the system affects, how it could help or harm them, what could go wrong, how likely and how serious that is, and what will be done about it. It is written before launch and updated when the system changes. Several laws now require one. The GDPR requires a data protection impact assessment (DPIA) for high risk processing of personal data (Article 35). The EU AI Act requires a fundamental rights impact assessment (FRIA) from certain deployers of high risk systems (Article 27). ISO/IEC 42005, published in May 2025, gives guidance on AI system impact assessments in general.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An impact assessment is a structured, written review of how an AI system could affect people, groups and society, and what is done to reduce harm.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>It finds problems while they are cheap to fix, it gives affected people a voice, and laws such as the GDPR and the EU AI Act require it.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Describe the system and its context, identify affected people and possible harms, rate them, plan controls, record residual risk and sign off, then revisit.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>Skipping the assessment means harms are discovered by the people affected, often after many decisions. The Dutch benefits scandal and Robodebt both involved systems launched without a proper look at who could be hurt.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="kinds" data-l="kinds" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>DPIA, FRIA and algorithmic impact assessments</h2>
+<div class="vt-talk" hidden>The assessments overlap but have different focus. A DPIA looks at risks to people from processing their personal data, such as privacy, security and fairness. A FRIA under the AI Act looks wider, at all fundamental rights, such as non discrimination, dignity, freedom of expression and access to services, for the people a high risk system will affect. Public bodies and private bodies providing public services, as well as deployers using AI for credit scoring or life and health insurance pricing, must do one before first use. The 2026 Digital Omnibus lets a FRIA refer to an existing DPIA and asks the AI Office to provide a template. Canada was an early mover: its 2019 Directive on Automated Decision Making makes federal bodies complete an Algorithmic Impact Assessment questionnaire that sets an impact level from I to IV, with stronger safeguards at higher levels.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Assessment</th><th>Required by</th><th>Main focus</th></tr></thead><tbody><tr><td>DPIA</td><td>GDPR Article 35 (and similar privacy laws)</td><td>Risks from processing personal data</td></tr><tr><td>FRIA</td><td>EU AI Act Article 27</td><td>Fundamental rights of people affected by high risk AI</td></tr><tr><td>Algorithmic Impact Assessment</td><td>Canada Directive on Automated Decision Making (2019)</td><td>Impact level I to IV for public sector automation</td></tr><tr><td>AI system impact assessment</td><td>ISO/IEC 42005 guidance, ISO/IEC 42001 control</td><td>Effects on individuals, groups and society</td></tr><tr><td>Bias audit</td><td>NYC Local Law 144 and others</td><td>Impact ratios by group for hiring tools</td></tr></tbody></table></div>
+<div class="cv-code" data-k="triggers"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-impact/triggers.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 triggers.py</code>.</span></div>
+<div class="cv-code" data-k="aia"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-impact/aia.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 aia.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="register" data-l="register" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>The AI risk register</h2>
+<div class="vt-talk" hidden>A risk register is a living list of risks, each with a description, an owner, a likelihood and an impact score, the controls in place, and a review date. Inherent risk is the score before controls. Residual risk is what remains after them. The organisation sets a risk appetite: the level of residual risk it will accept. Anything above it needs more controls or a senior person who signs to accept it. Some controls make a problem less likely, such as input filters. Others make it less harmful when it happens, such as human review, limits and fast rollback. A heat map shows all risks at once and makes the biggest ones easy to spot.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Risk score</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">risk = likelihood &times; impact</div><div class="fx-n">Both on a 1 to 5 scale. Inherent risk is before controls, residual risk after them.</div></div>
+<div class="cvz" data-viz="asimpact"></div>
+<div class="cv-code" data-k="register"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-impact/register.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 register.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="how" data-l="how" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Running a good assessment</h2>
+<div class="vt-talk" hidden>Start early, while the design can still change. Bring in more than the builders: legal, privacy, security, domain experts and, where possible, people who will be affected or groups that represent them. Describe the purpose, data, users and decisions clearly. List harms broadly, including to people who never use the system but are affected by it. Rate each harm honestly, decide controls, and write down what risk remains and who accepted it. Publish a summary where you can. Revisit the assessment when the model, the data, the users or the law change, and after any incident.</div>
+<div class="walk"><div class="walk-h"><span>An assessment in eight steps</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Describe the system: purpose, data, users, decisions, deployment.</li><li>Identify everyone affected, including people who never touch it.</li><li>List possible harms: rights, safety, money, privacy, fairness, environment.</li><li>Rate likelihood and impact for each harm.</li><li>Choose controls and owners.</li><li>Record residual risk and who accepted it.</li><li>Consult affected people or their representatives, and publish a summary where possible.</li><li>Set review triggers: new version, new data, new use, incidents, law changes.</li></ol></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Early assessment</td><td>Finds harms while design can change</td><td>Design phase</td></tr><tr><td>Diverse reviewers</td><td>Catches harms builders miss</td><td>Assessment workshop</td></tr><tr><td>Risk register with owners</td><td>Keeps risks visible and assigned</td><td>GRC tool</td></tr><tr><td>Sign off above appetite</td><td>Makes risk acceptance a real decision</td><td>Risk committee</td></tr><tr><td>Review triggers</td><td>Keeps the assessment current</td><td>Change management</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows to ask who an AI system could hurt before launching it. A student can fill in a risk register and a simple assessment. A professional leads DPIAs and FRIAs and manages the register. An expert designs assessment methods, involves communities and advises regulators.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Before launch, ask who could be hurt and how.</p></div><div class="ld-p" data-ld="college" hidden><p>Likelihood times impact, inherent and residual risk, risk appetite.</p></div><div class="ld-p" data-ld="masters" hidden><p>DPIA, FRIA, Canada’s AIA, ISO/IEC 42005, registers and sign off.</p></div><div class="ld-p" data-ld="research" hidden><p>Participatory assessment, societal and environmental impact, methodology design.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Ask who could be hurt.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Run assessments and registers.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design assessment programs.</div></div></div>
+<details class="deep"><summary>Going deeper: scores are not the whole story</summary><div class="deep-b"><p>Multiplying likelihood by impact treats a rare disaster the same as a frequent nuisance with the same product. Many organisations add a rule that any harm with the highest impact, such as loss of life or serious rights violations, needs senior review no matter how unlikely it seems.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>What</b>: a written review of who an AI system affects, possible harms, controls and remaining risk.</li><li><b>Kinds</b>: DPIA (GDPR Article 35), FRIA (AI Act Article 27), Canada’s AIA (2019, levels I to IV), ISO/IEC 42005 (May 2025), bias audits.</li><li><b>Register</b>: likelihood times impact, inherent and residual risk, appetite, owners, review dates.</li><li><b>Method</b>: start early, diverse reviewers, affected people, honest ratings, sign off, review triggers.</li><li><b>Watch</b>: high impact harms need senior review even when rare.</li></ol><p class="rc-next"><b>Next:</b> Testing, operations and careers 1.1: AI red teaming.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute residual risk status and an impact level.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-impact/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-impact/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-global.html" data-topic="as-global"><small>Previous topic</small><b>Global AI laws</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-impact", "topic": "as-impact", "subject": "ai-security", "title": "Impact assessments and the AI risk register", "codes": {"register": {"src": "# An AI risk register row: inherent risk before controls, residual risk after, compared with the risk appetite\nAPPETITE = 6          # scores above this need more treatment or a senior sign off\n\nrisks = [\n    (\"Hiring model rejects a group unfairly\", 4, 5, 2, 4),   # name, inherent L, I, residual L, I\n    (\"Chatbot invents a refund rule\", 4, 3, 2, 2),\n    (\"Prompt injection leaks customer data\", 3, 5, 2, 4),\n]\nfor name, l, i, rl, ri in risks:\n    inherent, residual = l * i, rl * ri\n    status = \"accept\" if residual <= APPETITE else \"treat more or escalate\"\n    print(f\"{name}: {inherent} -> {residual} ({status})\")", "stdin": "", "out": "Hiring model rejects a group unfairly: 20 -> 8 (treat more or escalate)\nChatbot invents a refund rule: 12 -> 4 (accept)\nPrompt injection leaks customer data: 15 -> 8 (treat more or escalate)"}, "aia": {"src": "# An algorithmic impact score in the style of Canada's AIA tool: answers add points, points set an impact level\nanswers = {\"decision affects legal rights\": 3, \"fully automated\": 2, \"vulnerable people affected\": 3,\n           \"decision hard to reverse\": 2, \"uses personal data\": 1}\nscore = sum(answers.values())\nmax_score = 15\nshare = score / max_score\nlevel = \"IV\" if share > 0.75 else \"III\" if share > 0.5 else \"II\" if share > 0.25 else \"I\"\nprint(\"score\", score, \"of\", max_score, \"-> impact level\", level)", "stdin": "", "out": "score 11 of 15 -> impact level III"}, "triggers": {"src": "# Which assessments does a system need? A first screen before talking to legal and privacy teams.\ndef needed(system):\n    out = []\n    if system[\"personal_data\"] and system[\"high_risk_processing\"]:\n        out.append(\"DPIA (GDPR Article 35)\")\n    if system[\"eu_high_risk\"] and system[\"deployer_type\"] in {\"public body\", \"credit\", \"insurance\"}:\n        out.append(\"FRIA (AI Act Article 27)\")\n    if system[\"affects_people\"]:\n        out.append(\"AI impact assessment (ISO/IEC 42005 style)\")\n    return out\n\nloan_bot = {\"personal_data\": True, \"high_risk_processing\": True, \"eu_high_risk\": True,\n            \"deployer_type\": \"credit\", \"affects_people\": True}\nprint(needed(loan_bot))", "stdin": "", "out": "['DPIA (GDPR Article 35)', 'FRIA (AI Act Article 27)', 'AI impact assessment (ISO/IEC 42005 style)']"}}, "quiz": [{"lv": "e", "q": "An impact assessment asks", "o": ["How fast the model is", "Who the system affects and how it could harm them", "How much the GPU costs", "Who wrote the code"], "a": 1, "hint": "Effects on people.", "why": "Before launch."}, {"lv": "e", "q": "Risk score in a register is usually", "o": ["Likelihood plus cost", "Likelihood times impact", "Impact only", "Random"], "a": 1, "hint": "Multiply.", "why": "Both on 1 to 5."}, {"lv": "e", "q": "Residual risk is", "o": ["Risk before controls", "Risk that remains after controls", "Zero always", "A legal fine"], "a": 1, "hint": "What is left.", "why": "Compare with appetite."}, {"lv": "m", "q": "A DPIA is required by", "o": ["GDPR Article 35", "AI Act Article 5", "ISO 9001", "SR 11-7"], "a": 0, "hint": "Privacy law.", "why": "High risk processing."}, {"lv": "m", "q": "A FRIA under the AI Act focuses on", "o": ["Only privacy", "All fundamental rights of people affected by high risk AI", "Only cost", "Only security"], "a": 1, "hint": "Wider than privacy.", "why": "Article 27."}, {"lv": "m", "q": "Canada’s Algorithmic Impact Assessment sets", "o": ["A price", "An impact level from I to IV", "A model size", "A password"], "a": 1, "hint": "Four levels.", "why": "Directive on Automated Decision Making, 2019."}, {"lv": "m", "q": "Risk appetite is", "o": ["Hunger", "The level of residual risk the organisation will accept", "The number of models", "Training speed"], "a": 1, "hint": "Acceptance line.", "why": "Above it needs action or sign off."}, {"lv": "h", "q": "Human review and fast rollback mainly reduce", "o": ["Likelihood", "Impact when something goes wrong", "Training cost", "Model size"], "a": 1, "hint": "Limit harm.", "why": "Filters reduce likelihood."}, {"lv": "h", "q": "The 2026 Digital Omnibus lets a FRIA", "o": ["Be skipped", "Refer to an existing DPIA", "Replace the GDPR", "Be written after launch"], "a": 1, "hint": "Reuse.", "why": "AI Office provides a template."}, {"lv": "h", "q": "Why add a severity override to scoring?", "o": ["To save time", "So rare but catastrophic harms still get senior review", "To lower scores", "For colours"], "a": 1, "hint": "Rare disasters matter.", "why": "Products hide severity."}, {"lv": "x", "q": "Interview: a city plans AI to flag welfare fraud. What assessment do you run?", "o": ["None", "A FRIA and DPIA early, involving welfare recipients’ groups, mapping harms such as wrongful flags and discrimination, rating them, requiring human review, appeals and bias testing, recording residual risk with senior sign off, publishing a summary, and setting review triggers", "Only a security scan", "Ask the vendor"], "a": 1, "hint": "Learn from the Dutch scandal.", "why": "Rights first."}], "calc": [{"lv": "e", "q": "Likelihood 4, impact 5. Inherent risk score?", "ans": "20", "hint": "Multiply.", "steps": ["4 &times; 5.", "= 20.", "<span class=\"eq\">20<\/span>"]}, {"lv": "e", "q": "After controls, likelihood 2 and impact 4. Residual score?", "ans": "8", "hint": "Multiply.", "steps": ["2 &times; 4.", "= 8.", "<span class=\"eq\">8<\/span>"]}, {"lv": "m", "q": "Appetite is 6 and the residual is 8. By how much is it over?", "ans": "2", "hint": "Subtract.", "steps": ["8 − 6.", "= 2.", "<span class=\"eq\">2, needs more treatment or sign off<\/span>"]}, {"lv": "m", "q": "Inherent 20, residual 8. Percent reduction?", "ans": "60", "hint": "(20 − 8) / 20 &times; 100.", "steps": ["12 / 20 = 0.6.", "&times; 100.", "<span class=\"eq\">60 percent<\/span>"]}, {"lv": "h", "q": "An AIA scores 11 out of 15. As a share, give 2 decimals.", "ans": "0.73", "hint": "Divide.", "steps": ["11 / 15.", "= 0.733.", "<span class=\"eq\">0.73, level III by the rule in the program<\/span>"], "tol": 0.005}, {"lv": "h", "q": "A heat map is 5 by 5. How many cells have a score above 12?", "ans": "6", "hint": "Count pairs with product over 12.", "steps": ["(3,5), (5,3), (4,4), (4,5), (5,4), (5,5).", "Count them.", "<span class=\"eq\">6 cells<\/span>"]}], "assign": [{"id": "res", "lv": "e", "title": "Residual risk status", "task": "<p>Write <code>residual_status(l, i, appetite)<\/code>. Return \"accept\" if l times i is at most appetite, \"escalate\" if it is above appetite and at most twice appetite, otherwise \"stop\".<\/p>", "starter": "def residual_status(l, i, appetite):\n    # your code here\n    pass\n", "tests": [{"call": "residual_status(2, 3, 6)", "want": "accept"}, {"call": "residual_status(2, 4, 6)", "want": "escalate"}, {"call": "residual_status(4, 5, 6)", "want": "stop"}], "solution": "def residual_status(l, i, appetite):\n    s = l * i\n    if s <= appetite:\n        return \"accept\"\n    return \"escalate\" if s <= 2 * appetite else \"stop\"\n", "hint": "Compute the score, then compare twice.", "why": "<p>Escalate means a senior owner must decide.<\/p>"}, {"id": "lvl", "lv": "m", "title": "Impact level", "task": "<p>Write <code>impact_level(score, max_score)<\/code>. share = score / max_score. Return \"IV\" if share is above 0.75, \"III\" if above 0.5, \"II\" if above 0.25, otherwise \"I\".<\/p>", "starter": "def impact_level(score, max_score):\n    # your code here\n    pass\n", "tests": [{"call": "impact_level(11, 15)", "want": "III"}, {"call": "impact_level(14, 15)", "want": "IV"}, {"call": "impact_level(2, 15)", "want": "I"}, {"call": "impact_level(5, 15)", "want": "II"}], "solution": "def impact_level(score, max_score):\n    s = score / max_score\n    return \"IV\" if s > 0.75 else \"III\" if s > 0.5 else \"II\" if s > 0.25 else \"I\"\n", "hint": "Check the highest band first.", "why": "<p>Higher levels bring stronger safeguards such as human review and peer review.<\/p>"}], "must": [["What", "A written review of who an AI system affects, possible harms, controls and remaining risk, before launch and on change."], ["Kinds", "DPIA (GDPR Article 35), FRIA (AI Act Article 27, can refer to a DPIA after 2026), Canada AIA (2019, levels I to IV), ISO/IEC 42005 (May 2025), bias audits."], ["Register", "Likelihood times impact on 1 to 5, inherent versus residual, risk appetite, owners, review dates, heat map."], ["Method", "Start early, diverse reviewers, consult affected people, honest ratings, sign off above appetite, review triggers."], ["Watch", "Rare but catastrophic harms need senior review regardless of the product of the scores."]], "summary": "<p>Before launch, write down who could be hurt and how badly, what you will do about it, and who accepted what is left. Then keep that list alive.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"register": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.APPETITE": "6"}}, {"l": 9, "ev": "line", "d": {"G.risks": "[('Hiring model rejects a group unfairly', 4, 5, 2, 4), ('Chatbot invents a refund rule..."}}, {"l": 10, "ev": "line", "d": {"G.name": "'Hiring model rejects a group unfairly'", "G.l": "4", "G.i": "5", "G.rl": "2", "G.ri": "4"}}, {"l": 11, "ev": "line", "d": {"G.inherent": "20", "G.residual": "8"}}, {"l": 12, "ev": "line", "d": {"G.status": "'treat more or escalate'"}}, {"l": 9, "ev": "line", "o": "Hiring model rejects a group unfairly: 20 -> 8 (treat more or escalate)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'Chatbot invents a refund rule'", "G.i": "3", "G.ri": "2"}}, {"l": 11, "ev": "line", "d": {"G.inherent": "12", "G.residual": "4"}}, {"l": 12, "ev": "line", "d": {"G.status": "'accept'"}}, {"l": 9, "ev": "line", "o": "Chatbot invents a refund rule: 12 -> 4 (accept)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'Prompt injection leaks customer data'", "G.l": "3", "G.i": "5", "G.ri": "4"}}, {"l": 11, "ev": "line", "d": {"G.inherent": "15", "G.residual": "8"}}, {"l": 12, "ev": "line", "d": {"G.status": "'treat more or escalate'"}}, {"l": 9, "ev": "line", "o": "Prompt injection leaks customer data: 15 -> 8 (treat more or escalate)\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "aia": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.answers": "{'decision affects legal rights': 3, 'fully automated': 2, 'vulnerable people affected'..."}}, {"l": 5, "ev": "line", "d": {"G.score": "11"}}, {"l": 6, "ev": "line", "d": {"G.max_score": "15"}}, {"l": 7, "ev": "line", "d": {"G.share": "0.7333333333333333"}}, {"l": 8, "ev": "line", "d": {"G.level": "'III'"}}, {"l": 8, "ev": "return", "o": "score 11 of 15 -> impact level III\n"}], "tail": "", "err": null, "cut": false}, "triggers": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 12, "ev": "line", "d": {"G.needed": "<function needed>"}}, {"l": 13, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.loan_bot": "{'personal_data': True, 'high_risk_processing': True, 'eu_high_risk': True, 'deployer_t..."}}, {"l": 2, "ev": "call", "s": ["module", "needed()"], "d": {"L.system": "{'personal_data': True, 'high_risk_processing': True, 'eu_high_risk': True, 'deployer_t..."}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.out": "[]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.out": "['DPIA (GDPR Article 35)']"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.out": "['DPIA (GDPR Article 35)', 'FRIA (AI Act Article 27)']"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.out": "['DPIA (GDPR Article 35)', 'FRIA (AI Act Article 27)', 'AI impact assessment (ISO/IEC 4..."}}, {"l": 10, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module"], "d": {"L.system": null, "L.out": null}, "o": "['DPIA (GDPR Article 35)', 'FRIA (AI Act Article 27)', 'AI impact assessment (ISO/IEC 42005 style)']\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
