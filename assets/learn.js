@@ -12,6 +12,7 @@ const LEARN = (() => {
   const KW = {
     java: 'abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try var void volatile while true false null record yield sealed permits',
     py: 'and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print len range',
+    rs: 'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Some None Result Ok Err Box',
     js: 'break case catch class const continue debugger default delete do else export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof undefined var void while with yield of async await'
   };
   const kwSets = {};
@@ -19,7 +20,9 @@ const LEARN = (() => {
     const kws = kwSets[lang] || (kwSets[lang] = new Set((KW[lang] || KW.java).split(' ')));
     const comment = lang === 'py' ? /#[^\n]*/y : /\/\/[^\n]*|\/\*[\s\S]*?\*\//y;
     let out = '', i = 0;
-    const tok = [[comment, 'c'], [/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/y, 's'], [/\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[lLfFdD]?\b|\b0[xX][0-9a-fA-F_]+[lL]?\b/y, 'n'], [/@[A-Za-z]+/y, 'a'], [/[A-Za-z_$][\w$]*/y, 'w']];
+    /* Rust: a quote starts a char literal only when it closes right after one character, otherwise it is a lifetime ('a) */
+    const str = lang === 'rs' ? /"(?:[^"\\]|\\.)*"|'(?:\\u\{[0-9a-fA-F]+\}|\\.|[^'\\\n])'/y : /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/y;
+    const tok = [[comment, 'c'], [str, 's'], [/\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[lLfFdD]?\b|\b0[xX][0-9a-fA-F_]+[lL]?\b/y, 'n'], [/@[A-Za-z]+/y, 'a'], [/[A-Za-z_$][\w$]*/y, 'w']];
     outer: while (i < code.length) {
       for (const [re, cls] of tok) {
         re.lastIndex = i;

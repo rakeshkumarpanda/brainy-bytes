@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Rust is and why people love it · Rust</title>
+<meta name="description" content="Rust programming language, history, Mozilla, Rust Foundation, memory safety, use after free, buffer overflow, data race, Option, no null, no garbage collector, zero cost abstractions, AWS Firecracker, Cloudflare Pingora, Linux kernel, Android">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Meet Rust</span><span>›</span><span>What Rust is</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Beginner</div>
+    <h1>What Rust is and why people love it</h1>
+    <p class="lead">Where Rust came from, the memory bugs it stops before a program runs, why it has no null and no garbage collector, and the companies that run it.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-intro" data-topic="cheatsheet" data-h="rs-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What Rust is</span></a></li><li><a href="#why" data-l="why"><span class="n">2</span><span class="t">Why memory safety matters</span></a></li><li><a href="#nonull" data-l="nonull"><span class="n">3</span><span class="t">No null, no garbage collector</span></a></li><li><a href="#who" data-l="who"><span class="n">4</span><span class="t">Who uses Rust</span></a></li><li><a href="#fast" data-l="fast"><span class="n">5</span><span class="t">Fast like C, friendly like a modern language</span></a></li><li><a href="#howto" data-l="howto"><span class="n">6</span><span class="t">How to learn Rust well</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What Rust is</h2>
+<div class="vt-talk" hidden>Rust is a programming language for building fast and reliable software. It is as fast as C and C plus plus, because it compiles straight to machine code and has no garbage collector. But it stops a whole family of memory bugs before the program ever runs. Graydon Hoare started it as a personal project in 2006, Mozilla backed it from 2009, and Rust 1.0 came out on 15 May 2015. Since 2021 the Rust Foundation, started by AWS, Google, Huawei, Microsoft and Mozilla, looks after it. A new stable version comes out every six weeks. In November 2026 that was Rust 1.100.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A compiled programming language. You write <code>.rs</code> files, the compiler <code>rustc</code> turns them into a program file that runs directly on the computer.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Most serious security bugs in big C and C++ programs are memory bugs. Rust removes those bugs at compile time while keeping C level speed.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Every value has one owner. The compiler tracks owners and borrowed references, and frees memory exactly when the owner goes away. This is called ownership.</div></div></div>
+<p>Think of a school library. In C, anyone can take a book, lend it, throw it away and still try to read it later. Nobody checks. In Rust there is a librarian (the compiler) who keeps a register: who owns each book, who has borrowed it, and when it must come back. The librarian checks the register before the library even opens, so no one reads a book that was already thrown away.</p>
+<div class="cv-code" data-k="hello"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-intro/hello.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody><tr><td>Started by</td><td>Graydon Hoare, 2006, sponsored by Mozilla from 2009</td></tr><tr><td>First stable release</td><td>Rust 1.0, 15 May 2015</td></tr><tr><td>Release rhythm</td><td>A new stable release every 6 weeks</td></tr><tr><td>Latest stable (Dec 2026)</td><td>Rust 1.100.1, released 27 November 2026</td></tr><tr><td>Looked after by</td><td>The Rust Foundation (since February 2021) and the Rust project teams</td></tr><tr><td>Mascot</td><td>Ferris the crab. Rust programmers call themselves Rustaceans</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>println! ends with an exclamation mark because it is a macro, code that writes more code at compile time. You will write your own macros in Memory and concurrency 4.3.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Why memory safety matters</h2>
+<div class="vt-talk" hidden>For decades, programs written in C and C plus plus have suffered from memory bugs: reading memory after it was freed, writing past the end of an array, or two threads changing the same value at once. Microsoft said in 2019 that about 70 percent of its security fixes were memory safety bugs. Google saw the same in Chrome and Android. When Android started writing new code in Rust, memory safety bugs fell from 76 percent of all Android vulnerabilities in 2019 to 24 percent in 2024, and below 20 percent in 2025. In February 2024 the White House asked the software industry to move to memory safe languages.</div>
+<p>A memory bug is like a hotel that gives out room keys but never checks them. If a guest checks out and keeps the key, they can walk back into a room that now belongs to someone else. That is a use after free bug. Attackers love these bugs because they let them read or change memory they should never touch.</p>
+<div class="cvz" data-viz="rsbugs"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Report</th><th>What it found</th></tr></thead><tbody><tr><td>Microsoft Security Response Center, 2019</td><td>About 70 percent of the security bugs Microsoft fixed each year were memory safety bugs</td></tr><tr><td>Google Android, September 2024</td><td>Memory safety bugs fell from 76 percent of Android vulnerabilities in 2019 to 24 percent in 2024, as new code moved to Rust and Kotlin</td></tr><tr><td>Google Android, November 2025</td><td>Below 20 percent for the first time. Rust code had about 1000 times fewer memory safety bugs per line than C and C++ (about 0.2 per million lines)</td></tr><tr><td>White House ONCD, February 2024</td><td>Called on software makers to adopt memory safe languages such as Rust</td></tr></tbody></table></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>The program below tries to use a value after giving it away. rustc refuses to build it and points at the exact line. Learn to read these messages: they say what went wrong, where, and often how to fix it.</div></div>
+<div class="cv-code" data-k="moved"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-intro/moved.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="index"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-intro/index.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>A panic is not a security hole. The program stops on purpose with a clear message, instead of quietly reading memory it does not own.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="nonull" data-l="nonull" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>No null, no garbage collector</h2>
+<div class="vt-talk" hidden>Rust has no null value. When a value might be missing, Rust uses a type called Option, which is either Some value or None, and the compiler makes you handle both. Tony Hoare, who invented null references in 1965, later called them his billion dollar mistake. Rust also has no garbage collector. A garbage collector is a helper that pauses the program now and then to clean up memory. Rust instead frees each value at a known moment, when its owner goes out of scope. That gives steady speed without pauses.</div>
+<div class="cv-code" data-k="option"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-intro/option.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="vs"><div class="vs-h">How languages manage memory</div><div class="tw"><table class="cvt "><thead><tr><th>Approach</th><th>Languages</th><th>Speed</th><th>Safety</th><th>Pauses</th></tr></thead><tbody><tr><td>Manual (malloc and free)</td><td>C, C++</td><td>Very fast</td><td>Easy to get wrong</td><td>None</td></tr><tr><td>Garbage collector</td><td>Java, Go, Python, C#, JavaScript</td><td>Fast</td><td>Safe</td><td>Yes, sometimes</td></tr><tr><td>Ownership checked by the compiler</td><td>Rust</td><td>Very fast</td><td>Safe</td><td>None</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Rust gets the speed of manual memory with the safety of a garbage collector, by doing the checking at compile time.</p></div>
+<div class="scene"><div class="scene-h">Real world scenario: Discord and the two minute spikes</div><p>In 2020 Discord explained why its Read States service, which tracks which messages every user has read, moved from Go to Rust. The Go version had latency spikes about every two minutes, caused by garbage collection. The Rust version had no garbage collector, so the spikes went away, and it was faster on average too.</p></div>
+<div class="rs-mem"><b>In memory</b><div>When <code>main</code> ends, each value it owns is dropped in reverse order of creation. For a String that means its heap memory is given back right there. No helper thread, no pause.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="who" data-l="who" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Who uses Rust</h2>
+<div class="vt-talk" hidden>Rust runs in places where speed and safety both matter. Amazon Web Services built Firecracker in Rust, the tiny virtual machine that runs AWS Lambda and Fargate. Cloudflare replaced its NGINX based proxy with Pingora, written in Rust, and reported about 70 percent less CPU and 67 percent less memory for the same traffic. Linux added Rust support in kernel 6.1 in December 2022, and in December 2025 the kernel maintainers agreed Rust is no longer experimental there. Microsoft ships Rust inside Windows, and Android has millions of lines of it.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Where</th><th>What runs on Rust</th><th>Why Rust</th></tr></thead><tbody><tr><td>AWS</td><td>Firecracker micro virtual machines behind Lambda and Fargate (2018)</td><td>Safety and fast start up</td></tr><tr><td>Cloudflare</td><td>Pingora, the proxy that handles a large share of its traffic (2022)</td><td>Less CPU and memory, no crashes from memory bugs</td></tr><tr><td>Linux kernel</td><td>Rust support since 6.1 (Dec 2022), drivers such as the Nova GPU work</td><td>Safer drivers</td></tr><tr><td>Google Android</td><td>Bluetooth, networking and other system parts</td><td>Fewer memory safety bugs</td></tr><tr><td>Microsoft</td><td>Parts of Windows, Azure and Office</td><td>Security</td></tr><tr><td>Discord, Dropbox, Figma, 1Password</td><td>Back end services, sync engines, multiplayer servers</td><td>Speed and reliability</td></tr><tr><td>Tools you may use</td><td>ripgrep, uv and ruff for Python, Deno, Zed editor, Tauri apps</td><td>Fast command line and desktop tools</td></tr></tbody></table></div>
+<p>Developers like it too. In the Stack Overflow Developer Survey 2025 Rust was again the most admired language, with 72 percent of its users wanting to keep using it, and 14.8 percent of all respondents had done extensive work in it that year.</p>
+<div class="note note-warn"><b>Common mistake</b><div>Admired is not the same as most used. Python and JavaScript are used by far more people. Rust is growing fastest in systems, cloud infrastructure, security tools and developer tools.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fast" data-l="fast" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Fast like C, friendly like a modern language</h2>
+<div class="vt-talk" hidden>Rust gives you modern tools: a package manager called Cargo, a large library of packages called crates, pattern matching, iterators and closures, and very helpful error messages. These high level features are zero cost abstractions. That means the iterator chain below compiles to the same machine code as the hand written loop, so writing nicer code does not make the program slower.</div>
+<div class="cv-code" data-k="speed"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-intro/speed.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Feature</th><th>What it gives you</th></tr></thead><tbody><tr><td>Cargo</td><td>One tool to create, build, test, document and publish projects</td></tr><tr><td>crates.io</td><td>Over 200,000 open source packages (crates)</td></tr><tr><td>Strong types and inference</td><td>Catches mistakes early, but you rarely write types by hand</td></tr><tr><td>Pattern matching</td><td>match checks that every case is handled</td></tr><tr><td>Traits and generics</td><td>Reusable code without slowing it down</td></tr><tr><td>Fearless concurrency</td><td>Data races are compile errors</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: Zero cost abstractions</summary><div class="deep-b"><p>The phrase comes from C++: what you do not use, you do not pay for, and what you do use, you could not hand code any better. In Rust, <code>map</code> and <code>sum</code> are generic functions. The compiler makes a special copy for your exact types (monomorphisation) and inlines it, so the final machine code is a plain loop. You will see this in Building abstractions 3.1.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="howto" data-l="howto" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>How to learn Rust well</h2>
+<div class="vt-talk" hidden>Rust has a reputation for being hard at first. The hard part is learning to think in owners and borrows. Once that clicks, most people find they write fewer bugs in every language. The best way to learn is to read the compiler messages calmly, because they usually tell you exactly what to change. This subject follows the official book called The Rust Programming Language, Rust by Example, the Async book and Google’s Comprehensive Rust course, and adds the crates and tools that real jobs ask for.</div>
+<div class="walk"><div class="walk-h"><span>A good path through this subject</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Foundations: install Rust, then learn variables, types, functions and loops.</li><li>Ownership and data: the three ownership rules, borrowing, structs, enums, collections and errors. Take your time here.</li><li>Building abstractions: modules, generics, traits, lifetimes, closures, iterators and tests.</li><li>Memory and concurrency: smart pointers, threads, async with Tokio, unsafe and macros.</li><li>Real world Rust: build a command line tool, a JSON tool, a web API, a database app and WebAssembly.</li><li>Pro level: performance, design patterns, embedded Rust, the newest features and interview revision.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Rust is a language that makes fast programs and checks your work so the program does not use memory wrongly.</p></div><div class="ld-p" data-ld="college" hidden><p>Rust compiles to native code with no garbage collector. Ownership and borrowing rules, checked at compile time, prevent use after free, double free, dangling pointers and data races.</p></div><div class="ld-p" data-ld="masters" hidden><p>The borrow checker enforces aliasing XOR mutability: at any time a value has either many shared references or one mutable reference. Lifetimes make sure references never outlive their data. Unsafe blocks mark the few places where the programmer must uphold these rules by hand.</p></div><div class="ld-p" data-ld="research" hidden><p>Formal work such as RustBelt (POPL 2018) proved key parts of the type system and standard library sound. Projects like Miri, Kani and the Ferrocene qualified compiler bring testing and verification for safety critical uses.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Rust</b> is a compiled language with C level speed and no garbage collector. 1.0 came out on 15 May 2015, and 1.100.1 on 27 Nov 2026.</li><li><b>Memory safety</b>: ownership and borrowing stop use after free, double free, out of bounds reads and data races.</li><li><b>No null</b>: a missing value is Option, either Some or None.</li><li><b>Evidence</b>: about 70 percent of Microsoft security bugs were memory bugs. Android went from 76 percent (2019) to under 20 percent (2025) with Rust.</li><li><b>Used by</b> AWS Firecracker, Cloudflare Pingora, the Linux kernel, Android, Windows, Discord and many tools.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: install Rust with rustup and make your first Cargo project.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two warm up tasks: a greeting and a safe lookup that returns Option.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-intro/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-intro/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-intro", "topic": "rs-intro", "subject": "rust", "title": "What Rust is and why people love it", "codes": {"hello": {"src": "fn main() {\n    // println! is a macro: the ! tells you it is not a normal function\n    println!(\"Hello, Rust!\");\n    let year = 2015;\n    println!(\"Rust 1.0 came out in {year}.\");\n}", "stdin": "", "out": "Hello, Rust!\nRust 1.0 came out in 2015."}, "moved": {"src": "fn main() {\n    let name = String::from(\"Asha\");\n    let other = name;          // the text now belongs to `other`\n    println!(\"{name}\");        // so `name` cannot be used any more\n}", "stdin": "", "out": "error[E0382]: borrow of moved value: `name`\n --> main.rs:4:16\n  |\n2 |     let name = String::from(\"Asha\");\n  |         ---- move occurs because `name` has type `String`, which does not implement the `Copy` trait\n3 |     let other = name;          // the text now belongs to `other`\n  |                 ---- value moved here\n4 |     println!(\"{name}\");        // so `name` cannot be used any more\n  |                ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let other = name.clone();          // the text now belongs to `other`\n  |                     ++++++++\n\nwarning: unused variable: `other`\n --> main.rs:3:9\n  |\n3 |     let other = name;          // the text now belongs to `other`\n  |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_other`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`.", "fail": true}, "index": {"src": "fn main() {\n    let marks = [72, 85, 90];\n    let i = marks.len() + 2;   // 5, past the end\n    println!(\"about to read position {i}\");\n    println!(\"{}\", marks[i]);  // Rust checks the index and stops safely\n}", "stdin": "", "out": "about to read position 5\n\nthread 'main' (2171) panicked at main.rs:5:20:\nindex out of bounds: the len is 3 but the index is 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}, "option": {"src": "fn find_user(id: u32) -> Option<&'static str> {\n    if id == 42 { Some(\"Ravi\") } else { None }\n}\n\nfn main() {\n    for id in [42, 7] {\n        match find_user(id) {\n            Some(name) => println!(\"user {id} is {name}\"),\n            None => println!(\"user {id} not found\"),\n        }\n    }\n}", "stdin": "", "out": "user 42 is Ravi\nuser 7 not found"}, "speed": {"src": "fn main() {\n    // add up the squares of 1 to 1,000,000 with an iterator chain\n    let total: u64 = (1..=1_000_000u64).map(|n| n * n).sum();\n    println!(\"sum of squares = {total}\");\n    // the same with a plain loop gives the same answer\n    let mut t = 0u64;\n    let mut n = 1u64;\n    while n <= 1_000_000 {\n        t += n * n;\n        n += 1;\n    }\n    println!(\"loop agrees: {}\", t == total);\n}", "stdin": "", "out": "sum of squares = 333333833333500000\nloop agrees: true"}}, "quiz": [{"lv": "e", "q": "Rust 1.0 was released in", "o": ["2006", "2010", "2015", "2021"], "a": 2, "hint": "The first stable release.", "why": "15 May 2015. Work started in 2006, Mozilla joined in 2009, and the Foundation came in 2021."}, {"lv": "e", "q": "Why does <code>println!<\/code> end with an exclamation mark?", "o": ["It shouts", "It is a macro", "It is unsafe", "It returns an error"], "a": 1, "hint": "Not a normal function.", "why": "Macros end with ! when you call them."}, {"lv": "e", "q": "Which of these does Rust NOT have?", "o": ["A compiler", "A garbage collector", "Pattern matching", "A package manager"], "a": 1, "hint": "Memory is freed by owners.", "why": "Each value is dropped when its owner goes out of scope."}, {"lv": "e", "q": "In Rust, a value that might be missing is written as", "o": ["null", "undefined", "Option, which is Some or None", "zero"], "a": 2, "hint": "No null.", "why": "The compiler makes you handle None."}, {"lv": "m", "q": "What does rustc do with the program that prints a String after moving it?", "o": ["Prints junk", "Crashes at run time", "Refuses to compile, error E0382", "Prints an empty line"], "a": 2, "hint": "Compile time check.", "why": "Borrow of moved value. The bug never runs."}, {"lv": "m", "q": "Reading <code>marks[5]<\/code> from an array of 3 with a computed index", "o": ["Reads random memory", "Panics with index out of bounds", "Returns 0", "Wraps around"], "a": 1, "hint": "Bounds are checked.", "why": "The program stops safely with a clear message."}, {"lv": "m", "q": "About what share of Microsoft security bugs were memory safety bugs (MSRC 2019)?", "o": ["7 percent", "30 percent", "70 percent", "99 percent"], "a": 2, "hint": "Most of them.", "why": "Google reported similar numbers for Chrome and Android."}, {"lv": "m", "q": "Why did Discord move its Read States service from Go to Rust?", "o": ["Go was not free", "Garbage collection caused latency spikes", "Rust has more users", "Go had no maps"], "a": 1, "hint": "Pauses.", "why": "Without a collector the spikes went away."}, {"lv": "h", "q": "What is a zero cost abstraction?", "o": ["Free software", "A high level feature that compiles to code as fast as hand written low level code", "Code with no comments", "A feature that is removed in release mode"], "a": 1, "hint": "Iterator chain against a loop.", "why": "You do not pay at run time for nicer code."}, {"lv": "h", "q": "Android memory safety bugs as a share of all its vulnerabilities went from 76 percent in 2019 to about", "o": ["70 percent in 2024", "24 percent in 2024", "50 percent in 2024", "0 percent in 2024"], "a": 1, "hint": "Google blog, Sept 2024.", "why": "And below 20 percent in 2025."}, {"lv": "x", "q": "Interview: in one sentence, how does Rust get memory safety without a garbage collector?", "o": ["It runs everything in a sandbox", "The compiler checks ownership, borrowing and lifetimes, so memory is freed exactly once when its single owner goes out of scope and no reference outlives its data", "It copies every value", "It uses reference counting for everything"], "a": 1, "hint": "Compile time rules.", "why": "Reference counting exists (Rc, Arc) but only when you ask for it."}, {"lv": "x", "q": "Which rule does the borrow checker enforce at any moment for a value?", "o": ["Only one variable may exist", "Many shared references OR one mutable reference, never both", "No references at all", "References must be mutable"], "a": 1, "hint": "Aliasing XOR mutability.", "why": "You will practise it in Ownership and data 2.2."}], "calc": [{"lv": "e", "q": "Rust 1.0 came out in 2015. How many years later was 2026?", "ans": "11", "hint": "Subtract.", "steps": ["2026 minus 2015.", "Count the years.", "<span class=\"eq\">11 years<\/span>"]}, {"lv": "e", "q": "A new stable Rust comes out every 6 weeks. How many releases is that in a 52 week year? Give a whole number (round down).", "ans": "8", "hint": "Divide and drop the fraction.", "steps": ["52 / 6 = 8.67.", "Only whole releases count.", "<span class=\"eq\">8 releases, sometimes 9 in a calendar year<\/span>"]}, {"lv": "m", "q": "A program has 1,000 security bugs and 70 percent are memory bugs. How many memory bugs could Rust have stopped?", "ans": "700", "hint": "Percent of the total.", "steps": ["70 percent = 0.70.", "1,000 times 0.70.", "<span class=\"eq\">700<\/span>"]}, {"lv": "m", "q": "Android memory safety bugs went from 76 percent to 24 percent. By how many percentage points did the share fall?", "ans": "52", "hint": "Subtract the shares.", "steps": ["76 minus 24.", "Points, not percent of percent.", "<span class=\"eq\">52 points<\/span>"]}, {"lv": "h", "q": "Google estimated 0.2 memory bugs per million lines of Rust and about 1,000 per million lines of C and C++. How many times lower is Rust?", "ans": "5000", "hint": "Divide the bigger by the smaller.", "steps": ["1,000 / 0.2.", "= 5,000.", "<span class=\"eq\">5,000 times lower on these numbers (Google rounds it to about 1000 times as a careful estimate)<\/span>"]}, {"lv": "h", "q": "Pingora used 70 percent less CPU. If the old proxy needed 100 servers for CPU, about how many does the new one need?", "ans": "30", "hint": "100 minus 70 percent.", "steps": ["70 percent of 100 is 70.", "100 minus 70.", "<span class=\"eq\">30 servers<\/span>"]}], "assign": [{"id": "greet", "lv": "e", "title": "Your first function", "task": "<p>Write <code>greet(name: &amp;str) -&gt; String<\/code> that returns <code>Hello, NAME!<\/code>. Use <code>format!<\/code>, which works like <code>println!<\/code> but gives back a String.<\/p>", "starter": "fn greet(name: &str) -> String {\n    todo!()\n}\n", "tests": [{"call": "greet(\"Ferris\")", "want": "\"Hello, Ferris!\""}, {"call": "greet(\"Asha\")", "want": "\"Hello, Asha!\""}, {"call": "greet(\"\")", "want": "\"Hello, !\""}], "solution": "fn greet(name: &str) -> String {\n    format!(\"Hello, {name}!\")\n}\n", "hint": "format!(\"Hello, {name}!\") builds the text.", "why": "<p>format! is the String making twin of println!.<\/p>"}, {"id": "lookup", "lv": "m", "title": "A safe lookup with Option", "task": "<p>Write <code>capital(country: &amp;str) -&gt; Option&lt;&amp;'static str&gt;<\/code>. Return <code>Some(\"New Delhi\")<\/code> for \"India\", <code>Some(\"Tokyo\")<\/code> for \"Japan\" and <code>None<\/code> for anything else. Use <code>match<\/code>.<\/p>", "starter": "fn capital(country: &str) -> Option<&'static str> {\n    todo!()\n}\n", "tests": [{"call": "capital(\"India\")", "want": "Some(\"New Delhi\")"}, {"call": "capital(\"Japan\")", "want": "Some(\"Tokyo\")"}, {"call": "capital(\"Mars\")", "want": "None::<&str>"}], "solution": "fn capital(country: &str) -> Option<&'static str> {\n    match country {\n        \"India\" => Some(\"New Delhi\"),\n        \"Japan\" => Some(\"Tokyo\"),\n        _ => None,\n    }\n}\n", "hint": "The _ arm catches everything else.", "why": "<p>Returning Option instead of a special value forces every caller to think about the missing case.<\/p>"}], "must": [["What Rust is", "A compiled systems language with C level speed, no garbage collector and compile time memory safety. 1.0 on 15 May 2015."], ["Why it matters", "About 70 percent of big C and C++ security bugs are memory bugs. Rust stops them before the program runs."], ["Ownership idea", "Every value has one owner and is freed when the owner goes out of scope. Using a moved value is a compile error."], ["No null", "A missing value is Option (Some or None) and must be handled."], ["Panic is safe", "An out of bounds index panics with a clear message instead of reading memory it does not own."], ["Who uses it", "AWS Firecracker, Cloudflare Pingora, the Linux kernel (no longer experimental since Dec 2025), Android, Windows, Discord."]], "summary": "<p>Rust is a fast compiled language whose compiler checks how memory is owned and borrowed, so whole classes of security bugs cannot reach users.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"hello": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "o": "Hello, Rust!\n"}, {"l": 5, "ev": "line", "d": {"L.year": "2015"}}, {"l": 6, "ev": "line", "d": {"L.year": null}, "o": "Rust 1.0 came out in 2015.\n"}], "tail": "", "err": null, "cut": false}, "moved": {"steps": [], "tail": "", "err": null, "cut": false}, "index": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.marks": "[72, 85, 90]"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "o": "about to read position 5\n"}], "tail": "\nthread 'main' (2190) panicked at main.rs:5:20:\nindex out of bounds: the len is 3 but the index is 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n", "err": "thread 'main' (2190) panicked at main.rs:5:20:\nindex out of bounds: the len is 3 but the index is 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace", "cut": false}, "option": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 7, "ev": "line", "d": {"L.id": "42"}}, {"l": 2, "ev": "call", "s": ["main()", "find_user()"]}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line", "s": ["main()"]}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.id": null}, "o": "user 42 is Ravi\n"}, {"l": 7, "ev": "line", "d": {"L.id": "7"}}, {"l": 2, "ev": "call", "s": ["main()", "find_user()"]}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line", "s": ["main()"]}, {"l": 9, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.id": null}, "o": "user 7 not found\n"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}], "tail": "", "err": null, "cut": false}, "speed": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

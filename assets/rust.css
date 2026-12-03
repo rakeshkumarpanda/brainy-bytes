@@ -1,0 +1,8 @@
+/* ===== Rust chapter pages (body class rsp), on top of genai.css ===== */
+.rsp .rs-cc, .rsp .rs-mem{border:1px solid var(--line); border-left:5px solid #ce422b; border-radius:12px; padding:10px 14px;
+  margin:14px 0; background:var(--surface2)}
+.rsp .rs-mem{border-left-color:#7c3aed}
+.rsp .rs-cc > b, .rsp .rs-mem > b{display:block; margin-bottom:4px}
+.rsp .rs-cc div, .rsp .rs-mem div{color:var(--ink2); font-size:15px}
+.rsp pre.cc-out.cc-fail{border-left:4px solid #dc2626; color:var(--ink); white-space:pre-wrap}
+.rsp .cc-bar .lbl{color:#ce422b}

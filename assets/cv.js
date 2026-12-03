@@ -8,7 +8,12 @@
   const D = JSON.parse(document.getElementById('cvdata').textContent);
   const REC = JSON.parse(document.getElementById('cvtrace').textContent);
   const tracerEl = document.getElementById('cvtracer');
-  if (tracerEl && PYPLAY.setTracer) PYPLAY.setTracer(tracerEl.textContent);
+  /* D.lang is 'py' (default) or 'rs'. Rust pages run code on the official Rust Playground through RSPLAY
+     (assets/rsplay.js), which has the same calls as PYPLAY, and their recordings come from a real debugger. */
+  const LANG = D.lang || 'py';
+  const RS = LANG === 'rs' && typeof RSPLAY !== 'undefined';
+  const PLAY = RS ? RSPLAY : PYPLAY;
+  if (!RS && tracerEl && PYPLAY.setTracer) PYPLAY.setTracer(tracerEl.textContent);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -139,12 +144,12 @@
       $$('[data-go]', pane).forEach(a => a.addEventListener('click', e => { e.preventDefault(); openTab('learn', a.dataset.go, true); }));
     } else if (id === 'problems') {
       pane.innerHTML = `<h2>Worked problems</h2><p class="sub">Solve each one on paper with the formula sheet, type your answer and press Check. The full working opens after a correct answer, or when you ask for it.</p>` +
-        LEARN.calcHtml(D.calc, { lang: 'py', title: 'Worked problems', sub: 'Four levels, from a first try to exam standard.' });
+        LEARN.calcHtml(D.calc, { lang: LANG, title: 'Worked problems', sub: 'Four levels, from a first try to exam standard.' });
     } else if (id === 'quiz') {
       pane.innerHTML = `<h2>Quiz</h2><p class="sub">Pick an answer to see why it is right or wrong. Your best score is saved on the learning path.</p>` +
-        LEARN.quizHtml(D.quiz, { lang: 'py', title: 'Check your understanding', sub: 'Easy questions test the idea, expert ones test the reasoning.' });
+        LEARN.quizHtml(D.quiz, { lang: LANG, title: 'Check your understanding', sub: 'Easy questions test the idea, expert ones test the reasoning.' });
     } else if (id === 'assign') {
-      pane.innerHTML = `<h2>Assignments</h2><p class="sub">Write real Python in the box and press Run the tests. The tests run in your browser with Pyodide, the same Python as on a computer. Every model answer passed the same tests when this page was built.</p>` +
+      pane.innerHTML = `<h2>Assignments</h2><p class="sub">${RS ? RSPLAY.assignNote : 'Write real Python in the box and press Run the tests. The tests run in your browser with Pyodide, the same Python as on a computer. Every model answer passed the same tests when this page was built.'}</p>` +
         D.assign.map(assignHtml).join('');
       wireAssign(pane);
     } else if (id === 'summary') {
@@ -163,15 +168,17 @@
   }
 
   /* ---------- Python examples ---------- */
-  const hl = code => LEARN.hl(code, 'py').split('\n').map(l => `<span class="ln">${l || ' '}</span>`).join('');
+  const hl = code => LEARN.hl(code, LANG).split('\n').map(l => `<span class="ln">${l || ' '}</span>`).join('');
   function mountCode(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = '1';
     const c = D.codes[box.dataset.k];
-    const usesInput = /\binput\(/.test(c.src);
-    box.innerHTML = `<div class="cc-bar"><span class="lbl">Python</span><button type="button" class="b-step">Run line by line</button>${box.dataset.local ? '' : '<button type="button" class="b-edit">Edit and run</button>'}<button type="button" class="b-copy">Copy</button></div>
+    const usesInput = RS ? !!c.stdin : /\binput\(/.test(c.src);
+    const canStep = !c.fail && REC[box.dataset.k] && REC[box.dataset.k].steps.length;
+    const cap = c.fail ? (RS ? RSPLAY.failCap : 'Error') : 'Output';
+    box.innerHTML = `<div class="cc-bar"><span class="lbl">${RS ? 'Rust' : 'Python'}</span>${canStep || !RS ? '<button type="button" class="b-step">Run line by line</button>' : ''}${box.dataset.local ? '' : '<button type="button" class="b-edit">Edit and run</button>'}<button type="button" class="b-copy">Copy</button></div>
       <pre class="cc-src">${hl(c.src)}</pre>
-      <div class="cc-cap">Output${usesInput ? ` with the sample input ${esc(JSON.stringify(c.stdin.replace(/\n$/, '')))}` : ''}</div><pre class="cc-out">${esc(c.out)}</pre>
+      <div class="cc-cap">${cap}${usesInput ? ` with the sample input ${esc(JSON.stringify(c.stdin.replace(/\n$/, '')))}` : ''}</div><pre class="cc-out${c.fail ? ' cc-fail' : ''}">${esc(c.out)}</pre>
       <div class="cc-live"></div>`;
     const live = $('.cc-live', box);
     $('.b-copy', box).onclick = e => {
@@ -180,12 +187,12 @@
       const b = e.target, done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); };
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
     };
-    $('.b-step', box).onclick = e => {
+    if ($('.b-step', box)) $('.b-step', box).onclick = e => {
       const on = !e.target.classList.contains('on');
       $$('.cc-bar button', box).forEach(b => b.classList.remove('on'));
       if (!on) { live.innerHTML = ''; return; }
       e.target.classList.add('on');
-      stepper(live, c.src, REC[box.dataset.k], 'Recorded with CPython when this page was built.');
+      stepper(live, c.src, REC[box.dataset.k], RS ? RSPLAY.recNote : 'Recorded with CPython when this page was built.');
     };
     if (box.dataset.local) return;
     $('.b-edit', box).onclick = e => {
@@ -198,9 +205,9 @@
   }
 
   function editor(host, c, usesInput) {
-    host.innerHTML = `<div class="cc-cap">Your copy. Change any value, then run it</div><textarea class="cc-ed" spellcheck="false" aria-label="Python code"></textarea>
+    host.innerHTML = `<div class="cc-cap">Your copy. Change any value, then run it</div><textarea class="cc-ed" spellcheck="false" aria-label="${RS ? 'Rust' : 'Python'} code"></textarea>
       ${usesInput || c.stdin ? `<div class="cc-in"><label>Input, one value per line</label><textarea class="cc-stdin" spellcheck="false">${esc(c.stdin)}</textarea></div>` : ''}
-      <div class="st-ctl"><button type="button" class="r-run">Run</button><button type="button" class="r-trace">Run my code line by line</button><button type="button" class="r-stop" hidden>Stop</button><button type="button" class="r-reset">Reset the code</button></div>
+      <div class="st-ctl"><button type="button" class="r-run">Run</button>${RS ? '<button type="button" class="r-open">Open in the Rust Playground</button>' : '<button type="button" class="r-trace">Run my code line by line</button>'}<button type="button" class="r-stop" hidden>Stop</button><button type="button" class="r-reset">Reset the code</button></div>
       <div class="cc-status"></div><pre class="cc-out"></pre><div class="cc-trace"></div>`;
     const ed = $('.cc-ed', host), out = $('.cc-out', host), status = $('.cc-status', host), stop = $('.r-stop', host);
     ed.value = c.src;
@@ -212,16 +219,17 @@
     const onStatus = t => { status.textContent = t; };
     $('.r-run', host).onclick = async () => {
       out.textContent = ''; $('.cc-trace', host).innerHTML = ''; stop.hidden = false;
-      const r = await PYPLAY.run(ed.value, stdin(), (k, t) => {
+      const r = await PLAY.run(ed.value, stdin(), (k, t) => {
         const s = document.createElement('span'); if (k === 'error') s.className = 'err'; s.textContent = t + '\n'; out.appendChild(s);
       }, onStatus);
       stop.hidden = true;
       if (r.k === 'fatal') status.textContent = r.t;
       else if (r.k === 'timeout') status.textContent = 'Stopped after 10 seconds. Look for a loop that never ends.';
       else if (r.k === 'stopped') status.textContent = 'Stopped.';
-      else status.textContent = 'Finished in your browser with Python ' + PYPLAY.version + '.';
+      else status.textContent = RS ? RSPLAY.doneNote : 'Finished in your browser with Python ' + PYPLAY.version + '.';
     };
-    $('.r-trace', host).onclick = async () => {
+    if (RS) { $('.r-open', host).onclick = () => window.open(RSPLAY.link(ed.value), '_blank', 'noopener'); }
+    if (!RS) $('.r-trace', host).onclick = async () => {
       out.textContent = ''; stop.hidden = false;
       const r = await PYPLAY.trace(ed.value, stdin(), onStatus);
       stop.hidden = true;
@@ -229,7 +237,7 @@
       status.textContent = '';
       stepper($('.cc-trace', host), ed.value, r.rec, 'Recorded in your browser just now.');
     };
-    stop.onclick = () => PYPLAY.stop();
+    stop.onclick = () => PLAY.stop();
     $('.r-reset', host).onclick = () => { ed.value = c.src; };
   }
 
@@ -286,9 +294,10 @@
       <textarea class="cc-ed" spellcheck="false" aria-label="Your solution"></textarea>
       <div class="st-ctl"><button type="button" class="a-run">Run the tests</button><button type="button" class="a-hint">Hint</button><button type="button" class="a-sol">Show the model answer</button><button type="button" class="a-reset">Reset</button></div>
       <div class="cc-status"></div>
-      <ul class="as-tests">${a.tests.map(t => `<li>${esc(t.call)} should give ${esc(JSON.stringify(t.want))}</li>`).join('')}</ul>
+      <ul class="as-tests">${a.tests.map(t => `<li>${esc(t.call)} should give ${esc(showWant(t.want))}</li>`).join('')}</ul>
       <div class="as-more"><div class="a-hintbox" hidden>${a.hint}</div><div class="a-solbox" hidden><pre class="cc-src">${hl(a.solution.trimEnd())}</pre><div>${a.why}</div></div></div></div>`;
   }
+  const showWant = w => RS ? String(w) : JSON.stringify(w);
   function wireAssign(pane) {
     $$('.as-item', pane).forEach(box => {
       const a = D.assign.find(x => x.id === box.dataset.id);
@@ -303,7 +312,7 @@
       $('.a-reset', box).onclick = () => { ed.value = a.starter; store.set('code-' + a.id, a.starter); };
       $('.a-run', box).onclick = async () => {
         status.textContent = 'Running the tests';
-        const r = await PYPLAY.runTests(ed.value, a.tests, t => { status.textContent = t; });
+        const r = await PLAY.runTests(ed.value, a.tests, t => { status.textContent = t; });
         const lis = $$('.as-tests li', box);
         if (r.error) { status.textContent = r.error; return; }
         if (r.res === undefined) { status.textContent = 'Your code did not run.'; return; }
@@ -311,7 +320,7 @@
         r.res.forEach((x, k) => {
           lis[k].className = x.ok ? 'ok' : 'bad';
           if (x.ok) good++;
-          lis[k].textContent = `${x.ok ? 'Pass' : 'Fail'}: ${a.tests[k].call} should give ${JSON.stringify(a.tests[k].want)}` + (x.ok ? '' : x.err ? `, it raised ${x.err}` : `, it gave ${x.got}`);
+          lis[k].textContent = `${x.ok ? 'Pass' : 'Fail'}: ${a.tests[k].call} should give ${showWant(a.tests[k].want)}` + (x.ok ? '' : x.err ? `, it ${RS ? 'stopped with' : 'raised'} ${x.err}` : `, it gave ${x.got}`);
         });
         const all = good === r.res.length;
         status.textContent = all ? 'Every test passes. Well done.' : `${good} of ${r.res.length} tests pass.`;

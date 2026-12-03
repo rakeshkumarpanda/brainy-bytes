@@ -78,7 +78,7 @@ window.CATALOG = {
       categories: [
         { id: 'languages', title: 'Programming Languages', icon: 'code', color: '#3b5bdb',
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
-          subjects: ['python', 'java', 'javascript'] },
+          subjects: ['python', 'java', 'javascript', 'rust'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
           blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG and security testing.',
           subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing'] },
@@ -454,6 +454,31 @@ window.CATALOG = {
       ],
       /* Advanced steps 1 to 6 come from tools/python-build, step 7 (How Python Works) from tools/py-build, step 8 (exam practice) from tools/python-build again */
       modules: pyCoreModules().concat(pyAdvModules().filter(m => m.step < 7), pyModules(), pyAdvModules().filter(m => m.step >= 7), pyWebModules(), sheetModule('python'), iqModule('python'))
+    },
+    {
+      id: 'rust',
+      title: 'Rust',
+      emoji: '🦀',
+      color: '#ce422b',
+      layout: 'path',
+      blurb: 'Complete Rust in six sections: install and first programs, ownership and borrowing, traits, generics and lifetimes, smart pointers, threads and async with Tokio, real projects (command line tools, serde, web APIs with Axum, databases, WebAssembly) and pro level performance, design and careers.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real events (from the 2015 release of Rust 1.0 to Rust in the Linux kernel, Android and the cloud), and then goes all the way to the level a professional Rust engineer needs. Every program was compiled and run with rustc 1.100.1 (edition 2024) when the page was built, and the real output, or the real compiler error for programs that fail on purpose, is shown under it. Press Run line by line to replay a real debugger recording of the program, step by step, with every variable. Press Edit and run to change any program and run it on the official Rust Playground. Step by step animations start empty, take your own input and can be read aloud. Each chapter has worked problems, quizzes from easy to expert, assignments checked by real tests and a summary. The syllabus follows The Rust Programming Language book, Rust by Example, the Async book, Comprehensive Rust and what Rust job posts ask for.',
+      tags: ['rustup and Cargo', 'Ownership', 'Borrowing', 'Lifetimes', 'Traits', 'Generics', 'Iterators', 'Error handling', 'Smart pointers', 'Concurrency', 'Async and Tokio', 'Unsafe and FFI', 'Macros', 'serde', 'Axum', 'WebAssembly', 'Performance'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What Rust is and why companies use it, installing rustup and Cargo on Windows, macOS and Linux, variables and mutability, types, functions and control flow.',
+          intro: 'Start here. Install Rust on your own computer, write and run your first Cargo project, and learn the building blocks every Rust program uses.' },
+        { id: 'own', title: 'Ownership and data', blurb: 'Ownership and moves, borrowing, references and slices, structs and methods, enums, Option and match, Vec, String and HashMap, and error handling with Result and the ? operator.',
+          intro: 'The heart of Rust. Learn the three ownership rules and the borrowing rules that let Rust be memory safe without a garbage collector, then model real data with structs and enums and handle errors the Rust way.' },
+        { id: 'abs', title: 'Building abstractions', blurb: 'Packages, crates and modules, generics, traits, lifetimes, closures, iterators, testing and pattern matching.',
+          intro: 'Write code that scales. Organise a project into modules and crates, write generic code with traits, understand lifetimes, use closures and iterators like a pro and test everything with cargo test.' },
+        { id: 'sys', title: 'Memory and concurrency', blurb: 'Box, Rc, RefCell and Weak, threads and channels, Arc, Mutex and atomics, async and await with Tokio, unsafe Rust and FFI, and macros.',
+          intro: 'Go low level and parallel. Choose the right smart pointer, share data between threads without data races, write async code with Tokio, and learn when and how to use unsafe and macros.' },
+        { id: 'apps', title: 'Real world Rust', blurb: 'Command line tools with clap, files and serde, web APIs with Axum and reqwest, databases with SQLx, WebAssembly and the Cargo toolchain (clippy, rustfmt, workspaces, features, publishing).',
+          intro: 'Build what companies build. Each chapter makes a small real project and shows the crates and tools Rust teams use every day.' },
+        { id: 'pro', title: 'Pro level and careers', blurb: 'Performance and profiling, idiomatic design patterns, no_std and embedded Rust, what is new up to Rust 1.100, and careers with revision.',
+          intro: 'Polish your Rust. Measure and speed up code, design APIs the Rust way, run Rust without an operating system, catch up with the newest releases and prepare for interviews.' }
+      ],
+      modules: rsFoundModules().concat(rsOwnModules(), rsAbsModules(), rsSysModules(), rsAppsModules(), rsProModules())
     },
     {
       id: 'ml-maths',
@@ -13844,3 +13869,83 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/rust-build/build.py */
+function rsOwnModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rust-build/build.py */
+function rsAbsModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rust-build/build.py */
+function rsSysModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rust-build/build.py */
+function rsAppsModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rust-build/build.py */
+function rsProModules() { return []; }
+
+/* ===== rs-found-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsFoundModules() {
+  return [
+    { id: "rs-f1", title: "Meet Rust", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What Rust is, why it exists, and installing it.", topics: [
+      { id: "rs-intro", title: "What Rust is and why people love it", emoji: "1.1", page: "content/rust/rs-intro.html",
+        summary: "What Rust is, the memory bugs it prevents, and who uses it.",
+        keywords: ["Rust", "memory safety", "ownership", "Option", "zero cost"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What Rust is", emoji: "", group: "Lesson", keywords: ["what is Rust", "history", "Mozilla", "Rust Foundation", "Rust 1.0"] },
+        { id: "why", title: "Why memory safety matters", emoji: "", group: "Lesson", keywords: ["memory safety", "use after free", "buffer overflow", "data race", "Android", "CVE"] },
+        { id: "nonull", title: "No null, no garbage collector", emoji: "", group: "Lesson", keywords: ["Option", "null", "garbage collector", "Discord", "drop"] },
+        { id: "who", title: "Who uses Rust", emoji: "", group: "Lesson", keywords: ["AWS Firecracker", "Cloudflare Pingora", "Linux kernel", "Android", "Stack Overflow survey"] },
+        { id: "fast", title: "Fast like C, friendly like a modern language", emoji: "", group: "Lesson", keywords: ["zero cost abstractions", "Cargo", "crates.io", "iterators", "fearless concurrency"] },
+        { id: "howto", title: "How to learn Rust well", emoji: "", group: "Lesson", keywords: ["learning path", "Rust book", "compiler errors", "borrow checker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-setup", title: "Install Rust and your first Cargo project", emoji: "1.2", page: "content/rust/rs-setup.html",
+        summary: "Install Rust on any computer, set up an editor and learn the Cargo commands.",
+        keywords: ["rustup", "cargo", "install", "Cargo.toml", "editor"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "tools", title: "The three tools: rustup, rustc and cargo", emoji: "", group: "Lesson", keywords: ["rustup", "rustc", "cargo", "toolchain"] },
+        { id: "install", title: "Install Rust on your computer", emoji: "", group: "Lesson", keywords: ["install", "rustup", "Windows", "macOS", "Linux", "MSVC", "build-essential", "PATH"] },
+        { id: "editor", title: "An editor that understands Rust", emoji: "", group: "Lesson", keywords: ["VS Code", "rust-analyzer", "RustRover", "Zed", "Playground"] },
+        { id: "cargo", title: "Your first Cargo project", emoji: "", group: "Lesson", keywords: ["cargo new", "cargo run", "Cargo.toml", "Cargo.lock", "edition 2024", "target"] },
+        { id: "commands", title: "Cargo commands you use every day", emoji: "", group: "Lesson", keywords: ["cargo check", "cargo build", "release", "cargo test", "cargo fmt", "cargo clippy", "cargo add"] },
+        { id: "game", title: "A first real program: a guessing game", emoji: "", group: "Lesson", keywords: ["guessing game", "read_line", "parse", "match", "loop", "stdin"] },
+        { id: "channels", title: "Toolchains, editions and the Playground", emoji: "", group: "Lesson", keywords: ["stable", "beta", "nightly", "edition", "rust-toolchain.toml", "rustup doc"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-f2", title: "Values and types", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Variables, mutability, shadowing, and every basic data type.", topics: [
+      { id: "rs-vars", title: "Variables, mutability and shadowing", emoji: "2.1", page: "content/rust/rs-vars.html",
+        summary: "let, mut, shadowing, const and static, with the real compiler errors.",
+        keywords: ["let", "mut", "shadowing", "const", "static"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "let", title: "let makes a variable", emoji: "", group: "Lesson", keywords: ["let", "immutable", "E0384", "variable"] },
+        { id: "mut", title: "mut lets a value change", emoji: "", group: "Lesson", keywords: ["mut", "mutable", "compound assignment", "+="] },
+        { id: "shadow", title: "Shadowing: reuse a name for a new value", emoji: "", group: "Lesson", keywords: ["shadowing", "scope", "block", "type change"] },
+        { id: "const", title: "Constants and statics", emoji: "", group: "Lesson", keywords: ["const", "static", "naming", "snake_case", "compile time"] },
+        { id: "more", title: "Unpacking, unused names and inference", emoji: "", group: "Lesson", keywords: ["tuple unpacking", "underscore", "unused variable", "type inference", "i32 default"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-found-build ===== */

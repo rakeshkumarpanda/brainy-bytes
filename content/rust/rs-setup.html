@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Rust and your first Cargo project · Rust</title>
+<meta name="description" content="install Rust, rustup, rustup-init.exe, Visual Studio build tools, MSVC, build-essential, rust-analyzer, VS Code, RustRover, cargo new, cargo run, cargo build release, cargo check, Cargo.toml, Cargo.lock, edition 2024, guessing game, stable beta nightly">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Meet Rust</span><span>›</span><span>Install and Cargo</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Beginner</div>
+    <h1>Install Rust and your first Cargo project</h1>
+    <p class="lead">Install Rust with rustup on Windows, macOS, Linux and ChromeOS, set up an editor with rust-analyzer, make a Cargo project, learn the daily cargo commands and write a guessing game.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-setup" data-topic="cheatsheet" data-h="rs-setup">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#tools" data-l="tools"><span class="n">1</span><span class="t">The three tools: rustup, rustc and cargo</span></a></li><li><a href="#install" data-l="install"><span class="n">2</span><span class="t">Install Rust on your computer</span></a></li><li><a href="#editor" data-l="editor"><span class="n">3</span><span class="t">An editor that understands Rust</span></a></li><li><a href="#cargo" data-l="cargo"><span class="n">4</span><span class="t">Your first Cargo project</span></a></li><li><a href="#commands" data-l="commands"><span class="n">5</span><span class="t">Cargo commands you use every day</span></a></li><li><a href="#game" data-l="game"><span class="n">6</span><span class="t">A first real program: a guessing game</span></a></li><li><a href="#channels" data-l="channels"><span class="n">7</span><span class="t">Toolchains, editions and the Playground</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>The three tools: rustup, rustc and cargo</h2>
+<div class="vt-talk" hidden>Installing Rust gives you three tools. rustup is the installer and version manager. It downloads Rust and keeps it up to date. rustc is the compiler that turns your code into a program. cargo is the build tool and package manager you will use every day. It makes projects, downloads libraries called crates, compiles with rustc, runs your program and runs your tests. Most Rust developers almost never call rustc directly. They type cargo run.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>What it does</th><th>Commands you will use</th></tr></thead><tbody><tr><td>rustup</td><td>Installs and updates Rust, switches between stable, beta and nightly</td><td><code>rustup update</code>, <code>rustup show</code>, <code>rustup doc</code></td></tr><tr><td>rustc</td><td>The compiler: .rs files in, a program out</td><td><code>rustc main.rs</code>, <code>rustc --version</code></td></tr><tr><td>cargo</td><td>Project tool: create, build, run, test, add crates, publish</td><td><code>cargo new</code>, <code>cargo run</code>, <code>cargo test</code>, <code>cargo add</code></td></tr></tbody></table></div>
+<p>Think of a kitchen. rustup is the shop that sells and replaces your oven. rustc is the oven. cargo is the cook who reads the recipe (Cargo.toml), fetches ingredients (crates), uses the oven and serves the dish.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="install" data-l="install" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Install Rust on your computer</h2>
+<div class="vt-talk" hidden>The official way to install Rust on every system is rustup. On macOS and Linux you paste one command into the terminal. On Windows you download rustup-init.exe and run it. Rust also needs a linker, a helper that joins compiled pieces into one program. On Windows that comes with the Visual Studio C plus plus build tools, and the installer can set them up for you. On Linux and macOS a C compiler package gives you one. When the install finishes, open a new terminal and type rustc dash dash version to check.</div>
+<div class="ml-os"><div class="ml-os-h">Install Rust with rustup</div><details class="ml-os-mac" open><summary>macOS</summary><div class="ml-os-b"><ol><li>Open the Terminal app.</li><li>Install the Apple command line tools, which include a linker: <div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">xcode-select --install</pre></div></li><li>Run the official installer and press Enter to accept the default install:<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">curl --proto &#x27;=https&#x27; --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div></li><li>Close the terminal and open a new one (or run the line the installer prints, such as <code>. "$HOME/.cargo/env"</code>) so the new commands are on your PATH.</li></ol></div></details><details class="ml-os-win"><summary>Windows 10 and 11</summary><div class="ml-os-b"><ol><li>Install the C++ build tools first. The simplest way: install <b>Visual Studio 2022 Community</b> and tick the workload <b>Desktop development with C++</b>. If you only want the minimum, the components <b>MSVC v143 build tools</b> and the <b>Windows 11 SDK</b> are enough.</li><li>Download <code>rustup-init.exe</code> from <b>rustup.rs</b> (the short link win.rustup.rs gives the 64 bit x64 version, there is also an ARM64 version).</li><li>Run it. If the build tools are missing it offers to install Visual Studio Community for you. Choose the default install (option 1).</li><li>Open a <b>new</b> PowerShell or Command Prompt window. Rust lives in <code>%USERPROFILE%\.cargo\bin</code>.</li></ol></div></details><details class="ml-os-linux"><summary>Linux (Ubuntu, Debian, Fedora)</summary><div class="ml-os-b"><ol><li>Install a C compiler and linker. On Ubuntu or Debian: <div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">sudo apt update
+sudo apt install build-essential curl</pre></div> On Fedora: <code>sudo dnf install gcc</code>.</li><li>Run the official installer and accept the default:<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">curl --proto &#x27;=https&#x27; --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div></li><li>Open a new terminal, or run <code>. "$HOME/.cargo/env"</code>. On Debian 13 and Ubuntu 24.04 or newer, <code>sudo apt install rustup</code> then <code>rustup default stable</code> also works.</li></ol></div></details><details class="ml-os-chrome"><summary>ChromeOS (Chromebook)</summary><div class="ml-os-b"><ol><li>Open Settings, Advanced, Developers and turn on the <b>Linux development environment</b>.</li><li>In the Linux terminal run <code>sudo apt install build-essential curl</code>.</li><li>Then run the same installer as Linux: <code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code>.</li></ol></div></details></div>
+<div class="ga-setup"><b>Set it up: check that it worked</b><ol><li><b>Any system</b> Open a new terminal and type <code>rustc --version</code> and <code>cargo --version</code>. You should see version 1.100 or newer.</li><li><b>If the command is not found</b> The PATH was not updated yet. Close every terminal and open a new one, log out and back in, or add the <code>.cargo/bin</code> folder of your home folder to PATH.</li><li><b>Update later</b> Run <code>rustup update</code>. A new stable version comes every six weeks.</li><li><b>Remove Rust</b> Run <code>rustup self uninstall</code>. It removes rustup, rustc, cargo and the downloaded crates.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real output, December 2026</span><small>shell</small></div><pre class="pl-b">$ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
+$ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ rustup --version
+rustup 1.29.3 (edbc831ce 2026-11-02)</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never copy an install command from a random website. Only use rustup.rs or rust-lang.org. The curl line uses https only and fails on any security problem.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="editor" data-l="editor" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>An editor that understands Rust</h2>
+<div class="vt-talk" hidden>You can write Rust in any text editor, but an editor with rust analyzer makes learning much easier. rust analyzer is the official language server. It shows errors as you type, explains types when you hover, completes names and can run a single test with one click. Visual Studio Code with the rust analyzer extension is the most popular free choice. JetBrains RustRover is a full IDE that is free for non commercial use. Zed, Neovim, Helix and Emacs also work with rust analyzer.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Editor</th><th>How to set it up</th><th>Good for</th></tr></thead><tbody><tr><td>Visual Studio Code</td><td>Install the extension named rust-analyzer (by The Rust Programming Language). Optional: CodeLLDB for debugging</td><td>Most learners, free</td></tr><tr><td>RustRover (JetBrains)</td><td>Install, open a Cargo project, it detects the toolchain</td><td>People who like a full IDE</td></tr><tr><td>Zed</td><td>Rust support is built in</td><td>A very fast editor, itself written in Rust</td></tr><tr><td>Neovim or Helix</td><td>Point the language server at rust-analyzer</td><td>Keyboard lovers</td></tr><tr><td>No install at all</td><td>play.rust-lang.org, the Rust Playground in your browser</td><td>Trying small programs (the Edit and run button on this site uses it)</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Install the extension named exactly rust-analyzer. The old extension called just Rust is deprecated.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cargo" data-l="cargo" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Your first Cargo project</h2>
+<div class="vt-talk" hidden>Let us make a real project. cargo new hello underscore rust makes a folder with a file named Cargo dot toml, a src folder with main dot rs inside, and a git repository. cargo run compiles and runs it. The first line says Compiling, the second says Finished and shows the profile, and the third shows the program file it runs. Then your program prints Hello world.</div>
+<div class="pl pl-t"><div class="pl-h"><span>A real run with cargo 1.100.1</span><small>shell</small></div><pre class="pl-b">$ cargo new hello_rust
+    Creating binary (application) `hello_rust` package
+$ cd hello_rust
+$ cargo run
+   Compiling hello_rust v0.1.0 (/home/you/hello_rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running `target/debug/hello_rust`
+Hello, world!</pre></div>
+<div class="pl"><div class="pl-h"><span>Cargo.toml</span><small>toml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">[package]</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">name = &quot;hello_rust&quot;</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">version = &quot;0.1.0&quot;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">edition = &quot;2024&quot;</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">[dependencies]</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> This file is the recipe of the package.</li><li><b>Line 2</b> The package name. The program file gets this name.</li><li><b>Line 3</b> Your version, in semantic versioning: major.minor.patch.</li><li><b>Line 4</b> The Rust edition. 2024 is the newest, stable since Rust 1.85 in February 2025.</li><li><b>Line 6</b> Crates you depend on go here. cargo add fills it in for you.</li></ol></div>
+<div class="cv-code" data-k="hello"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-setup/hello.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsbuild"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>File or folder</th><th>What it is</th></tr></thead><tbody><tr><td><code>Cargo.toml</code></td><td>The package settings and dependencies (you edit it)</td></tr><tr><td><code>Cargo.lock</code></td><td>Exact versions of every crate used, written by Cargo. Commit it for programs</td></tr><tr><td><code>src/main.rs</code></td><td>The program. Execution starts at <code>fn main()</code></td></tr><tr><td><code>src/lib.rs</code></td><td>A library crate instead, made by <code>cargo new --lib</code></td></tr><tr><td><code>target/</code></td><td>Everything Cargo builds. Never commit it (it is in .gitignore)</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="commands" data-l="commands" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Cargo commands you use every day</h2>
+<div class="vt-talk" hidden>A handful of cargo commands cover most of daily work. cargo check is the quickest way to see errors because it skips making the program. cargo build makes a debug program in target slash debug. cargo build dash dash release makes an optimised program in target slash release that can run many times faster. cargo run builds and runs. cargo test runs the tests. cargo fmt formats your code the standard way, and cargo clippy gives hundreds of helpful hints.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>What it does</th><th>When</th></tr></thead><tbody><tr><td><code>cargo check</code></td><td>Type and borrow check only, no program</td><td>While writing code, it is the fastest</td></tr><tr><td><code>cargo build</code></td><td>Debug build in target/debug</td><td>To make a program to try</td></tr><tr><td><code>cargo build --release</code></td><td>Optimised build in target/release</td><td>Before measuring speed or shipping</td></tr><tr><td><code>cargo run</code></td><td>Build if needed, then run</td><td>Most of the time</td></tr><tr><td><code>cargo run -- arg1 arg2</code></td><td>Pass arguments to your program after --</td><td>Command line tools</td></tr><tr><td><code>cargo test</code></td><td>Build and run the tests</td><td>Before every commit</td></tr><tr><td><code>cargo add rand</code></td><td>Add a crate to Cargo.toml</td><td>When you need a library</td></tr><tr><td><code>cargo fmt</code></td><td>Format the code with rustfmt</td><td>Before every commit</td></tr><tr><td><code>cargo clippy</code></td><td>Lints: hints about style, speed and bugs</td><td>Before every commit</td></tr><tr><td><code>cargo doc --open</code></td><td>Build and open documentation for your code and its crates</td><td>When learning a crate</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real output</span><small>shell</small></div><pre class="pl-b">$ cargo build --release
+   Compiling hello_rust v0.1.0 (/home/you/hello_rust)
+    Finished `release` profile [optimized] target(s) in 0.05s
+$ cargo check
+    Checking hello_rust v0.1.0 (/home/you/hello_rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s</pre></div>
+<div class="cv-code" data-k="env"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-setup/env.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Always measure speed with a release build. A debug build keeps extra checks and skips optimisation, so it can be 10 to 100 times slower for heavy maths.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="game" data-l="game" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>A first real program: a guessing game</h2>
+<div class="vt-talk" hidden>The official Rust book starts with a guessing game, so let us write one. The program reads a line of text from the keyboard with read line, turns it into a number with parse, and compares it with the secret number. parse can fail, for example if you type hello, so it returns a Result that is either Ok with the number or Err. We use match to handle both. The loop keeps going until the guess is right, then break ends it. The sample input here is 50, hello, 25 and 37.</div>
+<div class="cv-code" data-k="guess"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-setup/guess.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>What each part does</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><code>use std::io;</code> brings the input and output module into scope.</li><li><code>let mut line = String::new();</code> makes an empty, changeable String to hold what you type.</li><li><code>read_line(&amp;mut line)</code> lends the String to read_line so it can fill it in.</li><li><code>line.trim().parse()</code> removes the Enter key and tries to turn the text into a number.</li><li><code>match</code> handles both results: Ok gives the number, Err prints a hint and <code>continue</code> asks again.</li><li><code>break</code> leaves the loop when the guess is right.</li></ol></div>
+<div class="ga-lab"><b>Hands on lab: make it random</b><div><p>In your own project run <code>cargo add rand</code>, then replace the secret line with <code>let secret = rand::random_range(1..=100);</code> (rand 0.9 or newer). Run <code>cargo run</code> and play a few rounds.</p></div></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>If you forget <code>mut</code> on <code>line</code>, rustc says error[E0596]: cannot borrow line as mutable, and suggests adding mut. Read the help line at the bottom of each error first.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="channels" data-l="channels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>Toolchains, editions and the Playground</h2>
+<div class="vt-talk" hidden>Rust ships on three channels. Stable is what you should use, and it gets a new version every six weeks. Beta is the next stable, being tested. Nightly is built every night and has experimental features. rustup lets you install any of them side by side. Editions are different. An edition, such as 2018, 2021 or 2024, is a set of small language changes you opt into in Cargo dot toml. Crates of different editions work together, so the ecosystem never splits.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Idea</th><th>What it means</th><th>Command or setting</th></tr></thead><tbody><tr><td>stable</td><td>The released version, new every 6 weeks</td><td><code>rustup default stable</code></td></tr><tr><td>beta</td><td>Next release, for testing</td><td><code>rustup toolchain install beta</code></td></tr><tr><td>nightly</td><td>Experimental features behind #![feature]</td><td><code>cargo +nightly build</code></td></tr><tr><td>Pin a project</td><td>Use a fixed toolchain for one folder</td><td>A file <code>rust-toolchain.toml</code></td></tr><tr><td>Edition</td><td>Opt in language changes: 2015, 2018, 2021, 2024</td><td><code>edition = "2024"</code> in Cargo.toml</td></tr><tr><td>Docs offline</td><td>The book and standard library docs on your computer</td><td><code>rustup doc --book</code></td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>rustup installs Rust, cargo builds and runs your project, and rustc is the compiler underneath.</p></div><div class="ld-p" data-ld="college" hidden><p>Cargo reads Cargo.toml, resolves dependencies into Cargo.lock, and calls rustc once per crate. Debug and release are two profiles with different optimisation levels.</p></div><div class="ld-p" data-ld="masters" hidden><p>rustc works in stages: parsing to an AST, macro expansion, HIR, type checking, MIR with the borrow checker, then LLVM IR and machine code. cargo check stops after the MIR checks, which is why it is fast.</p></div><div class="ld-p" data-ld="research" hidden><p>Incremental compilation and the query system let rustc reuse earlier work. Projects such as the Cranelift backend (rustc_codegen_cranelift) and the parallel front end aim to cut compile times further.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Install</b> with rustup: the curl command on macOS and Linux, rustup-init.exe on Windows (with the Visual Studio C++ build tools).</li><li><b>Check</b> with <code>rustc --version</code> and <code>cargo --version</code>. Update with <code>rustup update</code>.</li><li><b>Editor</b>: VS Code with rust-analyzer, or RustRover.</li><li><b>Cargo</b>: new, check, build, build --release, run, test, add, fmt, clippy.</li><li><b>Editions</b> are opt in language versions (2024 is newest). <b>Channels</b> are stable, beta and nightly.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: variables, mutability and shadowing.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: parse a guess safely and give the hint text.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-setup/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-setup/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-intro.html" data-topic="rs-intro"><small>Previous topic</small><b>What Rust is</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-setup", "topic": "rs-setup", "subject": "rust", "title": "Install Rust and your first Cargo project", "codes": {"hello": {"src": "fn main() {\n    println!(\"Hello, world!\");\n}", "stdin": "", "out": "Hello, world!"}, "guess": {"src": "use std::io;\n\nfn main() {\n    let secret = 37;              // a real game would pick a random number with the rand crate\n    println!(\"Guess the number between 1 and 100!\");\n    let mut tries = 0;\n    loop {\n        let mut line = String::new();\n        io::stdin().read_line(&mut line).expect(\"could not read a line\");\n        let guess: u32 = match line.trim().parse() {\n            Ok(n) => n,\n            Err(_) => { println!(\"please type a number\"); continue; }\n        };\n        tries += 1;\n        if guess < secret {\n            println!(\"{guess} is too small\");\n        } else if guess > secret {\n            println!(\"{guess} is too big\");\n        } else {\n            println!(\"{guess} is right! You needed {tries} tries.\");\n            break;\n        }\n    }\n}", "stdin": "50\nhello\n25\n37\n", "out": "Guess the number between 1 and 100!\n50 is too big\nplease type a number\n25 is too small\n37 is right! You needed 3 tries."}, "env": {"src": "fn main() {\n    // facts the compiler knows about the computer it builds for\n    println!(\"operating system: {}\", std::env::consts::OS);\n    println!(\"processor:        {}\", std::env::consts::ARCH);\n    println!(\"debug build:      {}\", cfg!(debug_assertions));\n    println!(\"pointer size:     {} bytes\", std::mem::size_of::<usize>());\n}", "stdin": "", "out": "operating system: linux\nprocessor:        x86_64\ndebug build:      true\npointer size:     8 bytes"}}, "quiz": [{"lv": "e", "q": "Which tool installs and updates Rust?", "o": ["cargo", "rustup", "rustc", "crates.io"], "a": 1, "hint": "The installer.", "why": "rustup manages toolchains."}, {"lv": "e", "q": "Which command makes a new project?", "o": ["cargo init new", "cargo new hello", "rustc new hello", "rustup new"], "a": 1, "hint": "Cargo makes projects.", "why": "cargo new makes Cargo.toml, src/main.rs and a git repo."}, {"lv": "e", "q": "Where does a Rust program start running?", "o": ["fn start()", "fn main()", "the first line", "Cargo.toml"], "a": 1, "hint": "Like C.", "why": "fn main in src/main.rs."}, {"lv": "e", "q": "Which command checks for errors fastest?", "o": ["cargo build --release", "cargo check", "cargo run", "cargo doc"], "a": 1, "hint": "No program made.", "why": "It stops before code generation."}, {"lv": "m", "q": "What does Windows need besides rustup-init.exe?", "o": ["Python", "The Visual Studio C++ build tools (MSVC)", "Java", "Nothing"], "a": 1, "hint": "A linker.", "why": "The installer can install Visual Studio Community for you."}, {"lv": "m", "q": "Where does cargo build --release put the program?", "o": ["target/debug", "target/release", "src/release", "bin/"], "a": 1, "hint": "Profile name.", "why": "Debug builds go to target/debug."}, {"lv": "m", "q": "What is Cargo.lock for?", "o": ["Passwords", "The exact versions of every crate used, so builds repeat", "Locking the folder", "Editor settings"], "a": 1, "hint": "Repeatable builds.", "why": "Commit it for programs."}, {"lv": "m", "q": "rustc --version says command not found right after installing. Most likely cause?", "o": ["Rust failed to install", "The terminal PATH was not refreshed yet", "Wrong computer", "You need nightly"], "a": 1, "hint": "Open a new terminal.", "why": "The install page names PATH as the most likely reason."}, {"lv": "h", "q": "What is an edition?", "o": ["A paid version", "An opt in set of language changes, set in Cargo.toml, that does not split the ecosystem", "A nightly build", "A crate version"], "a": 1, "hint": "2015, 2018, 2021, 2024.", "why": "Crates of different editions link together."}, {"lv": "h", "q": "Why can parse() fail in the guessing game?", "o": ["It cannot", "The text may not be a number, so it returns a Result", "Numbers are too big", "stdin is closed"], "a": 1, "hint": "Typing hello.", "why": "match handles Ok and Err."}, {"lv": "h", "q": "Why should you not measure speed with cargo run in debug?", "o": ["Debug skips optimisation and keeps extra checks", "It is slower to type", "It uses nightly", "It runs twice"], "a": 0, "hint": "Profiles.", "why": "Use --release for timing."}, {"lv": "x", "q": "Which stage does cargo check skip compared with cargo build?", "o": ["Parsing", "Type checking", "Borrow checking", "Code generation with LLVM and linking"], "a": 3, "hint": "It still finds all type and borrow errors.", "why": "That is why it is the fastest feedback loop."}], "calc": [{"lv": "e", "q": "The guessing game input is 50, hello, 25, 37 and the secret is 37. How many tries are counted (hello does not count)?", "ans": "3", "hint": "Count the numbers only.", "steps": ["50 counts.", "hello is skipped by continue.", "<span class=\"eq\">50, 25, 37 = 3 tries<\/span>"]}, {"lv": "e", "q": "Edition 2024 became stable in February 2025. Rust 1.0 came out in May 2015. How many years between the two (round down)?", "ans": "9", "hint": "Whole years.", "steps": ["May 2015 to May 2024 is 9 years.", "February 2025 is before May 2025.", "<span class=\"eq\">9 full years<\/span>"]}, {"lv": "m", "q": "A release build runs a job in 0.4 seconds and the debug build takes 30 times longer. How many seconds does debug take?", "ans": "12", "hint": "Multiply.", "steps": ["0.4 times 30.", "= 12.", "<span class=\"eq\">12 seconds<\/span>"]}, {"lv": "m", "q": "Stable Rust ships every 6 weeks. How many weeks after 1.98 does 1.100 come?", "ans": "12", "hint": "Two releases.", "steps": ["1.98 to 1.99 is 6 weeks.", "1.99 to 1.100 is 6 more.", "<span class=\"eq\">12 weeks<\/span>"]}, {"lv": "h", "q": "Rust 1.1 came out on 25 June 2015 and every release since is 42 days apart. How many days after 1.1 is 1.100?", "ans": "4158", "hint": "(100 minus 1) releases.", "steps": ["99 gaps of 42 days.", "99 times 42.", "<span class=\"eq\">4,158 days, which lands on 12 November 2026<\/span>"]}, {"lv": "h", "q": "A crate is downloaded once and then reused. If the first build takes 40 s and each later build takes 2 s, how long do 10 builds take in total?", "ans": "58", "hint": "First plus nine later.", "steps": ["First: 40 s.", "Nine more: 9 times 2 = 18 s.", "<span class=\"eq\">40 + 18 = 58 s<\/span>"]}], "assign": [{"id": "parse", "lv": "e", "title": "Read a guess safely", "task": "<p>Write <code>read_guess(text: &amp;str) -&gt; Option&lt;u32&gt;<\/code>. Trim spaces and the Enter key, then try to parse a number. Return <code>Some(n)<\/code> or <code>None<\/code> if it is not a whole number.<\/p>", "starter": "fn read_guess(text: &str) -> Option<u32> {\n    todo!()\n}\n", "tests": [{"call": "read_guess(\"42\\n\")", "want": "Some(42u32)"}, {"call": "read_guess(\"  7 \")", "want": "Some(7u32)"}, {"call": "read_guess(\"hello\")", "want": "None::<u32>"}, {"call": "read_guess(\"-3\")", "want": "None::<u32>"}], "solution": "fn read_guess(text: &str) -> Option<u32> {\n    text.trim().parse().ok()\n}\n", "hint": ".ok() turns a Result into an Option.", "why": "<p>u32 cannot hold -3, so parse fails and you get None.<\/p>"}, {"id": "hint", "lv": "m", "title": "The hint text", "task": "<p>Write <code>hint(guess: u32, secret: u32) -&gt; String<\/code> that returns \"too small\", \"too big\" or \"right\".<\/p>", "starter": "fn hint(guess: u32, secret: u32) -> String {\n    todo!()\n}\n", "tests": [{"call": "hint(10, 37)", "want": "\"too small\""}, {"call": "hint(90, 37)", "want": "\"too big\""}, {"call": "hint(37, 37)", "want": "\"right\""}], "solution": "fn hint(guess: u32, secret: u32) -> String {\n    if guess < secret {\n        \"too small\".to_string()\n    } else if guess > secret {\n        \"too big\".to_string()\n    } else {\n        \"right\".to_string()\n    }\n}\n", "hint": "if, else if, else, each giving a String.", "why": "<p>std::cmp::Ordering with match is another neat way: match guess.cmp(&amp;secret).<\/p>"}], "must": [["Three tools", "rustup installs and updates, rustc compiles, cargo builds, runs, tests and manages crates."], ["Install", "macOS and Linux: curl --proto https --tlsv1.2 -sSf https://sh.rustup.rs piped to sh. Windows: rustup-init.exe plus the Visual Studio C++ build tools."], ["Project layout", "Cargo.toml (settings), Cargo.lock (exact versions), src/main.rs (fn main), target/ (build output)."], ["Daily commands", "cargo check, build, build --release, run, test, add, fmt, clippy, doc --open."], ["Editions and channels", "Editions 2015, 2018, 2021, 2024 are opt in. Channels are stable (every 6 weeks), beta and nightly."]], "summary": "<p>rustup installs Rust, cargo runs your projects, and rust-analyzer in your editor catches errors while you type.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"hello": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "o": "Hello, world!\n"}], "tail": "", "err": null, "cut": false}, "guess": {"steps": [{"l": 4, "ev": "line", "s": ["main()"]}, {"l": 5, "ev": "line", "d": {"L.secret": "37"}}, {"l": 6, "ev": "line", "o": "Guess the number between 1 and 100!\n"}, {"l": 8, "ev": "line", "d": {"L.tries": "0"}}, {"l": 9, "ev": "line", "d": {"L.line": "\"\""}}, {"l": 10, "ev": "line", "d": {"L.line": "\"50\\n\""}}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.guess": "50"}}, {"l": 15, "ev": "line", "d": {"L.tries": "1"}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.guess": null, "L.line": null}, "o": "50 is too big\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.line": "\"\""}}, {"l": 10, "ev": "line", "d": {"L.line": "\"hello\\n\""}}, {"l": 12, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.line": null}, "o": "please type a number\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.line": "\"\""}}, {"l": 10, "ev": "line", "d": {"L.line": "\"25\\n\""}}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.guess": "25"}}, {"l": 15, "ev": "line", "d": {"L.tries": "2"}}, {"l": 16, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.guess": null, "L.line": null}, "o": "25 is too small\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.line": "\"\""}}, {"l": 10, "ev": "line", "d": {"L.line": "\"37\\n\""}}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.guess": "37"}}, {"l": 15, "ev": "line", "d": {"L.tries": "3"}}, {"l": 17, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.guess": null, "L.line": null}, "o": "37 is right! You needed 3 tries.\n"}, {"l": 24, "ev": "line", "d": {"L.tries": null, "L.secret": null}}], "tail": "", "err": null, "cut": false}, "env": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "o": "operating system: linux\n"}, {"l": 5, "ev": "line", "o": "processor:        x86_64\n"}, {"l": 6, "ev": "line", "o": "debug build:      true\n"}, {"l": 7, "ev": "line", "o": "pointer size:     8 bytes\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
