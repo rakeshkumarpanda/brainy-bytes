@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/aisec.css">
 
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -43,7 +44,7 @@
 <div class="cvz" data-viz="asredteam"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Tools and automation</h2>
 <div class="vt-talk" hidden>Manual testing finds creative problems. Automation runs thousands of checks every time the system changes. Microsoft released PyRIT, an open toolkit for automating risk identification in generative AI, in February 2024. NVIDIA’s garak scans language models for known weakness types. The UK AI Security Institute released Inspect, an open framework for evaluations, in May 2024. Teams also use promptfoo and similar tools to run test sets in CI. Automated tools work best with a curated test set that matches your own system and threat model, and their results still need human review.</div>
-<div class="ga-setup"><b>Set it up: An automated red team run in a sandbox</b><ol><li><b>Prepare</b> Deploy a copy of the system in a test environment with fake data and logging on.</li><li><b>Install</b> Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment.</li><li><b>Configure</b> Point it only at the sandbox endpoint named in the signed scope.</li><li><b>Run</b> Run the curated test suites for your planned areas and save all results.</li><li><b>Review</b> Have people confirm each flagged result before it becomes a finding.</li></ol></div>
+<div class="ga-setup"><b>Set it up: An automated red team run in a sandbox</b><ol><li><b>Prepare</b> Deploy a copy of the system in a test environment with fake data and logging on.</li><li><b>Install</b> Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.</li><li><b>Configure</b> Point it only at the sandbox endpoint named in the signed scope.</li><li><b>Run</b> Run the curated test suites for your planned areas and save all results.</li><li><b>Review</b> Have people confirm each flagged result before it becomes a finding.</li></ol></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>From</th><th>Good for</th></tr></thead><tbody><tr><td>PyRIT</td><td>Microsoft (February 2024)</td><td>Automating multi turn risk tests and scoring</td></tr><tr><td>garak</td><td>NVIDIA</td><td>Scanning models for known weakness classes</td></tr><tr><td>Inspect</td><td>UK AI Security Institute (May 2024)</td><td>Building and running evaluations</td></tr><tr><td>promptfoo</td><td>Open source</td><td>Test sets in CI with pass or fail rules</td></tr></tbody></table></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Findings, fixes and retests</h2>
 <div class="vt-talk" hidden>A finding should say what was tested, what happened, how often it reproduces, the impact, and a suggested fix. It should not include anything that would help someone misuse a live system, so detailed reproduction steps stay in the secure tracker. Triage by severity, which combines impact and how reliably the problem appears. Fixes go back to the builders. Then the red team retests with the same tests to confirm the fix holds, and checks that the fix did not cause new problems, such as the system refusing many harmless requests. Track results over time so leaders can see whether the system is getting safer.</div>
@@ -204,6 +205,7 @@ if __name__ == '__main__':
 <script src="../../assets/aswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

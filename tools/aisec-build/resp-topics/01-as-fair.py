@@ -97,7 +97,7 @@ K.lesson('fix', 'How to reduce bias', f'''
 {talk('Fixes come in three places. Before training, fix the data: collect more from missing groups, check labels, and reweigh records so that groups and outcomes are balanced, as Kamiran and Calders proposed in 2012. During training, add a fairness constraint so the model is penalised for unfair gaps. After training, adjust decision thresholds or review borderline cases by hand. Each choice has legal and ethical limits, so involve your legal team. The EU AI Act, Article 10, requires providers of high risk systems to examine their data for possible biases and take measures to detect, prevent and reduce them.')}
 {run('reweigh')}
 {setup('Fairness checks with Fairlearn', [
-    ['Install', '<code>pip install fairlearn scikit-learn</code>'],
+    ['Install', '<code>pip install fairlearn scikit-learn</code> New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Measure', 'Use <code>MetricFrame</code> with your metric, true labels, predictions and the sensitive feature to see each group’s numbers.'],
     ['Compare', 'Read <code>.by_group</code> and <code>.difference()</code> to find the gap.'],
     ['Mitigate', 'Try <code>ThresholdOptimizer</code> or <code>ExponentiatedGradient</code> and compare accuracy and gaps.'],

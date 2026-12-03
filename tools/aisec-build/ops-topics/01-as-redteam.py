@@ -70,7 +70,7 @@ K.lesson('tools', 'Tools and automation', f'''
 {talk('Manual testing finds creative problems. Automation runs thousands of checks every time the system changes. Microsoft released PyRIT, an open toolkit for automating risk identification in generative AI, in February 2024. NVIDIA’s garak scans language models for known weakness types. The UK AI Security Institute released Inspect, an open framework for evaluations, in May 2024. Teams also use promptfoo and similar tools to run test sets in CI. Automated tools work best with a curated test set that matches your own system and threat model, and their results still need human review.')}
 {setup('An automated red team run in a sandbox', [
     ['Prepare', 'Deploy a copy of the system in a test environment with fake data and logging on.'],
-    ['Install', 'Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment.'],
+    ['Install', 'Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Configure', 'Point it only at the sandbox endpoint named in the signed scope.'],
     ['Run', 'Run the curated test suites for your planned areas and save all results.'],
     ['Review', 'Have people confirm each flagged result before it becomes a finding.']])}

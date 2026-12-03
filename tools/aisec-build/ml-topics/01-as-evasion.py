@@ -83,7 +83,7 @@ K.lesson('measure', 'Measuring robustness', f'''
 {talk('You cannot defend what you do not measure. Start with plain accuracy. Then measure robust accuracy: the share of test inputs that stay correct when changed by up to a set amount, called epsilon. Cheap checks add random noise. Stronger checks use the same methods attackers use, run by your own team on your own model in a test environment. Open libraries such as IBM’s Adversarial Robustness Toolbox and benchmarks such as RobustBench make this repeatable. Report robust accuracy next to normal accuracy in every model review.')}
 {run('noise')}
 {setup('Adversarial Robustness Toolbox (ART) for your own models', [
-    ('Install', '<code>pip install adversarial-robustness-toolbox</code> in a virtual environment.'),
+    ('Install', '<code>pip install adversarial-robustness-toolbox</code> in a virtual environment. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'),
     ('Wrap', 'your trained model with the matching ART estimator class, for example the scikit-learn or PyTorch wrapper.'),
     ('Evaluate', 'run its robustness evaluation tools on your held out test set with a chosen epsilon.'),
     ('Record', 'normal accuracy and robust accuracy side by side in the model card.'),

@@ -89,7 +89,7 @@ K.lesson('minimise', 'Send less, redact the rest', f'''
 {viz('asdlp')}
 {run('redact')}
 {setup('Microsoft Presidio', [
-    ('Install', '<code>pip install presidio-analyzer presidio-anonymizer</code> and a spaCy language model such as <code>python -m spacy download en_core_web_lg</code>.'),
+    ('Install', '<code>pip install presidio-analyzer presidio-anonymizer</code> and a spaCy language model such as <code>python -m spacy download en_core_web_lg</code>. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'),
     ('Analyse', 'create an <code>AnalyzerEngine</code> and call <code>analyze(text=..., language="en")</code> to get the spans of personal data.'),
     ('Anonymise', 'pass the results to <code>AnonymizerEngine().anonymize(...)</code> to replace them with labels.'),
     ('Add your own', 'write a pattern recognizer for local formats such as PAN or Aadhaar numbers.'),

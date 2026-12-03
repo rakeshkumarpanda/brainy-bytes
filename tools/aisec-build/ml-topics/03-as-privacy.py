@@ -80,7 +80,7 @@ K.lesson('dp', 'Differential privacy for training', f'''
 {fx('Differential privacy', 'P[ M(D) in S ] &le; e<sup>&epsilon;</sup> &middot; P[ M(D&prime;) in S ] + &delta;', 'D and D&prime; differ by one person. Smaller epsilon and delta mean stronger privacy.')}
 {run('dpsgd')}
 {setup('Opacus (DP training in PyTorch)', [
-    ('Install', '<code>pip install opacus</code> alongside PyTorch.'),
+    ('Install', '<code>pip install opacus</code> alongside PyTorch. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'),
     ('Wrap', 'create a <code>PrivacyEngine</code> and call <code>make_private</code> with your model, optimiser and data loader.'),
     ('Choose', 'a noise multiplier and a maximum gradient norm, or a target epsilon and delta.'),
     ('Train', 'as usual. The engine clips, adds noise and tracks the privacy budget spent.'),
