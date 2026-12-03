@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenarios: several workloads in one test · Performance Testing with k6</title>
+<meta name="description" content="k6 scenarios, options.scenarios, executor, exec, startTime, gracefulStop, scenario tags, scenario env, k6/execution, --scenario flag, workload mix">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=load">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 7: Scenarios and executors</span><span>›</span><span>Scenarios</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 7 · Topic 1 of 1 · Intermediate</div>
+    <h1>Scenarios: several workloads in one test</h1>
+    <p class="lead">Model a real mix of users in one test with scenarios: the scenario options, exec and tags per group, phases with startTime, env per scenario, graceful stop, and running only some scenarios with --scenario.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-scenarios" data-topic="cheatsheet" data-h="k6-scenarios">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">One test, many kinds of users</span></a></li><li><a href="#shape" data-l="shape"><span class="n">2</span><span class="t">The parts of a scenario</span></a></li><li><a href="#time" data-l="time"><span class="n">3</span><span class="t">Running scenarios one after another</span></a></li><li><a href="#env" data-l="env"><span class="n">4</span><span class="t">Different data per scenario</span></a></li><li><a href="#pick" data-l="pick"><span class="n">5</span><span class="t">Run only some scenarios with --scenario</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>One test, many kinds of users</h2>
+<div class="vt-talk" hidden>Think of a railway station on a festival morning. Some people only look at the departure board. Some buy tickets. A few staff members refill the machines every few minutes. They all arrive in their own way and at their own pace. Until now our tests had one group of identical users. Scenarios let one k6 test hold several groups, each with its own function, its own number of users, its own schedule and its own tags. They all run at the same time and the summary adds them up, while tags keep them apart.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A scenario is a named block inside options.scenarios. It says which executor plans the work, how much work there is, and which exported function runs it.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Real traffic is a mix. Browsing, ordering and admin work load the system differently, and a test with only one kind of user can miss the slow path.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Write options.scenarios with one key per group. Give each an executor and settings, point exec at a function, and add tags so you can read each group on its own.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the cafe at lunch time</div><p>At Bytes Cafe, many people read the menu, fewer place orders, and one manager checks the health page. We will build exactly that mix in this chapter, then run it for real.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shape" data-l="shape" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The parts of a scenario</h2>
+<div class="vt-talk" hidden>Every scenario has an executor and the settings that executor needs. On top of that, every scenario accepts the same small set of common options. You will use exec and tags almost every time.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Option</th><th>What it does</th><th>Default</th></tr></thead><tbody><tr><td><code>executor</code></td><td>Which planner runs the work, for example constant-vus or constant-arrival-rate. Required.</td><td>none</td></tr><tr><td><code>startTime</code></td><td>How long after the test starts this scenario begins.</td><td><code>0s</code></td></tr><tr><td><code>gracefulStop</code></td><td>How long running iterations may finish after the scenario ends, before k6 stops them.</td><td><code>30s</code></td></tr><tr><td><code>exec</code></td><td>Name of the exported function this scenario runs.</td><td><code>default</code></td></tr><tr><td><code>env</code></td><td>Environment variables only this scenario sees in __ENV.</td><td><code>{}</code></td></tr><tr><td><code>tags</code></td><td>Tags added to every metric this scenario makes.</td><td><code>{}</code></td></tr><tr><td><code>options</code></td><td>Extra options, used for browser settings.</td><td><code>{}</code></td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="scn-two"><div class="cc-bar se-bar"><span class="lbl">Two scenarios in one test, each with its own function</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="scn-two">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/scn-two.js" download>Download</a></div><div class="se-why">The buy requests fail with 401 because we did not log in. That is on purpose: both time rules pass, but the error rule for the buy journey fails, while browse stays clean.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln" data-n="6">    browsers: {</span><span class="ln">      executor: &#x27;constant-vus&#x27;,</span><span class="ln">      vus: 4,</span><span class="ln">      duration: &#x27;4s&#x27;,</span><span class="ln" data-n="10">      exec: &#x27;browse&#x27;,</span><span class="ln">      tags: { journey: &#x27;browse&#x27; },</span><span class="ln">    },</span><span class="ln" data-n="13">    buyers: {</span><span class="ln">      executor: &#x27;per-vu-iterations&#x27;,</span><span class="ln">      vus: 2,</span><span class="ln">      iterations: 3,</span><span class="ln">      exec: &#x27;buy&#x27;,</span><span class="ln">      tags: { journey: &#x27;buy&#x27; },</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln" data-n="22">    &#x27;http_req_duration{journey:buy}&#x27;: [&#x27;p(95)&lt;300&#x27;],</span><span class="ln">    &#x27;http_req_duration{journey:browse}&#x27;: [&#x27;p(95)&lt;100&#x27;],</span><span class="ln" data-n="24">    &#x27;http_req_failed{journey:buy}&#x27;: [&#x27;rate&lt;0.01&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export function browse() {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  sleep(0.5);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function buy() {</span><span class="ln">  http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ item: 3, qty: 1 }),</span><span class="ln">    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  sleep(1);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">first group: people reading the menu</li><li data-n="10">runs the browse() function below</li><li data-n="13">second group: people placing orders</li><li data-n="22">a separate pass mark per group</li><li data-n="24">and an error budget for buyers only</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration{journey:browse}
+    ✓ &#x27;p(95)&lt;100&#x27; p(95)=9.51ms
+
+    http_req_duration{journey:buy}
+    ✓ &#x27;p(95)&lt;300&#x27; p(95)=33.65ms
+
+    http_req_failed{journey:buy}
+    ✗ &#x27;rate&lt;0.01&#x27; rate=100.00%
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=12.51ms  min=7.98ms   med=8.88ms   max=33.66ms p(90)=31.12ms p(95)=32.69ms
+      { expected_response:true }...: avg=8.81ms   min=7.98ms   med=8.81ms   max=10.09ms p(90)=9.31ms  p(95)=9.51ms
+      { journey:browse }...........: avg=8.81ms   min=7.98ms   med=8.81ms   max=10.09ms p(90)=9.31ms  p(95)=9.51ms
+      { journey:buy }..............: avg=32.2ms   min=30.78ms  med=32.15ms  max=33.66ms p(90)=33.64ms p(95)=33.65ms
+    http_req_failed................: 15.78%  6 out of 38
+      { journey:buy }..............: 100.00% 6 out of 6
+    http_reqs......................: 38      9.314352/s
+
+    EXECUTION
+    iteration_duration.............: avg=592.39ms min=508.67ms med=509.72ms max=1.03s   p(90)=1.03s   p(95)=1.03s
+    iterations.....................: 38      9.314352/s
+    vus............................: 4       min=4       max=6
+    vus_max........................: 6       min=6       max=6
+
+    NETWORK
+    data_received..................: 16 kB   4.0 kB/s
+    data_sent......................: 3.4 kB  834 B/s
+
+time=&quot;2026-12-03T15:32:38Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_failed{journey:buy}&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="scn-two" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  scenarios: {
+    browsers: {
+      executor: &#x27;constant-vus&#x27;,
+      vus: 4,
+      duration: &#x27;4s&#x27;,
+      exec: &#x27;browse&#x27;,
+      tags: { journey: &#x27;browse&#x27; },
+    },
+    buyers: {
+      executor: &#x27;per-vu-iterations&#x27;,
+      vus: 2,
+      iterations: 3,
+      exec: &#x27;buy&#x27;,
+      tags: { journey: &#x27;buy&#x27; },
+    },
+  },
+  thresholds: {
+    &#x27;http_req_duration{journey:buy}&#x27;: [&#x27;p(95)&lt;300&#x27;],
+    &#x27;http_req_duration{journey:browse}&#x27;: [&#x27;p(95)&lt;100&#x27;],
+    &#x27;http_req_failed{journey:buy}&#x27;: [&#x27;rate&lt;0.01&#x27;],
+  },
+};
+
+export function browse() {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(0.5);
+}
+
+export function buy() {
+  http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ item: 3, qty: 1 }),
+    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  sleep(1);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>The header printed when the test starts lists every scenario with its plan, for example "browsers: 4 looping VUs for 4s". Read it before the results. It tells you whether k6 understood your options the way you meant.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="time" data-l="time" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Running scenarios one after another</h2>
+<div class="vt-talk" hidden>All scenarios start together unless you say otherwise. startTime delays one of them. A common pattern is a short warm up, then the main load. Another is a background group that runs for the whole test while a burst arrives in the middle, just like a flash sale on top of normal traffic.</div>
+<div class="cvz" data-viz="k6scn"></div>
+<div class="se-tri se-solo k6-ex" data-k="scn-start"><div class="cc-bar se-bar"><span class="lbl">A steady crowd, then a rush that starts after 2 seconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="scn-start">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/scn-start.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    steady: { executor: &#x27;constant-vus&#x27;, vus: 2, duration: &#x27;5s&#x27; },</span><span class="ln">    rush: {</span><span class="ln">      executor: &#x27;constant-arrival-rate&#x27;,</span><span class="ln">      rate: 20, timeUnit: &#x27;1s&#x27;, duration: &#x27;2s&#x27;,</span><span class="ln">      preAllocatedVUs: 5,</span><span class="ln" data-n="11">      startTime: &#x27;2s&#x27;,</span><span class="ln">      exec: &#x27;rush&#x27;,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function rush() {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln" data-n="23">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln">    console.log(`first rush iteration in scenario ${exec.scenario.name}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="11">begins 2 seconds after the test starts</li><li data-n="23">k6/execution says which scenario is running</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 7 max VUs, 35s max duration (incl. graceful stop):
+              * steady: 2 looping VUs for 5s (gracefulStop: 30s)
+              * rush: 20.00 iterations/s for 2s (maxVUs: 5, exec: rush, startTime: 2s, gracefulStop: 30s)
+
+rush   • [   0% ] waiting  1.0s
+
+rush   • [   0% ] waiting  0.0s
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=10.3ms  min=7.35ms med=8.53ms max=61.54ms p(90)=9.03ms p(95)=9.97ms
+      { expected_response:true }...: avg=10.3ms  min=7.35ms med=8.53ms max=61.54ms p(90)=9.03ms p(95)=9.97ms
+    http_req_failed................: 0.00%  0 out of 1202
+    http_reqs......................: 1202   240.373724/s
+
+    EXECUTION
+    iteration_duration.............: avg=10.37ms min=7.41ms med=8.59ms max=61.64ms p(90)=9.1ms  p(95)=10.05ms
+    iterations.....................: 1202   240.373724/s
+    vus............................: 2      min=2         max=3
+    vus_max........................: 7      min=7         max=7
+
+    NETWORK
+    data_received..................: 562 kB 112 kB/s
+    data_sent......................: 94 kB  19 kB/s
+
+time=&quot;2026-12-03T15:32:40Z&quot; level=info msg=&quot;first rush iteration in scenario rush&quot; source=console</pre></div><pre class="k6-src" hidden data-k="scn-start" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = {
+  scenarios: {
+    steady: { executor: &#x27;constant-vus&#x27;, vus: 2, duration: &#x27;5s&#x27; },
+    rush: {
+      executor: &#x27;constant-arrival-rate&#x27;,
+      rate: 20, timeUnit: &#x27;1s&#x27;, duration: &#x27;2s&#x27;,
+      preAllocatedVUs: 5,
+      startTime: &#x27;2s&#x27;,
+      exec: &#x27;rush&#x27;,
+    },
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+}
+
+export function rush() {
+  const res = http.get(&#x27;http://localhost:3333/api/heavy&#x27;);
+  if (exec.scenario.iterationInTest === 0) {
+    console.log(`first rush iteration in scenario ${exec.scenario.name}`);
+  }
+}</pre></div>
+<details class="deep"><summary>Going deeper: graceful stop and graceful ramp down</summary><div class="deep-b"><p>When a scenario’s time is up, some iterations are still half way through. k6 gives them gracefulStop, 30 seconds by default, to finish. Iterations still running after that are cut off and counted as interrupted. The ramping-vus executor also has gracefulRampDown for VUs that are removed while the target goes down. Set these short in a smoke test so it ends fast, and long enough in a real test that slow requests are not cut off and hidden from the results.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="env" data-l="env" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Different data per scenario</h2>
+<div class="vt-talk" hidden>Each scenario can carry its own env values. The same function can then run for two different shops, two user types or two API versions, and read which one it is from __ENV. This keeps the code in one place.</div>
+<div class="se-tri se-solo k6-ex" data-k="scn-env"><div class="cc-bar se-bar"><span class="lbl">One function, two menus, chosen by scenario env</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="scn-env">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/scn-env.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    veg: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2, env: { VEG: &#x27;true&#x27; } },</span><span class="ln">    all: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2, env: { VEG: &#x27;false&#x27; } },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="12">  const url = __ENV.VEG === &#x27;true&#x27;</span><span class="ln">    ? &#x27;http://localhost:3333/api/menu?veg=true&#x27;</span><span class="ln">    : &#x27;http://localhost:3333/api/menu&#x27;;</span><span class="ln">  const res = http.get(url);</span><span class="ln">  check(res, { &#x27;menu has items&#x27;: (r) =&gt; r.json().length &gt; 0 });</span><span class="ln">  console.log(`${__ENV.VEG === &#x27;true&#x27; ? &#x27;veg&#x27; : &#x27;all&#x27;} menu: ${res.json().length} items`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="12">each scenario sees only its own env</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 2 max VUs, 10m30s max duration (incl. graceful stop):
+              * all: 2 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+              * veg: 2 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 4       216.260778/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ menu has items
+
+    HTTP
+    http_req_duration..............: avg=8.5ms  min=8.46ms med=8.51ms max=8.55ms p(90)=8.54ms p(95)=8.54ms
+      { expected_response:true }...: avg=8.5ms  min=8.46ms med=8.51ms max=8.55ms p(90)=8.54ms p(95)=8.54ms
+    http_req_failed................: 0.00%  0 out of 4
+    http_reqs......................: 4      216.260778/s
+
+    EXECUTION
+    iteration_duration.............: avg=9.08ms min=8.67ms med=9.06ms max=9.51ms p(90)=9.48ms p(95)=9.49ms
+    iterations.....................: 4      216.260778/s
+
+    NETWORK
+    data_received..................: 1.8 kB 97 kB/s
+    data_sent......................: 330 B  18 kB/s
+
+time=&quot;2026-12-03T15:32:43Z&quot; level=info msg=&quot;all menu: 6 items&quot; source=console
+time=&quot;2026-12-03T15:32:43Z&quot; level=info msg=&quot;veg menu: 5 items&quot; source=console
+time=&quot;2026-12-03T15:32:43Z&quot; level=info msg=&quot;all menu: 6 items&quot; source=console
+time=&quot;2026-12-03T15:32:43Z&quot; level=info msg=&quot;veg menu: 5 items&quot; source=console</pre></div><pre class="k6-src" hidden data-k="scn-env" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = {
+  scenarios: {
+    veg: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2, env: { VEG: &#x27;true&#x27; } },
+    all: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2, env: { VEG: &#x27;false&#x27; } },
+  },
+};
+
+export default function () {
+  const url = __ENV.VEG === &#x27;true&#x27;
+    ? &#x27;http://localhost:3333/api/menu?veg=true&#x27;
+    : &#x27;http://localhost:3333/api/menu&#x27;;
+  const res = http.get(url);
+  check(res, { &#x27;menu has items&#x27;: (r) =&gt; r.json().length &gt; 0 });
+  console.log(`${__ENV.VEG === &#x27;true&#x27; ? &#x27;veg&#x27; : &#x27;all&#x27;} menu: ${res.json().length} items`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pick" data-l="pick" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Run only some scenarios with --scenario</h2>
+<div class="vt-talk" hidden>A big test file may hold ten scenarios. While you work on one API you want to run only that one, without editing the file. The --scenario flag picks scenarios by name, comma separated. Each picked scenario keeps its own load. Add --once to run just one iteration of each picked scenario, which is a perfect quick smoke check.</div>
+<div class="se-tri se-solo k6-ex" data-k="scn-pick"><div class="cc-bar se-bar"><span class="lbl">Pick one scenario by name</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/scn-pick.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    api: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2, exec: &#x27;api&#x27; },</span><span class="ln">    checkout: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 3, exec: &#x27;checkout&#x27; },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln" data-n="10">export function api() { http.get(&#x27;http://localhost:3333/api/menu&#x27;); }</span><span class="ln" data-n="11">export function checkout() { http.get(&#x27;http://localhost:3333/api/health&#x27;); }</span></pre><ol class="se-notes" hidden><li data-n="10">skipped this time</li><li data-n="11">the only one that runs</li></ol></div><div class="cc-cap">Real result of <code>k6 run --scenario checkout script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * checkout: 3 iterations shared among 1 VUs (maxDuration: 10m0s, exec: checkout, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=221.03µs min=190.98µs med=220.24µs max=251.86µs p(90)=245.54µs p(95)=248.7µs
+      { expected_response:true }...: avg=221.03µs min=190.98µs med=220.24µs max=251.86µs p(90)=245.54µs p(95)=248.7µs
+    http_req_failed................: 0.00% 0 out of 3
+    http_reqs......................: 3     1086.8376/s
+
+    EXECUTION
+    iteration_duration.............: avg=674.54µs min=268.02µs med=278.83µs max=1.47ms   p(90)=1.23ms   p(95)=1.35ms
+    iterations.....................: 3     1086.8376/s
+
+    NETWORK
+    data_received..................: 600 B 217 kB/s
+    data_sent......................: 240 B 87 kB/s</pre></div></div>
+<div class="walk"><div class="walk-h"><span>Rules to remember</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Names must exist in options.scenarios. A typo or an empty list is an error.</li><li>--scenario cannot be used together with --vus, --duration, --iterations or --stage.</li><li>Thresholds that name a skipped scenario with a scenario tag are removed, with a warning.</li><li>--scenario api,checkout --once runs one iteration of each picked scenario.</li><li>The same flag works with k6 cloud run and k6 archive.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Scenarios are where a test stops being a loop and starts being a model of real traffic.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write options.scenarios with one scenario and an executor, and read the plan line k6 prints.</p></div><div class="ld-p" data-ld="college" hidden><p>Run two groups with exec and tags, and give each its own threshold.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use startTime for phases, env per scenario, gracefulStop on purpose, and --scenario to run a part.</p></div><div class="ld-p" data-ld="research" hidden><p>Build the scenario mix from production analytics, keep it in version control, and run subsets on every commit and the full mix nightly.</p></div></div>
+<div class="k6-challenge" data-id="scn-ch"><b>Challenge: Browse and order together</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Browse and order together&quot;, &quot;task&quot;: &quot;Make two scenarios. browsers uses constant-vus with 3 VUs for 3s and runs browse(). orders starts at 1s, uses shared-iterations with 1 VU and 4 iterations, and runs order(). Tag each with journey.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  scenarios: {\n    // your two scenarios here\n  },\n};\n\nexport function browse() { http.get(&#x27;http://localhost:3333/api/menu&#x27;); }\nexport function order() { http.get(&#x27;http://localhost:3333/api/health&#x27;); }\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Two scenarios&quot;, &quot;test&quot;: &quot;Object.keys(r.options.scenarios || {}).length === 2&quot;}, {&quot;t&quot;: &quot;browsers is constant-vus with 3 VUs&quot;, &quot;test&quot;: &quot;(r.options.scenarios.browsers || {}).executor === &#x27;constant-vus&#x27; &amp;&amp; r.options.scenarios.browsers.vus === 3&quot;}, {&quot;t&quot;: &quot;orders starts at 1s&quot;, &quot;test&quot;: &quot;(r.options.scenarios.orders || {}).startTime === &#x27;1s&#x27;&quot;}, {&quot;t&quot;: &quot;Both have a journey tag&quot;, &quot;test&quot;: &quot;Object.values(r.options.scenarios).every(s =&gt; s.tags &amp;&amp; s.tags.journey)&quot;}, {&quot;t&quot;: &quot;Exactly 4 health requests ran&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.url === &#x27;/api/health&#x27;).length === 4&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  scenarios: {
+    browsers: { executor: &#x27;constant-vus&#x27;, vus: 3, duration: &#x27;3s&#x27;, exec: &#x27;browse&#x27;, tags: { journey: &#x27;browse&#x27; } },
+    orders: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 4, startTime: &#x27;1s&#x27;, exec: &#x27;order&#x27;, tags: { journey: &#x27;order&#x27; } },
+  },
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One scenario with an executor.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Several groups with tags and phases.</div></div><div class="pg-c pg-x"><b>Expert</b><div>A traffic model built from real data.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Scenarios</b> live in options.scenarios, one named block per group of users, and run in parallel.</li><li><b>Common options</b>: executor (required), startTime 0s, gracefulStop 30s, exec default, env, tags, options.</li><li><b>exec</b> picks the exported function. <b>tags</b> let you read and threshold each group.</li><li><b>startTime</b> builds phases. <b>k6/execution</b> tells code which scenario it is in.</li><li><b>--scenario a,b</b> runs only those scenarios. Add <b>--once</b> for one iteration of each.</li></ol><p class="rc-next"><b>Next:</b> Load modelling 7.2: the closed model executors and how each one hands out work.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-scenarios", "topic": "k6-scenarios", "subject": "k6", "title": "Scenarios: several workloads in one test", "codes": {}, "quiz": [{"lv": "e", "q": "Where do you define scenarios?", "o": ["In a separate file only", "In options.scenarios", "In the default function", "With the --scenarios flag only"], "a": 1, "hint": "Options.", "why": "One key per scenario."}, {"lv": "e", "q": "Which option is required in every scenario?", "o": ["exec", "tags", "executor", "startTime"], "a": 2, "hint": "The planner.", "why": "Without it k6 cannot know how to plan the work."}, {"lv": "e", "q": "What is the default exec?", "o": ["main", "default", "run", "setup"], "a": 1, "hint": "The default function.", "why": "Set exec to run another exported function."}, {"lv": "m", "q": "Two scenarios have no startTime. When do they run?", "o": ["One after another", "At the same time", "Randomly", "Only the first runs"], "a": 1, "hint": "Parallel.", "why": "startTime defaults to 0s."}, {"lv": "m", "q": "What is the default gracefulStop?", "o": ["0s", "10s", "30s", "1m"], "a": 2, "hint": "Half a minute.", "why": "Running iterations get this long to finish."}, {"lv": "m", "q": "Why add tags to each scenario?", "o": ["They make the test faster", "So metrics and thresholds can be read for each group separately", "They are required", "To skip a scenario"], "a": 1, "hint": "Filtering.", "why": "For example http_req_duration{journey:buy}."}, {"lv": "m", "q": "How does a function learn which scenario runs it?", "o": ["It cannot", "exec.scenario.name from k6/execution", "__VU", "options.name"], "a": 1, "hint": "k6/execution.", "why": "It also gives iteration counters."}, {"lv": "h", "q": "Which flag can NOT be combined with --scenario?", "o": ["--once", "--out", "--vus", "--summary-mode"], "a": 2, "hint": "Load flags.", "why": "Also --duration, --iterations and --stage."}, {"lv": "h", "q": "An iteration is still running when the scenario ends and gracefulStop runs out. What happens?", "o": ["It runs forever", "It is stopped and counted as interrupted", "It is retried", "The test fails with exit 99"], "a": 1, "hint": "Cut off.", "why": "The summary shows interrupted iterations."}, {"lv": "x", "q": "Interview: how would you model a shop with browsers, buyers and an admin job in k6?", "o": ["One loop with if statements", "Three scenarios with their own executors, exec functions and tags, sized from production analytics, each with its own thresholds", "Three separate tests run on different days", "Only buyers matter"], "a": 1, "hint": "Mix in one test.", "why": "They share the system, so they must run together."}], "calc": [{"lv": "e", "q": "Scenario A runs 4 VUs, scenario B runs 2 VUs, both from 0s. How many VUs at most?", "ans": "6", "hint": "They run together.", "steps": ["Both start at 0s.", "4 + 2.", "<span class=\"eq\">6 VUs<\/span>"]}, {"lv": "e", "q": "B has startTime 3s and duration 4s. When does B end, in seconds from the test start?", "ans": "7", "hint": "Start plus length.", "steps": ["Starts at 3 s.", "Runs 4 s.", "<span class=\"eq\">3 + 4 = 7 s<\/span>"]}, {"lv": "m", "q": "A starts at 0s for 5s. B starts at 5s for 5s. A has 10 VUs, B has 20. What is the highest VU count at any moment?", "ans": "20", "hint": "They do not overlap.", "steps": ["A ends when B starts.", "Never both at once.", "<span class=\"eq\">max(10, 20) = 20<\/span>"]}, {"lv": "m", "q": "per-vu-iterations, 2 VUs, 3 iterations each. How many iterations in total?", "ans": "6", "hint": "Each VU does its own.", "steps": ["3 per VU.", "2 VUs.", "<span class=\"eq\">2 × 3 = 6<\/span>"]}, {"lv": "h", "q": "Production has 80 percent browsers and 20 percent buyers. You want 50 VUs in total. How many VUs for buyers?", "ans": "10", "hint": "Share of total.", "steps": ["20 percent of 50.", "0.2 × 50.", "<span class=\"eq\">10 VUs<\/span>"]}, {"lv": "h", "q": "A 30 s scenario has gracefulStop 30s and a startTime of 10s. What is the latest moment, in seconds, it can still be running?", "ans": "70", "hint": "Start, length, grace.", "steps": ["Starts at 10 s.", "Ends at 40 s.", "<span class=\"eq\">40 + 30 = 70 s<\/span>"]}], "assign": [], "must": [["Scenarios", "options.scenarios: { name: { executor, ...settings } }. All run in parallel unless startTime delays one."], ["Common options", "executor (required), startTime 0s, gracefulStop 30s, exec default, env {}, tags {}, options {}."], ["exec and tags", "exec runs another exported function. Tags make per group metrics and thresholds possible."], ["k6/execution", "exec.scenario.name and iteration counters tell code where it is."], ["--scenario", "k6 run --scenario a,b script.js runs only those. Not with --vus, --duration, --iterations or --stage."]], "summary": "<p>A scenario is a named group of users with its own executor, function, schedule and tags. Several scenarios run together in one test and model a real mix of traffic.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

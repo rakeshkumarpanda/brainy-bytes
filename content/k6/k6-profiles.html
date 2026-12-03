@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load profiles: every test type in k6 · Performance Testing with k6</title>
+<meta name="description" content="k6 load profiles, smoke test, average load test, stress test, spike test, soak test, breakpoint test, stages, ramp up, plateau, -s flag, profiles with config">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=load">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 8: Load profiles and workloads</span><span>›</span><span>Load profiles</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 8 · Topic 1 of 1 · Intermediate</div>
+    <h1>Load profiles: every test type in k6</h1>
+    <p class="lead">Write smoke, average load, stress, spike, soak and breakpoint tests in k6, following the ramp rules from the Grafana docs, and switch between profiles without changing the user journey.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-profiles" data-topic="cheatsheet" data-h="k6-profiles">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#idea" data-l="idea"><span class="n">1</span><span class="t">One script, many shapes of load</span></a></li><li><a href="#smoke" data-l="smoke"><span class="n">2</span><span class="t">Smoke test: does it work at all</span></a></li><li><a href="#average" data-l="average"><span class="n">3</span><span class="t">Average load: a normal busy day</span></a></li><li><a href="#stress" data-l="stress"><span class="n">4</span><span class="t">Stress and spike: more than normal, and suddenly</span></a></li><li><a href="#break" data-l="break"><span class="n">5</span><span class="t">Breakpoint: find the limit, then stop</span></a></li><li><a href="#config" data-l="config"><span class="n">6</span><span class="t">Keeping several profiles in one project</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="idea" data-l="idea" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>One script, many shapes of load</h2>
+<div class="vt-talk" hidden>In Foundations 1.2 you met the test types: smoke, average load, stress, spike, soak and breakpoint. Now you write them. The good news is that the script does not change. Only the shape of the load changes, and in k6 that shape is a list of stages or an executor. Keep the user journey in one file and put each profile in its own scenario or config, so the same journey runs as a smoke test on every commit and as a stress test before a big sale.</div>
+<div class="cvz" data-viz="k6stages"></div>
+<div class="fx fx-key"><div class="fx-h"><span>Length of a stages profile</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">test length = sum of stage durations + graceful stop</span></div><div class="fx-n">VU seconds, the area under the line, tell you how much work the profile asks for.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="smoke" data-l="smoke" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Smoke test: does it work at all</h2>
+<div class="vt-talk" hidden>A smoke test is a tiny run, like switching on a new fan before summer to check it spins. The docs suggest 2 to 5 VUs for 30 seconds to 3 minutes, or just a few iterations. It checks that the script is right and the system answers correctly before you spend time on a bigger test. Run it on every change.</div>
+<div class="se-tri se-solo k6-ex" data-k="prof-smoke"><div class="cc-bar se-bar"><span class="lbl">A smoke test: 2 VUs, a few iterations, strict checks</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="prof-smoke">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/prof-smoke.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln" data-n="5">  vus: 2,</span><span class="ln">  iterations: 6,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    checks: [&#x27;rate==1&#x27;],</span><span class="ln">    http_req_failed: [&#x27;rate==0&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  check(res, { &#x27;status 200&#x27;: (r) =&gt; r.status === 200, &#x27;has dosa&#x27;: (r) =&gt; r.body.includes(&#x27;Dosa&#x27;) });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="5">the docs: keep it at 2, 3, max 5</li><li data-n="8">every check must pass</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    checks
+    ✓ &#x27;rate==1&#x27; rate=100.00%
+
+    http_req_failed
+    ✓ &#x27;rate==0&#x27; rate=0.00%
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 12      351.732726/s
+    checks_succeeded...: 100.00% 12 out of 12
+    checks_failed......: 0.00%   0 out of 12
+
+    ✓ status 200
+    ✓ has dosa
+
+    HTTP
+    http_req_duration..............: avg=9.87ms  min=8.01ms med=8.46ms max=13.35ms p(90)=13.06ms p(95)=13.2ms
+      { expected_response:true }...: avg=9.87ms  min=8.01ms med=8.46ms max=13.35ms p(90)=13.06ms p(95)=13.2ms
+    http_req_failed................: 0.00%  0 out of 6
+    http_reqs......................: 6      175.866363/s
+
+    EXECUTION
+    iteration_duration.............: avg=11.15ms min=8.11ms med=8.56ms max=16.73ms p(90)=16.72ms p(95)=16.73ms
+    iterations.....................: 6      175.866363/s
+
+    NETWORK
+    data_received..................: 2.9 kB 84 kB/s
+    data_sent......................: 468 B  14 kB/s</pre></div><pre class="k6-src" hidden data-k="prof-smoke" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 2,
+  iterations: 6,
+  thresholds: {
+    checks: [&#x27;rate==1&#x27;],
+    http_req_failed: [&#x27;rate==0&#x27;],
+  },
+};
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, { &#x27;status 200&#x27;: (r) =&gt; r.status === 200, &#x27;has dosa&#x27;: (r) =&gt; r.body.includes(&#x27;Dosa&#x27;) });
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="average" data-l="average" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Average load: a normal busy day</h2>
+<div class="vt-talk" hidden>An average load test copies a normal day at its usual busy level. The docs give three rules. Ramp up over about 5 to 15 percent of the test. Hold the plateau at least five times longer than the ramp up. Ramp down in about the same time as the ramp up. A real run would be minutes long, for example 5 minutes up, 30 minutes at 100 users, 5 minutes down. Below, the same shape runs in seconds so you can see it.</div>
+<div class="se-tri se-solo k6-ex" data-k="prof-avg"><div class="cc-bar se-bar"><span class="lbl">Average load, shrunk to 6 seconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="prof-avg">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/prof-avg.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  stages: [</span><span class="ln" data-n="6">    { duration: &#x27;1s&#x27;, target: 5 },</span><span class="ln" data-n="7">    { duration: &#x27;4s&#x27;, target: 5 },</span><span class="ln" data-n="8">    { duration: &#x27;1s&#x27;, target: 0 },</span><span class="ln">  ],</span><span class="ln">  thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;], http_req_failed: [&#x27;rate&lt;0.01&#x27;] },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  sleep(0.5);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">ramp up (real test: 5m to 100)</li><li data-n="7">plateau, at least 5 times the ramp (real: 30m)</li><li data-n="8">ramp down (real: 5m)</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✓ &#x27;p(95)&lt;200&#x27; p(95)=9.33ms
+
+    http_req_failed
+    ✓ &#x27;rate&lt;0.01&#x27; rate=0.00%
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.78ms   min=7.83ms   med=8.89ms   max=9.76ms   p(90)=9.25ms   p(95)=9.33ms
+      { expected_response:true }...: avg=8.78ms   min=7.83ms   med=8.89ms   max=9.76ms   p(90)=9.25ms   p(95)=9.33ms
+    http_req_failed................: 0.00%  0 out of 53
+    http_reqs......................: 53     8.671152/s
+
+    EXECUTION
+    iteration_duration.............: avg=509.56ms min=508.41ms med=509.49ms max=511.33ms p(90)=510.24ms p(95)=510.36ms
+    iterations.....................: 53     8.671152/s
+    vus............................: 2      min=2       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 25 kB  4.1 kB/s
+    data_sent......................: 4.1 kB 676 B/s</pre></div><pre class="k6-src" hidden data-k="prof-avg" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  stages: [
+    { duration: &#x27;1s&#x27;, target: 5 },
+    { duration: &#x27;4s&#x27;, target: 5 },
+    { duration: &#x27;1s&#x27;, target: 0 },
+  ],
+  thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;], http_req_failed: [&#x27;rate&lt;0.01&#x27;] },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(0.5);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>You can also give stages on the command line with -s or --stage, for example k6 run -s 5m:100 -s 30m:100 -s 5m:0 script.js. Flags win over the script, so one script can be run with any shape.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stress" data-l="stress" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Stress and spike: more than normal, and suddenly</h2>
+<div class="vt-talk" hidden>A stress test asks what happens on the busiest day of the year, like the last day to file income tax. The load goes above average, often 50 to 100 percent higher, though the docs say there is no fixed number, and the ramps are longer. A spike test asks what happens when a famous singer’s concert tickets open. The load jumps very fast to a very high level, stays a short time or not at all, and drops. Both are only a change of stages.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Type</th><th>Example stages from the docs</th><th>What you learn</th></tr></thead><tbody><tr><td>Stress</td><td>10m to 200, 30m at 200, 5m to 0</td><td>how the system behaves above normal load</td></tr><tr><td>Spike</td><td>2m to 2000, 1m to 0</td><td>whether it survives a sudden rush and recovers</td></tr><tr><td>Soak</td><td>5m to 100, 8h at 100, 5m to 0</td><td>memory leaks and slow drift over hours (3, 4, 8, 12, 24, 48 to 72)</td></tr><tr><td>Breakpoint</td><td>2h to 20000, no plateau</td><td>where it finally breaks, best with ramping-arrival-rate</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="prof-spike"><div class="cc-bar se-bar"><span class="lbl">A spike in seconds: 2 users, then 30, then back</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="prof-spike">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/prof-spike.js" download>Download</a></div><div class="se-why">At 2 users every dish takes about 60 ms. At 30 users the kitchen queue grows and p(95) jumps far above the limit. A spike test shows this in seconds.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  stages: [</span><span class="ln" data-n="5">    { duration: &#x27;1s&#x27;, target: 2 },</span><span class="ln" data-n="6">    { duration: &#x27;1s&#x27;, target: 30 },</span><span class="ln" data-n="7">    { duration: &#x27;2s&#x27;, target: 30 },</span><span class="ln" data-n="8">    { duration: &#x27;1s&#x27;, target: 2 },</span><span class="ln">  ],</span><span class="ln">  thresholds: {</span><span class="ln">    &#x27;http_req_duration&#x27;: [&#x27;p(95)&lt;150&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="16">  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="5">quiet</li><li data-n="6">a sudden jump</li><li data-n="7">a short peak</li><li data-n="8">quick drop</li><li data-n="16">6 cooks: the queue grows during the spike</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;150&#x27; p(95)=302.15ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=234.46ms min=60.05ms med=299.39ms max=303.81ms p(90)=301.57ms p(95)=302.15ms
+      { expected_response:true }...: avg=234.46ms min=60.05ms med=299.39ms max=303.81ms p(90)=301.57ms p(95)=302.15ms
+    http_req_failed................: 0.00% 0 out of 408
+    http_reqs......................: 408   80.748547/s
+
+    EXECUTION
+    iteration_duration.............: avg=234.55ms min=60.13ms med=299.45ms max=303.86ms p(90)=301.62ms p(95)=302.21ms
+    iterations.....................: 408   80.748547/s
+    vus............................: 3     min=1        max=30
+    vus_max........................: 30    min=30       max=30
+
+    NETWORK
+    data_received..................: 73 kB 14 kB/s
+    data_sent......................: 32 kB 6.4 kB/s
+
+time=&quot;2026-12-03T20:12:02Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_duration&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="prof-spike" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  stages: [
+    { duration: &#x27;1s&#x27;, target: 2 },
+    { duration: &#x27;1s&#x27;, target: 30 },
+    { duration: &#x27;2s&#x27;, target: 30 },
+    { duration: &#x27;1s&#x27;, target: 2 },
+  ],
+  thresholds: {
+    &#x27;http_req_duration&#x27;: [&#x27;p(95)&lt;150&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="break" data-l="break" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Breakpoint: find the limit, then stop</h2>
+<div class="vt-talk" hidden>A breakpoint test keeps raising the load until something gives way. The docs recommend ramping-arrival-rate because it keeps raising requests per second even as the system slows. Add abortOnFail so the test stops as soon as the limit is clear, which protects shared environments and saves time. Never run this against production without a plan agreed by the team.</div>
+<div class="se-tri se-solo k6-ex" data-k="prof-break"><div class="cc-bar se-bar"><span class="lbl">Raise requests per second until p(95) passes 150 ms</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="prof-break">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/prof-break.js" download>Download</a></div><div class="se-why">The test was planned for 10 seconds but stops once p(95) crosses 150 ms. The iterations per second just before that point is the practical limit, close to the 100 per second the kitchen can cook.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    breakpoint: {</span><span class="ln">      executor: &#x27;ramping-arrival-rate&#x27;,</span><span class="ln">      startRate: 10, timeUnit: &#x27;1s&#x27;,</span><span class="ln">      preAllocatedVUs: 20, maxVUs: 60,</span><span class="ln" data-n="9">      stages: [{ duration: &#x27;10s&#x27;, target: 200 }],</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln">    http_req_duration: [{ threshold: &#x27;p(95)&lt;150&#x27;, abortOnFail: true, delayAbortEval: &#x27;2s&#x27; }],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">keep climbing, no plateau</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;150&#x27; p(95)=435.06ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=157.86ms min=59.59ms med=69.21ms max=491.48ms p(90)=381.86ms p(95)=435.06ms
+      { expected_response:true }...: avg=157.86ms min=59.59ms med=69.21ms max=491.48ms p(90)=381.86ms p(95)=435.06ms
+    http_req_failed................: 0.00%  0 out of 579
+    http_reqs......................: 579    72.42562/s
+
+    EXECUTION
+    dropped_iterations.............: 47     5.879109/s
+    iteration_duration.............: avg=157.97ms min=59.66ms med=69.28ms max=491.56ms p(90)=381.93ms p(95)=435.17ms
+    iterations.....................: 579    72.42562/s
+    vus............................: 60     min=2        max=60
+    vus_max........................: 60     min=20       max=60
+
+    NETWORK
+    data_received..................: 103 kB 13 kB/s
+    data_sent......................: 51 kB  6.3 kB/s
+
+time=&quot;2026-12-03T20:12:10Z&quot; level=warning msg=&quot;Insufficient VUs, reached 60 active VUs and cannot initialize more&quot; executor=ramping-arrival-rate scenario=breakpoint
+time=&quot;2026-12-03T20:12:10Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_duration&#x27; were crossed; at least one has abortOnFail enabled, stopping test prematurely&quot;</pre></div><pre class="k6-src" hidden data-k="prof-break" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  scenarios: {
+    breakpoint: {
+      executor: &#x27;ramping-arrival-rate&#x27;,
+      startRate: 10, timeUnit: &#x27;1s&#x27;,
+      preAllocatedVUs: 20, maxVUs: 60,
+      stages: [{ duration: &#x27;10s&#x27;, target: 200 }],
+    },
+  },
+  thresholds: {
+    http_req_duration: [{ threshold: &#x27;p(95)&lt;150&#x27;, abortOnFail: true, delayAbortEval: &#x27;2s&#x27; }],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="config" data-l="config" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Keeping several profiles in one project</h2>
+<div class="vt-talk" hidden>Teams usually keep one journey and switch the profile from outside. One easy way is an environment variable that picks the stages. Another is several scenarios with --scenario. A third is one JSON config file per profile used with --config. All three keep the journey in one place.</div>
+<div class="se-tri se-solo k6-ex" data-k="prof-env"><div class="cc-bar se-bar"><span class="lbl">Pick the profile with -e PROFILE</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="prof-env">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/prof-env.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">const PROFILES = {</span><span class="ln">  smoke: [{ duration: &#x27;2s&#x27;, target: 2 }],</span><span class="ln">  average: [{ duration: &#x27;1s&#x27;, target: 5 }, { duration: &#x27;3s&#x27;, target: 5 }, { duration: &#x27;1s&#x27;, target: 0 }],</span><span class="ln">  stress: [{ duration: &#x27;1s&#x27;, target: 10 }, { duration: &#x27;3s&#x27;, target: 10 }, { duration: &#x27;1s&#x27;, target: 0 }],</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln" data-n="11">  stages: PROFILES[__ENV.PROFILE || &#x27;smoke&#x27;],</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  sleep(0.5);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="11">choose the shape from outside</li></ol></div><div class="cc-cap">Real result of <code>k6 run -e PROFILE=average script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 35s max duration (incl. graceful stop):
+              * default: Up to 5 looping VUs for 5s over 3 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=28.77ms  min=7.87ms   med=8.83ms   max=524.6ms p(90)=9.03ms   p(95)=42.07ms
+      { expected_response:true }...: avg=28.77ms  min=7.87ms   med=8.83ms   max=524.6ms p(90)=9.03ms   p(95)=42.07ms
+    http_req_failed................: 0.00%  0 out of 41
+    http_reqs......................: 41     8.024949/s
+
+    EXECUTION
+    iteration_duration.............: avg=529.59ms min=508.61ms med=509.53ms max=1.02s   p(90)=510.12ms p(95)=543.31ms
+    iterations.....................: 41     8.024949/s
+    vus............................: 2      min=2       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 20 kB  3.8 kB/s
+    data_sent......................: 3.2 kB 626 B/s</pre></div><pre class="k6-src" hidden data-k="prof-env" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+const PROFILES = {
+  smoke: [{ duration: &#x27;2s&#x27;, target: 2 }],
+  average: [{ duration: &#x27;1s&#x27;, target: 5 }, { duration: &#x27;3s&#x27;, target: 5 }, { duration: &#x27;1s&#x27;, target: 0 }],
+  stress: [{ duration: &#x27;1s&#x27;, target: 10 }, { duration: &#x27;3s&#x27;, target: 10 }, { duration: &#x27;1s&#x27;, target: 0 }],
+};
+
+export const options = {
+  stages: PROFILES[__ENV.PROFILE || &#x27;smoke&#x27;],
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(0.5);
+}</pre></div>
+<div class="se-snip k6-conf" data-lang="json"><div class="se-fname">stress.json, used with k6 run --config stress.json journey.js</div><pre class="cc-src se-hl" data-hl="json">{
+  &quot;stages&quot;: [
+    { &quot;duration&quot;: &quot;10m&quot;, &quot;target&quot;: 200 },
+    { &quot;duration&quot;: &quot;30m&quot;, &quot;target&quot;: 200 },
+    { &quot;duration&quot;: &quot;5m&quot;, &quot;target&quot;: 0 }
+  ],
+  &quot;thresholds&quot;: { &quot;http_req_duration&quot;: [&quot;p(95)&lt;500&quot;] }
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Remember the order from Getting started 4.2: a config file is weaker than the script options, so leave stages out of the script when you use a config file for them.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a smoke test and an average load test with stages.</p></div><div class="ld-p" data-ld="college" hidden><p>Write stress, spike and soak shapes and follow the ramp rules from the docs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Run a breakpoint test with ramping-arrival-rate and abortOnFail, and switch profiles with -e, --config or --scenario.</p></div><div class="ld-p" data-ld="research" hidden><p>Build a test plan that runs smoke on every commit, average load nightly, stress before releases and soak before big events, all from one journey.</p></div></div>
+<div class="k6-challenge" data-id="prof-ch"><b>Challenge: Write an average load profile</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Write an average load profile&quot;, &quot;task&quot;: &quot;Change the stages into an average load shape: ramp to 6 VUs over 1s, hold 6 VUs for 5s (at least five times the ramp), and ramp down to 0 over 1s. Add a p(95) threshold under 200 ms.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { sleep } from &#x27;k6&#x27;;\n\nexport const options = {\n  stages: [{ duration: &#x27;2s&#x27;, target: 1 }],\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n  sleep(0.5);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Three stages&quot;, &quot;test&quot;: &quot;(r.options.stages || []).length === 3&quot;}, {&quot;t&quot;: &quot;Peak of 6 VUs&quot;, &quot;test&quot;: &quot;r.vusMax === 6&quot;}, {&quot;t&quot;: &quot;The plateau is at least five times the ramp up&quot;, &quot;test&quot;: &quot;(s =&gt; parseFloat(s[1].duration) &gt;= 5 * parseFloat(s[0].duration))(r.options.stages)&quot;}, {&quot;t&quot;: &quot;Ends at 0 VUs&quot;, &quot;test&quot;: &quot;r.options.stages[2].target === 0&quot;}, {&quot;t&quot;: &quot;A p(95) threshold that passed&quot;, &quot;test&quot;: &quot;!!(r.options.thresholds &amp;&amp; r.options.thresholds.http_req_duration) &amp;&amp; r.results.every(x =&gt; x.ok)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  stages: [
+    { duration: &#x27;1s&#x27;, target: 6 },
+    { duration: &#x27;5s&#x27;, target: 6 },
+    { duration: &#x27;1s&#x27;, target: 0 },
+  ],
+  thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;] },
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write a smoke and a load test.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Shape every test type.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan a full test calendar from one journey.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Smoke</b>: 2 to 5 VUs, 30 s to 3 min or a few iterations. Run on every change.</li><li><b>Average load</b>: ramp 5 to 15 percent of the test, plateau at least 5 times the ramp, ramp down about as long.</li><li><b>Stress</b>: above average with longer ramps. <b>Spike</b>: very fast jump, short or no plateau.</li><li><b>Soak</b>: average load for hours. <b>Breakpoint</b>: keep climbing, ramping-arrival-rate plus abortOnFail.</li><li><b>Switch profiles</b> with -s, -e PROFILE, --config or --scenario, keeping one journey.</li></ol><p class="rc-next"><b>Next:</b> Load modelling 8.2: realistic workloads with think time, pacing and a user mix.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-open.html" data-topic="k6-open"><small>Previous topic</small><b>Open executors</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-profiles", "topic": "k6-profiles", "subject": "k6", "title": "Load profiles: every test type in k6", "codes": {}, "quiz": [{"lv": "e", "q": "How many VUs do the docs suggest for a smoke test?", "o": ["2 to 5", "50", "500", "As many as possible"], "a": 0, "hint": "Tiny.", "why": "More than 5 is almost a small load test."}, {"lv": "e", "q": "Which test checks the system over many hours?", "o": ["Smoke", "Spike", "Soak", "Breakpoint"], "a": 2, "hint": "Long.", "why": "It finds leaks and slow drift."}, {"lv": "e", "q": "Which flag adds a stage from the command line?", "o": ["-s or --stage", "-v", "--rate", "-t"], "a": 0, "hint": "duration:target.", "why": "For example -s 5m:100."}, {"lv": "m", "q": "How long should the average load ramp up be?", "o": ["50 percent of the test", "About 5 to 15 percent of the test", "No ramp", "Longer than the plateau"], "a": 1, "hint": "Short.", "why": "The plateau should be at least five times longer."}, {"lv": "m", "q": "What makes a spike test different?", "o": ["It lasts days", "A very fast jump to a very high load, with a short or no plateau", "It uses 1 VU", "It has no thresholds"], "a": 1, "hint": "Sudden.", "why": "Like ticket sales opening."}, {"lv": "m", "q": "Which executor do the docs recommend for a breakpoint test?", "o": ["constant-vus", "per-vu-iterations", "ramping-arrival-rate", "shared-iterations"], "a": 2, "hint": "Keeps raising the rate.", "why": "It does not back off when the system slows."}, {"lv": "m", "q": "How much above average should a stress test go?", "o": ["Exactly 50 percent", "Exactly double", "There is no fixed number, often 50 to 100 percent higher", "10 times"], "a": 2, "hint": "Depends.", "why": "It depends on the stressful situation you model."}, {"lv": "h", "q": "Why add abortOnFail to a breakpoint test?", "o": ["To make it longer", "To stop as soon as the limit is clear and protect shared systems", "It is required", "To hide failures"], "a": 1, "hint": "Stop early.", "why": "The exit code is still 99."}, {"lv": "h", "q": "You use --config stress.json with stages, but the script also has stages. Which wins?", "o": ["The config file", "The script", "Neither", "Whichever is longer"], "a": 1, "hint": "Precedence.", "why": "Default, config, script, env, flag."}, {"lv": "x", "q": "Interview: describe a performance test calendar for a shopping site before a festival sale.", "o": ["One big test the day before", "Smoke on every commit, average load nightly, stress and spike before release, soak a week before, a breakpoint once to know the limit, all from one journey with thresholds from SLOs", "Only spike tests", "No tests, just scale up"], "a": 1, "hint": "Layers.", "why": "Each type answers a different question."}], "calc": [{"lv": "e", "q": "Stages 5m, 30m, 5m. How long is the test in minutes, without graceful stop?", "ans": "40", "hint": "Add.", "steps": ["5 + 30.", "+ 5.", "<span class=\"eq\">40 min<\/span>"]}, {"lv": "e", "q": "A 60 minute average load test. Ramp up at 10 percent. How many minutes?", "ans": "6", "hint": "Percent of total.", "steps": ["10 percent.", "of 60.", "<span class=\"eq\">6 min<\/span>"]}, {"lv": "m", "q": "Ramp up 4 minutes. What is the shortest plateau following the docs?", "ans": "20", "hint": "Five times.", "steps": ["Plateau ≥ 5 × ramp.", "5 × 4.", "<span class=\"eq\">20 min<\/span>"]}, {"lv": "m", "q": "Average load is 120 VUs. A stress test 75 percent higher uses how many?", "ans": "210", "hint": "× 1.75.", "steps": ["75 percent of 120 is 90.", "120 + 90.", "<span class=\"eq\">210 VUs<\/span>"]}, {"lv": "h", "q": "Stages 0 to 100 in 5 min, 100 for 30 min, 100 to 0 in 5 min. How many VU minutes?", "ans": "3500", "hint": "Area under the line.", "steps": ["Ramps: 2 × (100 × 5 ÷ 2) = 500.", "Plateau: 100 × 30 = 3000.", "<span class=\"eq\">3500 VU minutes<\/span>"]}, {"lv": "h", "q": "A breakpoint ramps from 0 to 20,000 requests per second over 2 hours. Roughly what rate at 30 minutes?", "ans": "5000", "hint": "Straight line.", "steps": ["30 min is a quarter of 2 h.", "20000 × 0.25.", "<span class=\"eq\">5000 per second<\/span>"]}], "assign": [], "must": [["Smoke", "2 to 5 VUs, short. Proves the script and system work. Run on every change."], ["Average load", "Ramp 5 to 15 percent of the test, plateau at least 5 times the ramp, ramp down about as long."], ["Stress and spike", "Stress: above average, longer ramps. Spike: very fast jump, short or no plateau."], ["Soak and breakpoint", "Soak: hours at average. Breakpoint: keep climbing with ramping-arrival-rate and abortOnFail."], ["Switch profiles", "-s 5m:100, -e PROFILE=stress, --config stress.json or --scenario, one journey."]], "summary": "<p>Each test type is the same journey with a different load shape. Stages or an arrival rate executor set the shape, and flags or config files switch it.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -755,3 +755,287 @@ const K6Z = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Load modelling 7.2 and 7.3  The six executors: who starts iterations, and when
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const NAMES = { 'shared-iterations': 'shared-iterations', 'per-vu-iterations': 'per-vu-iterations', 'constant-vus': 'constant-vus', 'ramping-vus': 'ramping-vus', 'constant-arrival-rate': 'constant-arrival-rate', 'ramping-arrival-rate': 'ramping-arrival-rate' };
+  /* a small simulation on a 0.1 s grid: returns active VUs per tick, iteration starts per second, dropped and done */
+  function sim(p) {
+    const dt = 0.1, it = p.it, ex = p.ex, open = /arrival/.test(ex);
+    const out = { vus: [], starts: [], dropped: 0, done: 0, end: 0 };
+    if (!open) {
+      const ends = [];
+      let left = ex === 'shared-iterations' ? p.iters : Infinity;
+      const per = ex === 'per-vu-iterations' ? Array(p.vus).fill(p.iters) : null;
+      const target = t => ex === 'ramping-vus' ? Math.round(t < p.dur / 3 ? p.vus * t / (p.dur / 3) : t < 2 * p.dur / 3 ? p.vus : Math.max(0, p.vus * (1 - (t - 2 * p.dur / 3) / (p.dur / 3)))) : p.vus;
+      const busyUntil = Array(p.vus).fill(0);
+      const limit = ex === 'shared-iterations' || ex === 'per-vu-iterations' ? 600 : p.dur;
+      for (let t = 0; t < limit - 1e-9; t += dt) {
+        const n = target(t); let act = 0;
+        for (let v = 0; v < p.vus; v++) {
+          if (busyUntil[v] > t + 1e-9) { act++; continue; }
+          if (v >= n) continue;
+          if (ex === 'shared-iterations' && left <= 0) continue;
+          if (per && per[v] <= 0) continue;
+          if (ex === 'shared-iterations') left--; if (per) per[v]--;
+          busyUntil[v] = t + it; act++; out.done++;
+          const s = Math.floor(t); out.starts[s] = (out.starts[s] || 0) + 1; ends.push(t + it);
+        }
+        out.vus.push([t, act]);
+        if ((ex === 'shared-iterations' && left <= 0 || per && per.every(x => x <= 0)) && busyUntil.every(b => b <= t + 1e-9)) { out.end = t; break; }
+        out.end = t + dt;
+      }
+    } else {
+      const busy = [];
+      let acc = 0;
+      for (let t = 0; t < p.dur - 1e-9; t += dt) {
+        const r = ex === 'constant-arrival-rate' ? p.rate : (t < p.dur / 2 ? p.rate * t / (p.dur / 2) : p.rate);
+        acc += r * dt;
+        for (let k = busy.length - 1; k >= 0; k--) if (busy[k] <= t + 1e-9) busy.splice(k, 1);
+        while (acc >= 1) {
+          acc -= 1;
+          if (busy.length < p.vus) { busy.push(t + it); out.done++; const s = Math.floor(t); out.starts[s] = (out.starts[s] || 0) + 1; }
+          else out.dropped++;
+        }
+        out.vus.push([t, busy.length]); out.end = t + dt;
+      }
+    }
+    return out;
+  }
+  trace('k6exec', {
+    title: 'Watch an executor run',
+    sub: 'Pick an executor and its settings. Each iteration takes the time you set (requests plus sleep). The trace runs the plan and draws the busy VUs (line) and the iterations started each second (bars).',
+    W: 660, H: 340,
+    params: [
+      { k: 'ex', label: 'Executor', type: 'select', v: 'constant-vus', opts: Object.keys(NAMES).map(k => [k, k]) },
+      { k: 'vus', label: 'VUs (maxVUs for arrival rate)', type: 'range', v: 10, min: 1, max: 50 },
+      { k: 'iters', label: 'Iterations (shared total or per VU)', type: 'range', v: 30, min: 1, max: 200 },
+      { k: 'dur', label: 'Duration (s)', type: 'range', v: 30, min: 6, max: 60 },
+      { k: 'rate', label: 'Rate: iterations per second (arrival rate)', type: 'range', v: 8, min: 1, max: 40 },
+      { k: 'it', label: 'One iteration takes (s)', type: 'range', v: 1, min: 0.2, max: 5, step: 0.2 }
+    ],
+    tips: [
+      { t: 'constant-vus: the same VUs loop for the whole time.', set: { ex: 'constant-vus' }, play: true },
+      { t: 'constant-arrival-rate: iterations start on a timetable.', set: { ex: 'constant-arrival-rate', rate: 8, it: 1, vus: 10 }, play: true },
+      { t: 'Slow the server: arrival rate needs more VUs and drops iterations.', set: { ex: 'constant-arrival-rate', rate: 8, it: 2, vus: 10 }, play: true },
+      { t: 'shared-iterations: stops when the total is done.', set: { ex: 'shared-iterations', iters: 60, vus: 10 }, play: true }
+    ],
+    frames(p) {
+      const s = sim(p), ex = p.ex, open = /arrival/.test(ex);
+      const plan = {
+        'shared-iterations': `${p.vus} VUs share ${p.iters} iterations. A free VU grabs the next one.`,
+        'per-vu-iterations': `Each of the ${p.vus} VUs runs exactly ${p.iters} iterations, ${p.vus * p.iters} in total.`,
+        'constant-vus': `${p.vus} VUs loop for ${p.dur} s. Throughput depends on how fast each iteration is.`,
+        'ramping-vus': `VUs ramp 0 to ${p.vus} in ${(p.dur / 3).toFixed(0)} s, hold, then ramp down. Like options.stages.`,
+        'constant-arrival-rate': `${p.rate} iterations start every second for ${p.dur} s, whatever happens. Up to ${p.vus} VUs are used.`,
+        'ramping-arrival-rate': `The start rate climbs from 0 to ${p.rate} per second in ${(p.dur / 2).toFixed(0)} s, then holds. Up to ${p.vus} VUs.`
+      }[ex];
+      const need = open ? Math.ceil(p.rate * p.it) : 0;
+      const res = open
+        ? `${s.done} iterations ran. Busy VUs needed: rate × iteration time = ${p.rate} × ${p.it} = ${(p.rate * p.it).toFixed(1)}. ${s.dropped ? `With only ${p.vus} VUs, ${s.dropped} iterations could not start: they count as dropped_iterations.` : 'There were enough VUs, so nothing was dropped.'}`
+        : `${s.done} iterations in ${s.end.toFixed(1)} s, about ${(s.done / Math.max(0.1, s.end)).toFixed(1)} per second. In a closed model a slower server means fewer iterations, not more VUs.`;
+      return [{ k: 0, s, upto: 0, say: plan }, { k: 1, s, upto: 0.5, say: 'Half way through the run.' }, { k: 2, s, upto: 1, end: true, need, say: res }];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, s = f.s, T = Math.max(1, s.end), mxV = Math.max(z.p.vus, 1), mxS = Math.max(1, ...s.starts.filter(Boolean));
+      const P = MLZ.plot(z, [16, 14, z.W - 32, 220], [0, T], [0, mxV * 1.15], { dx: 0, dy: 0, xl: 'seconds', yl: 'busy VUs' });
+      const cut = T * f.upto;
+      s.starts.forEach((n, sec) => { if (n && sec < cut) { const h = n / mxS * (P.h - 40) * 0.6; MLZ.rr(g, P.X(sec) + 1, P.Y(0) - h, Math.max(2, P.X(sec + 1) - P.X(sec) - 2), h, 2, { fill: CYP.tint(z, 'orange', 0.55) }); } });
+      g.save(); g.strokeStyle = c.cv; g.lineWidth = 2.4; g.beginPath();
+      s.vus.filter(q => q[0] <= cut).forEach(([t, v], i) => { const x = P.X(t), y = P.Y(v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.restore();
+      D.line(g, P.X(0), P.Y(z.p.vus), P.X(T), P.Y(z.p.vus), c.ink2, 1, [4, 4]);
+      D.text(g, /arrival/.test(z.p.ex) ? `maxVUs ${z.p.vus}` : `${z.p.vus} VUs`, P.X(T) - 4, P.Y(z.p.vus) - 5, { a: 'right', s: 11, b: true, c: c.ink2 });
+      if (f.end) panel(z, 16, 258, z.W - 32, 66, `${s.done} iterations${s.dropped ? `, ${s.dropped} dropped` : ''}`, `bars: iterations started per second (most ${mxS}). line: busy VUs.`, s.dropped ? 'red' : 'purple');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Load modelling 7.3  Open or closed model: what happens when the server slows down
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6openclosed', {
+    title: 'Closed model or open model when the server slows down',
+    sub: 'A closed model test has a fixed number of VUs. An open model test starts iterations at a fixed rate. Slow the server down and compare what each test reports.',
+    W: 660, H: 300,
+    params: [
+      { k: 'vus', label: 'Closed model: VUs', type: 'range', v: 20, min: 2, max: 100 },
+      { k: 'rate', label: 'Open model: iterations per second', type: 'range', v: 20, min: 2, max: 100 },
+      { k: 'max', label: 'Open model: maxVUs', type: 'range', v: 60, min: 5, max: 300 },
+      { k: 'rt', label: 'Normal response time (s)', type: 'range', v: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { k: 'slow', label: 'Server slows down by (×)', type: 'range', v: 4, min: 1, max: 10 }
+    ],
+    tips: [{ t: 'Play it: the closed test quietly sends less traffic.', play: true }, { t: 'Give the open model fewer VUs: it starts dropping.', set: { max: 30 }, play: true }],
+    frames(p) {
+      const think = 0.5, r1 = p.rt, r2 = p.rt * p.slow;
+      const c1 = p.vus / (r1 + think), c2 = p.vus / (r2 + think);
+      const need1 = p.rate * (r1 + think), need2 = p.rate * (r2 + think);
+      const o2 = Math.min(p.rate, p.max / (r2 + think)), drop = Math.max(0, p.rate - o2);
+      return [
+        { k: 0, c1, c2, o1: p.rate, o2, need1, need2, drop, say: `Normal day, iteration = ${r1} s response + ${think} s think. Closed: ${p.vus} VUs ÷ ${(r1 + think).toFixed(1)} s = ${c1.toFixed(1)} iterations per second. Open: ${p.rate} per second, needing about ${need1.toFixed(0)} VUs.` },
+        { k: 1, c1, c2, o1: p.rate, o2, need1, need2, drop, say: `The server becomes ${p.slow} times slower (${r2.toFixed(1)} s). Closed: the same ${p.vus} VUs now manage only ${c2.toFixed(1)} per second. The test sends less load exactly when the server struggles, which hides how bad it is for new arrivals.` },
+        { k: 2, c1, c2, o1: p.rate, o2, need1, need2, drop, end: true, say: drop > 0 ? `Open: k6 keeps starting ${p.rate} per second, needs about ${need2.toFixed(0)} VUs but has ${p.max}, so about ${drop.toFixed(1)} per second become dropped_iterations. That is a loud, honest signal.` : `Open: k6 keeps starting ${p.rate} per second and uses about ${need2.toFixed(0)} VUs to do it. Real users keep arriving too, so this matches reality for a public website.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, mx = Math.max(f.c1, f.o1, 1) * 1.15, H = 150, y0 = 190;
+      const bar = (x, v, col, lab) => { const h = v / mx * H; MLZ.rr(g, x, y0 - h, 70, h, 6, { fill: col }); D.text(g, `${v.toFixed(1)}/s`, x + 35, y0 - h - 6, { a: 'center', s: 12, b: true, c: c.ink }); D.text(g, lab, x + 35, y0 + 16, { a: 'center', s: 11.5, c: c.ink2 }); };
+      D.text(g, 'closed model (VUs)', 150, 24, { a: 'center', s: 13, b: true, c: c.ink });
+      D.text(g, 'open model (arrival rate)', 490, 24, { a: 'center', s: 13, b: true, c: c.ink });
+      bar(70, f.c1, c.cv, 'normal');
+      if (f.k >= 1) bar(160, f.c2, c.orange, 'slow server');
+      bar(410, f.o1, c.cv, 'normal');
+      if (f.k >= 2) bar(500, f.o2, f.drop > 0 ? c.red : c.green, 'slow server');
+      if (f.k >= 2) panel(z, 16, 222, z.W - 32, 62, f.drop > 0 ? `open model drops ${f.drop.toFixed(1)}/s` : 'open model holds the rate', `closed fell from ${f.c1.toFixed(1)} to ${f.c2.toFixed(1)} iterations per second without any error`, f.drop > 0 ? 'red' : 'green');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Load modelling 8.1  Build a load profile from stages and read its length and peak
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stageList, panel, shape } = K6Z;
+  trace('k6stages', {
+    title: 'Draw a load profile from stages',
+    sub: 'Type stages as duration:target, separated by commas, the same as k6 options.stages or the -s flag. The trace draws each stage and adds up the test length, the peak and the VU seconds.',
+    W: 660, H: 320,
+    params: [{ k: 's', label: 'Stages', type: 'text', v: '2m:50, 10m:50, 2m:0' }],
+    tips: [
+      { t: 'Average load: up, hold, down.', set: { s: '2m:50, 10m:50, 2m:0' }, play: true },
+      { t: 'Stress: higher than normal.', set: { s: '2m:50, 5m:50, 2m:100, 10m:100, 3m:0' }, play: true },
+      { t: 'Spike: a sudden jump.', set: { s: '1m:10, 10s:200, 1m:200, 10s:10, 2m:10, 30s:0' }, play: true },
+      { t: 'Breakpoint: keep climbing (better with ramping-arrival-rate).', set: { s: '20m:400' }, play: true }
+    ],
+    frames(p) {
+      const st = stageList(p.s);
+      let t = 0, v = 0, area = 0; const pts = [[0, 0]];
+      const f = [];
+      st.forEach((x, i) => {
+        area += (v + x.target) / 2 * x.d; t += x.d; v = x.target; pts.push([t, v]);
+        f.push({ n: i + 2, pts, say: `Stage ${i + 1} (${x.raw}): ${x.target > pts[i][1] ? 'ramp up' : x.target < pts[i][1] ? 'ramp down' : 'hold'} to ${x.target} VUs over ${x.d >= 60 ? (x.d / 60).toFixed(x.d % 60 ? 1 : 0) + ' min' : x.d + ' s'}.` });
+      });
+      const peak = Math.max(...pts.map(q => q[1]));
+      f.push({ n: pts.length, pts, end: true, T: t, peak, area, say: `Total ${(t / 60).toFixed(1)} min (plus gracefulRampDown and gracefulStop, 30 s each by default). Peak ${peak} VUs. About ${Math.round(area).toLocaleString('en')} VU seconds of work.` });
+      return f;
+    },
+    paint(z, f) {
+      const c = z.col, pts = f.pts, T = pts[pts.length - 1][0] || 1, peak = Math.max(1, ...pts.map(q => q[1]));
+      const P = MLZ.plot(z, [16, 14, z.W - 32, 220], [0, T], [0, peak * 1.15], { dx: 0, dy: 0, xl: 'time', yl: 'VUs' });
+      shape(z, P, pts.slice(0, f.n), c.cv);
+      if (f.end) panel(z, 16, 248, z.W - 32, 58, `${(f.T / 60).toFixed(1)} min, peak ${f.peak} VUs`, `${Math.round(f.area).toLocaleString('en')} VU seconds. A VU second is one VU busy for one second.`, 'purple');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Load modelling 7.1  Two scenarios on one timeline: startTime, duration, gracefulStop and peak VUs
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6scn', {
+    title: 'Two scenarios on one timeline',
+    sub: 'browsers is constant-vus from the start. rush begins at its startTime. Move the sliders and play: the trace shows when each scenario runs, the VUs in use, and the longest time k6 plans for, including gracefulStop.',
+    W: 660, H: 330,
+    params: [
+      { k: 'bv', label: 'browsers: VUs', type: 'range', v: 10, min: 1, max: 50 },
+      { k: 'bd', label: 'browsers: duration (s)', type: 'range', v: 40, min: 5, max: 60 },
+      { k: 'rv', label: 'rush: VUs', type: 'range', v: 25, min: 1, max: 50 },
+      { k: 'rs', label: 'rush: startTime (s)', type: 'range', v: 15, min: 0, max: 50 },
+      { k: 'rd', label: 'rush: duration (s)', type: 'range', v: 10, min: 5, max: 40 },
+      { k: 'gs', label: 'gracefulStop (s)', type: 'range', v: 30, min: 0, max: 30 }
+    ],
+    tips: [{ t: 'Play it: the rush lands on top of the steady crowd.', play: true }, { t: 'Move the rush after browsers ends: the peak drops.', set: { rs: 40 }, play: true }],
+    frames(p) {
+      const bEnd = p.bd, rEnd = p.rs + p.rd, end = Math.max(bEnd, rEnd), plan = end + p.gs;
+      const overlap = p.rs < bEnd && rEnd > 0, peak = overlap ? p.bv + p.rv : Math.max(p.bv, p.rv);
+      return [
+        { k: 0, end, plan, peak, say: `At 0 s browsers starts ${p.bv} VUs and keeps them looping for ${p.bd} s.` },
+        { k: 1, end, plan, peak, say: `At ${p.rs} s rush starts ${p.rv} more VUs for ${p.rd} s, until ${rEnd} s.${overlap ? ` Both run together for a while, so k6 needs ${p.bv + p.rv} VUs at the peak.` : ' The two never overlap.'}` },
+        { k: 2, end, plan, peak, fin: true, say: `The work ends at ${end} s. k6 plans up to ${plan} s (the last end plus gracefulStop ${p.gs} s) so running iterations can finish. The start header prints this as max duration (incl. graceful stop).` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, p = z.p, X0 = 110, W = z.W - X0 - 24, T = Math.max(1, f.plan), X = t => X0 + t / T * W;
+      const row = (y, name, s, d, v, col, on) => {
+        D.text(g, name, X0 - 10, y + 22, { a: 'right', s: 12.5, b: true, c: c.ink });
+        if (!on) return;
+        MLZ.rr(g, X(s), y + 6, Math.max(3, X(s + d) - X(s)), 30, 6, { fill: col });
+        MLZ.rr(g, X(s + d), y + 6, Math.max(0, X(s + d + p.gs) - X(s + d)), 30, 6, { fill: CYP.tint(z, 'orange', 0.25) });
+        D.text(g, `${v} VUs`, X(s) + 6, y + 25, { s: 11.5, b: true, c: '#fff' });
+      };
+      for (let t = 0; t <= T; t += T > 60 ? 20 : 10) { D.line(g, X(t), 20, X(t), 128, c.ink2, 0.5, [2, 4]); D.text(g, `${t}s`, X(t), 142, { a: 'center', s: 10.5, c: c.ink2 }); }
+      row(20, 'browsers', 0, p.bd, p.bv, c.cv, true);
+      row(72, 'rush', p.rs, p.rd, p.rv, c.orange, f.k >= 1);
+      D.text(g, 'light part: gracefulStop window', X0, 162, { s: 11, c: c.ink2 });
+      if (f.k >= 1) {
+        const H = 70, y0 = 250, mx = Math.max(1, p.bv + p.rv);
+        D.text(g, 'VUs', X0 - 10, y0 - H / 2, { a: 'right', s: 11.5, c: c.ink2 });
+        g.save(); g.strokeStyle = c.purple; g.lineWidth = 2.4; g.beginPath();
+        const ts = [0, p.rs, p.bd, p.rs + p.rd].filter(t => t <= f.end).sort((a, b) => a - b);
+        let first = true;
+        const at = t => (t < p.bd ? p.bv : 0) + (t >= p.rs && t < p.rs + p.rd ? p.rv : 0);
+        ts.forEach(t => { const y1 = y0 - at(t - 0.001) / mx * H, y2 = y0 - at(t) / mx * H; if (first) { g.moveTo(X(t), y2); first = false; } else { g.lineTo(X(t), y1); g.lineTo(X(t), y2); } });
+        g.lineTo(X(f.end), y0); g.stroke(); g.restore();
+        D.line(g, X0, y0, X(T), y0, c.ink2, 1);
+      }
+      if (f.fin) panel(z, 16, 268, z.W - 32, 52, `peak ${f.peak} VUs, planned up to ${f.plan} s`, `work ends at ${f.end} s, plus gracefulStop ${p.gs} s`, 'purple');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Load modelling 8.2  Fixed or random think time: waves of requests or a smooth stream
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6think', {
+    title: 'Fixed or random think time',
+    sub: 'Each row is one VU and each dot is a request. With a fixed pause all VUs start together and stay in step, so the server gets waves. With a random pause they drift apart. The bars below count requests in each half second.',
+    W: 660, H: 340,
+    params: [
+      { k: 'vus', label: 'VUs', type: 'range', v: 8, min: 2, max: 12 },
+      { k: 'th', label: 'Average think time (s)', type: 'range', v: 1, min: 0.4, max: 2, step: 0.2 },
+      { k: 'sp', label: 'Randomness (± percent)', type: 'range', v: 50, min: 0, max: 90, step: 10 }
+    ],
+    tips: [{ t: 'Play it: fixed pauses first, then random ones.', play: true }, { t: 'Set randomness to 0: the waves never break up.', set: { sp: 0 }, play: true }],
+    frames(p) {
+      const T = 10, rt = 0.1;
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const run = spread => {
+        const dots = [];
+        for (let v = 0; v < p.vus; v++) {
+          let t = 0;
+          while (t < T) { dots.push([v, t]); t += rt + p.th * (1 + (spread ? (rnd() * 2 - 1) * p.sp / 100 : 0)); }
+        }
+        const bins = Array(T * 2).fill(0); dots.forEach(([, t]) => { bins[Math.floor(t * 2)]++; });
+        return { dots, bins, peak: Math.max(...bins.slice(8)) };
+      };
+      const a = run(false), b = run(true);
+      return [
+        { k: 0, r: a, lab: 'fixed', say: `Fixed pause of ${p.th} s. All ${p.vus} VUs fire at the same moments, so even after 4 seconds the busiest half second gets ${a.peak} requests while others get almost none.` },
+        { k: 1, r: b, lab: 'random', fin: true, a, say: `Random pause of ${p.th} s ± ${p.sp} percent. After a few rounds the VUs drift apart. After 4 seconds the busiest half second has ${b.peak} requests instead of ${a.peak}, and the stream is smoother, closer to real people.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, p = z.p, X0 = 60, W = z.W - X0 - 24, X = t => X0 + t / 10 * W, rowH = Math.min(14, 150 / p.vus);
+      D.text(g, f.lab === 'fixed' ? 'fixed think time' : 'random think time', X0, 16, { s: 12.5, b: true, c: c.ink });
+      for (let v = 0; v < p.vus; v++) D.text(g, `VU ${v + 1}`, X0 - 8, 32 + v * rowH + rowH / 2 + 4, { a: 'right', s: 10, c: c.ink2 });
+      f.r.dots.forEach(([v, t]) => { g.beginPath(); g.fillStyle = f.lab === 'fixed' ? c.orange : c.cv; g.arc(X(t), 32 + v * rowH + rowH / 2, 3.2, 0, 7); g.fill(); });
+      const y0 = 262, H = 60, mx = Math.max(1, f.r.peak, f.a ? f.a.peak : 0);
+      f.r.bins.forEach((n, i) => { const h = n / mx * H; MLZ.rr(g, X(i / 2) + 1, y0 - h, X(0.5) - X(0) - 2, h, 2, { fill: CYP.tint(z, f.lab === 'fixed' ? 'orange' : 'purple', 0.6) }); });
+      D.line(g, X0, y0, X(10), y0, c.ink2, 1);
+      D.text(g, '0 s', X0, y0 + 14, { a: 'center', s: 10.5, c: c.ink2 }); D.text(g, '10 s', X(10), y0 + 14, { a: 'center', s: 10.5, c: c.ink2 });
+      if (f.fin) panel(z, 16, 284, z.W - 32, 50, `busiest half second after 4 s: ${f.r.peak} instead of ${f.a.peak}`, 'random pauses spread the same number of requests more evenly', 'purple');
+    }
+  });
+})();

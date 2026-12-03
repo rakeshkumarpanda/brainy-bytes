@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed model executors: VU based load · Performance Testing with k6</title>
+<meta name="description" content="k6 executors, closed model, shared-iterations, per-vu-iterations, constant-vus, ramping-vus, stages, startVUs, gracefulRampDown, maxDuration, VU based load">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=load">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 7: Scenarios and executors</span><span>›</span><span>Closed executors</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 7 · Topic 2 of 2 · Intermediate</div>
+    <h1>Closed model executors: VU based load</h1>
+    <p class="lead">The four executors that control the number of virtual users: shared-iterations, per-vu-iterations, constant-vus and ramping-vus, how each hands out work, their defaults, and why a closed model sends less load when the server slows down.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-closed" data-topic="cheatsheet" data-h="k6-closed">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#idea" data-l="idea"><span class="n">1</span><span class="t">Closed model: a fixed group of users</span></a></li><li><a href="#shared" data-l="shared"><span class="n">2</span><span class="t">shared-iterations: a pile of work shared by all</span></a></li><li><a href="#pervu" data-l="pervu"><span class="n">3</span><span class="t">per-vu-iterations: each user does the same amount</span></a></li><li><a href="#const" data-l="const"><span class="n">4</span><span class="t">constant-vus: the same crowd for a set time</span></a></li><li><a href="#ramp" data-l="ramp"><span class="n">5</span><span class="t">ramping-vus: users arrive and leave in stages</span></a></li><li><a href="#pick" data-l="pick"><span class="n">6</span><span class="t">Which closed model executor to choose</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="idea" data-l="idea" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Closed model: a fixed group of users</h2>
+<div class="vt-talk" hidden>Picture a board game club with exactly ten chairs. A new player can sit only when someone stands up. The number of players at the table never grows, however long the queue outside. That is a closed model. In k6, a closed model executor controls the number of VUs, and each VU starts its next iteration only when the last one has finished. If the server slows down, every VU waits longer, so fewer iterations happen. Four executors work this way: shared-iterations, per-vu-iterations, constant-vus and ramping-vus.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Throughput in a closed model</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">iterations per second = VUs ÷ iteration time</span></div><div class="fx-n">Iteration time is the requests plus any sleep. Ten VUs with a 2 second iteration make about 5 iterations per second.</div></div>
+<div class="cvz" data-viz="k6exec"></div>
+<div class="note note-tip"><b>Remember</b><div>Try the slider "One iteration takes" with constant-vus. Make it slower and watch the bars shrink. The test quietly sends less load, which is the main weakness of a closed model.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shared" data-l="shared" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>shared-iterations: a pile of work shared by all</h2>
+<div class="vt-talk" hidden>A teacher puts 30 worksheets on the desk and says: five of you, finish them all. The fast students take more sheets. That is shared-iterations. You give a total number of iterations and a number of VUs. Any free VU takes the next iteration. The test ends when all are done or when maxDuration, 10 minutes by default, runs out. Use it when you need a fixed amount of work done, for example to load 1,000 records, and do not care which VU does each one.</div>
+<div class="se-tri se-solo k6-ex" data-k="ex-shared"><div class="cc-bar se-bar"><span class="lbl">Eight iterations shared by two VUs with different speeds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-shared">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-shared.js" download>Download</a></div><div class="se-why">Count the lines: the fast VU 1 finishes about three times as many iterations as VU 2. The total is still exactly 8.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    worksheets: {</span><span class="ln">      executor: &#x27;shared-iterations&#x27;,</span><span class="ln">      vus: 2,</span><span class="ln" data-n="10">      iterations: 8,</span><span class="ln" data-n="11">      maxDuration: &#x27;30s&#x27;,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="18">  sleep(exec.vu.idInTest === 1 ? 0.2 : 0.6);</span><span class="ln">  console.log(`VU ${exec.vu.idInTest} did iteration ${exec.scenario.iterationInTest}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="10">8 in total, not per VU</li><li data-n="11">give up after 30 s (default 10m)</li><li data-n="18">VU 1 is fast, VU 2 is slow</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 1m0s max duration (incl. graceful stop):
+              * worksheets: 8 iterations shared among 2 VUs (maxDuration: 30s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.75ms   min=8.57ms   med=8.74ms  max=8.87ms   p(90)=8.85ms   p(95)=8.86ms
+      { expected_response:true }...: avg=8.75ms   min=8.57ms   med=8.74ms  max=8.87ms   p(90)=8.85ms   p(95)=8.86ms
+    http_req_failed................: 0.00%  0 out of 8
+    http_reqs......................: 8      6.324772/s
+
+    EXECUTION
+    iteration_duration.............: avg=310.54ms min=208.94ms med=211.9ms max=610.61ms p(90)=610.02ms p(95)=610.31ms
+    iterations.....................: 8      6.324772/s
+    vus............................: 2      min=2      max=2
+    vus_max........................: 2      min=2      max=2
+
+    NETWORK
+    data_received..................: 3.8 kB 3.0 kB/s
+    data_sent......................: 624 B  493 B/s
+
+time=&quot;2026-12-03T15:34:44Z&quot; level=info msg=&quot;VU 1 did iteration 0&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 1 did iteration 2&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 2 did iteration 1&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 1 did iteration 3&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 1 did iteration 5&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 1 did iteration 6&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 2 did iteration 4&quot; source=console
+time=&quot;2026-12-03T15:34:45Z&quot; level=info msg=&quot;VU 1 did iteration 7&quot; source=console</pre></div><pre class="k6-src" hidden data-k="ex-shared" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = {
+  scenarios: {
+    worksheets: {
+      executor: &#x27;shared-iterations&#x27;,
+      vus: 2,
+      iterations: 8,
+      maxDuration: &#x27;30s&#x27;,
+    },
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(exec.vu.idInTest === 1 ? 0.2 : 0.6);
+  console.log(`VU ${exec.vu.idInTest} did iteration ${exec.scenario.iterationInTest}`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pervu" data-l="pervu" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>per-vu-iterations: each user does the same amount</h2>
+<div class="vt-talk" hidden>Now each student gets their own stack of 4 worksheets. Everyone does exactly 4, and the class waits for the slowest. That is per-vu-iterations. It is useful when every VU has its own slice of test data, for example VU 3 logs in as the third user and places exactly 4 orders. The total is VUs times iterations.</div>
+<div class="se-tri se-solo k6-ex" data-k="ex-pervu"><div class="cc-bar se-bar"><span class="lbl">Each VU logs in as its own user and orders twice</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-pervu">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-pervu.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln">import { SharedArray } from &#x27;k6/data&#x27;;</span><span class="ln"> </span><span class="ln">const users = new SharedArray(&#x27;users&#x27;, () =&gt; [&#x27;asha&#x27;, &#x27;ravi&#x27;, &#x27;meera&#x27;]);</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    regulars: {</span><span class="ln">      executor: &#x27;per-vu-iterations&#x27;,</span><span class="ln">      vus: 3,</span><span class="ln" data-n="12">      iterations: 2,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="18">  const name = users[exec.vu.idInTest - 1];</span><span class="ln">  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: name, password: &#x27;pass123&#x27; }),</span><span class="ln">    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  console.log(`${name} login ${res.status}, iteration ${exec.vu.iterationInScenario + 1} of 2`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="12">2 for EACH VU, 6 in total</li><li data-n="18">VU 1 is asha, VU 2 ravi, VU 3 meera</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 3 max VUs, 10m30s max duration (incl. graceful stop):
+              * regulars: 2 iterations for each of 3 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=25.67ms min=25.1ms  med=25.68ms max=26.3ms  p(90)=26.22ms p(95)=26.26ms
+      { expected_response:true }...: avg=25.67ms min=25.1ms  med=25.68ms max=26.3ms  p(90)=26.22ms p(95)=26.26ms
+    http_req_failed................: 0.00%  0 out of 6
+    http_reqs......................: 6      111.733179/s
+
+    EXECUTION
+    iteration_duration.............: avg=26.53ms min=25.38ms med=26.31ms max=27.98ms p(90)=27.83ms p(95)=27.91ms
+    iterations.....................: 6      111.733179/s
+
+    NETWORK
+    data_received..................: 1.2 kB 23 kB/s
+    data_sent......................: 1.0 kB 19 kB/s
+
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;ravi login 200, iteration 1 of 2&quot; source=console
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;asha login 200, iteration 1 of 2&quot; source=console
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;meera login 200, iteration 1 of 2&quot; source=console
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;ravi login 200, iteration 2 of 2&quot; source=console
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;asha login 200, iteration 2 of 2&quot; source=console
+time=&quot;2026-12-03T15:34:46Z&quot; level=info msg=&quot;meera login 200, iteration 2 of 2&quot; source=console</pre></div><pre class="k6-src" hidden data-k="ex-pervu" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+import { SharedArray } from &#x27;k6/data&#x27;;
+
+const users = new SharedArray(&#x27;users&#x27;, () =&gt; [&#x27;asha&#x27;, &#x27;ravi&#x27;, &#x27;meera&#x27;]);
+
+export const options = {
+  scenarios: {
+    regulars: {
+      executor: &#x27;per-vu-iterations&#x27;,
+      vus: 3,
+      iterations: 2,
+    },
+  },
+};
+
+export default function () {
+  const name = users[exec.vu.idInTest - 1];
+  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: name, password: &#x27;pass123&#x27; }),
+    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  console.log(`${name} login ${res.status}, iteration ${exec.vu.iterationInScenario + 1} of 2`);
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>The docs warn that you cannot pin a given iteration number to a given VU. You can pin data to a VU with exec.vu.idInTest, as here, or to an iteration with exec.scenario.iterationInTest. Pick one of the two.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="const" data-l="const" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>constant-vus: the same crowd for a set time</h2>
+<div class="vt-talk" hidden>constant-vus is the executor you have already been using. When you write vus: 10 and duration: 30s at the top of options, k6 quietly makes a constant-vus scenario called default. Each VU loops as fast as its iterations allow until the time is up. It is the simplest way to say: hold this many users for this long.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Shortcut in options</th><th>Becomes this executor</th></tr></thead><tbody><tr><td><code>vus</code> and <code>duration</code></td><td>constant-vus</td></tr><tr><td><code>vus</code> and <code>iterations</code></td><td>shared-iterations</td></tr><tr><td><code>stages</code></td><td>ramping-vus</td></tr><tr><td>nothing at all</td><td>shared-iterations with 1 VU and 1 iteration</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="ex-const"><div class="cc-bar se-bar"><span class="lbl">The scenario form of vus: 5, duration: 3s</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-const">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-const.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    lunch_crowd: {</span><span class="ln">      executor: &#x27;constant-vus&#x27;,</span><span class="ln">      vus: 5,</span><span class="ln" data-n="9">      duration: &#x27;3s&#x27;,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="16">  sleep(0.5);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">each VU loops until 3 s are over</li><li data-n="16">think time, so one iteration is about 0.5 s</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.79ms   min=7.85ms   med=8.82ms   max=9.17ms   p(90)=9.09ms   p(95)=9.12ms
+      { expected_response:true }...: avg=8.79ms   min=7.85ms   med=8.82ms   max=9.17ms   p(90)=9.09ms   p(95)=9.12ms
+    http_req_failed................: 0.00%  0 out of 30
+    http_reqs......................: 30     9.808012/s
+
+    EXECUTION
+    iteration_duration.............: avg=509.62ms min=508.27ms med=509.62ms max=510.11ms p(90)=509.92ms p(95)=510.03ms
+    iterations.....................: 30     9.808012/s
+    vus............................: 5      min=5       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 14 kB  4.7 kB/s
+    data_sent......................: 2.3 kB 765 B/s</pre></div><pre class="k6-src" hidden data-k="ex-const" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  scenarios: {
+    lunch_crowd: {
+      executor: &#x27;constant-vus&#x27;,
+      vus: 5,
+      duration: &#x27;3s&#x27;,
+    },
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(0.5);
+}</pre></div>
+<p>Check the formula with this real run. 5 VUs with an iteration of about 0.51 s give about 9.8 iterations per second, and over 3 seconds that is about 30 iterations, which is what the summary shows.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ramp" data-l="ramp" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>ramping-vus: users arrive and leave in stages</h2>
+<div class="vt-talk" hidden>Real traffic rises in the morning and falls at night. ramping-vus changes the number of VUs over time through a list of stages. Each stage says: move to this many VUs over this much time. It starts from startVUs, which is 1 by default. When VUs are taken away, gracefulRampDown, 30 seconds by default, lets their current iteration finish first. Writing stages at the top of options is the shortcut for this executor.</div>
+<div class="se-tri se-solo k6-ex" data-k="ex-ramp"><div class="cc-bar se-bar"><span class="lbl">Up to 6 VUs, hold, then down to 0</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-ramp">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-ramp.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    morning: {</span><span class="ln">      executor: &#x27;ramping-vus&#x27;,</span><span class="ln" data-n="8">      startVUs: 0,</span><span class="ln">      stages: [</span><span class="ln" data-n="10">        { duration: &#x27;2s&#x27;, target: 6 },</span><span class="ln" data-n="11">        { duration: &#x27;2s&#x27;, target: 6 },</span><span class="ln" data-n="12">        { duration: &#x27;1s&#x27;, target: 0 },</span><span class="ln">      ],</span><span class="ln" data-n="14">      gracefulRampDown: &#x27;1s&#x27;,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  sleep(0.3);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">start from nobody (default is 1)</li><li data-n="10">ramp up to 6 VUs over 2 s</li><li data-n="11">hold at 6</li><li data-n="12">ramp down to 0</li><li data-n="14">leaving VUs may finish for up to 1 s</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.76ms   min=7.98ms  med=8.71ms   max=9.88ms   p(90)=8.98ms   p(95)=9.38ms
+      { expected_response:true }...: avg=8.76ms   min=7.98ms  med=8.71ms   max=9.88ms   p(90)=8.98ms   p(95)=9.38ms
+    http_req_failed................: 0.00%  0 out of 69
+    http_reqs......................: 69     13.040696/s
+
+    EXECUTION
+    iteration_duration.............: avg=309.59ms min=308.7ms med=309.45ms max=312.33ms p(90)=310.17ms p(95)=310.45ms
+    iterations.....................: 69     13.040696/s
+    vus............................: 2      min=2       max=6
+    vus_max........................: 6      min=6       max=6
+
+    NETWORK
+    data_received..................: 33 kB  6.2 kB/s
+    data_sent......................: 5.4 kB 1.0 kB/s</pre></div><pre class="k6-src" hidden data-k="ex-ramp" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  scenarios: {
+    morning: {
+      executor: &#x27;ramping-vus&#x27;,
+      startVUs: 0,
+      stages: [
+        { duration: &#x27;2s&#x27;, target: 6 },
+        { duration: &#x27;2s&#x27;, target: 6 },
+        { duration: &#x27;1s&#x27;, target: 0 },
+      ],
+      gracefulRampDown: &#x27;1s&#x27;,
+    },
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(0.3);
+}</pre></div>
+<details class="deep"><summary>Going deeper: why the summary says vus min and max</summary><div class="deep-b"><p>The vus line in the summary is a Gauge sampled about once a second, so it shows the lowest and highest VU counts seen. vus_max is the number of VUs k6 created at the start. For ramping-vus that is the highest target in any stage, because k6 creates every VU it may need before the test begins. VU creation can take memory and time, which is why a test with a huge peak uses a lot of memory even in its quiet minutes.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pick" data-l="pick" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Which closed model executor to choose</h2>
+<div class="vs"><div class="vs-h">The four closed model executors</div><div class="tw"><table class="cvt "><thead><tr><th>Executor</th><th>You set</th><th>Ends when</th><th>Best for</th></tr></thead><tbody><tr><td>shared-iterations</td><td>vus, iterations</td><td>all iterations are done (or maxDuration)</td><td>a fixed amount of work as fast as possible, data seeding</td></tr><tr><td>per-vu-iterations</td><td>vus, iterations per VU</td><td>every VU has done its count</td><td>each VU with its own data slice</td></tr><tr><td>constant-vus</td><td>vus, duration</td><td>the time is up</td><td>a steady number of users, smoke and soak tests</td></tr><tr><td>ramping-vus</td><td>stages</td><td>the last stage ends</td><td>average load, stress, spike shapes based on users</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> If what you know about production is a number of users, a closed model fits. If you know requests per second, read the next chapter.</p></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know that vus plus duration means constant-vus, and read its iterations per second.</p></div><div class="ld-p" data-ld="college" hidden><p>Choose between shared-iterations and per-vu-iterations, and write stages for ramping-vus.</p></div><div class="ld-p" data-ld="masters" hidden><p>Explain why a closed model sends less load when the server slows, and size VUs with VUs = rate × iteration time.</p></div><div class="ld-p" data-ld="research" hidden><p>Combine closed and open scenarios in one test, set gracefulStop and gracefulRampDown on purpose, and know when the results lie.</p></div></div>
+<div class="k6-challenge" data-id="closed-ch"><b>Challenge: Ramp the cafe</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Ramp the cafe&quot;, &quot;task&quot;: &quot;Write one ramping-vus scenario named day that starts at 0 VUs, ramps to 4 VUs over 1s, holds 4 for 2s, then ramps to 0 over 1s. Each iteration gets the menu.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  scenarios: {\n    // day: ...\n  },\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A scenario named day uses ramping-vus&quot;, &quot;test&quot;: &quot;(r.options.scenarios.day || {}).executor === &#x27;ramping-vus&#x27;&quot;}, {&quot;t&quot;: &quot;It starts at 0 VUs&quot;, &quot;test&quot;: &quot;r.options.scenarios.day.startVUs === 0&quot;}, {&quot;t&quot;: &quot;Three stages&quot;, &quot;test&quot;: &quot;(r.options.scenarios.day.stages || []).length === 3&quot;}, {&quot;t&quot;: &quot;Peak of 4 VUs&quot;, &quot;test&quot;: &quot;r.vusMax === 4&quot;}, {&quot;t&quot;: &quot;The menu was requested&quot;, &quot;test&quot;: &quot;r.reqLog.some(x =&gt; x.url === &#x27;/api/menu&#x27;)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  scenarios: {
+    day: {
+      executor: &#x27;ramping-vus&#x27;,
+      startVUs: 0,
+      stages: [
+        { duration: &#x27;1s&#x27;, target: 4 },
+        { duration: &#x27;2s&#x27;, target: 4 },
+        { duration: &#x27;1s&#x27;, target: 0 },
+      ],
+    },
+  },
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Use vus and duration.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pick the right closed executor.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Know when closed results mislead.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Closed model</b>: you set VUs, each starts a new iteration after the last ends. Throughput = VUs ÷ iteration time.</li><li><b>shared-iterations</b>: a total shared by all VUs. Defaults vus 1, iterations 1, maxDuration 10m.</li><li><b>per-vu-iterations</b>: the same count for every VU. Total = VUs × iterations.</li><li><b>constant-vus</b>: VUs loop for a duration. vus plus duration in options is this executor.</li><li><b>ramping-vus</b>: stages of targets, startVUs 1, gracefulRampDown 30s. stages in options is this executor.</li></ol><p class="rc-next"><b>Next:</b> Load modelling 7.3: open model executors that start iterations at a rate.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-scenarios.html" data-topic="k6-scenarios"><small>Previous topic</small><b>Scenarios</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-closed", "topic": "k6-closed", "subject": "k6", "title": "Closed model executors: VU based load", "codes": {}, "quiz": [{"lv": "e", "q": "In a closed model, what do you control directly?", "o": ["Requests per second", "The number of VUs", "Response time", "Bandwidth"], "a": 1, "hint": "Users.", "why": "Throughput follows from the VUs and iteration time."}, {"lv": "e", "q": "Which executor does vus: 10, duration: &#39;30s&#39; create?", "o": ["shared-iterations", "constant-vus", "ramping-vus", "constant-arrival-rate"], "a": 1, "hint": "Same users, set time.", "why": "k6 calls the scenario default."}, {"lv": "e", "q": "shared-iterations with vus 4 and iterations 20. How many iterations in total?", "o": ["4", "20", "80", "24"], "a": 1, "hint": "Shared.", "why": "The 20 are split among the 4 VUs."}, {"lv": "m", "q": "per-vu-iterations with vus 4 and iterations 20. How many in total?", "o": ["20", "24", "80", "5"], "a": 2, "hint": "Each VU.", "why": "4 × 20."}, {"lv": "m", "q": "What is the default maxDuration of shared-iterations?", "o": ["30s", "1m", "10m", "none"], "a": 2, "hint": "Ten.", "why": "The scenario is stopped after it."}, {"lv": "m", "q": "Which executor do stages in options create?", "o": ["ramping-vus", "ramping-arrival-rate", "constant-vus", "per-vu-iterations"], "a": 0, "hint": "VUs ramp.", "why": "startVUs defaults to 1."}, {"lv": "m", "q": "What does gracefulRampDown do?", "o": ["Ramps up slowly", "Lets an iteration finish when its VU is removed during a ramp down", "Stops the test", "Retries requests"], "a": 1, "hint": "Leaving VUs.", "why": "Default 30s."}, {"lv": "h", "q": "The server becomes twice as slow during a constant-vus test. What happens to requests per second?", "o": ["They double", "They stay the same", "They fall, because each VU waits longer", "k6 adds VUs"], "a": 2, "hint": "Closed model.", "why": "This hides the real impact on new users."}, {"lv": "h", "q": "Why can a ramping-vus test with a peak of 5,000 VUs use a lot of memory at the start?", "o": ["It cannot", "k6 creates all VUs up to the highest target before the test starts", "Stages are stored on disk", "Because of thresholds"], "a": 1, "hint": "vus_max.", "why": "Each VU is a separate JavaScript runtime."}, {"lv": "x", "q": "Interview: you need every one of 500 test accounts to place exactly 3 orders. Which executor?", "o": ["constant-vus", "per-vu-iterations with 500 VUs and 3 iterations, mapping accounts by exec.vu.idInTest", "shared-iterations with 1500 iterations", "ramping-arrival-rate"], "a": 1, "hint": "Per VU work.", "why": "shared-iterations would let fast VUs take more."}], "calc": [{"lv": "e", "q": "10 VUs, each iteration takes 2 s. About how many iterations per second?", "ans": "5", "hint": "VUs ÷ iteration time.", "steps": ["10 VUs.", "2 s each.", "<span class=\"eq\">10 ÷ 2 = 5 per second<\/span>"]}, {"lv": "e", "q": "constant-vus with 5 VUs for 60 s, iteration 0.5 s. About how many iterations?", "ans": "600", "hint": "Rate × time.", "steps": ["5 ÷ 0.5 = 10 per second.", "60 s.", "<span class=\"eq\">10 × 60 = 600<\/span>"]}, {"lv": "m", "q": "per-vu-iterations, 8 VUs, 25 iterations each. Total iterations?", "ans": "200", "hint": "Multiply.", "steps": ["25 per VU.", "8 VUs.", "<span class=\"eq\">8 × 25 = 200<\/span>"]}, {"lv": "m", "q": "shared-iterations, 100 iterations, 4 VUs, each iteration 1 s. About how long does it take?", "ans": "25", "hint": "Iterations ÷ (VUs ÷ time).", "steps": ["4 VUs finish 4 per second.", "100 ÷ 4.", "<span class=\"eq\">25 s<\/span>"]}, {"lv": "h", "q": "You need 50 iterations per second and an iteration takes 1.6 s. How many VUs in a closed model?", "ans": "80", "hint": "VUs = rate × time.", "steps": ["50 per second.", "× 1.6 s.", "<span class=\"eq\">80 VUs<\/span>"]}, {"lv": "h", "q": "With 80 VUs the server slows so an iteration takes 4 s. What is the new rate?", "ans": "20", "hint": "VUs ÷ time.", "steps": ["80 VUs.", "4 s each.", "<span class=\"eq\">80 ÷ 4 = 20 per second, down from 50<\/span>"]}], "assign": [], "must": [["Closed model", "You set VUs. Throughput = VUs ÷ iteration time, so it falls when the server slows down."], ["shared-iterations", "Total iterations shared by all VUs. Defaults vus 1, iterations 1, maxDuration 10m."], ["per-vu-iterations", "Each VU does the same count. Total = VUs × iterations. Good for data per VU."], ["constant-vus", "VUs loop for a duration. vus plus duration in options creates it."], ["ramping-vus", "stages of targets, startVUs 1, gracefulRampDown 30s. stages in options creates it."]], "summary": "<p>Closed model executors fix the number of VUs. Each VU starts a new iteration only after the last one, so throughput depends on how fast the server answers.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
