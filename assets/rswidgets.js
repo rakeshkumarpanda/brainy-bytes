@@ -959,3 +959,55 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.2  Monomorphization: one generic function, one real copy per concrete type used
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  const KNOWN = { i32: ['34', '50', '25', '100', '65'], f64: ['1.5', '0.2', '9.75'], char: ["'y'", "'m'", "'a'", "'q'"], u8: ['7', '200', '13'], '&str': ['"kiwi"', '"apple"', '"mango"'] };
+  const cmp = (t, a, b) => t === '&str' || t === 'char' ? (a > b ? 1 : a < b ? -1 : 0) : (+a > +b ? 1 : +a < +b ? -1 : 0);
+  trace('rsmono', {
+    title: 'One generic function, many real copies',
+    sub: 'largest&lt;T: PartialOrd&gt; works for any type that can be compared. List the calls your program makes. Step through to see the compiler write one concrete copy per type, and each call use its own copy.',
+    W: 660, H: 400,
+    params: [{ k: 'calls', label: 'Calls (one type per line: i32, f64, char, u8, &str)', type: 'area', v: 'i32\nchar\ni32\nf64' }],
+    tips: [
+      { t: 'Two i32 calls share one copy.', set: { calls: 'i32\nchar\ni32\nf64' }, play: true },
+      { t: 'Five types give five copies: faster code, bigger binary.', set: { calls: 'i32\nf64\nchar\nu8\n&str' }, play: true },
+      { t: 'Ten calls of one type still make one copy.', set: { calls: 'i32\ni32\ni32\ni32\ni32\ni32\ni32\ni32\ni32\ni32' }, play: true }
+    ],
+    frames(p) {
+      const calls = String(p.calls).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 10);
+      calls.forEach((t, i) => { if (!KNOWN[t]) throw new Error(`Line ${i + 1}: ${t} is not in the list. Use i32, f64, char, u8 or &str.`); });
+      if (!calls.length) throw new Error('Add at least one call.');
+      const fr = [{ made: [], done: -1, calls, say: 'The source has one generic function. Generics cost nothing at run time, because the compiler does the work while compiling.' }];
+      const made = [];
+      calls.forEach((t, i) => {
+        const vals = KNOWN[t], big = vals.reduce((a, b) => cmp(t, b, a) > 0 ? b : a);
+        if (!made.includes(t)) { made.push(t); fr.push({ made: [...made], done: i - 1, calls, nw: t, say: `Call ${i + 1} uses T = ${t}. No copy exists for ${t} yet, so the compiler writes largest_${t.replace('&', 'ref_')}, with T replaced by ${t} everywhere. This is called monomorphization.` }); }
+        fr.push({ made: [...made], done: i, calls, hit: t, say: `Call ${i + 1}: largest(&[${vals.join(', ')}]) runs the ${t} copy and returns ${big}.` });
+      });
+      fr.push({ made, done: calls.length, calls, end: true, say: `${calls.length} call${calls.length > 1 ? 's' : ''}, ${made.length} copie${made.length > 1 ? 's' : ''} in the binary. Each copy is as fast as code written by hand for that type. The price is a bigger binary and longer compile times when many types are used.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      codePanel(z, 16, 12, 330, ['fn largest<T: PartialOrd>(list: &[T]) -> &T {', '    let mut largest = &list[0];', '    for item in list {', '        if item > largest { largest = item; }', '    }', '    largest', '}'], -1, { s: 11 });
+      D.text(z.g, 'Calls in main', 16, 180, { s: 12, b: true, c: c.ink2 });
+      f.calls.forEach((t, i) => MLZ.box(z, 16 + (i % 5) * 66, 190 + Math.floor(i / 5) * 34, 60, 28, t, { mono: true, fill: i <= f.done ? CYP.tint(z, 'green', 0.3) : c.surf }));
+      D.text(z.g, 'Copies the compiler writes', 370, 24, { s: 12, b: true, c: c.ink2 });
+      f.made.forEach((t, i) => {
+        const y = 34 + i * 46;
+        MLZ.box(z, 370, y, 270, 38, `fn largest_${t.replace('&', 'ref_')}(list: &[${t}]) -> &${t}`, { mono: true, fill: t === f.nw ? CYP.tint(z, 'yellow', 0.45) : t === f.hit ? CYP.tint(z, 'green', 0.35) : c.surf });
+      });
+      if (f.hit !== undefined) {
+        const i = f.made.indexOf(f.hit), k = f.done;
+        RSZ.link(z, [16 + (k % 5) * 66 + 60, 190 + Math.floor(k / 5) * 34 + 14], [370, 34 + i * 46 + 19], c.cv);
+      }
+      if (f.end) { banner(z, z.H - 44, `${f.calls.length} calls, ${f.made.length} compiled copies`, true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
+    }
+  });
+})();

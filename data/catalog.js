@@ -14142,6 +14142,23 @@ function rsAbsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-generics", title: "Generics: code for many types", emoji: "2.2", page: "content/rust/rs-generics.html",
+        summary: "Generic functions, structs, enums, monomorphization and const generics.",
+        keywords: ["generics", "T", "trait bound", "monomorphization", "const generics"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why generics", emoji: "", group: "Lesson", keywords: ["generics", "duplication", "type parameter", "T"] },
+        { id: "bounds", title: "Generic functions and trait bounds", emoji: "", group: "Lesson", keywords: ["trait bound", "PartialOrd", "E0369", "generic function"] },
+        { id: "structs", title: "Generic structs, enums and methods", emoji: "", group: "Lesson", keywords: ["generic struct", "generic enum", "generic method", "impl<T>", "Point<T>"] },
+        { id: "mono", title: "Monomorphization: zero cost generics", emoji: "", group: "Lesson", keywords: ["monomorphization", "zero cost abstraction", "binary size", "compile time"] },
+        { id: "const", title: "Const generics", emoji: "", group: "Lesson", keywords: ["const generics", "array length", "const N: usize", "Rust 1.51"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
