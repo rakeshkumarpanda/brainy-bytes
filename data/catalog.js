@@ -14250,6 +14250,24 @@ function rsAbsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-patterns", title: "Patterns in depth", emoji: "2.8", page: "content/rust/rs-patterns.html",
+        summary: "Pattern places, refutability, destructuring, ignoring, guards, @ and slice patterns.",
+        keywords: ["pattern", "destructure", "guard", "@", "slice pattern", "while let"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "places", title: "Everywhere patterns appear", emoji: "", group: "Lesson", keywords: ["pattern", "while let", "if let", "for pattern", "let pattern", "parameter pattern"] },
+        { id: "refutable", title: "Refutable and irrefutable patterns", emoji: "", group: "Lesson", keywords: ["refutable", "irrefutable", "E0005", "let else"] },
+        { id: "destruct", title: "Destructuring structs, enums and tuples", emoji: "", group: "Lesson", keywords: ["destructuring", "struct pattern", "enum pattern", "nested pattern", "tuple pattern"] },
+        { id: "ignore", title: "Ignoring parts: _, _name and ..", emoji: "", group: "Lesson", keywords: ["_", "underscore", "_name", "..", "ignore pattern", "rest pattern"] },
+        { id: "guards", title: "Match guards and @ bindings", emoji: "", group: "Lesson", keywords: ["match guard", "if guard", "@ binding", "id_variable", "or pattern with guard"] },
+        { id: "slices", title: "Slice patterns and binding modes", emoji: "", group: "Lesson", keywords: ["slice pattern", "[first, .., last]", "tail @ ..", "ref", "ref mut", "binding mode", "match ergonomics"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

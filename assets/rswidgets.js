@@ -1323,3 +1323,98 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.8  Destructuring patterns: which arm catches each point of the plane
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  const COLS = ['blue', 'green', 'purple', 'orange', 'yellow', 'red'];
+  function field(s, i) {
+    s = s.trim(); let r;
+    if (s === '_' ) return { any: true };
+    if (/^[a-z_][a-z0-9_]*$/.test(s)) return { any: true, bind: s };
+    if ((r = s.match(/^([a-z_][a-z0-9_]*)\s*@\s*(-?\d+)\s*\.\.=\s*(-?\d+)$/))) return { lo: +r[2], hi: +r[3], bind: r[1] };
+    if ((r = s.match(/^(-?\d+)\s*\.\.=\s*(-?\d+)$/))) return { lo: +r[1], hi: +r[2] };
+    if (/^-?\d+$/.test(s)) return { lo: +s, hi: +s };
+    throw new Error(`Arm ${i + 1}: "${s}" is not a field pattern here. Use a number, a range like 1..=5, a name, n @ 1..=5 or _.`);
+  }
+  function arm(line, i) {
+    const m = line.match(/^Point\s*\{\s*(.*?)\s*\}\s*(?:if\s+(.+?))?\s*=>\s*(.+)$/) || line.match(/^(_)\s*()=>\s*(.+)$/);
+    if (!m) throw new Error(`Arm ${i + 1}: write it like Point { x: 0, y } => "on the y axis"`);
+    let fx = { any: true }, fy = { any: true };
+    if (m[1] !== '_' && m[1] !== '..') {
+      m[1].split(',').map(s => s.trim()).filter(Boolean).forEach(part => {
+        if (part === '..') return;
+        const kv = part.split(':').map(s => s.trim());
+        const name = kv[0], pat = kv.length > 1 ? field(kv[1], i) : { any: true, bind: name };
+        if (name === 'x') fx = pat; else if (name === 'y') fy = pat; else throw new Error(`Arm ${i + 1}: Point only has fields x and y.`);
+      });
+    }
+    let g = null;
+    if (m[2]) {
+      const r = m[2].match(/^([a-z_]\w*)\s*(==|!=|<|>|<=|>=)\s*([a-z_]\w*|-?\d+)$/);
+      if (!r) throw new Error(`Arm ${i + 1}: keep the guard simple, like x == y or x > 0.`);
+      g = r.slice(1);
+    }
+    return { fx, fy, g, res: m[3].trim(), text: line.trim() };
+  }
+  const fits = (f, v) => f.any || (v >= f.lo && v <= f.hi);
+  function test(a, x, y) {
+    if (!fits(a.fx, x) || !fits(a.fy, y)) return false;
+    if (!a.g) return true;
+    const env = {}; if (a.fx.bind) env[a.fx.bind] = x; if (a.fy.bind) env[a.fy.bind] = y;
+    const val = t => /^-?\d+$/.test(t) ? +t : env[t];
+    const L = val(a.g[0]), R = val(a.g[2]);
+    if (L === undefined || R === undefined) throw new Error(`The guard uses a name that the pattern does not bind.`);
+    return { '==': L === R, '!=': L !== R, '<': L < R, '>': L > R, '<=': L <= R, '>=': L >= R }[a.g[1]];
+  }
+  trace('rspat', {
+    title: 'Which arm catches each point?',
+    sub: 'A match on a Point { x, y } with fields from -5 to 5. Edit the arms and pick a point. Step through to see the arms tried in order, which names get bound, and a map of which arm catches every point.',
+    W: 660, H: 400,
+    params: [
+      { k: 'x', label: 'x', type: 'range', v: 3, min: -5, max: 5 },
+      { k: 'y', label: 'y', type: 'range', v: 3, min: -5, max: 5 },
+      { k: 'src', label: 'Arms', type: 'area', v: 'Point { x: 0, y: 0 } => "origin"\nPoint { x: 0, y } => "on the y axis"\nPoint { x, y: 0 } => "on the x axis"\nPoint { x, y } if x == y => "on the diagonal"\nPoint { x: n @ 1..=5, .. } => "right half"\n_ => "somewhere else"' }
+    ],
+    tips: [
+      { t: '(3, 3) lands on the diagonal guard.', set: { x: 3, y: 3 }, play: true },
+      { t: '(0, 4) is caught by the y axis arm, and y is bound to 4.', set: { x: 0, y: 4 }, play: true },
+      { t: '(2, -1) reaches n @ 1..=5, which binds n = 2.', set: { x: 2, y: -1 }, play: true }
+    ],
+    frames(p) {
+      const arms = String(p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).map(arm);
+      const x = +p.x, y = +p.y;
+      /* x and y are i32, so the check also tries values far outside the picture */
+      const pts = [-2147483648, -1000, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 1000, 2147483647];
+      let cov = true; for (const a of pts) { if (!cov) break; for (const b of pts) if (!arms.some(r => !r.g && fits(r.fx, a) && fits(r.fy, b))) { cov = false; break; } }
+      const fr = [{ l: -1, arms, say: cov ? `let p = Point { x: ${x}, y: ${y} }; then match p. The map shows which arm would catch every point.` : 'error[E0004]: non-exhaustive patterns. Some points have no arm without a guard. Add a final _ arm.' }];
+      if (!cov) { fr[0].bad = true; fr[0].end = true; return fr; }
+      for (let i = 0; i < arms.length; i++) {
+        const a = arms[i], hit = test(a, x, y);
+        const binds = [a.fx.bind && `${a.fx.bind} = ${x}`, a.fy.bind && `${a.fy.bind} = ${y}`].filter(Boolean);
+        if (hit) { fr.push({ l: i, arms, hit: true, say: `Arm ${i + 1} matches.${binds.length ? ' It binds ' + binds.join(' and ') + '.' : ' It binds no names.'}${a.g ? ` The guard ${a.g.join(' ')} is true.` : ''}` }); fr.push({ l: i, arms, hit: true, end: true, res: a.res, say: `The match gives ${a.res}.` }); return fr; }
+        fr.push({ l: i, arms, say: `Arm ${i + 1} does not match (${x}, ${y})${a.g && fits(a.fx, x) && fits(a.fy, y) ? `: the shape fits but the guard ${a.g.join(' ')} is false` : ''}.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, src = [`match p {   // Point { x: ${z.p.x}, y: ${z.p.y} }`, ...f.arms.map(a => '    ' + a.text + ','), '}'];
+      codePanel(z, 16, 12, 400, src, f.l >= 0 ? f.l + 1 : -1, { s: 10.5 });
+      const cx = 540, cy = 150, s = 18;
+      for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) {
+        let k = -1; try { k = f.arms.findIndex(r => test(r, a, b)); } catch (e) { k = -1; }
+        z.g.fillStyle = k < 0 ? CYP.tint(z, 'red', 0.5) : CYP.tint(z, COLS[k], 0.4);
+        z.g.fillRect(cx + a * s - s / 2 + 1, cy - b * s - s / 2 + 1, s - 2, s - 2);
+      }
+      z.g.strokeStyle = c.ink; z.g.lineWidth = 2.2; z.g.strokeRect(cx + z.p.x * s - s / 2, cy - z.p.y * s - s / 2, s, s);
+      D.text(z.g, 'x', cx + 5.5 * s + 4, cy + 4, { s: 11, b: true, c: c.ink2 }); D.text(z.g, 'y', cx - 4, cy - 5.5 * s - 4, { s: 11, b: true, c: c.ink2 });
+      f.arms.forEach((a, i) => { z.g.fillStyle = CYP.tint(z, COLS[i], 0.6); z.g.fillRect(16 + i * 66, 262, 12, 12); D.text(z.g, `arm ${i + 1}`, 32 + i * 66, 272, { s: 10.5, c: c.ink2 }); });
+      if (f.res) MLZ.box(z, 16, 290, 400, 34, `result: ${f.res}`, { b: true, mono: true, fill: CYP.tint(z, 'green', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0004]: non-exhaustive patterns' : 'Matched arm ' + (f.l + 1), !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
