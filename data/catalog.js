@@ -13906,6 +13906,61 @@ function goFoundModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-install", title: "Install Go and set up your editor", emoji: "1.2", page: "content/golang/go-install.html",
+        summary: "Install Go on any computer, set up VS Code and create your first module.",
+        keywords: ["install Go", "VS Code", "gopls", "go mod init", "go env"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pieces", title: "What you are installing", emoji: "", group: "Lesson", keywords: ["GOROOT", "GOPATH", "go command", "toolchain", "standard library", "gopls"] },
+        { id: "steps", title: "Install Go on Windows, macOS and Linux", emoji: "", group: "Lesson", keywords: ["install Go", "Windows", "macOS", "Linux", "winget", "Homebrew", "tarball", "PATH", "go version"] },
+        { id: "editor", title: "Set up VS Code (or GoLand)", emoji: "", group: "Lesson", keywords: ["VS Code", "Go extension", "gopls", "Delve", "dlv", "GoLand", "format on save"] },
+        { id: "project", title: "Your first module, from an empty folder", emoji: "", group: "Lesson", keywords: ["go mod init", "go.mod", "module path", "go run .", "go build", "first project"] },
+        { id: "env", title: "go env, GOPATH and GOTOOLCHAIN", emoji: "", group: "Lesson", keywords: ["go env", "GOPATH", "GOROOT", "GOPROXY", "GOSUMDB", "GOTOOLCHAIN", "CGO_ENABLED", "go install"] },
+        { id: "trouble", title: "When something goes wrong", emoji: "", group: "Lesson", keywords: ["troubleshooting", "command not found", "PATH", "go mod tidy", "runtime.Version", "NumCPU"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-f2", title: "The building blocks", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Variables, types, control flow, functions, packages and modules.", topics: [
+      { id: "go-basics", title: "Variables, types, constants and zero values", emoji: "2.1", page: "content/golang/go-basics.html",
+        summary: "var and :=, zero values, basic types, conversions, constants and iota.",
+        keywords: ["variables", "zero value", "types", "iota", "conversion"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "vars", title: "Variables: boxes with a name and a type", emoji: "", group: "Lesson", keywords: ["var", "short variable declaration", ":=", "type inference", "swap", "Printf %T"] },
+        { id: "zero", title: "Zero values: no garbage, ever", emoji: "", group: "Lesson", keywords: ["zero value", "nil", "default value", "empty string", "false"] },
+        { id: "types", title: "The basic types", emoji: "", group: "Lesson", keywords: ["int", "int64", "uint8", "byte", "rune", "float64", "bool", "string", "overflow", "floating point"] },
+        { id: "conv", title: "Conversions: Go never changes a type for you", emoji: "", group: "Lesson", keywords: ["type conversion", "float64()", "int()", "strconv", "Itoa", "Atoi", "string(int)"] },
+        { id: "const", title: "Constants and iota", emoji: "", group: "Lesson", keywords: ["const", "iota", "enum", "untyped constant", "bit shift", "KB MB GB"] },
+        { id: "names", title: "Names, scope and exported identifiers", emoji: "", group: "Lesson", keywords: ["exported", "capital letter", "scope", "shadowing", "block", "package level"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-control", title: "Operators, if, for and switch", emoji: "2.2", page: "content/golang/go-control.html",
+        summary: "Operators, if, the many shapes of for, range, labels and switch.",
+        keywords: ["if", "for", "switch", "range", "break"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "ops", title: "Operators", emoji: "", group: "Lesson", keywords: ["operators", "integer division", "remainder", "modulo", "logical operators", "short circuit", "increment"] },
+        { id: "if", title: "if and else", emoji: "", group: "Lesson", keywords: ["if", "else", "else if", "if with short statement", "early return"] },
+        { id: "for", title: "for: the only loop", emoji: "", group: "Lesson", keywords: ["for loop", "while loop", "infinite loop", "range over int", "Collatz", "Go 1.22"] },
+        { id: "range", title: "range, break, continue and labels", emoji: "", group: "Lesson", keywords: ["range", "break", "continue", "labels", "nested loops", "loop variable", "Go 1.22"] },
+        { id: "switch", title: "switch", emoji: "", group: "Lesson", keywords: ["switch", "case", "default", "fallthrough", "tagless switch", "BMI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

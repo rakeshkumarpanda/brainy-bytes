@@ -149,3 +149,181 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 2.1  declaring variables: type, zero value and size in memory
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { panel, D, box, tint } = GOZ;
+  const T = {
+    int: ['0', 8, 'whole numbers, 64 bits on 64 bit computers'], int8: ['0', 1, '-128 to 127'], int32: ['0', 4, 'about plus or minus 2.1 billion'],
+    int64: ['0', 8, 'about plus or minus 9.2 quintillion'], uint8: ['0', 1, '0 to 255, also called byte'], float64: ['0', 8, 'decimals, about 15 digits'],
+    float32: ['0', 4, 'decimals, about 7 digits'], bool: ['false', 1, 'true or false'], string: ['""', 16, 'pointer plus length, text is stored elsewhere'],
+    rune: ['0', 4, 'one Unicode character, same as int32'], byte: ['0', 1, 'same as uint8'], '[]int': ['nil', 24, 'pointer, length, capacity'],
+    'map[string]int': ['nil', 8, 'pointer to a hash table'], '*int': ['nil', 8, 'an address'], error: ['nil', 16, 'interface: type plus value']
+  };
+  trace('gozero', {
+    title: 'Every Go variable starts with a zero value',
+    sub: 'Type variable names and their types, one per line, like  age int. Go gives each one a safe starting value and a fixed size.',
+    W: 620, H: 320,
+    params: [{ k: 'decl', label: 'Variables (name type)', type: 'area', v: 'age int\nprice float64\nok bool\nname string\nscores []int' }],
+    tips: [{ t: 'Play it to see what Go fills in when you write var with no value.', play: true }, { t: 'Add a line  ch rune  and a line  m map[string]int  then play again.', set: { decl: 'ch rune\nm map[string]int\nb byte' }, play: true }],
+    frames(p) {
+      const rows = String(p.decl).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 7).map(l => {
+        const [n, t] = l.split(/\s+/);
+        if (!t || !T[t]) throw new Error(`Write "name type" with a type from: ${Object.keys(T).join(', ')}`);
+        if (!/^[A-Za-z_]\w*$/.test(n)) throw new Error(`${n} is not a valid Go name. Start with a letter or _.`);
+        return { n, t, z: T[t][0], b: T[t][1], what: T[t][2] };
+      });
+      const fr = [{ k: 0, rows, say: 'In Go every variable has a type that never changes. If you do not give a value, Go does not leave rubbish in memory as C can. It fills in the <b>zero value</b> of the type.' }];
+      rows.forEach((r, i) => fr.push({ k: i + 1, rows, say: `<code>var ${r.n} ${r.t}</code>: Go reserves ${r.b} byte${r.b > 1 ? 's' : ''} and stores <b>${r.z}</b>. ${r.t} holds ${r.what}.` }));
+      const tot = rows.reduce((s, r) => s + r.b, 0);
+      fr.push({ k: rows.length, rows, done: true, say: `All ${rows.length} variables are ready to use and take ${tot} bytes in total. Numbers start at 0, bool at false, string at the empty string, and slices, maps, pointers and errors at nil.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'name', 20, 26, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'type', 140, 26, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'zero value', 300, 26, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'bytes', 450, 26, { s: 12, b: true, c: c.ink2 });
+      f.rows.forEach((r, i) => {
+        const y = 38 + i * 38, on = i < f.k;
+        box(z, 14, y, 110, 30, r.n, { mono: true, s: 13, b: true, fill: on ? tint(z, c.cv, 0.2) : c.surf, dash: on ? undefined : [4, 3] });
+        D.text(z.g, r.t, 140, y + 20, { s: 13, mono: true, c: on ? c.ink : c.ink2 });
+        if (on) {
+          box(z, 300, y, 130, 30, r.z, { mono: true, s: 13, b: true, fill: tint(z, c.green, 0.2) });
+          for (let k = 0; k < Math.min(r.b, 16); k++) D.rect(z.g, 450 + k * 9, y + 6, 7, 18, { fill: tint(z, c.cv, 0.5) });
+          D.text(z.g, String(r.b), 600, y + 20, { s: 12, a: 'right', c: c.ink2 });
+        }
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.2  the three part for loop: init, condition, body, post
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('goloop', {
+    title: 'How a for loop runs, one check at a time',
+    sub: 'for i := start; i < end; i += step { sum += i }. Change the numbers and watch Go check the condition before every pass.',
+    W: 620, H: 300,
+    params: [
+      { k: 'a', label: 'start', type: 'range', v: 1, min: 0, max: 5 },
+      { k: 'b', label: 'end (loop runs while i < end)', type: 'range', v: 6, min: 0, max: 12 },
+      { k: 's', label: 'step', type: 'range', v: 2, min: 1, max: 4 }
+    ],
+    tips: [{ t: 'Play it. The condition is checked before every pass, including the last check that stops the loop.', play: true }, { t: 'Make end equal to start. The body never runs, because the first check is already false.', set: { a: 3, b: 3 }, play: true }],
+    frames(p) {
+      const fr = [];
+      let i = p.a, sum = 0, n = 0;
+      fr.push({ part: 0, i, sum, say: `<b>init</b> runs once: <code>i := ${p.a}</code>. sum starts at 0.` });
+      for (;;) {
+        const ok = i < p.b;
+        fr.push({ part: 1, i, sum, ok, say: `<b>condition</b>: is ${i} &lt; ${p.b}? ${ok ? 'Yes, so the body runs.' : 'No, so the loop ends and Go moves to the line after it.'}` });
+        if (!ok || n > 20) break;
+        sum += i; n++;
+        fr.push({ part: 2, i, sum, say: `<b>body</b>: sum += i, so sum = ${sum - i} + ${i} = <b>${sum}</b>. That was pass ${n}.` });
+        i += p.s;
+        fr.push({ part: 3, i, sum, say: `<b>post</b>: i += ${p.s}, so i is now ${i}. Back to the condition.` });
+      }
+      fr.push({ part: 4, i, sum, done: true, say: `The loop ran ${n} time${n === 1 ? '' : 's'} and sum is <b>${sum}</b>. Go has only one loop keyword, <code>for</code>. Leave out init and post to get a while loop, and leave out everything to loop forever.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const parts = [['init', `i := ${z.p.a}`], ['condition', `i < ${z.p.b}`], ['body', 'sum += i'], ['post', `i += ${z.p.s}`]];
+      const pos = [[40, 40], [330, 40], [330, 170], [40, 170]];
+      parts.forEach((pt, k) => {
+        const on = f.part === k;
+        box(z, pos[k][0], pos[k][1], 240, 70, '', { fill: on ? tint(z, k === 1 && f.ok === false ? c.red : c.cv, 0.25) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2.4 : 1.2 });
+        D.text(z.g, pt[0], pos[k][0] + 120, pos[k][1] + 28, { a: 'center', s: 13, b: true, c: c.ink2 });
+        D.text(z.g, pt[1], pos[k][0] + 120, pos[k][1] + 52, { a: 'center', s: 15, b: true, mono: true, c: c.ink });
+      });
+      D.arrow(z.g, 282, 75, 328, 75, c.ink2); D.arrow(z.g, 450, 112, 450, 168, c.ink2); D.arrow(z.g, 328, 205, 282, 205, c.ink2); D.arrow(z.g, 200, 168, 330, 112, c.ink2);
+      panel(z, 40, 252, 530, 40, '', [{ t: `i = ${f.i}     sum = ${f.sum}`, b: true, s: 14 }]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.3  defer: calls wait on a stack and run in reverse when the function returns
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel, words } = GOZ;
+  trace('godefer', {
+    title: 'defer runs last in, first out',
+    sub: 'Type what main defers, in order. Each defer waits on a stack. When main returns, Go runs them from the top of the stack down.',
+    W: 620, H: 320,
+    params: [{ k: 'd', label: 'Deferred calls, in the order they appear', type: 'text', v: 'closeFile unlock logDone' }, { k: 'panic', label: 'main panics after the defers', type: 'check', v: false }],
+    tips: [{ t: 'Play it. The last defer runs first, like taking plates off a pile.', play: true }, { t: 'Tick panic. Deferred calls still run while the panic unwinds, which is why defer is used to release locks and close files.', set: { panic: true }, play: true }],
+    frames(p) {
+      const d = words(p.d).slice(0, 6);
+      if (!d.length) throw new Error('Type at least one name.');
+      const fr = [];
+      d.forEach((x, i) => fr.push({ st: d.slice(0, i + 1), ran: [], say: `<code>defer ${x}()</code>: Go does not run it now. It saves the call on main's defer stack. The stack now holds ${i + 1} call${i ? 's' : ''}.` }));
+      fr.push({ st: d.slice(), ran: [], say: p.panic ? 'main now panics. Before the program dies, Go runs every deferred call, newest first.' : 'main reaches its end and returns. Now Go runs the deferred calls, newest first.' });
+      const st = d.slice(), ran = [];
+      while (st.length) { const x = st.pop(); ran.push(x); fr.push({ st: st.slice(), ran: ran.slice(), say: `Run <code>${x}()</code>, the top of the stack.` }); }
+      fr.push({ st: [], ran, done: true, say: `Order: ${ran.join(', ')}. ${p.panic ? 'Then the panic message is printed and the program exits with status 2, unless a deferred function called recover().' : 'Then main is really finished.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'defer stack (top first)', 30, 26, { s: 12.5, b: true, c: c.ink2 });
+      f.st.slice().reverse().forEach((x, i) => box(z, 30, 40 + i * 40, 220, 34, x + '()', { mono: true, s: 13, b: i === 0, fill: i === 0 ? tint(z, c.cv, 0.25) : c.surf }));
+      if (!f.st.length) D.text(z.g, '(empty)', 140, 64, { a: 'center', s: 13, c: c.ink2 });
+      panel(z, 320, 30, 270, 260, 'Ran, in this order', f.ran.map((x, i) => `${i + 1}. ${x}()`));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.4  minimal version selection: which version of each module the build uses
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('gomvs', {
+    title: 'Minimal version selection: how go picks module versions',
+    sub: 'Your module and its dependencies each say the lowest version of a module they need. Go picks the highest of those minimums, never something newer.',
+    W: 620, H: 320,
+    params: [
+      { k: 'me', label: 'Your go.mod requires log at v1.', type: 'range', v: 2, min: 0, max: 9 },
+      { k: 'a', label: 'Module A requires log at v1.', type: 'range', v: 4, min: 0, max: 9 },
+      { k: 'b', label: 'Module B requires log at v1.', type: 'range', v: 3, min: 0, max: 9 },
+      { k: 'latest', label: 'Newest log release is v1.', type: 'range', v: 9, min: 0, max: 9 }
+    ],
+    tips: [{ t: 'Play it. Go takes the biggest of the minimums (v1.4.0), not the newest release (v1.9.0).', play: true }, { t: 'Raise your own requirement to 7. Now your module decides.', set: { me: 7 }, play: true }],
+    frames(p) {
+      const need = [['your module', p.me], ['module A', p.a], ['module B', p.b]];
+      const pick = Math.max(p.me, p.a, p.b);
+      const fr = [{ k: 0, pick, say: 'go build reads your go.mod and the go.mod of every module you depend on. Each one lists the <b>minimum</b> version it needs of the log module.' }];
+      need.forEach((n, i) => fr.push({ k: i + 1, pick, say: `${n[0]} needs log <b>v1.${n[1]}.0</b> or newer.` }));
+      fr.push({ k: 4, pick, say: `Every one of them is happy with v1.${pick}.0, because it is at least what each asked for. Go picks the <b>highest minimum</b>: v1.${pick}.0.` });
+      fr.push({ k: 5, pick, done: true, say: `Go does not jump to v1.${p.latest}.0 just because it exists. Builds stay the same until someone edits a go.mod (for example with <code>go get log@latest</code>). The chosen versions are pinned by go.sum checksums.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p;
+      const need = [['your module', p.me], ['module A', p.a], ['module B', p.b]];
+      const X = v => 160 + v * 46;
+      D.text(z.g, 'log versions', 20, 30, { s: 12.5, b: true, c: c.ink2 });
+      for (let v = 0; v <= 9; v++) { D.text(z.g, `1.${v}`, X(v), 30, { a: 'center', s: 11.5, mono: true, c: v === p.latest ? c.orange : c.ink2 }); D.line(z.g, X(v), 38, X(v), 230, c.line, 0.6, [2, 3]); }
+      need.forEach((n, i) => {
+        if (f.k < i + 1) return;
+        const y = 50 + i * 54;
+        D.text(z.g, n[0], 20, y + 22, { s: 13, b: true, c: c.ink });
+        GOZ.rr(z.g, X(n[1]), y + 6, X(9) - X(n[1]) + 10, 24, 6, { fill: tint(z, c.cv, 0.22), stroke: c.cv });
+        D.text(z.g, `≥ v1.${n[1]}`, X(n[1]) + 6, y + 23, { s: 12, b: true, mono: true, c: c.ink });
+      });
+      if (f.k >= 4) {
+        D.line(z.g, X(f.pick), 40, X(f.pick), 230, c.green, 3);
+        box(z, X(f.pick) - 60, 240, 120, 34, `v1.${f.pick}.0 chosen`, { b: true, fill: tint(z, c.green, 0.25), s: 12.5 });
+      }
+      if (f.done) D.text(z.g, `newest v1.${p.latest}.0 not used`, 600, 300, { a: 'right', s: 12, c: c.orange, b: true });
+    }
+  });
+})();

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables, types, constants and zero values · Go Programming</title>
+<meta name="description" content="Go variables, var, short variable declaration, zero value, int, float64, byte, rune, string, bool, conversion, strconv, Itoa, Atoi, constants, iota, exported names, scope, shadowing, overflow">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=found">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=found" target="_top">Go Programming</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: The building blocks</span><span>›</span><span>Variables and types</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Beginner</div>
+    <h1>Variables, types, constants and zero values</h1>
+    <p class="lead">Make variables with var and :=, learn every basic type and its zero value, convert between types safely, and build enums with const and iota.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">3 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-basics" data-topic="cheatsheet" data-h="go-basics">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#vars" data-l="vars"><span class="n">1</span><span class="t">Variables: boxes with a name and a type</span></a></li><li><a href="#zero" data-l="zero"><span class="n">2</span><span class="t">Zero values: no garbage, ever</span></a></li><li><a href="#types" data-l="types"><span class="n">3</span><span class="t">The basic types</span></a></li><li><a href="#conv" data-l="conv"><span class="n">4</span><span class="t">Conversions: Go never changes a type for you</span></a></li><li><a href="#const" data-l="const"><span class="n">5</span><span class="t">Constants and iota</span></a></li><li><a href="#names" data-l="names"><span class="n">6</span><span class="t">Names, scope and exported identifiers</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="vars" data-l="vars" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Variables: boxes with a name and a type</h2>
+<div class="vt-talk" hidden>A variable is a named box in memory that holds a value. In Go every box has a type, like int for whole numbers or string for text, and the type never changes. You can make a variable in two ways. The long way is var, followed by the name and the type. The short way, used inside functions, is the walrus looking colon equals, which makes the variable and works out the type from the value.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A variable is a name for a place in memory that holds one value of one fixed type.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Programs need to remember things: a price, a name, a score. The type tells Go how much memory to use and which operations are allowed.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>var x int = 5, or var x = 5, or x := 5 inside a function. Go picks the type from the value when you leave it out.</div></div></div>
+<div class="go-run" data-k="vars"><div class="pl-h"><span>vars.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var appName = &quot;Brainy Bytes&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var age int = 12</span>
+<span class="ln">	var price float64</span>
+<span class="ln">	city := &quot;Pune&quot;</span>
+<span class="ln">	a, b := 3, 4</span>
+<span class="ln">	a, b = b, a</span>
+<span class="ln">	fmt.Println(appName, age, price, city)</span>
+<span class="ln">	fmt.Println(&quot;swapped:&quot;, a, b)</span>
+<span class="ln">	fmt.Printf(&quot;%T %T %T\n&quot;, age, price, city)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> A package level variable. := is not allowed outside functions, so var is used.</li><li><b>Line 8</b> The long form: name, type and value.</li><li><b>Line 9</b> No value given, so price gets the zero value of float64, which is 0.</li><li><b>Line 10</b> The short form. Go sees a string value and makes city a string.</li><li><b>Line 11</b> Two variables in one line.</li><li><b>Line 12</b> Swap without a temporary variable. Go works out the right side first, then assigns.</li><li><b>Line 15</b> Printf with %T prints the type of each value.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Brainy Bytes 12 0 Pune
+swapped: 4 3
+int float64 string</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;0&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;0&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;3&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;4&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:36,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:36,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;a&quot;,&quot;4&quot;,&quot;&quot;],[&quot;age&quot;,&quot;12&quot;,&quot;&quot;],[&quot;b&quot;,&quot;3&quot;,&quot;&quot;],[&quot;city&quot;,&quot;\&quot;Pune\&quot;&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;Brainy Bytes 12 0 Pune\nswapped: 4 3\nint float64 string\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-basics/vars.go" download>Download vars.go</a><span>Run it with <code>go run vars.go</code></span></div></div>
+<div class="vs"><div class="vs-h">Three ways to declare</div><div class="tw"><table class="cvt "><thead><tr><th>Form</th><th>Where allowed</th><th>When to use</th></tr></thead><tbody><tr><td>var x int</td><td>Anywhere</td><td>You want the zero value first</td></tr><tr><td>var x = 5</td><td>Anywhere</td><td>Package level variables</td></tr><tr><td>x := 5</td><td>Inside functions only</td><td>Most local variables</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Inside functions, := is the everyday choice.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="zero" data-l="zero" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Zero values: no garbage, ever</h2>
+<div class="vt-talk" hidden>In some languages a new variable holds whatever rubbish was left in memory. Go never does that. Every type has a zero value that Go fills in for you: 0 for numbers, false for bool, the empty string for string, and nil for pointers, slices, maps, channels, functions and interfaces. Good Go code is designed so that the zero value is already useful. For example, an empty strings.Builder or a sync.Mutex can be used straight away without any setup.</div>
+<div class="cvz" data-viz="gozero"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Type</th><th>Zero value</th><th>Example</th></tr></thead><tbody><tr><td>int, float64, and all numbers</td><td>0</td><td>var n int</td></tr><tr><td>bool</td><td>false</td><td>var ok bool</td></tr><tr><td>string</td><td>"" (empty)</td><td>var s string</td></tr><tr><td>pointer, slice, map, channel, func, interface</td><td>nil</td><td>var m map[string]int</td></tr><tr><td>struct</td><td>every field at its zero value</td><td>var p Point is {{0 0}}</td></tr><tr><td>array</td><td>every element at its zero value</td><td>var a [3]int is [0 0 0]</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>A nil slice can be appended to and ranged over safely. A nil map can be read, but writing to it panics. Make maps with make or a literal before writing.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="types" data-l="types" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>The basic types</h2>
+<div class="vt-talk" hidden>Go has a small set of basic types. Whole numbers are int, plus sized versions like int8, int32 and int64, and unsigned ones like uint8. Decimal numbers are float64, and float32 when memory matters. Text is string, made of bytes in UTF-8. A single character is a rune, which is just an int32 holding a Unicode code point. A byte is a uint8. And bool is true or false. Pick int and float64 unless you have a clear reason to pick another size.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Type</th><th>Size</th><th>Range or meaning</th></tr></thead><tbody><tr><td>int, uint</td><td>64 bits on 64 bit computers</td><td>The default whole number type</td></tr><tr><td>int8, int16, int32, int64</td><td>1, 2, 4, 8 bytes</td><td>int8 is -128 to 127</td></tr><tr><td>uint8 (byte), uint16, uint32, uint64</td><td>1, 2, 4, 8 bytes</td><td>uint8 is 0 to 255</td></tr><tr><td>float32, float64</td><td>4, 8 bytes</td><td>About 7 and 15 decimal digits</td></tr><tr><td>complex64, complex128</td><td>8, 16 bytes</td><td>Complex numbers</td></tr><tr><td>bool</td><td>1 byte</td><td>true or false</td></tr><tr><td>string</td><td>16 byte header</td><td>Read only bytes, usually UTF-8 text</td></tr><tr><td>rune</td><td>4 bytes</td><td>Same as int32, one Unicode code point</td></tr></tbody></table></div>
+<div class="fx fx-key"><div class="fx-h"><span>Range of a signed n bit integer</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">-2<sup>n-1</sup> to 2<sup>n-1</sup> - 1</div><div class="fx-n">int8: -128 to 127. int32: about plus or minus 2.1 billion.</div></div>
+<div class="fx fx-key"><div class="fx-h"><span>Range of an unsigned n bit integer</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">0 to 2<sup>n</sup> - 1</div><div class="fx-n">uint8: 0 to 255.</div></div>
+<div class="go-run" data-k="limits"><div class="pl-h"><span>limits.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;math&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;int8:&quot;, math.MinInt8, &quot;to&quot;, math.MaxInt8)</span>
+<span class="ln">	fmt.Println(&quot;uint8:&quot;, 0, &quot;to&quot;, math.MaxUint8)</span>
+<span class="ln">	fmt.Println(&quot;int64 max:&quot;, math.MaxInt64)</span>
+<span class="ln">	var small int8 = 127</span>
+<span class="ln">	small++</span>
+<span class="ln">	fmt.Println(&quot;127 + 1 in an int8 wraps to&quot;, small)</span>
+<span class="ln">	fmt.Println(0.1+0.2 == 0.3, math.Abs(0.1+0.2-0.3) &lt; 1e-9)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> The math package has constants for the limits of every integer type.</li><li><b>Line 13</b> small++ adds one. 127 is already the biggest int8.</li><li><b>Line 14</b> At run time Go wraps around: 127 + 1 becomes -128. Go does not stop with an error.</li><li><b>Line 15</b> Floating point numbers cannot store 0.1 exactly, so compare with a small tolerance.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>int8: -128 to 127
+uint8: 0 to 255
+int64 max: 9223372036854775807
+127 + 1 in an int8 wraps to -128
+true true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:65,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:65,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;small&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:65,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;small&quot;,&quot;127&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:65,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;small&quot;,&quot;-128&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:98,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;small&quot;,&quot;-128&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:98,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;small&quot;,&quot;-128&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:108,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;small&quot;,&quot;-128&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:108,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;small&quot;,&quot;-128&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;int8: -128 to 127\nuint8: 0 to 255\nint64 max: 9223372036854775807\n127 + 1 in an int8 wraps to -128\ntrue true\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-basics/limits.go" download>Download limits.go</a><span>Run it with <code>go run limits.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="conv" data-l="conv" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Conversions: Go never changes a type for you</h2>
+<div class="vt-talk" hidden>Go never mixes types quietly. If you have an int and a float64, you cannot add them until you convert one of them yourself, by writing the type name like a function: float64 of n. This feels strict at first, but it prevents a whole family of bugs where numbers are rounded or cut without anyone noticing. Converting a float to an int cuts off the decimal part. Turning numbers into text and back uses the strconv package.</div>
+<div class="go-run" data-k="conv"><div class="pl-h"><span>conv.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	items := 7</span>
+<span class="ln">	price := 12.5</span>
+<span class="ln">	total := float64(items) * price</span>
+<span class="ln">	fmt.Println(&quot;total:&quot;, total)</span>
+<span class="ln">	x := 9.99</span>
+<span class="ln">	fmt.Println(&quot;cut off:&quot;, int(x))</span>
+<span class="ln">	s := strconv.Itoa(items) + &quot; items&quot;</span>
+<span class="ln">	fmt.Println(s)</span>
+<span class="ln">	n, err := strconv.Atoi(&quot;42&quot;)</span>
+<span class="ln">	fmt.Println(n+1, err)</span>
+<span class="ln">	_, err = strconv.Atoi(&quot;forty&quot;)</span>
+<span class="ln">	fmt.Println(&quot;error:&quot;, err)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> float64(items) makes a float64 copy of items, so it can be multiplied by price.</li><li><b>Line 14</b> int(x) drops the decimals and gives 9. It does not round. int(9.99) written with a constant would not even compile, because the constant does not fit an int exactly.</li><li><b>Line 15</b> strconv.Itoa turns an int into its text form.</li><li><b>Line 17</b> strconv.Atoi turns text into an int and also returns an error value.</li><li><b>Line 19</b> Text that is not a number gives a non nil error. Always check it.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>total: 87.5
+cut off: 9
+7 items
+43 &lt;nil&gt;
+error: strconv.Atoi: parsing &quot;forty&quot;: invalid syntax</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;items&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:31,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:31,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:31,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Func:Atoi Num:forty Err:invalid syntax}&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:93,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Func:Atoi Num:forty Err:invalid syntax}&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:93,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Func:Atoi Num:forty Err:invalid syntax}&quot;,&quot;&quot;],[&quot;items&quot;,&quot;7&quot;,&quot;&quot;],[&quot;n&quot;,&quot;42&quot;,&quot;&quot;],[&quot;price&quot;,&quot;12.5&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;7 items\&quot;&quot;,&quot;&quot;],[&quot;total&quot;,&quot;87.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;9.99&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;total: 87.5\ncut off: 9\n7 items\n43 &lt;nil&gt;\nerror: strconv.Atoi: parsing \&quot;forty\&quot;: invalid syntax\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-basics/conv.go" download>Download conv.go</a><span>Run it with <code>go run conv.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>string(65) is "A", not "65", because it treats 65 as a Unicode code point. Use strconv.Itoa(65) to get "65". go vet warns about string(int).</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="const" data-l="const" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Constants and iota</h2>
+<div class="vt-talk" hidden>A constant is a value fixed when the program is compiled, like the number of days in a week. Go constants can be untyped, which means they take the type that fits where you use them, and they are worked out with very high precision. iota is a counter that starts at 0 in each const block and goes up by one on every line. It is the Go way of making enums, such as the days of the week or log levels.</div>
+<div class="go-run" data-k="iota"><div class="pl-h"><span>iota.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">const Pi = 3.14159</span>
+<span class="ln"></span>
+<span class="ln">type Level int</span>
+<span class="ln"></span>
+<span class="ln">const (</span>
+<span class="ln">	Debug Level = iota</span>
+<span class="ln">	Info</span>
+<span class="ln">	Warn</span>
+<span class="ln">	Error</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">const (</span>
+<span class="ln">	_  = iota</span>
+<span class="ln">	KB = 1 &lt;&lt; (10 * iota)</span>
+<span class="ln">	MB</span>
+<span class="ln">	GB</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(Pi * 2)</span>
+<span class="ln">	fmt.Println(Debug, Info, Warn, Error)</span>
+<span class="ln">	fmt.Println(KB, MB, GB)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> An untyped constant. It becomes float64 where a float64 is needed.</li><li><b>Line 7</b> A new type based on int, used for log levels.</li><li><b>Line 10</b> iota is 0 on the first line of the block.</li><li><b>Line 11</b> A line with no value repeats the line above with iota one higher, so Info is 1.</li><li><b>Line 17</b> The blank identifier skips iota 0.</li><li><b>Line 18</b> 1 shifted left by 10 times iota. iota is 1 here, so KB = 1024.</li><li><b>Line 19</b> MB repeats the expression with iota 2: 1 shifted by 20 = 1048576.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>6.28318
+0 1 2 3
+1024 1048576 1073741824</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:8,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:8,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;6.28318\n0 1 2 3\n1024 1048576 1073741824\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-basics/iota.go" download>Download iota.go</a><span>Run it with <code>go run iota.go</code></span></div></div>
+<div class="fx fx-key"><div class="fx-h"><span>iota in a const block</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">first line 0, then 1, 2, 3 ...</div><div class="fx-n">It restarts at 0 in every new const block.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="names" data-l="names" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Names, scope and exported identifiers</h2>
+<div class="vt-talk" hidden>Go has a simple rule for who can see a name. If it starts with a capital letter, like Println, it is exported and other packages can use it. If it starts with a small letter, like count, only code in the same package can use it. There are no public or private keywords. Scope is about where a name is visible: a variable made inside a function or a block disappears when the block ends. A name in an inner block can shadow, which means hide, a name from outside.</div>
+<div class="go-run" data-k="scope"><div class="pl-h"><span>scope.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var count = 10</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;package count:&quot;, count)</span>
+<span class="ln">	count := 1</span>
+<span class="ln">	if true {</span>
+<span class="ln">		count := 2</span>
+<span class="ln">		fmt.Println(&quot;inner block:&quot;, count)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;main&#x27;s count:&quot;, count)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> Visible everywhere in this package. Lower case, so not exported.</li><li><b>Line 9</b> A new variable called count that hides the package one inside main. This is shadowing.</li><li><b>Line 11</b> Another new count, only inside the if block.</li><li><b>Line 14</b> Back in main, the inner count is gone, so this is 1.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>package count: 10
+inner block: 2
+main&#x27;s count: 1</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:33,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:33,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:33,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;package count: 10\ninner block: 2\nmain&#x27;s count: 1\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-basics/scope.go" download>Download scope.go</a><span>Run it with <code>go run scope.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Shadowing with := is a classic bug, especially with err. The tool go vet with the shadow analyzer, and linters like golangci-lint, can warn you.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A variable is a labelled box. Its type says what fits inside.</p></div><div class="ld-p" data-ld="college" hidden><p>var and :=, zero values, basic types, conversions, constants and iota.</p></div><div class="ld-p" data-ld="masters" hidden><p>Untyped constants with arbitrary precision, defined types, overflow behaviour, choosing sizes for memory.</p></div><div class="ld-p" data-ld="research" hidden><p>How types are laid out in memory with alignment and padding, and how the compiler treats constants and escape analysis.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Make variables and print them.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pick the right type every time.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Reason about memory layout.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Convert temperatures</b></div><div class="go-task-t"><p>Convert 37 degrees Celsius to Fahrenheit with F = C times 9 / 5 + 32, using float64, and print it with one decimal place using <code>%.1f</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>98.6</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	c := 37</span>
+<span class="ln">	f := c * 9 / 5 + 32</span>
+<span class="ln">	fmt.Println(f)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> With ints, 37 times 9 / 5 cuts off the decimals. Make c a float64.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	c := 37.0</span>
+<span class="ln">	f := c*9/5 + 32</span>
+<span class="ln">	fmt.Printf(&quot;%.1f\n&quot;, f)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Declare</b> with var (anywhere) or := (inside functions). The type is fixed for life.</li><li><b>Zero values</b>: 0, false, "" and nil. Never garbage.</li><li><b>Types</b>: int and float64 by default, sized ints, byte is uint8, rune is int32, string is read only bytes.</li><li><b>Conversions</b> are always written by you: float64(n), int(x), strconv.Itoa and Atoi.</li><li><b>Constants</b> are fixed at compile time. iota counts 0, 1, 2 in a const block. Capital letters export names.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: operators, if, for and switch.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-install.html" data-topic="go-install"><small>Previous topic</small><b>Install and setup</b></a><a class="next" href="./go-control.html" data-topic="go-control"><small>Next topic</small><b>Control flow</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-basics", "topic": "go-basics", "subject": "golang", "title": "Variables, types, constants and zero values", "codes": {}, "quiz": [{"lv": "e", "q": "What is the zero value of a string?", "o": ["nil", "the empty string \"\"", "\"0\"", "space"], "a": 1, "hint": "Text with nothing in it.", "why": "Strings start empty, never nil."}, {"lv": "e", "q": "Where can you use := ?", "o": ["Anywhere", "Only inside functions", "Only at package level", "Only in loops"], "a": 1, "hint": "Short form.", "why": "Package level declarations need var."}, {"lv": "e", "q": "What type is x after x := 3.5 ?", "o": ["int", "float64", "float32", "string"], "a": 1, "hint": "Decimal literal.", "why": "Untyped float constants default to float64."}, {"lv": "e", "q": "Which name is exported from its package?", "o": ["total", "Total", "_total", "tOTAL"], "a": 1, "hint": "Capital first letter.", "why": "Names starting with an upper case letter are exported."}, {"lv": "m", "q": "x := 9.99. What does int(x) give?", "o": ["10", "9", "9.99", "compile error"], "a": 1, "hint": "It cuts.", "why": "Converting float to int drops the fraction."}, {"lv": "m", "q": "What is rune an alias for?", "o": ["uint8", "int32", "int64", "string"], "a": 1, "hint": "Unicode code point.", "why": "rune is int32, byte is uint8."}, {"lv": "m", "q": "In const ( A = iota B C ) what is C?", "o": ["0", "1", "2", "3"], "a": 2, "hint": "Counts lines.", "why": "A 0, B 1, C 2."}, {"lv": "m", "q": "Writing to a nil map does what?", "o": ["Creates it", "Panics", "Does nothing", "Compile error"], "a": 1, "hint": "Reading is fine.", "why": "assignment to entry in nil map panics."}, {"lv": "h", "q": "var x int8 = 127, then x++. What is x?", "o": ["128", "-128", "127", "panic"], "a": 1, "hint": "Two’s complement.", "why": "Signed integers wrap around at run time."}, {"lv": "h", "q": "Why does var b byte = 300 fail to compile?", "o": ["byte is text", "The constant 300 overflows byte (0 to 255)", "Bytes need make", "It does compile"], "a": 1, "hint": "Constant overflow.", "why": "Constant overflow is a compile error, unlike run time overflow."}, {"lv": "h", "q": "What does string(65) give?", "o": ["\"65\"", "\"A\"", "error", "65"], "a": 1, "hint": "Code point.", "why": "It converts a code point. Use strconv.Itoa for \"65\"."}, {"lv": "x", "q": "Interview: why does Go make you write conversions between int and float64?", "o": ["For speed only", "To avoid silent rounding and truncation bugs, the type of every expression is always clear", "Because floats are slow", "Historical accident"], "a": 1, "hint": "Explicit is safer.", "why": "No implicit numeric conversion means no hidden data loss."}], "calc": [{"lv": "e", "q": "How many values can a uint8 hold?", "ans": "256", "hint": "2 to the power 8.", "steps": ["8 bits.", "2<sup>8<\/sup>.", "<span class=\"eq\">256 values, 0 to 255<\/span>"]}, {"lv": "e", "q": "What is the largest int16?", "ans": "32767", "hint": "2 to the 15 minus 1.", "steps": ["16 bits, one for the sign.", "2<sup>15<\/sup> = 32768.", "<span class=\"eq\">32768 - 1 = 32767<\/span>"]}, {"lv": "m", "q": "How many bytes do 1000 float64 values take?", "ans": "8000", "hint": "8 bytes each.", "steps": ["float64 is 8 bytes.", "1000 values.", "<span class=\"eq\">8000 bytes<\/span>"]}, {"lv": "m", "q": "With KB = 1 << 10, what is 1 << 20 divided by KB?", "ans": "1024", "hint": "Subtract the exponents.", "steps": ["1 << 20 = 1048576.", "KB = 1024.", "<span class=\"eq\">1048576 / 1024 = 1024<\/span>"]}, {"lv": "h", "q": "An int8 holds 120. You add 10 at run time. What does it hold?", "ans": "-126", "hint": "Wrap at 128.", "steps": ["120 + 10 = 130.", "130 is past 127, wrap by 256.", "<span class=\"eq\">130 - 256 = -126<\/span>"]}, {"lv": "h", "q": "C = 37 as an int. F = C * 9 / 5 + 32 with integer maths. What is F?", "ans": "98", "hint": "Integer division cuts.", "steps": ["37 &times; 9 = 333.", "333 / 5 = 66 (cut).", "<span class=\"eq\">66 + 32 = 98<\/span>"]}], "assign": [], "must": [["Declare", "var name type = value anywhere, name := value inside functions. Types never change."], ["Zero values", "Numbers 0, bool false, string \"\", pointers, slices, maps, channels, funcs and interfaces nil."], ["Types", "int and float64 by default. byte = uint8, rune = int32. Signed n bit range is -2^(n-1) to 2^(n-1) - 1."], ["Conversions", "Always explicit: float64(n), int(x) truncates, strconv.Itoa and Atoi for text. string(65) is \"A\"."], ["Constants", "Fixed at compile time, can be untyped, iota counts from 0 per const block. Capital letter means exported."]], "summary": "<p>Every Go variable has one type for life and starts at its zero value. Conversions are always written out, and constants with iota make clean enums.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
