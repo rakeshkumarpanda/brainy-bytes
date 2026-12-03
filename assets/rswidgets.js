@@ -1955,3 +1955,80 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.3  An axum request: route match, method check, extractors, handler, response
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const ROUTES = [['/', ['GET']], ['/hello/{name}', ['GET']], ['/todos', ['GET', 'POST']], ['/todos/{id}', ['GET']]];
+  const match = (pat, path) => { const a = pat.split('/'), b = path.split('/'); if (a.length !== b.length) return null; const caps = {}; for (let i = 0; i < a.length; i++) { if (/^\{\w+\}$/.test(a[i])) { if (!b[i]) return null; caps[a[i].slice(1, -1)] = b[i]; } else if (a[i] !== b[i]) return null; } return caps; };
+  trace('rsaxum', {
+    title: 'A request travels through axum',
+    sub: 'Pick a method, type a path and a JSON body. The router finds the route, checks the method, the extractors read the path and body, and the handler answers. The store starts with todos 1 and 2.',
+    W: 660, H: 400,
+    params: [
+      { k: 'method', label: 'Method', type: 'select', v: 'GET', opts: [['GET', 'GET'], ['POST', 'POST'], ['DELETE', 'DELETE']] },
+      { k: 'path', label: 'Path', type: 'text', v: '/todos/2' },
+      { k: 'body', label: 'JSON body (POST only)', type: 'text', v: '{"title": "learn axum"}' }
+    ],
+    tips: [
+      { t: 'Read one todo.', set: { method: 'GET', path: '/todos/2' }, play: true },
+      { t: 'Create one: 201 Created.', set: { method: 'POST', path: '/todos', body: '{"title": "learn axum"}' }, play: true },
+      { t: 'A path part that is not a number: 400.', set: { method: 'GET', path: '/todos/abc' }, play: true },
+      { t: 'Valid JSON without a title: 422.', set: { method: 'POST', path: '/todos', body: '{"name": "oops"}' }, play: true },
+      { t: 'DELETE where only GET exists: 405.', set: { method: 'DELETE', path: '/todos/1' }, play: true }
+    ],
+    frames(p) {
+      const m = p.method, path = String(p.path).trim() || '/', body = String(p.body);
+      const fr = [{ stage: 0, say: `A client sends ${m} ${path}. Tokio accepts the connection and hyper parses the HTTP bytes into a Request.` }];
+      const out = (code, text, msg, stage) => { fr.push({ stage, code, resp: text, end: true, ok: code < 400, say: `${msg} Response: ${code}${text ? ' with body ' + text : ''}.` }); return fr; };
+      let hit = null, caps = null;
+      for (const [pat, ms] of ROUTES) { const c = match(pat, path); if (c) { hit = [pat, ms]; caps = c; break; } }
+      if (!hit) return out(404, '', 'No route pattern matches this path, so the router itself answers 404 Not Found.', 1);
+      fr.push({ stage: 1, route: hit[0], say: `The router matches the pattern ${hit[0]}${Object.keys(caps).length ? ', capturing ' + Object.entries(caps).map(([k, v]) => k + ' = "' + v + '"').join(', ') : ''}.` });
+      if (!hit[1].includes(m)) return out(405, '', `${hit[0]} only has ${hit[1].join(' and ')}. ${m} is not allowed: 405 Method Not Allowed.`, 2);
+      fr.push({ stage: 2, route: hit[0], say: `${m} is registered for this route, so axum picks its handler.` });
+      if ('id' in caps) {
+        if (!/^\d+$/.test(caps.id)) return out(400, '', `Path<u32> cannot turn "${caps.id}" into a number. The extractor rejects the request with 400 Bad Request before your handler runs.`, 3);
+        fr.push({ stage: 3, route: hit[0], say: `Path<u32> turns "${caps.id}" into id = ${caps.id}. State<Db> hands over the shared list.` });
+        const id = +caps.id;
+        if (id < 1 || id > 2) return out(404, `"no todo with id ${id}"`, `The handler looks for id ${id}, finds nothing, and returns Err((NOT_FOUND, message)).`, 4);
+        return out(200, `{"id":${id},"title":"${id === 1 ? 'learn axum' : 'drink water'}","done":false}`, 'The handler finds it and returns Ok(Json(todo)), which axum turns into JSON.', 4);
+      }
+      if ('name' in caps) { fr.push({ stage: 3, route: hit[0], say: `Path<String> gives name = "${caps.name}".` }); return out(200, `Hello, ${caps.name}!`, 'The handler returns a String, which becomes a text response.', 4); }
+      if (m === 'POST') {
+        let obj;
+        try { obj = JSON.parse(body); } catch (e) { return out(400, '', 'Json<NewTodo> cannot even parse the body as JSON: 400 Bad Request.', 3); }
+        if (!obj || typeof obj.title !== 'string') return out(422, '', 'The body is valid JSON, but it has no string field title, so Json<NewTodo> rejects it with 422 Unprocessable Entity.', 3);
+        fr.push({ stage: 3, route: hit[0], say: `Json<NewTodo> reads the body with serde: title = "${obj.title}".` });
+        return out(201, `{"id":3,"title":"${obj.title}","done":false}`, 'The handler pushes todo 3 into the shared list and returns (StatusCode::CREATED, Json(todo)).', 4);
+      }
+      if (hit[0] === '/') return out(200, 'Welcome to the brainy shop', 'The home handler returns a &str.', 4);
+      return out(200, '[{"id":1,...},{"id":2,...}]', 'list locks the Mutex, clones the Vec and returns it as JSON.', 4);
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Request', 'Router', 'Method', 'Extractors', 'Handler'];
+      names.forEach((n, i) => {
+        const x = 16 + i * 128, on = f.stage >= i, now = f.stage === i;
+        MLZ.rr(z.g, x, 40, 112, 56, 10, { fill: now && f.end && !f.ok ? CYP.tint(z, 'red', 0.3) : now ? CYP.tint(z, 'yellow', 0.45) : on ? CYP.tint(z, 'green', 0.25) : c.surf, stroke: c.ink2, w: 1.1 });
+        D.text(z.g, n, x + 12, 73, { s: 12.5, b: true, c: on ? c.ink : c.ink2 });
+        if (i < 4) D.arrow(z.g, x + 112, 68, x + 126, 68, on ? c.cv : c.line, 1.3);
+      });
+      D.text(z.g, 'routes', 16, 128, { s: 11.5, b: true, c: c.ink2 });
+      ROUTES.forEach(([pat, ms], i) => {
+        const y = 138 + i * 34, hit = f.route === pat;
+        MLZ.rr(z.g, 16, y, 400, 28, 6, { fill: hit ? CYP.tint(z, 'blue', 0.25) : c.surf, stroke: hit ? c.cv : c.line, w: 1 });
+        D.text(z.g, `${ms.join(', ')}  ${pat}`, 26, y + 19, { s: 11.5, mono: true, c: c.ink });
+      });
+      if (f.code) {
+        MLZ.rr(z.g, 430, 138, 214, 130, 8, { fill: c.surf, stroke: c.ink2, w: 1 });
+        D.text(z.g, `HTTP ${f.code}`, 442, 164, { s: 16, b: true, mono: true, c: c.ink });
+        const t = f.resp || '(empty body)';
+        [t.slice(0, 24), t.slice(24, 48), t.slice(48, 72)].filter(Boolean).forEach((l, k) => D.text(z.g, l, 442, 194 + k * 20, { s: 11, mono: true, c: c.ink2 }));
+      }
+      if (f.end) { banner(z, z.H - 44, `${f.code} ${({ 200: 'OK', 201: 'Created', 400: 'Bad Request', 404: 'Not Found', 405: 'Method Not Allowed', 422: 'Unprocessable Entity' })[f.code]}`, f.ok); face(z, z.W - 40, 300, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();

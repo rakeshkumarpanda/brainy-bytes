@@ -14421,6 +14421,24 @@ function rsAppsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-r2", title: "Services", emoji: "2", step: 2, part: "apps", level: "Advanced", blurb: "Web servers, databases and Rust in the browser.", topics: [
+      { id: "rs-web", title: "Web servers with axum", emoji: "4.3", page: "content/rust/rs-web.html",
+        summary: "HTTP, axum routes, JSON, state and status codes.",
+        keywords: ["axum", "HTTP", "web", "Router", "Json", "reqwest"],
+        minutes: 60, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "How the web works, and why Rust", emoji: "", group: "Lesson", keywords: ["HTTP", "request", "response", "GET", "POST", "status code", "Pingora", "web server"] },
+        { id: "axum", title: "Your first axum app", emoji: "", group: "Lesson", keywords: ["axum", "Router", "route", "handler", "extractor", "Path", "get", "post", "oneshot"] },
+        { id: "json", title: "A JSON API with shared state", emoji: "", group: "Lesson", keywords: ["Json", "State", "Arc<Mutex>", "REST API", "StatusCode", "201 Created", "404", "422", "with_state"] },
+        { id: "serve", title: "Serving for real, and calling other APIs", emoji: "", group: "Lesson", keywords: ["TcpListener", "axum::serve", "port", "reqwest", "HTTP client", "actix-web", "tower-http", "middleware"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
