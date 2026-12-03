@@ -838,3 +838,55 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ownership 1.6  The ? operator: each step either hands its Ok value on or returns the Err early
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  trace('rsq', {
+    title: 'Following an error through ?',
+    sub: 'A function reads an age from text in three steps, each ending in ?. Type any text and step through. Each ? either unwraps the Ok value and carries on, or returns the Err to the caller at once.',
+    W: 660, H: 380,
+    params: [{ k: 'text', label: 'Text typed by the user', type: 'text', v: ' 42 ' }],
+    tips: [
+      { t: 'A good age: every ? passes its value on.', set: { text: ' 42 ' }, play: true },
+      { t: 'Letters fail at parse: ParseIntError comes back.', set: { text: 'forty' }, play: true },
+      { t: 'Empty text fails at the first step.', set: { text: '   ' }, play: true },
+      { t: 'A number too big for u8 fails at parse too.', set: { text: '300' }, play: true },
+      { t: 'A u8 that is not a sensible age fails at the check.', set: { text: '150' }, play: true }
+    ],
+    frames(p) {
+      const raw = String(p.text), t = raw.trim();
+      const fr = [{ l: 0, say: `read_age("${RSZ.say(raw)}") starts. Its return type is Result<u8, String>: either Ok with an age or Err with a message.` }];
+      if (!t) { fr.push({ l: 1, bad: true, say: 'not_empty(text)? returns Err("empty input"). The ? sees an Err, so it returns it from read_age right now. Later lines never run.' }); fr.push({ l: 1, bad: true, end: true, err: 'Err("empty input")', say: 'The caller gets Err("empty input"). The happy path below did not need any if or match.' }); return fr; }
+      fr.push({ l: 1, v: [['trimmed', `"${t}"`]], say: `not_empty gives Ok("${RSZ.say(t)}"). The ? unwraps it, and trimmed is now a plain &str.` });
+      let n;
+      if (!/^[+]?\d+$/.test(t)) { fr.push({ l: 2, bad: true, v: [['trimmed', `"${t}"`]], say: `"${RSZ.say(t)}".parse::<u8>() fails with ParseIntError { kind: InvalidDigit }. map_err turns it into a String, and ? returns that Err.` }); fr.push({ l: 2, bad: true, end: true, err: 'Err("invalid digit found in string")', say: 'The caller gets Err("invalid digit found in string"), the exact text of ParseIntError.' }); return fr; }
+      n = +t;
+      if (n > 255) { fr.push({ l: 2, bad: true, v: [['trimmed', `"${t}"`]], say: `${t} does not fit in a u8, which stops at 255. parse returns ParseIntError { kind: PosOverflow }, and ? returns it.` }); fr.push({ l: 2, bad: true, end: true, err: 'Err("number too large to fit in target type")', say: 'The caller gets Err("number too large to fit in target type").' }); return fr; }
+      fr.push({ l: 2, v: [['trimmed', `"${t}"`], ['n', String(n)]], say: `parse gives Ok(${n}). The ? unwraps it, so n is a u8 with the value ${n}.` });
+      if (n > 130) { fr.push({ l: 3, bad: true, v: [['trimmed', `"${t}"`], ['n', String(n)]], say: `check_age(${n}) returns Err because nobody is ${n} years old. ? returns it.` }); fr.push({ l: 3, bad: true, end: true, err: `Err("${n} is not a real age")`, say: `The caller gets Err("${n} is not a real age"). Three different failures, one short function.` }); return fr; }
+      fr.push({ l: 3, v: [['trimmed', `"${t}"`], ['n', String(n)]], say: `check_age(${n}) is Ok, and ? lets it through.` });
+      fr.push({ l: 4, end: true, ok: n, v: [['trimmed', `"${t}"`], ['n', String(n)]], say: `Every step passed. read_age returns Ok(${n}).` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, src = ['fn read_age(text: &str) -> Result<u8, String> {', '    let trimmed = not_empty(text)?;', '    let n: u8 = trimmed.parse().map_err(|e| e.to_string())?;', '    check_age(n)?;', '    Ok(n)', '}'];
+      codePanel(z, 16, 14, 440, src, f.l, { bad: f.bad ? f.l : -1, s: 11.5 });
+      D.text(z.g, 'Values', 476, 30, { s: 12, b: true, c: c.ink2 });
+      (f.v || []).forEach((v, i) => RSZ.slot(z, 476, 40 + i * 36, 170, v[0], v[1], 'new'));
+      const y = 160;
+      ['not_empty', 'parse', 'check_age', 'Ok'].forEach((s, i) => {
+        const x = 16 + i * 112, st = f.l > i + 1 || (f.ok !== undefined) ? 'ok' : f.l === i + 1 ? (f.bad ? 'bad' : 'ok') : 'wait';
+        MLZ.box(z, x, y, 96, 34, s, { b: true, mono: true, fill: st === 'ok' ? CYP.tint(z, 'green', 0.3) : st === 'bad' ? CYP.tint(z, 'red', 0.35) : c.surf });
+        if (i < 3) D.arrow(z.g, x + 98, y + 17, x + 110, y + 17, c.ink2, 1.5);
+      });
+      if (f.err) { MLZ.box(z, 16, y + 54, 440, 34, 'return ' + f.err, { b: true, mono: true, fill: CYP.tint(z, 'red', 0.25) }); }
+      if (f.ok !== undefined) MLZ.box(z, 16, y + 54, 440, 34, `return Ok(${f.ok})`, { b: true, mono: true, fill: CYP.tint(z, 'green', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.err ? 'Returned early with Err' : 'Returned Ok', !f.err); face(z, z.W - 40, z.H - 70, 13, f.err ? 'sad' : 'happy'); }
+    }
+  });
+})();

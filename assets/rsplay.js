@@ -55,7 +55,10 @@ const RSPLAY = (() => {
   }
 
   function harness(code, tests) {
-    const body = tests.map((t, i) => `    { let __g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", ${t.call}))); let __w = ${/^\s*(None|\[\])\s*$/.test(t.want) ? `String::from("${t.want.trim()}")` : `format!("{:?}", ${t.want})`}; match __g { Ok(g) if g == __w => println!("@@T${i} ok"), Ok(g) => println!("@@T${i} got {}", g), Err(_) => println!("@@T${i} panic") } }`);
+    /* a want made only of literals is written as its own Debug text, so it is compared as text (same rule as the builder) */
+    const LIT = /^(?:\s|Ok|Err|Some|None|true|false|-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|[()\[\],])*$/;
+    const wexpr = w => LIT.test(w.trim()) ? `String::from(r#"${w.trim()}"#)` : `format!("{:?}", ${w})`;
+    const body = tests.map((t, i) => `    { let __g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", ${t.call}))); let __w = ${wexpr(t.want)}; match __g { Ok(g) if g == __w => println!("@@T${i} ok"), Ok(g) => println!("@@T${i} got {}", g), Err(_) => println!("@@T${i} panic") } }`);
     return '#![allow(unused, dead_code, unused_variables, unused_mut, unused_imports)]\n' + code.replace(/\n+$/, '') +
       '\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n' + body.join('\n') + '\n}\n';
   }

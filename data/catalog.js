@@ -14100,6 +14100,24 @@ function rsOwnModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-errors", title: "Error handling: panic and Result", emoji: "1.6", page: "content/rust/rs-errors.html",
+        summary: "panic, Result, unwrap, the ? operator and custom errors.",
+        keywords: ["Result", "panic", "?", "unwrap", "thiserror", "anyhow"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "kinds", title: "Two kinds of error", emoji: "", group: "Lesson", keywords: ["panic!", "unrecoverable", "recoverable", "RUST_BACKTRACE", "unwinding", "abort"] },
+        { id: "result", title: "Result: Ok or Err", emoji: "", group: "Lesson", keywords: ["Result", "Ok", "Err", "ErrorKind", "File::open", "parse"] },
+        { id: "unwrap", title: "unwrap, expect and safe defaults", emoji: "", group: "Lesson", keywords: ["unwrap", "expect", "unwrap_or", "unwrap_or_else", "Cloudflare outage"] },
+        { id: "question", title: "The ? operator", emoji: "", group: "Lesson", keywords: ["? operator", "question mark", "propagate errors", "early return", "From"] },
+        { id: "mainres", title: "main can return Result", emoji: "", group: "Lesson", keywords: ["main Result", "Box<dyn Error>", "exit code", "Termination"] },
+        { id: "custom", title: "Your own error types", emoji: "", group: "Lesson", keywords: ["custom error", "Display", "Error trait", "thiserror", "anyhow", "context"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

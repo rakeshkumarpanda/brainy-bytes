@@ -28,8 +28,8 @@ fn main() {
     }
     println!("Task 2: Average of an array");
     {
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([80, 90, 70, 60, 100])))); let w = format!("{:?}", 80.0); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([1, 2, 3, 4, 5])))); let w = format!("{:?}", 3.0); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([0, 0, 0, 0, 1])))); let w = format!("{:?}", 0.2); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([80, 90, 70, 60, 100])))); let w = String::from(r#"80.0"#); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([1, 2, 3, 4, 5])))); let w = String::from(r#"3.0"#); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", average([0, 0, 0, 0, 1])))); let w = String::from(r#"0.2"#); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
     }
 }

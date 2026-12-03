@@ -31,8 +31,8 @@ fn main() {
     }
     println!("Task 2: The hint text");
     {
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(10, 37)))); let w = format!("{:?}", "too small"); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(90, 37)))); let w = format!("{:?}", "too big"); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(37, 37)))); let w = format!("{:?}", "right"); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(10, 37)))); let w = String::from(r#""too small""#); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(90, 37)))); let w = String::from(r#""too big""#); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", hint(37, 37)))); let w = String::from(r#""right""#); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
     }
 }

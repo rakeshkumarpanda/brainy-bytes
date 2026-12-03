@@ -18,13 +18,13 @@ fn main() {
     std::panic::set_hook(Box::new(|_| {}));
     println!("Task 1: Take and give back");
     {
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("hello"))))); let w = format!("{:?}", "HELLO!"); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("rust"))))); let w = format!("{:?}", "RUST!"); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::new())))); let w = format!("{:?}", "!"); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("hello"))))); let w = String::from(r#""HELLO!""#); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("rust"))))); let w = String::from(r#""RUST!""#); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::new())))); let w = String::from(r#""!""#); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
     }
     println!("Task 2: Keep the original with clone");
     {
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from("hi"))))); let w = format!("{:?}", ("hi", "hi again")); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
-        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from(""))))); let w = format!("{:?}", ("", " again")); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from("hi"))))); let w = String::from(r#"("hi", "hi again")"#); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from(""))))); let w = String::from(r#"("", " again")"#); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
     }
 }

@@ -2,13 +2,21 @@
 starter code and the test program) and solutions.rs (the same with the model answers). The build runs every
 solutions.rs and stops unless every test passes."""
 import os
+import re
 import subprocess
 import tempfile
 
 
+LITERAL = re.compile(r"""^(?:\s|Ok|Err|Some|None|true|false|-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|[()\[\],])*$""")
+
+
 def wexpr(w):
-    """Debug text of the wanted value. Bare None and [] are compared as text, since they cannot infer a type."""
-    return f'String::from("{w}")' if w.strip() in ('None', '[]') else f'format!("{{:?}}", {w})'
+    """Debug text of the wanted value. A want made only of literals (numbers, strings, chars, bools, Some, None, Ok,
+    Err, lists) is written exactly as its Debug text, so it is compared as text. That avoids type inference trouble
+    with bare None, [] or Ok(6). Anything else is evaluated and formatted with {:?}."""
+    if LITERAL.match(w.strip()):
+        return 'String::from(r#"' + w.strip() + '"#)'
+    return f'format!("{{:?}}", {w})'
 
 def header(T, what):
     return (f'// {T["badge"]} {T["title"]}\n// {what}\n'

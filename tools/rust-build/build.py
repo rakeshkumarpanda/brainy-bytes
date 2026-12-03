@@ -179,10 +179,16 @@ def record(key, exe, c, d):
 
 
 # ---------- assignments ----------
+LITERAL = re.compile(r"""^(?:\s|Ok|Err|Some|None|true|false|-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|[()\[\],])*$""")
+
+
 def wexpr(w):
-    """Debug text of the wanted value. Bare None and [] cannot infer a type on their own, and their Debug text is
-    the same as their source, so they are compared as text."""
-    return f'String::from("{w}")' if w.strip() in ('None', '[]') else f'format!("{{:?}}", {w})'
+    """Debug text of the wanted value. A want made only of literals (numbers, strings, chars, bools, Some, None, Ok,
+    Err, lists) is written exactly as its Debug text, so it is compared as text. That avoids type inference trouble
+    with bare None, [] or Ok(6). Anything else is evaluated and formatted with {:?}."""
+    if LITERAL.match(w.strip()):
+        return 'String::from(r#"' + w.strip() + '"#)'
+    return f'format!("{{:?}}", {w})'
 
 
 def harness(code, tests):
