@@ -685,3 +685,64 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 2.1  Logic controllers: which samplers run in each iteration of one thread
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmctrl', {
+    title: 'Logic controllers decide what runs in each loop',
+    sub: 'One thread runs the plan several times. Change the controllers and step through the iterations to see which samplers run.',
+    W: 660, H: 380,
+    params: [
+      { k: 'iters', label: 'Thread Group loops', type: 'range', v: 4, min: 1, max: 8, step: 1 },
+      { k: 'inner', label: 'Loop Controller count (Product detail)', type: 'range', v: 2, min: 0, max: 4, step: 1 },
+      { k: 'pct', label: 'Throughput Controller percent (Search)', type: 'range', v: 50, min: 0, max: 100, step: 25 },
+      { k: 'logged', label: 'If Controller: login gave a token', type: 'check', v: true }
+    ],
+    tips: [{ t: 'Play four loops.', play: true }, { t: 'Login fails: the If Controller skips the cart.', set: { logged: false }, play: true }],
+    frames(p) {
+      const n = +p.iters, fr = [{ it: 0, rows: [], say: 'The plan: Once Only (Login), Transaction Controller Browse (Home, Product list), Loop Controller (Product detail), Throughput Controller (Search), If Controller (Add to cart), Random Controller (Health or Stats).' }];
+      let done = 0;
+      const all = [];
+      for (let i = 1; i <= n; i++) {
+        const run = [];
+        if (i === 1) run.push('Login');
+        run.push('Browse: Home', 'Browse: Product list');
+        for (let k = 0; k < +p.inner; k++) run.push('Product detail');
+        if ((100 * done + 50) / i < +p.pct) { run.push('Search'); done++; }
+        if (p.logged) run.push('Add to cart');
+        run.push(i % 2 ? 'Health' : 'Stats');
+        all.push(run);
+        const notes = [];
+        if (i === 1) notes.push('Once Only runs Login in the first iteration only');
+        else notes.push('Once Only skips Login now');
+        notes.push(run.includes('Search') ? `Throughput Controller lets Search run (${done} of ${i} so far, aiming for ${p.pct}%)` : `Throughput Controller skips Search to keep it at ${p.pct}%`);
+        notes.push(p.logged ? 'If Controller condition is true, Add to cart runs' : 'If Controller condition is false, Add to cart is skipped');
+        notes.push(`Random Controller picked ${i % 2 ? 'Health' : 'Stats'}`);
+        fr.push({ it: i, rows: all.map(r => r.slice()), say: `Iteration ${i}: ${run.length} samplers. ${notes.join('. ')}.` });
+      }
+      const total = all.reduce((m, r) => m + r.length, 0);
+      fr[fr.length - 1].end = true;
+      fr[fr.length - 1].say += ` In total ${total} samples from one thread.`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cols = { Login: 'purple', Browse: 'blue', Product: 'green', Search: 'orange', Add: 'red', Health: 'yellow', Stats: 'yellow' };
+      const cw = Math.min(150, (z.W - 40) / Math.max(1, f.rows.length || 1));
+      f.rows.forEach((r, i) => {
+        const x = 16 + i * cw;
+        D.text(z.g, `Loop ${i + 1}`, x + 4, 22, { s: 12, b: true, c: c.ink });
+        r.forEach((s, j) => {
+          const col = cols[s.split(/[ :]/)[0]] || 'blue';
+          MLZ.rr(z.g, x + 2, 32 + j * 30, cw - 8, 24, 6, { fill: CYP.tint(z, col, 0.3), stroke: c.line });
+          D.text(z.g, cw > 110 ? s : s.replace('Browse: ', '').slice(0, 10), x + 8, 49 + j * 30, { s: 11, c: c.ink });
+        });
+      });
+      if (!f.rows.length) MLZ.wrap(z.g, 'Press Step to run the first iteration.', 16, 40, z.W - 40, { s: 13, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, 'Controllers shape every iteration', true);
+    }
+  });
+})();

@@ -14107,6 +14107,27 @@ function jmBuildModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-b2", title: "Logic, timing and checks", emoji: "2", step: 2, part: "build", level: "Building test plans", blurb: "Control the flow of each user, add think time, check every answer and read the results.", topics: [
+      { id: "jm-controllers", title: "Logic controllers: model what real users do", emoji: "2.1", page: "content/jmeter/jm-controllers.html",
+        summary: "Use logic controllers to shape each virtual user like a real visitor.",
+        keywords: ["Loop Controller", "Once Only", "Transaction Controller", "If Controller", "Throughput Controller"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Controllers decide the order and the choices", emoji: "", group: "Lesson", keywords: ["logic controllers", "Loop Controller", "Once Only", "If Controller", "Throughput Controller", "Random Controller", "Switch", "ForEach", "While", "Interleave"] },
+        { id: "journey", title: "A real journey built with controllers", emoji: "", group: "Lesson", keywords: ["journey", "Transaction Controller", "Once Only", "token", "real run"] },
+        { id: "trans", title: "Transaction Controller: measure a whole step", emoji: "", group: "Lesson", keywords: ["Transaction Controller", "Generate parent sample", "include timers", "page time"] },
+        { id: "if", title: "If, While and Switch: decisions", emoji: "", group: "Lesson", keywords: ["If Controller", "__jexl3", "__groovy", "While Controller", "Switch Controller", "ForEach Controller", "last_sample_ok"] },
+        { id: "mix", title: "Throughput, Random and Interleave: the traffic mix", emoji: "", group: "Lesson", keywords: ["traffic mix", "Throughput Controller", "Percent Executions", "Total Executions", "Random Controller", "Interleave Controller"] },
+        { id: "reuse", title: "Reuse: Module, Include and Test Fragments", emoji: "", group: "Lesson", keywords: ["Test Fragment", "Module Controller", "Include Controller", "reuse", "login module"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
