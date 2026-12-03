@@ -14081,6 +14081,26 @@ function rsOwnModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-o3", title: "Collections and errors", emoji: "3", step: 3, part: "own", level: "Beginner", blurb: "Lists, text, maps, and handling things that go wrong.", topics: [
+      { id: "rs-collections", title: "Collections: Vec, String and HashMap", emoji: "1.5", page: "content/rust/rs-collections.html",
+        summary: "Vec, String, HashMap and the other standard collections.",
+        keywords: ["Vec", "String", "HashMap", "capacity", "entry", "collections"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "vec", title: "Vec: a growable list", emoji: "", group: "Lesson", keywords: ["Vec", "vec!", "push", "pop", "get", "index out of bounds"] },
+        { id: "grow", title: "len, capacity and growth", emoji: "", group: "Lesson", keywords: ["capacity", "len", "with_capacity", "reserve", "amortized", "reallocation"] },
+        { id: "enumvec", title: "Different kinds of item in one Vec", emoji: "", group: "Lesson", keywords: ["Vec of enum", "heterogeneous", "spreadsheet"] },
+        { id: "string", title: "String: growable UTF-8 text", emoji: "", group: "Lesson", keywords: ["String", "push_str", "+ operator", "format!", "UTF-8", "chars", "bytes", "grapheme"] },
+        { id: "map", title: "HashMap: keys and values", emoji: "", group: "Lesson", keywords: ["HashMap", "insert", "get", "entry", "or_insert", "word count", "SipHash", "HashDoS"] },
+        { id: "others", title: "Other collections", emoji: "", group: "Lesson", keywords: ["VecDeque", "HashSet", "BTreeMap", "BinaryHeap", "collections"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

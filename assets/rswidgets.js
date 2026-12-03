@@ -781,3 +781,60 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ownership 1.5  Vec growth: len, capacity, and the copy to a bigger block when it is full
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  /* RawVec::grow_amortized in std: new capacity = max(2 * cap, needed, a minimum of 8 for 1 byte items,
+     4 for items up to 1024 bytes and 1 above that) */
+  const minCap = sz => sz === 1 ? 8 : sz <= 1024 ? 4 : 1;
+  trace('rsvec', {
+    title: 'How a Vec grows',
+    sub: 'Push items one by one. Watch len count the items and capacity count the reserved slots. When len reaches capacity, the Vec asks for a bigger block, copies everything over and frees the old one.',
+    W: 660, H: 380,
+    params: [
+      { k: 'n', label: 'Items to push', type: 'range', v: 9, min: 1, max: 40 },
+      { k: 'sz', label: 'Item type', type: 'select', v: '4', opts: [['1', 'u8 (1 byte)'], ['4', 'i32 (4 bytes)'], ['24', 'String (24 bytes)'], ['2048', 'a 2048 byte struct']] },
+      { k: 'pre', label: 'Start with Vec::with_capacity', type: 'range', v: 0, min: 0, max: 40 }
+    ],
+    tips: [
+      { t: 'i32 items: capacity goes 4, 8, 16.', set: { n: 9, sz: '4', pre: 0 }, play: true },
+      { t: 'u8 items start at 8 slots.', set: { n: 9, sz: '1', pre: 0 }, play: true },
+      { t: 'Reserve 40 up front and no copy ever happens.', set: { n: 40, sz: '4', pre: 40 }, play: true }
+    ],
+    frames(p) {
+      const n = +p.n, sz = +p.sz, pre = +p.pre;
+      let cap = pre, moves = 0, copied = 0;
+      const fr = [{ len: 0, cap, moves, copied, say: pre ? `Vec::with_capacity(${pre}) reserves room for ${pre} items (${pre * sz} bytes) before any push. len is 0.` : 'Vec::new() allocates nothing yet. len is 0 and capacity is 0.' }];
+      for (let i = 1; i <= n; i++) {
+        if (i > cap) {
+          const nc = Math.max(cap * 2, i, minCap(sz)), was = cap;
+          copied += was; moves++; cap = nc;
+          fr.push({ len: i - 1, cap, grow: true, was, moves, copied, say: was ? `Push number ${i} does not fit. The Vec allocates a new block of ${nc} slots (double the old ${was}), copies ${was} items over, and frees the old block.` : `The first push allocates ${nc} slots. ${sz === 1 ? 'For 1 byte items the minimum is 8.' : sz <= 1024 ? 'For items up to 1024 bytes the minimum is 4.' : 'Items this big start with just 1 slot.'}` });
+        }
+        fr.push({ len: i, cap, moves, copied, say: `push: item ${i} goes in slot ${i - 1}. len ${i}, capacity ${cap}.` });
+      }
+      fr.push({ len: n, cap, moves, copied, end: true, say: `Done. ${n} items, capacity ${cap}. ${moves} allocation${moves === 1 ? '' : 's'} and ${copied} item copies. Doubling keeps the average cost of push constant, even though one push sometimes copies a lot.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, per = 20, cw = Math.min(28, (z.W - 40) / per), x0 = 20, y0 = 70;
+      D.text(z.g, `len ${f.len}   capacity ${f.cap}   allocations ${f.moves}   items copied ${f.copied}`, x0, 30, { s: 13, b: true, mono: true, c: c.ink });
+      if (f.grow && f.was) {
+        D.text(z.g, `old block (${f.was})`, x0, y0 - 10, { s: 11, c: c.ink2 });
+        for (let i = 0; i < f.was; i++) MLZ.rr(z.g, x0 + (i % per) * cw, y0 + Math.floor(i / per) * 24, cw - 3, 20, 3, { fill: c.bg, stroke: c.line, w: 1, dash: [3, 3] });
+      }
+      const y1 = f.grow && f.was ? y0 + Math.ceil(f.was / per) * 24 + 26 : y0;
+      D.text(z.g, 'heap block', x0, y1 - 10, { s: 11, c: c.ink2 });
+      for (let i = 0; i < f.cap; i++) {
+        const used = i < f.len;
+        MLZ.rr(z.g, x0 + (i % per) * cw, y1 + Math.floor(i / per) * 24, cw - 3, 20, 3, { fill: used ? CYP.tint(z, f.grow ? 'orange' : 'green', 0.4) : c.surf, stroke: c.ink2, w: 1 });
+        if (used && cw > 20) D.text(z.g, String(i + 1), x0 + (i % per) * cw + cw / 2 - 1, y1 + Math.floor(i / per) * 24 + 14, { a: 'center', s: 9.5, mono: true, c: c.ink });
+      }
+      if (f.end) { banner(z, z.H - 44, `${f.moves} allocation${f.moves === 1 ? '' : 's'} for ${f.len} pushes`, true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
+    }
+  });
+})();
