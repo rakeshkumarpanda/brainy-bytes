@@ -146,7 +146,7 @@ func main() {
 {table(['Job', 'Code'], [
     ['Remove element i (order kept)', '<code>s = slices.Delete(s, i, i+1)</code>'],
     ['Insert v at i', '<code>s = slices.Insert(s, i, v)</code>'],
-    ['Filter in place', '<code>s = slices.DeleteFunc(s, func(x int) bool {{ return x &lt; 0 }})</code>'],
+    ['Filter in place', '<code>s = slices.DeleteFunc(s, func(x int) bool { return x &lt; 0 })</code>'],
     ['Stack push, pop', '<code>s = append(s, v)</code>, <code>v, s = s[len(s)-1], s[:len(s)-1]</code>'],
     ['Empty it but keep the array', '<code>s = s[:0]</code>'],
     ['Zero every element', '<code>clear(s)</code>']])}

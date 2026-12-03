@@ -129,7 +129,7 @@ func main() {
       21: 'Then store it back.',
       25: 'append to a missing key works, since a nil slice is a fine start.'})}
 {table(['Need', 'Use'], [
-    ['A set of strings', '<code>map[string]struct{{}}</code>'],
+    ['A set of strings', '<code>map[string]struct{}</code>'],
     ['Group items by key', '<code>map[string][]T</code>'],
     ['Change struct fields in place', '<code>map[K]*T</code>'],
     ['Many goroutines write', '<code>sync.Mutex</code> around the map, or <code>sync.Map</code>'],

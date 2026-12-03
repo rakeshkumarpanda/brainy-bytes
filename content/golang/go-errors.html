@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errors · Go Programming</title>
+<meta name="description" content="Go errors, error interface, errors.New, fmt.Errorf, %w, wrapping, errors.Is, errors.As, errors.AsType Go 1.26, errors.Unwrap, errors.Join, sentinel errors, custom error types, fs.ErrNotExist, PathError, panic versus error">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=data">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=data" target="_top">Go Programming</a><span>›</span><span>Data, types and errors</span><span>›</span><span>Step 2: Types and behaviour</span><span>›</span><span>Errors</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Intermediate</div>
+    <h1>Errors</h1>
+    <p class="lead">Handle failure the Go way: errors as values, adding context with %w, finding causes with errors.Is and errors.As, custom error types, Join, and when to panic.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-errors" data-topic="cheatsheet" data-h="go-errors">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#values" data-l="values"><span class="n">1</span><span class="t">Errors are values</span></a></li><li><a href="#wrap" data-l="wrap"><span class="n">2</span><span class="t">Wrapping, errors.Is and errors.As</span></a></li><li><a href="#custom" data-l="custom"><span class="n">3</span><span class="t">Your own error types</span></a></li><li><a href="#panic" data-l="panic"><span class="n">4</span><span class="t">When to panic</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="values" data-l="values" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Errors are values</h2>
+<div class="vt-talk" hidden>In Go, when something can go wrong, the function returns an error as its last result, and the caller checks it straight away. There are no hidden exceptions jumping out of the code. It is like a delivery app telling you plainly that the shop is closed, instead of the order silently vanishing. An error is any value with an Error method that returns a message. errors dot New makes a simple one, and fmt dot Errorf makes one with details filled in.</div>
+<div class="go-run" data-k="basic"><div class="pl-h"><span>basic.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var ErrTooYoung = errors.New(&quot;too young to vote&quot;)</span>
+<span class="ln"></span>
+<span class="ln">func canVote(ageText string) (bool, error) {</span>
+<span class="ln">	age, err := strconv.Atoi(ageText)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return false, fmt.Errorf(&quot;reading age %q: %w&quot;, ageText, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if age &lt; 18 {</span>
+<span class="ln">		return false, ErrTooYoung</span>
+<span class="ln">	}</span>
+<span class="ln">	return true, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, in := range []string{&quot;21&quot;, &quot;15&quot;, &quot;abc&quot;} {</span>
+<span class="ln">		ok, err := canVote(in)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			fmt.Println(&quot;error:&quot;, err)</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Println(in, &quot;can vote:&quot;, ok)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A sentinel error: one shared value callers can compare against. Names start with Err.</li><li><b>Line 13</b> Check the error at once. This pattern is the heart of Go.</li><li><b>Line 14</b> Add context with %w so the original error is kept inside.</li><li><b>Line 19</b> nil means success.</li><li><b>Line 25</b> Handle it and move on.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>21 can vote: true
+error: too young to vote
+error: reading age &quot;abc&quot;: strconv.Atoi: parsing &quot;abc&quot;: invalid syntax</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;age&quot;,&quot;21&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;age&quot;,&quot;21&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;age&quot;,&quot;21&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;age&quot;,&quot;21&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;21\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;age&quot;,&quot;15&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;age&quot;,&quot;15&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;age&quot;,&quot;15&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;age&quot;,&quot;15&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;15\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Func:Atoi Num:abc Err:invalid syntax}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;canVote&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;age&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ageText&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Func:Atoi Num:abc Err:invalid syntax}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{s:too young to vote}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:113,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:113,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:113,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:113,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:113,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax err:0xc000379170}&quot;,&quot;&quot;],[&quot;in&quot;,&quot;\&quot;abc\&quot;&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;21 can vote: true\nerror: too young to vote\nerror: reading age \&quot;abc\&quot;: strconv.Atoi: parsing \&quot;abc\&quot;: invalid syntax\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-errors/basic.go" download>Download basic.go</a><span>Run it with <code>go run basic.go</code></span></div></div>
+<div class="note note-tip"><b>Remember</b><div>Error messages start with a small letter and have no full stop at the end, because they are often joined: "reading age: invalid syntax".</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="wrap" data-l="wrap" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Wrapping, errors.Is and errors.As</h2>
+<div class="vt-talk" hidden>As an error travels up through your functions, each layer adds a few words of context, like labels on a parcel moving through post offices. With the percent w verb the old error stays inside the new one, so you get a chain. errors dot Is walks down the chain looking for a particular error value. errors dot As walks down looking for a particular error type and fills in a variable, so you can read its fields. Try breaking the chain with percent v in the animation.</div>
+<div class="cvz" data-viz="goerrwrap"></div>
+<div class="go-run" data-k="wrap"><div class="pl-h"><span>wrap.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io/fs&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func openConfig(path string) error {</span>
+<span class="ln">	_, err := os.Open(path)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return fmt.Errorf(&quot;open config: %w&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func start() error {</span>
+<span class="ln">	if err := openConfig(&quot;/no/such/app.yaml&quot;); err != nil {</span>
+<span class="ln">		return fmt.Errorf(&quot;start server: %w&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	err := start()</span>
+<span class="ln">	fmt.Println(err)</span>
+<span class="ln">	fmt.Println(errors.Is(err, fs.ErrNotExist))</span>
+<span class="ln"></span>
+<span class="ln">	var pe *fs.PathError</span>
+<span class="ln">	if errors.As(err, &amp;pe) {</span>
+<span class="ln">		fmt.Println(&quot;op:&quot;, pe.Op, &quot;path:&quot;, pe.Path)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(errors.Unwrap(errors.Unwrap(err)) == pe)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> os.Open fails with a *fs.PathError that wraps fs.ErrNotExist.</li><li><b>Line 13</b> First layer of context.</li><li><b>Line 20</b> Second layer.</li><li><b>Line 27</b> Is looks through every layer for fs.ErrNotExist.</li><li><b>Line 29</b> As finds the first error of type *fs.PathError and stores it in pe.</li><li><b>Line 33</b> Unwrap peels one layer at a time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>start server: open config: open /no/such/app.yaml: no such file or directory
+true
+op: open path: /no/such/app.yaml
+true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;openConfig&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;path&quot;,&quot;\&quot;/no/such/app.yaml\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:19,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;openConfig&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;],[&quot;path&quot;,&quot;\&quot;/no/such/app.yaml\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:19,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;openConfig&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;],[&quot;path&quot;,&quot;\&quot;/no/such/app.yaml\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:19,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;start&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:open config: open /no/such/app.yaml: no such file or directory err:0xc00036b6b0}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:77,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:77,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:82,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:82,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:82,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:82,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:115,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:115,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:115,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:120,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;],[&quot;pe&quot;,&quot;&amp;{Op:open Path:/no/such/app.yaml Err:no such file or directory}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:120,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:120,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{msg:start server: open config: open /no/such/app.yaml: no such file or directory err:0...&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;start server: open config: open /no/such/app.yaml: no such file or directory\ntrue\nop: open path: /no/such/app.yaml\ntrue\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-errors/wrap.go" download>Download wrap.go</a><span>Run it with <code>go run wrap.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Use it to</th></tr></thead><tbody><tr><td><code>fmt.Errorf("ctx: %w", err)</code></td><td>Add context and keep the cause</td></tr><tr><td><code>errors.Is(err, target)</code></td><td>Ask: is this, or does it wrap, that value</td></tr><tr><td><code>errors.As(err, &target)</code></td><td>Get an error of a certain type out of the chain</td></tr><tr><td><code>errors.AsType[*fs.PathError](err)</code> (Go 1.26)</td><td>Same as As, with generics: returns the value and ok</td></tr><tr><td><code>errors.Join(e1, e2)</code> (Go 1.20)</td><td>Combine several errors into one</td></tr><tr><td><code>errors.Unwrap(err)</code></td><td>Get the next error in the chain</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="custom" data-l="custom" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Your own error types</h2>
+<div class="vt-talk" hidden>When callers need more than a message, make your own error type: a struct with fields and an Error method. For example a form check can report which field was wrong and why. Callers then use errors dot As to get the struct back. To report several problems at once, collect them and use errors dot Join. The joined error prints each one on its own line, and errors dot Is still finds any of them.</div>
+<div class="go-run" data-k="custom"><div class="pl-h"><span>custom.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type FieldError struct {</span>
+<span class="ln">	Field  string</span>
+<span class="ln">	Reason string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (e *FieldError) Error() string {</span>
+<span class="ln">	return e.Field + &quot;: &quot; + e.Reason</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func validate(name string, age int) error {</span>
+<span class="ln">	var errs []error</span>
+<span class="ln">	if name == &quot;&quot; {</span>
+<span class="ln">		errs = append(errs, &amp;FieldError{&quot;name&quot;, &quot;must not be empty&quot;})</span>
+<span class="ln">	}</span>
+<span class="ln">	if age &lt; 0 {</span>
+<span class="ln">		errs = append(errs, &amp;FieldError{&quot;age&quot;, &quot;must not be negative&quot;})</span>
+<span class="ln">	}</span>
+<span class="ln">	return errors.Join(errs...)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(validate(&quot;Asha&quot;, 9) == nil)</span>
+<span class="ln">	err := validate(&quot;&quot;, -1)</span>
+<span class="ln">	fmt.Println(err)</span>
+<span class="ln">	var fe *FieldError</span>
+<span class="ln">	if errors.As(err, &amp;fe) {</span>
+<span class="ln">		fmt.Println(&quot;first bad field:&quot;, fe.Field)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> A custom error type with useful fields.</li><li><b>Line 13</b> The Error method makes *FieldError an error.</li><li><b>Line 25</b> errors.Join returns nil when the list is empty.</li><li><b>Line 30</b> Two problems, printed on two lines.</li><li><b>Line 32</b> As finds the first *FieldError inside the joined error.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>true
+name: must not be empty
+age: must not be negative
+first bad field: name</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner could not run it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-errors/custom.go" download>Download custom.go</a><span>Run it with <code>go run custom.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="panic" data-l="panic" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>When to panic</h2>
+<div class="vt-talk" hidden>Errors are for things that can go wrong in normal life: a missing file, a bad password, a network that is down. Panic is for bugs, situations that should never happen if the code is right, like an index past the end of a slice. A panic stops the goroutine and, unless something recovers it, the whole program. Libraries should return errors and almost never panic. Servers often add a recover at the top of each request so one bad request cannot bring down the whole site.</div>
+<div class="vs"><div class="vs-h">Error against panic</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Return an error</th><th>Panic</th></tr></thead><tbody><tr><td>Expected in real use</td><td>Yes: missing file, bad input, timeout</td><td>No</td></tr><tr><td>Caller can fix or retry</td><td>Yes</td><td>Usually not</td></tr><tr><td>Examples</td><td>os.Open, strconv.Atoi, http.Get</td><td>nil map write, index out of range, regexp.MustCompile on a bad pattern</td></tr><tr><td>Library code</td><td>Almost always</td><td>Only for programmer mistakes</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Return errors, and keep panics for bugs.</p></div>
+<div class="go-run" data-k="must"><div class="pl-h"><span>must.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;regexp&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var pinRe = regexp.MustCompile(`^[0-9]{6}$`)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(pinRe.MatchString(&quot;411001&quot;), pinRe.MatchString(&quot;41100A&quot;))</span>
+<span class="ln"></span>
+<span class="ln">	_, err := regexp.Compile(`[a-`)</span>
+<span class="ln">	fmt.Println(err != nil)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> Must functions panic on error. Fine for patterns fixed in the code, checked when the program starts.</li><li><b>Line 13</b> For patterns that come from users, use Compile and handle the error.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>true false
+true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Code:missing closing ] Expr:[a-}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Code:missing closing ] Expr:[a-}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;err&quot;,&quot;&amp;{Code:missing closing ] Expr:[a-}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;true false\ntrue\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-errors/must.go" download>Download must.go</a><span>Run it with <code>go run must.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Return an error, check if err != nil, print it.</p></div><div class="ld-p" data-ld="college" hidden><p>Wrap with %w, use errors.Is and errors.As, write sentinel errors.</p></div><div class="ld-p" data-ld="masters" hidden><p>Custom error types, errors.Join, AsType, handling each error once (either log it or return it, not both).</p></div><div class="ld-p" data-ld="research" hidden><p>Designing an error API for a library, stack traces with structured logging, and turning errors into HTTP status codes at the edge.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Check errors.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Wrap and inspect them.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design errors for others.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Safe division</b></div><div class="go-task-t"><p>Write <code>div(a, b int) (int, error)</code> that returns the error <code>division by zero</code> when b is 0. The program should print <code>5 &lt;nil&gt;</code> and then <code>0 division by zero</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>5 &lt;nil&gt;
+0 division by zero</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func div(a, b int) (int, error) {</span>
+<span class="ln">	return a / b, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(div(10, 2))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Check b == 0 first and return errors.New.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func div(a, b int) (int, error) {</span>
+<span class="ln">	if b == 0 {</span>
+<span class="ln">		return 0, errors.New(&quot;division by zero&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return a / b, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(div(10, 2))</span>
+<span class="ln">	fmt.Println(div(1, 0))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Errors are values</b>: return them last, check them at once, nil means success.</li><li><b>Context</b>: fmt.Errorf with %w wraps the cause. Messages are lower case without a full stop.</li><li><b>Inspect</b>: errors.Is for values, errors.As or AsType (1.26) for types, Unwrap for one layer.</li><li><b>Custom types and Join</b> carry details and several problems at once.</li><li><b>Panic</b> only for bugs. Libraries return errors.</li></ol><p class="rc-next"><b>Next:</b> Data 3.1: generics.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-interfaces.html" data-topic="go-interfaces"><small>Previous topic</small><b>Interfaces</b></a><a class="next" href="./go-generics.html" data-topic="go-generics"><small>Next topic</small><b>Generics</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-errors", "topic": "go-errors", "subject": "golang", "title": "Errors", "codes": {}, "quiz": [{"lv": "e", "q": "What does a nil error mean?", "o": ["Something failed", "Success", "Unknown", "The function panicked"], "a": 1, "hint": "No error.", "why": "nil error means all went well."}, {"lv": "e", "q": "Which verb in fmt.Errorf keeps the original error inside?", "o": ["%v", "%w", "%s", "%e"], "a": 1, "hint": "w for wrap.", "why": "%w wraps, %v only copies the text."}, {"lv": "e", "q": "Where does the error usually go in a result list?", "o": ["First", "Last", "Middle", "In a global"], "a": 1, "hint": "Convention.", "why": "(value, error)."}, {"lv": "e", "q": "What is a sentinel error?", "o": ["A panic", "A shared error value callers compare against, like io.EOF", "A log line", "A goroutine"], "a": 1, "hint": "Named value.", "why": "var ErrX = errors.New(...)."}, {"lv": "m", "q": "Which function finds a value anywhere in a wrapped chain?", "o": ["errors.As", "errors.Is", "errors.Unwrap", "=="], "a": 1, "hint": "Is for values.", "why": "errors.Is walks the chain."}, {"lv": "m", "q": "Which function pulls out an error of a certain type?", "o": ["errors.Is", "errors.As", "errors.New", "fmt.Errorf"], "a": 1, "hint": "As for types.", "why": "It fills the target variable."}, {"lv": "m", "q": "What does errors.Join return for an empty list?", "o": ["An empty error", "nil", "It panics", "\"no errors\""], "a": 1, "hint": "Nothing joined.", "why": "Join of no non nil errors is nil."}, {"lv": "m", "q": "Why use %w and not %v when adding context?", "o": ["Faster", "So callers can still find the cause with errors.Is and As", "Prettier text", "Required by the compiler"], "a": 1, "hint": "Keep the chain.", "why": "%v breaks it."}, {"lv": "h", "q": "What does errors.AsType[*fs.PathError](err) return (Go 1.26)?", "o": ["bool only", "The *fs.PathError and an ok bool", "An error", "A slice"], "a": 1, "hint": "Generic As.", "why": "It returns the typed value and whether it was found."}, {"lv": "h", "q": "Should a library panic on a missing file?", "o": ["Yes", "No, return an error", "Only on Windows", "Only in tests"], "a": 1, "hint": "Expected failure.", "why": "Missing files are normal life."}, {"lv": "x", "q": "Interview: what is wrong with logging an error and also returning it?", "o": ["Nothing", "The same failure is reported several times up the stack, which floods logs", "It panics", "It loses the error"], "a": 1, "hint": "Handle once.", "why": "Either handle it (log) or return it with context."}], "calc": [{"lv": "e", "q": "canVote is called with \"21\", \"15\" and \"abc\". How many calls return an error?", "ans": "2", "hint": "15 is too young, abc is not a number.", "steps": ["\"21\" works.", "\"15\" gives ErrTooYoung.", "\"abc\" gives a parse error.", "<span class=\"eq\">2 errors<\/span>"]}, {"lv": "e", "q": "start wraps openConfig which wraps the os.Open error. How many fmt.Errorf layers?", "ans": "2", "hint": "Count the wraps.", "steps": ["open config: one.", "start server: two.", "<span class=\"eq\">2 layers<\/span>"]}, {"lv": "m", "q": "In the wrap program, how many errors are in the chain from start() down to fs.ErrNotExist inclusive?", "ans": "4", "hint": "Count each link.", "steps": ["start server.", "open config.", "*fs.PathError, then fs.ErrNotExist.", "<span class=\"eq\">4 errors<\/span>"]}, {"lv": "m", "q": "validate(\"\", -1) joins how many errors?", "ans": "2", "hint": "Both checks fail.", "steps": ["name is empty.", "age is negative.", "<span class=\"eq\">2 errors<\/span>"]}, {"lv": "h", "q": "A function is called 1000 times and fails 2 percent of the time. How many errors to handle?", "ans": "20", "hint": "Rate times calls.", "steps": ["2 / 100.", "&times; 1000.", "<span class=\"eq\">20<\/span>"]}, {"lv": "h", "q": "A request passes through 5 layers and each both logs and returns the error. How many log lines for one failure?", "ans": "5", "hint": "Once per layer.", "steps": ["Every layer logs.", "5 layers.", "<span class=\"eq\">5 lines instead of 1<\/span>"]}], "assign": [], "must": [["Errors are values", "Return (value, error). Check if err != nil at once. nil is success."], ["Make them", "errors.New for fixed text, fmt.Errorf with %w to add context. Lower case, no full stop."], ["Inspect", "errors.Is for values, errors.As and AsType (Go 1.26) for types, Unwrap for one layer, Join for many."], ["Custom", "A struct with Error() string. Use pointer receivers and errors.As to read fields."], ["Panic", "Only for bugs and Must helpers at start up. Handle each error once."]], "summary": "<p>Go treats errors as ordinary values. Wrap them with context, inspect them with Is and As, and save panics for real bugs.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

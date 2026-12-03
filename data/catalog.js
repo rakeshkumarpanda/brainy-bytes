@@ -14050,6 +14050,91 @@ function goDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-d2", title: "Types and behaviour", emoji: "2", step: 2, part: "data", level: "Intermediate", blurb: "Structs, pointers, methods, interfaces and errors.", topics: [
+      { id: "go-structs", title: "Structs, pointers and methods", emoji: "2.1", page: "content/golang/go-structs.html",
+        summary: "Structs, pointers, value and pointer receivers, embedding and tags.",
+        keywords: ["struct", "pointer", "method", "receiver", "embedding"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "structs", title: "Structs: your own types", emoji: "", group: "Lesson", keywords: ["struct", "fields", "struct literal", "zero value struct", "anonymous struct", "struct comparison", "%+v"] },
+        { id: "pointers", title: "Pointers: the address of a value", emoji: "", group: "Lesson", keywords: ["pointer", "address", "&", "*", "dereference", "new", "new(expr)", "Go 1.26", "nil pointer"] },
+        { id: "methods", title: "Methods: functions that belong to a type", emoji: "", group: "Lesson", keywords: ["method", "receiver", "value receiver", "pointer receiver", "constructor", "NewX", "method set"] },
+        { id: "embed", title: "Embedding: reuse by composition", emoji: "", group: "Lesson", keywords: ["embedding", "promoted fields", "promoted methods", "composition", "no inheritance"] },
+        { id: "tags", title: "Struct tags and memory layout", emoji: "", group: "Lesson", keywords: ["struct tags", "json tags", "omitempty", "padding", "alignment", "unsafe.Sizeof"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "bank account"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-interfaces", title: "Interfaces", emoji: "2.2", page: "content/golang/go-interfaces.html",
+        summary: "Interfaces, interface values, the nil trap, type switches and io interfaces.",
+        keywords: ["interface", "any", "type switch", "Stringer", "io.Reader"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Interfaces: what a thing can do", emoji: "", group: "Lesson", keywords: ["interface", "implicit implementation", "method set", "polymorphism", "duck typing"] },
+        { id: "inside", title: "Inside an interface value", emoji: "", group: "Lesson", keywords: ["interface value", "dynamic type", "nil interface", "typed nil", "nil error gotcha"] },
+        { id: "assert", title: "Type assertions, type switches and any", emoji: "", group: "Lesson", keywords: ["type assertion", "comma ok", "type switch", "any", "empty interface", "%T"] },
+        { id: "std", title: "Interfaces you meet every day", emoji: "", group: "Lesson", keywords: ["fmt.Stringer", "io.Reader", "io.Writer", "io.Copy", "error interface", "accept interfaces return structs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "speaker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-errors", title: "Errors", emoji: "2.3", page: "content/golang/go-errors.html",
+        summary: "Errors as values, wrapping, Is, As, AsType, Join, custom types and panic rules.",
+        keywords: ["error", "errors.Is", "errors.As", "%w", "panic"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "values", title: "Errors are values", emoji: "", group: "Lesson", keywords: ["error", "errors.New", "fmt.Errorf", "if err != nil", "sentinel error", "error handling"] },
+        { id: "wrap", title: "Wrapping, errors.Is and errors.As", emoji: "", group: "Lesson", keywords: ["wrapping", "%w", "errors.Is", "errors.As", "errors.AsType", "errors.Unwrap", "fs.ErrNotExist", "PathError"] },
+        { id: "custom", title: "Your own error types", emoji: "", group: "Lesson", keywords: ["custom error", "error type", "errors.Join", "validation errors"] },
+        { id: "panic", title: "When to panic", emoji: "", group: "Lesson", keywords: ["panic", "recover", "MustCompile", "error versus panic", "programmer error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe division"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-d3", title: "Generic code and iteration", emoji: "3", step: 3, part: "data", level: "Advanced", blurb: "Generics, generic methods and iterators.", topics: [
+      { id: "go-generics", title: "Generics", emoji: "3.1", page: "content/golang/go-generics.html",
+        summary: "Type parameters, constraints, generic types and Go 1.27 generic methods.",
+        keywords: ["generics", "type parameter", "constraint", "comparable", "generic methods"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why generics", emoji: "", group: "Lesson", keywords: ["generics", "type parameter", "Go 1.18", "cmp.Ordered", "type inference", "type argument"] },
+        { id: "constraints", title: "Constraints and type sets", emoji: "", group: "Lesson", keywords: ["constraint", "type set", "~", "underlying type", "comparable", "any", "union"] },
+        { id: "types", title: "Generic types", emoji: "", group: "Lesson", keywords: ["generic type", "generic struct", "Stack", "Pair", "zero value of T"] },
+        { id: "methods127", title: "Generic methods (Go 1.27)", emoji: "", group: "Lesson", keywords: ["generic methods", "Go 1.27", "method type parameters", "Map method"] },
+        { id: "when", title: "When to use generics", emoji: "", group: "Lesson", keywords: ["when to use generics", "generics versus interfaces", "GC shape stenciling", "dictionaries"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Filter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-iter", title: "Iterators and range over functions", emoji: "3.2", page: "content/golang/go-iter.html",
+        summary: "Range over functions, yield, iter.Seq, library iterators and custom iterators.",
+        keywords: ["iterator", "yield", "iter.Seq", "range over func", "slices.Collect"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Range over a function", emoji: "", group: "Lesson", keywords: ["iterator", "range over func", "yield", "Go 1.23", "push iterator", "break"] },
+        { id: "seq", title: "iter.Seq and the ready made iterators", emoji: "", group: "Lesson", keywords: ["iter.Seq", "iter.Seq2", "slices.All", "slices.Collect", "maps.Keys", "strings.Lines", "SplitSeq", "Go 1.24"] },
+        { id: "write", title: "Writing your own iterators", emoji: "", group: "Lesson", keywords: ["custom iterator", "All method", "Filter", "lazy sequence", "infinite iterator", "iter.Pull"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "squares iterator"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

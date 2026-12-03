@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interfaces · Go Programming</title>
+<meta name="description" content="Go interfaces, implicit implementation, interface value, dynamic type, nil interface, typed nil, type assertion, type switch, any, empty interface, fmt.Stringer, io.Reader, io.Writer, io.Copy, compile time interface check">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=data">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=data" target="_top">Go Programming</a><span>›</span><span>Data, types and errors</span><span>›</span><span>Step 2: Types and behaviour</span><span>›</span><span>Interfaces</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Intermediate</div>
+    <h1>Interfaces</h1>
+    <p class="lead">Write code that works with many types: implicit interfaces, what an interface value holds, the nil trap, type switches, any, and the io and fmt interfaces.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-interfaces" data-topic="cheatsheet" data-h="go-interfaces">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Interfaces: what a thing can do</span></a></li><li><a href="#inside" data-l="inside"><span class="n">2</span><span class="t">Inside an interface value</span></a></li><li><a href="#assert" data-l="assert"><span class="n">3</span><span class="t">Type assertions, type switches and any</span></a></li><li><a href="#std" data-l="std"><span class="n">4</span><span class="t">Interfaces you meet every day</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Interfaces: what a thing can do</h2>
+<div class="vt-talk" hidden>An interface lists methods, and any type that has those methods fits it. Think of a phone charger socket. The socket does not care which brand of phone you plug in, only that the plug has the right shape. In Go you never write that a type implements an interface. If the methods are there, it fits, and the compiler checks it for you. This lets you write one function that works with many types, such as a total area function for circles and squares.</div>
+<div class="go-run" data-k="shapes"><div class="pl-h"><span>shapes.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;math&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Shape interface {</span>
+<span class="ln">	Area() float64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Circle struct{ R float64 }</span>
+<span class="ln">type Square struct{ S float64 }</span>
+<span class="ln"></span>
+<span class="ln">func (c Circle) Area() float64 { return math.Pi * c.R * c.R }</span>
+<span class="ln">func (s Square) Area() float64 { return s.S * s.S }</span>
+<span class="ln"></span>
+<span class="ln">func total(shapes []Shape) float64 {</span>
+<span class="ln">	sum := 0.0</span>
+<span class="ln">	for _, s := range shapes {</span>
+<span class="ln">		sum += s.Area()</span>
+<span class="ln">	}</span>
+<span class="ln">	return sum</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	all := []Shape{Circle{R: 1}, Square{S: 2}, Square{S: 3}}</span>
+<span class="ln">	fmt.Printf(&quot;%.2f\n&quot;, total(all))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Shape is any type with an Area method returning float64.</li><li><b>Line 16</b> Circle has Area, so it is a Shape. No implements keyword.</li><li><b>Line 19</b> total works for every Shape, even ones written later.</li><li><b>Line 22</b> The right Area method is picked at run time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>16.14</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;all&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;c&quot;,&quot;{R:1}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;16.14\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/shapes.go" download>Download shapes.go</a><span>Run it with <code>go run shapes.go</code></span></div></div>
+<div class="note note-tip"><b>Remember</b><div>Keep interfaces small. The most useful ones in the standard library have one or two methods: io.Reader, io.Writer, fmt.Stringer, error.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inside" data-l="inside" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Inside an interface value</h2>
+<div class="vt-talk" hidden>An interface variable holds two things: which concrete type is inside, and the value itself, or a pointer to it. When you call a method, Go uses the type part to find the right method. An interface is nil only when both parts are empty. This explains the most famous Go puzzle: a nil pointer put into an interface is not a nil interface, because the type part is filled in. Pick a nil Circle pointer in the animation to see it.</div>
+<div class="cvz" data-viz="goiface"></div>
+<div class="go-run" data-k="nilerr"><div class="pl-h"><span>nilerr.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type MyErr struct{}</span>
+<span class="ln"></span>
+<span class="ln">func (e *MyErr) Error() string { return &quot;my error&quot; }</span>
+<span class="ln"></span>
+<span class="ln">func check(fail bool) error {</span>
+<span class="ln">	var p *MyErr</span>
+<span class="ln">	if fail {</span>
+<span class="ln">		p = &amp;MyErr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return p</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func checkFixed(fail bool) error {</span>
+<span class="ln">	if fail {</span>
+<span class="ln">		return &amp;MyErr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(check(false) == nil)</span>
+<span class="ln">	fmt.Println(checkFixed(false) == nil)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> A typed nil pointer.</li><li><b>Line 14</b> Returning it as error fills the type part with *MyErr.</li><li><b>Line 20</b> Return a plain nil for success.</li><li><b>Line 24</b> false: the interface holds (*MyErr, nil), which is not nil.</li><li><b>Line 25</b> true: both parts are empty.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>false
+true</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/nilerr.go" download>Download nilerr.go</a><span>Run it with <code>go run nilerr.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="assert" data-l="assert" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Type assertions, type switches and any</h2>
+<div class="vt-talk" hidden>Sometimes you need the concrete value back out of an interface. A type assertion asks: is it really a Circle? With the comma ok form you get a yes or no instead of a panic. A type switch checks several types in one go, like sorting parcels by their label. The empty interface, written any, has no methods, so every type fits it. It is useful for things like fmt dot Println, but you lose type safety, so use it sparingly.</div>
+<div class="go-run" data-k="switch"><div class="pl-h"><span>switch.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func describe(v any) string {</span>
+<span class="ln">	switch x := v.(type) {</span>
+<span class="ln">	case int:</span>
+<span class="ln">		return fmt.Sprint(&quot;int doubled is &quot;, x*2)</span>
+<span class="ln">	case string:</span>
+<span class="ln">		return &quot;string of length &quot; + fmt.Sprint(len(x))</span>
+<span class="ln">	case []int:</span>
+<span class="ln">		return fmt.Sprint(&quot;slice with &quot;, len(x), &quot; items&quot;)</span>
+<span class="ln">	case nil:</span>
+<span class="ln">		return &quot;nothing&quot;</span>
+<span class="ln">	default:</span>
+<span class="ln">		return fmt.Sprintf(&quot;something else: %T&quot;, x)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(describe(21))</span>
+<span class="ln">	fmt.Println(describe(&quot;Go&quot;))</span>
+<span class="ln">	fmt.Println(describe([]int{1, 2}))</span>
+<span class="ln">	fmt.Println(describe(nil))</span>
+<span class="ln">	fmt.Println(describe(2.5))</span>
+<span class="ln"></span>
+<span class="ln">	var v any = &quot;hello&quot;</span>
+<span class="ln">	s, ok := v.(string)</span>
+<span class="ln">	n, ok2 := v.(int)</span>
+<span class="ln">	fmt.Println(s, ok, n, ok2)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> any is another name for interface{}: every type fits.</li><li><b>Line 6</b> A type switch. In each case x has the type of that case.</li><li><b>Line 15</b> %T prints the dynamic type.</li><li><b>Line 27</b> Assertion with comma ok: s = "hello", ok = true.</li><li><b>Line 28</b> Wrong type: n = 0 and ok2 = false. Without ok it would panic.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>int doubled is 42
+string of length 2
+slice with 2 items
+nothing
+something else: float64
+hello true 0 false</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;v&quot;,&quot;21&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;21&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;21&quot;,&quot;&quot;],[&quot;x&quot;,&quot;21&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;Go\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;v&quot;,&quot;[1 2]&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:37,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;describe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;v&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:64,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;v&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;ok2&quot;,&quot;false&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;ok2&quot;,&quot;false&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:107,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;ok2&quot;,&quot;false&quot;,&quot;&quot;],[&quot;s&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:107,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:107,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;v&quot;,&quot;\&quot;hello\&quot;&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;int doubled is 42\nstring of length 2\nslice with 2 items\nnothing\nsomething else: float64\nhello true 0 false\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/switch.go" download>Download switch.go</a><span>Run it with <code>go run switch.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="std" data-l="std" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Interfaces you meet every day</h2>
+<div class="vt-talk" hidden>The standard library is built on a few tiny interfaces. Anything with a String method is a fmt dot Stringer, and fmt uses it when printing. Anything with Read is an io dot Reader: a file, a network connection, a string, a zip stream. Anything with Write is an io dot Writer. Because so many types fit these, you can plug them together like pipes. Your own types can join in just by adding the right method.</div>
+<div class="go-run" data-k="stringer"><div class="pl-h"><span>stringer.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Temp float64</span>
+<span class="ln"></span>
+<span class="ln">func (t Temp) String() string {</span>
+<span class="ln">	return fmt.Sprintf(&quot;%.1f°C&quot;, float64(t))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Upper struct{ w io.Writer }</span>
+<span class="ln"></span>
+<span class="ln">func (u Upper) Write(p []byte) (int, error) {</span>
+<span class="ln">	return u.w.Write([]byte(strings.ToUpper(string(p))))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(Temp(36.6))</span>
+<span class="ln"></span>
+<span class="ln">	r := strings.NewReader(&quot;hello from a reader\n&quot;)</span>
+<span class="ln">	io.Copy(Upper{w: os.Stdout}, r)</span>
+<span class="ln"></span>
+<span class="ln">	var _ io.Writer = Upper{}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> Temp has String(), so fmt prints it nicely.</li><li><b>Line 18</b> Upper is an io.Writer that wraps another Writer.</li><li><b>Line 26</b> io.Copy reads from any Reader and writes to any Writer.</li><li><b>Line 28</b> A compile time check that Upper satisfies io.Writer.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>36.6°C
+HELLO FROM A READER</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/stringer.go" download>Download stringer.go</a><span>Run it with <code>go run stringer.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Interface</th><th>Method</th><th>Who has it</th></tr></thead><tbody><tr><td>error</td><td><code>Error() string</code></td><td>every error value</td></tr><tr><td>fmt.Stringer</td><td><code>String() string</code></td><td>time.Duration, net.IP, your types</td></tr><tr><td>io.Reader</td><td><code>Read(p []byte) (n int, err error)</code></td><td>os.File, net.Conn, strings.Reader, http request body</td></tr><tr><td>io.Writer</td><td><code>Write(p []byte) (n int, err error)</code></td><td>os.Stdout, bytes.Buffer, http.ResponseWriter</td></tr><tr><td>sort.Interface</td><td><code>Len, Less, Swap</code></td><td>anything sort.Sort can sort</td></tr><tr><td>http.Handler</td><td><code>ServeHTTP(w, r)</code></td><td>every web handler</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>A common guideline is: accept interfaces, return concrete types. Functions that take an io.Reader work with files, network data and test strings alike.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Define an interface and pass different types to one function.</p></div><div class="ld-p" data-ld="college" hidden><p>Type assertions, type switches, any, Stringer, Reader and Writer.</p></div><div class="ld-p" data-ld="masters" hidden><p>Small interfaces defined where they are used, the typed nil trap, compile time checks, interface embedding such as io.ReadWriter.</p></div><div class="ld-p" data-ld="research" hidden><p>Method tables (itabs) and the cost of dynamic calls, devirtualisation by the compiler, and how interfaces enable mocks in tests.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Use interfaces.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Design small ones.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Know their cost and traps.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Animals that speak</b></div><div class="go-task-t"><p>Make <code>Dog</code> and <code>Cat</code> fit <code>Speaker</code> so the program prints <code>Woof</code> then <code>Meow</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>Woof
+Meow</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Speaker interface {</span>
+<span class="ln">	Speak() string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Dog struct{}</span>
+<span class="ln">type Cat struct{}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;add the methods&quot;)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Give each type a Speak method, then loop over a []Speaker.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Speaker interface {</span>
+<span class="ln">	Speak() string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Dog struct{}</span>
+<span class="ln">type Cat struct{}</span>
+<span class="ln"></span>
+<span class="ln">func (Dog) Speak() string { return &quot;Woof&quot; }</span>
+<span class="ln">func (Cat) Speak() string { return &quot;Meow&quot; }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, s := range []Speaker{Dog{}, Cat{}} {</span>
+<span class="ln">		fmt.Println(s.Speak())</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Interfaces</b> list methods. Any type with those methods fits, with no keyword.</li><li><b>Inside</b>: a type part and a value part. nil only when both are empty, so return plain nil errors.</li><li><b>Assertions</b>: v.(T) with comma ok, and type switches for several types. any accepts everything.</li><li><b>Everyday interfaces</b>: error, Stringer, io.Reader, io.Writer, http.Handler.</li><li><b>Design</b>: keep them small, accept interfaces, return concrete types.</li></ol><p class="rc-next"><b>Next:</b> Data 2.3: errors.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-structs.html" data-topic="go-structs"><small>Previous topic</small><b>Structs and methods</b></a><a class="next" href="./go-errors.html" data-topic="go-errors"><small>Next topic</small><b>Errors</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-interfaces", "topic": "go-interfaces", "subject": "golang", "title": "Interfaces", "codes": {}, "quiz": [{"lv": "e", "q": "How does a type implement an interface in Go?", "o": ["implements keyword", "By having all the methods", "By embedding it", "By registering it"], "a": 1, "hint": "Implicit.", "why": "Having the methods is enough."}, {"lv": "e", "q": "Which type does every value satisfy?", "o": ["error", "any", "Stringer", "object"], "a": 1, "hint": "No methods.", "why": "any is interface{} with no methods."}, {"lv": "e", "q": "What method makes a type an error?", "o": ["String()", "Error() string", "Err()", "Fail()"], "a": 1, "hint": "One method.", "why": "The error interface has Error() string."}, {"lv": "e", "q": "What does fmt use if your type has String() string?", "o": ["Nothing", "It prints the String() result", "It panics", "It prints the address"], "a": 1, "hint": "Stringer.", "why": "fmt checks for the Stringer interface."}, {"lv": "m", "q": "v holds \"hi\". What does n, ok := v.(int) give?", "o": ["panic", "0 and false", "\"hi\" and true", "compile error"], "a": 1, "hint": "comma ok.", "why": "A failed assertion with ok gives the zero value and false."}, {"lv": "m", "q": "And n := v.(int) without ok?", "o": ["0", "It panics", "false", "nil"], "a": 1, "hint": "No safety net.", "why": "interface conversion panic."}, {"lv": "m", "q": "A function returns a nil *MyErr as error. Is the result == nil?", "o": ["Yes", "No, the type part is set", "Only on Linux", "It panics"], "a": 1, "hint": "Typed nil.", "why": "Return a plain nil instead."}, {"lv": "m", "q": "What does io.Copy need?", "o": ["Two files", "A Writer and a Reader", "Two strings", "A channel"], "a": 1, "hint": "Interfaces.", "why": "Any Writer and any Reader."}, {"lv": "h", "q": "What does var _ io.Writer = Upper{} do?", "o": ["Allocates a writer", "Checks at compile time that Upper satisfies io.Writer", "Nothing", "Writes to stdout"], "a": 1, "hint": "Assertion trick.", "why": "Compilation fails if the method is missing."}, {"lv": "h", "q": "A method with a pointer receiver. Does T (not *T) satisfy the interface?", "o": ["Yes", "No, only *T has that method in its method set", "Only if T is small", "Only with any"], "a": 1, "hint": "Method sets.", "why": "The method set of T has only value receiver methods."}, {"lv": "x", "q": "Interview: why does Go prefer small interfaces defined by the user of a type?", "o": ["Speed only", "They are easy to satisfy and to mock, and avoid big shared contracts", "They compile faster", "Large ones are illegal"], "a": 1, "hint": "The bigger the interface, the weaker the abstraction.", "why": "A Go proverb."}], "calc": [{"lv": "e", "q": "Total area of Square{2} and Square{3}?", "ans": "13", "hint": "Side squared.", "steps": ["4.", "9.", "<span class=\"eq\">4 + 9 = 13<\/span>"]}, {"lv": "e", "q": "describe(21) doubles the int. What number does it print?", "ans": "42", "hint": "x * 2.", "steps": ["x = 21.", "21 &times; 2.", "<span class=\"eq\">42<\/span>"]}, {"lv": "m", "q": "Circle{1} plus Square{2} plus Square{3}, to 2 decimals?", "ans": "16.14", "hint": "pi + 4 + 9.", "steps": ["pi &times; 1 &times; 1 = 3.14159.", "4 + 9 = 13.", "<span class=\"eq\">16.14<\/span>"], "tol": 0.01}, {"lv": "m", "q": "How many words does an interface value use on a 64 bit machine?", "ans": "2", "hint": "Type and data.", "steps": ["One for the type (or method table).", "One for the data pointer.", "<span class=\"eq\">2 words<\/span>"]}, {"lv": "h", "q": "Bytes in an interface value on 64 bit?", "ans": "16", "hint": "2 words of 8.", "steps": ["Word = 8 bytes.", "2 words.", "<span class=\"eq\">16 bytes<\/span>"]}, {"lv": "h", "q": "A type switch has cases int, string, []int, nil, default. describe(2.5) hits which case number (1 = int)?", "ans": "5", "hint": "float64 is none of the first four.", "steps": ["Not int, string, []int or nil.", "default is the 5th.", "<span class=\"eq\">case 5<\/span>"]}], "assign": [], "must": [["Interfaces", "A set of methods. Types satisfy them implicitly. Keep them small."], ["Interface values", "Type part plus data part. nil only if both are nil. Return a plain nil error."], ["Getting the type back", "v.(T) with comma ok, and switch x := v.(type). any accepts every type."], ["Standard ones", "error, fmt.Stringer, io.Reader, io.Writer, sort.Interface, http.Handler."], ["Design", "Accept interfaces, return structs. var _ I = (*T)(nil) checks at compile time."]], "summary": "<p>An interface says what a value can do. Any type with the methods fits, and small interfaces like io.Reader let the whole library plug together.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

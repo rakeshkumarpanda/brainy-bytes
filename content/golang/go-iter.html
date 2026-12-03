@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterators and range over functions · Go Programming</title>
+<meta name="description" content="Go iterators, range over func, yield, iter.Seq, iter.Seq2, iter.Pull, slices.All, slices.Values, slices.Collect, slices.Sorted, maps.Keys, maps.Values, strings.Lines, strings.SplitSeq, Go 1.23, Go 1.24, lazy sequences">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=data">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=data" target="_top">Go Programming</a><span>›</span><span>Data, types and errors</span><span>›</span><span>Step 3: Generic code and iteration</span><span>›</span><span>Iterators</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Advanced</div>
+    <h1>Iterators and range over functions</h1>
+    <p class="lead">Loop over anything with for range: how yield works, iter.Seq and Seq2, the iterators in slices, maps and strings, and writing lazy iterators of your own.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-iter" data-topic="cheatsheet" data-h="go-iter">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Range over a function</span></a></li><li><a href="#seq" data-l="seq"><span class="n">2</span><span class="t">iter.Seq and the ready made iterators</span></a></li><li><a href="#write" data-l="write"><span class="n">3</span><span class="t">Writing your own iterators</span></a></li><li><a href="#levels" data-l="levels"><span class="n">4</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Range over a function</h2>
+<div class="vt-talk" hidden>Since Go 1.23, for range can loop over a function, not just over slices, maps and channels. Such a function is called an iterator. It takes one argument, a function named yield by convention, and calls yield once for each value. The body of your for loop becomes that yield function. When the loop body says break, yield returns false, and the iterator must stop at once. It is like a teacher handing out papers one by one, and stopping the moment a student says that is enough.</div>
+<div class="cvz" data-viz="goiter"></div>
+<div class="go-run" data-k="countdown"><div class="pl-h"><span>countdown.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func Countdown(n int) func(func(int) bool) {</span>
+<span class="ln">	return func(yield func(int) bool) {</span>
+<span class="ln">		for i := n; i &gt;= 1; i-- {</span>
+<span class="ln">			if !yield(i) {</span>
+<span class="ln">				return</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for v := range Countdown(5) {</span>
+<span class="ln">		if v == 2 {</span>
+<span class="ln">			break</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Println(v)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;lift off&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> Countdown returns an iterator: a function that takes yield.</li><li><b>Line 8</b> Hand each value to the loop. If yield returns false, stop.</li><li><b>Line 16</b> range calls the iterator. The loop body is the yield function.</li><li><b>Line 18</b> break makes yield return false.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>5
+4
+3
+lift off</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-iter/countdown.go" download>Download countdown.go</a><span>Run it with <code>go run countdown.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>If an iterator keeps calling yield after it returned false, the program panics. Always check the result of yield.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="seq" data-l="seq" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>iter.Seq and the ready made iterators</h2>
+<div class="vt-talk" hidden>The iter package gives names to the two common iterator shapes. iter dot Seq of V hands out one value at a time, and iter dot Seq2 of K and V hands out pairs, like index and value or key and value. The standard library now returns these in many places. slices dot All gives index and value, maps dot Keys gives the keys, and slices dot Collect turns any Seq back into a slice. Since Go 1.24 strings dot Lines and strings dot SplitSeq walk over text without building a big slice first.</div>
+<div class="go-run" data-k="stdlib"><div class="pl-h"><span>stdlib.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;maps&quot;</span>
+<span class="ln">	&quot;slices&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	prices := map[string]int{&quot;tea&quot;: 20, &quot;coffee&quot;: 35, &quot;juice&quot;: 50}</span>
+<span class="ln">	for _, k := range slices.Sorted(maps.Keys(prices)) {</span>
+<span class="ln">		fmt.Println(k, prices[k])</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	for i, v := range slices.All([]string{&quot;a&quot;, &quot;b&quot;}) {</span>
+<span class="ln">		fmt.Print(i, v, &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println()</span>
+<span class="ln"></span>
+<span class="ln">	text := &quot;line one\nline two\nline three\n&quot;</span>
+<span class="ln">	n := 0</span>
+<span class="ln">	for line := range strings.Lines(text) {</span>
+<span class="ln">		n++</span>
+<span class="ln">		fmt.Print(n, &quot;: &quot;, line)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	parts := slices.Collect(strings.SplitSeq(&quot;a,b,c&quot;, &quot;,&quot;))</span>
+<span class="ln">	fmt.Println(len(parts), parts)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> maps.Keys returns an iter.Seq[string]. slices.Sorted collects and sorts it.</li><li><b>Line 16</b> slices.All is an iter.Seq2[int, string]: index and value.</li><li><b>Line 23</b> strings.Lines (Go 1.24) yields each line with its newline.</li><li><b>Line 28</b> SplitSeq yields the parts one by one. Collect builds a slice.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>coffee 35
+juice 50
+tea 20
+0a 1b 
+1: line one
+2: line two
+3: line three
+3 [a b c]</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (undefined selector: slices.Sorted). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-iter/stdlib.go" download>Download stdlib.go</a><span>Run it with <code>go run stdlib.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Function</th><th>Gives</th></tr></thead><tbody><tr><td><code>slices.All(s)</code></td><td>iter.Seq2[int, E]: index and value</td></tr><tr><td><code>slices.Values(s)</code></td><td>iter.Seq[E]</td></tr><tr><td><code>slices.Backward(s)</code></td><td>iter.Seq2 from the end</td></tr><tr><td><code>slices.Collect(seq)</code>, <code>slices.Sorted(seq)</code></td><td>a new slice</td></tr><tr><td><code>maps.Keys(m)</code>, <code>maps.Values(m)</code>, <code>maps.All(m)</code></td><td>iterators over a map</td></tr><tr><td><code>maps.Collect(seq2)</code></td><td>a new map</td></tr><tr><td><code>strings.Lines</code>, <code>SplitSeq</code>, <code>FieldsSeq</code> (Go 1.24)</td><td>text pieces without a slice</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="write" data-l="write" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Writing your own iterators</h2>
+<div class="vt-talk" hidden>Your own types can offer iterators too. A method named All that returns an iter dot Seq lets people loop over your collection with a plain for range, without knowing how it is stored inside. Iterators can also be chained: a Filter takes a Seq and returns a new Seq that only passes some values on. Nothing runs until a loop pulls the values, so you can even describe an endless sequence, like all the even numbers, and only take the first few.</div>
+<div class="go-run" data-k="custom"><div class="pl-h"><span>custom.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;iter&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Playlist struct {</span>
+<span class="ln">	songs []string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (p *Playlist) All() iter.Seq2[int, string] {</span>
+<span class="ln">	return func(yield func(int, string) bool) {</span>
+<span class="ln">		for i, s := range p.songs {</span>
+<span class="ln">			if !yield(i+1, s) {</span>
+<span class="ln">				return</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Evens() iter.Seq[int] {</span>
+<span class="ln">	return func(yield func(int) bool) {</span>
+<span class="ln">		for n := 0; ; n += 2 {</span>
+<span class="ln">			if !yield(n) {</span>
+<span class="ln">				return</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Filter[T any](seq iter.Seq[T], keep func(T) bool) iter.Seq[T] {</span>
+<span class="ln">	return func(yield func(T) bool) {</span>
+<span class="ln">		for v := range seq {</span>
+<span class="ln">			if keep(v) &amp;&amp; !yield(v) {</span>
+<span class="ln">				return</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	p := &amp;Playlist{songs: []string{&quot;Song A&quot;, &quot;Song B&quot;}}</span>
+<span class="ln">	for n, s := range p.All() {</span>
+<span class="ln">		fmt.Println(n, s)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	count := 0</span>
+<span class="ln">	for v := range Filter(Evens(), func(n int) bool { return n%3 == 0 }) {</span>
+<span class="ln">		fmt.Print(v, &quot; &quot;)</span>
+<span class="ln">		count++</span>
+<span class="ln">		if count == 4 {</span>
+<span class="ln">			break</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println()</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> An All method returning iter.Seq2 is the usual way to make a type loopable.</li><li><b>Line 22</b> An endless iterator: it only stops when yield returns false.</li><li><b>Line 32</b> Filter wraps one Seq in another. It runs only when someone loops.</li><li><b>Line 42</b> A plain for range over the custom type.</li><li><b>Line 47</b> Evens that are also multiples of 3: 0 6 12 18, then break.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>1 Song A
+2 Song B
+0 6 12 18 </pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "iter" error: unable to find source related to: "iter". Either the GOPATH). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-iter/custom.go" download>Download custom.go</a><span>Run it with <code>go run custom.go</code></span></div></div>
+<details class="deep"><summary>Going deeper: pull iterators</summary><div class="deep-b"><p>The iterators above push values into your loop. Sometimes you need to pull values one at a time, for example to walk two sequences side by side. <code>next, stop := iter.Pull(seq)</code> turns a Seq into a next function that returns (value, ok). Call stop when you are done so the iterator can clean up.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Loop over slices.All, maps.Keys and strings.Lines with for range.</p></div><div class="ld-p" data-ld="college" hidden><p>Write an iterator with yield, iter.Seq and iter.Seq2, collect with slices.Collect.</p></div><div class="ld-p" data-ld="masters" hidden><p>Chain iterators lazily, stop correctly on false, use iter.Pull for side by side walks.</p></div><div class="ld-p" data-ld="research" hidden><p>How the compiler rewrites the loop body into a closure, the cost compared with a plain loop, and when inlining makes it just as fast.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Use iterators.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write them.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Chain them efficiently.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: An iterator of squares</b></div><div class="go-task-t"><p>Write <code>Squares(n int) iter.Seq[int]</code> that yields 1, 4, 9 and so on up to n squared. The program should print <code>[1 4 9 16]</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>[1 4 9 16]</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;iter&quot;</span>
+<span class="ln">	&quot;slices&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Squares(n int) iter.Seq[int] {</span>
+<span class="ln">	return func(yield func(int) bool) {</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(slices.Collect(Squares(4)))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Loop from 1 to n and yield i * i, stopping when yield returns false.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;iter&quot;</span>
+<span class="ln">	&quot;slices&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Squares(n int) iter.Seq[int] {</span>
+<span class="ln">	return func(yield func(int) bool) {</span>
+<span class="ln">		for i := 1; i &lt;= n; i++ {</span>
+<span class="ln">			if !yield(i * i) {</span>
+<span class="ln">				return</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(slices.Collect(Squares(4)))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Range over func</b> (Go 1.23): the loop body becomes yield. break makes yield return false.</li><li><b>Shapes</b>: iter.Seq[V] for values, iter.Seq2[K, V] for pairs.</li><li><b>Library</b>: slices.All, Values, Backward, Collect, Sorted, maps.Keys, Values, All, strings.Lines and SplitSeq (Go 1.24).</li><li><b>Your own</b>: an All method returning a Seq, lazy Filter chains, endless sequences.</li><li><b>Rules</b>: always stop when yield returns false. iter.Pull for pulling values.</li></ol><p class="rc-next"><b>Next:</b> Concurrency: goroutines.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-generics.html" data-topic="go-generics"><small>Previous topic</small><b>Generics</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-iter", "topic": "go-iter", "subject": "golang", "title": "Iterators and range over functions", "codes": {}, "quiz": [{"lv": "e", "q": "Since which version can for range loop over a function?", "o": ["Go 1.18", "Go 1.23", "Go 1.21", "Go 1.0"], "a": 1, "hint": "Iterators.", "why": "Go 1.23 added range over func."}, {"lv": "e", "q": "What is the function passed to an iterator usually called?", "o": ["next", "yield", "emit", "send"], "a": 1, "hint": "Convention.", "why": "It is named yield."}, {"lv": "e", "q": "Which type hands out pairs?", "o": ["iter.Seq", "iter.Seq2", "iter.Pair", "iter.Map"], "a": 1, "hint": "Two values.", "why": "Seq2[K, V]."}, {"lv": "e", "q": "What does slices.Collect do?", "o": ["Sorts", "Builds a slice from a Seq", "Deletes", "Counts"], "a": 1, "hint": "Gather.", "why": "It collects the values into a new slice."}, {"lv": "m", "q": "What does yield return after the loop body runs break?", "o": ["true", "false", "nil", "It panics"], "a": 1, "hint": "Stop signal.", "why": "false tells the iterator to stop."}, {"lv": "m", "q": "What happens if an iterator calls yield again after false?", "o": ["Nothing", "The program panics", "The loop restarts", "It is ignored"], "a": 1, "hint": "Broken contract.", "why": "The runtime detects it and panics."}, {"lv": "m", "q": "What does maps.Keys return in Go 1.23 and newer?", "o": ["A sorted []K", "An iter.Seq[K]", "A map", "A channel"], "a": 1, "hint": "An iterator.", "why": "Wrap it in slices.Sorted for a sorted slice."}, {"lv": "m", "q": "Which Go 1.24 function walks text line by line?", "o": ["strings.Split", "strings.Lines", "bufio.Lines", "strings.Each"], "a": 1, "hint": "New in 1.24.", "why": "strings.Lines returns an iter.Seq[string]."}, {"lv": "h", "q": "Can an iterator be endless?", "o": ["No", "Yes, it runs until yield returns false", "Only with goroutines", "Only Seq2"], "a": 1, "hint": "Lazy.", "why": "Values are made only when the loop asks."}, {"lv": "h", "q": "What is iter.Pull for?", "o": ["Faster loops", "Getting values one at a time with a next function", "Parallel loops", "Sorting"], "a": 1, "hint": "Pull style.", "why": "It returns next and stop functions."}, {"lv": "x", "q": "Interview: why add iterators when channels can also stream values?", "o": ["They are the same", "Iterators need no goroutine or synchronisation, so they are far cheaper and stop cleanly", "Channels are deprecated", "Iterators are parallel"], "a": 1, "hint": "Cost.", "why": "A channel based generator needs a goroutine and can leak it."}], "calc": [{"lv": "e", "q": "Countdown(5) with break at 2. How many numbers are printed?", "ans": "3", "hint": "5, 4, 3.", "steps": ["5, 4 and 3 print.", "At 2 it breaks.", "<span class=\"eq\">3 numbers<\/span>"]}, {"lv": "e", "q": "slices.Collect(Squares(4)). What is the last element?", "ans": "16", "hint": "4 squared.", "steps": ["1, 4, 9, 16.", "Last is 4 &times; 4.", "<span class=\"eq\">16<\/span>"]}, {"lv": "m", "q": "Evens filtered to multiples of 3, first 4 values. What is their sum?", "ans": "36", "hint": "0, 6, 12, 18.", "steps": ["0 + 6 = 6.", "6 + 12 = 18.", "<span class=\"eq\">18 + 18 = 36<\/span>"]}, {"lv": "m", "q": "How many times does the Countdown(5) iterator call yield when the loop breaks at 2?", "ans": "4", "hint": "It yields 5, 4, 3, 2.", "steps": ["yield(5), yield(4), yield(3) return true.", "yield(2) returns false.", "<span class=\"eq\">4 calls<\/span>"]}, {"lv": "h", "q": "strings.SplitSeq(\"a,b,c,d\", \",\") collected. len?", "ans": "4", "hint": "Commas plus one.", "steps": ["3 commas.", "Parts = 3 + 1.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "Evens up to the 4th multiple of 3 (0, 6, 12, 18). How many even numbers did Evens produce in total?", "ans": "10", "hint": "0 to 18 in steps of 2.", "steps": ["0, 2, 4 ... 18.", "18 / 2 + 1.", "<span class=\"eq\">10 values<\/span>"]}], "assign": [], "must": [["Range over func", "for v := range seq calls seq(yield). The body is yield. break makes yield return false."], ["Types", "iter.Seq[V] is func(yield func(V) bool). iter.Seq2[K, V] for pairs."], ["Library", "slices.All, Values, Backward, Collect, Sorted, maps.Keys, Values, All, Collect, strings.Lines, SplitSeq, FieldsSeq."], ["Writing", "Return a func(yield ...) bool loop. Check yield, return on false. All() methods make types loopable."], ["Pull", "next, stop := iter.Pull(seq). Call stop when done."]], "summary": "<p>An iterator is a function that pushes values into your loop through yield. The standard library now offers them for slices, maps and strings.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

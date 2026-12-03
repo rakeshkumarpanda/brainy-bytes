@@ -54,7 +54,7 @@ K.lesson('zero', 'Zero values: no garbage, ever', f'''
     ['bool', 'false', 'var ok bool'],
     ['string', '"" (empty)', 'var s string'],
     ['pointer, slice, map, channel, func, interface', 'nil', 'var m map[string]int'],
-    ['struct', 'every field at its zero value', 'var p Point is {{0 0}}'],
+    ['struct', 'every field at its zero value', 'var p Point is {0 0}'],
     ['array', 'every element at its zero value', 'var a [3]int is [0 0 0]']])}
 {note('A nil slice can be appended to and ranged over safely. A nil map can be read, but writing to it panics. Make maps with make or a literal before writing.', 'warn')}
 ''', kw=['zero value', 'nil', 'default value', 'empty string', 'false'])

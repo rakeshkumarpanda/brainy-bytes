@@ -697,10 +697,10 @@ const GOZ = (() => {
     },
     paint(z, f) {
       const c = z.col;
-      panel(z, 20, 20, 270, 150, 'iterator Countdown', [`for i := ${z.p.n}; i >= 1; i-- {`, '  if !yield(i) {', '    return', '  }', '}'], { fill: f.side === 'iter' ? tint(z, c.cv, 0.18) : c.surf });
-      panel(z, 330, 20, 270, 150, 'loop body (yield)', ['v := ...', `if v == ${z.p.stop} { break }`, 'fmt.Println(v)'], { fill: f.side === 'loop' ? tint(z, c.green, 0.18) : c.surf });
+      panel(z, 20, 20, 240, 150, 'iterator Countdown', [`for i := ${z.p.n}; i >= 1; i-- {`, '  if !yield(i) {', '    return', '  }', '}'], { fill: f.side === 'iter' ? tint(z, c.cv, 0.18) : c.surf });
+      panel(z, 360, 20, 240, 150, 'loop body (yield)', ['v := ...', `if v == ${z.p.stop} { break }`, 'fmt.Println(v)'], { fill: f.side === 'loop' ? tint(z, c.green, 0.18) : c.surf });
       if (f.v !== undefined) {
-        if (f.side === 'iter') D.arrow(z.g, 292, 95, 328, 95, c.cv, 2.5); else D.arrow(z.g, 328, 125, 292, 125, f.brk ? c.red : c.green, 2.5);
+        if (f.side === 'iter') D.arrow(z.g, 264, 95, 356, 95, c.cv, 2.5); else D.arrow(z.g, 356, 125, 264, 125, f.brk ? c.red : c.green, 2.5);
         D.text(z.g, f.side === 'iter' ? `yield(${f.v})` : f.brk ? 'false' : 'true', 310, f.side === 'iter' ? 86 : 145, { a: 'center', s: 12, b: true, c: f.side === 'iter' ? c.cv : f.brk ? c.red : c.green });
       }
       box(z, 20, 200, 580, 44, `printed: ${f.got.join(' ') || '(nothing yet)'}`, { mono: true, b: true, s: 14 });
