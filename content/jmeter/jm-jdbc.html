@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database testing with JDBC · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter JDBC Request, JDBC Connection Configuration, database driver jar, lib folder, MySQL, PostgreSQL, SQL Server, Oracle, H2, Prepared Statement, parameter types, Variable Names, Result Variable Name, Commit, Rollback, connection pool, Max Number of Connections">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=data">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=data" target="_top">Performance Testing with JMeter</a><span>›</span><span>Data and scripting</span><span>›</span><span>Step 2: Scripting and other protocols</span><span>›</span><span>JDBC</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Data and scripting</div>
+    <h1>Database testing with JDBC</h1>
+    <p class="lead">Install a driver, set up the JDBC Connection Configuration, run Select, Update and Prepared statements, turn rows into variables, use transactions, and read pool waits correctly, with a real run on H2.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-jdbc" data-topic="cheatsheet" data-h="jm-jdbc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why test a database directly</span></a></li><li><a href="#setup" data-l="setup"><span class="n">2</span><span class="t">Set up the driver and the connection</span></a></li><li><a href="#request" data-l="request"><span class="n">3</span><span class="t">The JDBC Request in detail</span></a></li><li><a href="#real" data-l="real"><span class="n">4</span><span class="t">A real run: a database test in JMeter</span></a></li><li><a href="#pool" data-l="pool"><span class="n">5</span><span class="t">Connection pools and what the numbers mean</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why test a database directly</h2>
+<div class="vt-talk" hidden>Behind most slow pages sits a slow database query. When the checkout of a shopping site gets slow on a sale day, the cause is often one query that reads too many rows, or a table that is locked by many writers. JMeter can talk to a database directly with JDBC, the standard Java way to connect to databases. That lets you load the database alone, without the web layer, to find out how many queries per second it can take, whether an index helps, and how many connections the application really needs.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Use</th><th>Example</th></tr></thead><tbody><tr><td>Load the database alone</td><td>500 product searches per second straight to PostgreSQL</td></tr><tr><td>Prepare test data</td><td>Insert 1,000 users in a setUp Thread Group</td></tr><tr><td>Check what the app saved</td><td>After an order call, SELECT the order row and assert its status</td></tr><tr><td>Clean up</td><td>Delete test orders in a tearDown Thread Group</td></tr><tr><td>Compare before and after</td><td>Same query load with and without a new index</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Load a database only in a test environment the team owns, never production. A heavy query run can lock tables real customers need.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="setup" data-l="setup" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Set up the driver and the connection</h2>
+<div class="vt-talk" hidden>JMeter does not ship database drivers. Each database has its own driver jar. Download it, copy it into the lib folder of JMeter, and restart JMeter so it can see the new jar. Then add one JDBC Connection Configuration. Give the pool a variable name, like shopdb, and every JDBC Request names the same pool. This chapter uses H2, a small database written in Java that can run in memory inside JMeter itself, so you can practise with no database server at all.</div>
+<div class="walk"><div class="walk-h"><span>Add a database driver, step by step</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Find the driver jar of your database. For practice, download <b>h2-2.2.224.jar</b> from Maven Central (group com.h2database, artifact h2).</li><li>Copy the jar into <code>apache-jmeter-5.6.3/lib</code>. On Windows that is for example <code>C:\jmeter\lib</code>, on macOS and Linux <code>~/apache-jmeter-5.6.3/lib</code>.</li><li>Close JMeter fully and start it again. Jars are only read at start up.</li><li>Right click the Test Plan, <b>Add, Config Element, JDBC Connection Configuration</b>.</li><li>Variable Name for created pool: <b>shopdb</b>. Max Number of Connections: <b>0</b>.</li><li>Database URL: <code>jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1</code>. JDBC Driver class: <code>org.h2.Driver</code>. Username and Password empty for H2 in memory.</li><li>Add a <b>JDBC Request</b> sampler, Variable Name of Pool <b>shopdb</b>, and a query. Run it with View Results Tree.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>Linux and macOS</span><small>shell</small></div><pre class="pl-b">$
+ 
+c
+p
+ 
+~
+/
+D
+o
+w
+n
+l
+o
+a
+d
+s
+/
+h
+2
+-
+2
+.
+2
+.
+2
+2
+4
+.
+j
+a
+r
+ 
+~
+/
+a
+p
+a
+c
+h
+e
+-
+j
+m
+e
+t
+e
+r
+-
+5
+.
+6
+.
+3
+/
+l
+i
+b
+/
+
+
+$
+ 
+l
+s
+ 
+~
+/
+a
+p
+a
+c
+h
+e
+-
+j
+m
+e
+t
+e
+r
+-
+5
+.
+6
+.
+3
+/
+l
+i
+b
+ 
+|
+ 
+g
+r
+e
+p
+ 
+h
+2
+
+
+h
+2
+-
+2
+.
+2
+.
+2
+2
+4
+.
+j
+a
+r</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Database</th><th>Driver class</th><th>Database URL example</th></tr></thead><tbody><tr><td>MySQL (Connector/J 8 and later)</td><td><code>com.mysql.cj.jdbc.Driver</code></td><td><code>jdbc:mysql://localhost:3306/shop</code></td></tr><tr><td>PostgreSQL</td><td><code>org.postgresql.Driver</code></td><td><code>jdbc:postgresql://localhost:5432/shop</code></td></tr><tr><td>Microsoft SQL Server</td><td><code>com.microsoft.sqlserver.jdbc.SQLServerDriver</code></td><td><code>jdbc:sqlserver://localhost:1433;databaseName=shop</code></td></tr><tr><td>Oracle</td><td><code>oracle.jdbc.OracleDriver</code></td><td><code>jdbc:oracle:thin:@localhost:1521/ORCLPDB1</code></td></tr><tr><td>H2 in memory</td><td><code>org.h2.Driver</code></td><td><code>jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1</code></td></tr></tbody></table></div>
+<div class="jm-cfg"><b>JDBC Connection Configuration</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Variable Name for created pool</td><td>shopdb</td><td>Every JDBC Request uses this name</td></tr><tr><td>Max Number of Connections</td><td>0</td><td>The manual advises 0: each thread gets its own single connection</td></tr><tr><td>Max Wait (ms)</td><td>10000</td><td>Error when no connection comes in this time</td></tr><tr><td>Auto Commit</td><td>True</td><td>Each statement is saved at once. Set False on a pool used for transactions</td></tr><tr><td>Validation Query</td><td>empty</td><td>Empty uses the driver isValid(). Oracle may need select 1 from dual</td></tr><tr><td>Preinit Pool</td><td>False</td><td>True opens connections at start, so the first queries are not slower</td></tr><tr><td>Database URL, Driver class, Username, Password</td><td>see the table</td><td>Pass the password with ${__P(dbpass)}</td></tr></tbody></table></div></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>ClassNotFoundException for the driver means the jar is not in lib, or JMeter was not restarted after you copied it.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="request" data-l="request" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The JDBC Request in detail</h2>
+<div class="vt-talk" hidden>The JDBC Request runs one SQL statement. Pick the query type: Select for reading, Update for insert, update, delete and table changes, and the Prepared types when the query has question marks for values. Prepared statements are what real applications use: the database plans the query once and reuses it, and values can never break the SQL. Variable Names turn the result into JMeter variables: for each name you get name underscore hash with the number of rows, and name underscore 1, name underscore 2 for each row. Result Variable Name stores all rows as one object for Groovy.</div>
+<div class="jm-cfg"><b>JDBC Request fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Variable Name of Pool</td><td>shopdb</td><td>Same as the Connection Configuration</td></tr><tr><td>Query Type</td><td>Prepared Select Statement</td><td>Select, Update, Callable, Prepared Select, Prepared Update, Commit, Rollback, AutoCommit(false), AutoCommit(true), Edit</td></tr><tr><td>Query</td><td>SELECT name, stock FROM products WHERE id = ?</td><td>No semicolon at the end</td></tr><tr><td>Parameter values</td><td>${__Random(1,6)}</td><td>Comma separated, one per question mark. ]NULL[ means NULL</td></tr><tr><td>Parameter types</td><td>INTEGER</td><td>From java.sql.Types: INTEGER, VARCHAR, DATE, DOUBLE</td></tr><tr><td>Variable Names</td><td>name,stock</td><td>Gives name_#, name_1, stock_1 and so on. Leave a blank to skip a column</td></tr><tr><td>Result Variable Name</td><td>rows</td><td>A list of row maps for Groovy: vars.getObject("rows")</td></tr><tr><td>Query timeout (s)</td><td>empty</td><td>Fail queries that run too long</td></tr><tr><td>Handle ResultSet</td><td>Store as String</td><td>For callable statements that return cursors</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="rows"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-jdbc/rows.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 rows.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Query type</th><th>Use it for</th><th>Answer in Response data</th></tr></thead><tbody><tr><td>Select Statement</td><td>SELECT with fixed text</td><td>Column names, then one row per line, tab separated</td></tr><tr><td>Prepared Select Statement</td><td>SELECT with ? values</td><td>Same as Select</td></tr><tr><td>Update Statement</td><td>INSERT, UPDATE, DELETE, CREATE</td><td><code>6 updates</code></td></tr><tr><td>Prepared Update Statement</td><td>INSERT, UPDATE, DELETE with ? values</td><td><code>1 updates.</code></td></tr><tr><td>Callable Statement</td><td>Stored procedures</td><td>OUT values into Variable Names</td></tr><tr><td>AutoCommit(false), Commit, Rollback, AutoCommit(true)</td><td>Change the state of the connection</td><td>The SQL text is ignored</td></tr></tbody></table></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>For a real transaction, use a JDBC Connection Configuration with Auto Commit set to False, then end with a Commit or Rollback request. An AutoCommit(false) request on an auto commit pool does not last to the next request. The real run below shows both.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>A real run: a database test in JMeter</h2>
+<div class="vt-talk" hidden>This plan runs inside JMeter against an in memory H2 database. The setUp group creates a products table and adds six rows. Then it shows a trap we found while building this chapter: a JDBC Request of type AutoCommit false on a pool whose Auto Commit is True does not last, because the connection goes back to the pool after each request and the pool turns auto commit on again. So the Rollback undoes nothing and row 98 stays, and the count is seven. The right way is a second pool with Auto Commit set to False: there the Rollback really removes row 99 and the count is six again. Three users run three loops: a Select for cheap products into variables, a Prepared Select for a random product, and a Prepared Update that sells one Blue Pen. The tearDown group checks the stock: 500 minus 9 sales must be 491. The log under the table shows the variables each JDBC Request made.</div>
+<div class="jm-plan"><div class="jm-plan-h">Products table in H2: setUp, load and check</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Database test</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>JDBC Connection Configuration</b><small>JDBC Connection Configuration</small></span></li><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>JDBC Connection Configuration txdb (Auto Commit False)</b><small>JDBC Connection Configuration</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>setUp: make the table</b><small>setUp Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Create table</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Empty table</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Add 6 products</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-logic"><span class="jt-n"><i class="jt-i" title="Logic controller"></i><b>Trap: AutoCommit(false) on an auto commit pool</b><small>Simple Controller</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Turn auto commit off</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Add row 98</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Roll back row 98</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Count after the trap</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Row 98 is still there</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Delete row 98 by hand</b><small>JDBC Request</small></span></li></ul></li><li class="jt-logic"><span class="jt-n"><i class="jt-i" title="Logic controller"></i><b>Right way: a pool with Auto Commit False</b><small>Simple Controller</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Add row 99</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Roll back row 99</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Count after rollback</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Still 6 rows</b><small>Response Assertion</small></span></li></ul></li></ul></li></ul></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shop users</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Cheap products</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product by id</b><small>JDBC Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Buy one Blue Pen</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Show values</b><small>JSR223 Sampler</small></span></li></ul></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>tearDown: check stock</b><small>tearDown Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Stock of Blue Pen</b><small>JDBC Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>500 minus 9 sales</b><small>Response Assertion</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Add 6 products</b> Update Statement. Response is 6 updates.</li><li><b>Trap: AutoCommit(false) on an auto commit pool</b> Row 98 survives the Rollback. The count is 7, so the plan deletes it by hand.</li><li><b>Right way: a pool with Auto Commit False</b> The txdb pool keeps the transaction open. Rollback removes row 99. The count is 6.</li><li><b>Cheap products</b> Variable Names pid,pname give pid_# = 3 and pname_1 = Blue Pen.</li><li><b>Product by id</b> Prepared Select with ? = ${__Random(1,6)} of type INTEGER. Result Variable Name rows.</li><li><b>Buy one Blue Pen</b> Prepared Update. 3 users &times; 3 loops = 9 sales.</li><li><b>Stock of Blue Pen</b> tearDown asserts 491.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-jdbc/jdbc.jmx" download>Download jdbc.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t jdbc.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 48 samples in 3.7 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t jdbc.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using jdbc.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =     48 in 00:00:01 =   50.8/s Avg:    15 Min:     0 Max:   409 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="pl pl-t"><div class="pl-h"><span>From jmeter.log</span><small>log</small></div><pre class="pl-b">INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Notebook stock=300 rows object=[[STOCK:300, NAME:Notebook]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Water Bottle stock=120 rows object=[[STOCK:120, NAME:Water Bottle]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Geometry Box stock=75 rows object=[[STOCK:75, NAME:Geometry Box]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Notebook stock=300 rows object=[[STOCK:300, NAME:Notebook]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Crayons stock=210 rows object=[[STOCK:210, NAME:Crayons]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Notebook stock=300 rows object=[[STOCK:300, NAME:Notebook]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Notebook stock=300 rows object=[[STOCK:300, NAME:Notebook]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Water Bottle stock=120 rows object=[[STOCK:120, NAME:Water Bottle]]
+INFO o.a.j.p.j.s.J.Show values: cheap rows=3 first=Blue Pen picked=Blue Pen stock=492 rows object=[[STOCK:492, NAME:Blue Pen]]</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Create table</td><td>1</td><td>181</td><td>181</td><td>181</td><td>181</td><td>181</td><td>181</td><td>181</td><td>0.00%</td><td>5.5/sec</td></tr><tr><td>Empty table</td><td>1</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>0.00%</td><td>250.0/sec</td></tr><tr><td>Add 6 products</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Turn auto commit off</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.00%</td><td>1.0/sec</td></tr><tr><td>Add row 98</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Roll back row 98</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Count after the trap</td><td>1</td><td>13</td><td>13</td><td>13</td><td>13</td><td>13</td><td>13</td><td>13</td><td>0.00%</td><td>76.9/sec</td></tr><tr><td>Delete row 98 by hand</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Add row 99</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Roll back row 99</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.00%</td><td>1.0/sec</td></tr><tr><td>Count after rollback</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0.00%</td><td>1000.0/sec</td></tr><tr><td>Cheap products</td><td>9</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td><td>0</td><td>3</td><td>0.00%</td><td>13.4/sec</td></tr><tr><td>Product by id</td><td>9</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>0</td><td>2</td><td>0.00%</td><td>13.4/sec</td></tr><tr><td>Buy one Blue Pen</td><td>9</td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>0</td><td>3</td><td>0.00%</td><td>13.5/sec</td></tr><tr><td>Show values</td><td>9</td><td>55</td><td>1</td><td>78</td><td>409</td><td>409</td><td>0</td><td>409</td><td>0.00%</td><td>13.5/sec</td></tr><tr><td>Stock of Blue Pen</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>0.00%</td><td>500.0/sec</td></tr><tr><td>TOTAL</td><td>48</td><td>15</td><td>1</td><td>3</td><td>78</td><td>409</td><td>0</td><td>409</td><td>0.00%</td><td>52.2/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="note note-tip"><b>Remember</b><div>H2 answers column names in capitals, like NAME and STOCK, so the rows object shows STOCK:500. Other databases keep the case you wrote. Variable Names do not care, because they follow the column order.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pool" data-l="pool" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Connection pools and what the numbers mean</h2>
+<div class="vt-talk" hidden>The JMeter manual gives one clear tip: set Max Number of Connections to 0 in most cases. Then each thread has its own connection, like each real application server process would. If you set a shared pool smaller than the number of threads, threads queue for a free connection, and JMeter counts that wait in the latency, so the database looks slow when only the pool is small. Try it in the animation: six threads and a pool of two make three waves, and the average time doubles.</div>
+<div class="cvz" data-viz="jmpool"></div>
+<div class="cv-code" data-k="pool"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-jdbc/pool.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pool.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>You see</th><th>Likely cause</th></tr></thead><tbody><tr><td>High latency, short query time in the database logs</td><td>Threads waiting for a pooled connection</td></tr><tr><td>Errors: Cannot get a connection, pool exhausted</td><td>Pool max smaller than threads and Max Wait too short</td></tr><tr><td>First samples slow, then fast</td><td>Connections opened on first use. Tick Preinit Pool</td></tr><tr><td>One query slow at every load</td><td>Missing index or a full table scan. Ask for the query plan</td></tr><tr><td>Times grow as data grows</td><td>Test with production sized data, not ten rows</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: Why not test the database only through the website</summary><div class="deep-b"><p>Through the website you see the total. Straight to the database you see the database part alone. When the page takes 900 ms and the same query takes 850 ms alone, you know where to look. Both views are useful, and good teams keep a small JDBC plan for the five heaviest queries next to the web test.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs one SELECT through JMeter. A student sets up drivers and pools, uses prepared statements, and reads results into variables. A professional prepares and cleans data in setUp and tearDown, checks what the application saved, and reads pool and latency numbers correctly. An expert loads the heaviest queries alone with real data sizes and works with the database team on indexes and plans.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A driver in lib, one JDBC Connection Configuration and one SELECT.</p></div><div class="ld-p" data-ld="college" hidden><p>Prepared statements with parameter types, Variable Names, Result Variable Name, transactions.</p></div><div class="ld-p" data-ld="masters" hidden><p>setUp and tearDown data, assertions on saved rows, pool max 0, passwords from properties.</p></div><div class="ld-p" data-ld="research" hidden><p>Heaviest queries alone at production data size, query plans and index checks with the DBA.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run a SELECT against H2.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Turn results into variables and use them in the next request.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Prove an index helps with a before and after run.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Driver</b>: copy the jar into lib and restart JMeter.</li><li><b>JDBC Connection Configuration</b>: pool name, URL, driver class, Max Number of Connections 0.</li><li><b>JDBC Request</b>: Select, Update, Prepared types with ? values and types, no trailing semicolon.</li><li><b>Variables</b>: name_# rows, name_1 values, Result Variable Name for Groovy.</li><li><b>Read numbers well</b>: latency includes waiting for a connection.</li></ol><p class="rc-next"><b>Next:</b> Run 1: command line runs.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: rows into variables, and the pool wait.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-jdbc/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-jdbc/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-api.html" data-topic="jm-api"><small>Previous topic</small><b>REST APIs</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-jdbc", "topic": "jm-jdbc", "subject": "jmeter", "title": "Database testing with JDBC", "codes": {"rows": {"src": "# How the JDBC Request turns a SELECT into variables with Variable Names \"pid,pname\"\nrows = [(1, \"Blue Pen\"), (2, \"Notebook\"), (6, \"Crayons\")]\nnames = [\"pid\", \"pname\"]\nvars_ = {}\nfor col, name in enumerate(names):\n    if not name:\n        continue\n    vars_[f\"{name}_#\"] = str(len(rows))\n    for r, row in enumerate(rows, 1):\n        vars_[f\"{name}_{r}\"] = str(row[col])\nfor k, v in vars_.items():\n    print(k, \"=\", v)", "stdin": "", "out": "pid_# = 3\npid_1 = 1\npid_2 = 2\npid_3 = 6\npname_# = 3\npname_1 = Blue Pen\npname_2 = Notebook\npname_3 = Crayons"}, "pool": {"src": "# Waiting for a pooled connection: threads ask at once, only \"size\" can run together\ndef average_ms(threads, size, query_ms):\n    size = threads if size == 0 else min(size, threads)\n    times = [(i // size) * query_ms + query_ms for i in range(threads)]\n    return sum(times) / threads\nfor size in (0, 1, 2, 3, 6):\n    print(f\"6 threads, pool {size}: average {average_ms(6, size, 40):.0f} ms\")", "stdin": "", "out": "6 threads, pool 0: average 40 ms\n6 threads, pool 1: average 140 ms\n6 threads, pool 2: average 80 ms\n6 threads, pool 3: average 60 ms\n6 threads, pool 6: average 40 ms"}}, "quiz": [{"lv": "e", "q": "Where does a database driver jar go?", "o": ["bin", "lib, then restart JMeter", "The test plan", "The home folder"], "a": 1, "hint": "lib.", "why": "Jars load at start up."}, {"lv": "e", "q": "Which element holds the database URL and driver class?", "o": ["JDBC Request", "JDBC Connection Configuration", "HTTP Request Defaults", "CSV Data Set"], "a": 1, "hint": "Config.", "why": "Named by its pool variable."}, {"lv": "e", "q": "The query type for INSERT is", "o": ["Select Statement", "Update Statement", "Commit", "Callable Statement"], "a": 1, "hint": "Update.", "why": "Also for DELETE and CREATE."}, {"lv": "m", "q": "Variable Names pid,pname. SELECT returns 3 rows. pid_# is", "o": ["1", "3", "0", "pid"], "a": 1, "hint": "Row count.", "why": "The real run logged 3."}, {"lv": "m", "q": "What advice does the manual give for Max Number of Connections?", "o": ["100", "0 in most cases, one connection per thread", "Same as loops", "1"], "a": 1, "hint": "0.", "why": "Shared pools make threads wait."}, {"lv": "m", "q": "A query has two ? marks. Parameter values must have", "o": ["One value", "Two values, and two types", "No values", "Any number"], "a": 1, "hint": "One per ?.", "why": "Comma separated."}, {"lv": "m", "q": "Why prefer Prepared statements?", "o": ["They look nicer", "The plan is reused and values cannot break the SQL, like real apps", "They skip the database", "They need no driver"], "a": 1, "hint": "Real and safe.", "why": "Real applications use them."}, {"lv": "h", "q": "A JDBC Request AutoCommit(false), then INSERT, then Rollback, all on a pool with Auto Commit True. Result?", "o": ["The insert is undone", "The insert stays, because the pool turns auto commit back on when the connection is returned", "An error", "The table is dropped"], "a": 1, "hint": "Pool reset.", "why": "The real run counted 7. Use a pool with Auto Commit False for transactions."}, {"lv": "h", "q": "Latency high, the database logs show 5 ms queries. Likely?", "o": ["Network down", "Threads waiting for a pooled connection", "Wrong driver", "Too many assertions"], "a": 1, "hint": "Pool wait.", "why": "Latency is the time to get a connection."}, {"lv": "h", "q": "ClassNotFoundException: org.postgresql.Driver. Fix?", "o": ["Change the URL", "Put the PostgreSQL jar in lib and restart JMeter", "Add a timer", "Use more threads"], "a": 1, "hint": "Driver missing.", "why": "Then restart."}, {"lv": "x", "q": "Interview: how would you prove a new index helps?", "o": ["Ask the DBA", "Run the same JDBC load with production size data before and after, compare percentiles and throughput", "Run one query once", "Check the CPU only"], "a": 1, "hint": "Before and after.", "why": "Same load, same data, one change."}], "calc": [{"lv": "e", "q": "3 users, 3 loops, one sale each loop. Stock 500 at start. End stock?", "ans": "491", "hint": "Subtract sales.", "steps": ["3 &times; 3 = 9 sales.", "500 - 9.", "<span class=\"eq\">491<\/span>"]}, {"lv": "e", "q": "Variable Names a,,c and 4 rows. How many row value variables?", "ans": "8", "hint": "Two named columns.", "steps": ["a_1..a_4 and c_1..c_4.", "4 + 4.", "<span class=\"eq\">8, plus a_# and c_#<\/span>"]}, {"lv": "m", "q": "6 threads, pool 2, query 40 ms, all at once. Waves?", "ans": "3", "hint": "Divide and round up.", "steps": ["6 / 2.", "= 3.", "<span class=\"eq\">3 waves<\/span>"]}, {"lv": "m", "q": "Same. Average time per thread in ms?", "ans": "80", "hint": "Waves 40, 80, 120.", "steps": ["Two threads each at 40, 80, 120.", "(40 + 80 + 120) / 3.", "<span class=\"eq\">80 ms<\/span>"]}, {"lv": "h", "q": "A query takes 8 ms and the database has 16 cores free for it. Max queries per second, roughly?", "ans": "2000", "hint": "Cores over time.", "steps": ["One core: 1000 / 8 = 125 per second.", "&times; 16.", "<span class=\"eq\">about 2,000 per second<\/span>"]}, {"lv": "h", "q": "An index cuts the query from 120 ms to 6 ms. How many times faster?", "ans": "20", "hint": "Divide.", "steps": ["120 / 6.", "= 20.", "<span class=\"eq\">20 times<\/span>"]}], "assign": [{"id": "vars", "lv": "e", "title": "Rows into variables", "task": "<p>Write <code>to_vars(names, rows)<\/code>. names is a list of variable names, where an empty string skips that column. rows is a list of tuples. Return a dictionary with <code>name_#<\/code> and <code>name_1<\/code>, <code>name_2<\/code> and so on, all as text.<\/p>", "starter": "def to_vars(names, rows):\n    # your code here\n    pass\n", "tests": [{"call": "to_vars([\"a\", \"\", \"c\"], [(1, 2, 3), (4, 5, 6)])", "want": {"a_#": "2", "a_1": "1", "a_2": "4", "c_#": "2", "c_1": "3", "c_2": "6"}}, {"call": "to_vars([\"x\"], [])", "want": {"x_#": "0"}}], "solution": "def to_vars(names, rows):\n    out = {}\n    for col, name in enumerate(names):\n        if not name:\n            continue\n        out[f\"{name}_#\"] = str(len(rows))\n        for r, row in enumerate(rows, 1):\n            out[f\"{name}_{r}\"] = str(row[col])\n    return out\n", "hint": "One column per name.", "why": "<p>Exactly the rule from the JDBC Request reference.<\/p>"}, {"id": "wait", "lv": "m", "title": "Pool wait", "task": "<p>Write <code>average_ms(threads, size, query_ms)<\/code>. All threads ask at once. size 0 means one connection per thread. Return the average time a thread sees, waiting plus query.<\/p>", "starter": "def average_ms(threads, size, query_ms):\n    # your code here\n    pass\n", "tests": [{"call": "average_ms(6, 2, 40)", "want": 80.0}, {"call": "average_ms(4, 0, 40)", "want": 40.0}, {"call": "average_ms(3, 1, 10)", "want": 20.0}], "solution": "def average_ms(threads, size, query_ms):\n    size = threads if size == 0 else min(size, threads)\n    times = [(i // size) * query_ms + query_ms for i in range(threads)]\n    return sum(times) / threads\n", "hint": "Waves of size threads.", "why": "<p>Pool 0 means nobody waits.<\/p>"}], "must": [["Driver", "Jar in lib, restart JMeter. Driver class and URL per database. ClassNotFoundException means the jar is missing."], ["Connection", "JDBC Connection Configuration: pool name, URL, class, user, password from properties, Max Number of Connections 0."], ["Request", "Select, Update, Prepared Select and Update with ? values and types, Callable, Commit, Rollback, AutoCommit. No trailing semicolon."], ["Variables", "Variable Names give name_# and name_n. Result Variable Name gives a list of row maps."], ["Numbers", "Latency includes waiting for a connection. Test with production sized data in a test environment only."]], "summary": "<p>Put the driver in lib, give each thread its own connection, use prepared statements like the real app, and read latency as connection wait plus query time.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"rows": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.rows": "[(1, 'Blue Pen'), (2, 'Notebook'), (6, 'Crayons')]"}}, {"l": 4, "ev": "line", "d": {"G.names": "['pid', 'pname']"}}, {"l": 5, "ev": "line", "d": {"G.vars_": "{}"}}, {"l": 6, "ev": "line", "d": {"G.col": "0", "G.name": "'pid'"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3'}"}}, {"l": 10, "ev": "line", "d": {"G.r": "1", "G.row": "(1, 'Blue Pen')"}}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3', 'pid_1': '1'}"}}, {"l": 10, "ev": "line", "d": {"G.r": "2", "G.row": "(2, 'Notebook')"}}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3', 'pid_1': '1', 'pid_2': '2'}"}}, {"l": 10, "ev": "line", "d": {"G.r": "3", "G.row": "(6, 'Crayons')"}}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3', 'pid_1': '1', 'pid_2': '2', 'pid_3': '6'}"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.col": "1", "G.name": "'pname'"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3', 'pid_1': '1', 'pid_2': '2', 'pid_3': '6', 'pname_#': '3'}"}}, {"l": 10, "ev": "line", "d": {"G.r": "1", "G.row": "(1, 'Blue Pen')"}}, {"l": 9, "ev": "line", "d": {"G.vars_": "{'pid_#': '3', 'pid_1': '1', 'pid_2': '2', 'pid_3': '6', 'pname_#': '3', 'pname_1': 'Bl..."}}, {"l": 10, "ev": "line", "d": {"G.r": "2", "G.row": "(2, 'Notebook')"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.r": "3", "G.row": "(6, 'Crayons')"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.k": "'pid_#'", "G.v": "'3'"}}, {"l": 11, "ev": "line", "o": "pid_# = 3\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pid_1'", "G.v": "'1'"}}, {"l": 11, "ev": "line", "o": "pid_1 = 1\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pid_2'", "G.v": "'2'"}}, {"l": 11, "ev": "line", "o": "pid_2 = 2\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pid_3'", "G.v": "'6'"}}, {"l": 11, "ev": "line", "o": "pid_3 = 6\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pname_#'", "G.v": "'3'"}}, {"l": 11, "ev": "line", "o": "pname_# = 3\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pname_1'", "G.v": "'Blue Pen'"}}, {"l": 11, "ev": "line", "o": "pname_1 = Blue Pen\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pname_2'", "G.v": "'Notebook'"}}, {"l": 11, "ev": "line", "o": "pname_2 = Notebook\n"}, {"l": 12, "ev": "line", "d": {"G.k": "'pname_3'", "G.v": "'Crayons'"}}, {"l": 11, "ev": "line", "o": "pname_3 = Crayons\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}, "pool": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.average_ms": "<function average_ms>"}}, {"l": 7, "ev": "line", "d": {"G.size": "0"}}, {"l": 2, "ev": "call", "s": ["module", "average_ms()"], "d": {"L.threads": "6", "L.size": "0", "L.query_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.size": "6"}}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "d": {"L.times": "[40, 40, 40, 40, 40, 40]", "L.i": null}}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.threads": null, "L.size": null, "L.query_ms": null, "L.times": null}, "o": "6 threads, pool 0: average 40 ms\n"}, {"l": 7, "ev": "line", "d": {"G.size": "1"}}, {"l": 2, "ev": "call", "s": ["module", "average_ms()"], "d": {"L.threads": "6", "L.size": "1", "L.query_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "d": {"L.times": "[40, 80, 120, 160, 200, 240]", "L.i": null}}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.threads": null, "L.size": null, "L.query_ms": null, "L.times": null}, "o": "6 threads, pool 1: average 140 ms\n"}, {"l": 7, "ev": "line", "d": {"G.size": "2"}}, {"l": 2, "ev": "call", "s": ["module", "average_ms()"], "d": {"L.threads": "6", "L.size": "2", "L.query_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "d": {"L.times": "[40, 40, 80, 80, 120, 120]", "L.i": null}}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.threads": null, "L.size": null, "L.query_ms": null, "L.times": null}, "o": "6 threads, pool 2: average 80 ms\n"}, {"l": 7, "ev": "line", "d": {"G.size": "3"}}, {"l": 2, "ev": "call", "s": ["module", "average_ms()"], "d": {"L.threads": "6", "L.size": "3", "L.query_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "d": {"L.times": "[40, 40, 40, 80, 80, 80]", "L.i": null}}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.threads": null, "L.size": null, "L.query_ms": null, "L.times": null}, "o": "6 threads, pool 3: average 60 ms\n"}, {"l": 7, "ev": "line", "d": {"G.size": "6"}}, {"l": 2, "ev": "call", "s": ["module", "average_ms()"], "d": {"L.threads": "6", "L.size": "6", "L.query_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 5, "ev": "line", "d": {"L.times": "[40, 40, 40, 40, 40, 40]", "L.i": null}}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.threads": null, "L.size": null, "L.query_ms": null, "L.times": null}, "o": "6 threads, pool 6: average 40 ms\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

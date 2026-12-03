@@ -393,10 +393,10 @@ def critical(name, lock, kids):
 
 
 # ---------- JDBC ----------
-def jdbc_config(pool, url, driver, user='', password='', name='JDBC Connection Configuration', size=10):
+def jdbc_config(pool, url, driver, user='', password='', name='JDBC Connection Configuration', size=0, init='', autocommit=True):
     return Node('JDBCDataSource', 'TestBeanGUI', 'JDBCDataSource', name, [
-        B('autocommit', True), S('checkQuery', ''), S('connectionAge', '5000'), S('connectionProperties', ''), S('dataSource', pool),
-        S('dbUrl', url), S('driver', driver), S('initQuery', ''), B('keepAlive', True), S('password', password),
+        B('autocommit', autocommit), S('checkQuery', ''), S('connectionAge', '5000'), S('connectionProperties', ''), S('dataSource', pool),
+        S('dbUrl', url), S('driver', driver), S('initQuery', init), B('keepAlive', True), S('password', password),
         S('poolMax', size), B('preinit', False), S('timeout', '10000'), S('transactionIsolation', 'DEFAULT'),
         S('trimInterval', '60000'), S('username', user)])
 

@@ -14282,6 +14282,24 @@ function jmDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-jdbc", title: "Database testing with JDBC", emoji: "2.3", page: "content/jmeter/jm-jdbc.html",
+        summary: "Load and check a database directly with JDBC, from driver install to pool tuning.",
+        keywords: ["JDBC", "database", "Prepared Statement", "connection pool", "H2"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why test a database directly", emoji: "", group: "Lesson", keywords: ["JDBC", "database testing", "slow query", "index", "test data"] },
+        { id: "setup", title: "Set up the driver and the connection", emoji: "", group: "Lesson", keywords: ["JDBC driver", "lib folder", "JDBC Connection Configuration", "pool name", "Max Number of Connections", "H2", "driver class", "database URL"] },
+        { id: "request", title: "The JDBC Request in detail", emoji: "", group: "Lesson", keywords: ["JDBC Request", "Prepared Statement", "Parameter values", "Parameter types", "Variable Names", "Result Variable Name", "Commit", "Rollback"] },
+        { id: "real", title: "A real run: a database test in JMeter", emoji: "", group: "Lesson", keywords: ["real run", "H2 in memory", "setUp data", "rollback", "tearDown check"] },
+        { id: "pool", title: "Connection pools and what the numbers mean", emoji: "", group: "Lesson", keywords: ["connection pool", "pool exhausted", "latency", "Preinit Pool", "index", "query plan"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -1179,3 +1179,48 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Data 2.3: JDBC connection pool, threads waiting for a connection ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmpool', {
+    title: 'Connection pool: who waits for the database',
+    sub: 'Every thread sends one query at the same moment. Max Number of Connections decides how many can talk to the database at once.',
+    W: 660, H: 340,
+    params: [
+      { k: 'threads', label: 'Threads', type: 'range', v: 6, min: 1, max: 8, step: 1 },
+      { k: 'pool', label: 'Max Number of Connections (0 = one per thread)', type: 'range', v: 2, min: 0, max: 8, step: 1 },
+      { k: 'ms', label: 'Query time in ms', type: 'range', v: 40, min: 10, max: 100, step: 10 }
+    ],
+    tips: [{ t: 'Pool 0: every thread has its own connection, nobody waits.', set: { pool: 0 }, play: true }, { t: 'Pool 2 for 6 threads: three waves.', set: { threads: 6, pool: 2 }, play: true }, { t: 'Pool equal to threads: same as 0.', set: { threads: 4, pool: 4 }, play: true }],
+    frames(p) {
+      const n = p.threads, size = p.pool === 0 ? n : Math.min(p.pool, n), waves = Math.ceil(n / size), q = p.ms;
+      const th = Array.from({ length: n }, (_, i) => ({ wave: Math.floor(i / size), wait: Math.floor(i / size) * q }));
+      const fr = [{ w: -1, th, size, waves, q, say: `${n} threads ask at once. ${p.pool === 0 ? 'Pool 0 means each thread gets its own single connection.' : `The pool holds ${size} shared connection${size > 1 ? 's' : ''}.`}` }];
+      for (let w = 0; w < waves; w++) {
+        const who = th.map((t, i) => t.wave === w ? i + 1 : 0).filter(Boolean);
+        fr.push({ w, th, size, waves, q, say: `From ${w * q} to ${(w + 1) * q} ms threads ${who.join(', ')} run their query. ${w + 1 < waves ? `${n - (w + 1) * size} thread${n - (w + 1) * size > 1 ? 's' : ''} still wait for a free connection.` : 'Nobody is waiting now.'}` });
+      }
+      const avg = th.reduce((a, t) => a + t.wait + q, 0) / n;
+      fr.push({ w: waves, th, size, waves, q, end: true, avg, say: `Average time seen by a thread: ${avg.toFixed(0)} ms, of which ${(avg - q).toFixed(0)} ms is only waiting for a connection. ${waves > 1 ? 'JMeter counts that wait as latency, so it looks like a slow database when it is a small pool.' : 'With no waiting, the time is the query alone.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.th.length, total = f.waves * f.q, x0 = 110, w = z.W - x0 - 24, rh = Math.min(30, 230 / n);
+      f.th.forEach((t, i) => {
+        const y = 14 + i * (rh + 4);
+        D.text(z.g, `Thread ${i + 1}`, 16, y + rh / 2 + 4, { s: 12, b: true, c: c.ink });
+        if (f.w < 0) return;
+        const now = f.end ? total : (f.w + 1) * f.q, wl = Math.min(t.wait, now);
+        if (wl) MLZ.rr(z.g, x0, y, w * wl / total, rh, 4, { fill: CYP.tint(z, 'orange', 0.35) });
+        if (t.wave <= f.w || f.end) MLZ.rr(z.g, x0 + w * t.wait / total, y, w * f.q / total, rh, 4, { fill: CYP.tint(z, 'blue', 0.45) });
+      });
+      const ly = 14 + n * (rh + 4) + 14;
+      MLZ.rr(z.g, x0, ly, 14, 12, 3, { fill: CYP.tint(z, 'orange', 0.35) }); D.text(z.g, 'waiting for a connection', x0 + 20, ly + 11, { s: 11.5, c: c.ink2 });
+      MLZ.rr(z.g, x0 + 200, ly, 14, 12, 3, { fill: CYP.tint(z, 'blue', 0.45) }); D.text(z.g, 'query running', x0 + 220, ly + 11, { s: 11.5, c: c.ink2 });
+      D.text(z.g, `${total} ms`, z.W - 70, ly + 11, { s: 11.5, b: true, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, f.waves > 1 ? `Average ${f.avg.toFixed(0)} ms: the pool is too small` : `Average ${f.avg.toFixed(0)} ms: no waiting`, f.waves === 1);
+    }
+  });
+})();
