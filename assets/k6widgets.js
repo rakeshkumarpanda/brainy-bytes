@@ -562,7 +562,7 @@ const K6Z = (() => {
         MLZ.rr(g, x, y, s - 6, 26, 6, { fill: CYP.tint(z, f.marks[i] ? 'green' : 'red', 0.35), stroke: f.marks[i] ? c.green : c.red, w: 1.2 });
         D.text(g, f.marks[i] ? '✓' : '✗', x + (s - 6) / 2, y + 18, { a: 'center', s: 14, b: true, c: f.marks[i] ? c.green : c.red });
       }
-      if (f.k >= 2) panel(z, 30, 200, 280, 70, 'checks rate', `${f.rate.toFixed(2)}% of checks passed`, 'purple');
+      if (f.k >= 2) panel(z, 30, 150, 300, 60, 'checks rate', `${f.rate.toFixed(2)}% of checks passed`, 'purple');
       if (f.k >= 3) CYP.banner(z, 236, f.ok ? 'threshold passed, exit 0' : 'threshold failed, exit 99', f.ok);
     }
   });
@@ -602,8 +602,8 @@ const K6Z = (() => {
       const c = z.col, g = z.g, n = f.s.length, mx = Math.max(...f.s, f.lim || 0) || 1;
       const x0 = 30, w = z.W - 60, y1 = 190, bw = w / n;
       f.s.forEach((v, i) => MLZ.rr(g, x0 + i * bw + 1, y1 - v / mx * 150, Math.max(2, bw - 3), v / mx * 150, 3, { fill: f.k >= 2 && v > f.lim ? c.red : c.cv }));
-      if (f.k >= 2) { const y = y1 - f.lim / mx * 150; D.line(g, x0, y, x0 + w, y, c.orange, 2, [6, 4]); D.text(g, `limit ${f.lim}`, x0 + 4, y - 6, { s: 12, b: true, c: c.orange }); }
-      if (f.k >= 1) { const y = y1 - f.val / mx * 150; D.line(g, x0, y, x0 + w, y, c.green, 2); D.text(g, `${f.agg} = ${f.val.toFixed(1)}`, x0 + w, y - 6, { a: 'right', s: 12, b: true, c: c.green }); }
+      if (f.k >= 2) { const y = y1 - f.lim / mx * 150; D.line(g, x0, y, x0 + w, y, c.orange, 2, [6, 4]); D.text(g, `limit ${f.lim}`, x0 + 4, y + 14, { s: 12, b: true, c: c.orange }); }
+      if (f.k >= 1) { const y = y1 - f.val / mx * 150; D.line(g, x0, y, x0 + w, y, c.green, 2); D.text(g, `${f.agg} = ${f.val.toFixed(1)}`, x0 + 4, y - 6, { s: 12, b: true, c: c.green }); }
       if (f.k >= 2) CYP.banner(z, 232, f.ok ? '✓ threshold passed' : '✗ threshold failed, exit 99', f.ok);
     }
   });
@@ -700,7 +700,7 @@ const K6Z = (() => {
   const { stages } = K6Z;
   trace('k6corr', {
     title: 'Correlation: catch the token, send it back',
-    sub: 'A login form hides a csrf token that changes on every visit. Choose whether the script copies the token from the page or reuses one recorded yesterday, and whether cookies are kept. The trace follows each request.',
+    sub: 'A login form hides a csrf token that changes on every visit. Choose whether the script copies the token from the page or reuses one recorded yesterday, and which password it sends. The trace follows each request.',
     W: 660, H: 280,
     params: [
       { k: 'tok', label: 'csrf token', type: 'select', v: 'extract', opts: [['extract', 'extract it from the page (correlated)'], ['hard', 'paste the recorded value (hard coded)']] },

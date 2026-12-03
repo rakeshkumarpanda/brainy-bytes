@@ -70,10 +70,10 @@ def write_files():
     d = os.path.join(B.ROOT, 'content', SUBJECT, 'files')
     os.makedirs(d, exist_ok=True)
     for k, src in k6kit.FILES.items():
-        head = (f'// {k}.js from the Brainy Bytes k6 subject.\n'
+        head = (f'// {k} from the Brainy Bytes k6 subject.\n'
                 '// Start the Bytes Cafe practice app first (node cafe.mjs, see the install chapter), then run:  k6 run '
-                f'{k}.js\n')
-        open(os.path.join(d, k + '.js'), 'w', encoding='utf-8').write(head + src + '\n')
+                f'{k}\n')
+        open(os.path.join(d, k), 'w', encoding='utf-8').write(head + src + '\n')
     for f in ('cafe.mjs', 'cafe.proto', 'package.json'):  # the practice app, so a learner can run every example at home
         shutil.copyfile(os.path.join(HERE, 'practice', f), os.path.join(d, f))
 

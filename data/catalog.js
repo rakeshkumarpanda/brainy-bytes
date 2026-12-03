@@ -14179,6 +14179,24 @@ function k6ScriptModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-modules", title: "Modules, TypeScript and extensions", emoji: "6.4", page: "content/k6/k6-modules.html",
+        summary: "Local and remote modules, TypeScript, bundling and extensions.",
+        keywords: ["modules", "TypeScript", "jslib", "xk6", "extensions"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "kinds", title: "Four places an import can come from", emoji: "", group: "Lesson", keywords: ["modules", "import", "built in modules", "local modules", "remote modules", "jslib", "extensions"] },
+        { id: "local", title: "Your own helper modules", emoji: "", group: "Lesson", keywords: ["local modules", "export function", "helper library", "reuse", "test repository structure"] },
+        { id: "remote", title: "Remote modules and jslib", emoji: "", group: "Lesson", keywords: ["jslib", "remote modules", "k6-utils", "randomIntBetween", "uuidv4", "version pinning"] },
+        { id: "ts", title: "Writing tests in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "k6 run script.ts", "esbuild", "types", "k6/options", "tsc --noEmit"] },
+        { id: "npm", title: "npm packages and bundling", emoji: "", group: "Lesson", keywords: ["npm", "node_modules", "bundling", "esbuild", "webpack", "external k6", "Node APIs not supported"] },
+        { id: "ext", title: "Extensions and xk6", emoji: "", group: "Lesson", keywords: ["extensions", "xk6", "automatic extension resolution", "k6/x/faker", "xk6-sql", "custom binary", "k6 x subcommands"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "helper function"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

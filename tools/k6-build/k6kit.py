@@ -43,7 +43,7 @@ VERSION = 'k6 v2.4.0'
 NOTE = re.compile(r'\s+## (.*)$')
 BAD = (('—', 'em dash'), ('–', 'en dash'), (';', 'semicolon'))
 USED = set()
-FILES = {}          # key -> script source, written to content/k6/files by build.py
+FILES = {}          # key plus extension (.js or .ts) -> script source, written to content/k6/files by build.py
 _cache = None
 _server = None
 _keys = set()
@@ -134,23 +134,23 @@ def clean(out, cut):
     return txt
 
 
-def run(key, code, args, files, env, timeout=180):
-    h = hashlib.sha256(json.dumps([STAMP, code, args, files, env], sort_keys=True).encode()).hexdigest()[:16]
+def run(key, code, args, files, env, timeout=180, name='script.js'):
+    h = hashlib.sha256(json.dumps([STAMP, code, args, files, env] + ([name] if name != 'script.js' else []), sort_keys=True).encode()).hexdigest()[:16]
     USED.add(key)
     c = cache()
     if key in c and c[key]['h'] == h:
         return c[key]['out'], c[key]['rc']
     cafe()
     with tempfile.TemporaryDirectory() as d:
-        open(os.path.join(d, 'script.js'), 'w', encoding='utf-8').write(code + '\n')
-        for name, text in (files or {}).items():
-            p = os.path.join(d, name)
+        open(os.path.join(d, name), 'w', encoding='utf-8').write(code + '\n')
+        for fname, text in (files or {}).items():
+            p = os.path.join(d, fname)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, 'w', encoding='utf-8').write(text.strip('\n') + '\n')
         e = dict(os.environ, K6_NO_USAGE_REPORT='true', NO_COLOR='1')
         e.setdefault('K6_BROWSER_EXECUTABLE_PATH', '/opt/pw-browsers/chromium')
         e.update(env or {})
-        cmd = [K6, 'run', '--no-color', *(args.split() if args else []), 'script.js']
+        cmd = [K6, 'run', '--no-color', *(args.split() if args else []), name]
         print(f'  k6 run {key} ...', flush=True)
         r = subprocess.run(cmd, cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         out = (r.stdout + ('\n' + r.stderr if r.stderr.strip() else '')).strip('\n')
@@ -174,7 +174,7 @@ def k6(key, title, src, args='', files=None, fail=False, expect=None, why='', la
     code, notes = split(src, f'example {key}')
     if not notes:
         raise SystemExit(f'example {key} has no line notes')
-    out, rc = run(key, code, args, files, env)
+    out, rc = run(key, code, args, files, env, name=name)
     if exit is not None and rc != exit:
         raise SystemExit(f'example {key} should exit {exit} but exited {rc}:\n{out[-3000:]}')
     if exit is None and bool(rc) != bool(fail):
@@ -182,7 +182,8 @@ def k6(key, title, src, args='', files=None, fail=False, expect=None, why='', la
     if expect and expect not in out:
         raise SystemExit(f'example {key}: the output does not contain {expect!r}:\n{out[-3000:]}')
     shown = clean(out, cut)
-    FILES[key] = code
+    ext = os.path.splitext(name)[1] or '.js'
+    FILES[key + ext] = code
     extra = ''.join(_file_html(n, t.strip('\n'), [], 'text') for n, t in (files or {}).items())
     flags = ' '.join(f'-e {k}={v}' for k, v in (env or {}).items() if not k.startswith('K6_'))
     pre = ' '.join(f'{k}={v}' for k, v in (env or {}).items() if k.startswith('K6_'))
@@ -191,7 +192,7 @@ def k6(key, title, src, args='', files=None, fail=False, expect=None, why='', la
     w = f'<div class="se-why">{why}</div>' if why else ''
     labbtn = (f'<button type="button" class="k6-try" data-k="{key}">Try it in the practice lab</button>' if lab else '')
     data = (f'<pre class="k6-src" hidden data-k="{key}" data-args="{_h.escape(args)}">{_h.escape(code)}</pre>' if lab else '')
-    dl = f'<a class="k6-dl" href="./files/{key}.js" download>Download</a>'
+    dl = f'<a class="k6-dl" href="./files/{key}{ext}" download>Download</a>'
     return (f'<div class="se-tri se-solo k6-ex" data-k="{key}"><div class="cc-bar se-bar"><span class="lbl">{_h.escape(title)}</span>'
             f'<span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span>'
             f'<button type="button" class="se-walk">Explain line by line</button>{labbtn}<button type="button" class="se-copy">Copy</button>{dl}</div>{w}'
