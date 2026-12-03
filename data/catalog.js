@@ -89,8 +89,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI and MLOps, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -552,6 +552,31 @@ window.CATALOG = {
           intro: 'NLP follows the FoVL lectures 1 to 3, the class notebooks and the lecture recordings. You start with one neuron learning by gradient descent, learn word vectors with word2vec, negative sampling and GloVe, build neural language models with RNNs, tag names with BIO labels, fix vanishing gradients with LSTM and GRU, translate with sequence to sequence models and attention, and finish with decoding and an exam revision step.' }
       ],
       modules: nlpModules().concat(nlpNeuralModules(), sheetModule('nlp'), iqModule('nlp'))
+    },
+    {
+      id: 'genai',
+      title: 'Generative AI and LLM Engineering',
+      emoji: '✨',
+      color: '#c026d3',
+      layout: 'path',
+      blurb: 'Build real applications with large language models in six sections: how LLMs work inside, prompts and APIs, retrieval augmented generation, agents and the Model Context Protocol, fine tuning and open models, and running LLM systems in production with evaluation, guardrails and LLMOps.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you see around you, and then goes all the way to the level of a professional AI engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Every program runs in your browser with real Python, can be stepped through line by line and downloaded, and needs no API key. Code that calls a real model is shown with notes for every line so you can run it on your own computer, with setup steps for each tool. Each chapter ends with quizzes, worked problems, assignments checked by tests and a summary. The NLP and Deep Learning subjects teach attention, word vectors and diffusion from first principles, and chapters here link to them instead of repeating them.',
+      tags: ['LLMs', 'Tokens', 'Transformers', 'Prompt engineering', 'Tool calling', 'RAG', 'Vector databases', 'Agents', 'MCP', 'LoRA', 'RLHF and DPO', 'Ollama', 'Evaluation', 'Guardrails', 'LLMOps'],
+      parts: [
+        { id: 'found', title: 'How LLMs work', blurb: 'What generative AI is, tokens, embeddings, the transformer inside an LLM, pretraining and scaling, and how text is sampled one token at a time.',
+          intro: 'Start here. You open up a large language model and see every moving part: how text becomes tokens and vectors, how attention lets each word look at the others, how training on huge amounts of text gives a model its knowledge, and how it writes an answer one token at a time.' },
+        { id: 'prompt', title: 'Prompts and APIs', blurb: 'Prompt engineering, advanced prompting, calling LLM APIs from Python and TypeScript, structured output and tool calling.',
+          intro: 'Learn to talk to models well and to use them from code: clear prompts, examples and reasoning, real API calls with streaming and retries, answers in a fixed JSON shape, and letting a model call your own functions.' },
+        { id: 'rag', title: 'Retrieval (RAG)', blurb: 'Vector databases, RAG end to end, chunking, hybrid retrieval and reranking, measuring RAG quality, and advanced RAG patterns.',
+          intro: 'Give a model your own documents. You build every stage of retrieval augmented generation yourself, from cutting documents into chunks to finding the right ones, and learn to measure whether the answers are grounded.' },
+        { id: 'agents', title: 'Agents and MCP', blurb: 'The agent loop, workflow patterns, multi agent systems and memory, the Model Context Protocol and agent frameworks.',
+          intro: 'Let models take actions. You build an agent loop by hand, learn the common workflow patterns, connect tools with the Model Context Protocol and compare the main frameworks.' },
+        { id: 'tune', title: 'Fine tuning and models', blurb: 'When to fine tune, LoRA and QLoRA, alignment with RLHF and DPO, open models and local inference with Ollama and quantization, and multimodal and image generation.',
+          intro: 'Change the model itself. Learn when fine tuning beats prompting and retrieval, how LoRA trains a tiny fraction of the weights, how models are aligned with human preferences, and how to run open models on your own laptop.' },
+        { id: 'prod', title: 'Production', blurb: 'Evaluation and LLM as judge, guardrails and the OWASP Top 10 for LLM applications, LLMOps cost and caching, serving and deployment, case studies, careers and revision.',
+          intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
+      ],
+      modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
     },
     {
       id: 'ai',
@@ -1513,6 +1538,7 @@ function sheetModule(sid) {
     'ml-maths': ['content/ml-maths/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from the Maths for ML chapters on one page, from algebra, logs and functions to vectors, matrices, eigenvalues, SVD and PCA, derivatives, gradients, optimisation, probability, distributions, statistics, loss functions and Bayes. Search it, filter it, print it or download the PDF.', ['dot product', 'cosine similarity', 'matrix multiplication', 'eigenvalues', 'SVD', 'PCA', 'chain rule', 'gradient descent', 'Bayes rule', 'normal distribution', 'cross entropy', 'softmax'], 'eight'],
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
+    'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
     'sql': ['content/sql/cheatsheet.html', 'Every syntax card, key idea, table, memory aid and common mistake from the SQL and Databases chapters on one page, from SELECT, WHERE and NULL to GROUP BY, joins, subqueries, CREATE, UPSERT, views, normal forms, window functions, recursive CTEs, indexes, query plans, transactions, triggers, security, scaling and dialects. Search it, filter it, print it or download the PDF.', ['SELECT', 'WHERE', 'NULL', 'GROUP BY', 'HAVING', 'JOIN', 'subquery', 'UPSERT', 'CTE', 'normal forms', 'window functions', 'WITH RECURSIVE', 'index', 'EXPLAIN', 'ACID', 'isolation levels', 'SQL injection'], 'four'],
@@ -1585,6 +1611,7 @@ function iqModule(sid) {
     'cuda': ['content/cuda/interview-questions.html', 'GPU and CUDA interview questions for ML engineers, HPC developers and systems roles: the execution model, thread indexing, warps and divergence, occupancy, the memory hierarchy, coalescing, bank conflicts, the roofline, tiling, reductions, atomics, streams, tensor cores, profiling and debugging scenarios.', ['CUDA thread hierarchy', 'warp', 'SIMT', 'occupancy', 'coalescing', 'shared memory', 'bank conflict', '__syncthreads', 'atomicAdd', 'roofline', 'streams', 'pinned memory', 'tensor cores', 'Nsight']],
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
+    'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
     'computer-vision': ['content/computer-vision/interview-questions.html', 'Computer vision interview questions on images and filters, edges, Harris, SIFT and HOG, optical flow, CNN arithmetic, anchors, IoU, NMS, focal loss, precision, recall and mAP, segmentation metrics, U-Net, ViT, CLIP and SAM, with debugging scenarios and system design.', ['convolution output size', 'parameter count', 'receptive field', 'Harris', 'optical flow', 'IoU', 'NMS', 'anchor boxes', 'focal loss', 'mAP50-95', 'mIoU', 'Dice', 'U-Net', 'transposed convolution', 'ViT', 'CLIP', 'SAM', 'domain shift']],
@@ -12489,3 +12516,665 @@ function ehPurpleModules() {
   ];
 }
 /* ===== end of eh-purple-build ===== */
+
+/* ===== ga-found-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaFoundModules() {
+  return [
+    { id: "ga-f1", title: "What a language model is", emoji: "1", step: 1, part: "found", level: "How LLMs work", blurb: "What generative AI is, the tokens a model reads and the vectors that carry meaning.", topics: [
+      { id: "ga-intro", title: "What generative AI is: models that make new things", emoji: "1.1", page: "content/genai/ga-intro.html",
+        summary: "What generative AI is, next word prediction, generative against discriminative, a short history, closed and open models, a first API call and the main risks.",
+        keywords: ["generative AI", "LLM", "next token prediction", "open weights", "hallucination", "ChatGPT"],
+        minutes: 55, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What generative AI is", emoji: "", group: "Lesson", keywords: ["generative AI", "large language model", "LLM", "next word prediction", "autocomplete", "multimodal", "text to image"] },
+        { id: "next", title: "The one trick: predict what comes next", emoji: "", group: "Lesson", keywords: ["next token prediction", "bigram", "language model", "chain rule of probability", "greedy", "autoregressive"] },
+        { id: "kinds", title: "Generative versus discriminative models", emoji: "", group: "Lesson", keywords: ["generative model", "discriminative model", "P(x)", "P(y|x)", "classification", "GAN", "VAE", "diffusion"] },
+        { id: "history", title: "How we got here: a short timeline", emoji: "", group: "Lesson", keywords: ["history", "GAN", "transformer", "Attention Is All You Need", "GPT-3", "175 billion parameters", "ChatGPT", "Claude", "Llama 2", "Stable Diffusion", "MCP"] },
+        { id: "landscape", title: "The landscape: models, sizes and who makes them", emoji: "", group: "Lesson", keywords: ["closed model", "open weights", "Claude", "GPT", "Gemini", "Llama", "Mistral", "Qwen", "Gemma", "DeepSeek", "parameters", "Hugging Face"] },
+        { id: "first", title: "Your first call to a real model", emoji: "", group: "Lesson", keywords: ["API", "API key", "environment variable", "anthropic", "pip install", "messages", "model id", "claude-opus-5-5", "virtual environment"] },
+        { id: "limits", title: "What goes wrong: hallucination, bias and cost", emoji: "", group: "Lesson", keywords: ["hallucination", "Mata v. Avianca", "Air Canada chatbot", "bias", "stale knowledge", "knowledge cutoff", "prompt injection", "privacy", "cost"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "AI engineer", "career path"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-tokens", title: "Tokens and tokenizers: how text becomes pieces", emoji: "1.2", page: "content/genai/ga-tokens.html",
+        summary: "Tokens, BPE training and encoding, byte fallback, tokenizer families, and token counts for cost and context.",
+        keywords: ["token", "tokenizer", "BPE", "WordPiece", "SentencePiece", "count tokens"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Tokens: the pieces a model reads", emoji: "", group: "Lesson", keywords: ["token", "tokenizer", "token id", "subword", "vocabulary", "4 characters per token", "pricing per token"] },
+        { id: "bpe", title: "Byte pair encoding, step by step", emoji: "", group: "Lesson", keywords: ["byte pair encoding", "BPE", "merge rule", "Sennrich 2016", "Gage 1994", "GPT-2 50,257", "vocabulary size"] },
+        { id: "encode", title: "Encoding new text and the byte fallback", emoji: "", group: "Lesson", keywords: ["encode", "decode", "byte level BPE", "UTF-8", "unknown token", "byte fallback", "leading space"] },
+        { id: "kinds", title: "BPE, WordPiece, Unigram and SentencePiece", emoji: "", group: "Lesson", keywords: ["WordPiece", "Unigram", "SentencePiece", "BERT", "Llama 3 128,256", "vocabulary size", "Viterbi"] },
+        { id: "cost", title: "Why tokens matter: cost, limits and odd mistakes", emoji: "", group: "Lesson", keywords: ["token pricing", "input tokens", "output tokens", "context window", "count_tokens", "strawberry problem", "tokenizer unfairness", "Petrov 2023"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "tokenizer free", "byte level models"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-embed", title: "Embeddings: vectors that carry meaning", emoji: "1.3", page: "content/genai/ga-embed.html",
+        summary: "Embedding tables, cosine similarity, analogies and bias, contextual and sentence embeddings, semantic search and model choice.",
+        keywords: ["embedding", "cosine similarity", "semantic search", "word2vec", "sentence embedding", "MTEB"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "Embeddings: turning tokens into numbers with meaning", emoji: "", group: "Lesson", keywords: ["embedding", "vector", "embedding table", "embedding layer", "dimensions", "distributional hypothesis"] },
+        { id: "cos", title: "Measuring closeness: dot product and cosine similarity", emoji: "", group: "Lesson", keywords: ["cosine similarity", "dot product", "Euclidean distance", "normalise", "unit vector", "angle"] },
+        { id: "analogy", title: "Directions with meaning: the king and queen analogy", emoji: "", group: "Lesson", keywords: ["word2vec", "analogy", "king queen", "Mikolov 2013", "GloVe", "bias in embeddings"] },
+        { id: "context", title: "Static versus contextual embeddings", emoji: "", group: "Lesson", keywords: ["static embedding", "contextual embedding", "polysemy", "Sentence-BERT", "sentence embedding", "mean pooling"] },
+        { id: "search", title: "Embeddings for search, and choosing a model", emoji: "", group: "Lesson", keywords: ["semantic search", "embedding model", "MTEB", "Voyage AI", "text-embedding-3", "all-MiniLM-L6-v2", "Matryoshka embeddings", "dimensions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "contrastive learning", "InfoNCE", "hard negatives", "binary quantization"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-f2", title: "Inside the model", emoji: "2", step: 2, part: "found", level: "How LLMs work", blurb: "The transformer, how pretraining and scale give a model its skills, and how it picks each next token.", topics: [
+      { id: "ga-transformer", title: "The transformer inside an LLM: attention, blocks and the KV cache", emoji: "2.1", page: "content/genai/ga-transformer.html",
+        summary: "The transformer block by block, attention step by step, heads and size, position, the cost of long context and model types.",
+        keywords: ["transformer", "self attention", "causal mask", "multi head attention", "RoPE", "KV cache"],
+        minutes: 65, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "big", title: "The big picture: a stack of blocks", emoji: "", group: "Lesson", keywords: ["transformer", "decoder only", "block", "embedding", "positional information", "logits", "softmax", "forward pass"] },
+        { id: "attn", title: "Self attention, step by step", emoji: "", group: "Lesson", keywords: ["self attention", "query", "key", "value", "scaled dot product attention", "causal mask", "softmax", "square root of d_k"] },
+        { id: "heads", title: "Many heads, many layers, and the feed forward part", emoji: "", group: "Lesson", keywords: ["multi head attention", "heads", "feed forward network", "MLP", "residual connection", "layer normalisation", "parameter count", "Llama 2 7B", "GPT-3"] },
+        { id: "pos", title: "Word order: position information", emoji: "", group: "Lesson", keywords: ["positional encoding", "sinusoidal", "learned position embedding", "RoPE", "rotary position embedding", "relative position", "context extension"] },
+        { id: "cost", title: "Why long context is expensive: n squared and the KV cache", emoji: "", group: "Lesson", keywords: ["quadratic attention", "n squared", "FlashAttention", "KV cache", "grouped query attention", "GQA", "long context", "memory"] },
+        { id: "kinds", title: "Encoder, decoder and encoder decoder models", emoji: "", group: "Lesson", keywords: ["encoder only", "decoder only", "encoder decoder", "BERT", "T5", "GPT", "bidirectional", "causal"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mixture of experts", "interpretability", "state space models"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-pretrain", title: "Pretraining and scaling laws: how a model learns from text", emoji: "2.2", page: "content/genai/ga-pretrain.html",
+        summary: "Pretraining loss, data pipelines, scaling laws and Chinchilla, training cost and parallelism, and post training.",
+        keywords: ["pretraining", "scaling laws", "Chinchilla", "perplexity", "base model", "post training"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "Pretraining: learning from a mountain of text", emoji: "", group: "Lesson", keywords: ["pretraining", "cross entropy", "loss", "perplexity", "gradient descent", "trillions of tokens", "Llama 2", "Llama 3"] },
+        { id: "data", title: "The data: where it comes from and how it is cleaned", emoji: "", group: "Lesson", keywords: ["training data", "Common Crawl", "deduplication", "MinHash", "quality filtering", "FineWeb", "data mix", "knowledge cutoff", "PII"] },
+        { id: "scale", title: "Scaling laws: bigger, but balanced", emoji: "", group: "Lesson", keywords: ["scaling laws", "Kaplan 2020", "Chinchilla", "compute optimal", "20 tokens per parameter", "C = 6ND", "FLOPs", "Gopher", "over training"] },
+        { id: "cost", title: "What it costs to train", emoji: "", group: "Lesson", keywords: ["GPU hours", "A100", "data parallelism", "tensor parallelism", "pipeline parallelism", "FSDP", "ZeRO", "mixed precision", "bf16"] },
+        { id: "post", title: "From base model to assistant: post training", emoji: "", group: "Lesson", keywords: ["post training", "base model", "instruct model", "supervised fine tuning", "SFT", "RLHF", "DPO", "InstructGPT", "alignment"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "synthetic data", "data mixture"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-sampling", title: "Sampling and the context window: how the next token is chosen", emoji: "2.3", page: "content/genai/ga-sampling.html",
+        summary: "Greedy and sampled decoding, temperature, top k and top p, API settings and stop reasons, the context window and thinking tokens.",
+        keywords: ["temperature", "top p", "top k", "context window", "max_tokens", "stop_reason"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "From scores to a choice", emoji: "", group: "Lesson", keywords: ["logits", "softmax", "greedy decoding", "sampling", "temperature", "decoding"] },
+        { id: "filters", title: "Top k and top p: cutting off the weird tail", emoji: "", group: "Lesson", keywords: ["top k", "top p", "nucleus sampling", "Holtzman", "seed", "max_tokens", "stop sequences", "renormalise"] },
+        { id: "api", title: "Decoding settings in real APIs", emoji: "", group: "Lesson", keywords: ["API parameters", "stop_reason", "max_tokens", "end_turn", "stop_sequences", "effort", "Ollama options", "num_ctx", "Claude Opus 5.5"] },
+        { id: "context", title: "The context window", emoji: "", group: "Lesson", keywords: ["context window", "context length", "one million tokens", "Lost in the Middle", "context budget", "long context"] },
+        { id: "thinking", title: "Thinking before answering", emoji: "", group: "Lesson", keywords: ["chain of thought", "reasoning tokens", "adaptive thinking", "effort", "test time compute", "Wei 2022"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "speculative decoding", "constrained decoding", "min p"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-found-build ===== */
+
+/* ===== ga-prompt-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaPromptModules() {
+  return [
+    { id: "ga-p1", title: "Talking to models well", emoji: "1", step: 1, part: "prompt", level: "Prompts and APIs", blurb: "Prompt engineering from the building blocks to reasoning, examples and prompt chains.", topics: [
+      { id: "ga-prompt", title: "Prompt engineering: clear instructions that work", emoji: "1.1", page: "content/genai/ga-prompt.html",
+        summary: "The building blocks of good prompts, system prompts and messages, few shot examples and an improvement loop.",
+        keywords: ["prompt engineering", "system prompt", "few shot", "XML tags", "prompt template"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What a prompt is, and why wording matters", emoji: "", group: "Lesson", keywords: ["prompt", "prompt engineering", "clear instructions", "context", "role", "format", "examples"] },
+        { id: "blocks", title: "The building blocks of a good prompt", emoji: "", group: "Lesson", keywords: ["role prompting", "system prompt", "task", "context", "output format", "examples", "boundaries", "XML tags", "delimiters", "prompt template"] },
+        { id: "system", title: "System prompts and conversations", emoji: "", group: "Lesson", keywords: ["system prompt", "messages", "user role", "assistant role", "stateless API", "conversation history", "system prompt leakage"] },
+        { id: "fewshot", title: "Show, do not just tell: few shot examples", emoji: "", group: "Lesson", keywords: ["few shot", "zero shot", "one shot", "in context learning", "examples", "GPT-3", "example bias"] },
+        { id: "iterate", title: "Prompts are code: test and iterate", emoji: "", group: "Lesson", keywords: ["prompt testing", "iteration", "evaluation set", "version control", "success criteria", "regression"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "DSPy", "prompt optimisation", "robustness"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-reason", title: "Advanced prompting: reasoning, voting and prompt chains", emoji: "1.2", page: "content/genai/ga-reason.html",
+        summary: "Chain of thought, self consistency, prompt chaining, tree of thoughts and reasoning models with effort settings.",
+        keywords: ["chain of thought", "self consistency", "prompt chaining", "tree of thoughts", "reasoning models"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "cot", title: "Chain of thought: let the model show its working", emoji: "", group: "Lesson", keywords: ["chain of thought", "CoT", "step by step", "reasoning", "worked examples", "Wei 2022", "final answer parsing"] },
+        { id: "zeroshot", title: "Zero shot reasoning: “Let’s think step by step”", emoji: "", group: "Lesson", keywords: ["zero shot chain of thought", "Lets think step by step", "Kojima 2022", "MultiArith", "GSM8K", "least to most prompting"] },
+        { id: "vote", title: "Self consistency: ask several times, take the majority", emoji: "", group: "Lesson", keywords: ["self consistency", "majority vote", "sampling", "Wang 2022", "ensembling", "binomial"] },
+        { id: "chain", title: "Prompt chaining: one job, several small prompts", emoji: "", group: "Lesson", keywords: ["prompt chaining", "pipeline", "decomposition", "self check", "parallel steps", "workflow"] },
+        { id: "tot", title: "Tree of thoughts and least to most: searching for an answer", emoji: "", group: "Lesson", keywords: ["tree of thoughts", "ToT", "Game of 24", "Yao 2023", "least to most", "search", "backtracking", "decomposition"] },
+        { id: "thinking", title: "Reasoning models and thinking settings", emoji: "", group: "Lesson", keywords: ["reasoning models", "thinking", "effort", "o1", "DeepSeek R1", "adaptive thinking", "prefill", "thinking tokens"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "DSPy", "prompt optimisation", "verifier"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-p2", title: "Using models from code", emoji: "2", step: 2, part: "prompt", level: "Prompts and APIs", blurb: "Calling LLM APIs from Python and TypeScript, structured output and tool calling with the real SDKs.", topics: [
+      { id: "ga-api", title: "LLM APIs: calling models from code", emoji: "2.1", page: "content/genai/ga-api.html",
+        summary: "Calling LLM APIs from Python and TypeScript with streaming, retries, cost control, batches and caching.",
+        keywords: ["LLM API", "streaming", "retries", "exponential backoff", "Batches API", "prompt caching"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What an LLM API is", emoji: "", group: "Lesson", keywords: ["API", "LLM API", "Messages API", "SDK", "request", "response", "model", "max_tokens"] },
+        { id: "setup", title: "Setting up: keys, SDKs and your first call", emoji: "", group: "Lesson", keywords: ["API key", "environment variable", "ANTHROPIC_API_KEY", "pip install anthropic", "npm install", "SDK setup", "stop_reason", "usage"] },
+        { id: "stream", title: "Streaming: show words as they are written", emoji: "", group: "Lesson", keywords: ["streaming", "server sent events", "SSE", "text_stream", "time to first token", "TypeScript SDK", "finalMessage"] },
+        { id: "errors", title: "Errors, rate limits and retries", emoji: "", group: "Lesson", keywords: ["rate limit", "429", "529 overloaded", "retries", "exponential backoff", "jitter", "max_retries", "timeout", "error handling"] },
+        { id: "cost", title: "Cost, batches and caching", emoji: "", group: "Lesson", keywords: ["pricing", "cost", "tokens", "Message Batches API", "batch", "prompt caching", "cache_control", "model choice"] },
+        { id: "providers", title: "Other providers and gateways", emoji: "", group: "Lesson", keywords: ["providers", "OpenAI", "Gemini", "Bedrock", "Vertex AI", "LiteLLM", "gateway", "Ollama", "vLLM"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fallbacks", "routing", "async", "monitoring"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-structured", title: "Structured output: JSON, schemas, Pydantic and Zod", emoji: "2.2", page: "content/genai/ga-structured.html",
+        summary: "JSON Schema, Pydantic and Zod with native structured output modes, constrained decoding and validate and retry pipelines.",
+        keywords: ["structured output", "JSON Schema", "Pydantic", "Zod", "constrained decoding"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why apps need structured output", emoji: "", group: "Lesson", keywords: ["structured output", "JSON", "schema", "extraction", "data", "pipeline"] },
+        { id: "schema", title: "JSON and JSON Schema in five minutes", emoji: "", group: "Lesson", keywords: ["JSON", "JSON Schema", "type", "properties", "required", "enum", "additionalProperties", "Pydantic", "Zod", "validation"] },
+        { id: "native", title: "Structured output modes in the APIs", emoji: "", group: "Lesson", keywords: ["structured outputs", "output_config", "json_schema", "messages.parse", "parsed_output", "Pydantic", "Zod", "constrained decoding", "grammar", "Outlines", "strict mode"] },
+        { id: "fallback", title: "When there is no structured mode: extract, validate, retry", emoji: "", group: "Lesson", keywords: ["JSON extraction", "parse error", "validate and retry", "fallback", "Instructor", "human review"] },
+        { id: "design", title: "Designing good schemas", emoji: "", group: "Lesson", keywords: ["schema design", "enums", "optional fields", "null", "field order", "descriptions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "GBNF", "grammar", "extraction accuracy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-tools", title: "Tool calling: letting the model use your functions", emoji: "2.3", page: "content/genai/ga-tools.html",
+        summary: "Tool definitions, the tool loop, parallel calls, the SDK tool runner, good descriptions and safe tool use.",
+        keywords: ["tool calling", "function calling", "tool loop", "tool runner", "excessive agency"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What tool calling is", emoji: "", group: "Lesson", keywords: ["tool calling", "function calling", "tools", "tool_use", "tool_result", "live data", "actions"] },
+        { id: "define", title: "Defining tools and running the loop", emoji: "", group: "Lesson", keywords: ["tool definition", "name", "description", "input_schema", "tool loop", "stop_reason", "tool_use_id", "is_error", "tool_choice"] },
+        { id: "parallel", title: "Several tools at once, and the tool runner", emoji: "", group: "Lesson", keywords: ["parallel tool calls", "tool runner", "beta_tool", "decorator", "server tools", "web search", "code execution"] },
+        { id: "descriptions", title: "Writing tools the model uses well", emoji: "", group: "Lesson", keywords: ["tool descriptions", "tool naming", "input descriptions", "error messages", "strict tools", "token cost"] },
+        { id: "safety", title: "Safety: tools give the model real power", emoji: "", group: "Lesson", keywords: ["excessive agency", "LLM06", "prompt injection", "LLM01", "least privilege", "human in the loop", "approval", "logging"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "MCP", "tool selection accuracy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-prompt-build ===== */
+
+/* ===== ga-rag-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaRagModules() {
+  return [
+    { id: "ga-r1", title: "Search by meaning", emoji: "1", step: 1, part: "rag", level: "Retrieval augmented generation", blurb: "Vector databases, the RAG pipeline from question to cited answer, and how to chunk documents.", topics: [
+      { id: "ga-vectordb", title: "Vector databases: search by meaning at scale", emoji: "1.1", page: "content/genai/ga-vectordb.html",
+        summary: "Embedding models, exact and approximate search with IVF and HNSW, and vector databases such as Chroma and pgvector.",
+        keywords: ["vector database", "HNSW", "IVF", "embeddings", "pgvector", "Chroma"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "Search by meaning: embeddings and vector databases", emoji: "", group: "Lesson", keywords: ["vector database", "semantic search", "embeddings", "vectors", "nearest neighbour", "meaning"] },
+        { id: "models", title: "Embedding models and similarity", emoji: "", group: "Lesson", keywords: ["embedding model", "MTEB", "dimensions", "all-MiniLM-L6-v2", "sentence-transformers", "text-embedding-3", "Voyage AI", "normalisation", "dot product"] },
+        { id: "exact", title: "Exact search, and why it gets slow", emoji: "", group: "Lesson", keywords: ["exact search", "brute force", "flat index", "top k", "complexity"] },
+        { id: "ann", title: "Approximate search: IVF and HNSW", emoji: "", group: "Lesson", keywords: ["approximate nearest neighbour", "ANN", "IVF", "nprobe", "HNSW", "graph index", "product quantization", "FAISS", "recall"] },
+        { id: "tools", title: "Vector databases you can use", emoji: "", group: "Lesson", keywords: ["Chroma", "FAISS", "pgvector", "Qdrant", "Weaviate", "Milvus", "Pinecone", "Elasticsearch", "metadata", "filtering"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "sharding", "quantization", "latency"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-rag", title: "RAG end to end: from question to cited answer", emoji: "1.2", page: "content/genai/ga-rag.html",
+        summary: "The RAG indexing and query pipelines, grounded prompts with citations, and RAG against long context and fine tuning.",
+        keywords: ["RAG", "retrieval augmented generation", "grounding", "citations", "lost in the middle"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What RAG is and why it matters", emoji: "", group: "Lesson", keywords: ["RAG", "retrieval augmented generation", "grounding", "hallucination", "knowledge cutoff", "citations", "Lewis 2020"] },
+        { id: "pipeline", title: "The two pipelines: indexing and answering", emoji: "", group: "Lesson", keywords: ["indexing pipeline", "query pipeline", "load", "chunk", "embed", "retrieve", "augment", "generate"] },
+        { id: "prompt", title: "The RAG prompt: grounding and citations", emoji: "", group: "Lesson", keywords: ["RAG prompt", "grounding", "citations", "I do not know", "quotes first", "indirect prompt injection", "LLM08"] },
+        { id: "choose", title: "RAG, long context or fine tuning", emoji: "", group: "Lesson", keywords: ["long context", "fine tuning", "RAG vs fine tuning", "lost in the middle", "access control", "cost"] },
+        { id: "failures", title: "Where RAG goes wrong", emoji: "", group: "Lesson", keywords: ["RAG failures", "debugging", "retrieval failure", "generation failure", "stale data", "permissions", "logging"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "agentic RAG", "graph RAG", "production RAG"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-chunk", title: "Chunking: preparing documents for retrieval", emoji: "1.3", page: "content/genai/ga-chunk.html",
+        summary: "Chunk size and overlap, recursive, structural and semantic splitting, contextual retrieval and cleaning real files.",
+        keywords: ["chunking", "chunk overlap", "recursive splitter", "contextual retrieval", "semantic chunking"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why we split documents into chunks", emoji: "", group: "Lesson", keywords: ["chunking", "chunks", "input limit", "truncation", "retrieval quality", "document splitting"] },
+        { id: "size", title: "Size and overlap", emoji: "", group: "Lesson", keywords: ["chunk size", "overlap", "tokens", "boundary", "fixed size", "trade off"] },
+        { id: "strategies", title: "Smarter cuts: recursive, structural and semantic", emoji: "", group: "Lesson", keywords: ["recursive splitter", "RecursiveCharacterTextSplitter", "LangChain", "structure aware", "Markdown headings", "semantic chunking", "small to big", "parent document"] },
+        { id: "context", title: "Keep context with each chunk", emoji: "", group: "Lesson", keywords: ["contextual retrieval", "heading path", "metadata", "chunk context", "prompt caching", "Anthropic 2024"] },
+        { id: "loaders", title: "Getting clean text out of real files", emoji: "", group: "Lesson", keywords: ["document loaders", "PDF", "OCR", "tables", "PyMuPDF", "Unstructured", "Docling", "Beautiful Soup", "data cleaning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "incremental indexing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-r2", title: "Better retrieval and answers", emoji: "2", step: 2, part: "rag", level: "Retrieval augmented generation", blurb: "Hybrid search and reranking, measuring RAG, and advanced patterns such as corrective, agentic and graph RAG.", topics: [
+      { id: "ga-retrieve", title: "Better retrieval: BM25, hybrid search and reranking", emoji: "2.1", page: "content/genai/ga-retrieve.html",
+        summary: "BM25, hybrid search with RRF, cross encoder reranking, query rewriting, HyDE and MMR.",
+        keywords: ["BM25", "hybrid search", "RRF", "reranking", "HyDE"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why plain vector search is not enough", emoji: "", group: "Lesson", keywords: ["retrieval quality", "exact match", "keyword search", "vector search", "hybrid", "reranking"] },
+        { id: "bm25", title: "BM25: smart keyword search", emoji: "", group: "Lesson", keywords: ["BM25", "keyword search", "IDF", "term frequency", "k1", "b", "Lucene", "Elasticsearch", "rank_bm25"] },
+        { id: "hybrid", title: "Hybrid search with reciprocal rank fusion", emoji: "", group: "Lesson", keywords: ["hybrid search", "reciprocal rank fusion", "RRF", "k = 60", "fusion", "Cormack 2009"] },
+        { id: "rerank", title: "Reranking with cross encoders", emoji: "", group: "Lesson", keywords: ["reranking", "cross encoder", "bi encoder", "two stage retrieval", "ColBERT", "late interaction", "MS MARCO", "Cohere Rerank"] },
+        { id: "query", title: "Smarter queries and diverse results", emoji: "", group: "Lesson", keywords: ["query rewriting", "multi query", "query decomposition", "HyDE", "metadata filters", "MMR", "maximal marginal relevance", "diversity"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "learned sparse retrieval", "fine tuned embeddings"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-rageval", title: "Evaluating RAG: retrieval and answer quality", emoji: "2.2", page: "content/genai/ga-rageval.html",
+        summary: "Retrieval metrics, faithfulness and relevance of answers, LLM judges and RAG test sets.",
+        keywords: ["RAG evaluation", "MRR", "nDCG", "faithfulness", "LLM as a judge"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why RAG needs measuring", emoji: "", group: "Lesson", keywords: ["RAG evaluation", "test set", "retrieval metrics", "generation metrics", "regression"] },
+        { id: "retrieval", title: "Retrieval metrics: precision, recall, MRR and nDCG", emoji: "", group: "Lesson", keywords: ["precision at k", "recall at k", "hit rate", "MRR", "mean reciprocal rank", "nDCG", "graded relevance"] },
+        { id: "generation", title: "Generation metrics: faithfulness and relevance", emoji: "", group: "Lesson", keywords: ["faithfulness", "groundedness", "answer relevance", "context precision", "context recall", "RAGAS", "TruLens", "RAG triad", "correctness"] },
+        { id: "judge", title: "LLM as a judge, carefully", emoji: "", group: "Lesson", keywords: ["LLM as a judge", "rubric", "position bias", "verbosity bias", "self enhancement bias", "agreement", "human labels"] },
+        { id: "testset", title: "Building the test set", emoji: "", group: "Lesson", keywords: ["test set", "golden set", "reference answer", "unanswerable questions", "synthetic questions", "labelling"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "continuous evaluation", "online metrics"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-advrag", title: "Advanced RAG: corrective, agentic and graph RAG", emoji: "2.3", page: "content/genai/ga-advrag.html",
+        summary: "Corrective RAG, Self-RAG, agentic multi hop retrieval, GraphRAG and multimodal, SQL and cached retrieval.",
+        keywords: ["corrective RAG", "agentic RAG", "GraphRAG", "multi hop", "multimodal RAG"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "beyond", title: "Beyond retrieve once, answer once", emoji: "", group: "Lesson", keywords: ["advanced RAG", "corrective RAG", "Self-RAG", "agentic RAG", "GraphRAG", "multimodal RAG", "multi hop"] },
+        { id: "corrective", title: "Corrective and self reflective RAG", emoji: "", group: "Lesson", keywords: ["corrective RAG", "CRAG", "retrieval grader", "relevance threshold", "web search fallback", "Self-RAG", "self reflection"] },
+        { id: "agentic", title: "Agentic RAG: let the model plan its searches", emoji: "", group: "Lesson", keywords: ["agentic RAG", "multi hop questions", "iterative retrieval", "search tool", "IRCoT", "search limit"] },
+        { id: "graph", title: "GraphRAG and knowledge graphs", emoji: "", group: "Lesson", keywords: ["GraphRAG", "knowledge graph", "entities", "relations", "community summaries", "global questions", "Edge 2024"] },
+        { id: "more", title: "Multimodal, structured and cached RAG", emoji: "", group: "Lesson", keywords: ["multimodal RAG", "ColPali", "page images", "text to SQL", "semantic cache", "structured data", "permissions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "pattern choice"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-rag-build ===== */
+
+/* ===== ga-agents-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaAgentModules() {
+  return [
+    { id: "ga-a1", title: "How agents think and act", emoji: "1", step: 1, part: "agents", level: "Agents and MCP", blurb: "The agent loop, workflow patterns, and multi agent systems with memory.", topics: [
+      { id: "ga-agent", title: "AI agents: the loop that thinks and acts", emoji: "1.1", page: "content/genai/ga-agent.html",
+        summary: "The agent loop, ReAct, building an agent with tools and limits, planning and reflection, and agent risks.",
+        keywords: ["AI agent", "ReAct", "agent loop", "tool use", "excessive agency"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What an AI agent is", emoji: "", group: "Lesson", keywords: ["AI agent", "agent loop", "workflow", "tools", "autonomy", "goal", "Building effective agents"] },
+        { id: "react", title: "The loop inside: think, act, observe", emoji: "", group: "Lesson", keywords: ["ReAct", "reasoning and acting", "thought", "action", "observation", "tool loop", "self correction", "Yao 2022"] },
+        { id: "build", title: "Building your first agent with the Claude API", emoji: "", group: "Lesson", keywords: ["build an agent", "Claude API", "tool loop", "step limit", "cost", "prompt caching"] },
+        { id: "reflect", title: "Planning, reflection and stopping", emoji: "", group: "Lesson", keywords: ["planning", "reflection", "Reflexion", "verification", "stopping conditions", "human in the loop", "limits"] },
+        { id: "risks", title: "What agents are good at, and the risks", emoji: "", group: "Lesson", keywords: ["SWE-bench", "tau-bench", "benchmarks", "compounding errors", "prompt injection", "excessive agency", "sandbox", "least privilege"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "long horizon agents"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-patterns", title: "Workflow patterns: chain, route, parallel, orchestrate, evaluate", emoji: "1.2", page: "content/genai/ga-patterns.html",
+        summary: "The augmented LLM and five workflow patterns: chaining, routing, parallelisation, orchestrator and workers, evaluator and optimiser.",
+        keywords: ["workflow patterns", "routing", "orchestrator workers", "evaluator optimizer", "prompt chaining"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "start", title: "Start simple: the augmented LLM", emoji: "", group: "Lesson", keywords: ["augmented LLM", "workflow patterns", "Building effective agents", "composable patterns", "start simple"] },
+        { id: "chain_route", title: "Prompt chaining and routing", emoji: "", group: "Lesson", keywords: ["prompt chaining", "gates", "routing", "classifier", "model routing", "specialised prompts"] },
+        { id: "parallel", title: "Parallelisation: sectioning and voting", emoji: "", group: "Lesson", keywords: ["parallelisation", "sectioning", "voting", "asyncio", "AsyncAnthropic", "gather", "latency"] },
+        { id: "orch", title: "Orchestrator and workers", emoji: "", group: "Lesson", keywords: ["orchestrator", "workers", "dynamic subtasks", "planning", "delegation", "focused context"] },
+        { id: "evalopt", title: "Evaluator and optimiser loops", emoji: "", group: "Lesson", keywords: ["evaluator", "optimiser", "feedback loop", "rubric", "revision", "round limit"] },
+        { id: "tools", title: "Designing the agent computer interface", emoji: "", group: "Lesson", keywords: ["agent computer interface", "ACI", "tool design", "absolute paths", "testing tools"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "hybrid systems"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-multi", title: "Multi agent systems and memory", emoji: "1.3", page: "content/genai/ga-multi.html",
+        summary: "Lead and subagent systems, handoffs and debate, compaction and long term memory, and memory safety.",
+        keywords: ["multi agent", "subagents", "agent memory", "compaction", "A2A"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why use several agents", emoji: "", group: "Lesson", keywords: ["multi agent system", "lead agent", "subagents", "separate contexts", "token cost", "research agent"] },
+        { id: "shapes", title: "Ways to organise agents", emoji: "", group: "Lesson", keywords: ["orchestrator", "supervisor", "hierarchy", "handoffs", "debate", "Agent2Agent", "A2A", "OpenAI Agents SDK"] },
+        { id: "pitfalls", title: "What goes wrong with many agents", emoji: "", group: "Lesson", keywords: ["duplicate work", "subagent brief", "effort scaling", "error propagation", "tracing", "observability"] },
+        { id: "memory", title: "Memory: short term and long term", emoji: "", group: "Lesson", keywords: ["memory", "short term memory", "context window", "compaction", "summarisation", "long term memory", "episodic", "semantic", "procedural", "CoALA", "MemGPT"] },
+        { id: "memrisk", title: "Using memory well and safely", emoji: "", group: "Lesson", keywords: ["memory poisoning", "stale memory", "privacy", "DPDP Act", "retention", "relevance"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "governance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-a2", title: "Connecting agents to the world", emoji: "2", step: 2, part: "agents", level: "Agents and MCP", blurb: "The Model Context Protocol for tools and data, and the frameworks people use to build agents.", topics: [
+      { id: "ga-mcp", title: "The Model Context Protocol (MCP)", emoji: "2.1", page: "content/genai/ga-mcp.html",
+        summary: "The MCP standard, its messages and transports, building a server, and keeping MCP safe.",
+        keywords: ["MCP", "Model Context Protocol", "FastMCP", "MCP server", "tool poisoning"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why a standard way to plug in tools", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "open standard", "N times M problem", "connectors", "Agentic AI Foundation", "Linux Foundation"] },
+        { id: "parts", title: "Hosts, clients, servers and messages", emoji: "", group: "Lesson", keywords: ["host", "client", "server", "tools", "resources", "prompts", "elicitation", "JSON-RPC 2.0", "request", "response", "notification", "tools/list", "tools/call"] },
+        { id: "transport", title: "How messages travel, and how MCP has changed", emoji: "", group: "Lesson", keywords: ["transport", "stdio", "standard output", "stderr", "Streamable HTTP", "server sent events", "OAuth 2.1", "spec versions", "stateless", "server/discover"] },
+        { id: "build", title: "Build and connect your own MCP server", emoji: "", group: "Lesson", keywords: ["FastMCP", "Python SDK", "TypeScript SDK", "registerTool", "MCP Inspector", "claude mcp add", "Claude Desktop config", "mcpServers", "uv", "ClientSession"] },
+        { id: "security", title: "MCP security: the risks are real", emoji: "", group: "Lesson", keywords: ["MCP security", "tool poisoning", "rug pull", "prompt injection", "GitHub MCP attack", "CVE-2025-6514", "mcp-remote", "confused deputy", "token passthrough", "least privilege", "lethal trio"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "MCP gateway", "registry"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-frameworks", title: "Agent frameworks", emoji: "2.2", page: "content/genai/ga-frameworks.html",
+        summary: "Frameworks for agents: state graphs, the main options, the Claude Agent SDK, and choosing well.",
+        keywords: ["agent frameworks", "LangGraph", "CrewAI", "Claude Agent SDK", "OpenAI Agents SDK"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "What an agent framework gives you", emoji: "", group: "Lesson", keywords: ["agent framework", "persistence", "human in the loop", "tracing", "observability", "build versus buy"] },
+        { id: "graphs", title: "State graphs: the LangGraph way", emoji: "", group: "Lesson", keywords: ["LangGraph", "StateGraph", "state", "node", "edge", "conditional edge", "checkpointer", "interrupt", "human in the loop", "START", "END"] },
+        { id: "landscape", title: "The main frameworks in one place", emoji: "", group: "Lesson", keywords: ["LangChain", "LlamaIndex", "CrewAI", "AutoGen", "Microsoft Agent Framework", "Semantic Kernel", "OpenAI Agents SDK", "handoffs", "guardrails", "Google ADK", "Pydantic AI", "smolagents", "code agents"] },
+        { id: "claude", title: "The Claude Agent SDK", emoji: "", group: "Lesson", keywords: ["Claude Agent SDK", "Claude Code SDK", "query", "ClaudeAgentOptions", "allowed_tools", "max_turns", "permissions", "subagents"] },
+        { id: "choose", title: "Choosing a framework", emoji: "", group: "Lesson", keywords: ["choosing a framework", "build versus buy", "tracing", "vendor lock in"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "framework choice"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-agents-build ===== */
+
+/* ===== ga-tune-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaTuneModules() {
+  return [
+    { id: "ga-t1", title: "Teaching models new habits", emoji: "1", step: 1, part: "tune", level: "Fine tuning and open models", blurb: "When to fine tune, LoRA and QLoRA, and aligning models with human preferences.", topics: [
+      { id: "ga-finetune", title: "Fine tuning: when and how", emoji: "1.1", page: "content/genai/ga-finetune.html",
+        summary: "When fine tuning beats prompting and RAG, how to prepare data, train and judge a fine tuned model.",
+        keywords: ["fine tuning", "SFT", "training data", "overfitting", "distillation"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What fine tuning is, and when to use it", emoji: "", group: "Lesson", keywords: ["fine tuning", "when to fine tune", "prompting versus RAG versus fine tuning", "behaviour", "format", "style", "small model"] },
+        { id: "data", title: "Data: the part that matters most", emoji: "", group: "Lesson", keywords: ["training data", "JSONL", "messages format", "data quality", "LIMA", "validation set", "deduplication", "personal data"] },
+        { id: "train", title: "Training: epochs, learning rate and overfitting", emoji: "", group: "Lesson", keywords: ["epoch", "learning rate", "training loss", "validation loss", "overfitting", "early stopping", "checkpoint", "catastrophic forgetting"] },
+        { id: "how", title: "Doing it: hosted APIs and open source tools", emoji: "", group: "Lesson", keywords: ["hosted fine tuning", "TRL", "SFTTrainer", "SFTConfig", "Unsloth", "Axolotl", "Hugging Face", "Colab", "open weight model"] },
+        { id: "distil", title: "Distillation and judging the result", emoji: "", group: "Lesson", keywords: ["distillation", "teacher model", "student model", "test set", "evaluation", "terms of use"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-lora", title: "LoRA, QLoRA and efficient fine tuning", emoji: "1.2", page: "content/genai/ga-lora.html",
+        summary: "LoRA and QLoRA explained with numbers and code, and how to train, merge and serve adapters.",
+        keywords: ["LoRA", "QLoRA", "PEFT", "adapters", "NF4"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why not change every weight", emoji: "", group: "Lesson", keywords: ["PEFT", "parameter efficient fine tuning", "frozen weights", "full fine tuning memory", "adapters"] },
+        { id: "lora", title: "LoRA: low rank adaptation", emoji: "", group: "Lesson", keywords: ["LoRA", "low rank adaptation", "rank r", "lora_alpha", "target modules", "B A", "merge", "Hu 2021"] },
+        { id: "qlora", title: "QLoRA: LoRA on a 4 bit model", emoji: "", group: "Lesson", keywords: ["QLoRA", "NF4", "NormalFloat", "double quantization", "paged optimizers", "bitsandbytes", "BitsAndBytesConfig", "Guanaco", "Dettmers 2023"] },
+        { id: "run", title: "Train, save, merge and serve adapters", emoji: "", group: "Lesson", keywords: ["SFTTrainer peft_config", "adapter file", "merge_and_unload", "multi LoRA serving", "vLLM LoRA"] },
+        { id: "others", title: "Other efficient methods", emoji: "", group: "Lesson", keywords: ["adapters", "prefix tuning", "prompt tuning", "DoRA", "PEFT methods"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-align", title: "Aligning models: RLHF, DPO and beyond", emoji: "1.3", page: "content/genai/ga-align.html",
+        summary: "How preference tuning shapes assistants: RLHF, DPO, AI feedback and verifiable rewards.",
+        keywords: ["RLHF", "DPO", "reward model", "GRPO", "alignment"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why a model needs more than pretraining", emoji: "", group: "Lesson", keywords: ["alignment", "preference tuning", "helpful honest harmless", "InstructGPT", "human feedback"] },
+        { id: "rlhf", title: "RLHF: reward model plus reinforcement learning", emoji: "", group: "Lesson", keywords: ["RLHF", "reinforcement learning from human feedback", "reward model", "Bradley Terry", "PPO", "KL penalty", "reward hacking", "sycophancy"] },
+        { id: "dpo", title: "DPO: preferences without a reward model", emoji: "", group: "Lesson", keywords: ["DPO", "Direct Preference Optimization", "reference model", "beta", "chosen", "rejected", "DPOTrainer", "Rafailov 2023"] },
+        { id: "ai", title: "AI feedback, constitutions and verifiable rewards", emoji: "", group: "Lesson", keywords: ["Constitutional AI", "RLAIF", "AI feedback", "verifiable rewards", "RLVR", "GRPO", "DeepSeek-R1", "DeepSeekMath", "KTO", "ORPO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-t2", title: "Open models and many senses", emoji: "2", step: 2, part: "tune", level: "Fine tuning and open models", blurb: "Running open weight models on your own computer, and models that work with images, sound and video.", topics: [
+      { id: "ga-local", title: "Open models and running LLMs locally", emoji: "2.1", page: "content/genai/ga-local.html",
+        summary: "Open weight models, quantization, running LLMs locally and choosing the right one.",
+        keywords: ["open models", "Ollama", "quantization", "GGUF", "local LLM"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "open", title: "Open weight models", emoji: "", group: "Lesson", keywords: ["open weight", "open source AI definition", "Llama", "Qwen", "Mistral", "Gemma", "DeepSeek", "Phi", "gpt-oss", "licence", "Apache 2.0", "MIT"] },
+        { id: "quant", title: "Quantization: making models smaller", emoji: "", group: "Lesson", keywords: ["quantization", "GGUF", "Q4_K_M", "GPTQ", "AWQ", "bitsandbytes", "4 bit", "8 bit", "memory estimate"] },
+        { id: "run", title: "Run a model on your own computer", emoji: "", group: "Lesson", keywords: ["Ollama", "ollama run", "LM Studio", "llama.cpp", "local LLM", "port 11434", "Hugging Face pipeline", "Apple silicon", "memory bandwidth", "tokens per second"] },
+        { id: "choose", title: "Choosing an open model", emoji: "", group: "Lesson", keywords: ["choosing a model", "leaderboards", "Indian languages", "AI4Bharat", "Sarvam AI", "mixture of experts", "context length"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-multimodal", title: "Multimodal models: images, audio and video", emoji: "2.2", page: "content/genai/ga-multimodal.html",
+        summary: "How models see, hear and create, and how to use and protect multimodal AI.",
+        keywords: ["multimodal", "vision", "CLIP", "Whisper", "image generation"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "Models that see, hear and draw", emoji: "", group: "Lesson", keywords: ["multimodal", "vision language model", "image understanding", "speech", "audio", "video", "image generation"] },
+        { id: "vision", title: "How a model reads a picture", emoji: "", group: "Lesson", keywords: ["Vision Transformer", "ViT", "patches", "image tokens", "CLIP", "contrastive learning", "zero shot", "LLaVA", "projection layer"] },
+        { id: "api", title: "Sending images to a model", emoji: "", group: "Lesson", keywords: ["vision API", "image content block", "base64", "media_type", "image tokens", "resize images", "PDF input", "image prompt injection"] },
+        { id: "audio", title: "Speech in and speech out", emoji: "", group: "Lesson", keywords: ["speech recognition", "ASR", "Whisper", "text to speech", "TTS", "voice assistant", "audio models"] },
+        { id: "create", title: "Making images and video, and keeping it honest", emoji: "", group: "Lesson", keywords: ["diffusion", "Stable Diffusion", "latent diffusion", "image generation", "video generation", "deepfakes", "C2PA", "content credentials", "SynthID", "watermark"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-tune-build ===== */
+
+/* ===== ga-prod-build: Generative AI and LLM Engineering chapters. Generated by tools/genai-build/build.py, edit the topic files instead. ===== */
+function gaProdModules() {
+  return [
+    { id: "ga-q1", title: "Quality, safety and operations", emoji: "1", step: 1, part: "prod", level: "Production LLM systems", blurb: "Evaluating LLM apps, guarding them against attacks, and running them day to day.", topics: [
+      { id: "ga-eval", title: "Evaluating LLM applications", emoji: "1.1", page: "content/genai/ga-eval.html",
+        summary: "Build eval sets, choose graders, compare versions and read benchmarks wisely.",
+        keywords: ["evals", "LLM as a judge", "benchmarks", "regression", "promptfoo"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why evaluation comes first", emoji: "", group: "Lesson", keywords: ["evaluation", "evals", "test set", "golden dataset", "baseline", "regression", "Air Canada chatbot"] },
+        { id: "graders", title: "Graders: code, LLM judges and people", emoji: "", group: "Lesson", keywords: ["graders", "exact match", "LLM as a judge", "rubric", "position bias", "verbosity bias", "human evaluation", "Zheng 2023"] },
+        { id: "run", title: "Running evals and comparing versions", emoji: "", group: "Lesson", keywords: ["eval run", "regression", "A/B comparison", "promptfoo", "DeepEval", "OpenAI Evals", "Inspect", "CI evals"] },
+        { id: "bench", title: "Benchmarks, leaderboards and their limits", emoji: "", group: "Lesson", keywords: ["benchmarks", "MMLU", "HumanEval", "pass@k", "SWE-bench", "GPQA", "Chatbot Arena", "Elo", "contamination", "saturation", "online evaluation", "A/B test"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-guard", title: "Guardrails and LLM security", emoji: "1.2", page: "content/genai/ga-guard.html",
+        summary: "Defend LLM apps with layered guardrails mapped to the OWASP LLM Top 10.",
+        keywords: ["guardrails", "prompt injection", "OWASP LLM Top 10", "red teaming", "PII"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "Why LLM apps need guardrails", emoji: "", group: "Lesson", keywords: ["guardrails", "LLM security", "prompt injection", "Bing Chat system prompt leak", "Samsung chatbot ban", "Air Canada", "defence in depth"] },
+        { id: "owasp", title: "The OWASP Top 10 for LLM applications", emoji: "", group: "Lesson", keywords: ["OWASP Top 10 for LLM", "LLM01 prompt injection", "indirect prompt injection", "sensitive information disclosure", "excessive agency", "system prompt leakage", "improper output handling", "unbounded consumption", "data poisoning"] },
+        { id: "layers", title: "Defence in layers", emoji: "", group: "Lesson", keywords: ["defence in depth", "input filter", "Llama Guard", "spotlighting", "output filter", "least privilege", "human approval", "lethal trifecta"] },
+        { id: "privacy", title: "Privacy, misinformation and safe outputs", emoji: "", group: "Lesson", keywords: ["PII redaction", "Presidio", "DPDP Act", "misinformation", "grounding", "output escaping", "rate limits", "cost limits", "NeMo Guardrails", "Guardrails AI"] },
+        { id: "govern", title: "Red teaming and governance", emoji: "", group: "Lesson", keywords: ["red teaming", "monitoring", "NIST AI RMF", "Generative AI profile", "EU AI Act", "incident response", "governance"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-llmops", title: "LLMOps: running LLM apps", emoji: "1.3", page: "content/genai/ga-llmops.html",
+        summary: "Trace, monitor, optimise and harden LLM apps in production.",
+        keywords: ["LLMOps", "tracing", "prompt caching", "latency", "rate limits"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "what", title: "What LLMOps is", emoji: "", group: "Lesson", keywords: ["LLMOps", "MLOps", "prompt versioning", "production", "continuous improvement", "canary release"] },
+        { id: "observe", title: "Tracing and monitoring", emoji: "", group: "Lesson", keywords: ["tracing", "spans", "observability", "Langfuse", "LangSmith", "Arize Phoenix", "Helicone", "OpenTelemetry", "time to first token", "p95 latency", "cost per request"] },
+        { id: "cost", title: "Cutting cost and delay", emoji: "", group: "Lesson", keywords: ["cost optimisation", "prompt caching", "cache_control", "cache reads", "model routing", "response caching", "semantic cache", "Batch API", "max_tokens"] },
+        { id: "reliable", title: "Reliability: rate limits, retries and change", emoji: "", group: "Lesson", keywords: ["rate limits", "429", "retries", "exponential backoff", "jitter", "timeouts", "fallback", "model deprecation", "model versions", "rollback"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "LLM gateway"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ga-q2", title: "Shipping and growing", emoji: "2", step: 2, part: "prod", level: "Production LLM systems", blurb: "Serving models at scale, learning from real case studies, and building a career in GenAI.", topics: [
+      { id: "ga-serve", title: "Serving LLMs at scale", emoji: "2.1", page: "content/genai/ga-serve.html",
+        summary: "How LLM inference works on GPUs and how to serve models efficiently.",
+        keywords: ["vLLM", "KV cache", "continuous batching", "speculative decoding", "LLM serving"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "why", title: "When to serve models yourself", emoji: "", group: "Lesson", keywords: ["LLM serving", "self hosting", "inference server", "GPU cost", "build versus buy"] },
+        { id: "inside", title: "Inside inference: prefill, decode and the KV cache", emoji: "", group: "Lesson", keywords: ["prefill", "decode", "KV cache", "time to first token", "memory bandwidth", "grouped query attention", "context length"] },
+        { id: "batch", title: "Batching, PagedAttention and speculative decoding", emoji: "", group: "Lesson", keywords: ["batching", "static batching", "continuous batching", "Orca", "PagedAttention", "vLLM", "throughput", "speculative decoding", "draft model", "prefix caching"] },
+        { id: "deploy", title: "Deploy a model with vLLM", emoji: "", group: "Lesson", keywords: ["vLLM", "vllm serve", "OpenAI compatible API", "Docker", "tensor parallelism", "SGLang", "TensorRT-LLM", "llama.cpp server", "KServe", "Kubernetes"] },
+        { id: "scale", title: "Scaling, cost and reliability", emoji: "", group: "Lesson", keywords: ["capacity planning", "autoscaling", "queue length", "warm replicas", "cold start", "API gateway", "load testing", "cost per million tokens"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-cases", title: "Case studies: GenAI in the real world", emoji: "2.2", page: "content/genai/ga-cases.html",
+        summary: "Real GenAI successes and failures, and how to choose good projects.",
+        keywords: ["case studies", "Klarna", "Copilot", "Jugalbandi", "AI failures"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "support", title: "Customer support at scale", emoji: "", group: "Lesson", keywords: ["case study", "customer support", "Klarna", "AI assistant", "human handoff", "return on investment"] },
+        { id: "knowledge", title: "Knowledge assistants and coding", emoji: "", group: "Lesson", keywords: ["knowledge assistant", "Morgan Stanley", "enterprise search", "coding assistant", "GitHub Copilot", "coding agents", "productivity study"] },
+        { id: "people", title: "Education, accessibility and India", emoji: "", group: "Lesson", keywords: ["Duolingo Max", "education", "Be My Eyes", "accessibility", "Jugalbandi", "AI4Bharat", "Indian languages", "WhatsApp bot", "public services"] },
+        { id: "fails", title: "When things went wrong", emoji: "", group: "Lesson", keywords: ["AI failures", "Mata v. Avianca", "hallucinated citations", "Air Canada", "chatbot liability", "lessons learned"] },
+        { id: "choose", title: "Choosing good use cases", emoji: "", group: "Lesson", keywords: ["use case selection", "value and risk", "data readiness", "pilot", "business case"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ga-careers", title: "Careers in generative AI", emoji: "2.3", page: "content/genai/ga-careers.html",
+        summary: "Roles, skills, portfolio, interviews and responsible habits for a GenAI career.",
+        keywords: ["AI engineer", "careers", "portfolio", "interviews", "study plan"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-02",
+        sections: [
+        { id: "roles", title: "Jobs in generative AI", emoji: "", group: "Lesson", keywords: ["careers", "AI engineer", "LLM engineer", "ML engineer", "applied scientist", "data engineer", "AI product manager", "AI safety"] },
+        { id: "skills", title: "The skills map and a study plan", emoji: "", group: "Lesson", keywords: ["skills map", "learning path", "Python", "TypeScript", "Git", "SQL", "Docker", "study plan"] },
+        { id: "portfolio", title: "A portfolio that gets noticed", emoji: "", group: "Lesson", keywords: ["portfolio", "projects", "capstone", "README", "open source", "deployment"] },
+        { id: "interview", title: "Interviews and staying current", emoji: "", group: "Lesson", keywords: ["interviews", "system design interview", "coding interview", "staying current", "release notes", "papers"] },
+        { id: "ethics", title: "Working responsibly", emoji: "", group: "Lesson", keywords: ["responsible AI", "ethics", "privacy", "fairness", "transparency", "human oversight"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "career growth"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ga-prod-build ===== */

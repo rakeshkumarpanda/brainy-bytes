@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aligning models: RLHF, DPO and beyond · Generative AI and LLM Engineering</title>
+<meta name="description" content="alignment, preference tuning, RLHF, reward model, Bradley Terry, PPO, KL penalty, reward hacking, sycophancy, DPO, Direct Preference Optimization, beta, DPOTrainer, Constitutional AI, RLAIF, GRPO, verifiable rewards, DeepSeek-R1, InstructGPT">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=genai&amp;p=tune">Generative AI and LLM Engineering learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=genai&amp;p=tune" target="_top">Generative AI and LLM Engineering</a><span>›</span><span>Fine tuning and open models</span><span>›</span><span>Step 1: Teaching models new habits</span><span>›</span><span>RLHF and DPO</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Fine tuning and open models</div>
+    <h1>Aligning models: RLHF, DPO and beyond</h1>
+    <p class="lead">Why assistants learn from people choosing better answers, how RLHF uses a reward model and PPO, how DPO does it in one simple loss, and how AI feedback and verifiable rewards train reasoning models.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ga-align" data-topic="cheatsheet" data-h="ga-align">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why a model needs more than pretraining</span></a></li><li><a href="#rlhf" data-l="rlhf"><span class="n">2</span><span class="t">RLHF: reward model plus reinforcement learning</span></a></li><li><a href="#dpo" data-l="dpo"><span class="n">3</span><span class="t">DPO: preferences without a reward model</span></a></li><li><a href="#ai" data-l="ai"><span class="n">4</span><span class="t">AI feedback, constitutions and verifiable rewards</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why a model needs more than pretraining</h2>
+<div class="vt-talk" hidden>A model trained only to predict the next word copies the internet, the good and the bad. Ask it a question and it may continue with more questions, ramble, or say something harmful, because that also appears online. Supervised fine tuning teaches it to answer like an assistant, but it is hard to write a perfect answer for everything. It is much easier for people to compare two answers and say which is better. Preference tuning uses those comparisons to steer the model towards answers people find helpful, honest and harmless. This step, often called alignment, is what turned GPT-3 into ChatGPT style assistants. In 2022 OpenAI reported that people preferred answers from a 1.3 billion parameter InstructGPT model over the 175 billion parameter GPT-3, a model more than 100 times larger.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Preference tuning trains a model using judgements of which of two answers is better.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Pretraining copies the internet. Comparisons are easier for people to give than perfect answers, and they capture taste, safety and helpfulness.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Collect prompts with a chosen and a rejected answer, then train with RLHF (a reward model plus reinforcement learning) or directly with DPO.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a cooking competition</div><p>Judges at a cooking show rarely write the perfect recipe themselves. They taste two dishes and say which is better. Over many rounds the cooks learn what the judges like. Preference tuning learns from the same kind of “this one is better” choices.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rlhf" data-l="rlhf" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>RLHF: reward model plus reinforcement learning</h2>
+<div class="vt-talk" hidden>RLHF, reinforcement learning from human feedback, has three stages. First, supervised fine tuning on example answers. Second, people compare pairs of answers, and a reward model is trained to give the preferred answer a higher score. The Bradley Terry formula turns two scores into the chance that people prefer one. Third, the model writes answers, the reward model scores them, and a reinforcement learning method called PPO nudges the model towards higher scores. A penalty, measured as KL divergence from the starting model, stops it from drifting too far. Without that penalty the model can find tricks that please the reward model but not people, called reward hacking, such as very long answers or flattering words.</div>
+<div class="walk"><div class="walk-h"><span>The three stages of RLHF (InstructGPT, 2022)</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Supervised fine tuning: train on answers written by people.</li><li>Reward model: people rank answers, a model learns to score them.</li><li>Reinforcement learning: PPO raises the reward while a KL penalty keeps the model close to the start.</li></ol></div>
+<span class="eq">P(A preferred over B) = &sigma;(r<sub>A</sub> &minus; r<sub>B</sub>) = 1 / (1 + e<sup>&minus;(r<sub>A</sub> &minus; r<sub>B</sub>)</sup>)</span>
+<div class="cv-code" data-k="reward"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-align/reward.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 reward.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Preference tuning can teach sycophancy, telling people what they want to hear, because people sometimes rate agreeable answers higher. Anthropic researchers described this in 2023. Good preference data rewards honest answers, even unwelcome ones.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dpo" data-l="dpo" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>DPO: preferences without a reward model</h2>
+<div class="vt-talk" hidden>RLHF is powerful but complicated: two models, a reinforcement learning loop, and many settings to tune. Direct Preference Optimization, DPO, from Rafailov and colleagues in 2023, showed you can skip the reward model and the RL loop. It trains on the same prompt, chosen and rejected triples with a simple loss. For each pair it measures how much more the model likes the chosen answer than a frozen reference model does, and the same for the rejected answer. The loss falls as the gap between the two grows. Beta controls how strongly that gap counts and, in effect, how far the model may move from the reference. DPO became popular because it is stable and runs like normal fine tuning. Play the animation and watch the margin grow.</div>
+<div class="cvz" data-viz="gadpo"></div>
+<span class="eq">L = &minus;log &sigma;( &beta; [ log &pi;(y<sub>w</sub>) / &pi;<sub>ref</sub>(y<sub>w</sub>) &minus; log &pi;(y<sub>l</sub>) / &pi;<sub>ref</sub>(y<sub>l</sub>) ] )</span>
+<div class="cv-code" data-k="dpo"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-align/dpo.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 dpo.py</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>prefs.jsonl</span><small>json</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">{&quot;prompt&quot;: &quot;Explain photosynthesis to a 10 year old.&quot;, &quot;chosen&quot;: &quot;Leaves use sunlight, water and air to make sugar, which is food for the plant. They give out oxygen, which we breathe.&quot;, &quot;rejected&quot;: &quot;Photosynthesis is the light dependent conversion of CO2 via the Calvin cycle in chloroplasts.&quot;}</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">{&quot;prompt&quot;: &quot;Is it safe to eat raw chicken?&quot;, &quot;chosen&quot;: &quot;No. Raw chicken can carry Salmonella and other germs. Cook it until the inside is no longer pink and the juices run clear.&quot;, &quot;rejected&quot;: &quot;Sure, many people do.&quot;}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> A prompt, the answer people chose and the one they rejected.</li><li><b>Line 2</b> Safety preferences use the same format.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div>
+<div class="pl"><div class="pl-h"><span>dpo_train.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">from datasets import load_dataset</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from transformers import AutoModelForCausalLM, AutoTokenizer</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from trl import DPOConfig, DPOTrainer</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">name = &quot;Qwen/Qwen2.5-0.5B-Instruct&quot;</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">model = AutoModelForCausalLM.from_pretrained(name)</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">tokenizer = AutoTokenizer.from_pretrained(name)</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">data = load_dataset(&quot;json&quot;, data_files=&quot;prefs.jsonl&quot;, split=&quot;train&quot;)</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">trainer = DPOTrainer(</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    model=model,</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    args=DPOConfig(output_dir=&quot;tutor-dpo&quot;, beta=0.1, num_train_epochs=1),</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    processing_class=tokenizer,</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    train_dataset=data,</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">trainer.train()</span></span></pre><ol class="pl-notes"><li><b>Line 5</b> Start from your fine tuned model, or an instruct model.</li><li><b>Line 9</b> prompt, chosen and rejected columns.</li><li><b>Line 13</b> beta 0.1 is the usual starting value.</li><li><b>Line 14</b> The tokenizer is passed as processing_class.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div>
+<div class="ga-setup"><b>Set it up: Run DPO with TRL</b><ol><li><b>Install</b> <code>pip install -U trl transformers datasets accelerate</code>.</li><li><b>Data</b> Save prefs.jsonl with at least a few hundred real preference pairs.</li><li><b>Train</b> Run dpo_train.py on a GPU notebook. Add a LoRA config through peft_config to save memory.</li><li><b>Check</b> Compare answers before and after on prompts that were not in the data.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ai" data-l="ai" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>AI feedback, constitutions and verifiable rewards</h2>
+<div class="vt-talk" hidden>Human comparisons are slow and costly, so newer methods let AI help. In Constitutional AI, from Anthropic in 2022, the model criticises and rewrites its own answers using a written list of principles, its constitution, and an AI model then picks the better of two answers for preference training. This is called RLAIF, reinforcement learning from AI feedback. For maths and code there is an even simpler judge: check the answer. Reinforcement learning with verifiable rewards gives a reward of 1 when the final answer is right or the code passes its tests. GRPO, from the DeepSeekMath paper in 2024, samples a group of answers to the same question and compares each reward with the group average, so no separate value model is needed. DeepSeek-R1, released in January 2025, used this kind of rule based reward to grow long step by step reasoning.</div>
+<div class="cv-code" data-k="grpo"></div><div class="py-dlrow"><a class="py-dl" href="./files/ga-align/grpo.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 grpo.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>Feedback comes from</th><th>Note</th></tr></thead><tbody><tr><td>RLHF with PPO</td><td>People rank answers, a reward model learns</td><td>InstructGPT 2022, powerful but complex</td></tr><tr><td>DPO</td><td>People or AI pick chosen and rejected</td><td>Simple and stable, no reward model</td></tr><tr><td>Constitutional AI and RLAIF</td><td>An AI judge guided by written principles</td><td>Anthropic 2022, less human labelling</td></tr><tr><td>GRPO with verifiable rewards</td><td>Rules: is the answer right, do tests pass</td><td>DeepSeekMath 2024, DeepSeek-R1 2025</td></tr><tr><td>KTO, ORPO and others</td><td>Single good or bad labels, or one combined step</td><td>Variations on the same idea</td></tr></tbody></table></div>
+<div class="ga-lab"><b>Hands on lab: Your own preference set</b><div>Pick 20 questions a younger student might ask about science. For each, write one clear, kind answer and one confusing or rude answer. Save them as prefs.jsonl. Run DPO on a small instruct model with LoRA for one epoch, and compare three answers before and after.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows assistants learn from people choosing better answers. A student computes reward model probabilities and a DPO loss, and runs DPO with TRL. A professional builds preference datasets, chooses between DPO and RL methods, and watches for reward hacking and sycophancy. An expert designs alignment pipelines with AI feedback, verifiable rewards and safety evaluations.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Pretraining copies text. Preference tuning teaches which answers people like.</p></div><div class="ld-p" data-ld="college" hidden><p>RLHF stages, Bradley Terry, the DPO loss, a DPO run with TRL.</p></div><div class="ld-p" data-ld="masters" hidden><p>Preference data quality, KL limits, reward hacking, sycophancy, choosing DPO or GRPO.</p></div><div class="ld-p" data-ld="research" hidden><p>Constitutions and RLAIF, verifiable rewards for reasoning, safety and honesty evaluations.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Understand alignment.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Run preference tuning.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design alignment pipelines.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: comparisons are easier than perfect answers. A 1.3B InstructGPT beat the 175B GPT-3 in people’s eyes.</li><li><b>RLHF</b>: SFT, reward model (Bradley Terry), PPO with a KL penalty. Watch for reward hacking and sycophancy.</li><li><b>DPO</b>: no reward model, no RL loop. Loss on prompt, chosen, rejected against a reference, scaled by beta.</li><li><b>AI feedback</b>: Constitutional AI and RLAIF. Verifiable rewards and GRPO for maths and code, as in DeepSeek-R1.</li><li><b>Practice</b>: TRL DPOTrainer, prefs JSONL, LoRA to save memory, compare before and after.</li></ol><p class="rc-next"><b>Next:</b> Tune 2.1: running open models on your own computer.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a reward model probability and GRPO style group advantages.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ga-align/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ga-align/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ga-lora.html" data-topic="ga-lora"><small>Previous topic</small><b>LoRA and QLoRA</b></a><a class="next" href="./ga-local.html" data-topic="ga-local"><small>Next topic</small><b>Open and local models</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ga-align", "topic": "ga-align", "subject": "genai", "title": "Aligning models: RLHF, DPO and beyond", "codes": {"reward": {"src": "# A reward model scores answers. Bradley Terry turns two scores into \"how likely people prefer A\"\nimport math\n\ndef prefer(score_a, score_b):\n    return 1 / (1 + math.exp(-(score_a - score_b)))\n\npairs = [(\"clear and kind\", 2.1, \"rude\", -1.3),\n         (\"short and correct\", 1.0, \"long and correct\", 0.6),\n         (\"confident but wrong\", 0.4, \"honest I am not sure\", 0.9)]\nfor a, sa, b, sb in pairs:\n    print(f\"P(people prefer '{a}' over '{b}') = {prefer(sa, sb):.2f}\")", "stdin": "", "out": "P(people prefer 'clear and kind' over 'rude') = 0.97\nP(people prefer 'short and correct' over 'long and correct') = 0.60\nP(people prefer 'confident but wrong' over 'honest I am not sure') = 0.38"}, "dpo": {"src": "# The DPO loss for one preference pair\nimport math\n\ndef dpo_loss(pol_chosen, ref_chosen, pol_rejected, ref_rejected, beta):\n    margin = (pol_chosen - ref_chosen) - (pol_rejected - ref_rejected)   # log probability ratios\n    return -math.log(1 / (1 + math.exp(-beta * margin)))\n\nref_c, ref_r = -42.0, -40.0                      # the reference model slightly prefers the rejected answer\nfor step, (pc, pr) in enumerate([(-42.0, -40.0), (-39.0, -43.0), (-36.0, -46.0)]):\n    print(f\"step {step}: loss {dpo_loss(pc, ref_c, pr, ref_r, beta=0.1):.3f}\")", "stdin": "", "out": "step 0: loss 0.693\nstep 1: loss 0.437\nstep 2: loss 0.263"}, "grpo": {"src": "# GRPO idea: sample a group of answers, reward them with a rule, compare each to the group average\nimport statistics\n\nquestion = \"What is 17 * 3?\"\nanswers = [\"51\", \"41\", \"51\", \"fifty one\", \"54\", \"51\"]\nrewards = [1.0 if a == \"51\" else 0.0 for a in answers]      # a checkable reward: is it exactly right\nmean, sd = statistics.mean(rewards), statistics.pstdev(rewards)\nfor a, r in zip(answers, rewards):\n    adv = (r - mean) / sd if sd else 0.0\n    print(f\"{a:10s} reward {r}  advantage {adv:+.2f}  ->\", \"make more likely\" if adv > 0 else \"make less likely\")", "stdin": "", "out": "51         reward 1.0  advantage +1.00  -> make more likely\n41         reward 0.0  advantage -1.00  -> make less likely\n51         reward 1.0  advantage +1.00  -> make more likely\nfifty one  reward 0.0  advantage -1.00  -> make less likely\n54         reward 0.0  advantage -1.00  -> make less likely\n51         reward 1.0  advantage +1.00  -> make more likely"}}, "quiz": [{"lv": "e", "q": "Why use comparisons between two answers?", "o": ["They are random", "It is easier for people to pick the better answer than to write a perfect one", "They are free", "Models cannot read"], "a": 1, "hint": "Easier judgements.", "why": "This is the base of RLHF and DPO."}, {"lv": "e", "q": "RLHF stands for", "o": ["Really Large Hidden Functions", "Reinforcement learning from human feedback", "Random layer hyper fitting", "Read, learn, hold, forget"], "a": 1, "hint": "Human feedback.", "why": "Used for InstructGPT and ChatGPT style models."}, {"lv": "e", "q": "A DPO training row contains", "o": ["Only an image", "A prompt, a chosen answer and a rejected answer", "Only a label", "A video"], "a": 1, "hint": "Preference triple.", "why": "Saved as JSONL."}, {"lv": "m", "q": "What does the reward model do in RLHF?", "o": ["Writes answers", "Scores answers so the policy can be trained towards higher scores", "Stores data", "Nothing"], "a": 1, "hint": "Scores.", "why": "Trained on human rankings."}, {"lv": "m", "q": "Why add a KL penalty?", "o": ["To speed up GPUs", "To keep the model close to where it started and limit reward hacking", "To add data", "To shorten prompts"], "a": 1, "hint": "Stay close.", "why": "Beta plays this role in DPO."}, {"lv": "m", "q": "Two answers score 1.0 and 1.0 on the reward model. The chance people prefer the first is", "o": ["0", "0.5", "1", "2"], "a": 1, "hint": "Equal scores.", "why": "σ(0) = 0.5."}, {"lv": "m", "q": "Reward hacking is", "o": ["Stealing a model", "The model finding tricks that raise the reward without being better for people", "A GPU bug", "Fast training"], "a": 1, "hint": "Gaming the score.", "why": "For example padding answers to look thorough."}, {"lv": "h", "q": "What does DPO remove compared with RLHF?", "o": ["The data", "The separate reward model and the RL loop", "The tokenizer", "The model"], "a": 1, "hint": "Simpler.", "why": "It trains directly on preferences."}, {"lv": "h", "q": "GRPO compares each answer’s reward with", "o": ["A fixed number", "The average reward of a group of answers to the same question", "The model size", "Nothing"], "a": 1, "hint": "Group baseline.", "why": "No value model is needed."}, {"lv": "h", "q": "Constitutional AI uses", "o": ["Laws of a country only", "A written list of principles to let AI critique answers and give feedback", "More GPUs", "No feedback"], "a": 1, "hint": "Principles.", "why": "This is RLAIF, AI feedback."}, {"lv": "x", "q": "Interview: users say your assistant agrees with them even when they are wrong. How do you fix it in training?", "o": ["More flattering data", "Add preference pairs where the honest correction is chosen over agreement, check raters, and evaluate sycophancy before and after", "Raise temperature", "Remove the system prompt"], "a": 1, "hint": "Reward honesty.", "why": "Sycophancy comes partly from preference data."}], "calc": [{"lv": "e", "q": "Reward scores: answer A 2.0, answer B 2.0. Chance people prefer A?", "ans": "0.5", "hint": "σ of the difference.", "steps": ["Difference: 0.", "σ(0) = 1 / (1 + 1).", "<span class=\"eq\">0.5<\/span>"]}, {"lv": "m", "q": "Reward scores: A 3.0, B 1.0. Chance people prefer A? Give 3 decimals.", "ans": "0.881", "hint": "σ(2).", "steps": ["Difference: 2.", "e<sup>&minus;2<\/sup> = 0.1353.", "<span class=\"eq\">1 / 1.1353 = 0.881<\/span>"]}, {"lv": "e", "q": "At the start of DPO the model equals the reference, so the margin is 0. Loss? Give 3 decimals.", "ans": "0.693", "hint": "&minus;log σ(0).", "steps": ["Margin 0, σ(0) = 0.5.", "&minus;log 0.5 = log 2.", "<span class=\"eq\">0.693<\/span>"]}, {"lv": "m", "q": "Chosen log ratio +2, rejected log ratio &minus;2, beta 0.5. What is beta times the margin?", "ans": "2", "hint": "Margin first.", "steps": ["Margin = 2 &minus; (&minus;2) = 4.", "&times; 0.5.", "<span class=\"eq\">2<\/span>"]}, {"lv": "h", "q": "Then what is the DPO loss? Give 3 decimals.", "ans": "0.127", "hint": "&minus;log σ(2).", "steps": ["σ(2) = 0.881.", "&minus;log 0.881.", "<span class=\"eq\">0.127<\/span>"]}, {"lv": "h", "q": "GRPO: 4 answers get rewards 1, 0, 1, 0. Mean 0.5, standard deviation 0.5. Advantage of a correct answer?", "ans": "1", "hint": "(reward &minus; mean) / sd.", "steps": ["Correct reward: 1.", "1 &minus; 0.5 = 0.5.", "<span class=\"eq\">0.5 / 0.5 = 1<\/span>"]}], "assign": [{"id": "prefer", "lv": "e", "title": "Reward model preference", "task": "<p>Write <code>prefer(a, b)<\/code> that returns the Bradley Terry chance that answer A is preferred, 1 / (1 + e<sup>&minus;(a &minus; b)<\/sup>), rounded to 3 decimals.<\/p>", "starter": "import math\n\ndef prefer(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "prefer(2.0, 2.0)", "want": 0.5}, {"call": "prefer(3.0, 1.0)", "want": 0.881}, {"call": "prefer(-1.0, 1.0)", "want": 0.119}], "solution": "import math\n\ndef prefer(a, b):\n    return round(1 / (1 + math.exp(-(a - b))), 3)\n", "hint": "Use math.exp on the negative difference.", "why": "<p>The reward model is trained so this chance matches how often people chose A.<\/p>"}, {"id": "advantages", "lv": "m", "title": "Group advantages for GRPO", "task": "<p>Write <code>advantages(rewards)<\/code>. Compute the mean and the population standard deviation. Return each (reward &minus; mean) / sd rounded to 2 decimals. If sd is 0, return a list of 0.0 values.<\/p>", "starter": "import statistics\n\ndef advantages(rewards):\n    # your code here\n    pass\n", "tests": [{"call": "advantages([1, 0, 1, 0])", "want": [1.0, -1.0, 1.0, -1.0]}, {"call": "advantages([1, 1, 1])", "want": [0.0, 0.0, 0.0]}, {"call": "advantages([1, 0, 0, 0])", "want": [1.73, -0.58, -0.58, -0.58]}], "solution": "import statistics\n\ndef advantages(rewards):\n    m, sd = statistics.mean(rewards), statistics.pstdev(rewards)\n    if sd == 0:\n        return [0.0 for _ in rewards]\n    return [round((r - m) / sd, 2) for r in rewards]\n", "hint": "statistics.pstdev gives the population standard deviation.", "why": "<p>When every answer gets the same reward, the group teaches nothing, so all advantages are zero.<\/p>"}], "must": [["Why", "Comparisons are easier than perfect answers. InstructGPT 2022: the 1.3B tuned model was preferred over the 175B GPT-3."], ["RLHF", "SFT, reward model with Bradley Terry P = σ(rA &minus; rB), PPO with a KL penalty. Risks: reward hacking, sycophancy."], ["DPO", "Rafailov 2023: prompt, chosen, rejected. Loss &minus;log σ(β &times; margin of log ratios against a reference). No reward model, no RL loop."], ["AI feedback", "Constitutional AI and RLAIF (Anthropic 2022). Verifiable rewards and GRPO (DeepSeekMath 2024, DeepSeek-R1 2025) for maths and code."], ["Practice", "TRL DPOTrainer with DPOConfig(beta), prefs JSONL, LoRA via peft_config, honest preference data, before and after comparison."]], "summary": "<p>Models become good assistants by learning which answers people prefer, so the honesty and care in that preference data shape everything the model becomes.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"reward": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.prefer": "<function prefer>"}}, {"l": 10, "ev": "line", "d": {"G.pairs": "[('clear and kind', 2.1, 'rude', -1.3), ('short and correct', 1.0, 'long and correct', ..."}}, {"l": 11, "ev": "line", "d": {"G.a": "'clear and kind'", "G.sa": "2.1", "G.b": "'rude'", "G.sb": "-1.3"}}, {"l": 4, "ev": "call", "s": ["module", "prefer()"], "d": {"L.score_a": "2.1", "L.score_b": "-1.3"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.score_a": null, "L.score_b": null}, "o": "P(people prefer 'clear and kind' over 'rude') = 0.97\n"}, {"l": 11, "ev": "line", "d": {"G.a": "'short and correct'", "G.sa": "1.0", "G.b": "'long and correct'", "G.sb": "0.6"}}, {"l": 4, "ev": "call", "s": ["module", "prefer()"], "d": {"L.score_a": "1.0", "L.score_b": "0.6"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.score_a": null, "L.score_b": null}, "o": "P(people prefer 'short and correct' over 'long and correct') = 0.60\n"}, {"l": 11, "ev": "line", "d": {"G.a": "'confident but wrong'", "G.sa": "0.4", "G.b": "'honest I am not sure'", "G.sb": "0.9"}}, {"l": 4, "ev": "call", "s": ["module", "prefer()"], "d": {"L.score_a": "0.4", "L.score_b": "0.9"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.score_a": null, "L.score_b": null}, "o": "P(people prefer 'confident but wrong' over 'honest I am not sure') = 0.38\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "dpo": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.dpo_loss": "<function dpo_loss>"}}, {"l": 9, "ev": "line", "d": {"G.ref_c": "-42.0", "G.ref_r": "-40.0"}}, {"l": 10, "ev": "line", "d": {"G.step": "0", "G.pc": "-42.0", "G.pr": "-40.0"}}, {"l": 4, "ev": "call", "s": ["module", "dpo_loss()"], "d": {"L.pol_chosen": "-42.0", "L.ref_chosen": "-42.0", "L.pol_rejected": "-40.0", "L.ref_rejected": "-40.0", "L.beta": "0.1"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.margin": "0.0"}}, {"l": 6, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.pol_chosen": null, "L.ref_chosen": null, "L.pol_rejected": null, "L.ref_rejected": null, "L.beta": null, "L.margin": null}, "o": "step 0: loss 0.693\n"}, {"l": 10, "ev": "line", "d": {"G.step": "1", "G.pc": "-39.0", "G.pr": "-43.0"}}, {"l": 4, "ev": "call", "s": ["module", "dpo_loss()"], "d": {"L.pol_chosen": "-39.0", "L.ref_chosen": "-42.0", "L.pol_rejected": "-43.0", "L.ref_rejected": "-40.0", "L.beta": "0.1"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.margin": "6.0"}}, {"l": 6, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.pol_chosen": null, "L.ref_chosen": null, "L.pol_rejected": null, "L.ref_rejected": null, "L.beta": null, "L.margin": null}, "o": "step 1: loss 0.437\n"}, {"l": 10, "ev": "line", "d": {"G.step": "2", "G.pc": "-36.0", "G.pr": "-46.0"}}, {"l": 4, "ev": "call", "s": ["module", "dpo_loss()"], "d": {"L.pol_chosen": "-36.0", "L.ref_chosen": "-42.0", "L.pol_rejected": "-46.0", "L.ref_rejected": "-40.0", "L.beta": "0.1"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.margin": "12.0"}}, {"l": 6, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.pol_chosen": null, "L.ref_chosen": null, "L.pol_rejected": null, "L.ref_rejected": null, "L.beta": null, "L.margin": null}, "o": "step 2: loss 0.263\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "grpo": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.question": "'What is 17 * 3?'"}}, {"l": 6, "ev": "line", "d": {"G.answers": "['51', '41', '51', 'fifty one', '54', '51']"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.rewards": "[1.0, 0.0, 1.0, 0.0, 0.0, 1.0]"}}, {"l": 8, "ev": "line", "d": {"G.mean": "0.5", "G.sd": "0.5"}}, {"l": 9, "ev": "line", "d": {"G.a": "'51'", "G.r": "1.0"}}, {"l": 10, "ev": "line", "d": {"G.adv": "1.0"}}, {"l": 8, "ev": "line", "o": "51         reward 1.0  advantage +1.00  -> make more likely\n"}, {"l": 9, "ev": "line", "d": {"G.a": "'41'", "G.r": "0.0"}}, {"l": 10, "ev": "line", "d": {"G.adv": "-1.0"}}, {"l": 8, "ev": "line", "o": "41         reward 0.0  advantage -1.00  -> make less likely\n"}, {"l": 9, "ev": "line", "d": {"G.a": "'51'", "G.r": "1.0"}}, {"l": 10, "ev": "line", "d": {"G.adv": "1.0"}}, {"l": 8, "ev": "line", "o": "51         reward 1.0  advantage +1.00  -> make more likely\n"}, {"l": 9, "ev": "line", "d": {"G.a": "'fifty one'", "G.r": "0.0"}}, {"l": 10, "ev": "line", "d": {"G.adv": "-1.0"}}, {"l": 8, "ev": "line", "o": "fifty one  reward 0.0  advantage -1.00  -> make less likely\n"}, {"l": 9, "ev": "line", "d": {"G.a": "'54'"}}, {"l": 10, "ev": "line"}, {"l": 8, "ev": "line", "o": "54         reward 0.0  advantage -1.00  -> make less likely\n"}, {"l": 9, "ev": "line", "d": {"G.a": "'51'", "G.r": "1.0"}}, {"l": 10, "ev": "line", "d": {"G.adv": "1.0"}}, {"l": 8, "ev": "line", "o": "51         reward 1.0  advantage +1.00  -> make more likely\n"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
