@@ -16,7 +16,6 @@
 <link rel="stylesheet" href="../../assets/rust.css">
 
 
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -37,7 +36,7 @@
     <article class="cv-lesson" id="enum" data-l="enum" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Enums: one of several kinds</h2>
 <div class="vt-talk" hidden>An enum is a type that can be exactly one of a fixed list of things, called variants. A traffic light is red, amber or green, never two at once. An IP address is either version 4 or version 6. In Rust each variant can also carry its own data, of different shapes. That makes Rust enums far more powerful than the simple numbered lists in C or Java. You can add methods to an enum with impl, just like a struct.</div>
 <div class="cv-code" data-k="ip"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-enums/ip.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Variant</th><th>Holds</th><th>Looks like</th></tr></thead><tbody><tr><td>Quit</td><td>Nothing</td><td>A unit struct</td></tr><tr><td>Move {{ x, y }}</td><td>Two named numbers</td><td>A normal struct</td></tr><tr><td>Write(String)</td><td>One String</td><td>A tuple struct</td></tr><tr><td>ChangeColor(i32, i32, i32)</td><td>Three numbers</td><td>A tuple struct</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Variant</th><th>Holds</th><th>Looks like</th></tr></thead><tbody><tr><td>Quit</td><td>Nothing</td><td>A unit struct</td></tr><tr><td>Move { x, y }</td><td>Two named numbers</td><td>A normal struct</td></tr><tr><td>Write(String)</td><td>One String</td><td>A tuple struct</td></tr><tr><td>ChangeColor(i32, i32, i32)</td><td>Three numbers</td><td>A tuple struct</td></tr></tbody></table></div>
 <p>All four are the same type, Message, so one function or one Vec can handle any of them. In other languages you might need four classes and an interface to get the same thing.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="option" data-l="option" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Option: no more null</h2>
 <div class="vt-talk" hidden>Many languages have null, a value that means nothing is here. The trouble is that any variable might secretly be null, and using it crashes the program. Tony Hoare, who invented null references in 1965, called it his billion dollar mistake in a 2009 talk. Rust has no null. A value that might be missing has the type Option. It is either Some with a value inside, or None. Because Option of i8 and i8 are different types, you cannot forget to check.</div>
@@ -214,7 +213,6 @@ if __name__ == '__main__':
 <script src="../../assets/rswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
 
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->

@@ -51,6 +51,11 @@ class RKit(Kit):
             c['trace'] = False
         self.codes[key] = c
 
+    def lesson(self, lid, title, html, *a, **k):
+        # strings nested inside an f-string replacement field keep doubled braces, so a table cell written as
+        # '<code>{{:?}}</code>' would show both. The lesson text never needs a literal {{, so fold them here.
+        return super().lesson(lid, title, html.replace('{{', '{').replace('}}', '}'), *a, **k)
+
     def quiz(self, lv, q, o, a, hint, why, code=None):
         # an option that is a piece of Rust (it has a semicolon) is shown as code
         o = [f'<code>{x}</code>' if ';' in x and '<code>' not in x else x for x in o]

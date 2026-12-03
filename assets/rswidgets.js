@@ -890,3 +890,72 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.1  Module paths and privacy: every step of a path must be visible from where you call it
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  /* the restaurant crate from The Rust Programming Language chapter 7 */
+  const TREE = { name: 'crate', kids: [
+    { name: 'front_of_house', mod: true, kids: [
+      { name: 'hosting', mod: true, kids: [{ name: 'add_to_waitlist' }, { name: 'seat_at_table' }] },
+      { name: 'serving', mod: true, kids: [{ name: 'take_order' }, { name: 'serve_order' }] }] },
+    { name: 'back_of_house', mod: true, kids: [{ name: 'fix_incorrect_order' }, { name: 'cook_order' }] },
+    { name: 'eat_at_restaurant' }] };
+  const flat = []; (function walk(n, path, depth) { flat.push({ n, path, depth }); (n.kids || []).forEach(k => walk(k, path.concat(k.name), depth + 1)); })(TREE, ['crate'], 0);
+  trace('rsmod', {
+    title: 'Can this path be reached?',
+    sub: 'The restaurant crate from the Rust book. List the items you made pub, pick a path, and step through. Each step of the path must be visible from the caller, eat_at_restaurant, which sits at the crate root.',
+    W: 660, H: 400,
+    params: [
+      { k: 'pub', label: 'Items marked pub (one per line)', type: 'area', v: 'hosting\nadd_to_waitlist' },
+      { k: 'path', label: 'Path called from eat_at_restaurant', type: 'text', v: 'crate::front_of_house::hosting::add_to_waitlist' }
+    ],
+    tips: [
+      { t: 'The book’s working version: hosting and add_to_waitlist are pub.', set: { pub: 'hosting\nadd_to_waitlist', path: 'crate::front_of_house::hosting::add_to_waitlist' }, play: true },
+      { t: 'Forget pub on hosting: error E0603, module hosting is private.', set: { pub: 'add_to_waitlist', path: 'crate::front_of_house::hosting::add_to_waitlist' }, play: true },
+      { t: 'A sibling module that is private: serving is not pub.', set: { pub: 'hosting\nadd_to_waitlist\ntake_order', path: 'crate::front_of_house::serving::take_order' }, play: true },
+      { t: 'A relative path works too.', set: { pub: 'hosting\nadd_to_waitlist', path: 'front_of_house::hosting::add_to_waitlist' }, play: true }
+    ],
+    frames(p) {
+      const pub = new Set(String(p.pub).split(/[\n,]/).map(s => s.trim()).filter(Boolean));
+      let segs = String(p.path).trim().replace(/\(\)$/, '').split('::').map(s => s.trim()).filter(Boolean);
+      if (!segs.length) throw new Error('Type a path such as crate::front_of_house::hosting::add_to_waitlist');
+      const rel = segs[0] !== 'crate';
+      if (rel) segs = ['crate', ...segs];
+      const fr = [{ i: 0, segs, pub, say: rel ? 'A relative path starts from the current module. eat_at_restaurant lives in the crate root, so it starts at crate.' : 'An absolute path starts at crate, the root of this crate.' }];
+      let node = TREE;
+      for (let i = 1; i < segs.length; i++) {
+        const k = (node.kids || []).find(x => x.name === segs[i]);
+        if (!k) { fr.push({ i, segs, pub, bad: true, end: true, say: `error[E0433]: failed to resolve: there is no ${segs[i]} inside ${segs[i - 1]}.` }); return fr; }
+        /* items in the crate root are visible to everything in the crate. Deeper items need pub, unless the caller is inside their parent */
+        const visible = i === 1 || pub.has(k.name);
+        if (!visible) { fr.push({ i, segs, pub, bad: true, end: true, say: `error[E0603]: ${k.mod ? 'module' : 'function'} ${k.name} is private. eat_at_restaurant is outside ${segs[i - 1]}, so it can only see items there marked pub. Add pub before ${k.mod ? 'mod' : 'fn'} ${k.name}.` }); return fr; }
+        fr.push({ i, segs, pub, say: i === 1 ? `${k.name} is a sibling of eat_at_restaurant in the crate root. Siblings can always see each other, pub or not.` : `${k.name} is pub, so code outside ${segs[i - 1]} may use it.` });
+        node = k;
+      }
+      if (node.kids) { fr.push({ i: segs.length - 1, segs, pub, bad: true, end: true, say: `${segs[segs.length - 1]} is a module, not a function, so it cannot be called.` }); return fr; }
+      fr.push({ i: segs.length - 1, segs, pub, end: true, say: 'Every step is visible, so the call compiles. In Rust everything is private by default, and pub opens one door at a time.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, lh = 26;
+      flat.forEach((it, r) => {
+        const x = 24 + it.depth * 28, y = 18 + r * lh;
+        const on = f.segs && it.path.length <= f.i + 1 && it.path.every((s, j) => s === f.segs[j]);
+        const isBad = f.bad && on && it.path.length === f.i + 1;
+        const pub = it.depth >= 2 && f.pub && f.pub.has(it.n.name);
+        const label = it.depth === 0 ? 'crate' : `${pub ? 'pub ' : ''}${it.n.mod ? 'mod' : 'fn'} ${it.n.name}`;
+        MLZ.rr(z.g, x, y, Math.min(300, label.length * 8 + 20), lh - 4, 5, { fill: isBad ? CYP.tint(z, 'red', 0.35) : on ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: it.n.mod || it.depth === 0 ? c.cv : c.line, w: 1.1 });
+        D.text(z.g, label, x + 8, y + 15, { s: 11.5, mono: true, b: !!pub, c: c.ink });
+      });
+      if (f.segs) {
+        D.text(z.g, 'Path', 420, 30, { s: 12, b: true, c: c.ink2 });
+        f.segs.forEach((s, j) => MLZ.box(z, 420, 40 + j * 34, 220, 28, s, { mono: true, fill: j < f.i ? CYP.tint(z, 'green', 0.25) : j === f.i ? CYP.tint(z, f.bad ? 'red' : 'green', 0.4) : c.surf }));
+      }
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'Does not compile' : 'Compiles: every step is visible', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

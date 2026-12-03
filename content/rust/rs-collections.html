@@ -16,7 +16,6 @@
 <link rel="stylesheet" href="../../assets/rust.css">
 
 
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -52,7 +51,7 @@
 <div class="vt-talk" hidden>A String is really a Vec of bytes that is promised to be valid UTF-8. push str adds text and push adds a single char. The plus operator takes ownership of the left String and borrows the right one, which is why s1 cannot be used afterwards. format is easier for joining many pieces and moves nothing. You cannot index a String with a number, because one letter can be several bytes, and Rust will not guess whether you want a byte, a char, or a whole visible letter.</div>
 <div class="cv-code" data-k="string"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-collections/string.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="cv-code" data-k="noindex"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-collections/noindex.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
-<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0277: the type str cannot be indexed by {{integer}}. Use <code>s.chars().nth(0)</code> for the first char, <code>s.as_bytes()[0]</code> for the first byte, or a slice range when you know the byte boundaries.</div></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0277: the type str cannot be indexed by {integer}. Use <code>s.chars().nth(0)</code> for the first char, <code>s.as_bytes()[0]</code> for the first byte, or a slice range when you know the byte boundaries.</div></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Want</th><th>Use</th><th>Gives for "नमस्ते"</th></tr></thead><tbody><tr><td>Bytes</td><td><code>s.bytes()</code> or <code>s.len()</code></td><td>18 bytes</td></tr><tr><td>Unicode scalar values</td><td><code>s.chars()</code></td><td>6 chars, including the marks that join letters</td></tr><tr><td>Letters as people see them</td><td>The unicode-segmentation crate</td><td>4 grapheme clusters</td></tr></tbody></table></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="map" data-l="map" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>HashMap: keys and values</h2>
 <div class="vt-talk" hidden>A HashMap stores pairs: a key and a value, like a phone book from names to numbers. insert adds or replaces a pair. get looks up a key and returns an Option. entry with or insert adds a value only if the key is new, and gives back a mutable reference to the value, which makes counting very short. A HashMap takes ownership of String keys and values you insert. Its order is random, so sort before printing if order matters.</div>
@@ -213,7 +212,6 @@ if __name__ == '__main__':
 <script src="../../assets/rswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
 
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->

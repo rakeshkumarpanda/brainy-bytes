@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/rust.css">
 
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -40,7 +41,7 @@
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="result" data-l="result" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Result: Ok or Err</h2>
 <div class="vt-talk" hidden>Result is an enum with two variants, like Option. Ok holds the value when things worked. Err holds information about what went wrong. Opening a file returns a Result. Parsing text into a number returns a Result. You handle it with match, just like Option, and you can look inside the error to react differently, for example creating the file only when it was not found.</div>
 <div class="cv-code" data-k="result"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-errors/result.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
-<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div><code>enum Result&lt;T, E&gt; {{ Ok(T), Err(E) }}</code>, in the prelude like Option.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Failure becomes a normal value in the type, so no caller can forget that a call may fail. The compiler warns about an unused Result.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Handle it with match, if let, the ? operator, or helpers such as map_err, unwrap_or, unwrap_or_else and ok().</div></div></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div><code>enum Result&lt;T, E&gt; { Ok(T), Err(E) }</code>, in the prelude like Option.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Failure becomes a normal value in the type, so no caller can forget that a call may fail. The compiler warns about an unused Result.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Handle it with match, if let, the ? operator, or helpers such as map_err, unwrap_or, unwrap_or_else and ok().</div></div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="unwrap" data-l="unwrap" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>unwrap, expect and safe defaults</h2>
 <div class="vt-talk" hidden>unwrap says: I am sure this is Ok, give me the value, and panic if I am wrong. expect is the same but lets you write the panic message, which helps whoever reads the crash report. They are fine in tests, examples and quick scripts. In real programs, prefer to return the error with question mark, or use a default with unwrap or.</div>
 <div class="cv-code" data-k="unwrap"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-errors/unwrap.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
@@ -211,6 +212,7 @@ if __name__ == '__main__':
 <script src="../../assets/rswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
