@@ -1418,3 +1418,59 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.1  Rc and Weak: counting owners, and freeing when the strong count reaches zero
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  trace('rsrc', {
+    title: 'Counting owners with Rc',
+    sub: 'Write lines that make, clone and drop Rc pointers to one shared value. Step through to see strong_count and weak_count change, and the value freed when the last strong owner goes. A Weak pointer does not keep it alive.',
+    W: 660, H: 400,
+    params: [{ k: 'src', label: 'Lines: let a = Rc::new, let b = Rc::clone(&a), let w = Rc::downgrade(&a), drop(b), w.upgrade()', type: 'area', v: 'let a = Rc::new\nlet b = Rc::clone(&a)\nlet c = Rc::clone(&a)\ndrop(b)\nlet w = Rc::downgrade(&a)\ndrop(a)\ndrop(c)\nw.upgrade()' }],
+    tips: [
+      { t: 'Three owners, then they leave one by one. The Weak cannot keep the value alive.', play: true },
+      { t: 'upgrade while an owner is alive gives Some.', set: { src: 'let a = Rc::new\nlet w = Rc::downgrade(&a)\nw.upgrade()\ndrop(a)\nw.upgrade()' }, play: true }
+    ],
+    frames(p) {
+      const lines = String(p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 10);
+      const strong = new Set(), weak = new Set(); let alive = false, made = false, freed = false;
+      const fr = [{ l: -1, strong: [], weak: [], alive, say: 'Rc stands for reference counted. The value lives on the heap next to two counters: strong and weak.' }];
+      for (let i = 0; i < lines.length; i++) {
+        const s = lines[i]; let m, say;
+        const err = t => { fr.push({ l: i, strong: [...strong], weak: [...weak], alive, bad: true, end: true, say: t }); return fr; };
+        if ((m = s.match(/^let\s+(\w+)\s*=\s*Rc::new/))) { if (made) return err(`Line ${i + 1}: this animation follows one shared value. Use Rc::clone(&...) for more owners.`); made = alive = true; strong.add(m[1]); say = `${m[1]} = Rc::new(...) puts the value on the heap. strong_count = 1, weak_count = 0.`; }
+        else if ((m = s.match(/^let\s+(\w+)\s*=\s*Rc::clone\(&(\w+)\)/))) { if (!strong.has(m[2])) return err(`error[E0382] or E0425: ${m[2]} is not a live Rc owner here.`); strong.add(m[1]); say = `Rc::clone(&${m[2]}) copies only the pointer and adds 1: strong_count = ${strong.size}. The data is not copied.`; }
+        else if ((m = s.match(/^let\s+(\w+)\s*=\s*Rc::downgrade\(&(\w+)\)/))) { if (!strong.has(m[2])) return err(`${m[2]} is not a live Rc owner here.`); weak.add(m[1]); say = `Rc::downgrade makes a Weak pointer: weak_count = ${weak.size}. strong_count stays ${strong.size}, so it does not keep the value alive.`; }
+        else if ((m = s.match(/^drop\((\w+)\)/))) {
+          if (strong.has(m[1])) { strong.delete(m[1]); if (!strong.size) { alive = false; freed = true; say = `drop(${m[1]}): strong_count reaches 0, so the value itself is dropped and its memory freed${weak.size ? '. The counters stay until the Weak pointers are gone too' : ''}.`; } else say = `drop(${m[1]}) subtracts 1: strong_count = ${strong.size}. Others still own it, so nothing is freed.`; }
+          else if (weak.has(m[1])) { weak.delete(m[1]); say = `drop(${m[1]}) removes a Weak: weak_count = ${weak.size}.`; }
+          else return err(`error[E0382]: use of moved value: ${m[1]} was already dropped, or never made.`);
+        } else if ((m = s.match(/^(\w+)\.upgrade\(\)/))) { if (!weak.has(m[1])) return err(`${m[1]} is not a Weak pointer here.`); say = alive ? `${m[1]}.upgrade() returns Some(Rc), a new strong owner for as long as you hold it. The value is still alive.` : `${m[1]}.upgrade() returns None. The value was freed, and Weak can tell, so there is no dangling pointer.`; }
+        else return err(`Line ${i + 1}: use let a = Rc::new, let b = Rc::clone(&a), let w = Rc::downgrade(&a), drop(b) or w.upgrade()`);
+        fr.push({ l: i, strong: [...strong], weak: [...weak], alive, freed, say });
+      }
+      fr.push({ l: -1, strong: [...strong], weak: [...weak], alive, freed, end: true, say: alive ? `At the end of main the remaining ${strong.size} owner${strong.size > 1 ? 's go' : ' goes'} out of scope, the count reaches 0 and the value is freed exactly once.` : 'The value was freed exactly once, when its last strong owner left. No garbage collector was needed.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, lines = String(z.p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 10);
+      codePanel(z, 16, 12, 250, lines, f.l, { bad: f.bad ? f.l : -1, s: 11 });
+      D.text(z.g, 'Stack', 290, 26, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'Heap', 470, 26, { s: 12, b: true, c: c.ink2 });
+      const hx = 470, hy = 120;
+      MLZ.rr(z.g, hx, hy, 170, 100, 10, { fill: f.alive ? CYP.tint(z, 'blue', 0.18) : c.bg, stroke: f.alive ? c.cv : c.line, w: 1.4, dash: f.alive ? undefined : [4, 3] });
+      D.text(z.g, `strong = ${f.strong.length}`, hx + 12, hy + 24, { s: 12.5, b: true, mono: true, c: c.ink });
+      D.text(z.g, `weak = ${f.weak.length}`, hx + 12, hy + 46, { s: 12.5, b: true, mono: true, c: c.ink });
+      D.text(z.g, f.alive ? 'value: "shared"' : (f.freed ? 'value: freed' : 'value: not made yet'), hx + 12, hy + 76, { s: 12, mono: true, c: f.alive ? c.ink : c.ink2 });
+      [...f.strong.map(n => [n, 'strong']), ...f.weak.map(n => [n, 'weak'])].forEach(([n, k], i) => {
+        const y = 40 + i * 38;
+        RSZ.slot(z, 290, y, 130, n, k === 'strong' ? 'Rc' : 'Weak', k === 'strong' ? 'borrow' : 'moved');
+        RSZ.link(z, [420, y + 15], [hx, hy + 30 + (i % 3) * 20], k === 'strong' ? c.cv : c.line, k === 'weak' ? [4, 3] : undefined);
+      });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'Not allowed' : f.alive ? 'Freed at the end of main' : 'Freed exactly once', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
