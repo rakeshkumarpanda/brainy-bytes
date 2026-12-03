@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownership: the heart of Rust · Rust</title>
+<meta name="description" content="Rust ownership, stack and heap, ownership rules, move semantics, E0382 borrow of moved value, clone, Copy trait, ownership and functions, Drop trait, drop order, RAII, String memory layout">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=own">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=own" target="_top">Rust</a><span>›</span><span>Ownership and data</span><span>›</span><span>Step 1: Ownership and borrowing</span><span>›</span><span>Ownership</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Beginner</div>
+    <h1>Ownership: the heart of Rust</h1>
+    <p class="lead">The stack and the heap, the three ownership rules, moves, clone and Copy, how functions pass ownership, and how drop frees memory exactly once.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-ownership" data-topic="cheatsheet" data-h="rs-ownership">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Stack, heap and why ownership exists</span></a></li><li><a href="#rules" data-l="rules"><span class="n">2</span><span class="t">The three ownership rules</span></a></li><li><a href="#move" data-l="move"><span class="n">3</span><span class="t">Move: one owner at a time</span></a></li><li><a href="#clone" data-l="clone"><span class="n">4</span><span class="t">clone and Copy</span></a></li><li><a href="#funcs" data-l="funcs"><span class="n">5</span><span class="t">Ownership and functions</span></a></li><li><a href="#drop" data-l="drop"><span class="n">6</span><span class="t">drop and the order of cleanup</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Stack, heap and why ownership exists</h2>
+<div class="vt-talk" hidden>A running program keeps data in two places. The stack is like a pile of plates: fast, tidy, and every plate has a fixed size. Numbers and other fixed size values go there. The heap is like a big storeroom: you ask for space of any size, get a pointer to where it is, and must give the space back later. Text that can grow, like a String, lives on the heap. Giving heap memory back at the right time is hard. Free it too early and you get use after free bugs. Free it twice and memory is corrupted. Never free it and the program leaks. Ownership is Rust’s answer.</div>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>Stack</th><th>Heap</th></tr></thead><tbody><tr><td>Size</td><td>Known at compile time, fixed</td><td>Any size, can grow</td></tr><tr><td>Speed</td><td>Very fast: push and pop</td><td>Slower: find space, follow a pointer</td></tr><tr><td>Examples</td><td>i32, f64, bool, char, arrays, the pointer part of a String</td><td>The letters of a String, the items of a Vec, a Box</td></tr><tr><td>Freed</td><td>Automatically when the function returns</td><td>Must be freed by someone: in Rust, by the owner</td></tr></tbody></table></div>
+<div class="cv-code" data-k="grow"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/grow.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>A String on the stack is three numbers, 24 bytes on a 64 bit computer: a pointer to the heap, the length in use and the capacity reserved. The letters themselves are on the heap. push_str may move them to a bigger heap block, which is why capacity jumps.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rules" data-l="rules" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The three ownership rules</h2>
+<div class="vt-talk" hidden>Ownership comes down to three rules. One: each value in Rust has an owner. Two: there can only be one owner at a time. Three: when the owner goes out of scope, the value is dropped, which means its memory is freed. The compiler checks these rules. They cost nothing at run time, because the checking already happened when you compiled.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Each value has exactly one owner variable. When the owner goes out of scope, Rust calls <code>drop</code> and frees the value.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>So memory is freed exactly once, at a time you can see in the code, with no garbage collector.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Assigning or passing a heap owning value <b>moves</b> ownership. The old name becomes unusable. The compiler tracks every move.</div></div></div>
+<div class="walk"><div class="walk-h"><span>The rules</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Each value has an owner.</b> <code>let s = String::from("hi");</code> s owns the text.</li><li><b>Only one owner at a time.</b> <code>let t = s;</code> moves ownership to t. s is no longer valid.</li><li><b>When the owner goes out of scope, the value is dropped.</b> At the closing brace, drop frees the heap memory.</li></ol></div>
+<div class="cv-code" data-k="scope"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/scope.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<p>Think of a house key that cannot be copied. Whoever holds the key owns the house. You can hand the key to a friend, and then you no longer own the house. When the last holder moves out of town, the house is cleaned and sold. Nobody can ever hold a key to a house that was already sold.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="move" data-l="move" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Move: one owner at a time</h2>
+<div class="vt-talk" hidden>When you write let s2 equals s1 with a String, Rust does not copy the letters on the heap. It copies only the pointer, length and capacity on the stack. If both s1 and s2 were valid, both would try to free the same memory at the end, a double free. So Rust says s1 has been moved into s2, and s1 can no longer be used. Try it and the compiler stops you with error E0382, borrow of moved value.</div>
+<div class="cvz" data-viz="rsmove"></div>
+<div class="cv-code" data-k="move"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/move.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>Look at the three labels: move occurs because s1 has type String, which does not implement the Copy trait. Value moved here (line 3). Value borrowed here after move (line 4). The help line even suggests <code>.clone()</code>.</div></div>
+<div class="cv-code" data-k="loopmove"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/loopmove.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>A for loop over a Vec takes ownership of it. Loop over <code>&amp;names</code> to only borrow it, and names stays usable afterwards.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="clone" data-l="clone" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>clone and Copy</h2>
+<div class="vt-talk" hidden>If you really need two separate copies of heap data, call clone. It makes a deep copy, with new heap memory. That can be slow for big data, so Rust makes you write it on purpose, and seeing clone in code is a hint that something costly happens. Simple values that live only on the stack, like integers, floats, bool and char, are Copy. For them let y equals x just copies the bits and both stay valid.</div>
+<div class="cv-code" data-k="clone"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/clone.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Copy types (copied on assignment)</th><th>Move types (moved on assignment)</th></tr></thead><tbody><tr><td>All integers: i8 ... u128, isize, usize</td><td>String</td></tr><tr><td>f32, f64</td><td>Vec&lt;T&gt;, HashMap</td></tr><tr><td>bool, char</td><td>Box&lt;T&gt;</td></tr><tr><td>Shared references &amp;T</td><td>Mutable references &amp;mut T</td></tr><tr><td>Tuples and arrays made only of Copy types</td><td>Any struct that does not derive Copy</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>A type can be Copy only if it has no Drop and all its parts are Copy. That is why String can never be Copy: it owns heap memory that must be freed once.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="funcs" data-l="funcs" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Ownership and functions</h2>
+<div class="vt-talk" hidden>Passing a value to a function works like an assignment. A String moves into the parameter, and the caller cannot use it afterwards. An integer is copied, so the caller keeps it. Returning a value moves ownership out to the caller. Passing ownership in and back out all the time would be tiring, which is why Rust has references, the topic of the next chapter.</div>
+<div class="cv-code" data-k="funcs"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/funcs.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="vs"><div class="vs-h">Moving in and out</div><div class="tw"><table class="cvt "><thead><tr><th>Call</th><th>What happens to the argument</th><th>Caller can use it after?</th></tr></thead><tbody><tr><td>takes_ownership(s)</td><td>Moved into the parameter, dropped at the end of the function</td><td>No</td></tr><tr><td>makes_copy(x)</td><td>Copied</td><td>Yes</td></tr><tr><td>let s2 = gives_ownership()</td><td>The return value moves to s2</td><td>s2 is the new owner</td></tr><tr><td>let s3 = takes_and_gives_back(s2)</td><td>Moved in, then moved back out</td><td>s3 yes, s2 no</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Moving in and out works, but borrowing with &amp; is how real code passes values it only needs to look at.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="drop" data-l="drop" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>drop and the order of cleanup</h2>
+<div class="vt-talk" hidden>When a value is dropped, Rust runs its clean up code, called the Drop trait. For a String that frees memory. For a file it closes the file, and for a lock it unlocks. Variables are dropped in the reverse order they were made, so the newest goes first. You can drop something early with the drop function. This idea, tying clean up to scope, is called RAII, resource acquisition is initialisation, and it comes from C plus plus.</div>
+<div class="cv-code" data-k="droporder"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-ownership/droporder.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: The file that closes itself</div><p>In many languages you must remember to call close() on a file, and a forgotten close in an error path keeps the file locked. In Rust a File closes when its owner goes out of scope, even if the function returns early with an error. The same goes for network connections, database transactions and mutex locks.</p></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Every value has one owner. When the owner is done, the value is cleaned up. Giving a value to someone else means you no longer have it.</p></div><div class="ld-p" data-ld="college" hidden><p>Assignment and passing move non Copy values. clone copies deeply. Copy types are duplicated bit by bit. Drop runs at scope end in reverse order of declaration.</p></div><div class="ld-p" data-ld="masters" hidden><p>Moves are checked by the compiler with move paths, including partial moves out of struct fields. A moved from variable can be assigned again. Drop flags handle values that are moved only on some paths.</p></div><div class="ld-p" data-ld="research" hidden><p>Ownership is an affine type system: each value is used at most once (moved) unless it is Copy. Leaking with std::mem::forget is safe, so Rust guarantees memory safety but not that destructors run, which matters for designs like scoped threads.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Stack</b> holds fixed size values, <b>heap</b> holds growable data reached through a pointer.</li><li><b>Three rules</b>: each value has one owner, one owner at a time, dropped when the owner goes out of scope.</li><li><b>Move</b>: assigning or passing a String moves it. Using the old name is E0382.</li><li><b>clone</b> makes a deep copy. <b>Copy</b> types (numbers, bool, char) are duplicated automatically.</li><li><b>Drop</b> runs at scope end, newest first. drop(x) frees early. RAII closes files and unlocks locks too.</li></ol><p class="rc-next"><b>Next:</b> Ownership and data 1.2: borrowing with references and slices.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: return ownership back, and build a greeting without losing the name.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-ownership/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-ownership/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-ownership", "topic": "rs-ownership", "subject": "rust", "title": "Ownership: the heart of Rust", "codes": {"scope": {"src": "fn main() {\n    {                                   // s is not valid here, it is not declared yet\n        let s = String::from(\"hello\");  // s is valid from this point\n        println!(\"{s}\");                // use s\n    }                                   // the scope is over, s is dropped\n    println!(\"s is gone, its memory is already free\");\n}", "stdin": "", "out": "hello\ns is gone, its memory is already free"}, "grow": {"src": "fn main() {\n    let mut s = String::from(\"hello\");\n    println!(\"{s}: len {} capacity {}\", s.len(), s.capacity());\n    s.push_str(\", world!\");             // the text grows on the heap\n    println!(\"{s}: len {} capacity {}\", s.len(), s.capacity());\n    println!(\"on the stack a String is {} bytes\", std::mem::size_of::<String>());\n}", "stdin": "", "out": "hello: len 5 capacity 5\nhello, world!: len 13 capacity 13\non the stack a String is 24 bytes"}, "move": {"src": "fn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1;\n    println!(\"{s1}, world!\");\n}", "stdin": "", "out": "error[E0382]: borrow of moved value: `s1`\n --> main.rs:4:16\n  |\n2 |     let s1 = String::from(\"hello\");\n  |         -- move occurs because `s1` has type `String`, which does not implement the `Copy` trait\n3 |     let s2 = s1;\n  |              -- value moved here\n4 |     println!(\"{s1}, world!\");\n  |                ^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s2 = s1.clone();\n  |                ++++++++\n\nwarning: unused variable: `s2`\n --> main.rs:3:9\n  |\n3 |     let s2 = s1;\n  |         ^^ help: if this is intentional, prefix it with an underscore: `_s2`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`.", "fail": true}, "clone": {"src": "fn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1.clone();             // a deep copy of the heap data\n    println!(\"s1 = {s1}, s2 = {s2}\");\n\n    let x = 5;\n    let y = x;                       // i32 is Copy: x is still fine\n    println!(\"x = {x}, y = {y}\");\n}", "stdin": "", "out": "s1 = hello, s2 = hello\nx = 5, y = 5"}, "funcs": {"src": "fn main() {\n    let s = String::from(\"hello\");\n    takes_ownership(s);              // s moves into the function\n    // println!(\"{s}\");              // would be error E0382\n\n    let x = 5;\n    makes_copy(x);                   // i32 is Copy, x is still usable\n    println!(\"x is still {x}\");\n\n    let s2 = gives_ownership();      // the return value moves out to s2\n    let s3 = takes_and_gives_back(s2);\n    println!(\"s3 = {s3}\");\n}\n\nfn takes_ownership(some_string: String) {\n    println!(\"got {some_string}\");\n}   // some_string is dropped here and its memory freed\n\nfn makes_copy(some_integer: i32) {\n    println!(\"got {some_integer}\");\n}\n\nfn gives_ownership() -> String {\n    String::from(\"yours\")\n}\n\nfn takes_and_gives_back(a_string: String) -> String {\n    a_string                          // moves back out to the caller\n}", "stdin": "", "out": "got hello\ngot 5\nx is still 5\ns3 = yours"}, "droporder": {"src": "struct Noisy(&'static str);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        println!(\"dropping {}\", self.0);\n    }\n}\n\nfn main() {\n    let _a = Noisy(\"a\");\n    let _b = Noisy(\"b\");\n    {\n        let _c = Noisy(\"c (inner block)\");\n    }\n    let d = Noisy(\"d\");\n    drop(d);                         // drop early, on purpose\n    println!(\"end of main\");\n}", "stdin": "", "out": "dropping c (inner block)\ndropping d\nend of main\ndropping b\ndropping a"}, "loopmove": {"src": "fn main() {\n    let names = vec![String::from(\"Asha\"), String::from(\"Ravi\")];\n    for name in names {              // the loop takes ownership of the Vec\n        println!(\"{name}\");\n    }\n    println!(\"{}\", names.len());\n}", "stdin": "", "out": "error[E0382]: borrow of moved value: `names`\n --> main.rs:6:20\n  |\n2 |     let names = vec![String::from(\"Asha\"), String::from(\"Ravi\")];\n  |         ----- move occurs because `names` has type `Vec<String>`, which does not implement the `Copy` trait\n3 |     for name in names {              // the loop takes ownership of the Vec\n  |                 ----- `names` moved due to this implicit call to `.into_iter()`\n...\n6 |     println!(\"{}\", names.len());\n  |                    ^^^^^ value borrowed here after move\n  |\nnote: the `for` loop is desugared into a call to `std::iter::IntoIterator::into_iter`, which takes ownership of the receiver `self`, which moves `names`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/collect.rs:312:17\nhelp: consider iterating over a slice of the `Vec<String>`'s content to avoid moving into the `for` loop\n  |\n3 |     for name in &names {              // the loop takes ownership of the Vec\n  |                 +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.", "fail": true}}, "quiz": [{"lv": "e", "q": "How many owners can a value have at the same time?", "o": ["None", "One", "Two", "Any number"], "a": 1, "hint": "Rule two.", "why": "Moving changes the owner."}, {"lv": "e", "q": "When is a String freed?", "o": ["When the program ends", "When its owner goes out of scope", "When the garbage collector runs", "Never"], "a": 1, "hint": "Rule three.", "why": "drop runs at the closing brace."}, {"lv": "e", "q": "Where do the letters of a String live?", "o": ["On the stack", "On the heap", "In the CPU", "In Cargo.toml"], "a": 1, "hint": "They can grow.", "why": "The stack part is the pointer, length and capacity."}, {"lv": "m", "q": "After <code>let s2 = s1;<\/code> with a String, what is true?", "o": ["Both are valid", "s1 is moved and cannot be used", "s2 is a copy of the letters", "s1 is now empty but usable"], "a": 1, "hint": "One owner.", "why": "Using s1 is E0382."}, {"lv": "m", "q": "After <code>let y = x;<\/code> with an i32, what is true?", "o": ["x is moved", "Both x and y are valid because i32 is Copy", "y borrows x", "It does not compile"], "a": 1, "hint": "Stack only.", "why": "Copy types are duplicated."}, {"lv": "m", "q": "What does <code>s1.clone()<\/code> do for a String?", "o": ["Copies only the pointer", "Copies the heap letters into new memory", "Moves s1", "Makes a reference"], "a": 1, "hint": "Deep copy.", "why": "It costs time and memory."}, {"lv": "m", "q": "In which order are local variables dropped?", "o": ["Order of declaration", "Reverse order of declaration", "Random", "Alphabetical"], "a": 1, "hint": "Newest first.", "why": "The droporder example prints c, d, b, a."}, {"lv": "h", "q": "Why can String not be Copy?", "o": ["It is too long", "It owns heap memory that must be freed exactly once", "It is unsafe", "It is a trait"], "a": 1, "hint": "Double free.", "why": "Copy types cannot have a Drop."}, {"lv": "h", "q": "What does <code>for name in names<\/code> do to a Vec names?", "o": ["Borrows it", "Moves it into the loop, names is unusable afterwards", "Copies it", "Clears it"], "a": 1, "hint": "IntoIterator by value.", "why": "Loop over &amp;names to borrow."}, {"lv": "h", "q": "How big is a String on the stack on a 64 bit computer?", "o": ["8 bytes", "16 bytes", "24 bytes", "The length of the text"], "a": 2, "hint": "Three usizes.", "why": "Pointer, length, capacity."}, {"lv": "x", "q": "Is leaking memory with <code>std::mem::forget<\/code> unsafe in Rust?", "o": ["Yes, it needs unsafe", "No, leaking is safe. Rust guarantees no use after free or double free, not that drop always runs", "It does not compile", "Only for Box"], "a": 1, "hint": "Memory safety is about invalid access.", "why": "This is why scoped thread APIs cannot rely on Drop alone."}], "calc": [{"lv": "e", "q": "A String holds \"hello\". What is its len()?", "ans": "5", "hint": "Count the bytes.", "steps": ["h e l l o.", "All ASCII, one byte each.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "Three Strings are made in main. How many drops run at the end of main?", "ans": "3", "hint": "One per owner.", "steps": ["Each owner is dropped once.", "None were moved away.", "<span class=\"eq\">3 drops<\/span>"]}, {"lv": "m", "q": "A String on a 64 bit computer stores pointer, length and capacity on the stack, 8 bytes each. How many bytes?", "ans": "24", "hint": "Three usizes.", "steps": ["8 + 8 + 8.", "The letters are on the heap.", "<span class=\"eq\">24 bytes<\/span>"]}, {"lv": "m", "q": "<code>let a = String::from(\"x\"); let b = a; let c = b.clone();<\/code> How many heap blocks exist?", "ans": "2", "hint": "Moves do not copy, clone does.", "steps": ["a moves into b: still one block.", "clone makes a second block.", "<span class=\"eq\">2 heap blocks<\/span>"]}, {"lv": "h", "q": "A program clones a 1,000,000 byte String inside a loop of 50 runs. How many megabytes are copied (1 MB = 1,000,000 bytes)?", "ans": "50", "hint": "Bytes times runs.", "steps": ["1,000,000 bytes per clone.", "50 clones.", "<span class=\"eq\">50,000,000 bytes = 50 MB<\/span>"]}, {"lv": "h", "q": "In the droporder example, how many lines start with \"dropping\"?", "ans": "4", "hint": "Every Noisy value is dropped once.", "steps": ["c at the end of its block, d by drop(d).", "b and a at the end of main.", "<span class=\"eq\">4 lines<\/span>"]}], "assign": [{"id": "shout", "lv": "e", "title": "Take and give back", "task": "<p>Write <code>shout(s: String) -&gt; String<\/code> that takes ownership of s and gives back the same text in upper case with an exclamation mark. Use <code>to_uppercase()<\/code> and <code>push('!')<\/code>.<\/p>", "starter": "fn shout(s: String) -> String {\n    todo!()\n}\n", "tests": [{"call": "shout(String::from(\"hello\"))", "want": "\"HELLO!\""}, {"call": "shout(String::from(\"rust\"))", "want": "\"RUST!\""}, {"call": "shout(String::new())", "want": "\"!\""}], "solution": "fn shout(s: String) -> String {\n    let mut loud = s.to_uppercase();\n    loud.push('!');\n    loud\n}\n", "hint": "to_uppercase makes a new String, so make it mut and push.", "why": "<p>The caller gets ownership of the new String back through the return value.<\/p>"}, {"id": "pair", "lv": "m", "title": "Keep the original with clone", "task": "<p>Write <code>twice(s: String) -&gt; (String, String)<\/code> that returns the original and a copy with \" again\" added, for example (\"hi\", \"hi again\"). You need clone, because the same String cannot be owned twice.<\/p>", "starter": "fn twice(s: String) -> (String, String) {\n    todo!()\n}\n", "tests": [{"call": "twice(String::from(\"hi\"))", "want": "(\"hi\", \"hi again\")"}, {"call": "twice(String::from(\"\"))", "want": "(\"\", \" again\")"}], "solution": "fn twice(s: String) -> (String, String) {\n    let mut copy = s.clone();\n    copy.push_str(\" again\");\n    (s, copy)\n}\n", "hint": "<code>let mut copy = s.clone();<\/code> then push_str.", "why": "<p>Without clone you would have to move s twice, which the compiler rejects.<\/p>"}], "must": [["Three rules", "Each value has one owner, only one owner at a time, the value is dropped when its owner goes out of scope."], ["Move", "Assigning or passing a non Copy value moves it. The old name is unusable (E0382). Moves copy only the stack part."], ["clone and Copy", "clone deep copies heap data on purpose. Copy types (integers, floats, bool, char, &T) are duplicated automatically."], ["Functions", "Arguments move into parameters, return values move out to the caller."], ["Drop", "Values are dropped at scope end in reverse order. drop(x) frees early. RAII ties any clean up to scope."]], "summary": "<p>Every value has exactly one owner and is freed when that owner goes out of scope. Assignment moves heap owning values, clone copies them on purpose.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"scope": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.s": "\"hello\""}}, {"l": 5, "ev": "line", "d": {"L.s": null}, "o": "hello\n"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "o": "s is gone, its memory is already free\n"}], "tail": "", "err": null, "cut": false}, "grow": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.s": "\"hello\""}}, {"l": 4, "ev": "line", "o": "hello: len 5 capacity 5\n"}, {"l": 5, "ev": "line", "d": {"L.s": "\"hello, world!\""}}, {"l": 6, "ev": "line", "o": "hello, world!: len 13 capacity 13\n"}, {"l": 7, "ev": "line", "d": {"L.s": null}, "o": "on the stack a String is 24 bytes\n"}], "tail": "", "err": null, "cut": false}, "move": {"steps": [], "tail": "", "err": null, "cut": false}, "clone": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.s1": "\"hello\""}}, {"l": 4, "ev": "line", "d": {"L.s2": "\"hello\""}}, {"l": 6, "ev": "line", "o": "s1 = hello, s2 = hello\n"}, {"l": 7, "ev": "line", "d": {"L.x": "5"}}, {"l": 8, "ev": "line", "d": {"L.y": "5"}}, {"l": 9, "ev": "line", "d": {"L.y": null, "L.x": null, "L.s2": null}, "o": "x = 5, y = 5\n"}], "tail": "", "err": null, "cut": false}, "funcs": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.s": "\"hello\""}}, {"l": 16, "ev": "call", "s": ["main()", "takes_ownership()"], "d": {"L.some_string": "\"hello\"", "L.s": null}}, {"l": 17, "ev": "line", "o": "got hello\n"}, {"l": 6, "ev": "line", "s": ["main()"], "d": {"L.s": "\"\\252UUU\\005\"", "L.some_string": null}}, {"l": 7, "ev": "line", "d": {"L.x": "5"}}, {"l": 20, "ev": "call", "s": ["main()", "makes_copy()"], "d": {"L.some_integer": "5", "L.x": null, "L.s": null}}, {"l": 21, "ev": "line", "o": "got 5\n"}, {"l": 8, "ev": "line", "s": ["main()"], "d": {"L.x": "5", "L.s": "\"\\252UUU\\005\"", "L.some_integer": null}}, {"l": 10, "ev": "line", "o": "x is still 5\n"}, {"l": 24, "ev": "call", "s": ["main()", "gives_ownership()"], "d": {"L.x": null, "L.s": null}}, {"l": 25, "ev": "line"}, {"l": 11, "ev": "line", "s": ["main()"], "d": {"L.s2": "\"yours\"", "L.x": "5", "L.s": "\"yours\""}}, {"l": 28, "ev": "call", "s": ["main()", "takes_and_gives_back()"], "d": {"L.a_string": "\"yours\"", "L.s2": null, "L.x": null, "L.s": null}}, {"l": 29, "ev": "line"}, {"l": 12, "ev": "line", "s": ["main()"], "d": {"L.s3": "\"yours\"", "L.s2": "\"yours\"", "L.x": "5", "L.s": "\"yours\"", "L.a_string": null}}, {"l": 13, "ev": "line", "d": {"L.s3": null}, "o": "s3 = yours\n"}], "tail": "", "err": null, "cut": false}, "droporder": {"steps": [{"l": 10, "ev": "line", "s": ["main()"]}, {"l": 11, "ev": "line", "d": {"L._a": "Noisy (\"a\")"}}, {"l": 13, "ev": "line", "d": {"L._b": "Noisy (\"b\")"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "o": "dropping c (inner block)\n"}, {"l": 16, "ev": "line", "d": {"L.d": "Noisy (\"d\")"}}, {"l": 17, "ev": "line", "o": "dropping d\n"}, {"l": 18, "ev": "line", "d": {"L.d": null, "L._b": null}, "o": "end of main\n"}], "tail": "dropping b\ndropping a\n", "err": null, "cut": false}, "loopmove": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

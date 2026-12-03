@@ -1,0 +1,30 @@
+// 1.1 Ownership: the heart of Rust
+// Assignments with starter code. Replace each todo!() and run the file.
+// From the Brainy Bytes Rust subject. Run it with: rustc main.rs && ./main  (or cargo run in a Cargo project)
+#![allow(unused, dead_code)]
+// Every test prints ok when it passes.
+
+// ===== Task 1: Take and give back =====
+fn shout(s: String) -> String {
+    todo!()
+}
+
+// ===== Task 2: Keep the original with clone =====
+fn twice(s: String) -> (String, String) {
+    todo!()
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+    println!("Task 1: Take and give back");
+    {
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("hello"))))); let w = format!("{:?}", "HELLO!"); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::from("rust"))))); let w = format!("{:?}", "RUST!"); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", shout(String::new())))); let w = format!("{:?}", "!"); match g { Ok(g) if g == w => println!("  test 3 ok"), Ok(g) => println!("  test 3 FAILED, got {} want {}", g, w), Err(_) => println!("  test 3 FAILED, it panicked") } }
+    }
+    println!("Task 2: Keep the original with clone");
+    {
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from("hi"))))); let w = format!("{:?}", ("hi", "hi again")); match g { Ok(g) if g == w => println!("  test 1 ok"), Ok(g) => println!("  test 1 FAILED, got {} want {}", g, w), Err(_) => println!("  test 1 FAILED, it panicked") } }
+        { let g = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", twice(String::from(""))))); let w = format!("{:?}", ("", " again")); match g { Ok(g) if g == w => println!("  test 2 ok"), Ok(g) => println!("  test 2 FAILED, got {} want {}", g, w), Err(_) => println!("  test 2 FAILED, it panicked") } }
+    }
+}

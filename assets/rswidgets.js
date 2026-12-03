@@ -414,3 +414,155 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ownership and data 1.1  Ownership on the stack and the heap: move, clone, copy, functions and drop
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel, slot, heap, link } = RSZ;
+  const { banner, face } = CYP;
+  /* each frame: l = code line, st = stack slots [name, value, state, heap index or -1], hp = heap blocks [text, state] */
+  const SC = {
+    move: { t: 'Move a String', code: ['let s1 = String::from("hello");', 'let s2 = s1;', 'println!("{s2}");', '// s1 cannot be used here'],
+      fr: [
+        { l: 0, st: [['s1', 'ptr len 5 cap 5', 'new', 0]], hp: [['"hello"', 'new']], say: 's1 is made. The stack holds a pointer, the length 5 and the capacity 5. The letters live on the heap.' },
+        { l: 1, st: [['s1', 'moved', 'moved', -1], ['s2', 'ptr len 5 cap 5', 'new', 0]], hp: [['"hello"', '']], say: 'let s2 = s1 copies only the pointer, length and capacity. The heap text is not copied. To avoid two owners freeing it twice, s1 is now moved and unusable.' },
+        { l: 2, st: [['s1', 'moved', 'moved', -1], ['s2', 'ptr len 5 cap 5', '', 0]], hp: [['"hello"', '']], say: 'Using s2 is fine. It is the one owner of the text.' },
+        { l: 3, st: [['s1', 'moved', 'moved', -1], ['s2', 'ptr len 5 cap 5', '', 0]], hp: [['"hello"', '']], bad: 3, say: 'Using s1 here would be error[E0382]: borrow of moved value: s1.' },
+        { l: -1, end: true, st: [['s1', 'gone', 'gone', -1], ['s2', 'gone', 'gone', -1]], hp: [['"hello"', 'freed']], say: 'At the end of main, s2 goes out of scope and drop frees the heap text exactly once. s1 does nothing, because it was moved.' }
+      ] },
+    clone: { t: 'Clone a String', code: ['let s1 = String::from("hello");', 'let s2 = s1.clone();', 'println!("{s1} {s2}");'],
+      fr: [
+        { l: 0, st: [['s1', 'ptr len 5 cap 5', 'new', 0]], hp: [['"hello"', 'new']], say: 's1 owns "hello" on the heap.' },
+        { l: 1, st: [['s1', 'ptr len 5 cap 5', '', 0], ['s2', 'ptr len 5 cap 5', 'new', 1]], hp: [['"hello"', ''], ['"hello" (copy)', 'new']], say: 'clone makes a deep copy: new heap memory with the same letters. Now there are two owners of two separate texts.' },
+        { l: 2, st: [['s1', 'ptr len 5 cap 5', '', 0], ['s2', 'ptr len 5 cap 5', '', 1]], hp: [['"hello"', ''], ['"hello" (copy)', '']], say: 'Both can be used. clone costs time and memory, so Rust makes you write it on purpose.' },
+        { l: -1, end: true, st: [['s1', 'gone', 'gone', -1], ['s2', 'gone', 'gone', -1]], hp: [['"hello"', 'freed'], ['"hello" (copy)', 'freed']], say: 'At the end both are dropped, s2 first, then s1. Each heap block is freed once.' }
+      ] },
+    copy: { t: 'Copy a number', code: ['let x = 5;', 'let y = x;', 'println!("{x} {y}");'],
+      fr: [
+        { l: 0, st: [['x', '5', 'new', -1]], hp: [], say: 'x is an i32. It lives only on the stack and has a known size.' },
+        { l: 1, st: [['x', '5', '', -1], ['y', '5', 'new', -1]], hp: [], say: 'i32 implements the Copy trait, so let y = x copies the bits. Nothing is moved.' },
+        { l: 2, end: true, st: [['x', '5', '', -1], ['y', '5', '', -1]], hp: [], say: 'Both x and y work. Integers, floats, bool, char and tuples of Copy types are Copy. String and Vec are not, because they own heap memory.' }
+      ] },
+    func: { t: 'Pass a String to a function', code: ['let s = String::from("hi");', 'takes_ownership(s);', '// s cannot be used here', 'fn takes_ownership(t: String) {', '    println!("{t}");', '} // t is dropped here'],
+      fr: [
+        { l: 0, st: [['s', 'ptr len 2 cap 2', 'new', 0]], hp: [['"hi"', 'new']], say: 's owns "hi".' },
+        { l: 1, st: [['s', 'moved', 'moved', -1], ['t (in the call)', 'ptr len 2 cap 2', 'new', 0]], hp: [['"hi"', '']], say: 'Passing s to a function moves it into the parameter t, just like let t = s.' },
+        { l: 4, st: [['s', 'moved', 'moved', -1], ['t (in the call)', 'ptr len 2 cap 2', '', 0]], hp: [['"hi"', '']], say: 'Inside the function, t is the owner and can print.' },
+        { l: 5, st: [['s', 'moved', 'moved', -1], ['t (in the call)', 'gone', 'gone', -1]], hp: [['"hi"', 'freed']], say: 'The function ends, t goes out of scope and the text is freed.' },
+        { l: 2, end: true, bad: 2, st: [['s', 'moved', 'moved', -1]], hp: [['"hi"', 'freed']], say: 'Back in main, using s would be E0382. To keep using it, pass a reference instead: takes(&s). That is borrowing, the next chapter.' }
+      ] },
+    scope: { t: 'Drop at the end of a scope', code: ['{', '    let s = String::from("temp");', '    println!("{s}");', '} // drop(s) runs here', 'println!("after");'],
+      fr: [
+        { l: 0, st: [], hp: [], say: 'A block starts.' },
+        { l: 1, st: [['s', 'ptr len 4 cap 4', 'new', 0]], hp: [['"temp"', 'new']], say: 's owns "temp".' },
+        { l: 2, st: [['s', 'ptr len 4 cap 4', '', 0]], hp: [['"temp"', '']], say: 's is used.' },
+        { l: 3, st: [['s', 'gone', 'gone', -1]], hp: [['"temp"', 'freed']], say: 'The closing brace ends the scope. Rust calls drop and the memory goes back right now. This pattern is called RAII.' },
+        { l: 4, end: true, st: [['s', 'gone', 'gone', -1]], hp: [['"temp"', 'freed']], say: 'No garbage collector was needed, and nothing leaked.' }
+      ] }
+  };
+  trace('rsmove', {
+    title: 'Ownership: who owns the memory?',
+    sub: 'Pick a situation. Each step runs one line and shows the stack (left) and the heap (right). Arrows show which variable owns which heap memory.',
+    W: 660, H: 380,
+    params: [{ k: 'sc', label: 'Situation', type: 'select', v: 'move', opts: Object.entries(SC).map(([k, v]) => [k, v.t]) }],
+    tips: [
+      { t: 'Play the classic move.', play: true },
+      { t: 'clone makes a second heap block.', set: { sc: 'clone' }, play: true },
+      { t: 'Numbers are Copy, nothing moves.', set: { sc: 'copy' }, play: true },
+      { t: 'Passing to a function moves too.', set: { sc: 'func' }, play: true }
+    ],
+    frames: p => SC[p.sc].fr,
+    paint(z, f) {
+      const S = SC[z.p.sc], c = z.col;
+      const y0 = codePanel(z, 16, 12, z.W - 32, S.code, f.l, { bad: f.bad !== undefined ? f.bad : -1 });
+      const top = y0 + 26;
+      D.text(z.g, 'Stack', 16, top - 6, { s: 12, b: true, c: c.ink2 });
+      D.text(z.g, 'Heap', 420, top - 6, { s: 12, b: true, c: c.ink2 });
+      const hpos = f.hp.map((h, i) => heap(z, 420, top + i * 40, 220, h[0], h[1]));
+      f.st.forEach((s, i) => {
+        const a = slot(z, 16, top + i * 40, 300, s[0], s[1], s[2]);
+        if (s[3] >= 0 && hpos[s[3]]) link(z, a, hpos[s[3]], c.cv);
+      });
+      if (f.end) { banner(z, z.H - 40, f.bad !== undefined ? 'Moved values cannot be used' : 'Every heap block freed exactly once', f.bad === undefined); face(z, z.W - 40, z.H - 66, 13, f.bad !== undefined ? 'think' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ownership and data 1.2  The borrow checker: shared and mutable borrows, checked line by line
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  function parse(src) {
+    const lines = String(src).split('\n').map(l => l.trim().replace(/;$/, '')).filter(Boolean);
+    if (!lines.length) throw new Error('Write a few lines, for example let r1 = &s');
+    if (lines.length > 10) throw new Error('Keep it to 10 lines or fewer.');
+    return lines.map((L, i) => {
+      let m;
+      if ((m = L.match(/^let\s+([a-z_]\w*)\s*=\s*&\s*(mut\s+)?s$/))) return { k: 'ref', n: m[1], mut: !!m[2] };
+      if ((m = L.match(/^print\s+([a-z_]\w*)$/))) return { k: 'use', n: m[1] };
+      if (/^s\.push(_str)?\(.*\)$/.test(L) || /^s\s*=/.test(L)) return { k: 'mutate' };
+      throw new Error(`Line ${i + 1}: write let r = &s, let m = &mut s, print r, print s or s.push('!').`);
+    });
+  }
+  trace('rsborrow', {
+    title: 'The borrow checker, line by line',
+    sub: 'Write lines that borrow a String s. A borrow lives from where it is made to its last use. The checker allows many shared borrows (&s) or one mutable borrow (&mut s), never both at once.',
+    W: 660, H: 400,
+    params: [{ k: 'src', label: 'Your lines (let r = &s, let m = &mut s, print r, print s, s.push(\'!\'))', type: 'area', v: "let r1 = &s\nlet r2 = &s\nprint r1\nprint r2\nlet m = &mut s\nm.push\nprint m" }],
+    tips: [
+      { t: 'The Rust book example: r1 and r2 end before m starts, so it compiles.', set: { src: 'let r1 = &s\nlet r2 = &s\nprint r1\nprint r2\nlet m = &mut s\nprint m' }, play: true },
+      { t: 'Use r1 after the mutable borrow: error E0502.', set: { src: 'let r1 = &s\nlet m = &mut s\nprint m\nprint r1' }, play: true },
+      { t: 'Two mutable borrows alive together: E0499.', set: { src: 'let a = &mut s\nlet b = &mut s\nprint a\nprint b' }, play: true },
+      { t: 'Change s while a borrow is still used later.', set: { src: "let first = &s\ns.push('!')\nprint first" }, play: true }
+    ],
+    frames(p) {
+      const src = String(p.src).replace(/^m\.push$/m, 'print m');
+      const ops = parse(src), refs = {};
+      ops.forEach((o, i) => { if (o.k === 'ref') { if (refs[o.n]) throw new Error(`Line ${i + 1}: ${o.n} is already used. Pick a new name.`); refs[o.n] = { mut: o.mut, from: i, last: i }; } });
+      ops.forEach((o, i) => { if (o.k === 'use' && o.n !== 's') { if (!refs[o.n] || refs[o.n].from > i) throw new Error(`Line ${i + 1}: ${o.n} is not a borrow made above.`); refs[o.n].last = i; } });
+      const alive = (i, except) => Object.entries(refs).filter(([n, r]) => n !== except && r.from < i && r.last > i);
+      const fr = [{ l: -1, refs, i: -1, say: 'let mut s = String::from("hello"); s is the owner. Now your lines run.' }];
+      for (let i = 0; i < ops.length; i++) {
+        const o = ops[i];
+        let err = null;
+        if (o.k === 'ref') {
+          const live = alive(i, o.n);
+          if (o.mut && live.length) err = live.some(([, r]) => r.mut) ? `error[E0499]: cannot borrow s as mutable more than once at a time. ${live.find(([, r]) => r.mut)[0]} is still used on line ${live.find(([, r]) => r.mut)[1].last + 1}.` : `error[E0502]: cannot borrow s as mutable because it is also borrowed as immutable. ${live[0][0]} is still used on line ${live[0][1].last + 1}.`;
+          else if (!o.mut && live.some(([, r]) => r.mut)) { const [n, r] = live.find(([, r]) => r.mut); err = `error[E0502]: cannot borrow s as immutable because it is also borrowed as mutable. ${n} is still used on line ${r.last + 1}.`; }
+          if (!err) fr.push({ l: i, i, refs, say: `${o.n} borrows s ${o.mut ? 'mutably (it may change s, and nobody else may look while it lives)' : 'shared (read only, other readers are fine)'}. It lives until its last use on line ${refs[o.n].last + 1}.` });
+        } else if (o.k === 'mutate') {
+          const live = alive(i);
+          if (live.length) err = `error[E0502]: cannot borrow s as mutable because it is also borrowed as immutable. ${live[0][0]} is still used on line ${live[0][1].last + 1}, so s cannot change now.`;
+          else fr.push({ l: i, i, refs, say: 's changes. No borrow is alive, so the owner may change it.' });
+        } else {
+          if (o.n === 's') { const live = alive(i).filter(([, r]) => r.mut); if (live.length) err = `error[E0502]: cannot borrow s as immutable because ${live[0][0]} holds a mutable borrow used on line ${live[0][1].last + 1}.`; else fr.push({ l: i, i, refs, say: 'Reading s through the owner is fine, no mutable borrow is alive.' }); }
+          else fr.push({ l: i, i, refs, say: `${o.n} is used here.${refs[o.n].last === i ? ` This is its last use, so the borrow ends now.` : ''}` });
+        }
+        if (err) { fr.push({ l: i, i, refs, bad: true, end: true, say: err + ' The fix: finish using the old borrow first, or clone.' }); return fr; }
+      }
+      fr.push({ l: -1, i: ops.length, refs, end: true, say: 'It compiles. Every borrow ended before a conflicting one started. This is non lexical lifetimes: a borrow ends at its last use, not at the closing brace.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, lines = String(z.p.src).split('\n').map(l => l.trim()).filter(Boolean);
+      const y1 = codePanel(z, 16, 12, 300, lines, f.l, { bad: f.bad ? f.l : -1 });
+      D.text(z.g, 'Borrows (bar = alive)', 340, 24, { s: 12, b: true, c: c.ink2 });
+      const lh = 19;
+      Object.entries(f.refs).forEach(([n, r], k) => {
+        const x = 340 + k * 56;
+        if (x > z.W - 60) return;
+        D.text(z.g, (r.mut ? '&mut ' : '&') + n, x + 4, 40, { s: 11.5, b: true, mono: true, c: r.mut ? c.orange : c.cv });
+        if (f.i >= r.from) {
+          const yA = 12 + 7 + r.from * lh, yB = 12 + 7 + (Math.min(r.last, Math.max(f.i, r.from)) + 1) * lh;
+          MLZ.rr(z.g, x + 14, Math.max(48, yA), 14, Math.max(8, yB - Math.max(48, yA)), 5, { fill: r.mut ? c.orange : c.cv, stroke: c.ink2, w: 0.8 });
+        }
+      });
+      if (f.end) { banner(z, z.H - 40, f.bad ? 'Rejected by the borrow checker' : 'Accepted: no borrows overlap badly', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
