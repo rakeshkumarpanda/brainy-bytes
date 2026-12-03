@@ -851,3 +851,286 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Responsible AI 1.1  A fairness check: selection rates, the four fifths rule and equal opportunity
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  /* 20 people per group. Group B's scores run 10 points lower for the same ability, a made up measurement bias */
+  const QS = [52, 58, 61, 64, 67, 70, 73, 76, 80, 85], NS = [30, 35, 38, 42, 45, 48, 50, 53, 57, 62];
+  const people = shift => QS.flatMap((q, i) => [{ q: 1, s: q - shift }, { q: 0, s: NS[i] - shift }]);
+  const A = people(0), B = people(10);
+  const stats = (G, t) => { const sel = G.filter(p => p.s >= t), Q = G.filter(p => p.q); return { n: sel.length, rate: sel.length / G.length, tpr: Q.filter(p => p.s >= t).length / Q.length }; };
+  trace('asfair', {
+    title: 'A fairness check on a made up shortlisting model',
+    sub: 'Each dot is one applicant placed by the model’s score. Filled dots really are qualified, hollow dots are not. The model picks everyone at or above the threshold. Group B’s scores run lower for the same ability. Move the thresholds and watch two fairness measures.',
+    W: 660, H: 390,
+    params: [
+      { k: 'ta', label: 'Threshold for group A', min: 30, max: 80, step: 5, v: 55 },
+      { k: 'tb', label: 'Threshold for group B', min: 30, max: 80, step: 5, v: 55 }
+    ],
+    tips: [
+      { t: 'Play it: the same threshold for both groups.', play: true },
+      { t: 'Review group B’s threshold down to 45 to match the score gap.', set: { tb: 45 }, play: true },
+      { t: 'A strict threshold of 70 for everyone.', set: { ta: 70, tb: 70 }, play: true }
+    ],
+    frames(p) {
+      const a = stats(A, +p.ta), b = stats(B, +p.tb);
+      const ratio = Math.max(a.rate, b.rate) ? Math.min(a.rate, b.rate) / Math.max(a.rate, b.rate) : 1, gap = a.tpr - b.tpr;
+      return [
+        { s: 1, a, b, say: 'Group A: 20 applicants, half of them qualified.' },
+        { s: 2, a, b, say: `At threshold ${p.ta}, the model picks ${a.n} of 20 from group A, a selection rate of ${a.rate.toFixed(2)}.` },
+        { s: 3, a, b, say: `Group B: also half qualified, but scores sit lower. At threshold ${p.tb} the model picks ${b.n} of 20, a rate of ${b.rate.toFixed(2)}.` },
+        { s: 4, a, b, ratio, gap, say: `Impact ratio = ${Math.min(a.rate, b.rate).toFixed(2)} / ${Math.max(a.rate, b.rate).toFixed(2)} = ${ratio.toFixed(2)}${ratio >= 0.8 ? ', passes' : ', below 0.8, fails'} the four fifths rule.` },
+        { s: 4, a, b, ratio, gap, end: true, say: `Qualified people picked: ${Math.round(a.tpr * 100)} percent in A and ${Math.round(b.tpr * 100)} percent in B, a gap of ${Math.round(Math.abs(gap) * 100)} points. ${ratio >= 0.8 && Math.abs(gap) <= 0.1 ? 'Both measures look fair here.' : 'Investigate the cause before changing anything, and take legal advice on any fix.'}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 150, x1 = z.W - 24, X = v => x0 + (v - 10) / 90 * (x1 - x0);
+      const band = (G, t, top, name, col, sel, show) => {
+        const ax = top + 86;
+        D.text(z.g, name, 16, top + 22, { s: 13, b: true, c: col });
+        if (show >= 1) {
+          if (sel) { MLZ.rr(z.g, X(t), top + 6, x1 - X(t), 74, 4, { fill: CYP.tint(z, 'green', 0.16) }); D.line(z.g, X(t), top + 4, X(t), ax, c.ink, 2, [5, 4]); }
+          D.line(z.g, X(10), ax, X(100), ax, c.line, 1.6);
+          [20, 40, 60, 80, 100].forEach(v => D.text(z.g, String(v), X(v), ax + 15, { a: 'center', s: 10.5, c: c.ink2 }));
+          G.forEach((p, i) => D.circle(z.g, X(Math.max(10, Math.min(100, p.s))), top + 20 + (i % 4) * 16, 6, p.q ? { fill: col } : { fill: c.surf, stroke: col, w: 2 }));
+          if (sel) { const st = stats(G, t); D.text(z.g, `threshold ${t}`, 16, top + 44, { s: 11.5, c: c.ink2 }); D.text(z.g, `picks ${st.n} of 20`, 16, top + 62, { s: 11.5, b: true, c: c.ink }); }
+        }
+      };
+      band(A, +z.p.ta, 8, 'Group A', '#2563eb', f.s >= 2, 1);
+      if (f.s >= 3) band(B, +z.p.tb, 122, 'Group B', '#ea580c', true, 1);
+      if (f.s >= 4) panel(z, 16, 240, z.W - 32, 92, 'Two fairness measures',
+        `Selection rates ${f.a.rate.toFixed(2)} and ${f.b.rate.toFixed(2)}, impact ratio ${f.ratio.toFixed(2)} (four fifths rule needs 0.8). Qualified people picked: ${Math.round(f.a.tpr * 100)} percent in A, ${Math.round(f.b.tpr * 100)} percent in B.`, f.ratio >= 0.8 ? 'green' : 'red');
+      if (f.end) banner(z, z.H - 40, `Impact ratio ${f.ratio.toFixed(2)}, opportunity gap ${Math.round(Math.abs(f.gap) * 100)} points`, f.ratio >= 0.8 && Math.abs(f.gap) <= 0.1);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Responsible AI 1.2  A SHAP waterfall and a counterfactual for one loan decision
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const AVG = { inc: 50, debt: 30, yrs: 5 }, W8 = { inc: 0.5, debt: -0.6, yrs: 1.5 }, LINE = 50;
+  const NAMES = { inc: 'Income', debt: 'Debt', yrs: 'Years in job' };
+  trace('asexplain', {
+    title: 'Why was this loan declined? A SHAP waterfall',
+    sub: 'A made up scoring model approves at 50 or more. SHAP starts from the average applicant’s score and adds one push per feature. The pushes add up exactly to this person’s score. Values are in thousands for income and debt.',
+    W: 660, H: 400,
+    params: [
+      { k: 'inc', label: 'Income', min: 20, max: 100, step: 5, v: 45 },
+      { k: 'debt', label: 'Debt', min: 0, max: 80, step: 5, v: 50 },
+      { k: 'yrs', label: 'Years in job', min: 0, max: 20, step: 1, v: 3 }
+    ],
+    tips: [
+      { t: 'Play it: why was this person declined?', play: true },
+      { t: 'Cut the debt to 20 and watch the debt push shrink.', set: { debt: 20 }, play: true },
+      { t: 'A long job record can make up for a lower income.', set: { inc: 35, debt: 30, yrs: 15 }, play: true }
+    ],
+    frames(p) {
+      const ph = ['inc', 'debt', 'yrs'].map(k => ({ k, v: W8[k] * (+p[k] - AVG[k]) }));
+      const fin = LINE + ph.reduce((s, q) => s + q.v, 0);
+      const big = ph.slice().sort((a, b) => a.v - b.v)[0];
+      const fr = [{ s: 0, ph, fin, say: 'The average applicant scores 50, right on the approval line. Every explanation starts here.' }];
+      ph.forEach((q, i) => fr.push({ s: i + 1, ph, fin, say: `${NAMES[q.k]} ${p[q.k]} against an average of ${AVG[q.k]} pushes the score ${q.v >= 0 ? 'up' : 'down'} by ${Math.abs(q.v).toFixed(1)}.` }));
+      fr.push({ s: 4, ph, fin, say: `The pushes add up: 50 ${ph.map(q => (q.v >= 0 ? '+ ' : '− ') + Math.abs(q.v).toFixed(1)).join(' ')} = ${fin.toFixed(1)}. ${fin >= LINE ? 'Approved.' : 'Declined.'}` });
+      let cf = '';
+      if (fin < LINE) { const need = LINE - fin, d = need / 0.6; cf = +p.debt - d >= 0 ? `If debt were ${Math.max(0, +p.debt - d).toFixed(1)} instead of ${p.debt}, the score would reach 50.` : `Debt alone cannot close the gap. Income would need to rise by ${(need / 0.5).toFixed(1)}.`; }
+      fr.push({ s: 5, ph, fin, cf, end: true, say: fin >= LINE ? `Approved with ${fin.toFixed(1)}. The biggest push was ${NAMES[ph.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0].k].toLowerCase()}.` : `Main reason: ${NAMES[big.k].toLowerCase()}. Counterfactual: ${cf}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, top = 30, bot = 250, Y = v => bot - Math.max(0, Math.min(100, v)) / 100 * (bot - top);
+      const cols = ['Average', 'Income', 'Debt', 'Years in job', 'This person'], cw = (z.W - 120) / 5, CX = i => 80 + cw * i + cw / 2;
+      D.line(z.g, 70, bot, z.W - 30, bot, c.line, 1.5);
+      [0, 25, 50, 75, 100].forEach(v => D.text(z.g, String(v), 60, Y(v) + 4, { a: 'right', s: 10.5, c: c.ink2 }));
+      D.line(z.g, 70, Y(LINE), z.W - 30, Y(LINE), c.red, 1.4, [5, 4]);
+      cols.forEach((nm, i) => D.text(z.g, nm, CX(i), bot + 18, { a: 'center', s: MLZ.fit(z.g, nm, cw - 6, 12, { b: true }), b: true, c: c.ink }));
+      const bar = (i, a, b, col, lab) => { const y0 = Y(Math.max(a, b)), y1 = Y(Math.min(a, b)); MLZ.rr(z.g, CX(i) - cw * 0.3, y0, cw * 0.6, Math.max(2, y1 - y0), 4, { fill: col });
+        D.text(z.g, lab, CX(i), b >= a ? y0 - 6 : y1 + 14, { a: 'center', s: 12, b: true, c: c.ink }); };
+      bar(0, 0, LINE, '#94a3b8', '50');
+      let run = LINE;
+      f.ph.forEach((q, i) => { if (f.s >= i + 1) bar(i + 1, run, run + q.v, q.v >= 0 ? '#16a34a' : '#dc2626', (q.v >= 0 ? '+' : '−') + Math.abs(q.v).toFixed(1)); run += q.v; });
+      if (f.s >= 4) bar(4, 0, f.fin, f.fin >= LINE ? '#16a34a' : '#dc2626', f.fin.toFixed(1));
+      if (f.end && f.cf) panel(z, 16, 284, z.W - 32, 66, 'Counterfactual: what would change the answer', f.cf, 'blue');
+      if (f.end) banner(z, z.H - 40, f.fin >= LINE ? `Approved, score ${f.fin.toFixed(1)}` : `Declined, score ${f.fin.toFixed(1)}`, f.fin >= LINE);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Responsible AI 1.3  A model card: which sections answer which reader's questions?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const SEC = [['use', 'Intended and out of scope use'], ['data', 'Training data'], ['eval', 'Results split by group'], ['limits', 'Known limits'], ['contact', 'Contact and owner']];
+  const READ = [
+    { who: 'Deployer', col: 'blue', qs: [['Can I use it for my case?', 'use'], ['Where does it fail?', 'limits']] },
+    { who: 'Auditor', col: 'purple', qs: [['What data trained it?', 'data'], ['Was it tested for bias?', 'eval']] },
+    { who: 'Affected person', col: 'orange', qs: [['What is it for?', 'use'], ['Who do I contact?', 'contact']] }
+  ];
+  trace('astransp', {
+    title: 'Fill a model card and see whose questions get answered',
+    sub: 'A model card has sections. Each reader has questions that only some sections answer. Switch sections on or off and step through the readers.',
+    W: 660, H: 360,
+    params: SEC.map(([k, t]) => ({ k, label: t, type: 'check', v: k !== 'eval' && k !== 'contact' })),
+    tips: [
+      { t: 'Play it: a card without group results or a contact.', play: true },
+      { t: 'Fill every section.', set: { eval: true, contact: true }, play: true },
+      { t: 'A card with only intended use, like many real ones.', set: { data: false, eval: false, limits: false, contact: false }, play: true }
+    ],
+    frames(p) {
+      const fr = [{ s: 0, say: `The card has ${SEC.filter(([k]) => p[k]).length} of 5 sections filled. Grey lines are empty sections.` }];
+      let ok = 0;
+      READ.forEach((r, i) => {
+        const got = r.qs.filter(q => p[q[1]]).length; ok += got;
+        const miss = r.qs.filter(q => !p[q[1]]).map(q => `“${q[0]}”`);
+        fr.push({ s: i + 1, say: `${r.who}: ${got} of 2 questions answered.${miss.length ? ' Unanswered: ' + miss.join(' and ') + '.' : ''}` });
+      });
+      fr.push({ s: 4, ok, end: true, say: ok === 6 ? 'Every reader gets what they need. Keep it updated with every release.' : `${ok} of 6 questions answered. Each missing section leaves somebody unable to use, check or challenge the model.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p;
+      MLZ.rr(z.g, 16, 14, 270, 270, 10, { fill: c.surf, stroke: c.line, w: 1.4 });
+      D.text(z.g, 'MODEL CARD: loan-risk v2', 30, 38, { s: 13, b: true, c: c.ink });
+      SEC.forEach(([k, t], i) => {
+        const y = 60 + i * 44, on = p[k];
+        D.text(z.g, t, 30, y + 4, { s: MLZ.fit(z.g, t, 240, 12, { b: true }), b: true, c: on ? c.ink : c.ink2 });
+        [0, 1].forEach(j => MLZ.rr(z.g, 30, y + 12 + j * 9, j ? 150 : 230, 5, 2, { fill: on ? CYP.tint(z, 'green', 0.55) : c.line }));
+      });
+      READ.forEach((r, i) => {
+        if (f.s < i + 1) return;
+        const y = 14 + i * 92;
+        MLZ.rr(z.g, 304, y, z.W - 320, 82, 10, { fill: CYP.tint(z, r.col, 0.14), stroke: c.line, w: 1.2 });
+        D.text(z.g, r.who, 318, y + 22, { s: 13, b: true, c: c.ink });
+        r.qs.forEach(([q, k], j) => { const yy = y + 44 + j * 22, on = p[k];
+          D.circle(z.g, 326, yy - 4, 6, { fill: on ? '#16a34a' : '#dc2626' });
+          D.text(z.g, q, 340, yy, { s: MLZ.fit(z.g, q, z.W - 370, 12), c: c.ink }); });
+      });
+      if (f.end) banner(z, z.H - 40, `${f.ok} of 6 reader questions answered`, f.ok === 6);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Responsible AI 2.1  What survives the trip? Content credentials and watermarks from the AI tool to the viewer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages } = ASZ;
+  const { banner } = CYP;
+  const PATH = {
+    keep: { t: 'Shared on a platform that keeps credentials', hops: ['Light edit in a C2PA aware editor', 'Upload to a platform that keeps credentials'], box: ['Edit in\nC2PA editor', 'Platform keeps\ncredentials'], cr: [true, true], wm: [true, true] },
+    strip: { t: 'Uploaded to a site that strips metadata', hops: ['Light edit in a C2PA aware editor', 'Upload to a site that strips metadata'], box: ['Edit in\nC2PA editor', 'Site strips\nmetadata'], cr: [true, false], wm: [true, true] },
+    shot: { t: 'Screenshot, then reposted', hops: ['Screenshot of the picture', 'Reposted on a messaging app'], box: ['Screenshot', 'Reposted on\nmessaging app'], cr: [false, false], wm: [true, true] },
+    heavy: { t: 'Heavily cropped, squashed and re-saved', hops: ['Crop, resize and heavy filters', 'Re-saved many times'], box: ['Crop, resize,\nfilters', 'Re-saved\nmany times'], cr: [false, false], wm: [true, false] }
+  };
+  trace('ascontent', {
+    title: 'An AI picture travels: which marks survive?',
+    sub: 'An AI image tool makes a picture. It can attach signed content credentials and hide an invisible watermark. The picture then goes through two hops before a viewer checks it. Choose the marks and the path. This is a simplified model of typical behaviour.',
+    W: 660, H: 340,
+    params: [
+      { k: 'cr', label: 'Attach content credentials (C2PA)', type: 'check', v: true },
+      { k: 'wm', label: 'Hide an invisible watermark', type: 'check', v: true },
+      { k: 'path', label: 'Path to the viewer', type: 'select', v: 'shot', opts: Object.entries(PATH).map(([k, v]) => [k, v.t]) }
+    ],
+    tips: [
+      { t: 'Play it: a screenshot loses the credentials, the watermark stays.', play: true },
+      { t: 'Credentials only, and a screenshot. Nothing is left.', set: { wm: false }, play: true },
+      { t: 'A platform that keeps credentials shows the full history.', set: { path: 'keep' }, play: true }
+    ],
+    frames(p) {
+      const P = PATH[p.path], cr = [!!p.cr], wm = [!!p.wm];
+      const fr = [{ k: 0, cr: cr.slice(), wm: wm.slice(), say: `The AI tool makes the picture${p.cr || p.wm ? ' and adds ' + [p.cr && 'signed content credentials', p.wm && 'an invisible watermark'].filter(Boolean).join(' and ') : ' with no marks at all'}.` }];
+      P.hops.forEach((h, i) => {
+        cr.push(cr[i] && P.cr[i]); wm.push(wm[i] && P.wm[i]);
+        const lost = [cr[i] && !cr[i + 1] && 'the credentials', wm[i] && !wm[i + 1] && 'the watermark'].filter(Boolean);
+        fr.push({ k: i + 1, cr: cr.slice(), wm: wm.slice(), say: `${h}. ${lost.length ? 'This loses ' + lost.join(' and ') + '.' : 'Every mark still present survives this hop.'}` });
+      });
+      const c3 = cr[2], w3 = wm[2];
+      cr.push(c3); wm.push(w3);
+      fr.push({ k: 3, cr, wm, end: true, res: c3 ? 'full' : w3 ? 'wm' : 'none', say: c3 ? 'The viewer’s C2PA check shows the tool, the time and the edits: AI generated.' : w3 ? 'No credentials left, but a watermark detector still says AI made it. The history is gone.' : 'The viewer finds no mark at all. The picture cannot be told apart from a real photo by its marks.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = PATH[z.p.path];
+      const xs = stages(z, ['AI tool', P.box[0], P.box[1], 'Viewer\nchecks'], 20, [0, 1, 2, 3].map(i => i === f.k ? 'cur' : i < f.k ? 'ok' : ''), { h: 64 });
+      const row = (y, name, arr) => {
+        D.text(z.g, name, 16, y - 14, { s: 12.5, b: true, c: c.ink });
+        D.line(z.g, xs[0], y + 10, xs[3], y + 10, c.line, 1.4, [4, 4]);
+        arr.forEach((on, i) => { if (i > f.k) return; D.circle(z.g, xs[i], y + 10, 11, { fill: on ? '#16a34a' : '#dc2626' }); D.text(z.g, on ? 'kept' : 'none', xs[i], y + 40, { a: 'center', s: 11.5, b: true, c: on ? c.ink : c.red }); });
+      };
+      row(126, 'Content credentials (signed record beside the pixels)', f.cr);
+      row(206, 'Invisible watermark (inside the pixels)', f.wm);
+      if (f.end) banner(z, z.H - 40, f.res === 'full' ? 'Verified: AI made, full history' : f.res === 'wm' ? 'Watermark says AI made, history lost' : 'No marks left, cannot tell', f.res !== 'none');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Responsible AI 2.2  Does the human check really catch the model's mistakes?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  /* 20 made up cases. The model is wrong on some. Wrong cases usually come with low confidence */
+  function cases(acc) {
+    const r = MLZ.rng(31), n = 20, wrong = Math.round(n * (1 - acc / 100));
+    const idx = Array.from({ length: n }, (_, i) => i).sort(() => r() - 0.5).slice(0, wrong);
+    return Array.from({ length: n }, (_, i) => { const w = idx.includes(i), k = idx.indexOf(i); return { w, low: w ? k < Math.max(1, Math.round(wrong * 0.8)) : r() < 0.12, k }; });
+  }
+  const MODE = {
+    none: { t: 'No human check', fix: () => false, says: 'Every model decision takes effect directly.' },
+    rubber: { t: 'Human signs off on everything, 15 seconds each', fix: (c, w) => c.k < Math.floor(w * 0.1), says: 'A reviewer approves every case but has seconds each, so automation bias wins.' },
+    route: { t: 'Unsure cases go to a reviewer with time', fix: c => c.low, says: 'Only low confidence cases (dashed) go to a reviewer with time to check properly. The rest go ahead.' }
+  };
+  trace('ashuman', {
+    title: 'Twenty decisions, one human check: what gets through?',
+    sub: 'Each tile is one decision by a made up model. Red means the model was wrong. A dashed border means the model was unsure. Pick how people review the decisions and how accurate the model is.',
+    W: 660, H: 330,
+    params: [
+      { k: 'acc', label: 'Model accuracy (percent)', min: 70, max: 95, step: 5, v: 80 },
+      { k: 'mode', label: 'How humans review', type: 'select', v: 'rubber', opts: Object.entries(MODE).map(([k, v]) => [k, v.t]) }
+    ],
+    tips: [
+      { t: 'Play it: a rushed human signs off everything.', play: true },
+      { t: 'Send only the unsure cases to a reviewer with time.', set: { mode: 'route' }, play: true },
+      { t: 'No human at all, with a 90 percent model.', set: { mode: 'none', acc: 90 }, play: true }
+    ],
+    frames(p) {
+      const C = cases(+p.acc), M = MODE[p.mode];
+      const nw = C.filter(c => c.w).length;
+      C.forEach(c => { c.fixed = c.w && M.fix(c, nw); c.seen = p.mode === 'rubber' || (p.mode === 'route' && c.low); });
+      const wrong = C.filter(c => c.w).length, fixed = C.filter(c => c.fixed).length, seen = C.filter(c => c.seen).length;
+      return [
+        { s: 1, C, say: `The model decides all 20 cases and gets ${wrong} wrong (red).` },
+        { s: 2, C, say: `${M.says} ${seen} of 20 cases are seen by a person.` },
+        { s: 3, C, fixed, wrong, end: true, say: `The human check fixes ${fixed} of ${wrong} mistakes, so ${wrong - fixed} wrong decision${wrong - fixed === 1 ? '' : 's'} still reach people. ${p.mode === 'rubber' ? 'A signature on every case gave the look of safety, not the substance.' : p.mode === 'route' ? 'Fewer cases, more time each, and far more errors caught.' : ''}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, n = 10, gap = 8, tw = (z.W - 32 - gap * (n - 1)) / n, th = 40;
+      const grid = (y0, title, final) => {
+        D.text(z.g, title, 16, y0 - 10, { s: 12.5, b: true, c: c.ink });
+        f.C.forEach((q, i) => {
+          const x = 16 + (i % n) * (tw + gap), y = y0 + Math.floor(i / n) * (th + gap);
+          const bad = final ? q.w && !q.fixed : q.w;
+          MLZ.rr(z.g, x, y, tw, th, 6, { fill: bad ? CYP.tint(z, 'red', 0.45) : CYP.tint(z, 'green', 0.3), stroke: final && q.seen ? c.cv : !final && q.low ? c.ink : c.line, w: (final && q.seen) || (!final && q.low) ? 2.2 : 1.4, dash: !final && q.low ? [4, 3] : undefined });
+          const lab = final ? (q.fixed ? 'fixed' : bad ? 'wrong' : 'right') : (q.w ? 'wrong' : 'right');
+          D.text(z.g, lab, x + tw / 2, y + th / 2 + 4, { a: 'center', s: MLZ.fit(z.g, lab, tw - 6, 11.5, { b: true }), b: true, c: c.ink });
+        });
+      };
+      grid(34, 'What the model decided', false);
+      if (f.s >= 2) grid(178, 'After the human check (thick border: a person looked at it)', f.s >= 3);
+      if (f.end) banner(z, z.H - 40, `${f.wrong - f.fixed} of 20 decisions still wrong`, f.wrong - f.fixed <= 1);
+    }
+  });
+})();

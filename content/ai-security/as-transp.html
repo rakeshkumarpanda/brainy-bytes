@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparency and documentation: model cards, datasheets and system cards · AI Security and Responsible AI</title>
+<meta name="description" content="AI transparency, model cards, datasheets for datasets, system cards, AI BOM, Foundation Model Transparency Index, EU AI Act Annex IV, Article 13, Article 53, training content summary, Hugging Face model card, documentation as code">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=resp">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=resp" target="_top">AI Security and Responsible AI</a><span>›</span><span>Responsible AI in practice</span><span>›</span><span>Step 1: Fair, explainable and documented</span><span>›</span><span>Transparency and docs</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Responsible AI in practice</div>
+    <h1>Transparency and documentation: model cards, datasheets and system cards</h1>
+    <p class="lead">Why AI needs labels, how to write model cards and datasheets, system cards and AI BOMs for whole products, the EU AI Act documentation duties, and how to keep documentation honest and current.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-transp" data-topic="cheatsheet" data-h="as-transp">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why transparency matters</span></a></li><li><a href="#cards" data-l="cards"><span class="n">2</span><span class="t">Model cards and datasheets</span></a></li><li><a href="#system" data-l="system"><span class="n">3</span><span class="t">System cards, AI BOMs and the law</span></a></li><li><a href="#practice" data-l="practice"><span class="n">4</span><span class="t">Making documentation real</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why transparency matters</h2>
+<div class="vt-talk" hidden>Imagine buying medicine with no label: no ingredients, no dose, no warnings. Nobody would accept that, yet many AI models are shipped with little more than a name. Transparency means writing down, in plain words, what a model or dataset is for, how it was made, how well it works for different people and where it fails. That lets the next team use it safely, lets auditors check it and lets affected people understand it. In October 2023 Stanford’s first Foundation Model Transparency Index scored ten major model developers on 100 indicators. The average score was only 37 out of 100.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Transparency is clear, honest documentation of an AI system: its purpose, data, testing, limits and who is responsible, shared with the people who need it.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>People downstream cannot use, audit or challenge what they cannot see, and laws such as the EU AI Act now require this documentation.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use standard formats: datasheets for data, model cards for models, system cards for whole systems, and an AI BOM for parts, kept up to date with every release.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>Without documentation, a model built for one purpose gets reused for another, its known weak spots are forgotten, and when something goes wrong nobody can say what data or version was involved.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cards" data-l="cards" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Model cards and datasheets</h2>
+<div class="vt-talk" hidden>In 2019 Margaret Mitchell and colleagues proposed model cards: a short document shipped with every model. It covers who made it and when, intended uses and uses that are out of scope, the factors that matter (such as groups of people or conditions), metrics, evaluation data, training data, ethical considerations, and caveats. A key idea is to report results separately for different groups, not just one overall number. Datasheets for datasets, from Timnit Gebru and colleagues (2018), do the same for data, with questions about why it was made, what is in it, how it was collected and with what consent, how it was cleaned and labelled, and what it should not be used for. Hugging Face shows a model card on every model page.</div>
+<div class="cvz" data-viz="astransp"></div>
+<div class="cv-code" data-k="card"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-transp/card.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 card.py</code>.</span></div>
+<div class="cv-code" data-k="datasheet"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-transp/datasheet.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 datasheet.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="system" data-l="system" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>System cards, AI BOMs and the law</h2>
+<div class="vt-talk" hidden>A model card describes one model, but users meet whole systems: the model plus prompts, filters, tools and people. A system card describes that whole system, including safety testing and what was done about the risks found. OpenAI published a system card with GPT-4 in March 2023, and other labs now do the same. The AI BOM from the supply chain chapter lists every part. The EU AI Act turns much of this into law. High risk systems need technical documentation listed in Annex IV (Article 11) and clear instructions for use for deployers (Article 13). Providers of general purpose AI models must keep technical documentation, give information to downstream providers and publish a summary of training content using a template the European Commission released in July 2025 (Article 53).</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Document</th><th>Describes</th><th>Main readers</th></tr></thead><tbody><tr><td>Datasheet</td><td>A dataset</td><td>Data and model teams, auditors</td></tr><tr><td>Model card</td><td>One model</td><td>Developers, deployers, auditors</td></tr><tr><td>System card</td><td>A whole AI product</td><td>Users, public, regulators</td></tr><tr><td>AI BOM</td><td>Every part and its origin</td><td>Security and supply chain teams</td></tr><tr><td>Annex IV file</td><td>A high risk system for the EU AI Act</td><td>Notified bodies, regulators</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt as-law"><thead><tr><th>When</th><th>What happened or applies</th></tr></thead><tbody><tr><td>August 2025</td><td>EU AI Act Article 53 duties for general purpose AI providers apply, with the training content summary template from July 2025</td></tr><tr><td>As high risk rules phase in</td><td>Article 11 and Annex IV technical documentation, Article 13 instructions for use</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>The AI supply chain</b><span>The AI BOM and how to verify each part.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-supply" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="practice" data-l="practice" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Making documentation real</h2>
+<div class="vt-talk" hidden>Documents written once and forgotten do more harm than good, because they give false comfort. Good teams treat documentation like code. The card lives next to the model in version control, is filled in from real pipeline results where possible, and a release check blocks any model whose card is missing key sections. Write for the reader: a deployer needs to know when not to use the model, an affected person needs plain words and a contact. Be honest about limits. A card that only shows good numbers is marketing, not transparency.</div>
+<div class="cv-code" data-k="lint"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-transp/lint.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lint.py</code>.</span></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Card in version control</td><td>Card and model versions stay matched</td><td>Model repository</td></tr><tr><td>Auto filled metrics</td><td>Numbers come from real evaluation runs</td><td>Training pipeline</td></tr><tr><td>Release gate</td><td>Blocks models with missing sections</td><td>CI and deployment</td></tr><tr><td>Plain language summary</td><td>Lets affected people understand</td><td>Product pages</td></tr><tr><td>Review on change</td><td>Updates the card for every new version</td><td>Change management</td></tr></tbody></table></div>
+<div class="ga-setup"><b>Set it up: A model card on Hugging Face</b><ol><li><b>Create</b> Add a <code>README.md</code> to the model repository. Its top block (YAML) holds tags, licence and metrics.</li><li><b>Fill</b> Use the Hugging Face model card template sections: uses, out of scope, bias and limits, training, evaluation.</li><li><b>Check</b> Make sure evaluation results are split by the groups and conditions that matter.</li><li><b>Keep current</b> Update the card in the same commit as every new model version.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows a model should come with a label. A student writes a model card and a datasheet. A professional builds documentation into the pipeline, writes system cards and meets EU AI Act documentation duties. An expert designs documentation programs across an organisation and contributes to standards.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Every model needs a clear label: what it is for and where it fails.</p></div><div class="ld-p" data-ld="college" hidden><p>Model cards, datasheets, results split by group.</p></div><div class="ld-p" data-ld="masters" hidden><p>System cards, AI BOMs, release gates, Annex IV and Article 53 duties.</p></div><div class="ld-p" data-ld="research" hidden><p>Organisation wide documentation programs, transparency indices, standards work.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Label your models.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write cards and datasheets.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run documentation as a program.</div></div></div>
+<details class="deep"><summary>Going deeper: transparency versus security</summary><div class="deep-b"><p>Some details, such as exact filters or system prompts, can help attackers if published. Good practice is layered disclosure: share full detail with regulators and auditors under confidentiality, give deployers what they need to use the system safely, and give the public a clear summary.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: people cannot use, audit or challenge what they cannot see. FMTI 2023 average was 37 out of 100.</li><li><b>Model cards</b> (Mitchell 2019): uses, out of scope, data, results by group, limits, contact.</li><li><b>Datasheets</b> (Gebru 2018): why, what, how collected and with what consent, what not to use it for.</li><li><b>Systems and law</b>: system cards, AI BOM, EU AI Act Article 11 and Annex IV, Article 13, Article 53.</li><li><b>Make it real</b>: version control, auto filled metrics, release gates, honest limits, layered disclosure.</li></ol><p class="rc-next"><b>Next:</b> Responsible AI in practice 2.1: deepfakes, watermarks and content provenance.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: find missing card sections and score a datasheet.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-transp/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-transp/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-explain.html" data-topic="as-explain"><small>Previous topic</small><b>Explainability</b></a><a class="next" href="./as-content.html" data-topic="as-content"><small>Next topic</small><b>Deepfakes and provenance</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-transp", "topic": "as-transp", "subject": "ai-security", "title": "Transparency and documentation: model cards, datasheets and system cards", "codes": {"card": {"src": "# Write a short model card from facts the team already has\nfacts = {\n    \"Model\": \"loan-risk v2\",\n    \"Intended use\": \"Help staff rank loan applications for review. Not for automatic rejection.\",\n    \"Training data\": \"Bank applications 2019 to 2024, 120,000 rows\",\n    \"Evaluation\": \"AUC 0.81 overall, 0.80 women, 0.82 men\",\n    \"Limitations\": \"Weak for applicants with no credit history\",\n    \"Contact\": \"model-risk team\",\n}\nfor section, text in facts.items():\n    print(section.upper())\n    print(\"  \" + text)", "stdin": "", "out": "MODEL\n  loan-risk v2\nINTENDED USE\n  Help staff rank loan applications for review. Not for automatic rejection.\nTRAINING DATA\n  Bank applications 2019 to 2024, 120,000 rows\nEVALUATION\n  AUC 0.81 overall, 0.80 women, 0.82 men\nLIMITATIONS\n  Weak for applicants with no credit history\nCONTACT\n  model-risk team"}, "lint": {"src": "# A model card check in a release pipeline: block release if key sections are missing or empty\nREQUIRED = [\"Intended use\", \"Out of scope use\", \"Training data\", \"Evaluation by group\", \"Limitations\", \"Contact\"]\ncard = {\"Intended use\": \"Rank support tickets\", \"Training data\": \"Tickets 2023 to 2025\",\n        \"Evaluation by group\": \"\", \"Limitations\": \"English only\", \"Contact\": \"ml-team\"}\n\nmissing = [s for s in REQUIRED if not card.get(s)]\nprint(\"missing or empty:\", missing)\nprint(\"release allowed:\", not missing)", "stdin": "", "out": "missing or empty: ['Out of scope use', 'Evaluation by group']\nrelease allowed: False"}, "datasheet": {"src": "# A few datasheet questions (Gebru et al.) answered for a dataset, and the ones still open\nquestions = {\n    \"Why was the dataset created?\": \"To train a ticket router\",\n    \"Who is in it, and who is missing?\": \"Customers in India and the UK. No users under 18.\",\n    \"How was it collected, and with what consent?\": \"\",\n    \"Was it labelled, and by whom?\": \"Two support agents per ticket\",\n    \"Should it be used for anything else?\": \"\",\n}\nopen_items = [q for q, a in questions.items() if not a]\nprint(len(questions) - len(open_items), \"answered,\", len(open_items), \"open\")\nfor q in open_items:\n    print(\"OPEN:\", q)", "stdin": "", "out": "3 answered, 2 open\nOPEN: How was it collected, and with what consent?\nOPEN: Should it be used for anything else?"}}, "quiz": [{"lv": "e", "q": "A model card is", "o": ["A payment card", "A short document describing a model’s use, data, results and limits", "A GPU part", "A password"], "a": 1, "hint": "A label for a model.", "why": "Mitchell et al., 2019."}, {"lv": "e", "q": "Datasheets describe", "o": ["Models", "Datasets", "Laptops", "Prompts"], "a": 1, "hint": "Data.", "why": "Gebru et al., 2018."}, {"lv": "e", "q": "Why list out of scope uses?", "o": ["For length", "So nobody reuses the model where it was never meant to work", "To hide data", "For marketing"], "a": 1, "hint": "Prevent misuse.", "why": "Reuse causes harm."}, {"lv": "m", "q": "Why report results by group?", "o": ["It looks nice", "One overall number can hide poor results for some people", "It is faster", "It hides bias"], "a": 1, "hint": "Disaggregate.", "why": "A core model card idea."}, {"lv": "m", "q": "A system card describes", "o": ["Only the weights", "The whole product: model, prompts, filters, tools and safety testing", "A dataset", "A licence"], "a": 1, "hint": "Whole system.", "why": "GPT-4 system card, March 2023."}, {"lv": "m", "q": "Which EU AI Act part lists technical documentation for high risk systems?", "o": ["Annex IV", "Annex XIII", "Recital 1", "Article 99"], "a": 0, "hint": "Annex IV.", "why": "With Article 11."}, {"lv": "m", "q": "General purpose AI providers must publish", "o": ["Their source code", "A summary of training content using the Commission template", "Their salaries", "Nothing"], "a": 1, "hint": "Article 53.", "why": "Template released July 2025."}, {"lv": "h", "q": "The first Foundation Model Transparency Index (2023) found an average score of", "o": ["37 out of 100", "90 out of 100", "100 out of 100", "5 out of 100"], "a": 0, "hint": "Low.", "why": "Lots of room to improve."}, {"lv": "h", "q": "A release gate for model cards should", "o": ["Block models whose cards miss key sections", "Delete old cards", "Publish secrets", "Skip tests"], "a": 0, "hint": "Docs as code.", "why": "Missing docs, no release."}, {"lv": "h", "q": "Layered disclosure means", "o": ["Publishing everything", "Full detail to regulators, what deployers need, and a clear public summary", "Hiding everything", "Only internal notes"], "a": 1, "hint": "Right detail for each reader.", "why": "Balances security and openness."}, {"lv": "x", "q": "Interview: your company has 40 models in production and almost no documentation. Where do you start?", "o": ["Write everything at once", "Inventory all models, rank by risk, write cards first for high risk ones using a standard template with results by group and limits, fill metrics from pipelines, add a release gate for new versions, and plan the rest over time", "Ignore old models", "Ask the models to document themselves"], "a": 1, "hint": "Inventory, prioritise, automate.", "why": "Start where harm is greatest."}], "calc": [{"lv": "e", "q": "A card template has 8 sections and a team filled 6. What percent is complete?", "ans": "75", "hint": "6 / 8 &times; 100.", "steps": ["6 / 8 = 0.75.", "&times; 100.", "<span class=\"eq\">75 percent<\/span>"]}, {"lv": "e", "q": "A company has 40 models and 12 have cards. How many still need one?", "ans": "28", "hint": "Subtract.", "steps": ["40 − 12.", "= 28.", "<span class=\"eq\">28<\/span>"]}, {"lv": "m", "q": "Writing one card takes 6 hours. How many hours for 28 cards?", "ans": "168", "hint": "Multiply.", "steps": ["28 &times; 6.", "= 168.", "<span class=\"eq\">168 hours<\/span>"]}, {"lv": "m", "q": "Accuracy is 0.91 overall, 0.93 for group A and 0.82 for group B. What is the gap in points?", "ans": "11", "hint": "Subtract, times 100.", "steps": ["0.93 − 0.82 = 0.11.", "&times; 100.", "<span class=\"eq\">11 points, hidden by the overall number<\/span>"], "tol": 0.01}, {"lv": "h", "q": "FMTI 2023 average was 37 of 100 indicators. How many indicators were missing on average?", "ans": "63", "hint": "Subtract.", "steps": ["100 − 37.", "= 63.", "<span class=\"eq\">63<\/span>"]}, {"lv": "h", "q": "Auto filling metrics cuts card time from 6 to 2 hours. Hours saved over 28 cards?", "ans": "112", "hint": "Saving per card times cards.", "steps": ["6 − 2 = 4.", "4 &times; 28.", "<span class=\"eq\">112 hours<\/span>"]}], "assign": [{"id": "miss", "lv": "e", "title": "Find missing card sections", "task": "<p>Write <code>missing_sections(card, required)<\/code>. card is a dict, required is a list. Return the list of required sections that are absent or whose text is empty after stripping spaces, in the order of required.<\/p>", "starter": "def missing_sections(card, required):\n    # your code here\n    pass\n", "tests": [{"call": "missing_sections({\"Use\": \"x\", \"Data\": \" \"}, [\"Use\", \"Data\", \"Limits\"])", "want": ["Data", "Limits"]}, {"call": "missing_sections({\"A\": \"1\"}, [\"A\"])", "want": []}, {"call": "missing_sections({}, [])", "want": []}], "solution": "def missing_sections(card, required):\n    return [s for s in required if not str(card.get(s, \"\")).strip()]\n", "hint": "Use get with a default, then strip.", "why": "<p>Run this in CI before every release.<\/p>"}, {"id": "score", "lv": "m", "title": "Score a datasheet", "task": "<p>Write <code>datasheet_score(answers)<\/code>. answers maps questions to answer text. Return the percent of questions with a non empty answer, rounded to the nearest whole number. Return 0 for an empty dict.<\/p>", "starter": "def datasheet_score(answers):\n    # your code here\n    pass\n", "tests": [{"call": "datasheet_score({\"a\": \"yes\", \"b\": \"\", \"c\": \"no\", \"d\": \"x\"})", "want": 75}, {"call": "datasheet_score({})", "want": 0}, {"call": "datasheet_score({\"a\": \" \"})", "want": 0}], "solution": "def datasheet_score(answers):\n    if not answers:\n        return 0\n    done = sum(1 for v in answers.values() if v.strip())\n    return round(done * 100 / len(answers))\n", "hint": "Count answers that are not blank.", "why": "<p>Open questions are a to do list, not a failure.<\/p>"}], "must": [["Why", "People cannot use, audit or challenge what they cannot see. FMTI (October 2023) average 37 of 100."], ["Model cards", "Mitchell et al. 2019: intended and out of scope uses, data, results split by group, limits, contact."], ["Datasheets", "Gebru et al. 2018: motivation, composition, collection and consent, labelling, recommended and forbidden uses."], ["Systems and law", "System cards (GPT-4, March 2023), AI BOM, EU AI Act Article 11 with Annex IV, Article 13, Article 53 with the July 2025 template."], ["Practice", "Cards in version control, metrics from pipelines, release gates, honest limits, layered disclosure."]], "summary": "<p>Give every model and dataset an honest label, split results by group, say clearly where it fails, and update the label with every release.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"card": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.facts": "{'Model': 'loan-risk v2', 'Intended use': 'Help staff rank loan applications for review..."}}, {"l": 11, "ev": "line", "d": {"G.section": "'Model'", "G.text": "'loan-risk v2'"}}, {"l": 12, "ev": "line", "o": "MODEL\n"}, {"l": 10, "ev": "line", "o": "  loan-risk v2\n"}, {"l": 11, "ev": "line", "d": {"G.section": "'Intended use'", "G.text": "'Help staff rank loan applications for review. Not for automatic rejection.'"}}, {"l": 12, "ev": "line", "o": "INTENDED USE\n"}, {"l": 10, "ev": "line", "o": "  Help staff rank loan applications for review. Not for automatic rejection.\n"}, {"l": 11, "ev": "line", "d": {"G.section": "'Training data'", "G.text": "'Bank applications 2019 to 2024, 120,000 rows'"}}, {"l": 12, "ev": "line", "o": "TRAINING DATA\n"}, {"l": 10, "ev": "line", "o": "  Bank applications 2019 to 2024, 120,000 rows\n"}, {"l": 11, "ev": "line", "d": {"G.section": "'Evaluation'", "G.text": "'AUC 0.81 overall, 0.80 women, 0.82 men'"}}, {"l": 12, "ev": "line", "o": "EVALUATION\n"}, {"l": 10, "ev": "line", "o": "  AUC 0.81 overall, 0.80 women, 0.82 men\n"}, {"l": 11, "ev": "line", "d": {"G.section": "'Limitations'", "G.text": "'Weak for applicants with no credit history'"}}, {"l": 12, "ev": "line", "o": "LIMITATIONS\n"}, {"l": 10, "ev": "line", "o": "  Weak for applicants with no credit history\n"}, {"l": 11, "ev": "line", "d": {"G.section": "'Contact'", "G.text": "'model-risk team'"}}, {"l": 12, "ev": "line", "o": "CONTACT\n"}, {"l": 10, "ev": "line", "o": "  model-risk team\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "lint": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.REQUIRED": "['Intended use', 'Out of scope use', 'Training data', 'Evaluation by group', 'Limitatio..."}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.card": "{'Intended use': 'Rank support tickets', 'Training data': 'Tickets 2023 to 2025', 'Eval..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.missing": "['Out of scope use', 'Evaluation by group']"}}, {"l": 8, "ev": "line", "o": "missing or empty: ['Out of scope use', 'Evaluation by group']\n"}, {"l": 8, "ev": "return", "o": "release allowed: False\n"}], "tail": "", "err": null, "cut": false}, "datasheet": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.questions": "{'Why was the dataset created?': 'To train a ticket router', 'Who is in it, and who is ..."}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.open_items": "['How was it collected, and with what consent?', 'Should it be used for anything else?']"}}, {"l": 11, "ev": "line", "o": "3 answered, 2 open\n"}, {"l": 12, "ev": "line", "d": {"G.q": "'How was it collected, and with what consent?'"}}, {"l": 11, "ev": "line", "o": "OPEN: How was it collected, and with what consent?\n"}, {"l": 12, "ev": "line", "d": {"G.q": "'Should it be used for anything else?'"}}, {"l": 11, "ev": "line", "o": "OPEN: Should it be used for anything else?\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
