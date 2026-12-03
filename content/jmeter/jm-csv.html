@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test data: CSV files, functions and counters · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter test data, CSV Data Set Config, variable names, delimiter, recycle on EOF, stop thread on EOF, sharing mode, data driven testing, functions, __Random, __UUID, __time, __timeShift, __threadNum, __counter, __RandomString, __CSVRead, Counter, Random Variable, Function Helper Dialog">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=data">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=data" target="_top">Performance Testing with JMeter</a><span>›</span><span>Data and scripting</span><span>›</span><span>Step 1: Test data and extraction</span><span>›</span><span>CSV data and functions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Data and scripting</div>
+    <h1>Test data: CSV files, functions and counters</h1>
+    <p class="lead">Why every virtual user needs its own data, every field of the CSV Data Set Config, real data driven runs, what happens at the end of the file, and the functions that make data during a test.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-csv" data-topic="cheatsheet" data-h="jm-csv">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why every user needs different data</span></a></li><li><a href="#fields" data-l="fields"><span class="n">2</span><span class="t">CSV Data Set Config, field by field</span></a></li><li><a href="#real" data-l="real"><span class="n">3</span><span class="t">Real runs: data driven users and running out of data</span></a></li><li><a href="#funcs" data-l="funcs"><span class="n">4</span><span class="t">Functions: data made during the test</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">Counter, Random Variable and other data tools</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why every user needs different data</h2>
+<div class="vt-talk" hidden>If all your virtual users log in as the same person and search for the same word, the test lies. The server keeps the answer in a cache after the first request, so every later request is very fast, much faster than on a real day when thousands of different people search for different things. Some systems also block one account that logs in from many places at once. So each virtual user needs its own data: a user name, a password, a search word, a product id. The CSV Data Set Config reads them from a simple text file, one line per user.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Same data for everyone</th><th>Different data per user</th></tr></thead><tbody><tr><td>Caches make the server look fast</td><td>Caches behave like on a real day</td></tr><tr><td>One account locked or shared by many threads</td><td>Each thread has its own account</td></tr><tr><td>One database row updated by everybody, causing lock waits</td><td>Load spread over many rows</td></tr><tr><td>Bugs with special names or long values never show</td><td>Edge cases appear in the data</td></tr></tbody></table></div>
+<div class="cv-code" data-k="make"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-csv/make.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 make.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fields" data-l="fields" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>CSV Data Set Config, field by field</h2>
+<div class="vt-talk" hidden>Add it with right click, Add, Config Element, CSV Data Set Config. Give the file name, the variable names separated by commas, and the delimiter. Every iteration, each thread reads the next line and the values land in variables like dollar brace username. Lines are read at the start of each iteration. By default the file is opened once and shared by all threads, so no two threads get the same line at the same time. When the file ends, Recycle on EOF starts again from the top. If you turn recycle off, the values become the text EOF in angle brackets, or, with Stop thread on EOF, the thread stops. Use the animation to try every option.</div>
+<div class="cvz" data-viz="jmcsv"></div>
+<div class="jm-cfg"><b>CSV Data Set Config fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Filename</td><td>users.csv</td><td>Relative paths are resolved from the folder of the test plan</td></tr><tr><td>File encoding</td><td>UTF-8</td><td>Set it, so names with accents read correctly</td></tr><tr><td>Variable Names</td><td>username,word</td><td>Empty means the first line of the file holds the names</td></tr><tr><td>Ignore first line</td><td>False</td><td>True skips a header when you also typed the names</td></tr><tr><td>Delimiter</td><td>,</td><td>Type a backslash and t for a tab</td></tr><tr><td>Allow quoted data?</td><td>False</td><td>True lets a value in double quotes contain the delimiter</td></tr><tr><td>Recycle on EOF?</td><td>True</td><td>Start again at the top when the file ends</td></tr><tr><td>Stop thread on EOF?</td><td>False</td><td>True stops the thread when the file ends and recycle is off</td></tr><tr><td>Sharing mode</td><td>All threads</td><td>Or Current thread group, Current thread, or a name you choose</td></tr></tbody></table></div></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>In a distributed test, each load machine reads its own copy of the file at the same relative path. Give each machine a different file, or every machine will use the same users.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Real runs: data driven users and running out of data</h2>
+<div class="vt-talk" hidden>The first run reads users dot csv with five lines. Three threads run two loops, so six iterations read six lines and the file recycles once. The sampler names contain the variables, for example Login dollar brace username, so each user gets its own row in the table and you can see which data was used. The second run turns recycle off and stops threads at the end of the file: four threads with two loops want eight lines, there are five, so only five logins happen and the threads stop.</div>
+<div class="pl"><div class="pl-h"><span>users.csv</span><small>csv</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">asha,pen</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">ravi,bag</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">meera,box</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">john,crayons</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">priya,bottle</span></span></pre></div>
+<div class="jm-plan"><div class="jm-plan-h">Three users, two loops, data from users.csv</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Data driven shoppers</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>CSV Data Set Config users.csv</b><small>CSV Data Set Config</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Login ${username}</b><small>HTTP Request</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>JSON header</b><small>HTTP Header Manager</small></span></li><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Logged in as ${username}</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Search ${word}</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>At least one product</b><small>Response Assertion</small></span></li></ul></li><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Think time 200 ms</b><small>Constant Timer</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>CSV Data Set Config users.csv</b> Variables username and word, shared by all threads, recycle on.</li><li><b>Login ${username}</b> POST with the user from the file. The assertion checks the shop answered for that user.</li><li><b>Search ${word}</b> Searches for the word from the same line.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-csv/csv.jmx" download>Download csv.jmx</a><a class="py-dl" href="./files/jm-csv/users.csv" download>Download users.csv</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t csv.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 12 samples in 8.6 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t csv.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using csv.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =     12 in 00:00:02 =    7.4/s Avg:    23 Min:    21 Max:    46 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Login asha</td><td>2</td><td>34</td><td>21</td><td>46</td><td>46</td><td>46</td><td>21</td><td>46</td><td>0.00%</td><td>1.9/sec</td></tr><tr><td>Login ravi</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>Search pen</td><td>2</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>2.0/sec</td></tr><tr><td>Search bag</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>Login meera</td><td>1</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>0.00%</td><td>47.6/sec</td></tr><tr><td>Login john</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>Login priya</td><td>1</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>0.00%</td><td>47.6/sec</td></tr><tr><td>Search box</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>Search crayons</td><td>1</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>0.00%</td><td>47.6/sec</td></tr><tr><td>Search bottle</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>TOTAL</td><td>12</td><td>24</td><td>22</td><td>22</td><td>22</td><td>46</td><td>21</td><td>46</td><td>0.00%</td><td>9.6/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="jm-plan"><div class="jm-plan-h">Four users, two loops, five lines, no recycle</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Run out of data</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>CSV no recycle, stop thread on EOF</b><small>CSV Data Set Config</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Login ${username}</b><small>HTTP Request</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>JSON header</b><small>HTTP Header Manager</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>CSV no recycle, stop thread on EOF</b> When the five lines are used up, the next thread that reads stops.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-csv/eof.jmx" download>Download eof.jmx</a><a class="py-dl" href="./files/jm-csv/users.csv" download>Download users.csv</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t eof.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 5 samples in 3.2 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t eof.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using eof.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =      5 in 00:00:01 =    6.2/s Avg:    44 Min:    22 Max:    65 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Login asha</td><td>1</td><td>46</td><td>46</td><td>46</td><td>46</td><td>46</td><td>46</td><td>46</td><td>0.00%</td><td>21.7/sec</td></tr><tr><td>Login ravi</td><td>1</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>0.00%</td><td>15.4/sec</td></tr><tr><td>Login meera</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>Login john</td><td>1</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>65</td><td>0.00%</td><td>15.4/sec</td></tr><tr><td>Login priya</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>TOTAL</td><td>5</td><td>44</td><td>46</td><td>65</td><td>65</td><td>65</td><td>22</td><td>65</td><td>0.00%</td><td>11.0/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="cv-code" data-k="need"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-csv/need.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 need.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="funcs" data-l="funcs" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Functions: data made during the test</h2>
+<div class="vt-talk" hidden>Functions are small helpers written as dollar brace, two underscores, a name and arguments in brackets. JMeter replaces them with a value when the sampler runs. Underscore underscore Random gives a random number in a range. UUID gives a unique id, handy for order references. Time gives the current time in any format, and timeShift a date in the future or past. threadNum gives the number of the thread, and counter a number that goes up. In the real run below, a JSR223 Sampler received five functions as parameters and wrote their values to the log, so you see what each one returned in each thread.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Function</th><th>Returns</th><th>Example</th></tr></thead><tbody><tr><td><code>${__Random(1,6)}</code></td><td>A random whole number from 1 to 6</td><td>4</td></tr><tr><td><code>${__RandomString(8,abcdef0123456789)}</code></td><td>A random string from those characters</td><td>3fa09c1e</td></tr><tr><td><code>${__UUID()}</code></td><td>A unique id</td><td>9b1f0a2c-...</td></tr><tr><td><code>${__time(yyyy-MM-dd)}</code></td><td>Current time in a format</td><td>2026-12-03</td></tr><tr><td><code>${__timeShift(yyyy-MM-dd,,P7D,,)}</code></td><td>Date 7 days from now</td><td>a week later</td></tr><tr><td><code>${__threadNum}</code></td><td>Number of this thread in its group</td><td>2</td></tr><tr><td><code>${__counter(FALSE,)}</code></td><td>A counter shared by all threads (TRUE: one per thread)</td><td>1, 2, 3</td></tr><tr><td><code>${__intSum(2,3)}</code></td><td>Sum of whole numbers</td><td>5</td></tr><tr><td><code>${__CSVRead(file.csv,0)}</code></td><td>A column of the current line of a file</td><td>asha</td></tr><tr><td><code>${__P(users,1)}</code></td><td>A property with a default</td><td>1</td></tr><tr><td><code>${__jexl3(...)}</code>, <code>${__groovy(...)}</code></td><td>The result of an expression</td><td>true</td></tr></tbody></table></div>
+<div class="jm-plan"><div class="jm-plan-h">Five functions printed by two threads</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Functions in action</b><small>Test Plan</small></span><ul><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Show functions</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Print functions</b><small>JSR223 Sampler</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Print functions</b> A JSR223 Sampler. Its Parameters field holds the functions, the script reads them as args[0] to args[4] and logs them.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-csv/funcs.jmx" download>Download funcs.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t funcs.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 4 samples in 3.9 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t funcs.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using funcs.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =      4 in 00:00:00 =    8.2/s Avg:   225 Min:     1 Max:   449 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="pl pl-t"><div class="pl-h"><span>From jmeter.log</span><small>log</small></div><pre class="pl-b">INFO o.a.j.p.j.s.J.Print functions: thread=2 random=1 counter=3 uuid length=36 time format ok=true
+INFO o.a.j.p.j.s.J.Print functions: thread=1 random=4 counter=2 uuid length=36 time format ok=true
+INFO o.a.j.p.j.s.J.Print functions: thread=1 random=1 counter=4 uuid length=36 time format ok=true
+INFO o.a.j.p.j.s.J.Print functions: thread=2 random=1 counter=5 uuid length=36 time format ok=true</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Print functions</td><td>4</td><td>225</td><td>1</td><td>449</td><td>449</td><td>449</td><td>1</td><td>449</td><td>0.00%</td><td>8.9/sec</td></tr><tr><td>TOTAL</td><td>4</td><td>225</td><td>1</td><td>449</td><td>449</td><td>449</td><td>1</td><td>449</td><td>0.00%</td><td>8.9/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>Functions are worked out each time the field is used. In a JSR223 script, do not write functions or ${{}} inside the script text: pass them in the Parameters field like this, or use vars.get, because the script is compiled and cached once.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Counter, Random Variable and other data tools</h2>
+<div class="vt-talk" hidden>Two config elements make simple data without a file. The Counter gives a number that goes up by a step, shared by all threads or one per user, with an optional format like 000 for 001, 002. The Random Variable gives a random number in a range, per thread or shared. The Function Helper dialog under Tools builds a function call for you and lets you test it before you paste it. For big tests, make the data in advance with a script, because making unique random values during a run costs CPU on the load machine.</div>
+<div class="jm-cfg"><b>Counter fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Starting value</td><td>1</td><td>First number</td></tr><tr><td>Increment</td><td>1</td><td>Step</td></tr><tr><td>Maximum value</td><td>(empty)</td><td>Wraps back to the start after this</td></tr><tr><td>Number format</td><td>000</td><td>Gives 001, 002 and so on</td></tr><tr><td>Exported Variable Name</td><td>n</td><td>Read it as ${{n}}</td></tr><tr><td>Track counter independently for each user</td><td>unticked</td><td>Ticked: each thread counts on its own</td></tr></tbody></table></div></div>
+<div class="walk"><div class="walk-h"><span>Test a function before you use it</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Open <b>Tools, Function Helper Dialog</b>.</li><li>Pick a function, for example __timeShift, and fill its arguments.</li><li>Click <b>Generate</b>. The result box shows the value it gives right now, and the function call is copied for you to paste.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner reads users from a CSV file. A student knows every option, uses header lines and picks recycle and sharing on purpose. A professional sizes the data for the whole test, generates it in advance and keeps different files per load machine. An expert builds data from production shapes, with long names, special characters and realistic hot and cold items, and resets the system data between runs.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>CSV Data Set Config with user names and passwords.</p></div><div class="ld-p" data-ld="college" hidden><p>Header lines, recycle and stop, sharing modes, functions like __Random and __UUID.</p></div><div class="ld-p" data-ld="masters" hidden><p>Data sized for threads &times; loops, made in advance, one file per load machine.</p></div><div class="ld-p" data-ld="research" hidden><p>Production shaped data with edge cases and a data reset before each run.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Drive a login from users.csv.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Use __UUID for order references.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Generate 1,000 users with a script.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Different data per user</b> keeps caches and locks realistic.</li><li><b>CSV Data Set Config</b>: one line per thread per iteration, shared file by default.</li><li><b>EOF</b>: recycle, or &lt;EOF&gt; values, or stop the thread.</li><li><b>Functions</b>: __Random, __UUID, __time, __timeShift, __threadNum, __counter, __P.</li><li><b>Big tests</b>: make data in advance, size it as threads &times; loops when every iteration needs a new user.</li></ol><p class="rc-next"><b>Next:</b> Data 1.2: extractors.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: assign CSV lines to threads and size the data.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-csv/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-csv/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-csv", "topic": "jm-csv", "subject": "jmeter", "title": "Test data: CSV files, functions and counters", "codes": {"make": {"src": "# Make test data in advance with Python: cheaper than making it inside JMeter during the test\nimport csv, io, random\nrandom.seed(3)\nwords = [\"pen\", \"bag\", \"box\", \"crayons\", \"bottle\", \"notebook\"]\nout = io.StringIO()\nw = csv.writer(out)\nw.writerow([\"username\", \"word\"])          # a header line: leave Variable Names empty in JMeter\nfor i in range(1, 6):\n    w.writerow([f\"user{i:03d}\", random.choice(words)])\nprint(out.getvalue())", "stdin": "", "out": "username,word\nuser001,bag\nuser002,bottle\nuser003,bottle\nuser004,bag\nuser005,box"}, "need": {"src": "# How many lines do you need so no two users share a login during the test?\nthreads, loops = 200, 15\nunique_per_iteration = threads * loops\nprint(\"lines needed when every iteration logs in as a new user:\", unique_per_iteration)\nprint(\"lines needed when each thread keeps one user (Once Only login):\", threads)", "stdin": "", "out": "lines needed when every iteration logs in as a new user: 3000\nlines needed when each thread keeps one user (Once Only login): 200"}}, "quiz": [{"lv": "e", "q": "Why give each virtual user different data?", "o": ["It looks nice", "Same data makes caches and locks behave unlike a real day", "JMeter needs it", "It saves memory"], "a": 1, "hint": "Realism.", "why": "Different users, words and ids."}, {"lv": "e", "q": "Which element reads users from a file?", "o": ["HTTP Header Manager", "CSV Data Set Config", "Counter", "Debug Sampler"], "a": 1, "hint": "CSV.", "why": "One line per iteration."}, {"lv": "e", "q": "When is a new CSV line read?", "o": ["Every request", "At the start of each iteration of a thread", "Once per test", "Only in setUp"], "a": 1, "hint": "Per iteration.", "why": "All samplers in the loop share that line."}, {"lv": "m", "q": "Variable Names left empty means", "o": ["No variables", "The first line of the file is used as the names", "An error", "Random names"], "a": 1, "hint": "Header line.", "why": "Then do not tick Ignore first line."}, {"lv": "m", "q": "Recycle off, Stop thread off, the file ends. The variables become", "o": ["Empty", "<EOF>", "The first line", "null"], "a": 1, "hint": "<EOF>.", "why": "Change it with csvdataset.eofstring."}, {"lv": "m", "q": "Which function gives a unique id for an order reference?", "o": ["__Random", "__UUID", "__threadNum", "__P"], "a": 1, "hint": "UUID.", "why": "Random can repeat."}, {"lv": "m", "q": "Sharing mode Current thread means", "o": ["All threads share one pointer", "Each thread reads the file from its own start", "Only one thread reads", "The file is skipped"], "a": 1, "hint": "Per thread.", "why": "Often used with a file per thread."}, {"lv": "h", "q": "Distributed test with 3 load machines and the same users.csv on each. Problem?", "o": ["None", "Every machine uses the same users at the same time", "Files cannot be read", "Only one machine runs"], "a": 1, "hint": "Copies.", "why": "Split the file per machine."}, {"lv": "h", "q": "Why pass functions to a JSR223 script through Parameters instead of writing them inside the script?", "o": ["Style only", "The script is compiled and cached once, so values written into the text would be frozen or break caching", "Parameters are faster to type", "It is required for CSV"], "a": 1, "hint": "Caching.", "why": "Use args or vars.get."}, {"lv": "h", "q": "__counter(FALSE,) with 2 threads, 2 loops each gives", "o": ["The same numbers in each thread", "Four different numbers from one shared sequence", "Always 1", "An error"], "a": 1, "hint": "FALSE means shared.", "why": "In the real run the four calls printed 2, 3, 4 and 5. TRUE gives one counter per thread."}, {"lv": "x", "q": "Interview: 500 users run for 30 minutes and each login must be a different account. How do you plan the data?", "o": ["Use one account", "Count logins (threads &times; iterations or once per thread), generate that many accounts in advance, put them in a CSV with stop on EOF so reuse is impossible, and split files per load machine", "Use __Random for names", "Record more"], "a": 1, "hint": "Size it.", "why": "Make data before the test."}], "calc": [{"lv": "e", "q": "3 threads, 2 loops. Lines read from the CSV?", "ans": "6", "hint": "One per iteration.", "steps": ["3 &times; 2.", "= 6.", "<span class=\"eq\">6 lines<\/span>"]}, {"lv": "e", "q": "5 lines, 6 lines read with recycle on. Which line does the 6th read get?", "ans": "1", "hint": "Back to the top.", "steps": ["Lines 1 to 5 used.", "Recycle starts again.", "<span class=\"eq\">line 1<\/span>"]}, {"lv": "m", "q": "4 threads, 2 loops, 5 lines, no recycle, stop on EOF. Logins done?", "ans": "5", "hint": "Lines run out.", "steps": ["8 reads wanted.", "Only 5 lines.", "<span class=\"eq\">5 logins, then threads stop<\/span>"]}, {"lv": "m", "q": "200 threads, 15 loops, new user every iteration. Lines needed?", "ans": "3000", "hint": "Multiply.", "steps": ["200 &times; 15.", "= 3,000.", "<span class=\"eq\">3,000 lines<\/span>"]}, {"lv": "h", "q": "Same test split over 3 load machines. Lines per machine file, rounded up?", "ans": "1000", "hint": "Divide.", "steps": ["3,000 / 3.", "= 1,000.", "<span class=\"eq\">1,000 lines each<\/span>"]}, {"lv": "h", "q": "__Random(1,6) for a product id. Chance two given requests pick the same product, in percent? 1 decimal.", "ans": "16.7", "hint": "One in six.", "steps": ["Second must equal first.", "1 / 6.", "<span class=\"eq\">16.7%<\/span>"]}], "assign": [{"id": "lines", "lv": "m", "title": "Which line does each thread read?", "task": "<p>Write <code>assign(n_lines, threads, loops, recycle)<\/code> for sharing mode All threads, where reads happen loop by loop and thread by thread in order. Return a list of line numbers (from 1) in reading order. When the file ends and recycle is False, use 0 for <code>&lt;EOF&gt;<\/code>.<\/p>", "starter": "def assign(n_lines, threads, loops, recycle):\n    # your code here\n    pass\n", "tests": [{"call": "assign(5, 3, 2, True)", "want": [1, 2, 3, 4, 5, 1]}, {"call": "assign(3, 2, 2, False)", "want": [1, 2, 3, 0]}, {"call": "assign(2, 1, 3, True)", "want": [1, 2, 1]}], "solution": "def assign(n_lines, threads, loops, recycle):\n    out, ptr = [], 0\n    for _ in range(loops * threads):\n        if ptr >= n_lines:\n            if recycle:\n                ptr = 0\n            else:\n                out.append(0)\n                continue\n        ptr += 1\n        out.append(ptr)\n    return out\n", "hint": "Keep one pointer for the whole file.", "why": "<p>In a real run the order of threads can vary, but the count of lines read is the same.<\/p>"}, {"id": "size", "lv": "e", "title": "Size the data file", "task": "<p>Write <code>lines_needed(threads, loops, per_iteration)<\/code>. If per_iteration is True every iteration needs a new line, else each thread needs one line. Return the number of lines.<\/p>", "starter": "def lines_needed(threads, loops, per_iteration):\n    # your code here\n    pass\n", "tests": [{"call": "lines_needed(200, 15, True)", "want": 3000}, {"call": "lines_needed(200, 15, False)", "want": 200}, {"call": "lines_needed(1, 1, True)", "want": 1}], "solution": "def lines_needed(threads, loops, per_iteration):\n    return threads * loops if per_iteration else threads\n", "hint": "Two cases.", "why": "<p>Plan the data before the test, not during it.<\/p>"}], "must": [["Why", "Different data per user keeps caches, sessions and database locks realistic."], ["CSV Data Set Config", "Filename, encoding, Variable Names (empty = header line), delimiter, quoted data, recycle, stop thread, sharing mode. A line per thread per iteration."], ["EOF", "Recycle on: start again. Off: <EOF> values, or stop the thread if Stop thread on EOF is ticked."], ["Functions", "__Random, __RandomString, __UUID, __time, __timeShift, __threadNum, __counter, __intSum, __CSVRead, __P, __jexl3, __groovy. Tools, Function Helper Dialog."], ["At scale", "Make data in advance, size it, one file per load machine in distributed tests."]], "summary": "<p>Give each user its own line from a CSV file, choose recycle and stop on purpose, use functions for unique values, and make big data sets before the test.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"make": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.words": "['pen', 'bag', 'box', 'crayons', 'bottle', 'notebook']"}}, {"l": 6, "ev": "line", "d": {"G.out": "<_io.StringIO object at 0x7ff8755ff640>"}}, {"l": 7, "ev": "line", "d": {"G.w": "<_csv.writer object at 0x7ff8755a31c0>"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "1"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "2"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "3"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "4"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "5"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "o": "username,word\r\nuser001,bag\r\nuser002,bottle\r\nuser003,bottle\r\nuser004,bag\r\nuser005,box\r\n\n"}], "tail": "", "err": null, "cut": false}, "need": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.threads": "200", "G.loops": "15"}}, {"l": 4, "ev": "line", "d": {"G.unique_per_iteration": "3000"}}, {"l": 5, "ev": "line", "o": "lines needed when every iteration logs in as a new user: 3000\n"}, {"l": 5, "ev": "return", "o": "lines needed when each thread keeps one user (Once Only login): 200\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -904,3 +904,62 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Data 1.1  CSV Data Set Config: which thread gets which line
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmcsv', {
+    title: 'CSV Data Set Config: one line per thread per iteration',
+    sub: 'Type a small CSV file, choose threads, loops and the options. Each step is one thread starting one iteration and reading the next line.',
+    W: 660, H: 360,
+    params: [
+      { k: 'rows', label: 'users.csv (one user per line)', type: 'area', v: 'asha,pen\nravi,bag\nmeera,box' },
+      { k: 'threads', label: 'Threads', type: 'range', v: 2, min: 1, max: 4, step: 1 },
+      { k: 'loops', label: 'Loops', type: 'range', v: 3, min: 1, max: 4, step: 1 },
+      { k: 'share', label: 'Sharing mode', type: 'select', v: 'all', opts: [['all', 'All threads'], ['thread', 'Current thread']] },
+      { k: 'recycle', label: 'Recycle on EOF', type: 'check', v: true },
+      { k: 'stop', label: 'Stop thread on EOF', type: 'check', v: false }
+    ],
+    tips: [{ t: 'Play it: all threads share one pointer.', play: true }, { t: 'No recycle, stop on EOF: threads stop when data runs out.', set: { recycle: false, stop: true }, play: true }, { t: 'Current thread: each thread reads the file from the top.', set: { share: 'thread' }, play: true }],
+    frames(p) {
+      const lines = String(p.rows).split('\n').map(s => s.trim()).filter(Boolean);
+      const T = +p.threads, L = +p.loops, fr = [], got = [];
+      const ptr = {}, stopped = {};
+      fr.push({ got: [], say: `The file has ${lines.length} lines. JMeter opens it once ${p.share === 'all' ? 'for all threads, with one shared pointer' : 'for each thread, each with its own pointer'}. Lines are read at the start of each iteration.` });
+      for (let it = 0; it < L; it++) {
+        for (let t = 0; t < T; t++) {
+          if (stopped[t]) continue;
+          const key = p.share === 'all' ? 'all' : t;
+          let i = ptr[key] || 0, line;
+          if (i >= lines.length) {
+            if (p.recycle) { i = 0; }
+            else if (p.stop) { stopped[t] = true; got.push({ t, it, line: 'thread stops' , end: true }); fr.push({ got: got.slice(), say: `Thread ${t + 1}, iteration ${it + 1}: end of file, Recycle is off and Stop thread is on, so <b>thread ${t + 1} stops</b>.` }); continue; }
+            else { got.push({ t, it, line: '<EOF>' }); fr.push({ got: got.slice(), say: `Thread ${t + 1}, iteration ${it + 1}: end of file and no recycle, so every variable is set to <b>&lt;EOF&gt;</b>. Requests now send that text.` }); continue; }
+          }
+          line = lines[i]; ptr[key] = i + 1;
+          got.push({ t, it, line });
+          fr.push({ got: got.slice(), say: `Thread ${t + 1}, iteration ${it + 1} reads line ${i + 1}: <b>${line}</b>, so \${username} = ${line.split(',')[0]}.` });
+        }
+      }
+      fr[fr.length - 1].end = true;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, T = +z.p.threads;
+      for (let t = 0; t < T; t++) {
+        const x = 16 + t * ((z.W - 32) / T), w = (z.W - 32) / T - 10;
+        MLZ.rr(z.g, x, 14, w, 30, 8, { fill: CYP.tint(z, 'blue', 0.25), stroke: c.line });
+        D.text(z.g, `Thread ${t + 1}`, x + 10, 34, { s: 13, b: true, c: c.ink });
+        f.got.filter(g => g.t === t).forEach((g, j) => {
+          const y = 54 + j * 34, bad = g.line === '<EOF>' || g.end;
+          MLZ.rr(z.g, x, y, w, 28, 6, { fill: CYP.tint(z, bad ? 'red' : 'green', 0.25), stroke: c.line });
+          D.text(z.g, `loop ${g.it + 1}: ${g.line}`, x + 8, y + 19, { s: 12, c: c.ink, mono: true });
+        });
+      }
+      if (f.end) banner(z, z.H - 36, 'Every iteration reads the next line', true);
+    }
+  });
+})();
