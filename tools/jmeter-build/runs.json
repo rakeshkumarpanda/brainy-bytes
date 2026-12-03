@@ -367,6 +367,306 @@
   ],
   "when": "2026-12-03"
  },
+ "jm-correlation/corr-fixed": {
+  "cmd": "jmeter -n -t corr-fixed.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using corr-fixed.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =     28 in 00:00:01 =   21.8/s Avg:    64 Min:     1 Max:   382 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [
+   "INFO o.a.j.p.j.s.J.Show values: 0 csrf=723f5a19ac20fae0 token=04be88d3... cart=C2018fae9 order=ORD-00001",
+   "INFO o.a.j.p.j.s.J.Show values: 1 csrf=002caea24c140b91 token=0b04af2b... cart=C1e1966f7 order=ORD-00002",
+   "INFO o.a.j.p.j.s.J.Show values: 0 csrf=9e3c8c88b5ffcafa token=1649a048... cart=C7bb6760d order=ORD-00003",
+   "INFO o.a.j.p.j.s.J.Show values: 1 csrf=cf2ab68a9846a5ba token=258a1808... cart=C44012f9e order=ORD-00004"
+  ],
+  "samples": 36,
+  "seconds": 3.7,
+  "sig": "d9a3accf4359d65e",
+  "table": [
+   [
+    "Login page",
+    4,
+    38,
+    27,
+    65,
+    65,
+    65,
+    21,
+    65,
+    "0.00%",
+    "4.5/sec"
+   ],
+   [
+    "Send login form",
+    4,
+    64,
+    63,
+    69,
+    69,
+    69,
+    62,
+    69,
+    "0.00%",
+    "4.4/sec"
+   ],
+   [
+    "My account",
+    4,
+    63,
+    63,
+    64,
+    64,
+    64,
+    62,
+    64,
+    "0.00%",
+    "4.4/sec"
+   ],
+   [
+    "Web login",
+    4,
+    165,
+    154,
+    191,
+    191,
+    191,
+    146,
+    191,
+    "0.00%",
+    "3.8/sec"
+   ],
+   [
+    "API login",
+    4,
+    64,
+    63,
+    67,
+    67,
+    67,
+    63,
+    67,
+    "0.00%",
+    "4.4/sec"
+   ],
+   [
+    "Add to cart",
+    4,
+    64,
+    63,
+    68,
+    68,
+    68,
+    63,
+    68,
+    "0.00%",
+    "4.5/sec"
+   ],
+   [
+    "Place order",
+    4,
+    63,
+    63,
+    64,
+    64,
+    64,
+    63,
+    64,
+    "0.00%",
+    "4.5/sec"
+   ],
+   [
+    "API checkout",
+    4,
+    192,
+    190,
+    199,
+    199,
+    199,
+    189,
+    199,
+    "0.00%",
+    "3.9/sec"
+   ],
+   [
+    "Show values",
+    4,
+    96,
+    1,
+    382,
+    382,
+    382,
+    1,
+    382,
+    "0.00%",
+    "4.8/sec"
+   ],
+   [
+    "TOTAL",
+    36,
+    90,
+    63,
+    190,
+    191,
+    382,
+    1,
+    382,
+    "0.00%",
+    "28.9/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
+ "jm-correlation/corr-raw": {
+  "cmd": "jmeter -n -t corr-raw.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using corr-raw.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =      5 in 00:00:00 =   12.1/s Avg:    64 Min:    44 Max:    86 Err:     4 (80.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [
+   [
+    "Add to cart",
+    "401",
+    "Test failed: code expected to equal /\n\n****** received  : [[[4]]]01\n\n****** comparison: [[[2]]]01\n\n/"
+   ],
+   [
+    "My account",
+    "200",
+    "Test failed: text expected to contain /Hello/"
+   ],
+   [
+    "Place order",
+    "401",
+    "Test failed: text expected to contain /PLACED/"
+   ],
+   [
+    "Send login form",
+    "403",
+    "Test failed: text expected to contain /Welcome/"
+   ]
+  ],
+  "log": [],
+  "samples": 7,
+  "seconds": 3.0,
+  "sig": "43c4757058312a4a",
+  "table": [
+   [
+    "Login page",
+    1,
+    44,
+    44,
+    44,
+    44,
+    44,
+    44,
+    44,
+    "0.00%",
+    "22.7/sec"
+   ],
+   [
+    "Send login form",
+    1,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    65,
+    "100.00%",
+    "15.4/sec"
+   ],
+   [
+    "My account",
+    1,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86,
+    86,
+    "100.00%",
+    "11.6/sec"
+   ],
+   [
+    "My account-0",
+    1,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    "0.00%",
+    "47.6/sec"
+   ],
+   [
+    "My account-1",
+    1,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    "0.00%",
+    "15.9/sec"
+   ],
+   [
+    "Add to cart",
+    1,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    "100.00%",
+    "15.9/sec"
+   ],
+   [
+    "Place order",
+    1,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    "100.00%",
+    "15.9/sec"
+   ],
+   [
+    "TOTAL",
+    7,
+    58,
+    63,
+    65,
+    86,
+    86,
+    21,
+    86,
+    "57.14%",
+    "21.4/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
  "jm-csv/csv": {
   "cmd": "jmeter -n -t csv.jmx -l results.jtl",
   "console": [

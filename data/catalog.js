@@ -14224,6 +14224,25 @@ function jmDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-correlation", title: "Correlation: carry fresh values", emoji: "1.3", page: "content/jmeter/jm-correlation.html",
+        summary: "Catch fresh values from answers and send them back so a recorded journey works again.",
+        keywords: ["correlation", "csrf", "bearer token", "Cookie Manager", "dynamic value"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What correlation means", emoji: "", group: "Lesson", keywords: ["correlation", "dynamic value", "csrf", "session", "bearer token", "replay"] },
+        { id: "spot", title: "Find what needs correlation", emoji: "", group: "Lesson", keywords: ["find dynamic values", "compare recordings", "search response", "View Results Tree search"] },
+        { id: "fail", title: "Real run: the recorded script fails", emoji: "", group: "Lesson", keywords: ["replay failure", "403", "401", "hard coded value"] },
+        { id: "fix", title: "Real run: the correlated script passes", emoji: "", group: "Lesson", keywords: ["regex csrf", "JSON token", "Bearer header", "Cookie Manager", "cartId", "orderId"] },
+        { id: "cfg", title: "The config pieces in detail", emoji: "", group: "Lesson", keywords: ["HTTP Cookie Manager", "clear each iteration", "HTTP Header Manager", "Authorization Bearer", "token expiry"] },
+        { id: "pro", title: "Harder cases", emoji: "", group: "Lesson", keywords: ["header extraction", "urldecode", "JSR223 PreProcessor", "ViewState", "OAuth", "setUp thread group"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

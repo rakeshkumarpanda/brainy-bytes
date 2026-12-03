@@ -1022,3 +1022,50 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Data 1.3  Correlation: a value from one answer must travel into the next request
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('jmcorr', {
+    title: 'Correlation: carry fresh values from answer to request',
+    sub: 'Choose whether the plan sends the recorded (old) values or the values caught from this run. Step through the checkout of one user.',
+    W: 660, H: 360,
+    params: [
+      { k: 'csrf', label: 'Login form csrf', type: 'select', v: 'corr', opts: [['corr', 'Extracted: ${csrf}'], ['old', 'Recorded: a82f579c2f93b905']] },
+      { k: 'token', label: 'Bearer token', type: 'select', v: 'corr', opts: [['corr', 'Extracted: ${token}'], ['old', 'Recorded: 3c7e...old']] },
+      { k: 'cart', label: 'cartId for the order', type: 'select', v: 'corr', opts: [['corr', 'Extracted: ${cartId}'], ['old', 'Recorded: C1a2b3c4']] }
+    ],
+    tips: [{ t: 'Play it fully correlated.', play: true }, { t: 'Old csrf: the login fails with 403.', set: { csrf: 'old' }, play: true }, { t: 'Old cartId: the order fails with 400.', set: { cart: 'old' }, play: true }],
+    frames(p) {
+      const st = [
+        { req: 'GET /login', res: '200, csrf = 5d0e9b7c (new every time)', ex: 'Regex Extractor saves csrf', ok: true },
+        { req: `POST /login csrf=${p.csrf === 'corr' ? '5d0e9b7c' : 'a82f579c (old)'}`, res: p.csrf === 'corr' ? '200 Welcome, SESSION cookie' : '403 Invalid csrf token', ex: p.csrf === 'corr' ? 'Cookie Manager keeps SESSION' : '', ok: p.csrf === 'corr' },
+        { req: 'POST /api/login', res: '200 token = 9a41... (new every login)', ex: 'JSON Extractor saves token', ok: true },
+        { req: `POST /api/cart  Bearer ${p.token === 'corr' ? '9a41...' : '3c7e... (old)'}`, res: p.token === 'corr' ? '201 cartId = C77f0e1a' : '401 wrong bearer token', ex: p.token === 'corr' ? 'JSON Extractor saves cartId' : '', ok: p.token === 'corr' },
+        { req: `POST /api/orders cartId=${p.cart === 'corr' ? 'C77f0e1a' : 'C1a2b3c4 (old)'}`, res: p.token !== 'corr' ? '401 wrong bearer token' : p.cart === 'corr' ? '201 orderId ORD-00042' : '400 unknown cartId', ex: '', ok: p.token === 'corr' && p.cart === 'corr' }
+      ];
+      const fr = [{ k: -1, st, say: 'Each answer can hold a value that the server made only for this user and this moment. The plan must catch it and send it back.' }];
+      st.forEach((s, i) => fr.push({ k: i, st, say: `<b>${s.req}</b> gets <b>${s.res}</b>. ${s.ex ? s.ex + '.' : ''} ${s.ok ? '' : 'The server rejects an old value it made for someone else, at another time.'}` }));
+      const bad = st.filter(s => !s.ok).length;
+      fr.push({ k: st.length - 1, st, end: true, ok: !bad, say: bad ? `${bad} step${bad > 1 ? 's' : ''} failed. Replace every recorded dynamic value with an extracted variable.` : 'Every dynamic value was caught and sent back, so the whole checkout works for every user.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.st.forEach((s, i) => {
+        if (i > f.k) return;
+        const y = 14 + i * 58;
+        MLZ.rr(z.g, 16, y, 300, 44, 8, { fill: CYP.tint(z, 'blue', 0.2), stroke: c.line });
+        D.text(z.g, s.req.slice(0, 40), 26, y + 26, { s: 11.5, c: c.ink, mono: true });
+        D.arrow(z.g, 318, y + 22, 340, y + 22, c.line, 1.5);
+        MLZ.rr(z.g, 344, y, z.W - 390, 44, 8, { fill: CYP.tint(z, s.ok ? 'green' : 'red', 0.3), stroke: c.line });
+        D.text(z.g, s.res.slice(0, 38), 354, y + 20, { s: 11.5, b: true, c: c.ink });
+        if (s.ex) D.text(z.g, s.ex, 354, y + 37, { s: 10.5, c: c.ink2 });
+      });
+      if (f.end) { banner(z, z.H - 36, f.ok ? 'Order placed: fully correlated' : 'Recorded values break the flow', f.ok); face(z, z.W - 22, 14 + (f.st.length - 1) * 58 + 22, 12, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
