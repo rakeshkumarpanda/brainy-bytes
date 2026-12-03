@@ -13455,6 +13455,62 @@ function asMlModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-privacy", title: "Privacy attacks and differential privacy: models that forget the details", emoji: "1.3", page: "content/ai-security/as-privacy.html",
+        summary: "Audit ML models for privacy leaks and train them with differential privacy.",
+        keywords: ["membership inference", "differential privacy", "DP-SGD", "privacy audit"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "How models leak their training data", emoji: "", group: "Lesson", keywords: ["privacy attacks", "membership inference", "model inversion", "training data extraction", "OWASP ML03", "OWASP ML04", "memorisation"] },
+        { id: "overfit", title: "Overfitting is the root cause", emoji: "", group: "Lesson", keywords: ["overfitting", "generalisation gap", "loss", "regularisation", "early stopping", "outliers"] },
+        { id: "audit", title: "Audit your model before release", emoji: "", group: "Lesson", keywords: ["privacy audit", "membership advantage", "true positive rate", "false positive rate", "low FPR", "ML Privacy Meter", "LiRA"] },
+        { id: "dp", title: "Differential privacy for training", emoji: "", group: "Lesson", keywords: ["differential privacy", "epsilon", "delta", "DP-SGD", "gradient clipping", "noise multiplier", "Opacus", "TensorFlow Privacy", "US Census 2020"] },
+        { id: "more", title: "More privacy defences", emoji: "", group: "Lesson", keywords: ["data minimisation", "deduplication", "output rounding", "federated learning", "machine unlearning", "right to erasure", "GDPR Article 17"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "choosing epsilon"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-m2", title: "Protecting models and their parts", emoji: "2", step: 2, part: "ml", level: "Securing ML models", blurb: "Keeping models from being copied or stolen, and securing everything they are built from.", topics: [
+      { id: "as-extract", title: "Model extraction and theft: protecting the model itself", emoji: "2.1", page: "content/ai-security/as-extract.html",
+        summary: "Stop models being copied through their API or stolen as files, and prove ownership.",
+        keywords: ["model extraction", "model theft", "watermark", "weights security"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What model extraction and theft are", emoji: "", group: "Lesson", keywords: ["model extraction", "model stealing", "model theft", "OWASP ML05", "weights leak", "LLaMA leak", "intellectual property"] },
+        { id: "how", title: "How extraction works, in plain words", emoji: "", group: "Lesson", keywords: ["equation solving", "decision boundary", "binary search", "distillation", "probabilities versus labels", "surrogate model"] },
+        { id: "api", title: "Defend the API", emoji: "", group: "Lesson", keywords: ["output rounding", "rate limiting", "PRADA", "query monitoring", "account verification", "terms of service"] },
+        { id: "weights", title: "Protect the weights", emoji: "", group: "Lesson", keywords: ["model weights security", "RAND SL1 to SL5", "encryption", "access control", "insider threat", "audit logs", "on device models"] },
+        { id: "mark", title: "Watermarks and fingerprints", emoji: "", group: "Lesson", keywords: ["model watermark", "fingerprinting", "backdoor watermark", "text watermark", "Kirchenbauer", "ownership proof"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fidelity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-supply", title: "The AI supply chain: models, packages and tools you did not build", emoji: "2.2", page: "content/ai-security/as-supply.html",
+        summary: "Bring in outside models and packages safely: safe formats, pins, signatures, scans and an AI BOM.",
+        keywords: ["supply chain", "safetensors", "model signing", "AI BOM"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What the AI supply chain is", emoji: "", group: "Lesson", keywords: ["AI supply chain", "OWASP ML06", "OWASP LLM03", "Hugging Face", "pretrained models", "third party risk"] },
+        { id: "files", title: "Why some model files can run code", emoji: "", group: "Lesson", keywords: ["pickle", "safetensors", "torch.load weights_only", "PyTorch 2.6", "picklescan", "nullifAI", "malicious models"] },
+        { id: "pin", title: "Pin, verify and sign", emoji: "", group: "Lesson", keywords: ["pinning", "SHA-256", "lock file", "model signing", "OpenSSF", "Sigstore", "torchtriton", "dependency confusion", "Ultralytics", "revision"] },
+        { id: "tools", title: "Tools, extensions and AI written code", emoji: "", group: "Lesson", keywords: ["Amazon Q extension", "IDE extensions", "slopsquatting", "package hallucination", "plugins", "dependency review"] },
+        { id: "bom", title: "Know what you run: the AI bill of materials", emoji: "", group: "Lesson", keywords: ["AI BOM", "ML-BOM", "CycloneDX 1.5", "SPDX 3.0 AI profile", "SLSA", "inventory", "provenance"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "model intake"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

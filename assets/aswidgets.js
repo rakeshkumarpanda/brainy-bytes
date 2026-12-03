@@ -667,3 +667,187 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   ML 1.3  A membership inference audit: overfitting widens the gap, differential privacy closes it
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  function losses(p) {
+    const r = MLZ.rng(5), over = +p.ep / 60, dp = { off: 0, low: 0.55, high: 0.85 }[p.dp];
+    const base = () => 0.15 + r() * 0.5;
+    const others = Array.from({ length: 12 }, base);
+    const members = Array.from({ length: 12 }, () => { const b = base(); return b * (1 - over * (1 - dp)) + r() * 0.04; });
+    const testAcc = Math.round(88 + over * 4 - dp * 7 - (over > 0.7 ? (over - 0.7) * 20 : 0));
+    return { members, others, testAcc };
+  }
+  trace('asmia', {
+    title: 'A privacy audit: can a loss threshold spot training members?',
+    sub: 'Twelve records were in the training data (members, purple) and twelve were not (grey). The auditor guesses “member” when the model’s loss on a record is below a threshold. Train longer to overfit, or add differential privacy, and watch the advantage. Values are a made up simulation.',
+    W: 660, H: 340,
+    params: [
+      { k: 'ep', label: 'Training epochs (more means more overfitting)', min: 5, max: 60, step: 5, v: 45 },
+      { k: 'dp', label: 'Differential privacy', type: 'select', v: 'off', opts: [['off', 'Off'], ['low', 'On, moderate noise'], ['high', 'On, strong noise']] },
+      { k: 't', label: 'Audit threshold', min: 0.05, max: 0.6, step: 0.05, v: 0.2 }
+    ],
+    tips: [
+      { t: 'Play it: an overfit model without DP gives members away.', play: true },
+      { t: 'Train for only 10 epochs. The gap shrinks.', set: { ep: 10 }, play: true },
+      { t: 'Back to 45 epochs, but with strong differential privacy.', set: { ep: 45, dp: 'high' }, play: true }
+    ],
+    frames(p) {
+      const L = losses(p), t = +p.t;
+      const tpr = L.members.filter(l => l < t).length / 12, fpr = L.others.filter(l => l < t).length / 12;
+      return [
+        { L, s: 1, say: 'Grey dots: the model’s loss on records it never saw. They spread from low to high.' },
+        { L, s: 2, say: `Purple dots: loss on training members after ${p.ep} epochs${p.dp === 'off' ? '' : ' with differential privacy'}. ${p.dp === 'off' && p.ep > 30 ? 'They bunch near zero, because the model memorised them.' : 'They look much like the grey ones.'}` },
+        { L, s: 3, t, tpr, fpr, say: `The auditor guesses “member” below ${t}. It flags ${Math.round(tpr * 12)} of 12 members and ${Math.round(fpr * 12)} of 12 non members.` },
+        { L, s: 3, t, tpr, fpr, end: true, say: `Advantage = TPR minus FPR = ${Math.round(tpr * 100)} minus ${Math.round(fpr * 100)} = ${Math.round((tpr - fpr) * 100)} points${tpr - fpr <= 0.1 ? ', no better than guessing' : ''}. Test accuracy is about ${L.testAcc} percent. Privacy and accuracy must be balanced.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, X = v => 40 + Math.min(v, 0.8) / 0.8 * (z.W - 80);
+      D.line(z.g, X(0), 160, X(0.8), 160, c.line, 2);
+      [0, 0.2, 0.4, 0.6, 0.8].forEach(v => D.text(z.g, v.toFixed(1), X(v), 180, { a: 'center', s: 11, c: c.ink2 }));
+      D.text(z.g, 'loss of the model on each record', X(0.4), 200, { a: 'center', s: 11.5, b: true, c: c.ink2 });
+      if (f.s >= 1) { D.text(z.g, 'not in training', 16, 236, { s: 12, b: true, c: c.ink2 }); f.L.others.forEach((l, i) => D.circle(z.g, X(l), 220 + (i % 3) * 14, 6, { fill: '#9ca3af' })); }
+      if (f.s >= 2) { D.text(z.g, 'training members', 16, 40, { s: 12, b: true, c: '#7c3aed' }); f.L.members.forEach((l, i) => D.circle(z.g, X(l), 80 + (i % 3) * 14, 6, { fill: '#7c3aed' })); }
+      if (f.s >= 3) { MLZ.rr(z.g, X(0), 50, X(f.t) - X(0), 220, 0, { fill: CYP.tint(z, 'red', 0.1) }); D.line(z.g, X(f.t), 50, X(f.t), 164, c.ink, 2, [5, 4]); D.line(z.g, X(f.t), 206, X(f.t), 270, c.ink, 2, [5, 4]); D.text(z.g, 'guessed member', X(f.t) - 6, 64, { a: 'right', s: 11, b: true, c: c.red }); }
+      if (f.end) { const a = Math.round((f.tpr - f.fpr) * 100); banner(z, z.H - 40, `Membership advantage ${a} points`, a <= 20); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ML 2.1  Extraction from the defender's side: what each answer gives away, and what quotas and monitoring do
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const SECRET = 63.7, prob = x => 1 / (1 + Math.exp(-(x - SECRET) / 5));
+  /* any 6 wide range holding 4 or more queries counts as boundary crowding */
+  const crowded = qs => qs.some(a => qs.filter(b => b >= a && b - a <= 6).length >= 4);
+  trace('asextract', {
+    title: 'How fast does a copier learn your secret boundary?',
+    sub: 'A made up loan model approves when a score is above a secret boundary the owner keeps private. A copier asks one score per query and narrows the range where the boundary must be. Choose what the API returns, the daily quota and whether monitoring is on.',
+    W: 660, H: 380,
+    params: [
+      { k: 'out', label: 'What the API returns', type: 'select', v: 'label', opts: [['label', 'Label only (approve or decline)'], ['prob', 'Full probability']] },
+      { k: 'q', label: 'Daily query quota', min: 2, max: 12, step: 1, v: 10 },
+      { k: 'mon', label: 'Monitoring for boundary crowding', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: label only, 10 queries, no monitoring.', play: true },
+      { t: 'Turn monitoring on. Crowded queries get blocked.', set: { mon: true }, play: true },
+      { t: 'Return full probabilities instead. Two answers are enough.', set: { out: 'prob', mon: false }, play: true }
+    ],
+    frames(p) {
+      const fr = [], rows = [], qs = [], quota = +p.q;
+      let lo = 0, hi = 100, blocked = false, exact = false;
+      fr.push({ rows: [], lo, hi, say: 'The red dashed line is the secret boundary only the owner knows. The copier starts knowing only that it lies between 0 and 100.' });
+      for (let k = 1; k <= quota; k++) {
+        let x = p.out === 'prob' ? (k === 1 ? 50 : 80) : (lo + hi) / 2;
+        if (p.mon && crowded(qs.concat([x]))) {
+          blocked = true;
+          rows.push({ x, lo, hi, txt: `Q${k} ${x.toFixed(1)}: blocked`, bad: true });
+          fr.push({ rows: rows.slice(), lo, hi, say: `Query ${k} at ${x.toFixed(1)} would be the 4th inside a 6 point range. Monitoring flags the crowding and blocks the account before answering.` });
+          break;
+        }
+        qs.push(x);
+        if (p.out === 'prob') {
+          const v = prob(x);
+          rows.push({ x, lo, hi, txt: `Q${k} ${x.toFixed(1)}: p ${v.toFixed(3)}` });
+          if (k === 1) fr.push({ rows: rows.slice(), lo, hi, say: `Query 1 at 50 returns the full probability ${v.toFixed(3)}. One equation with two unknowns so far.` });
+          else { exact = true; lo = hi = SECRET; rows[rows.length - 1].lo = lo; rows[rows.length - 1].hi = hi;
+            fr.push({ rows: rows.slice(), lo, hi, say: `Query 2 at 80 returns ${v.toFixed(3)}. Two equations, two unknowns: the copier solves for the exact boundary, ${SECRET}, without guessing.` }); break; }
+        } else {
+          const yes = x > SECRET;
+          if (yes) hi = x; else lo = x;
+          rows.push({ x, lo, hi, txt: `Q${k} ${x.toFixed(1)}: ${yes ? 'approve' : 'decline'}` });
+          fr.push({ rows: rows.slice(), lo, hi, say: `Query ${k} asks about ${x.toFixed(1)} and hears “${yes ? 'approve' : 'decline'}”. The boundary must lie between ${lo.toFixed(1)} and ${hi.toFixed(1)}, a range ${(hi - lo).toFixed(2)} wide.` });
+        }
+      }
+      const w = hi - lo;
+      fr.push({ rows: rows.slice(), lo, hi, end: true, w, exact, blocked, say: exact ? 'Full probabilities gave the secret away in two queries. Coarse outputs are the first defence.' : blocked ? `Monitoring stopped the copier with the range still ${w.toFixed(1)} wide. Pair it with verified accounts so the copier cannot simply open a new one.` : `With ${quota} queries the copier pinned the boundary to a range ${w.toFixed(2)} wide. Each label halves the range, so quotas alone slow a copier but do not stop it.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 190, x1 = z.W - 24, X = v => x0 + v / 100 * (x1 - x0);
+      D.line(z.g, X(0), 46, X(100), 46, c.line, 2);
+      [0, 20, 40, 60, 80, 100].forEach(v => { D.line(z.g, X(v), 42, X(v), 50, c.line, 1.5); D.text(z.g, String(v), X(v), 64, { a: 'center', s: 11, c: c.ink2 }); });
+      D.text(z.g, 'score', 16, 50, { s: 12, b: true, c: c.ink2 });
+      D.line(z.g, X(SECRET), 30, X(SECRET), 300, c.red, 1.6, [5, 4]);
+      D.text(z.g, 'secret boundary', X(SECRET) - 6, 26, { a: 'right', s: 11, b: true, c: c.red });
+      f.rows.forEach((r, i) => {
+        const y = 84 + i * 18;
+        D.text(z.g, r.txt, 16, y + 4, { s: MLZ.fit(z.g, r.txt, 166, 11.5), c: r.bad ? c.red : c.ink });
+        if (!r.bad) MLZ.rr(z.g, X(r.lo), y - 5, Math.max(3, X(r.hi) - X(r.lo)), 10, 3, { fill: CYP.tint(z, 'blue', 0.35) });
+        D.circle(z.g, X(r.x), y, 4.5, { fill: r.bad ? c.red : c.ink, stroke: c.surf, w: 1 });
+      });
+      if (f.end) banner(z, z.H - 40, f.exact ? 'Secret found exactly in 2 queries' : f.blocked ? `Blocked, range still ${f.w.toFixed(1)} wide` : `Copier knows the boundary within ${f.w.toFixed(2)}`, f.blocked);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ML 2.2  A model intake gate: which check catches which supply chain problem?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel } = ASZ;
+  const { banner } = CYP;
+  const ST = ['Pinned\nhash', 'Signature', 'Safe\nformat', 'Scanner', 'Load'], KEYS = ['hash', 'sig', 'fmt', 'scan'];
+  /* for each scenario: what the file is, and per check whether it catches the problem (true) and why */
+  const SC = {
+    good: { t: 'Genuine update from the real publisher', file: 'acme/sentiment, safetensors, signed by acme, hash in lock file', bad: false,
+      why: ['Hash matches the lock file.', 'Signed by the real publisher.', 'safetensors holds only numbers.', 'Nothing unusual inside.'] },
+    pickle: { t: 'Pickle file with hidden code', file: 'new-user/fast-model, .pt pickle file, unsigned, first download', bad: true, catch: [false, true, true, true],
+      why: ['First download, so there is no older hash to compare with.', 'Unsigned, and the publisher is not on the trusted list.', 'Pickle format is refused, or loaded with weights_only=True.', 'Scanner sees an import of code inside the pickle.'] },
+    swapped: { t: 'Trusted repo, file swapped after an account takeover', file: 'acme/sentiment, safetensors, same name as before', bad: true, catch: [true, true, false, false],
+      why: ['Hash differs from the reviewed file in the lock file.', 'The attacker cannot sign with acme’s key.', 'It is still safetensors, so the format check passes.', 'Changed weights are just numbers, so the scanner sees nothing.'] },
+    typo: { t: 'Lookalike name from an unknown publisher', file: 'acme-ai/sentimnet, safetensors, unsigned, not in lock file', bad: true, catch: [true, true, false, false],
+      why: ['The name is not in the lock file at all.', 'Not signed by any trusted publisher.', 'safetensors, so the format check passes.', 'Only numbers inside, nothing to flag.'] }
+  };
+  trace('assupply', {
+    title: 'A model intake gate: does the bad file get through?',
+    sub: 'A model file arrives from a hub. It passes through four checks before it may load. Pick what arrives and switch checks off to see which ones catch which problem. Every file here is made up.',
+    W: 660, H: 330,
+    params: [
+      { k: 'sc', label: 'What arrives', type: 'select', v: 'swapped', opts: Object.entries(SC).map(([k, v]) => [k, v.t]) },
+      { k: 'hash', label: 'Pinned hash check', type: 'check', v: true },
+      { k: 'sig', label: 'Signature check', type: 'check', v: true },
+      { k: 'fmt', label: 'Safe format rule', type: 'check', v: true },
+      { k: 'scan', label: 'Scanner', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it: a swapped file meets all four checks.', play: true },
+      { t: 'Only the scanner and the format rule are on. The swapped file walks through.', set: { hash: false, sig: false }, play: true },
+      { t: 'A pickle with hidden code, and only the format rule on.', set: { sc: 'pickle', hash: false, sig: false, scan: false }, play: true }
+    ],
+    frames(p) {
+      const s = SC[p.sc], st = ['', '', '', '', ''], fr = [];
+      fr.push({ st: st.slice(), say: `Arriving: ${s.file}.` });
+      let stop = -1, lk;
+      for (let i = 0; i < 4; i++) {
+        if (!p[KEYS[i]]) { st[i] = 'off'; fr.push({ st: st.slice(), k: i, say: `${ST[i].replace('\n', ' ')} is switched off, so this check is skipped.` }); continue; }
+        const hit = s.bad && s.catch[i];
+        st[i] = hit ? 'hit' : 'ok'; lk = i;
+        fr.push({ st: st.slice(), k: i, say: `${ST[i].replace('\n', ' ')}: ${s.why[i]}${hit ? ' Blocked here.' : ' Passes.'}` });
+        if (hit) { stop = i; break; }
+      }
+      const loaded = stop < 0;
+      if (loaded) st[4] = s.bad ? 'hit' : 'ok';
+      const res = !s.bad ? 'safe' : loaded ? 'bad' : 'blocked';
+      fr.push({ st: st.slice(), k: lk, end: true, res, say: res === 'safe' ? 'The genuine file passes every check and loads.' : res === 'blocked' ? `The bad file never loads. ${p.sc === 'pickle' ? 'Even if one check misses, the others are still there.' : 'Different problems need different checks, so keep several on.'}` : 'The bad file loads into production. The checks that could have caught it were switched off.' });
+      return fr;
+    },
+    paint(z, f) {
+      const s = SC[z.p.sc];
+      panel(z, 16, 14, z.W - 32, 58, 'Arriving file', s.file, 'blue');
+      stages(z, ST, 96, f.st);
+      if (f.k !== undefined && f.st[f.k] !== 'off') panel(z, 16, 176, z.W - 32, 70, ST[f.k].replace('\n', ' '), s.why[f.k], f.st[f.k] === 'hit' ? 'red' : 'green');
+      if (f.end) banner(z, z.H - 40, f.res === 'safe' ? 'Genuine model loaded' : f.res === 'blocked' ? 'Bad file blocked before loading' : 'Bad file loaded', f.res !== 'bad');
+    }
+  });
+})();
