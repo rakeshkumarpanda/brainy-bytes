@@ -1011,3 +1011,72 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.3  Trait objects: a &dyn Trait is a data pointer plus a vtable pointer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const KIND = {
+    circle: { area: v => 3.14 * v * v, f: v => `3.14 × ${v} × ${v}` },
+    square: { area: v => v * v, f: v => `${v} × ${v}` },
+    triangle: { area: v => v * v / 2, f: v => `${v} × ${v} / 2` }
+  };
+  trace('rsdyn', {
+    title: 'How a Vec&lt;Box&lt;dyn Shape&gt;&gt; calls the right area()',
+    sub: 'Each line is one shape and its size. The Vec holds boxes of different types. Each element is a fat pointer: one pointer to the data and one to a vtable, the table of that type’s methods. Step through the loop that calls area() on each.',
+    W: 660, H: 400,
+    params: [
+      { k: 'src', label: 'Shapes (circle, square or triangle, then a size)', type: 'area', v: 'circle 2\nsquare 3\ntriangle 4' },
+      { k: 'mode', label: 'Dispatch', type: 'select', v: 'dyn', opts: [['dyn', 'dyn Shape: one Vec, mixed types'], ['gen', 'Generic T: Shape, one type per Vec']] }
+    ],
+    tips: [
+      { t: 'Dynamic dispatch: each call goes through a vtable.', set: { mode: 'dyn' }, play: true },
+      { t: 'With generics the call is fixed at compile time, but a Vec&lt;T&gt; can hold only one type.', set: { mode: 'gen', src: 'square 2\nsquare 5' }, play: true },
+      { t: 'Try mixed types with generics.', set: { mode: 'gen', src: 'circle 1\nsquare 2' }, play: true }
+    ],
+    frames(p) {
+      const items = String(p.src).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5).map((s, i) => {
+        const m = s.match(/^(circle|square|triangle)\s+(\d+(?:\.\d+)?)$/i);
+        if (!m) throw new Error(`Line ${i + 1}: write a shape and a size, like circle 2`);
+        return { k: m[1].toLowerCase(), v: +m[2] };
+      });
+      if (!items.length) throw new Error('Add at least one shape.');
+      const kinds = [...new Set(items.map(x => x.k))];
+      if (p.mode === 'gen' && kinds.length > 1) return [{ items, kinds, say: 'With fn total<T: Shape>(v: &[T]), T is one concrete type.' }, { items, kinds, bad: true, end: true, say: `error[E0308]: mismatched types. A Vec<T> holds one type, but the list mixes ${kinds.join(' and ')}. To mix types, use Vec<Box<dyn Shape>>.` }];
+      const fr = [{ items, kinds, say: p.mode === 'dyn' ? `The Vec holds ${items.length} Box<dyn Shape>. Each is 16 bytes: a data pointer and a vtable pointer. There is one vtable per type, here ${kinds.length}.` : `T = ${kinds[0]}. The compiler makes total::<${kinds[0]}> and calls ${kinds[0]}::area directly. No vtable is needed.` }];
+      let sum = 0;
+      items.forEach((it, i) => {
+        const a = KIND[it.k].area(it.v); sum += a;
+        if (p.mode === 'dyn') fr.push({ items, kinds, i, step: 'vt', sum, say: `Element ${i + 1}: follow its vtable pointer to the ${it.k} vtable and read the address of ${it.k}::area.` });
+        fr.push({ items, kinds, i, step: 'call', sum, say: `Call ${it.k}::area on the data (size ${it.v}): ${KIND[it.k].f(it.v)} = ${+a.toFixed(2)}. Running total ${+sum.toFixed(2)}.` });
+      });
+      fr.push({ items, kinds, end: true, sum, say: p.mode === 'dyn' ? `Total area ${+sum.toFixed(2)}. Each call cost one extra pointer lookup and cannot be inlined, but one Vec could hold every kind of shape.` : `Total area ${+sum.toFixed(2)}. Static dispatch: the calls were fixed at compile time and can be inlined.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, dyn = z.p.mode === 'dyn';
+      D.text(z.g, dyn ? 'Vec<Box<dyn Shape>>' : 'Vec<T>', 20, 26, { s: 12.5, b: true, mono: true, c: c.ink2 });
+      const vtY = k => 60 + f.kinds.indexOf(k) * 84;
+      f.items.forEach((it, i) => {
+        const y = 40 + i * 58, act = f.i === i;
+        MLZ.rr(z.g, 20, y, 160, 44, 6, { fill: act ? CYP.tint(z, 'yellow', 0.4) : c.surf, stroke: c.ink2, w: 1.1 });
+        D.text(z.g, dyn ? 'data ptr' : it.k, 30, y + 18, { s: 11, mono: true, c: c.ink });
+        if (dyn) D.text(z.g, 'vtable ptr', 30, y + 35, { s: 11, mono: true, c: c.ink });
+        if (dyn) RSZ.link(z, [180, y + 32], [420, vtY(it.k) + 16], act && f.step === 'vt' ? c.orange : c.line);
+        MLZ.box(z, 210, y + 2, 110, 30, `${it.k}(${it.v})`, { mono: true, fill: CYP.tint(z, 'blue', 0.25) });
+        RSZ.link(z, [180, y + 14], [210, y + 17], c.ink2);
+      });
+      if (dyn) f.kinds.forEach(k => {
+        const y = vtY(k), hot = f.i !== undefined && f.items[f.i].k === k;
+        MLZ.rr(z.g, 420, y, 220, 70, 8, { fill: hot ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: c.cv, w: 1.3 });
+        D.text(z.g, `vtable for ${k}`, 430, y + 18, { s: 11.5, b: true, c: c.ink });
+        D.text(z.g, `size, align, drop`, 430, y + 36, { s: 10.5, mono: true, c: c.ink2 });
+        D.text(z.g, `area -> ${k}::area`, 430, y + 54, { s: 10.5, mono: true, c: c.ink });
+      });
+      if (f.sum !== undefined) D.text(z.g, `total = ${+f.sum.toFixed(2)}`, 20, z.H - 62, { s: 13, b: true, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0308]: one T, many types' : dyn ? 'Dynamic dispatch through vtables' : 'Static dispatch, no vtable', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

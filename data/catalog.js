@@ -14159,6 +14159,23 @@ function rsAbsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-traits", title: "Traits: shared behaviour", emoji: "2.3", page: "content/rust/rs-traits.html",
+        summary: "Traits, bounds, derive, Display, dyn Trait and the orphan rule.",
+        keywords: ["trait", "impl", "dyn", "derive", "Display", "vtable"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "define", title: "Defining and implementing a trait", emoji: "", group: "Lesson", keywords: ["trait", "impl Trait for Type", "default implementation", "interface", "Summary"] },
+        { id: "bounds", title: "Traits as parameters and bounds", emoji: "", group: "Lesson", keywords: ["impl Trait", "trait bound", "where clause", "+", "return impl Trait"] },
+        { id: "derive", title: "Derivable traits and Display", emoji: "", group: "Lesson", keywords: ["derive", "Debug", "Clone", "Copy", "PartialEq", "Eq", "PartialOrd", "Ord", "Hash", "Default", "Display"] },
+        { id: "dyn", title: "Trait objects: dyn Trait", emoji: "", group: "Lesson", keywords: ["trait object", "dyn", "Box<dyn Trait>", "vtable", "dynamic dispatch", "dyn compatible", "object safe"] },
+        { id: "advanced", title: "Associated types, operators and supertraits", emoji: "", group: "Lesson", keywords: ["associated type", "Item", "operator overloading", "Add", "supertrait", "orphan rule", "E0117", "newtype", "blanket impl"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
