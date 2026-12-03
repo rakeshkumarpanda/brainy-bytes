@@ -14233,6 +14233,23 @@ function rsAbsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-testing", title: "Testing with cargo test", emoji: "2.7", page: "content/rust/rs-testing.html",
+        summary: "Test functions, asserts, unit, integration and doc tests, cargo test options.",
+        keywords: ["test", "cargo test", "assert_eq", "should_panic", "integration test", "doc test"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why write tests", emoji: "", group: "Lesson", keywords: ["testing", "why test", "#[test]", "Knight Capital"] },
+        { id: "asserts", title: "assert!, assert_eq! and assert_ne!", emoji: "", group: "Lesson", keywords: ["assert!", "assert_eq!", "assert_ne!", "custom message", "left right"] },
+        { id: "unit", title: "Unit tests with cargo test", emoji: "", group: "Lesson", keywords: ["unit test", "#[cfg(test)]", "mod tests", "use super::*", "should_panic", "Result test", "cargo test"] },
+        { id: "control", title: "Choosing which tests run", emoji: "", group: "Lesson", keywords: ["cargo test filter", "#[ignore]", "--ignored", "--show-output", "--test-threads", "parallel tests"] },
+        { id: "integ", title: "Integration tests and doc tests", emoji: "", group: "Lesson", keywords: ["integration test", "tests folder", "doc test", "rustdoc", "///", "criterion", "proptest", "nextest"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

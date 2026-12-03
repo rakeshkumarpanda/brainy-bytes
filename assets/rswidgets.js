@@ -1259,3 +1259,67 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.7  cargo test: each #[test] runs, a failed assert_eq! shows left and right
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  const evalBody = (body, a) => {
+    if (!/^[a\d\s+\-*/%()]+$/.test(body)) throw new Error('Keep the body to a, numbers and + - * / %, for example a + 2');
+    const v = Function('a', `return Math.trunc(${body})`)(a);
+    if (!Number.isFinite(v)) throw new Error('That body divides by zero for one of the tests.');
+    return v;
+  };
+  trace('rstest', {
+    title: 'Running cargo test',
+    sub: 'Write the body of add_two and the tests, as add_two(input) == expected. Step through to watch cargo test run each test, print ok or FAILED, show left and right for a failed assert_eq!, and give the summary line.',
+    W: 660, H: 400,
+    params: [
+      { k: 'body', label: 'Body of fn add_two(a: i64) -> i64', type: 'text', v: 'a + 2' },
+      { k: 'tests', label: 'Tests (one per line)', type: 'area', v: 'add_two(2) == 4\nadd_two(0) == 2\nadd_two(-2) == 0' },
+      { k: 'filter', label: 'Name filter (cargo test NAME), blank runs all', type: 'text', v: '' }
+    ],
+    tips: [
+      { t: 'All three pass.', set: { body: 'a + 2', filter: '' }, play: true },
+      { t: 'Bring in the book’s bug, a + 3, and read the failure.', set: { body: 'a + 3', filter: '' }, play: true },
+      { t: 'Run only the tests whose name contains "zero".', set: { body: 'a + 2', filter: 'zero' }, play: true }
+    ],
+    frames(p) {
+      const names = ['two', 'zero', 'negative', 'big', 'five', 'six'];
+      const tests = String(p.tests).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).map((s, i) => {
+        const m = s.match(/^add_two\((-?\d+)\)\s*==\s*(-?\d+)$/);
+        if (!m) throw new Error(`Test ${i + 1}: write it as add_two(2) == 4`);
+        return { name: `tests::adds_${names[i]}`, a: +m[1], want: +m[2] };
+      });
+      if (!tests.length) throw new Error('Write at least one test.');
+      const flt = String(p.filter).trim(), run = tests.filter(t => !flt || t.name.includes(flt)), skip = tests.length - run.length;
+      const lines = [`running ${run.length} test${run.length === 1 ? '' : 's'}`], fails = [];
+      const fr = [{ lines: [...lines], say: `cargo test compiles the crate with the test harness and finds ${tests.length} functions marked #[test]. ${skip ? `${skip} do not match the filter "${flt}" and are skipped.` : 'All of them will run, each on its own thread.'}` }];
+      run.forEach(t => {
+        const got = evalBody(String(p.body), t.a), ok = got === t.want;
+        lines.push(`test ${t.name} ... ${ok ? 'ok' : 'FAILED'}`);
+        if (!ok) fails.push({ t, got });
+        fr.push({ lines: [...lines], cur: t.name, bad: !ok, say: ok ? `${t.name}: add_two(${t.a}) gives ${got}, equal to ${t.want}. The test function returns normally, so it passes.` : `${t.name}: add_two(${t.a}) gives ${got}, not ${t.want}. assert_eq! panics, and a panicking test fails. Other tests still run.` });
+      });
+      fails.forEach(({ t, got }) => { lines.push('', `---- ${t.name} stdout ----`, 'assertion `left == right` failed', `  left: ${got}`, ` right: ${t.want}`); });
+      if (fails.length) fr.push({ lines: [...lines], bad: true, say: 'After all tests finish, cargo prints the captured output of each failure: left is the value you computed, right is what you expected.' });
+      lines.push('', `test result: ${fails.length ? 'FAILED' : 'ok'}. ${run.length - fails.length} passed; ${fails.length} failed;`, `    0 ignored; 0 measured; ${skip} filtered out`);
+      fr.push({ lines: [...lines], end: true, bad: fails.length > 0, say: fails.length ? `${fails.length} failed, so cargo test exits with an error code and CI marks the build red.` : `Every test passed${skip ? `, ${skip} filtered out` : ''}. The exit code is 0, so CI marks the build green.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      codePanel(z, 16, 14, 280, ['pub fn add_two(a: i64) -> i64 {', `    ${z.p.body}`, '}', '', '#[test]', 'fn adds_two() {', '    assert_eq!(add_two(2), 4);', '}'], -1, { s: 11.5 });
+      const x = 312, w = z.W - x - 16, lh = 15, maxL = Math.floor((z.H - 70) / lh), show = f.lines.slice(-maxL);
+      MLZ.rr(z.g, x, 14, w, show.length * lh + 16, 8, { fill: '#111827', stroke: c.line, w: 1 });
+      show.forEach((t, i) => {
+        const col = /FAILED|failed$/.test(t) ? '#f87171' : /\.\.\. ok|result: ok/.test(t) ? '#4ade80' : /left|right/.test(t) ? '#fbbf24' : '#e5e7eb';
+        D.text(z.g, t, x + 10, 30 + i * lh, { s: MLZ.fit(z.g, t, w - 20, 11, { mono: true }), mono: true, c: col });
+      });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'test result: FAILED' : 'test result: ok', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
