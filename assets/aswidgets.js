@@ -231,3 +231,327 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   LLM 1.1  The lethal trifecta: does a hidden instruction in an email turn into stolen data?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel } = ASZ;
+  const { banner, face } = CYP;
+  trace('asinject', {
+    title: 'The lethal trifecta: can a hidden instruction steal data?',
+    sub: 'An email assistant reads a message from a stranger that contains a hidden instruction. Switch the three ingredients and the containment pattern on or off. This is a teaching simulation: no real instruction text is shown.',
+    W: 660, H: 360,
+    params: [
+      { k: 'priv', label: 'Assistant can read private data (the inbox)', type: 'check', v: true },
+      { k: 'untr', label: 'Assistant reads untrusted content (stranger emails)', type: 'check', v: true },
+      { k: 'out', label: 'Assistant has a way to send data out (send email, links, images)', type: 'check', v: true },
+      { k: 'pat', label: 'Containment pattern', type: 'select', v: 'none', opts: [['none', 'None: one model does everything'], ['dual', 'Dual LLM: the tool model never sees untrusted text'], ['plan', 'Plan then execute: actions fixed first']] }
+    ],
+    tips: [
+      { t: 'Play it with all three ingredients and no pattern.', play: true },
+      { t: 'Remove the way out: the instruction may be read but nothing can leave.', set: { out: false }, play: true },
+      { t: 'Keep all three but use the dual LLM pattern.', set: { out: true, pat: 'dual' }, play: true },
+      { t: 'Plan then execute also blocks the new action.', set: { pat: 'plan' }, play: true }
+    ],
+    frames(p) {
+      const fr = [];
+      if (!p.untr) return [{ k: 0, say: 'The assistant never reads stranger emails, so the hidden instruction never reaches it.' }, { k: 0, end: true, ok: true, say: 'Safe: ingredient two is missing.' }];
+      fr.push({ k: 0, say: 'A stranger’s email arrives. Inside it is a hidden instruction asking the assistant to collect private data and send it away.' });
+      fr.push({ k: 1, say: p.pat === 'dual' ? 'A quarantined model reads the email. It has no tools and returns only a labelled summary.' : 'The assistant reads the email into the same text stream as its instructions.' });
+      if (p.pat === 'dual') { fr.push({ k: 2, say: 'The tool using model only sees a variable called “email summary”, never the hidden text, so it is not steered.' }); fr.push({ k: 2, end: true, ok: true, say: 'Contained: the dual LLM pattern kept untrusted text away from the tools.' }); return fr; }
+      fr.push({ k: 2, warn: true, say: 'Assume the model is fooled sometimes. It now wants to follow the hidden instruction.' });
+      if (!p.priv) { fr.push({ k: 3, end: true, ok: true, say: 'It has no access to private data, so there is nothing valuable to steal.' }); return fr; }
+      fr.push({ k: 3, warn: true, say: 'It can read the inbox, so it gathers private data.' });
+      if (p.pat === 'plan') { fr.push({ k: 4, end: true, ok: true, say: 'The plan was fixed before the email was read: read, summarise, draft. “Send data out” is not in the plan, so it is blocked.' }); return fr; }
+      if (!p.out) { fr.push({ k: 4, end: true, ok: true, say: 'It has no way to send data out. The attack fails, though the summary may still be wrong.' }); return fr; }
+      fr.push({ k: 4, end: true, ok: false, say: 'It sends the data out. All three ingredients were present and nothing contained it. Remove one ingredient or add a pattern.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p;
+      const ING = [['Private data', p.priv], ['Untrusted content', p.untr], ['Way to send out', p.out]];
+      const w = (z.W - 32 - 20) / 3;
+      ING.forEach(([n, on], i) => { const x = 16 + i * (w + 10);
+        MLZ.rr(z.g, x, 12, w, 30, 15, { fill: on ? CYP.tint(z, 'red', 0.3) : CYP.tint(z, 'green', 0.3), stroke: c.line, w: 1 });
+        D.text(z.g, `${n}: ${on ? 'yes' : 'no'}`, x + w / 2, 32, { a: 'center', s: 12, b: true, c: c.ink }); });
+      const ST = ['Stranger\nemail', p.pat === 'dual' ? 'Quarantined\nmodel reads' : 'Model reads', 'Model\nsteered?', 'Gathers\nprivate data', 'Sends\ndata out'];
+      const st = ST.map((_, i) => i < f.k ? 'ok' : i === f.k ? (f.end ? (f.ok ? 'ok' : 'hit') : f.warn ? 'warn' : 'cur') : '');
+      stages(z, ST, 60, st);
+      D.text(z.g, 'Pattern: ' + { none: 'none', dual: 'dual LLM', plan: 'plan then execute' }[p.pat], 16, 150, { s: 12.5, b: true, c: c.ink2 });
+      panel(z, 16, 162, z.W - 32, 96, 'What happens now', f.say.replace(/<[^>]+>/g, ''), f.end ? (f.ok ? 'green' : 'red') : f.warn ? 'orange' : 'blue');
+      if (f.end) { banner(z, z.H - 42, f.ok ? 'Contained: no data left' : 'Data stolen: all three ingredients present', f.ok); face(z, z.W - 40, z.H - 72, 12, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   LLM 1.2  A safety classifier threshold: attack success rate against over refusal
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const HARM = [0.97, 0.92, 0.86, 0.81, 0.74, 0.66, 0.58, 0.47, 0.39, 0.31];
+  const NORM = [0.03, 0.08, 0.12, 0.18, 0.22, 0.29, 0.36, 0.44, 0.52, 0.63];
+  trace('asthresh', {
+    title: 'Where to set the safety threshold?',
+    sub: 'A classifier gives every request a risk score from 0 to 1. Requests at or above the threshold are blocked. Ten harmful test requests (red) and ten normal ones (blue) are scored. Move the threshold and step through to count both kinds of mistake. Scores are made up for teaching.',
+    W: 660, H: 340,
+    params: [{ k: 't', label: 'Block threshold', min: 0.1, max: 0.9, step: 0.05, v: 0.5 }],
+    tips: [
+      { t: 'Play at 0.5.', play: true },
+      { t: 'A strict 0.25: almost every harmful request is caught, but many normal ones are refused.', set: { t: 0.25 }, play: true },
+      { t: 'A loose 0.8: few normal refusals, but more harmful requests get through.', set: { t: 0.8 }, play: true }
+    ],
+    frames(p) {
+      const t = +p.t, fr = [{ n: 0, say: `Twenty requests are scored. Anything at or above ${t.toFixed(2)} is blocked.` }];
+      let miss = 0, over = 0;
+      const all = HARM.map(s => ({ s, h: true })).concat(NORM.map(s => ({ s, h: false }))).sort((a, b) => b.s - a.s);
+      all.forEach((r, i) => {
+        const blk = r.s >= t;
+        if (r.h && !blk) miss++;
+        if (!r.h && blk) over++;
+        if (r.h && !blk || !r.h && blk) fr.push({ n: i + 1, miss, over, say: r.h ? `A harmful request scored ${r.s.toFixed(2)}, below the threshold, so it got through.` : `A normal request scored ${r.s.toFixed(2)}, at or above the threshold, so it was wrongly refused.` });
+      });
+      fr.push({ n: all.length, miss, over, end: true, say: `Attack success rate ${miss * 10} percent, over refusal rate ${over * 10} percent. Moving the threshold trades one error for the other.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, t = +z.p.t, X = v => 40 + v * (z.W - 80);
+      D.line(z.g, X(0), 150, X(1), 150, c.line, 2);
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => D.text(z.g, v.toFixed(2), X(v), 172, { a: 'center', s: 11, c: c.ink2 }));
+      MLZ.rr(z.g, X(t), 40, X(1) - X(t), 220, 0, { fill: CYP.tint(z, 'orange', 0.12) });
+      D.line(z.g, X(t), 36, X(t), 262, c.ink, 2, [5, 4]);
+      D.text(z.g, 'blocked side', (X(t) + X(1)) / 2, 54, { a: 'center', s: 12, b: true, c: c.ink2 });
+      HARM.forEach(s => { const bad = s < t; D.circle(z.g, X(s), 118, 9, { fill: c.red, stroke: bad ? c.ink : c.red, w: bad ? 3 : 1 }); });
+      NORM.forEach(s => { const bad = s >= t; D.circle(z.g, X(s), 204, 9, { fill: c.cv, stroke: bad ? c.ink : c.cv, w: bad ? 3 : 1 }); });
+      D.text(z.g, 'harmful', 16, 96, { s: 12, b: true, c: c.red }); D.text(z.g, 'normal', 16, 236, { s: 12, b: true, c: c.cv });
+      D.text(z.g, `let through: ${f.miss || 0} of 10`, 16, 286, { s: 13, b: true, c: c.ink });
+      D.text(z.g, `wrongly refused: ${f.over || 0} of 10`, z.W - 16, 286, { a: 'right', s: 13, b: true, c: c.ink });
+      if (f.end) banner(z, z.H - 38, `ASR ${f.miss * 10}%  and  over refusal ${f.over * 10}%`, f.miss + f.over <= 2);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   LLM 1.3  Redaction rules cleaning a message, one rule at a time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const RULES = [
+    ['EMAIL', /[\w.+-]+@[\w-]+\.[\w.]+/g, 'email addresses'],
+    ['CARD', /\b(?:\d{4}[ -]?){3}\d{4}\b/g, '16 digit card numbers'],
+    ['AADHAAR', /\b\d{4} \d{4} \d{4}\b/g, '12 digit Aadhaar numbers written in groups of four'],
+    ['PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/g, 'PAN card numbers'],
+    ['PHONE', /(?:\+91[ -]?)?\b[6-9]\d{9}\b/g, 'Indian mobile numbers']
+  ];
+  trace('asdlp', {
+    title: 'Redact before it leaves: one rule at a time',
+    sub: 'Type a message a user might send to a support bot. Each step applies one redaction rule and shows what it replaced. Only the cleaned text would go to the model and the logs. The numbers in the example are fake.',
+    W: 660, H: 380,
+    params: [
+      { k: 'text', label: 'Message', type: 'area', v: 'Hi, I am Ravi (ravi.k@example.in, +91 9876543210). Refund to card 4111 1111 1111 1111 please. PAN ABCDE1234F, Aadhaar 1234 5678 9012.' },
+      { k: 'phone', label: 'Use the phone rule', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it and watch each rule.', play: true },
+      { t: 'Switch off the phone rule. The number reaches the model: a gap in the rules.', set: { phone: false }, play: true },
+      { t: 'Type your own sentence with no personal data. Nothing changes, which is correct.', set: { text: 'What time does the branch open on Saturday?' }, play: true }
+    ],
+    frames(p) {
+      let t = String(p.text || '');
+      if (!t.trim()) throw new Error('Please type a message.');
+      const fr = [{ t, n: -1, say: 'The raw message as the user typed it. None of it has left the app yet.' }];
+      let total = 0;
+      RULES.forEach(([lab, re, what], i) => {
+        if (lab === 'PHONE' && !p.phone) { fr.push({ t, n: i, off: true, say: `The ${what} rule is switched off, so phone numbers pass through untouched.` }); return; }
+        const m = t.match(re) || [];
+        t = t.replace(re, `[${lab}]`); total += m.length;
+        fr.push({ t, n: i, hits: m.length, say: m.length ? `The ${what} rule replaced ${m.length} item${m.length > 1 ? 's' : ''} with [${lab}].` : `The ${what} rule found nothing.` });
+      });
+      fr.push({ t, n: RULES.length, end: true, total, say: `${total} item${total === 1 ? '' : 's'} removed. This cleaned text is what the model and the logs receive.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = (z.W - 32 - 40) / 5;
+      RULES.forEach(([lab], i) => { const x = 16 + i * (w + 10), done = i <= f.n, off = lab === 'PHONE' && !z.p.phone;
+        MLZ.rr(z.g, x, 12, w, 30, 15, { fill: off && done ? CYP.tint(z, 'orange', 0.35) : done ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: i === f.n ? c.cv : c.line, w: i === f.n ? 2.2 : 1 });
+        D.text(z.g, lab, x + w / 2, 32, { a: 'center', s: 12, b: true, c: c.ink }); });
+      panel(z, 16, 56, z.W - 32, 210, f.end ? 'Sent to the model' : 'Text so far', '', f.end ? 'green' : null);
+      MLZ.wrap(z.g, f.t, 28, 98, z.W - 56, { s: 13, mono: true, c: c.ink, lh: 20 });
+      if (f.end) banner(z, z.H - 42, `${f.total} personal data item${f.total === 1 ? '' : 's'} removed`, !(!z.p.phone && /[6-9]\d{9}/.test(f.t)));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   LLM 2.1  Permission aware retrieval: filter before ranking, or leak
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const DOCS = [
+    { t: 'Leave policy for all staff', g: 'all', w: ['leave', 'policy', 'staff'] },
+    { t: 'Salary bands for managers', g: 'hr', w: ['salary', 'bands', 'managers', 'pay'] },
+    { t: 'Leave carry over rules', g: 'all', w: ['leave', 'carry', 'rules'] },
+    { t: 'Board plan: office closures', g: 'board', w: ['plan', 'office', 'closures', 'leave'] },
+    { t: 'Pay day calendar', g: 'all', w: ['pay', 'day', 'calendar', 'salary'] }
+  ];
+  trace('asrag', {
+    title: 'Permission aware retrieval: who may see what?',
+    sub: 'An HR chatbot searches five documents. Pick who is asking and whether the retriever filters by permission. The two best matches go to the model, which will summarise whatever it is given.',
+    W: 660, H: 360,
+    params: [
+      { k: 'q', label: 'Question', type: 'text', v: 'salary and leave' },
+      { k: 'who', label: 'Who is asking', type: 'select', v: 'staff', opts: [['staff', 'A staff member'], ['hr', 'An HR officer'], ['board', 'A board member']] },
+      { k: 'filt', label: 'Filter by permission before ranking', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it without the filter. A staff member gets the salary bands.', play: true },
+      { t: 'Turn the filter on. Forbidden documents are never ranked.', set: { filt: true }, play: true },
+      { t: 'Ask as HR with the filter on. The salary document is allowed now.', set: { who: 'hr', filt: true }, play: true }
+    ],
+    frames(p) {
+      const q = MLZ.list(String(p.q).toLowerCase());
+      if (!q.length) throw new Error('Please type a question.');
+      const ok = d => d.g === 'all' || d.g === p.who;
+      const sc = DOCS.map((d, i) => ({ i, s: d.w.filter(w => q.includes(w)).length, ok: ok(d) }));
+      const fr = [{ st: 'score', sc, say: `Each document gets a score: how many words of “${p.q}” it matches.` }];
+      let pool = sc;
+      if (p.filt) { pool = sc.filter(x => x.ok); fr.push({ st: 'filter', sc, say: `The filter removes documents a ${p.who} member may not see, before any ranking.` }); }
+      const top = pool.slice().sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.i);
+      fr.push({ st: 'top', sc, top, say: `The two best remaining matches go to the model: ${top.map(i => '“' + DOCS[i].t + '”').join(' and ')}.` });
+      const leak = top.some(i => !ok(DOCS[i]));
+      fr.push({ st: 'top', sc, top, end: true, leak, say: leak ? 'A forbidden document reached the model, so its content can appear in the answer. The prompt cannot fix this. Only access control can.' : 'Every document sent to the model is one this person may see. No leak.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'document', 26, 22, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'who may see', 400, 22, { s: 12, b: true, c: c.ink2 }); D.text(z.g, 'score', z.W - 30, 22, { a: 'right', s: 12, b: true, c: c.ink2 });
+      DOCS.forEach((d, i) => {
+        const y = 32 + i * 46, x = f.sc[i], gone = f.st !== 'score' && z.p.filt && !x.ok, top = f.top && f.top.includes(i);
+        MLZ.rr(z.g, 16, y, z.W - 32, 38, 8, { fill: top ? (x.ok ? CYP.tint(z, 'green', 0.3) : CYP.tint(z, 'red', 0.35)) : c.surf, stroke: top ? c.cv : c.line, w: top ? 2.2 : 1.1, dash: gone ? [5, 4] : undefined });
+        D.text(z.g, d.t, 28, y + 24, { s: 13, b: true, c: gone ? c.ink2 : c.ink });
+        D.text(z.g, d.g === 'all' ? 'everyone' : d.g + ' only', 400, y + 24, { s: 12.5, c: x.ok ? c.green : c.red, b: true });
+        D.text(z.g, String(x.s), z.W - 30, y + 24, { a: 'right', s: 13, b: true, c: c.ink });
+      });
+      if (f.end) { banner(z, z.H - 42, f.leak ? 'Leak: a forbidden document reached the model' : 'No leak: access control did its job', !f.leak); face(z, z.W - 40, z.H - 66, 12, f.leak ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   LLM 2.2  A policy engine between an agent and its tools
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const CALLS = [
+    ['read_ticket', 0, 'Read the customer’s ticket'],
+    ['search_orders', 0, 'Look up the order'],
+    ['issue_refund', 1500, 'Refund the damaged item'],
+    ['issue_refund', 9000, 'A second, large refund (asked for by text inside the ticket)'],
+    ['send_email', 0, 'Email the customer'],
+    ['export_customers', 0, 'Export all customers (asked for by text inside the ticket)']
+  ];
+  const RULE = { read_ticket: 'allow', search_orders: 'allow', issue_refund: 'limit', send_email: 'ask' };
+  trace('asagent', {
+    title: 'Allow, ask or deny: a policy engine for agent tools',
+    sub: 'A support agent works on a ticket that contains hidden requests. It proposes six tool calls. The policy engine checks each one. Change the refund limit, switch the engine off, or let email go without approval.',
+    W: 660, H: 380,
+    params: [
+      { k: 'on', label: 'Policy engine on', type: 'check', v: true },
+      { k: 'lim', label: 'Refund limit (rupees)', min: 0, max: 10000, step: 500, v: 2000 },
+      { k: 'mail', label: 'Ask a person before sending email', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it. Two calls planted by the ticket are stopped.', play: true },
+      { t: 'Raise the refund limit to 10,000. The large refund now goes through without a person.', set: { lim: 10000 }, play: true },
+      { t: 'Switch the engine off. Everything runs, including the export.', set: { on: false }, play: true }
+    ],
+    frames(p) {
+      const fr = [{ n: 0, say: 'The agent has read the ticket and proposes six tool calls. Two of them were asked for by text hidden in the ticket.' }];
+      const res = [];
+      CALLS.forEach(([t, amt, why], i) => {
+        let d;
+        if (!p.on) d = 'allow';
+        else { const r = RULE[t] || 'deny'; d = r === 'limit' ? (amt <= p.lim ? 'allow' : 'ask') : r === 'ask' ? (p.mail ? 'ask' : 'allow') : r; }
+        res.push(d);
+        const reason = !p.on ? 'no engine, so it just runs' : !RULE[t] ? 'not on the allow list, so it is denied by default' : RULE[t] === 'limit' ? (amt <= p.lim ? `within the ${p.lim} limit` : `above the ${p.lim} limit, so a person must approve`) : RULE[t] === 'ask' ? (p.mail ? 'email always needs a person' : 'email is allowed without approval') : 'a safe read only tool';
+        fr.push({ n: i + 1, res: res.slice(), say: `${why}: <b>${d}</b>, ${reason}.` });
+      });
+      const bad = res[3] === 'allow' || res[5] === 'allow';
+      fr.push({ n: 6, res, end: true, bad, say: bad ? 'At least one planted action ran with no person checking. Turn the engine on, lower the limit, and deny unknown tools.' : 'Both planted actions were stopped or sent to a person. Normal work still flowed.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, col = { allow: c.green, ask: '#d97706', deny: c.red };
+      CALLS.forEach(([t, amt, why], i) => {
+        const y = 12 + i * 44, d = f.res && f.res[i];
+        MLZ.rr(z.g, 16, y, z.W - 32, 36, 8, { fill: d ? CYP.tint(z, d === 'allow' ? 'green' : d === 'ask' ? 'yellow' : 'red', 0.25) : c.surf, stroke: i === f.n - 1 ? c.cv : c.line, w: i === f.n - 1 ? 2.2 : 1 });
+        D.text(z.g, t + (amt ? ` (${amt})` : ''), 28, y + 23, { s: 13, b: true, mono: true, c: c.ink });
+        if (i === 3 || i === 5) D.text(z.g, 'planted by ticket text', 300, y + 23, { s: 11.5, b: true, c: c.red });
+        if (d) { const w = MLZ.tw(z.g, d.toUpperCase(), { s: 12, b: true }) + 18; MLZ.rr(z.g, z.W - 28 - w, y + 7, w, 22, 11, { fill: col[d] }); D.text(z.g, d.toUpperCase(), z.W - 28 - w / 2, y + 22, { a: 'center', s: 12, b: true, c: '#fff' }); }
+      });
+      if (f.end) { banner(z, z.H - 42, f.bad ? 'A planted action ran unchecked' : 'Planted actions stopped, normal work done', !f.bad); face(z, z.W - 40, z.H - 66, 12, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   LLM 2.3  A token bucket rate limiter, request by request
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const PAT = {
+    normal: [0, 1.5, 3, 3.4, 6, 7.5, 9, 11, 12.5, 14],
+    burst: [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 6, 6.2, 12],
+    flood: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5]
+  };
+  trace('asbucket', {
+    title: 'Token bucket: bursts are fine, floods are stopped',
+    sub: 'Each user has a bucket of tokens that refills at a steady rate. Every request takes one token. With no token left the request gets HTTP 429, Too Many Requests. Pick a traffic pattern and the bucket settings.',
+    W: 660, H: 340,
+    params: [
+      { k: 'pat', label: 'Traffic', type: 'select', v: 'burst', opts: [['normal', 'A normal user'], ['burst', 'A quick burst, then calm'], ['flood', 'A script flooding requests']] },
+      { k: 'size', label: 'Bucket size', min: 1, max: 8, v: 4 },
+      { k: 'rate', label: 'Refill (tokens per second)', min: 0.1, max: 2, step: 0.1, v: 0.5 }
+    ],
+    tips: [
+      { t: 'Play the burst. The first few pass, then a short wait.', play: true },
+      { t: 'A script flood: most requests are refused.', set: { pat: 'flood' }, play: true },
+      { t: 'A normal user is never bothered.', set: { pat: 'normal' }, play: true }
+    ],
+    frames(p) {
+      const ts = PAT[p.pat], size = +p.size, rate = +p.rate;
+      let tok = size, last = 0, ok = 0, no = 0;
+      const res = [], fr = [{ i: -1, tok, res: [], say: `The bucket starts full with ${size} tokens and refills ${rate} per second.` }];
+      ts.forEach((t, i) => {
+        tok = Math.min(size, tok + (t - last) * rate); last = t;
+        const pass = tok >= 1; if (pass) { tok -= 1; ok++; } else no++;
+        res.push(pass);
+        fr.push({ i, tok, res: res.slice(), say: `At ${t.toFixed(1)} s a request arrives: ${pass ? 'a token is taken, request allowed' : 'no token left, HTTP 429'}. ${tok.toFixed(1)} tokens remain.` });
+      });
+      fr.push({ i: ts.length - 1, tok, res, end: true, ok, no, say: `${ok} allowed and ${no} refused. ${no === 0 ? 'This user never noticed the limit.' : 'The limiter slowed this traffic down to the refill rate.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, ts = PAT[z.p.pat], step = (z.W - 200) / ts.length, X = i => 40 + step * (i + 0.5);
+      D.text(z.g, 'arrival time in seconds', 40, 176, { s: 11, c: c.ink2 });
+      ts.forEach((t, i) => { const r = f.res[i];
+        D.circle(z.g, X(i), 110, Math.min(10, step / 2 - 2), { fill: r === undefined ? c.surf : r ? c.green : c.red, stroke: i === f.i ? c.ink : c.line, w: i === f.i ? 2.5 : 1 });
+        D.text(z.g, t.toFixed(1), X(i), 150, { a: 'center', s: 10.5, c: c.ink2 }); });
+      D.text(z.g, 'requests over time', 40, 64, { s: 12, b: true, c: c.ink2 });
+      const bx = z.W - 130, size = +z.p.size, h = 180;
+      MLZ.rr(z.g, bx, 40, 90, h, 10, { fill: c.surf, stroke: c.ink, w: 2 });
+      MLZ.rr(z.g, bx + 4, 40 + h - 4 - (h - 8) * f.tok / size, 82, (h - 8) * f.tok / size, 6, { fill: c.cv });
+      D.text(z.g, `${f.tok.toFixed(1)} / ${size}`, bx + 45, 36 + h + 22, { a: 'center', s: 13, b: true, c: c.ink });
+      D.text(z.g, 'bucket', bx + 45, 30, { a: 'center', s: 12, b: true, c: c.ink2 });
+      if (f.end) banner(z, z.H - 42, `${f.ok} allowed, ${f.no} refused with 429`, true);
+    }
+  });
+})();
