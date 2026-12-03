@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid tests: browser plus protocol load · Performance Testing with k6</title>
+<meta name="description" content="k6 hybrid test, browser and HTTP together, web vitals threshold per URL, scenario tag threshold, page.on metric, too many time series, page object model">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=proto">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 10: Browser testing</span><span>›</span><span>Hybrid tests</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 10 · Topic 2 of 3 · Advanced</div>
+    <h1>Hybrid tests: browser plus protocol load</h1>
+    <p class="lead">Combine many cheap protocol VUs with a few browser VUs in one test, judge both sides with thresholds per scenario and per URL, and keep browser metrics tidy and tests stable.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-hybrid" data-topic="cheatsheet" data-h="k6-hybrid">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Load from the back, eyes at the front</span></a></li><li><a href="#run" data-l="run"><span class="n">2</span><span class="t">A hybrid test of the cafe</span></a></li><li><a href="#tidy" data-l="tidy"><span class="n">3</span><span class="t">Keeping browser metrics tidy</span></a></li><li><a href="#levels" data-l="levels"><span class="n">4</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Load from the back, eyes at the front</h2>
+<div class="vt-talk" hidden>Picture a restaurant on its busiest night. The kitchen is flooded with orders from delivery apps. Meanwhile one inspector sits at a table as a normal guest and notes how long the food takes and whether the table wobbles. A hybrid test does exactly this. Many cheap protocol VUs put the real load on the servers, and a few browser VUs act as the inspector, measuring what a person sees while the system is busy. The k6 docs recommend this because browser VUs cost far more CPU and memory.</div>
+<div class="vs"><div class="vs-h">Three ways to test a website</div><div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>Load from</th><th>You learn</th><th>Cost</th></tr></thead><tbody><tr><td>Protocol only</td><td>HTTP VUs</td><td>server speed under load</td><td>low</td></tr><tr><td>Browser only</td><td>browser VUs</td><td>user experience, but limited load</td><td>high</td></tr><tr><td>Hybrid</td><td>many HTTP VUs plus a few browser VUs</td><td>both at once, under real load</td><td>medium</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Hybrid gives the most useful picture for most websites.</p></div>
+<p>Play with the server time below. When protocol load makes the server slow, the browser VU feels it first as a later TTFB, and every later vital moves with it.</p>
+<div class="cvz" data-viz="k6vitals" data-cfg="{&quot;srv&quot;: 1200}"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="run" data-l="run" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>A hybrid test of the cafe</h2>
+<div class="vt-talk" hidden>Here the orders scenario hammers the kitchen with 60 heavy orders a second, close to its limit of 100. After one second, a single browser VU opens the home page twice. The thresholds judge both sides: the API p(95), and the home page LCP at p(75) using a URL tag, because the docs warn that group tags are not reliably applied to browser metrics.</div>
+<div class="se-tri se-solo k6-ex" data-k="hy-run"><div class="cc-bar se-bar"><span class="lbl">Kitchen under load while a browser user visits</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/hy-run.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { browser } from &#x27;k6/browser&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln" data-n="7">    orders: {</span><span class="ln">      executor: &#x27;constant-arrival-rate&#x27;,</span><span class="ln">      rate: 60, timeUnit: &#x27;1s&#x27;, duration: &#x27;5s&#x27;,</span><span class="ln">      preAllocatedVUs: 10, maxVUs: 30,</span><span class="ln">      exec: &#x27;orders&#x27;,</span><span class="ln">    },</span><span class="ln" data-n="13">    visitor: {</span><span class="ln">      executor: &#x27;per-vu-iterations&#x27;,</span><span class="ln">      vus: 1, iterations: 2,</span><span class="ln">      startTime: &#x27;1s&#x27;,</span><span class="ln">      exec: &#x27;visit&#x27;,</span><span class="ln">      options: { browser: { type: &#x27;chromium&#x27; } },</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln">    &#x27;http_req_duration{scenario:orders}&#x27;: [&#x27;p(95)&lt;300&#x27;],</span><span class="ln" data-n="23">    &#x27;browser_web_vital_lcp{url:http://localhost:3333/}&#x27;: [&#x27;p(75)&lt;2500&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export function orders() {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export async function visit() {</span><span class="ln">  const page = await browser.newPage();</span><span class="ln">  try {</span><span class="ln">    await page.goto(&#x27;http://localhost:3333/&#x27;);</span><span class="ln">    check(await page.locator(&#x27;#menu li&#x27;).count(), { &#x27;six dishes shown&#x27;: (n) =&gt; n === 6 });</span><span class="ln" data-n="36">    await page.waitForTimeout(500);</span><span class="ln">  } finally {</span><span class="ln">    await page.close();</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">the load: cheap protocol VUs</li><li data-n="13">the inspector: one browser VU</li><li data-n="23">one page, by its URL</li><li data-n="36">the visitor reads the menu</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    browser_web_vital_lcp{url:http://localhost:3333/}
+    ✓ &#x27;p(75)&lt;2500&#x27; p(75)=31ms
+
+    http_req_duration{scenario:orders}
+    ✓ &#x27;p(95)&lt;300&#x27; p(95)=61.32ms
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 2       0.395119/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ six dishes shown
+
+    HTTP
+    http_req_duration..................: avg=60.59ms min=59.6ms  med=60.59ms max=61.93ms  p(90)=61.14ms p(95)=61.32ms
+      { expected_response:true }.......: avg=60.59ms min=59.6ms  med=60.59ms max=61.93ms  p(90)=61.14ms p(95)=61.32ms
+      { scenario:orders }..............: avg=60.59ms min=59.6ms  med=60.59ms max=61.93ms  p(90)=61.14ms p(95)=61.32ms
+    http_req_failed....................: 0.00%  0 out of 301
+    http_reqs..........................: 301    59.465484/s
+
+    EXECUTION
+    iteration_duration.................: avg=65.03ms min=59.66ms med=60.68ms max=721.51ms p(90)=61.25ms p(95)=61.48ms
+    iterations.........................: 303    59.860604/s
+    vus................................: 4      min=4        max=5
+    vus_max............................: 11     min=11       max=11
+
+    NETWORK
+    data_received......................: 54 kB  11 kB/s
+    data_sent..........................: 24 kB  4.7 kB/s
+
+    BROWSER
+    browser_data_received..............: 2.9 kB 582 B/s
+    browser_data_sent..................: 1.9 kB 383 B/s
+    browser_http_req_duration..........: avg=2.48ms  min=1.77ms  med=2.58ms  max=3.01ms   p(90)=2.88ms  p(95)=2.94ms
+    browser_http_req_failed............: 50.00% 2 out of 4
+
+    WEB_VITALS
+    browser_web_vital_cls..............: avg=0       min=0       med=0       max=0        p(90)=0       p(95)=0
+    browser_web_vital_fcp..............: avg=30ms    min=28ms    med=30ms    max=32ms     p(90)=31.6ms  p(95)=31.8ms
+    browser_web_vital_inp..............: avg=0s      min=0s      med=0s      max=0s       p(90)=0s      p(95)=0s
+    browser_web_vital_lcp..............: avg=30ms    min=28ms    med=30ms    max=32ms     p(90)=31.6ms  p(95)=31.8ms
+      { url:http://localhost:3333/ }...: avg=30ms    min=28ms    med=30ms    max=32ms     p(90)=31.6ms  p(95)=31.8ms
+    browser_web_vital_ttfb.............: avg=2.69ms  min=2.59ms  med=2.69ms  max=2.79ms   p(90)=2.77ms  p(95)=2.78ms</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>The home page is plain HTML, so its LCP stays low even while the kitchen is busy. On a real site the page also calls the same busy APIs, and the hybrid test shows how much of the server slowdown reaches the screen.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tidy" data-l="tidy" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Keeping browser metrics tidy</h2>
+<div class="vt-talk" hidden>Real pages load images and scripts with changing URLs, for example /product/123 and /product/124, or URLs with a cache buster. Each unique URL becomes its own time series, and a big test can hit a too many time series error. page.on(&#39;metric&#39;) lets you group URLs that match a pattern under one name.</div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">Group dynamic URLs under one name (from the k6 docs pattern)</div><pre class="cc-src se-hl" data-hl="javascript">page.on(&#x27;metric&#x27;, (metric) =&gt; {
+  metric.tag({
+    name: &#x27;product page&#x27;,
+    matches: [
+      { url: /^https:\/\/shop\.example\.com\/product\/\d+$/, method: &#x27;GET&#x27; },
+    ],
+  });
+});</pre></div>
+<div class="walk"><div class="walk-h"><span>Habits that keep browser tests stable</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Few browser VUs, usually 1 to 10, and many protocol VUs.</li><li>Thresholds on web vitals per URL, judged at p(75).</li><li>Page objects: a class per page with its locators and actions, so a UI change is fixed in one place.</li><li>Take a screenshot in a catch block when a step fails, and save it with the run.</li><li>Close every page in finally, so the last page reports its vitals.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run one browser scenario next to one protocol scenario.</p></div><div class="ld-p" data-ld="college" hidden><p>Set thresholds per scenario and per URL, and keep browser VUs few.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use page objects, metric grouping and screenshots on failure.</p></div><div class="ld-p" data-ld="research" hidden><p>Make hybrid tests the standard release gate, with web vital SLOs agreed with the front end team.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Hybrid</b>: many protocol VUs make the load, a few browser VUs measure what users see.</li><li><b>Scenarios</b> hold both, each with its own exec, executor and, for the browser, options.browser.type.</li><li><b>Thresholds</b>: per scenario for HTTP, per URL tag for web vitals. Group tags are not reliable on browser metrics.</li><li><b>Tidy metrics</b>: page.on(&#39;metric&#39;) with metric.tag groups dynamic URLs.</li><li><b>Stable tests</b>: page objects, finally with page.close, screenshots on failure.</li></ol><p class="rc-next"><b>Next:</b> Browser testing 10.3: record scripts and move from Playwright.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-browser.html" data-topic="k6-browser"><small>Previous topic</small><b>Browser module</b></a><a class="next" href="./k6-record.html" data-topic="k6-record"><small>Next topic</small><b>Create scripts</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-hybrid", "topic": "k6-hybrid", "subject": "k6", "title": "Hybrid tests: browser plus protocol load", "codes": {}, "quiz": [{"lv": "e", "q": "What is a hybrid test?", "o": ["Two separate tests", "Many protocol VUs for load plus a few browser VUs to measure the user view", "A test in two languages", "A cloud and local test"], "a": 1, "hint": "Both.", "why": "In one k6 run with scenarios."}, {"lv": "e", "q": "Why only a few browser VUs?", "o": ["k6 limits them to 1", "Each browser VU needs much more CPU and memory", "They are inaccurate", "They are slow to write"], "a": 1, "hint": "Cost.", "why": "Protocol VUs are cheap."}, {"lv": "m", "q": "How do you set a threshold for one page’s LCP?", "o": ["browser_web_vital_lcp{url:https://site/page}", "lcp_page", "group_duration{group:::page}", "It is not possible"], "a": 0, "hint": "URL tag.", "why": "The docs show this form."}, {"lv": "m", "q": "Why not use group tags for browser thresholds?", "o": ["Groups are removed", "The docs say group tags are not reliably applied to browser metrics", "They are slower", "They need extensions"], "a": 1, "hint": "Reliability.", "why": "Use URL tags."}, {"lv": "m", "q": "What does page.on(&#39;metric&#39;) help with?", "o": ["Speed", "Grouping many dynamic URLs under one name to avoid too many time series", "Retries", "Screenshots"], "a": 1, "hint": "Tidy.", "why": "metric.tag with name and matches."}, {"lv": "m", "q": "Where do you threshold only the HTTP requests of the orders scenario?", "o": ["'http_req_duration{scenario:orders}'", "'orders_duration'", "'http_req_duration.orders'", "'scenario:orders'"], "a": 0, "hint": "Scenario tag.", "why": "k6 adds the scenario tag to every metric."}, {"lv": "m", "q": "What is a page object?", "o": ["A k6 metric", "A class per page holding its locators and actions", "A screenshot", "A JSON file"], "a": 1, "hint": "One place per page.", "why": "A UI change is fixed once."}, {"lv": "h", "q": "The API p(95) passes but LCP fails in a hybrid test. What might it mean?", "o": ["k6 is wrong", "The front end is the bottleneck, for example heavy scripts or images, not the server", "The thresholds are swapped", "Nothing"], "a": 1, "hint": "Front end.", "why": "This is exactly what hybrid tests reveal."}, {"lv": "h", "q": "Why do web vitals averages change after upgrading to k6 v2.3+ for multi page flows?", "o": ["A bug", "Intermediate pages in the same tab now add samples too", "Lower precision", "Different browser"], "a": 1, "hint": "More samples.", "why": "Use URL thresholds per page."}, {"lv": "x", "q": "Interview: design a release gate for an online shop’s checkout.", "o": ["One browser VU", "A hybrid test: arrival rate HTTP scenarios at peak rates, a few browser VUs running the checkout UI, thresholds on API p(95), errors and checkout page LCP and INP at p(75), run in CI before release", "Only unit tests", "Only Lighthouse"], "a": 1, "hint": "Both sides.", "why": "Agree the numbers with both teams."}], "calc": [{"lv": "e", "q": "Load generator has 16 GB. Keep 4 GB for the system. A browser VU needs 400 MB. How many browser VUs fit? Use 1 GB = 1000 MB.", "ans": "30", "hint": "Free ÷ per VU.", "steps": ["16 − 4 = 12 GB = 12000 MB.", "÷ 400.", "<span class=\"eq\">30<\/span>"]}, {"lv": "e", "q": "Hybrid test: 500 protocol VUs and 5 browser VUs. What percent of VUs are browsers? 1 decimal.", "ans": "1.0", "hint": "Share.", "steps": ["505 VUs in total.", "5 ÷ 505.", "<span class=\"eq\">≈ 1.0%<\/span>"], "tol": 0.05}, {"lv": "m", "q": "A browser VU visit takes 6 s. With 4 browser VUs for 10 minutes, about how many visits?", "ans": "400", "hint": "VUs × time ÷ visit.", "steps": ["600 s per VU.", "600 ÷ 6 = 100 visits each.", "<span class=\"eq\">4 × 100 = 400<\/span>"]}, {"lv": "m", "q": "The kitchen serves at most 100 a second and the test sends 60. What is the load as a percent of capacity?", "ans": "60", "hint": "Divide.", "steps": ["60 ÷ 100.", "= 0.6.", "<span class=\"eq\">60%<\/span>"]}, {"lv": "h", "q": "LCP p(75) is 2.2 s with no load and 3.1 s under load. How many ms did load add?", "ans": "900", "hint": "Subtract.", "steps": ["3.1 s = 3100 ms.", "2.2 s = 2200 ms.", "<span class=\"eq\">900 ms<\/span>"]}, {"lv": "h", "q": "A product id goes from 1 to 5,000. Without grouping, how many URL series for one metric? With one group?", "ans": "5000", "hint": "One per URL.", "steps": ["Each id is a new URL.", "5000 series, grouping makes it 1.", "<span class=\"eq\">5000 versus 1<\/span>"]}], "assign": [], "must": [["Hybrid", "Many protocol VUs make the load, 1 to 10 browser VUs measure the user view, in one test."], ["Scenarios", "One scenario per side, each with exec. The browser one sets options.browser.type."], ["Thresholds", "'http_req_duration{scenario:orders}' and 'browser_web_vital_lcp{url:...}': ['p(75)<2500']."], ["Tidy metrics", "page.on('metric', m => m.tag({ name, matches: [{ url: /regex/ }] })) groups dynamic URLs."], ["Stable tests", "Page objects, page.close in finally, screenshots on failure."]], "summary": "<p>A hybrid test loads the servers with protocol VUs and watches the user view with a few browser VUs, judging both with thresholds in one run.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

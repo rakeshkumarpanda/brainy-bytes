@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets: real time connections · Performance Testing with k6</title>
+<meta name="description" content="k6 WebSocket, k6/websockets, onopen, onmessage, ws.send, ws_connecting, ws_msgs_received, ws_session_duration, real time load test, chat load test">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=proto">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 9: Beyond HTTP</span><span>›</span><span>WebSockets</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 9 · Topic 1 of 1 · Advanced</div>
+    <h1>WebSockets: real time connections</h1>
+    <p class="lead">Load test real time features with k6/websockets: open a connection, send and receive messages, close cleanly, read the ws_ metrics, hold several connections per VU and understand message fan out.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-websockets" data-topic="cheatsheet" data-h="k6-websockets">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">A phone call, not a letter</span></a></li><li><a href="#first" data-l="first"><span class="n">2</span><span class="t">Your first WebSocket test</span></a></li><li><a href="#metrics" data-l="metrics"><span class="n">3</span><span class="t">What a WebSocket test measures</span></a></li><li><a href="#many" data-l="many"><span class="n">4</span><span class="t">Several connections in one VU</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>A phone call, not a letter</h2>
+<div class="vt-talk" hidden>Plain HTTP works like letters. You write, you wait for a reply, and every reply needs a new letter. A WebSocket works like a phone call. Once connected, both sides can talk whenever they like until someone hangs up. Live cricket scores, chat apps, share prices and food delivery tracking all use this, because the server needs to push news the moment it happens. A WebSocket test measures how fast the call connects, how many messages flow, and how long the call lasts.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>k6/websockets gives k6 the same WebSocket class a web browser has, plus k6 extras such as headers, cookies and tags.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Thousands of open connections load a server very differently from short HTTP requests. Memory per connection and message fan out are the usual limits.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Create new WebSocket(url), react in onopen, onmessage and onclose, send with ws.send(), and end with ws.close().</div></div></div>
+<div class="cvz" data-viz="k6ws"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Your first WebSocket test</h2>
+<div class="vt-talk" hidden>The Bytes Cafe has a chat room at ws://localhost:3333/ws/chat. It greets every new guest and repeats every message to everyone in the room. Our VU joins, says what it wants, waits until it has heard two messages, and leaves. A check at the end proves the conversation happened.</div>
+<div class="se-tri se-solo k6-ex" data-k="ws-first"><div class="cc-bar se-bar"><span class="lbl">Join the chat, send one message, leave</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ws-first.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import { WebSocket } from &#x27;k6/websockets&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 2 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  const ws = new WebSocket(&#x27;ws://localhost:3333/ws/chat&#x27;);</span><span class="ln">  let heard = 0;</span><span class="ln"> </span><span class="ln">  ws.onopen = () =&gt; {</span><span class="ln" data-n="11">    ws.send(&#x27;one masala dosa please&#x27;);</span><span class="ln">  };</span><span class="ln"> </span><span class="ln">  ws.onmessage = (e) =&gt; {</span><span class="ln">    heard++;</span><span class="ln" data-n="16">    const m = JSON.parse(e.data);</span><span class="ln">    console.log(`${m.from}: ${m.text}`);</span><span class="ln" data-n="18">    if (heard &gt;= 2) ws.close();</span><span class="ln">  };</span><span class="ln"> </span><span class="ln">  ws.onclose = () =&gt; {</span><span class="ln">    check(heard, { &#x27;heard welcome and echo&#x27;: (n) =&gt; n &gt;= 2 });</span><span class="ln">  };</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">starts connecting at once</li><li data-n="11">talk as soon as the line is open</li><li data-n="16">the cafe sends JSON text</li><li data-n="18">welcome plus our own echo, then hang up</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 2 iterations shared among 2 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 2       607.298575/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ heard welcome and echo
+
+    EXECUTION
+    iteration_duration....: avg=2.7ms  min=2.67ms med=2.7ms  max=2.73ms p(90)=2.72ms p(95)=2.72ms
+    iterations............: 2     607.298575/s
+
+    NETWORK
+    data_received.........: 530 B 161 kB/s
+    data_sent.............: 452 B 137 kB/s
+
+    WEBSOCKET
+    ws_connecting.........: avg=1.41ms min=1.27ms med=1.41ms max=1.56ms p(90)=1.53ms p(95)=1.54ms
+    ws_msgs_received......: 4     1214.59715/s
+    ws_msgs_sent..........: 4     1214.59715/s
+    ws_session_duration...: avg=2.63ms min=2.6ms  med=2.63ms max=2.67ms p(90)=2.66ms p(95)=2.66ms
+    ws_sessions...........: 2     607.298575/s
+
+time=&quot;2026-12-03T20:19:31Z&quot; level=info msg=&quot;cafe: Welcome to the Bytes Cafe chat&quot; source=console
+time=&quot;2026-12-03T20:19:31Z&quot; level=info msg=&quot;guest: one masala dosa please&quot; source=console
+time=&quot;2026-12-03T20:19:31Z&quot; level=info msg=&quot;cafe: Welcome to the Bytes Cafe chat&quot; source=console
+time=&quot;2026-12-03T20:19:31Z&quot; level=info msg=&quot;guest: one masala dosa please&quot; source=console</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>The default function returns at once, but the iteration does not end until the connection is closed. k6 waits for the event loop to be empty, which is the main difference from older code that used k6/ws and its callback.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="metrics" data-l="metrics" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>What a WebSocket test measures</h2>
+<div class="tw"><table class="cvt "><thead><tr><th>Metric</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>ws_connecting</td><td>Trend</td><td>time for the connection request, the upgrade from HTTP</td></tr><tr><td>ws_session_duration</td><td>Trend</td><td>time from connect to close</td></tr><tr><td>ws_sessions</td><td>Counter</td><td>connections started</td></tr><tr><td>ws_msgs_sent</td><td>Counter</td><td>messages sent</td></tr><tr><td>ws_msgs_received</td><td>Counter</td><td>messages received</td></tr><tr><td>ws_ping</td><td>Trend</td><td>time between a ping and its pong</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="ws-thr"><div class="cc-bar se-bar"><span class="lbl">Thresholds on connect time and messages</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ws-thr.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import { WebSocket } from &#x27;k6/websockets&#x27;;</span><span class="ln">import { setTimeout } from &#x27;k6/timers&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 5,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    ws_connecting: [&#x27;p(95)&lt;100&#x27;],</span><span class="ln" data-n="9">    ws_msgs_received: [&#x27;count&gt;10&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const ws = new WebSocket(&#x27;ws://localhost:3333/ws/chat&#x27;);</span><span class="ln">  ws.onopen = () =&gt; {</span><span class="ln">    ws.send(`hello from VU ${__VU}`);</span><span class="ln" data-n="17">    setTimeout(() =&gt; ws.close(), 500);</span><span class="ln">  };</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">the call must connect fast</li><li data-n="9">and the room must be talking</li><li data-n="17">stay in the room for half a second</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    ws_connecting
+    ✓ &#x27;p(95)&lt;100&#x27; p(95)=2.38ms
+
+    ws_msgs_received
+    ✓ &#x27;count&gt;10&#x27; count=138
+
+  █ TOTAL RESULTS
+
+    EXECUTION
+    iteration_duration....: avg=502.75ms min=501.33ms med=502.68ms max=504.9ms  p(90)=503.84ms p(95)=503.87ms
+    iterations............: 30     9.941297/s
+    vus...................: 5      min=5       max=5
+    vus_max...............: 5      min=5       max=5
+
+    NETWORK
+    data_received.........: 10 kB  3.4 kB/s
+    data_sent.............: 6.6 kB 2.2 kB/s
+
+    WEBSOCKET
+    ws_connecting.........: avg=1.58ms   min=667.57µs med=1.68ms   max=2.41ms   p(90)=2.36ms   p(95)=2.38ms
+    ws_msgs_received......: 138    45.729966/s
+    ws_msgs_sent..........: 60     19.882594/s
+    ws_session_duration...: avg=502.62ms min=501.28ms med=502.59ms max=503.79ms p(90)=503.63ms p(95)=503.74ms
+    ws_sessions...........: 30     9.941297/s</pre></div></div>
+<details class="deep"><summary>Going deeper: why a chat room multiplies messages</summary><div class="deep-b"><p>Each message in this room goes to every guest. With 5 VUs in the room, one message sent becomes 5 received. Real chat servers, live score feeds and multiplayer games behave the same way, so the number of messages received can grow with the square of the number of users. That fan out, not the number of connections, is often what breaks a real time server first.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="many" data-l="many" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Several connections in one VU</h2>
+<div class="vt-talk" hidden>Because k6/websockets runs on a global event loop, one VU can keep several connections open at the same time. This copies a browser tab that keeps a chat, a notification feed and a live order tracker open together. The k6 docs show this pattern, and it lets you open thousands of sockets with far fewer VUs.</div>
+<div class="se-tri se-solo k6-ex" data-k="ws-many"><div class="cc-bar se-bar"><span class="lbl">One VU, three open connections</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ws-many.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import { WebSocket } from &#x27;k6/websockets&#x27;;</span><span class="ln">import { setTimeout } from &#x27;k6/timers&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  for (let i = 1; i &lt;= 3; i++) {</span><span class="ln">    const ws = new WebSocket(&#x27;ws://localhost:3333/ws/chat&#x27;);</span><span class="ln">    ws.onopen = () =&gt; {</span><span class="ln">      console.log(`connection ${i} open`);</span><span class="ln" data-n="11">      setTimeout(() =&gt; ws.close(), 300 * i);</span><span class="ln">    };</span><span class="ln">    ws.onclose = () =&gt; console.log(`connection ${i} closed`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">three sockets from the same VU</li><li data-n="11">each one closes at a different time</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    EXECUTION
+    iteration_duration....: avg=903.24ms min=903.24ms med=903.24ms max=903.24ms p(90)=903.24ms p(95)=903.24ms
+    iterations............: 1     1.106833/s
+
+    NETWORK
+    data_received.........: 570 B 631 B/s
+    data_sent.............: 594 B 658 B/s
+
+    WEBSOCKET
+    ws_connecting.........: avg=1.39ms   min=1.17ms   med=1.28ms   max=1.72ms   p(90)=1.63ms   p(95)=1.68ms
+    ws_msgs_received......: 3     3.320498/s
+    ws_msgs_sent..........: 3     3.320498/s
+    ws_session_duration...: avg=602.99ms min=302.22ms med=603.85ms max=902.89ms p(90)=843.09ms p(95)=872.99ms
+    ws_sessions...........: 3     3.320498/s
+
+time=&quot;2026-12-03T20:19:34Z&quot; level=info msg=&quot;connection 1 open&quot; source=console
+time=&quot;2026-12-03T20:19:34Z&quot; level=info msg=&quot;connection 3 open&quot; source=console
+time=&quot;2026-12-03T20:19:34Z&quot; level=info msg=&quot;connection 2 open&quot; source=console
+time=&quot;2026-12-03T20:19:34Z&quot; level=info msg=&quot;connection 1 closed&quot; source=console
+time=&quot;2026-12-03T20:19:35Z&quot; level=info msg=&quot;connection 2 closed&quot; source=console
+time=&quot;2026-12-03T20:19:35Z&quot; level=info msg=&quot;connection 3 closed&quot; source=console</pre></div></div>
+<div class="walk"><div class="walk-h"><span>Good habits for WebSocket tests</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Always close every connection, or the iteration never ends until gracefulStop cuts it off.</li><li>Use k6/timers setTimeout and setInterval for session length and periodic messages.</li><li>Send ping with ws.ping() and use onpong to measure the round trip in ws_ping.</li><li>Add tags in the params object, for example new WebSocket(url, null, { tags: { room: 'support' } }).</li><li>For socket.io or STOMP, remember they add their own protocol on top of WebSocket frames.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Open a WebSocket, send a message, receive one and close it.</p></div><div class="ld-p" data-ld="college" hidden><p>Check messages, use timers for session length, and read the ws_ metrics.</p></div><div class="ld-p" data-ld="masters" hidden><p>Hold several connections per VU, set thresholds on ws_connecting and messages, and model fan out.</p></div><div class="ld-p" data-ld="research" hidden><p>Test thousands of long lived connections, measure memory and file handles on the server, and combine WebSocket and HTTP scenarios.</p></div></div>
+<div class="note note-tip"><b>Remember</b><div>The practice lab in your browser runs HTTP only, so the WebSocket examples here have no lab button. Download one and run it with k6 on your own computer against the Bytes Cafe server from Getting started 3.2.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>k6/websockets</b>: new WebSocket(url), onopen, onmessage, onclose, send, close, ping. k6/experimental/websockets is deprecated.</li><li><b>The iteration ends</b> only when every connection has closed and the event loop is empty.</li><li><b>Metrics</b>: ws_connecting, ws_session_duration, ws_sessions, ws_msgs_sent, ws_msgs_received, ws_ping.</li><li><b>One VU, many sockets</b>: the global event loop allows several connections at once.</li><li><b>Fan out</b>: in a room, one message sent can become many received.</li></ol><p class="rc-next"><b>Next:</b> Protocols 9.2: gRPC with k6/net/grpc.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-websockets", "topic": "k6-websockets", "subject": "k6", "title": "WebSockets: real time connections", "codes": {}, "quiz": [{"lv": "e", "q": "How is a WebSocket different from plain HTTP?", "o": ["It is slower", "The connection stays open and both sides can send at any time", "It only sends files", "It has no URL"], "a": 1, "hint": "Phone call.", "why": "HTTP needs a request for every response."}, {"lv": "e", "q": "Which module should new k6 scripts use?", "o": ["k6/experimental/websockets", "k6/websockets", "k6/http", "k6/socket"], "a": 1, "hint": "Not experimental.", "why": "The experimental one is deprecated."}, {"lv": "e", "q": "Which handler runs when a message arrives?", "o": ["onopen", "onmessage", "onclose", "onping"], "a": 1, "hint": "Message.", "why": "e.data holds the text."}, {"lv": "m", "q": "Which metric times the connection request?", "o": ["ws_session_duration", "ws_connecting", "http_req_duration", "ws_ping"], "a": 1, "hint": "Connecting.", "why": "It is a Trend."}, {"lv": "m", "q": "When does an iteration with a WebSocket end?", "o": ["When the default function returns", "When all connections are closed and the event loop is empty", "After 1 second", "Never"], "a": 1, "hint": "Event loop.", "why": "Close every socket."}, {"lv": "m", "q": "Why can one VU hold several WebSocket connections?", "o": ["It cannot", "k6/websockets uses a global event loop", "Each VU is multi threaded", "Because of HTTP/2"], "a": 1, "hint": "Event loop.", "why": "The older k6/ws module could not."}, {"lv": "m", "q": "Which metric counts messages the VU received?", "o": ["ws_msgs_sent", "ws_msgs_received", "ws_sessions", "iterations"], "a": 1, "hint": "Received.", "why": "A Counter."}, {"lv": "h", "q": "5 VUs are in a chat room that repeats each message to everyone. Each sends 1 message. How many are received in total?", "o": ["5", "10", "25", "1"], "a": 2, "hint": "Fan out.", "why": "5 messages × 5 receivers."}, {"lv": "h", "q": "A VU never calls close(). What happens?", "o": ["k6 closes it at once", "The iteration keeps running until the scenario ends and gracefulStop cuts it off", "The test fails at once", "Nothing is measured"], "a": 1, "hint": "Hanging call.", "why": "It shows up as interrupted iterations."}, {"lv": "x", "q": "Interview: how would you load test a live sports score feed over WebSockets?", "o": ["Send HTTP GET in a loop", "Open many long lived connections with k6/websockets, keep them for a realistic session time, count received messages per second, threshold ws_connecting and session drops, and watch server memory and connection limits", "Use one VU", "Test only the web page"], "a": 1, "hint": "Long lived.", "why": "The server pushes, so received messages matter most."}], "calc": [{"lv": "e", "q": "20 VUs each open 1 connection per iteration and run 3 iterations. How many ws_sessions?", "ans": "60", "hint": "Multiply.", "steps": ["1 per iteration.", "20 × 3 iterations.", "<span class=\"eq\">60 sessions<\/span>"]}, {"lv": "e", "q": "A VU sends 4 messages and gets 1 welcome plus 4 echoes. ws_msgs_received?", "ans": "5", "hint": "Add.", "steps": ["1 welcome.", "4 echoes.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "10 guests in a room, each sends 3 messages, every message goes to all 10. Total received?", "ans": "300", "hint": "Sent × receivers.", "steps": ["10 × 3 = 30 sent.", "Each to 10 guests.", "<span class=\"eq\">30 × 10 = 300<\/span>"]}, {"lv": "m", "q": "Each connection uses about 40 KB on the server. How many MB for 25,000 connections? Use 1 MB = 1000 KB.", "ans": "1000", "hint": "Multiply.", "steps": ["25000 × 40 KB.", "= 1,000,000 KB.", "<span class=\"eq\">1000 MB<\/span>"]}, {"lv": "h", "q": "Sessions arrive at 50 per second and each lasts 120 s. How many connections are open at once?", "ans": "6000", "hint": "Little's Law.", "steps": ["L = λ × W.", "50 × 120.", "<span class=\"eq\">6000<\/span>"]}, {"lv": "h", "q": "With n users in a room each sending one message, how many receptions for n = 40?", "ans": "1600", "hint": "n squared.", "steps": ["Each of 40 messages.", "goes to 40 people.", "<span class=\"eq\">40 × 40 = 1600<\/span>"]}], "assign": [], "must": [["Module", "import { WebSocket } from 'k6/websockets'. The experimental path is deprecated."], ["Handlers", "onopen, onmessage (e.data), onclose, onerror, onping, onpong. Methods send, close, ping."], ["Iteration end", "Only when all sockets are closed and the event loop is empty. Always close."], ["Metrics", "ws_connecting, ws_session_duration, ws_sessions, ws_msgs_sent, ws_msgs_received, ws_ping."], ["Scale", "Many sockets per VU are possible. Watch fan out, memory per connection and file handle limits."]], "summary": "<p>k6/websockets opens long lived connections that send and receive messages in both directions. Close every socket, and judge the test by connect time and messages.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

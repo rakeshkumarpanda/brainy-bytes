@@ -1039,3 +1039,140 @@ const K6Z = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Protocols 9.1  A WebSocket session step by step: connect, open, messages both ways, close, metrics
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const box = (z, x, y, w, h, t, col) => { MLZ.rr(z.g, x, y, w, h, 8, { fill: CYP.tint(z, col, 0.2), stroke: z.col.line, w: 1 }); D.text(z.g, t, x + w / 2, y + h / 2 + 4, { a: 'center', s: 12, b: true, c: z.col.ink }); };
+  trace('k6ws', {
+    title: 'One WebSocket session, message by message',
+    sub: 'A VU opens one connection and keeps it. Messages can travel both ways at any time, unlike HTTP where every answer needs a question. Type a message and pick how many to send, then play.',
+    W: 660, H: 340,
+    params: [
+      { k: 'msg', label: 'Message the VU sends', type: 'text', v: 'one masala dosa please' },
+      { k: 'n', label: 'Messages to send', type: 'range', v: 2, min: 1, max: 4 },
+      { k: 'others', label: 'Other people in the chat', type: 'range', v: 1, min: 0, max: 3 }
+    ],
+    tips: [{ t: 'Play it and count the arrows.', play: true }, { t: 'Add more people: the VU also receives their messages.', set: { others: 3 }, play: true }],
+    frames(p) {
+      const ev = [{ d: 'up', t: 'HTTP GET /ws/chat, Upgrade: websocket', say: 'The VU starts with a normal HTTP request asking to upgrade the connection. The time until the server agrees is ws_connecting.' },
+        { d: 'down', t: '101 Switching Protocols', say: 'The server answers 101. From now on the same TCP connection carries WebSocket frames. onopen runs in the script.' },
+        { d: 'down', t: 'Welcome to the Bytes Cafe chat', say: 'The server can talk first. The welcome message arrives and onmessage runs. ws_msgs_received goes up by 1.' }];
+      for (let i = 0; i < p.n; i++) {
+        ev.push({ d: 'up', t: `${p.msg}${p.n > 1 ? ' #' + (i + 1) : ''}`, say: `The VU calls ws.send() and the message goes up the open connection.` });
+        ev.push({ d: 'down', t: `guest: ${p.msg}${p.n > 1 ? ' #' + (i + 1) : ''}`, say: 'The chat sends every message to everyone, including the sender, so the VU receives its own message back.' });
+      }
+      if (p.others) ev.push({ d: 'down', t: `${p.others} message${p.others > 1 ? 's' : ''} from other people`, say: `Other people in the room also write. The VU did not ask for these, but receives ${p.others} more. This is why WebSocket tests count messages, not requests.` });
+      ev.push({ d: 'up', t: 'close', say: 'The script calls ws.close(). onclose runs. The time from connect to close is ws_session_duration.' });
+      const sent = p.n, recv = 1 + p.n + p.others;
+      return ev.map((e, i) => ({ k: i, ev, sent, recv, fin: i === ev.length - 1, say: e.say }));
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, ev = f.ev, top = 52, gap = Math.min(24, 200 / ev.length), L = 120, R = z.W - 120;
+      box(z, 20, 10, 140, 32, 'k6 VU', 'purple'); box(z, z.W - 160, 10, 140, 32, 'Bytes Cafe chat', 'orange');
+      D.line(g, 90, 42, 90, top + ev.length * gap, c.ink2, 1, [3, 3]); D.line(g, z.W - 90, 42, z.W - 90, top + ev.length * gap, c.ink2, 1, [3, 3]);
+      ev.slice(0, f.k + 1).forEach((e, i) => {
+        const y = top + i * gap + 8, up = e.d === 'up', x1 = up ? 90 : z.W - 90, x2 = up ? z.W - 90 : 90;
+        D.line(g, x1, y, x2, y, up ? c.cv : c.orange, i === f.k ? 2.4 : 1.4);
+        g.beginPath(); g.fillStyle = up ? c.cv : c.orange; const s = up ? -1 : 1; g.moveTo(x2, y); g.lineTo(x2 + s * 8, y - 4); g.lineTo(x2 + s * 8, y + 4); g.fill();
+        D.text(g, e.t.length > 44 ? e.t.slice(0, 43) + '…' : e.t, z.W / 2, y - 3, { a: 'center', s: 11, c: c.ink });
+      });
+      if (f.fin) panel(z, 16, 276, z.W - 32, 56, `1 session, ${f.sent} sent by the script, ${f.recv} received`, 'k6 records ws_sessions, ws_msgs_sent and ws_msgs_received as Counters, and ws_connecting and ws_session_duration as Trends', 'purple');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Protocols 9.2  A gRPC call: load the .proto, connect, invoke, read the status
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const MENU = { 1: ['Masala Dosa', 120, true], 2: ['Paneer Wrap', 150, true], 3: ['Chicken Biryani', 220, false], 4: ['Veg Thali', 180, true], 5: ['Filter Coffee', 40, true], 6: ['Mango Lassi', 70, true] };
+  trace('k6grpc', {
+    title: 'Follow one gRPC call',
+    sub: 'gRPC sends small binary messages described by a .proto file. Pick the item id to ask for and play the four steps a k6 gRPC script goes through.',
+    W: 660, H: 320,
+    params: [{ k: 'id', label: 'Item id to ask for (1 to 6 exist)', type: 'range', v: 3, min: 1, max: 9 }],
+    tips: [{ t: 'Ask for item 3.', set: { id: 3 }, play: true }, { t: 'Ask for item 9, which does not exist.', set: { id: 9 }, play: true }],
+    frames(p) {
+      const it = MENU[p.id];
+      const steps = [
+        ['client.load()', 'init code', 'In init code, client.load([\'.\'], \'cafe.proto\') reads the contract: the Kitchen service and its GetItem method. It runs once per VU, before the test.'],
+        ['client.connect()', 'localhost:3334', 'In the iteration, connect opens an HTTP/2 connection. plaintext: true means no TLS, fine for a local practice server.'],
+        ['client.invoke()', `GetItem {id: ${p.id}}`, `invoke('cafe.Kitchen/GetItem', { id: ${p.id} }) turns the object into protobuf bytes and sends them. The time to the answer is grpc_req_duration.`],
+        [it ? 'StatusOK' : 'StatusNotFound', it ? `${it[0]}, Rs ${it[1]}` : 'no such item', it ? `The answer comes back as res.message with name, price and veg. res.status is grpc.StatusOK (0), so the check passes.` : 'gRPC does not use HTTP status codes like 404. res.status is grpc.StatusNotFound (5) and res.error.message says no such item. A check on StatusOK fails.']];
+      return steps.map((s, i) => ({ k: i, steps, ok: !!it, fin: i === 3, say: s[2] }));
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, w = 140, gap = (z.W - 32 - 4 * w) / 3;
+      f.steps.forEach((s, i) => {
+        const x = 16 + i * (w + gap), on = i <= f.k, col = i === 3 ? (f.ok ? 'green' : 'red') : 'purple';
+        MLZ.rr(g, x, 60, w, 90, 10, { fill: on ? CYP.tint(z, col, 0.22) : c.surf, stroke: c.line, w: 1.2 });
+        D.text(g, `${i + 1}`, x + 12, 80, { s: 12, b: true, c: c.ink2 });
+        D.text(g, s[0], x + w / 2, 104, { a: 'center', s: 12.5, b: true, c: on ? c.ink : c.ink2, mono: true });
+        D.text(g, s[1].length > 20 ? s[1].slice(0, 19) + '…' : s[1], x + w / 2, 128, { a: 'center', s: 11, c: c.ink2 });
+        if (i < 3) D.line(g, x + w + 4, 105, x + w + gap - 4, 105, on && i < f.k ? c.cv : c.line, 2);
+      });
+      D.text(g, 'init code', 16 + w / 2, 44, { a: 'center', s: 11, c: c.ink2 });
+      D.text(g, 'every iteration', 16 + w + gap + (2 * w + 2 * gap + w) / 2 - w / 2, 44, { a: 'center', s: 11, c: c.ink2 });
+      if (f.fin) panel(z, 16, 190, z.W - 32, 70, f.ok ? 'check status OK: passed' : 'check status OK: failed', f.ok ? 'grpc_req_duration gets one sample. gRPC errors are in res.status, not in http_req_failed.' : 'The call still finished and was timed. Always check res.status, because a gRPC error is not an exception.', f.ok ? 'green' : 'red');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Protocols 10.1  Web vitals on one page load, rated with the web.dev good and poor limits
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const LIM = { ttfb: [800, 1800], fcp: [1800, 3000], lcp: [2500, 4000], inp: [200, 500] };
+  const rate = (k, v) => v <= LIM[k][0] ? 'good' : v <= LIM[k][1] ? 'needs improvement' : 'poor';
+  const COL = { good: 'green', 'needs improvement': 'orange', poor: 'red' };
+  trace('k6vitals', {
+    title: 'What a browser VU measures on one page',
+    sub: 'Set how slow the server is, how much the page must download and draw, and how long a click handler takes. The trace walks through one page load and rates each web vital with the limits published on web.dev.',
+    W: 660, H: 330,
+    params: [
+      { k: 'srv', label: 'Server time to first byte (ms)', type: 'range', v: 300, min: 50, max: 2500, step: 50 },
+      { k: 'res', label: 'Download and draw the first text (ms)', type: 'range', v: 400, min: 50, max: 2500, step: 50 },
+      { k: 'big', label: 'Extra time for the largest image (ms)', type: 'range', v: 600, min: 0, max: 3000, step: 50 },
+      { k: 'js', label: 'Click handler work (ms)', type: 'range', v: 80, min: 10, max: 800, step: 10 }
+    ],
+    tips: [{ t: 'A healthy page.', set: { srv: 300, res: 400, big: 600, js: 80 }, play: true }, { t: 'A slow server makes every number worse.', set: { srv: 2000 }, play: true }, { t: 'Heavy JavaScript hurts only INP.', set: { srv: 300, js: 600 }, play: true }],
+    frames(p) {
+      const ttfb = p.srv, fcp = ttfb + p.res, lcp = fcp + p.big, inp = p.js + 16;
+      const V = { ttfb, fcp, lcp, inp };
+      return [
+        { k: 0, V, say: `page.goto() starts. The first byte arrives after ${ttfb} ms: browser_web_vital_ttfb, rated ${rate('ttfb', ttfb)}.` },
+        { k: 1, V, say: `The first text appears at ${fcp} ms: browser_web_vital_fcp, rated ${rate('fcp', fcp)}.` },
+        { k: 2, V, say: `The largest element, here the menu photo, appears at ${lcp} ms: browser_web_vital_lcp, rated ${rate('lcp', lcp)}. Google suggests judging the 75th percentile, so a threshold looks like p(75)<2500.` },
+        { k: 3, V, fin: true, say: `The VU clicks a button. The next frame is painted after about ${inp} ms: browser_web_vital_inp, rated ${rate('inp', inp)}. INP needs a real interaction, so a script that never clicks reports none.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, V = f.V, T = Math.max(V.lcp, 4000) * 1.05, X0 = 30, W = z.W - 60, X = t => X0 + t / T * W;
+      D.line(g, X0, 110, X0 + W, 110, c.ink2, 1.5);
+      for (let t = 0; t <= T; t += 1000) { D.line(g, X(t), 106, X(t), 114, c.ink2, 1); D.text(g, `${t / 1000}s`, X(t), 128, { a: 'center', s: 10.5, c: c.ink2 }); }
+      const marks = [['ttfb', 'TTFB', V.ttfb, 70], ['fcp', 'FCP', V.fcp, 48], ['lcp', 'LCP', V.lcp, 26]];
+      marks.slice(0, Math.min(3, f.k + 1)).forEach(([k, n, v, y]) => {
+        const col = c[COL[rate(k, v)]] || c.cv;
+        D.line(g, X(v), y + 6, X(v), 110, col, 2); g.beginPath(); g.fillStyle = col; g.arc(X(v), 110, 5, 0, 7); g.fill();
+        D.text(g, `${n} ${v} ms`, X(v), y, { a: X(v) > z.W - 90 ? 'right' : 'center', s: 11.5, b: true, c: col });
+      });
+      const rows = [['TTFB', 'ttfb', '≤ 800 ms'], ['FCP', 'fcp', '≤ 1.8 s'], ['LCP', 'lcp', '≤ 2.5 s'], ['INP', 'inp', '≤ 200 ms']];
+      rows.forEach(([n, k, good], i) => {
+        const on = i <= f.k, x = 16 + i * ((z.W - 32) / 4), w = (z.W - 32) / 4 - 8, r = rate(k, V[k]);
+        MLZ.rr(g, x, 150, w, 70, 10, { fill: on ? CYP.tint(z, COL[r], 0.2) : c.surf, stroke: c.line, w: 1 });
+        D.text(g, n, x + 10, 170, { s: 12.5, b: true, c: c.ink });
+        D.text(g, on ? `${V[k]} ms` : '...', x + 10, 190, { s: 12, c: c.ink, mono: true });
+        D.text(g, on ? r : `good ${good}`, x + 10, 210, { s: 10.5, c: c.ink2 });
+      });
+      if (f.fin) panel(z, 16, 236, z.W - 32, 76, 'CLS is the fifth vital', 'CLS counts unexpected layout jumps and has no unit. web.dev rates 0.1 or less as good. The cafe page reserves no space for late content, but nothing moves, so k6 reports 0.', 'purple');
+    }
+  });
+})();

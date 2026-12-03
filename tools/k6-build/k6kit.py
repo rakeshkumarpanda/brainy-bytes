@@ -149,6 +149,7 @@ def run(key, code, args, files, env, timeout=180, name='script.js'):
             open(p, 'w', encoding='utf-8').write(text.strip('\n') + '\n')
         e = dict(os.environ, K6_NO_USAGE_REPORT='true', NO_COLOR='1')
         e.setdefault('K6_BROWSER_EXECUTABLE_PATH', '/opt/pw-browsers/chromium')
+        e.setdefault('K6_BROWSER_ARGS', 'no-sandbox')  # the build container runs as root
         e.update(env or {})
         cmd = [K6, 'run', '--no-color', *(args.split() if args else []), name]
         print(f'  k6 run {key} ...', flush=True)

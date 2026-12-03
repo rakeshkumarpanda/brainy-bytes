@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gRPC: fast calls between services · Performance Testing with k6</title>
+<meta name="description" content="k6 gRPC, k6/net/grpc, protobuf, .proto, client.invoke, grpc.StatusOK, grpc_req_duration, gRPC load test, reflection, grpc.Stream, microservices">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=proto">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 9: Beyond HTTP</span><span>›</span><span>gRPC</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 9 · Topic 2 of 2 · Advanced</div>
+    <h1>gRPC: fast calls between services</h1>
+    <p class="lead">Load test gRPC services with k6/net/grpc: load a .proto, connect, invoke methods, read gRPC status codes, reuse connections under load, threshold grpc_req_duration, and know the stream, reflection and health check APIs.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-grpc" data-topic="cheatsheet" data-h="k6-grpc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">gRPC: a strict, fast menu card</span></a></li><li><a href="#first" data-l="first"><span class="n">2</span><span class="t">Your first gRPC test</span></a></li><li><a href="#errors" data-l="errors"><span class="n">3</span><span class="t">gRPC errors are status codes, not exceptions</span></a></li><li><a href="#load" data-l="load"><span class="n">4</span><span class="t">Putting gRPC under load</span></a></li><li><a href="#stream" data-l="stream"><span class="n">5</span><span class="t">Streams and health checks</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>gRPC: a strict, fast menu card</h2>
+<div class="vt-talk" hidden>Imagine every waiter and cook in a big kitchen agreed on one printed order slip. Every slip has the same boxes in the same places, so nobody has to read handwriting. That is gRPC. A .proto file is the slip. It lists the services, the methods and the exact fields of each message. Messages travel as small binary bundles over HTTP/2, which makes gRPC popular between microservices inside companies such as payment systems and ride hailing apps, where thousands of internal calls happen for every tap on a phone.</div>
+<div class="se-snip k6-conf" data-lang="protobuf"><div class="se-fname">cafe.proto: the contract for the Bytes Cafe Kitchen</div><pre class="cc-src se-hl" data-hl="protobuf">syntax = &quot;proto3&quot;;
+
+package cafe;
+
+// The Bytes Cafe kitchen over gRPC, used by the gRPC chapter of the k6 subject.
+service Kitchen {
+  rpc GetItem (ItemRequest) returns (Item);
+  rpc PlaceOrder (OrderRequest) returns (Order);
+}
+
+message ItemRequest {
+  int32 id = 1;
+}
+
+message Item {
+  int32 id = 1;
+  string name = 2;
+  int32 price = 3;
+  bool veg = 4;
+}
+
+message OrderRequest {
+  int32 item_id = 1;
+  int32 qty = 2;
+}
+
+message Order {
+  int32 id = 1;
+  string item = 2;
+  int32 qty = 3;
+  int32 total = 4;
+}</pre></div>
+<div class="cvz" data-viz="k6grpc"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Your first gRPC test</h2>
+<div class="vt-talk" hidden>A k6 gRPC script has four parts. Load the .proto file in init code, so it is read once per VU. Connect to the server in the iteration. Invoke a method with a plain JavaScript object, which k6 turns into protobuf bytes. Check the status and the message. Note the method name has the form package.Service/Method.</div>
+<div class="se-tri se-solo k6-ex" data-k="grpc-first"><div class="cc-bar se-bar"><span class="lbl">Ask the Kitchen for item 3</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/grpc-first.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">cafe.proto</div><pre class="cc-src se-src"><span class="ln">syntax = &quot;proto3&quot;;</span><span class="ln"> </span><span class="ln">package cafe;</span><span class="ln"> </span><span class="ln">// The Bytes Cafe kitchen over gRPC, used by the gRPC chapter of the k6 subject.</span><span class="ln">service Kitchen {</span><span class="ln">  rpc GetItem (ItemRequest) returns (Item);</span><span class="ln">  rpc PlaceOrder (OrderRequest) returns (Order);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message ItemRequest {</span><span class="ln">  int32 id = 1;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Item {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string name = 2;</span><span class="ln">  int32 price = 3;</span><span class="ln">  bool veg = 4;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message OrderRequest {</span><span class="ln">  int32 item_id = 1;</span><span class="ln">  int32 qty = 2;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Order {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string item = 2;</span><span class="ln">  int32 qty = 3;</span><span class="ln">  int32 total = 4;</span><span class="ln">}</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import grpc from &#x27;k6/net/grpc&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">const client = new grpc.Client();</span><span class="ln" data-n="5">client.load([&#x27;.&#x27;], &#x27;cafe.proto&#x27;);</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="8">  client.connect(&#x27;localhost:3334&#x27;, { plaintext: true });</span><span class="ln">  const res = client.invoke(&#x27;cafe.Kitchen/GetItem&#x27;, { id: 3 });</span><span class="ln">  check(res, {</span><span class="ln">    &#x27;status is OK&#x27;: (r) =&gt; r &amp;&amp; r.status === grpc.StatusOK,</span><span class="ln">    &#x27;it is biryani&#x27;: (r) =&gt; r &amp;&amp; r.message.name === &#x27;Chicken Biryani&#x27;,</span><span class="ln">  });</span><span class="ln">  console.log(JSON.stringify(res.message));</span><span class="ln" data-n="15">  client.close();</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="5">init code: read the contract once</li><li data-n="8">no TLS on the practice server</li><li data-n="15">hang up at the end of the iteration</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations for each of 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 2       184.088885/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ status is OK
+    ✓ it is biryani
+
+    EXECUTION
+    iteration_duration...: avg=10.66ms min=10.66ms med=10.66ms max=10.66ms p(90)=10.66ms p(95)=10.66ms
+    iterations...........: 1     92.044442/s
+
+    NETWORK
+    data_received........: 212 B 20 kB/s
+    data_sent............: 243 B 22 kB/s
+
+    GRPC
+    grpc_req_duration....: avg=7.79ms  min=7.79ms  med=7.79ms  max=7.79ms  p(90)=7.79ms  p(95)=7.79ms
+
+time=&quot;2026-12-03T20:20:41Z&quot; level=info msg=&quot;{\&quot;id\&quot;:3,\&quot;name\&quot;:\&quot;Chicken Biryani\&quot;,\&quot;price\&quot;:220,\&quot;veg\&quot;:false}&quot; source=console</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>gRPC errors are status codes, not exceptions</h2>
+<div class="vt-talk" hidden>In HTTP a missing page is a 404. gRPC has its own list of status codes. NotFound is 5, Unavailable is 14, DeadlineExceeded is 4. A failed call does not throw an error in k6. The response comes back with res.status set to the code and res.error holding the message. So every gRPC test must check the status, otherwise a stream of errors looks like a fast success.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Constant</th><th>Code</th><th>Typical cause</th></tr></thead><tbody><tr><td>grpc.StatusOK</td><td>0</td><td>success</td></tr><tr><td>grpc.StatusInvalidArgument</td><td>3</td><td>a bad field in the request</td></tr><tr><td>grpc.StatusDeadlineExceeded</td><td>4</td><td>the call took longer than its timeout</td></tr><tr><td>grpc.StatusNotFound</td><td>5</td><td>the item does not exist</td></tr><tr><td>grpc.StatusUnavailable</td><td>14</td><td>the server is down or overloaded, often worth a retry with backoff</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="grpc-err"><div class="cc-bar se-bar"><span class="lbl">Ask for item 99 and place a bad order</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/grpc-err.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">cafe.proto</div><pre class="cc-src se-src"><span class="ln">syntax = &quot;proto3&quot;;</span><span class="ln"> </span><span class="ln">package cafe;</span><span class="ln"> </span><span class="ln">// The Bytes Cafe kitchen over gRPC, used by the gRPC chapter of the k6 subject.</span><span class="ln">service Kitchen {</span><span class="ln">  rpc GetItem (ItemRequest) returns (Item);</span><span class="ln">  rpc PlaceOrder (OrderRequest) returns (Order);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message ItemRequest {</span><span class="ln">  int32 id = 1;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Item {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string name = 2;</span><span class="ln">  int32 price = 3;</span><span class="ln">  bool veg = 4;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message OrderRequest {</span><span class="ln">  int32 item_id = 1;</span><span class="ln">  int32 qty = 2;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Order {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string item = 2;</span><span class="ln">  int32 qty = 3;</span><span class="ln">  int32 total = 4;</span><span class="ln">}</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import grpc from &#x27;k6/net/grpc&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">const client = new grpc.Client();</span><span class="ln">client.load([&#x27;.&#x27;], &#x27;cafe.proto&#x27;);</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  client.connect(&#x27;localhost:3334&#x27;, { plaintext: true });</span><span class="ln"> </span><span class="ln">  const missing = client.invoke(&#x27;cafe.Kitchen/GetItem&#x27;, { id: 99 });</span><span class="ln">  check(missing, { &#x27;item 99 is NotFound&#x27;: (r) =&gt; r.status === grpc.StatusNotFound });</span><span class="ln">  console.log(`GetItem 99: status ${missing.status}, ${missing.error.message}`);</span><span class="ln"> </span><span class="ln" data-n="14">  const order = client.invoke(&#x27;cafe.Kitchen/PlaceOrder&#x27;, { item_id: 0, qty: 2 });</span><span class="ln" data-n="15">  check(order, { &#x27;order accepted&#x27;: (r) =&gt; r.status === grpc.StatusOK });</span><span class="ln">  console.log(`PlaceOrder: status ${order.status}, ${order.error.message}`);</span><span class="ln">  client.close();</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="14">item 0 is invalid</li><li data-n="15">this check fails</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations for each of 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 2      253.240337/s
+    checks_succeeded...: 50.00% 1 out of 2
+    checks_failed......: 50.00% 1 out of 2
+
+    ✓ item 99 is NotFound
+    ✗ order accepted
+      ↳  0% — ✓ 0 / ✗ 1
+
+    EXECUTION
+    iteration_duration...: avg=7.6ms  min=7.6ms  med=7.6ms  max=7.6ms  p(90)=7.6ms  p(95)=7.6ms
+    iterations...........: 1     126.620168/s
+
+    NETWORK
+    data_received........: 193 B 24 kB/s
+    data_sent............: 265 B 34 kB/s
+
+    GRPC
+    grpc_req_duration....: avg=2.45ms min=2.44ms med=2.45ms max=2.46ms p(90)=2.46ms p(95)=2.46ms
+
+time=&quot;2026-12-03T20:20:41Z&quot; level=info msg=&quot;GetItem 99: status NotFound, no such item&quot; source=console
+time=&quot;2026-12-03T20:20:41Z&quot; level=info msg=&quot;PlaceOrder: status InvalidArgument, item_id must be 1 to 6&quot; source=console</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="load" data-l="load" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Putting gRPC under load</h2>
+<div class="vt-talk" hidden>Connecting is costly, so a real client keeps one connection open and sends many calls over it. In k6 you can connect only in the first iteration of each VU and reuse the connection. The timing metric is grpc_req_duration, and you can put thresholds on it the same way as on http_req_duration.</div>
+<div class="se-tri se-solo k6-ex" data-k="grpc-load"><div class="cc-bar se-bar"><span class="lbl">Reuse one connection per VU, with thresholds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/grpc-load.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">cafe.proto</div><pre class="cc-src se-src"><span class="ln">syntax = &quot;proto3&quot;;</span><span class="ln"> </span><span class="ln">package cafe;</span><span class="ln"> </span><span class="ln">// The Bytes Cafe kitchen over gRPC, used by the gRPC chapter of the k6 subject.</span><span class="ln">service Kitchen {</span><span class="ln">  rpc GetItem (ItemRequest) returns (Item);</span><span class="ln">  rpc PlaceOrder (OrderRequest) returns (Order);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message ItemRequest {</span><span class="ln">  int32 id = 1;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Item {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string name = 2;</span><span class="ln">  int32 price = 3;</span><span class="ln">  bool veg = 4;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message OrderRequest {</span><span class="ln">  int32 item_id = 1;</span><span class="ln">  int32 qty = 2;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">message Order {</span><span class="ln">  int32 id = 1;</span><span class="ln">  string item = 2;</span><span class="ln">  int32 qty = 3;</span><span class="ln">  int32 total = 4;</span><span class="ln">}</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import grpc from &#x27;k6/net/grpc&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">const client = new grpc.Client();</span><span class="ln">client.load([&#x27;.&#x27;], &#x27;cafe.proto&#x27;);</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 5,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln">    grpc_req_duration: [&#x27;p(95)&lt;50&#x27;],</span><span class="ln">    checks: [&#x27;rate&gt;0.99&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="18">  if (exec.vu.iterationInScenario === 0) {</span><span class="ln">    client.connect(&#x27;localhost:3334&#x27;, { plaintext: true, timeout: &#x27;5s&#x27; });</span><span class="ln">  }</span><span class="ln">  const res = client.invoke(&#x27;cafe.Kitchen/PlaceOrder&#x27;, { item_id: 1 + (__ITER % 6), qty: 1 });</span><span class="ln">  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === grpc.StatusOK });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="18">connect once per VU</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    checks
+    ✓ &#x27;rate&gt;0.99&#x27; rate=100.00%
+
+    grpc_req_duration
+    ✓ &#x27;p(95)&lt;50&#x27; p(95)=32.42ms
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 475     157.646164/s
+    checks_succeeded...: 100.00% 475 out of 475
+    checks_failed......: 0.00%   0 out of 475
+
+    ✓ order placed
+
+    EXECUTION
+    iteration_duration...: avg=31.69ms min=30ms    med=31.71ms max=40.06ms p(90)=32.35ms p(95)=32.62ms
+    iterations...........: 475   157.646164/s
+    vus..................: 5     min=5        max=5
+    vus_max..............: 5     min=5        max=5
+
+    NETWORK
+    data_received........: 38 kB 13 kB/s
+    data_sent............: 36 kB 12 kB/s
+
+    GRPC
+    grpc_req_duration....: avg=31.5ms  min=29.88ms med=31.54ms max=39.95ms p(90)=32.2ms  p(95)=32.42ms</pre></div></div>
+<details class="deep"><summary>Going deeper: server reflection and protosets</summary><div class="deep-b"><p>If you do not have the .proto file, a server with gRPC reflection switched on can describe itself. Connect with reflect: true and skip client.load. Large companies often ship a compiled protoset file instead, loaded with client.loadProtoset(). Both lead to the same invoke calls. Keep the .proto in version control next to the test so the test fails loudly when the contract changes.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stream" data-l="stream" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Streams and health checks</h2>
+<div class="vt-talk" hidden>Some gRPC methods are streams. The client, the server or both send many messages over one call, for example a stream of live driver locations. k6 supports streams with grpc.Stream, which has on to listen, write to send and end to finish. The practice Kitchen only has single calls, so here is the shape from the docs to run against your own streaming service.</div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">stream.js: a client stream to a service you own (run on your own computer)</div><pre class="cc-src se-hl" data-hl="javascript">import grpc from &#x27;k6/net/grpc&#x27;;
+
+const client = new grpc.Client();
+client.load([&#x27;.&#x27;], &#x27;route_guide.proto&#x27;);
+
+export default () =&gt; {
+  client.connect(&#x27;localhost:10000&#x27;, { plaintext: true });
+  const stream = new grpc.Stream(client, &#x27;main.RouteGuide/RecordRoute&#x27;);
+
+  stream.on(&#x27;data&#x27;, (summary) =&gt; console.log(&#x27;route summary&#x27;, JSON.stringify(summary)));
+  stream.on(&#x27;end&#x27;, () =&gt; client.close());
+
+  stream.write({ latitude: 406109563, longitude: -742186778 });
+  stream.write({ latitude: 407838351, longitude: -746143763 });
+  stream.end();
+};</pre></div>
+<div class="walk"><div class="walk-h"><span>Other gRPC tools in k6</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>client.healthCheck() calls the standard gRPC health checking service.</li><li>client.asyncInvoke() returns a promise, for async functions.</li><li>Request params take metadata (headers), tags and a timeout.</li><li>Stream metrics: grpc_streams, grpc_streams_msgs_sent and grpc_streams_msgs_received.</li><li>For TLS, leave plaintext off and pass tls with cert, key and cacerts if mutual TLS is needed.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Load a .proto, connect, invoke one method and check StatusOK.</p></div><div class="ld-p" data-ld="college" hidden><p>Check error codes, reuse one connection per VU and set thresholds on grpc_req_duration.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use reflection or protosets, metadata, TLS and streams.</p></div><div class="ld-p" data-ld="research" hidden><p>Model service to service traffic for a whole microservice chain and find which hop adds the most time.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Load</b> the .proto in init code with client.load([dirs], file), or use reflect: true.</li><li><b>Connect</b> with client.connect(host:port, { plaintext }) once per VU, then <b>invoke</b>(&#39;pkg.Service/Method&#39;, object).</li><li><b>Status</b>: errors come back in res.status and res.error. Always check grpc.StatusOK.</li><li><b>Metrics</b>: grpc_req_duration for calls, grpc_streams and stream message counters for streams.</li><li><b>Streams</b>: new grpc.Stream(client, method), on, write, end.</li></ol><p class="rc-next"><b>Next:</b> Protocols 9.3: more protocols through official extensions.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-websockets.html" data-topic="k6-websockets"><small>Previous topic</small><b>WebSockets</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-grpc", "topic": "k6-grpc", "subject": "k6", "title": "gRPC: fast calls between services", "codes": {}, "quiz": [{"lv": "e", "q": "What does a .proto file describe?", "o": ["The test load", "Services, methods and message fields", "The server CPU", "HTML pages"], "a": 1, "hint": "The contract.", "why": "Both sides agree on it."}, {"lv": "e", "q": "Which module tests gRPC?", "o": ["k6/http", "k6/net/grpc", "k6/websockets", "k6/x/grpc"], "a": 1, "hint": "net.", "why": "It is built in."}, {"lv": "e", "q": "Where should client.load() run?", "o": ["In the default function", "In init code", "In teardown", "Anywhere"], "a": 1, "hint": "Once per VU.", "why": "Reading files is only allowed in init code."}, {"lv": "m", "q": "How is the method named in invoke?", "o": ["GetItem", "/api/GetItem", "package.Service/Method, for example cafe.Kitchen/GetItem", "GET GetItem"], "a": 2, "hint": "Full name.", "why": "Package, service, method."}, {"lv": "m", "q": "A gRPC call returns NotFound. What does k6 do?", "o": ["Throws an exception", "Returns a response with res.status 5 and res.error", "Retries", "Counts http_req_failed"], "a": 1, "hint": "Status, not exception.", "why": "So check the status."}, {"lv": "m", "q": "What does plaintext: true mean?", "o": ["Send text messages", "Connect without TLS", "Use JSON", "Skip the .proto"], "a": 1, "hint": "Insecure.", "why": "The default is false, which means TLS."}, {"lv": "m", "q": "Which metric times gRPC calls?", "o": ["http_req_duration", "grpc_req_duration", "iteration_duration", "grpc_streams"], "a": 1, "hint": "grpc.", "why": "A Trend."}, {"lv": "h", "q": "Why connect only on the first iteration of each VU?", "o": ["It is required", "Real clients reuse a connection, and connecting every time adds cost the real system would not see", "To save memory in k6 only", "It makes errors go away"], "a": 1, "hint": "Realism.", "why": "Use exec.vu.iterationInScenario === 0."}, {"lv": "h", "q": "You have no .proto file but the server supports reflection. What do you do?", "o": ["Give up", "Connect with reflect: true and skip client.load", "Use k6/http", "Write the proto by guessing"], "a": 1, "hint": "Reflection.", "why": "The server describes itself."}, {"lv": "x", "q": "Interview: how do you load test a chain of gRPC microservices?", "o": ["Only test the front door", "Test each service on its own with k6/net/grpc and thresholds per method, then the full chain, tagging calls, checking status codes and correlating with tracing to find the slow hop", "Use HTTP instead", "One VU per service"], "a": 1, "hint": "Each hop, then the chain.", "why": "Tracing shows where time goes."}], "calc": [{"lv": "e", "q": "A gRPC test makes 1,200 calls in 60 s. Calls per second?", "ans": "20", "hint": "Divide.", "steps": ["1200 calls.", "÷ 60 s.", "<span class=\"eq\">20 per second<\/span>"]}, {"lv": "e", "q": "1,000 calls, 12 had StatusUnavailable. Error rate in percent?", "ans": "1.2", "hint": "Share.", "steps": ["12 ÷ 1000.", "= 0.012.", "<span class=\"eq\">1.2%<\/span>"]}, {"lv": "m", "q": "Connecting takes 30 ms and a call takes 5 ms. A VU makes 100 calls, connecting every time. Total ms?", "ans": "3500", "hint": "Each call pays both.", "steps": ["35 ms per call.", "× 100.", "<span class=\"eq\">3500 ms<\/span>"]}, {"lv": "m", "q": "Same VU connects once and makes 100 calls. Total ms?", "ans": "530", "hint": "One connect.", "steps": ["30 ms once.", "100 × 5 = 500 ms.", "<span class=\"eq\">530 ms<\/span>"]}, {"lv": "h", "q": "A tap calls 4 services in a row: 12, 30, 8 and 50 ms. Which share of the total is the slowest hop, in percent?", "ans": "50", "hint": "Slowest ÷ total.", "steps": ["Total 12 + 30 + 8 + 50 = 100 ms.", "Slowest is 50 ms.", "<span class=\"eq\">50%<\/span>"]}, {"lv": "h", "q": "6 cooks, each order takes 60 ms in the kitchen. Most orders per second?", "ans": "100", "hint": "Cooks ÷ time.", "steps": ["1 ÷ 0.06 ≈ 16.7 per cook.", "× 6.", "<span class=\"eq\">100 per second<\/span>"]}], "assign": [], "must": [["Setup", "In init code: const client = new grpc.Client(), then client.load(['.'], 'cafe.proto')."], ["Call", "client.connect('host:port', { plaintext: true }), then client.invoke('pkg.Service/Method', {...})."], ["Status", "Errors are in res.status and res.error, never thrown. Check grpc.StatusOK."], ["Metrics", "grpc_req_duration. Streams: grpc_streams, grpc_streams_msgs_sent, grpc_streams_msgs_received."], ["Load", "Connect once per VU, reflect: true without a .proto, grpc.Stream for streaming methods."]], "summary": "<p>k6/net/grpc loads a .proto contract, connects over HTTP/2 and invokes methods with plain objects. Errors arrive as status codes, so always check res.status.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
