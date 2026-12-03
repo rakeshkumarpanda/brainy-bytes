@@ -14195,6 +14195,23 @@ function rsAbsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-closures", title: "Closures: functions that capture", emoji: "2.5", page: "content/rust/rs-closures.html",
+        summary: "Closures, capture modes, Fn traits, passing and returning closures.",
+        keywords: ["closure", "move", "Fn", "FnMut", "FnOnce", "capture"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Closures: functions that remember", emoji: "", group: "Lesson", keywords: ["closure", "anonymous function", "capture", "unwrap_or_else"] },
+        { id: "syntax", title: "Closure syntax and type inference", emoji: "", group: "Lesson", keywords: ["closure syntax", "|x|", "type inference", "E0308"] },
+        { id: "capture", title: "Three ways to capture", emoji: "", group: "Lesson", keywords: ["capture", "borrow", "mutable borrow", "move", "move closure", "thread::spawn", "E0373"] },
+        { id: "fntraits", title: "Fn, FnMut and FnOnce", emoji: "", group: "Lesson", keywords: ["Fn", "FnMut", "FnOnce", "sort_by_key", "E0507"] },
+        { id: "pass", title: "Passing and returning closures", emoji: "", group: "Lesson", keywords: ["impl Fn", "Box<dyn Fn>", "fn pointer", "return closure", "make_adder"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

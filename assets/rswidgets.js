@@ -1139,3 +1139,67 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.5  Closures: how a closure captures each variable decides Fn, FnMut or FnOnce
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  const BODY = {
+    read: { code: 'println!("{list:?}")', cap: '&list', tr: 'Fn', why: 'It only reads list, so it captures a shared reference.' },
+    push: { code: 'list.push(7)', cap: '&mut list', tr: 'FnMut', why: 'It changes list, so it captures a mutable reference.' },
+    drop: { code: 'drop(list)', cap: 'list (moved)', tr: 'FnOnce', why: 'It gives list away, so it must own it, and can run only once.' },
+    len: { code: 'list.len()', cap: '&list', tr: 'Fn', why: 'len only needs to read.' }
+  };
+  trace('rsclos', {
+    title: 'What does this closure capture?',
+    sub: 'Pick what the closure body does with list, whether it is a move closure, and what main does with list afterwards. Step through to see the capture, the trait the closure gets, and whether main may still use list.',
+    W: 660, H: 380,
+    params: [
+      { k: 'body', label: 'Closure body', type: 'select', v: 'push', opts: [['read', 'println!("{list:?}")  reads'], ['len', 'list.len()  reads'], ['push', 'list.push(7)  changes'], ['drop', 'drop(list)  consumes']] },
+      { k: 'mv', label: 'Write move before the closure', type: 'check', v: false },
+      { k: 'calls', label: 'How many times main calls it', type: 'range', v: 2, min: 1, max: 3 },
+      { k: 'after', label: 'Print list after the calls', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'A closure that changes list borrows it mutably until its last call.', set: { body: 'push', mv: false, calls: 2, after: true }, play: true },
+      { t: 'move takes ownership: printing list later fails with E0382.', set: { body: 'read', mv: true, calls: 1, after: true }, play: true },
+      { t: 'A closure that drops list can only be called once: E0382 on the second call.', set: { body: 'drop', mv: false, calls: 2, after: false }, play: true }
+    ],
+    frames(p) {
+      const b = BODY[p.body], n = +p.calls, owns = p.mv || p.body === 'drop';
+      const cap = owns ? 'list (moved)' : b.cap;
+      const fr = [{ l: 0, say: 'let mut list = vec![1, 2, 3]; main owns the Vec.' }];
+      fr.push({ l: 1, cap, tr: b.tr, say: `The closure is made. ${b.why}${p.mv && p.body !== 'drop' ? ' But move forces it to take ownership of list anyway, even though the body would not need it.' : ''} Capture: ${cap}. Trait: ${b.tr}.` });
+      let lst = [1, 2, 3];
+      for (let i = 0; i < n; i++) {
+        if (p.body === 'drop' && i === 1) { fr.push({ l: 2 + i, cap, tr: b.tr, bad: true, end: true, say: 'error[E0382]: use of moved value: the closure. Its first call moved list out (into drop), so the closure itself was consumed. An FnOnce closure can be called only once.' }); return fr; }
+        if (p.body === 'push') lst = lst.concat(7);
+        fr.push({ l: 2 + i, cap, tr: b.tr, lst: p.body === 'drop' ? null : [...lst], say: `Call ${i + 1}: ${p.body === 'push' ? `list.push(7) runs, list is now [${lst.join(', ')}]` : p.body === 'drop' ? 'drop(list) frees the Vec' : p.body === 'len' ? `list.len() gives ${lst.length}` : `prints [${lst.join(', ')}]`}.` });
+      }
+      if (p.after) {
+        if (owns) { fr.push({ l: 5, cap, tr: b.tr, bad: true, end: true, say: 'error[E0382]: borrow of moved value: list. The closure took ownership, so main no longer has list.' }); return fr; }
+        fr.push({ l: 5, cap, tr: b.tr, lst: [...lst], say: `The closure’s borrow ended at its last call, so main can use list again: [${lst.join(', ')}].` });
+      }
+      fr.push({ l: 6, cap, tr: b.tr, end: true, lst: owns ? null : [...lst], say: `It compiles. The closure is ${b.tr}${b.tr === 'Fn' ? ', which also counts as FnMut and FnOnce' : b.tr === 'FnMut' ? ', which also counts as FnOnce' : ''}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p, b = BODY[p.body], n = +p.calls;
+      const src = ['let mut list = vec![1, 2, 3];', `let ${p.body === 'push' ? 'mut ' : ''}f = ${p.mv ? 'move ' : ''}|| ${b.code};`, ...[0, 1, 2].map(i => i < n ? 'f();' : ''), p.after ? 'println!("{list:?}");' : '', '// end of main'];
+      codePanel(z, 16, 14, 330, src, f.l, { bad: f.bad ? f.l : -1 });
+      if (f.cap) {
+        MLZ.box(z, 370, 24, 270, 34, `captures: ${f.cap}`, { mono: true, fill: CYP.tint(z, 'purple', 0.2) });
+        ['Fn', 'FnMut', 'FnOnce'].forEach((t, i) => {
+          const has = ['Fn', 'FnMut', 'FnOnce'].indexOf(f.tr) <= i;
+          MLZ.box(z, 370 + i * 92, 72, 84, 30, t, { b: true, mono: true, fill: t === f.tr ? CYP.tint(z, 'green', 0.45) : has ? CYP.tint(z, 'green', 0.15) : c.surf });
+        });
+        D.text(z.g, 'Fn can be used where FnMut or FnOnce is asked for', 370, 120, { s: 10.5, c: c.ink2 });
+      }
+      if (f.lst !== undefined) MLZ.box(z, 370, 140, 270, 34, f.lst ? `list = [${f.lst.join(', ')}]` : 'list was moved', { mono: true, fill: f.lst ? c.surf : CYP.tint(z, 'orange', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0382]: use of moved value' : 'Compiles', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

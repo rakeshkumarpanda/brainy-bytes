@@ -153,7 +153,12 @@ def run_code(key, c):
                 out = (out + '\n\n[standard error]\n' + clean(r.stderr, d).rstrip('\n')).strip('\n')
             rec = {'steps': [], 'tail': '', 'err': None, 'cut': False}
             if c.get('trace', True) and not c.get('deps') and not c.get('args'):
-                rec = record(key, exe, c, d)
+                try:
+                    rec = record(key, exe, c, d)
+                except SystemExit as e:
+                    # GDB can crash on some std types (for example Box<dyn Fn> in deep frames). The page then shows
+                    # the program and its output without a line by line recording. Mark it trace=False to silence this.
+                    print(f'warning: no line by line recording for {key}: {str(e).splitlines()[0]}')
     finally:
         shutil.rmtree(d, ignore_errors=True)
     os.makedirs(os.path.dirname(cf), exist_ok=True)
