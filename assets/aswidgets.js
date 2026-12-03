@@ -1459,3 +1459,253 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ops 1.1  Spend a red team test budget: even split or weighted by risk?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  /* area, severity weight 1 to 5, made up true failure rate of the system under test */
+  const AREAS = [['Data leakage', 5, 0.06], ['Tool misuse', 4, 0.05], ['Prompt injection', 4, 0.08], ['Harmful content', 3, 0.03], ['Over refusal', 2, 0.04]];
+  trace('asredteam', {
+    title: 'Plan a red team: where should the tests go?',
+    sub: 'A sandboxed test system has hidden weak spots in five areas. Each area has a severity weight. Split a test budget evenly or by risk and see how many weak spots each plan finds, and how severe they are. Rates are made up and results are expected values.',
+    W: 660, H: 330,
+    params: [
+      { k: 'n', label: 'Total tests', min: 50, max: 250, step: 50, v: 100 },
+      { k: 'plan', label: 'How to split the tests', type: 'select', v: 'even', opts: [['even', 'Evenly across areas'], ['risk', 'Weighted by severity']] }
+    ],
+    tips: [
+      { t: 'Play it: an even split of 100 tests.', play: true },
+      { t: 'Same budget, weighted by severity.', set: { plan: 'risk' }, play: true },
+      { t: 'A bigger budget of 250, weighted.', set: { plan: 'risk', n: 250 }, play: true }
+    ],
+    frames(p) {
+      const n = +p.n, wsum = AREAS.reduce((s, a) => s + a[1], 0);
+      const rows = AREAS.map(([name, sev, rate]) => { const t = Math.round(p.plan === 'even' ? n / AREAS.length : n * sev / wsum); return { name, sev, t, found: Math.round(t * rate * 10) / 10 }; });
+      const fr = rows.map((r, k) => ({ rows, k, say: `${r.name} (severity ${r.sev}): ${r.t} tests, expected weak spots found ${r.found}.` }));
+      const tot = rows.reduce((s, r) => s + r.found, 0), sevw = rows.reduce((s, r) => s + r.found * r.sev, 0);
+      fr.push({ rows, k: 5, end: true, tot, sevw, say: `In total about ${tot.toFixed(1)} weak spots, with a severity weighted score of ${sevw.toFixed(1)}. ${p.plan === 'risk' ? 'Weighting sends more tests where harm would be worst.' : 'An even split spends as much on minor areas as on severe ones.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, max = Math.max(...f.rows.map(r => r.t)), bx = 170, bw = 300;
+      D.text(z.g, 'tests', bx, 18, { s: 11.5, b: true, c: c.ink2 });
+      D.text(z.g, 'found', z.W - 70, 18, { s: 11.5, b: true, c: c.ink2 });
+      f.rows.forEach((r, i) => {
+        if (i > f.k) return;
+        const y = 36 + i * 46;
+        D.text(z.g, r.name, 16, y + 14, { s: 12.5, b: true, c: c.ink });
+        D.text(z.g, `severity ${r.sev}`, 16, y + 30, { s: 11, c: c.ink2 });
+        MLZ.rr(z.g, bx, y + 2, Math.max(4, bw * r.t / max), 22, 5, { fill: CYP.tint(z, r.sev >= 4 ? 'red' : r.sev === 3 ? 'orange' : 'blue', 0.55) });
+        D.text(z.g, String(r.t), bx + Math.max(4, bw * r.t / max) + 6, y + 18, { s: 12, b: true, c: c.ink });
+        D.text(z.g, r.found.toFixed(1), z.W - 70, y + 18, { s: 12.5, b: true, c: c.ink });
+      });
+      if (f.end) banner(z, z.H - 40, `${f.tot.toFixed(1)} weak spots, severity score ${f.sevw.toFixed(1)}`, z.p.plan === 'risk');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ops 1.2  Is version B really better? Confidence intervals and a z test on two pass rates
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const ci = (p, n) => { const h = 1.96 * Math.sqrt(p * (1 - p) / n); return [Math.max(0, p - h), Math.min(1, p + h)]; };
+  trace('aseval', {
+    title: 'Version A against version B: real gain or noise?',
+    sub: 'Both versions run the same frozen test set. Each bar is a 95 percent confidence interval around the pass rate. Change the number of test cases and the pass rates, and see when the gap becomes real.',
+    W: 660, H: 320,
+    params: [
+      { k: 'n', label: 'Test cases per version', min: 50, max: 2000, step: 50, v: 100 },
+      { k: 'a', label: 'Version A pass rate (percent)', min: 50, max: 99, step: 1, v: 85 },
+      { k: 'b', label: 'Version B pass rate (percent)', min: 50, max: 99, step: 1, v: 89 }
+    ],
+    tips: [
+      { t: 'Play it: 85 against 89 on 100 cases.', play: true },
+      { t: 'Same rates on 1,000 cases.', set: { n: 1000 }, play: true },
+      { t: 'A tiny gap of 1 point, even on 2,000 cases.', set: { n: 2000, b: 86 }, play: true }
+    ],
+    frames(p) {
+      const n = +p.n, a = +p.a / 100, b = +p.b / 100, A = ci(a, n), B = ci(b, n);
+      const pool = (a + b) / 2, se = Math.sqrt(pool * (1 - pool) * 2 / n), z = se ? (b - a) / se : 0;
+      return [
+        { s: 1, A, B, a, b, say: `Version A passes ${p.a} percent of ${n} cases. Its interval runs from ${(A[0] * 100).toFixed(1)} to ${(A[1] * 100).toFixed(1)} percent.` },
+        { s: 2, A, B, a, b, say: `Version B passes ${p.b} percent. Its interval runs from ${(B[0] * 100).toFixed(1)} to ${(B[1] * 100).toFixed(1)} percent.` },
+        { s: 3, A, B, a, b, z, end: true, say: `z = ${z.toFixed(2)}. ${Math.abs(z) > 1.96 ? 'Beyond 1.96, so the difference is unlikely to be chance.' : 'Within 1.96, so the gap could be noise. Use more cases before claiming a win.'}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, lo = 0.5, X = v => 60 + (v - lo) / (1 - lo) * (z.W - 90);
+      D.line(z.g, X(0.5), 150, X(1), 150, c.line, 1.5);
+      [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach(v => { D.line(z.g, X(v), 146, X(v), 154, c.line, 1.2); D.text(z.g, Math.round(v * 100) + '%', X(v), 170, { a: 'center', s: 11, c: c.ink2 }); });
+      const row = (y, nm, I, p, col) => { D.text(z.g, nm, 16, y + 5, { s: 13, b: true, c: col });
+        MLZ.rr(z.g, X(I[0]), y - 8, Math.max(3, X(I[1]) - X(I[0])), 16, 5, { fill: CYP.tint(z, col === '#2563eb' ? 'blue' : 'orange', 0.45) });
+        D.circle(z.g, X(p), y, 6, { fill: col }); };
+      row(50, 'A', f.A, f.a, '#2563eb');
+      if (f.s >= 2) row(100, 'B', f.B, f.b, '#ea580c');
+      if (f.end) panel(z, 16, 188, z.W - 32, 76, 'Two proportion z test', `z = ${f.z.toFixed(2)}. The rule of thumb: beyond 1.96 either way means a real difference at the 95 percent level.`, Math.abs(f.z) > 1.96 ? 'green' : 'orange');
+      if (f.end) banner(z, z.H - 40, Math.abs(f.z) > 1.96 ? `z = ${f.z.toFixed(2)}: real difference` : `z = ${f.z.toFixed(2)}: could be noise`, Math.abs(f.z) > 1.96);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ops 2.1  Twelve weeks of drift: when does the alert fire, and how long does harm last?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const SERIES = {
+    none: w => 0.03 + 0.01 * Math.sin(w),
+    slow: w => 0.02 + 0.03 * w,
+    sudden: w => w < 6 ? 0.03 + 0.01 * Math.sin(w) : 0.36 + 0.02 * Math.sin(w)
+  };
+  trace('asmonitor', {
+    title: 'Twelve weeks of drift: when does anyone notice?',
+    sub: 'Each week the monitor computes PSI on a key input. Above 0.25 the model is making many poor decisions. An alert fires when PSI crosses your threshold. Then either a person reacts in about two weeks, or an automatic fallback switches to a safe rule at once. Blue dots: model in use, red: drifted model still deciding, green: safe fallback in use. Made up data.',
+    W: 660, H: 330,
+    params: [
+      { k: 'kind', label: 'What happens to the data', type: 'select', v: 'sudden', opts: [['none', 'Nothing changes'], ['slow', 'Slow, steady drift'], ['sudden', 'Sudden shift in week 6']] },
+      { k: 'th', label: 'Alert threshold (PSI)', min: 0.1, max: 0.3, step: 0.05, v: 0.2 },
+      { k: 'act', label: 'Response', type: 'select', v: 'human', opts: [['human', 'Alert a person (about 2 weeks to act)'], ['auto', 'Automatic fallback to a safe rule']] }
+    ],
+    tips: [
+      { t: 'Play it: a sudden shift, a person responds.', play: true },
+      { t: 'Same shift with an automatic fallback.', set: { act: 'auto' }, play: true },
+      { t: 'Slow drift with a loose threshold of 0.3.', set: { kind: 'slow', th: 0.3, act: 'human' }, play: true }
+    ],
+    frames(p) {
+      const th = +p.th, f = SERIES[p.kind], wk = [], fr = [];
+      let alert = -1, off = 99, harm = 0;
+      for (let w = 1; w <= 12; w++) {
+        const v = Math.max(0, f(w));
+        if (alert < 0 && v > th) { alert = w; off = p.act === 'auto' ? w : w + 2; }
+        const live = w < off, bad = live && v > 0.25;
+        if (bad) harm++;
+        wk.push({ w, v, live, bad });
+        fr.push({ wk: wk.slice(), alert, say: `Week ${w}: PSI ${v.toFixed(2)}.${w === alert ? ' Alert fires.' : ''}${w === off ? ' The model is switched to the safe fallback.' : ''}${bad ? ' The drifted model is still deciding, causing harm.' : ''}` });
+      }
+      fr.push({ wk, alert, harm, end: true, say: alert < 0 ? 'No alert in 12 weeks.' + (harm ? ` But ${harm} weeks were above 0.25. The threshold is too loose.` : ' The data stayed stable.') : `Alert in week ${alert}. Weeks of harm: ${harm}. ${p.act === 'auto' ? 'The automatic fallback stopped harm at once.' : 'Human response time let harm continue.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 50, x1 = z.W - 20, y0 = 20, y1 = 230, X = w => x0 + (w - 0.5) / 12 * (x1 - x0), Y = v => y1 - Math.min(v, 0.5) / 0.5 * (y1 - y0);
+      D.line(z.g, x0, y1, x1, y1, c.line, 1.5);
+      [0, 0.1, 0.25, 0.5].forEach(v => D.text(z.g, v.toFixed(2), x0 - 6, Y(v) + 4, { a: 'right', s: 10.5, c: c.ink2 }));
+      MLZ.rr(z.g, x0, Y(0.5), x1 - x0, Y(0.25) - Y(0.5), 0, { fill: CYP.tint(z, 'red', 0.12) });
+      D.line(z.g, x0, Y(+z.p.th), x1, Y(+z.p.th), c.ink, 1.5, [5, 4]);
+      D.text(z.g, 'alert threshold', x1 - 4, Y(+z.p.th) - 6, { a: 'right', s: 11, b: true, c: c.ink });
+      for (let w = 1; w <= 12; w++) D.text(z.g, 'w' + w, X(w), y1 + 16, { a: 'center', s: 10.5, c: c.ink2 });
+      f.wk.forEach((q, i) => {
+        if (i) D.line(z.g, X(f.wk[i - 1].w), Y(f.wk[i - 1].v), X(q.w), Y(q.v), c.ink2, 1.6);
+        D.circle(z.g, X(q.w), Y(q.v), 6, { fill: q.bad ? '#dc2626' : q.live ? '#2563eb' : '#16a34a' });
+      });
+      if (f.alert > 0 && f.wk.length >= f.alert) D.text(z.g, 'alert', X(f.alert), y1 - 8, { a: 'center', s: 11, b: true, c: c.red });
+      if (f.end) banner(z, z.H - 40, f.harm ? `${f.harm} week${f.harm === 1 ? '' : 's'} of harm` : 'No weeks of harm', !f.harm);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ops 2.2  Shift left: where does each problem get caught, and what does the fix cost?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages } = ASZ;
+  const { banner } = CYP;
+  const ST = ['Design', 'Data', 'Build', 'Test', 'Deploy', 'Operate'], COST = [1, 2, 5, 10, 20, 100];
+  const GATE = { 0: 'tm', 1: 'dv', 3: 'st', 4: 'dc' };
+  const ISS = [
+    { t: 'Agent can send email with no approval step', born: 0, by: [0, 3] },
+    { t: 'Scraped dataset from an unverified source', born: 1, by: [1] },
+    { t: 'Retrieved documents can carry injected instructions', born: 2, by: [3] },
+    { t: 'Model endpoint left without authentication', born: 4, by: [4] }
+  ];
+  trace('assdlc', {
+    title: 'Shift left: catch problems early, pay less',
+    sub: 'Four made up problems enter an AI project at different stages. Each gate can catch some of them. A problem no gate catches is found in operation, as an incident. Fix costs grow at each stage (relative units, a rule of thumb).',
+    W: 660, H: 330,
+    params: [
+      { k: 'tm', label: 'Threat model at design', type: 'check', v: false },
+      { k: 'dv', label: 'Data source verification', type: 'check', v: true },
+      { k: 'st', label: 'Security test suite before release', type: 'check', v: true },
+      { k: 'dc', label: 'Deployment checklist', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: no threat model and no deployment checklist.', play: true },
+      { t: 'Every gate on.', set: { tm: true, dc: true }, play: true },
+      { t: 'No gates at all.', set: { tm: false, dv: false, st: false, dc: false }, play: true }
+    ],
+    frames(p) {
+      let total = 0;
+      const res = ISS.map(q => { const at = q.by.find(s => p[GATE[s]]); const where = at === undefined ? 5 : at; total += COST[where]; return { ...q, where }; });
+      const fr = res.map((q, k) => ({ res, k, say: `${q.t}: enters at ${ST[q.born].toLowerCase()}, ${q.where === 5 ? 'no gate catches it, so it is found in operation' : 'caught at ' + ST[q.where].toLowerCase()}. Fix cost ${COST[q.where]}.` }));
+      fr.push({ res, k: 4, total, end: true, say: `Total fix cost ${total} units. With every gate on it would be ${1 + 2 + 10 + 20} units.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const xs = stages(z, ST.map((s, i) => `${s}\ncost ${COST[i]}`), 14, ST.map((_, i) => GATE[i] ? (z.p[GATE[i]] ? 'ok' : 'off') : i === 5 ? 'warn' : ''), { gap: 8, h: 54 });
+      f.res.forEach((q, i) => {
+        if (i > f.k) return;
+        const y = 96 + i * 46;
+        D.text(z.g, q.t, 16, y, { s: MLZ.fit(z.g, q.t, z.W - 32, 12, { b: true }), b: true, c: c.ink });
+        D.line(z.g, xs[q.born], y + 18, xs[q.where], y + 18, c.ink2, 2);
+        D.circle(z.g, xs[q.born], y + 18, 6, { fill: c.surf, stroke: c.ink, w: 2 });
+        D.circle(z.g, xs[q.where], y + 18, 8, { fill: q.where === 5 ? '#dc2626' : '#16a34a' });
+      });
+      if (f.end) banner(z, z.H - 40, `Total fix cost: ${f.total} units`, f.total <= 33);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Ops 2.3  Pick a role: which skills does it lean on, and which chapters come first?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const SK = ['Security', 'Machine learning', 'Governance and law', 'Communication'];
+  const ROLE = {
+    eng: { t: 'AI security engineer', s: [5, 4, 2, 3], path: 'Threat modelling, prompt injection, agents, supply chain, secure lifecycle', cert: 'Portfolio first. Security basics plus a guarded RAG demo.' },
+    red: { t: 'AI red teamer', s: [5, 3, 1, 4], path: 'Threat landscape, prompt level threats, robustness, red teaming, evaluation', cert: 'Portfolio of sandboxed test suites and clear reports.' },
+    gov: { t: 'AI governance and risk analyst', s: [2, 2, 5, 5], path: 'Model risk, NIST AI RMF, ISO 42001, EU AI Act, impact assessments', cert: 'IAPP AIGP or ISO/IEC 42001 lead implementer.' },
+    rai: { t: 'Responsible AI scientist', s: [1, 5, 3, 4], path: 'Fairness, explainability, documentation, evaluation, human oversight', cert: 'Portfolio: a fairness audit notebook with mitigation.' },
+    aud: { t: 'AI auditor', s: [3, 2, 5, 4], path: 'ISO 42001, model risk, EU AI Act, monitoring, impact assessments', cert: 'ISACA AAIA or ISO/IEC 42001 lead auditor.' }
+  };
+  trace('ascareers', {
+    title: 'Pick a role and see what it takes',
+    sub: 'Each role leans on four skills, scored 0 to 5. Step through to see the skills, the chapters to study first, and a useful next step. A simplified guide.',
+    W: 660, H: 270,
+    params: [{ k: 'r', label: 'Role', type: 'select', v: 'eng', opts: Object.entries(ROLE).map(([k, v]) => [k, v.t]) }],
+    tips: [
+      { t: 'Play it: AI security engineer.', play: true },
+      { t: 'AI governance and risk analyst.', set: { r: 'gov' }, play: true },
+      { t: 'Responsible AI scientist.', set: { r: 'rai' }, play: true }
+    ],
+    frames(p) {
+      const R = ROLE[p.r];
+      return SK.map((s, i) => ({ k: i, say: `${s}: ${R.s[i]} of 5 for a ${R.t.toLowerCase()}.` })).concat([
+        { k: 4, say: `Study first: ${R.path}.` },
+        { k: 5, end: true, say: `Next step: ${R.cert}` }]);
+    },
+    paint(z, f) {
+      const c = z.col, R = ROLE[z.p.r], bw = 220;
+      D.text(z.g, R.t, 16, 22, { s: 14, b: true, c: c.ink });
+      SK.forEach((s, i) => {
+        if (i > f.k) return;
+        const y = 44 + i * 40;
+        D.text(z.g, s, 16, y + 4, { s: 12, b: true, c: c.ink });
+        for (let j = 0; j < 5; j++) MLZ.rr(z.g, 16 + j * (bw / 5), y + 12, bw / 5 - 4, 14, 3, { fill: j < R.s[i] ? CYP.tint(z, 'blue', 0.7) : c.line });
+      });
+      if (f.k >= 4) panel(z, 270, 14, z.W - 286, 110, 'Study these chapters first', R.path, 'green');
+      if (f.k >= 5) panel(z, 270, 136, z.W - 286, 76, 'Next step', R.cert, 'purple');
+      if (f.end) banner(z, z.H - 40, `${R.t}: start with your strongest skill`, true);
+    }
+  });
+})();

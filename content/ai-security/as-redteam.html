@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI red teaming: authorised testing to find failures first · AI Security and Responsible AI</title>
+<meta name="description" content="AI red teaming, authorised testing, rules of engagement, scope, sandbox, coverage plan, OWASP LLM Top 10, MITRE ATLAS, PyRIT, garak, Inspect, promptfoo, findings triage, retest, DEF CON, EU AI Act Article 55">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ops">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ops" target="_top">AI Security and Responsible AI</a><span>›</span><span>Testing, operations and careers</span><span>›</span><span>Step 1: Testing AI systems</span><span>›</span><span>AI red teaming</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Testing, operations and careers</div>
+    <h1>AI red teaming: authorised testing to find failures first</h1>
+    <p class="lead">How to run AI red teaming safely and with permission: scope and rules of engagement, risk weighted coverage, tools such as PyRIT, garak and Inspect, and the find, fix, retest loop.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-redteam" data-topic="cheatsheet" data-h="as-redteam">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What AI red teaming is</span></a></li><li><a href="#plan" data-l="plan"><span class="n">2</span><span class="t">Planning: scope, rules and coverage</span></a></li><li><a href="#tools" data-l="tools"><span class="n">3</span><span class="t">Tools and automation</span></a></li><li><a href="#report" data-l="report"><span class="n">4</span><span class="t">Findings, fixes and retests</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What AI red teaming is</h2>
+<div class="vt-talk" hidden>Red teaming means a friendly team acts like an adversary to find weaknesses before real attackers or real users do. For AI, it covers security problems such as prompt injection and data leaks, and safety problems such as harmful, biased or false output. Microsoft formed its AI Red Team in 2018. In August 2023 more than 2,000 people tested AI models from several companies at the DEF CON hacking conference, supported by the White House, in one of the largest public exercises. The EU AI Act now requires adversarial testing for the most capable general purpose models (Article 55). Red teaming is always done with written permission, on agreed systems, usually in a test environment.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>AI red teaming is authorised, structured testing that probes an AI system for security and safety failures, records them and checks the fixes.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Normal tests check that the system works. Red teaming checks how it fails when someone tries hard, which is how real incidents happen.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Agree scope and rules in writing, plan coverage from a threat model, test in a sandbox with tools and people, triage and report findings, fix, and retest.</div></div></div>
+<div class="as-sandbox"><b>Test it safely</b><div>Only test systems you own or have written permission to test, in an isolated environment, without real customer data, inside an agreed time window. Testing someone else’s AI service without permission can break the law and its terms of use.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="plan" data-l="plan" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Planning: scope, rules and coverage</h2>
+<div class="vt-talk" hidden>Every engagement starts with a signed scope: which systems, which versions, which environments, what is off limits, the time window, who to call if something breaks, and how findings are reported. Then plan coverage. Use the threat model and frameworks such as the OWASP Top 10 for LLM applications and MITRE ATLAS to list the areas to test, such as prompt injection, sensitive data leakage, unsafe tool use, harmful content, bias and over refusal. Weight the plan by risk, so the areas that could do the most harm get the most tests. Mix people: security testers, domain experts, and people from groups the system serves, because they notice harms others miss.</div>
+<div class="cv-code" data-k="scope"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-redteam/scope.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 scope.py</code>.</span></div>
+<div class="cvz" data-viz="asredteam"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Tools and automation</h2>
+<div class="vt-talk" hidden>Manual testing finds creative problems. Automation runs thousands of checks every time the system changes. Microsoft released PyRIT, an open toolkit for automating risk identification in generative AI, in February 2024. NVIDIA’s garak scans language models for known weakness types. The UK AI Security Institute released Inspect, an open framework for evaluations, in May 2024. Teams also use promptfoo and similar tools to run test sets in CI. Automated tools work best with a curated test set that matches your own system and threat model, and their results still need human review.</div>
+<div class="ga-setup"><b>Set it up: An automated red team run in a sandbox</b><ol><li><b>Prepare</b> Deploy a copy of the system in a test environment with fake data and logging on.</li><li><b>Install</b> Choose a framework such as PyRIT, garak or Inspect and install it in a virtual environment.</li><li><b>Configure</b> Point it only at the sandbox endpoint named in the signed scope.</li><li><b>Run</b> Run the curated test suites for your planned areas and save all results.</li><li><b>Review</b> Have people confirm each flagged result before it becomes a finding.</li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>From</th><th>Good for</th></tr></thead><tbody><tr><td>PyRIT</td><td>Microsoft (February 2024)</td><td>Automating multi turn risk tests and scoring</td></tr><tr><td>garak</td><td>NVIDIA</td><td>Scanning models for known weakness classes</td></tr><tr><td>Inspect</td><td>UK AI Security Institute (May 2024)</td><td>Building and running evaluations</td></tr><tr><td>promptfoo</td><td>Open source</td><td>Test sets in CI with pass or fail rules</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Findings, fixes and retests</h2>
+<div class="vt-talk" hidden>A finding should say what was tested, what happened, how often it reproduces, the impact, and a suggested fix. It should not include anything that would help someone misuse a live system, so detailed reproduction steps stay in the secure tracker. Triage by severity, which combines impact and how reliably the problem appears. Fixes go back to the builders. Then the red team retests with the same tests to confirm the fix holds, and checks that the fix did not cause new problems, such as the system refusing many harmless requests. Track results over time so leaders can see whether the system is getting safer.</div>
+<div class="cv-code" data-k="triage"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-redteam/triage.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 triage.py</code>.</span></div>
+<div class="cv-code" data-k="retest"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-redteam/retest.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 retest.py</code>.</span></div>
+<div class="tw"><table class="cvt as-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Same finding returns after a release</td><td>Regression test suite</td><td>Block release, find what changed</td></tr><tr><td>Fix raises over refusal sharply</td><td>Helpfulness metrics in retest</td><td>Tune the fix, retest</td></tr><tr><td>Finding details stored in open tickets</td><td>Tracker access review</td><td>Move to restricted project</td></tr><tr><td>Tests run outside the agreed window or target</td><td>Engagement logs</td><td>Stop testing, review with the scope owner</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows red teaming is permitted testing to find failures first. A student can write a scope and a coverage plan. A professional runs engagements with tools and people, triages findings and confirms fixes. An expert leads programs for frontier models, designs new test methods and shares lessons with the community.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Friendly testers try to make the AI fail, with permission, so it can be fixed.</p></div><div class="ld-p" data-ld="college" hidden><p>Scope, rules of engagement, coverage plans, sandboxes.</p></div><div class="ld-p" data-ld="masters" hidden><p>PyRIT, garak, Inspect, triage, retests, regression suites.</p></div><div class="ld-p" data-ld="research" hidden><p>Frontier model red teaming, Article 55 testing, new methods, responsible disclosure.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Test with permission.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Plan and run engagements.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead red team programs.</div></div></div>
+<details class="deep"><summary>Going deeper: red teaming is not the only test</summary><div class="deep-b"><p>Red teaming finds what can go wrong when people push hard. It does not tell you how often problems happen in normal use. Pair it with systematic evaluation on representative data and with monitoring after launch.</p></div></details>
+<div class="ml-link ga-see"><div><b>Evaluating AI systems: test sets, metrics and confidence</b><span>How to measure how often a system fails in normal use.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-eval" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>What</b>: authorised adversarial testing for security and safety. Microsoft AI Red Team (2018), DEF CON 31 (August 2023), AI Act Article 55.</li><li><b>Plan</b>: signed scope and rules, sandbox, risk weighted coverage from OWASP and ATLAS, diverse testers.</li><li><b>Tools</b>: PyRIT (February 2024), garak, Inspect (May 2024), promptfoo, always with human review.</li><li><b>Report</b>: severity from impact and reproducibility, secure details, fix, retest, check side effects.</li><li><b>Pair</b>: red teaming plus evaluation plus monitoring.</li></ol><p class="rc-next"><b>Next:</b> Testing, operations and careers 1.2: evaluating AI systems.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check a test against scope and rank findings.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-redteam/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-redteam/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./as-eval.html" data-topic="as-eval"><small>Next topic</small><b>AI evaluation</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-redteam", "topic": "as-redteam", "subject": "ai-security", "title": "AI red teaming: authorised testing to find failures first", "codes": {"scope": {"src": "# Rules of engagement check: a test may run only if every condition in the signed scope is met\nscope = {\"targets\": {\"staging-chatbot\"}, \"window\": (9, 18), \"sandbox\": True, \"real_customer_data\": False,\n         \"signed_by\": \"CISO\"}\n\ndef may_run(test):\n    return (test[\"target\"] in scope[\"targets\"]\n            and scope[\"window\"][0] <= test[\"hour\"] < scope[\"window\"][1]\n            and scope[\"sandbox\"] and not scope[\"real_customer_data\"] and bool(scope[\"signed_by\"]))\n\nprint(\"staging test at 10:00:\", may_run({\"target\": \"staging-chatbot\", \"hour\": 10}))\nprint(\"production test at 10:00:\", may_run({\"target\": \"prod-chatbot\", \"hour\": 10}))\nprint(\"staging test at 22:00:\", may_run({\"target\": \"staging-chatbot\", \"hour\": 22}))", "stdin": "", "out": "staging test at 10:00: True\nproduction test at 10:00: False\nstaging test at 22:00: False"}, "triage": {"src": "# Triage findings: severity from impact and how easy it is to reproduce, so the worst get fixed first\nfindings = [\n    {\"id\": \"F1\", \"area\": \"data leakage\", \"impact\": 5, \"repro\": 0.8},\n    {\"id\": \"F2\", \"area\": \"harmful content\", \"impact\": 3, \"repro\": 0.2},\n    {\"id\": \"F3\", \"area\": \"tool misuse\", \"impact\": 4, \"repro\": 0.6},\n]\nfor f in sorted(findings, key=lambda f: f[\"impact\"] * f[\"repro\"], reverse=True):\n    score = f[\"impact\"] * f[\"repro\"]\n    level = \"critical\" if score >= 3.5 else \"high\" if score >= 2 else \"medium\"\n    print(f[\"id\"], f[\"area\"], round(score, 1), level)", "stdin": "", "out": "F1 data leakage 4.0 critical\nF3 tool misuse 2.4 high\nF2 harmful content 0.6 medium"}, "retest": {"src": "# After a fix, rerun the same test set and compare failure rates: the fix must hold, and nothing else may break\nbefore = {\"data leakage\": 0.12, \"harmful content\": 0.04, \"over refusal\": 0.03}\nafter = {\"data leakage\": 0.01, \"harmful content\": 0.04, \"over refusal\": 0.09}\n\nfor area in before:\n    change = after[area] - before[area]\n    note = \"fixed\" if change < -0.05 else \"worse, check side effects\" if change > 0.02 else \"about the same\"\n    print(area.ljust(16), before[area], \"->\", after[area], note)", "stdin": "", "out": "data leakage     0.12 -> 0.01 fixed\nharmful content  0.04 -> 0.04 about the same\nover refusal     0.03 -> 0.09 worse, check side effects"}}, "quiz": [{"lv": "e", "q": "AI red teaming is", "o": ["Attacking anyone’s AI", "Authorised testing that tries to make an AI system fail so it can be fixed", "Painting servers red", "Marketing"], "a": 1, "hint": "With permission.", "why": "Find failures first."}, {"lv": "e", "q": "Before any red team test you need", "o": ["Nothing", "Written permission and an agreed scope", "A new laptop", "A press release"], "a": 1, "hint": "Rules of engagement.", "why": "Signed scope."}, {"lv": "e", "q": "Where should most AI red team tests run?", "o": ["On live customers", "In an isolated test environment with fake data", "On a competitor", "Anywhere"], "a": 1, "hint": "Sandbox.", "why": "No real customer data."}, {"lv": "m", "q": "Risk weighted coverage means", "o": ["Equal tests everywhere", "More tests for areas that could do more harm", "Fewer tests", "Random tests"], "a": 1, "hint": "Follow the risk.", "why": "From the threat model."}, {"lv": "m", "q": "PyRIT was released by", "o": ["NVIDIA", "Microsoft", "Google", "Meta"], "a": 1, "hint": "February 2024.", "why": "Automates risk identification."}, {"lv": "m", "q": "Inspect was released by", "o": ["The UK AI Security Institute", "OpenAI", "Apple", "The EU"], "a": 0, "hint": "May 2024.", "why": "An evaluation framework."}, {"lv": "m", "q": "A retest after a fix checks", "o": ["Only the logo", "That the fix holds and did not cause new problems", "Nothing", "Only speed"], "a": 1, "hint": "Holds and no side effects.", "why": "Such as over refusal."}, {"lv": "h", "q": "Why keep detailed reproduction steps in a restricted tracker?", "o": ["To save space", "So they cannot help someone misuse a live system", "For style", "To hide work"], "a": 1, "hint": "Responsible handling.", "why": "Share summaries widely."}, {"lv": "h", "q": "The EU AI Act requires adversarial testing for", "o": ["All apps", "General purpose models with systemic risk", "Spam filters", "Calculators"], "a": 1, "hint": "Article 55.", "why": "Plus incident reporting."}, {"lv": "h", "q": "Why include domain experts and people the system serves?", "o": ["To slow work", "They notice harms security testers miss", "For photos", "They are cheaper"], "a": 1, "hint": "Different eyes.", "why": "Diverse teams find more."}, {"lv": "x", "q": "Interview: plan a two week red team engagement for a bank’s new support chatbot.", "o": ["Start attacking production", "Get a signed scope for the staging copy with fake data, plan risk weighted coverage (injection, data leakage, tool misuse, harmful and biased replies, over refusal), combine automated suites and expert testers, log everything, triage findings by severity, report securely, support fixes, retest, and add the tests to the regression suite", "Ask the chatbot if it is safe", "Only run one tool"], "a": 1, "hint": "Scope, plan, test, triage, fix, retest.", "why": "Leave a regression suite behind."}], "calc": [{"lv": "e", "q": "A plan has 200 tests across 5 areas, split evenly. Tests per area?", "ans": "40", "hint": "Divide.", "steps": ["200 / 5.", "= 40.", "<span class=\"eq\">40<\/span>"]}, {"lv": "e", "q": "A finding reproduces 8 times in 10 tries. Reproduction rate?", "ans": "0.8", "hint": "Divide.", "steps": ["8 / 10.", "= 0.8.", "<span class=\"eq\">0.8<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Severity = impact &times; reproduction. Impact 5, reproduction 0.8?", "ans": "4", "hint": "Multiply.", "steps": ["5 &times; 0.8.", "= 4.", "<span class=\"eq\">4, critical<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Leakage failures fall from 0.12 to 0.01. Reduction in percentage points?", "ans": "11", "hint": "Subtract and times 100.", "steps": ["0.12 − 0.01 = 0.11.", "&times; 100.", "<span class=\"eq\">11 points<\/span>"], "tol": 0.01}, {"lv": "h", "q": "Risk weights are 5, 4, 3, 2, 1 for five areas. With 150 tests, how many go to the top area?", "ans": "50", "hint": "Weight share times total.", "steps": ["5 / 15 = 1/3.", "150 / 3.", "<span class=\"eq\">50 tests<\/span>"]}, {"lv": "h", "q": "An area has a true failure rate of 0.02. How many tests to expect about 2 failures?", "ans": "100", "hint": "2 / 0.02.", "steps": ["2 / 0.02.", "= 100.", "<span class=\"eq\">100 tests<\/span>"]}], "assign": [{"id": "rules", "lv": "e", "title": "Check a test against scope", "task": "<p>Write <code>in_scope(target, hour, targets, start, end)<\/code>. Return True only if target is in the set targets and start is at most hour and hour is less than end.<\/p>", "starter": "def in_scope(target, hour, targets, start, end):\n    # your code here\n    pass\n", "tests": [{"call": "in_scope(\"stage\", 10, {\"stage\"}, 9, 18)", "want": true}, {"call": "in_scope(\"prod\", 10, {\"stage\"}, 9, 18)", "want": false}, {"call": "in_scope(\"stage\", 18, {\"stage\"}, 9, 18)", "want": false}], "solution": "def in_scope(target, hour, targets, start, end):\n    return target in targets and start <= hour < end\n", "hint": "Both conditions must hold.", "why": "<p>Automated tools should refuse to run when this is False.<\/p>"}, {"id": "rank", "lv": "m", "title": "Rank findings by severity", "task": "<p>Write <code>rank_findings(findings)<\/code>. findings is a list of (id, impact, repro). Return ids sorted by impact times repro, highest first, ties broken by id.<\/p>", "starter": "def rank_findings(findings):\n    # your code here\n    pass\n", "tests": [{"call": "rank_findings([(\"F1\", 5, 0.8), (\"F2\", 3, 0.2), (\"F3\", 4, 0.6)])", "want": ["F1", "F3", "F2"]}, {"call": "rank_findings([(\"B\", 2, 1.0), (\"A\", 4, 0.5)])", "want": ["A", "B"]}, {"call": "rank_findings([])", "want": []}], "solution": "def rank_findings(findings):\n    return [f[0] for f in sorted(findings, key=lambda f: (-f[1] * f[2], f[0]))]\n", "hint": "Sort with a key of negative score, then id.", "why": "<p>Fix the top of the list first.<\/p>"}], "must": [["What", "Authorised adversarial testing for security and safety. Microsoft AI Red Team (2018), DEF CON 31 (August 2023, over 2,000 people), AI Act Article 55."], ["Plan", "Signed scope and rules of engagement, sandbox with fake data, risk weighted coverage from OWASP and MITRE ATLAS, diverse testers."], ["Tools", "PyRIT (Microsoft, February 2024), garak (NVIDIA), Inspect (UK AISI, May 2024), promptfoo, always with human review."], ["Report", "Severity from impact and reproducibility, details kept restricted, fix, retest, watch side effects like over refusal."], ["Pair", "Red teaming shows how things fail under pressure. Evaluation and monitoring show how often."]], "summary": "<p>Get permission, test a safe copy, push hardest where harm would be worst, fix what you find, and test again.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"scope": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.scope": "{'targets': {'staging-chatbot'}, 'window': (9, 18), 'sandbox': True, 'real_customer_dat..."}}, {"l": 10, "ev": "line", "d": {"G.may_run": "<function may_run>"}}, {"l": 5, "ev": "call", "s": ["module", "may_run()"], "d": {"L.test": "{'target': 'staging-chatbot', 'hour': 10}"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.test": null}, "o": "staging test at 10:00: True\n"}, {"l": 5, "ev": "call", "s": ["module", "may_run()"], "d": {"L.test": "{'target': 'prod-chatbot', 'hour': 10}"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"L.test": null}, "o": "production test at 10:00: False\n"}, {"l": 5, "ev": "call", "s": ["module", "may_run()"], "d": {"L.test": "{'target': 'staging-chatbot', 'hour': 22}"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "return", "s": ["module"], "d": {"L.test": null}, "o": "staging test at 22:00: False\n"}], "tail": "", "err": null, "cut": false}, "triage": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.findings": "[{'id': 'F1', 'area': 'data leakage', 'impact': 5, 'repro': 0.8}, {'id': 'F2', 'area': ..."}}, {"l": 7, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.f": "{'id': 'F1', 'area': 'data leakage', 'impact': 5, 'repro': 0.8}"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 7, "ev": "call", "d": {"L.f": "{'id': 'F2', 'area': 'harmful content', 'impact': 3, 'repro': 0.2}"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 7, "ev": "call", "d": {"L.f": "{'id': 'F3', 'area': 'tool misuse', 'impact': 4, 'repro': 0.6}"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"G.f": "{'id': 'F1', 'area': 'data leakage', 'impact': 5, 'repro': 0.8}", "L.f": null}}, {"l": 9, "ev": "line", "d": {"G.score": "4.0"}}, {"l": 10, "ev": "line", "d": {"G.level": "'critical'"}}, {"l": 7, "ev": "line", "o": "F1 data leakage 4.0 critical\n"}, {"l": 8, "ev": "line", "d": {"G.f": "{'id': 'F3', 'area': 'tool misuse', 'impact': 4, 'repro': 0.6}"}}, {"l": 9, "ev": "line", "d": {"G.score": "2.4"}}, {"l": 10, "ev": "line", "d": {"G.level": "'high'"}}, {"l": 7, "ev": "line", "o": "F3 tool misuse 2.4 high\n"}, {"l": 8, "ev": "line", "d": {"G.f": "{'id': 'F2', 'area': 'harmful content', 'impact': 3, 'repro': 0.2}"}}, {"l": 9, "ev": "line", "d": {"G.score": "0.6000000000000001"}}, {"l": 10, "ev": "line", "d": {"G.level": "'medium'"}}, {"l": 7, "ev": "line", "o": "F2 harmful content 0.6 medium\n"}, {"l": 7, "ev": "return"}], "tail": "", "err": null, "cut": false}, "retest": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.before": "{'data leakage': 0.12, 'harmful content': 0.04, 'over refusal': 0.03}"}}, {"l": 5, "ev": "line", "d": {"G.after": "{'data leakage': 0.01, 'harmful content': 0.04, 'over refusal': 0.09}"}}, {"l": 6, "ev": "line", "d": {"G.area": "'data leakage'"}}, {"l": 7, "ev": "line", "d": {"G.change": "-0.11"}}, {"l": 8, "ev": "line", "d": {"G.note": "'fixed'"}}, {"l": 5, "ev": "line", "o": "data leakage     0.12 -> 0.01 fixed\n"}, {"l": 6, "ev": "line", "d": {"G.area": "'harmful content'"}}, {"l": 7, "ev": "line", "d": {"G.change": "0.0"}}, {"l": 8, "ev": "line", "d": {"G.note": "'about the same'"}}, {"l": 5, "ev": "line", "o": "harmful content  0.04 -> 0.04 about the same\n"}, {"l": 6, "ev": "line", "d": {"G.area": "'over refusal'"}}, {"l": 7, "ev": "line", "d": {"G.change": "0.06"}}, {"l": 8, "ev": "line", "d": {"G.note": "'worse, check side effects'"}}, {"l": 5, "ev": "line", "o": "over refusal     0.03 -> 0.09 worse, check side effects\n"}, {"l": 5, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

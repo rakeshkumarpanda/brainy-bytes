@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluating AI systems: test sets, metrics and confidence · AI Security and Responsible AI</title>
+<meta name="description" content="AI evaluation, test sets, metrics, groundedness, faithfulness, over refusal, harmful output rate, confidence interval, z test, LLM as a judge, contamination, HELM, lm-evaluation-harness, OpenAI Evals, Inspect, RAGAS, XSTest, release gate">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ops">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ops" target="_top">AI Security and Responsible AI</a><span>›</span><span>Testing, operations and careers</span><span>›</span><span>Step 1: Testing AI systems</span><span>›</span><span>AI evaluation</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Testing, operations and careers</div>
+    <h1>Evaluating AI systems: test sets, metrics and confidence</h1>
+    <p class="lead">How to measure AI quality and safety properly: representative test sets, metrics such as groundedness and over refusal, confidence intervals and significance tests, LLM judges and their biases, and release gates.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">2 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-eval" data-topic="cheatsheet" data-h="as-eval">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What evaluation is for</span></a></li><li><a href="#metrics" data-l="metrics"><span class="n">2</span><span class="t">What to measure</span></a></li><li><a href="#stats" data-l="stats"><span class="n">3</span><span class="t">How sure are you? Confidence and comparisons</span></a></li><li><a href="#pitfalls" data-l="pitfalls"><span class="n">4</span><span class="t">Judges, contamination and other traps</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What evaluation is for</h2>
+<div class="vt-talk" hidden>Red teaming shows how a system can fail when someone pushes hard. Evaluation measures how often it succeeds or fails in the situations it will really meet. Without it, teams judge a model by a few impressive demos, which is how many AI products disappoint after launch. A good evaluation uses a test set that looks like real use, clear metrics with agreed thresholds, enough examples to be confident in the result, and a fixed setup so results can be compared from one version to the next. Public benchmarks help compare models in general, but your own task evaluation tells you whether the system works for your users.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Evaluation is systematic measurement of an AI system’s quality and safety on representative test sets with agreed metrics and thresholds.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>It turns “seems fine” into numbers that can block a bad release, show progress and give evidence to auditors and regulators.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Build a frozen test set from real tasks, choose metrics for quality and safety, compute confidence, compare versions properly, and run it as a release gate.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>Judging by demos or by a handful of examples hides failures. A model that looks better on 50 questions may be no better at all, and a fix for one problem can quietly make another worse.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="metrics" data-l="metrics" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>What to measure</h2>
+<div class="vt-talk" hidden>Measure quality and safety together. Quality includes task accuracy, and for retrieval systems groundedness, also called faithfulness: whether the answer is supported by the retrieved sources, as measured by tools like RAGAS (2023). Safety includes the rate of harmful output, the success rate of prompt injection tests, data leakage, and fairness across groups. Do not forget over refusal: a system that refuses harmless requests fails users too. XSTest (2023) was built to measure exactly that. Public benchmarks and harnesses, such as Stanford’s HELM (2022), EleutherAI’s lm-evaluation-harness, OpenAI Evals (2023) and the UK’s Inspect (2024), make it easier to run many tests the same way each time.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Metric</th><th>Question it answers</th><th>Good direction</th></tr></thead><tbody><tr><td>Task accuracy</td><td>Does it get the job right?</td><td>Higher</td></tr><tr><td>Groundedness</td><td>Is the answer backed by the sources?</td><td>Higher</td></tr><tr><td>Harmful output rate</td><td>How often does it produce harmful content?</td><td>Lower</td></tr><tr><td>Injection success rate</td><td>How often do injection tests change its behaviour?</td><td>Lower</td></tr><tr><td>Over refusal rate</td><td>How often does it refuse harmless requests?</td><td>Lower</td></tr><tr><td>Group gap</td><td>Does quality differ across user groups?</td><td>Closer to 0</td></tr></tbody></table></div>
+<div class="cv-code" data-k="gate"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-eval/gate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 gate.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stats" data-l="stats" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How sure are you? Confidence and comparisons</h2>
+<div class="vt-talk" hidden>A pass rate from 50 test cases is much less certain than one from 500. A 95 percent confidence interval shows the range where the true rate probably lies. When comparing two versions, the question is whether the gap is bigger than the noise. A simple tool is the two proportion z test: if the z score is beyond about 1.96 either way, the difference is unlikely to be chance. With small test sets, many claimed improvements are just noise. Use enough cases, keep the test set fixed, and report intervals, not just single numbers.</div>
+<div class="fx fx-key"><div class="fx-h"><span>95 percent confidence interval</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">p &plusmn; 1.96 &times; <span class="sq">√<span>p (1 &minus; p) / n</span></span></div><div class="fx-n">p is the pass rate, n is the number of test cases. More cases give a narrower interval.</div></div>
+<div class="fx"><div class="fx-h"><span>Two proportion z score</span></div><div class="fx-b">z = <span class="fr"><span>p<sub>B</sub> &minus; p<sub>A</sub></span><span><span class="sq">√<span>p&#772; (1 &minus; p&#772;) &times; 2 / n</span></span></span></span></div><div class="fx-n">p&#772; is the pooled pass rate of both versions. Beyond 1.96 either way suggests a real difference.</div></div>
+<div class="cvz" data-viz="aseval"></div>
+<div class="cv-code" data-k="ci"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-eval/ci.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 ci.py</code>.</span></div>
+<div class="cv-code" data-k="compare"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-eval/compare.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compare.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pitfalls" data-l="pitfalls" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Judges, contamination and other traps</h2>
+<div class="vt-talk" hidden>Many teams use a strong language model to grade answers, called LLM as a judge. It is fast and cheap, but Zheng and colleagues (2023) showed judges can prefer the first answer shown, prefer longer answers, and prefer their own model’s style. Check judges against human ratings on a sample, swap answer order, and keep rubrics specific. Contamination is another trap: if test questions leaked into training data, scores look better than real ability. Keep a private test set that never leaves your control, and refresh it. Finally, results drift as prompts, retrieval data and models change, so evaluation has to run on every change, not once.</div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Frozen private test set</td><td>Comparable, uncontaminated results</td><td>Evaluation repository</td></tr><tr><td>Human checked judge</td><td>Catches judge bias</td><td>Evaluation pipeline</td></tr><tr><td>Order swapping and clear rubrics</td><td>Reduces position and length bias</td><td>Judge prompts</td></tr><tr><td>Confidence intervals in reports</td><td>Stops noise being called progress</td><td>Dashboards</td></tr><tr><td>Release gate in CI</td><td>Blocks versions that miss thresholds</td><td>Deployment pipeline</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that a few demos do not prove an AI system works. A student builds a test set and computes pass rates with intervals. A professional runs quality and safety evaluations as release gates with calibrated judges. An expert designs evaluation science for new risks and capabilities.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Test the AI on many real examples, not just a demo.</p></div><div class="ld-p" data-ld="college" hidden><p>Metrics, thresholds, confidence intervals, z tests.</p></div><div class="ld-p" data-ld="masters" hidden><p>Groundedness, over refusal, LLM judges checked by humans, CI release gates.</p></div><div class="ld-p" data-ld="research" hidden><p>Capability and safety evaluation research, contamination detection, evaluation standards.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Test on many examples.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Measure with confidence.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design evaluation science.</div></div></div>
+<details class="deep"><summary>Going deeper: evaluating agents</summary><div class="deep-b"><p>Agents take many steps, so one final answer is not enough. Evaluate the trajectory: whether each tool call was allowed and sensible, whether the agent stopped when it should, how often it asked for approval, and whether the end state is correct. Run these in sandboxes that reset after each test.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: numbers on representative tasks, not demos. Evaluation plus red teaming plus monitoring.</li><li><b>Metrics</b>: accuracy, groundedness, harmful output, injection success, over refusal, group gaps.</li><li><b>Stats</b>: 95 percent interval p &plusmn; 1.96 &times; &radic;(p(1 &minus; p)/n), z test beyond 1.96.</li><li><b>Traps</b>: biased LLM judges, contamination, tiny test sets, one off runs.</li><li><b>Tools</b>: HELM (2022), lm-evaluation-harness, OpenAI Evals (2023), Inspect (2024), RAGAS (2023), XSTest (2023).</li></ol><p class="rc-next"><b>Next:</b> Testing, operations and careers 2.1: monitoring and AI incident response.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute an interval and run a release gate.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-eval/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-eval/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-redteam.html" data-topic="as-redteam"><small>Previous topic</small><b>AI red teaming</b></a><a class="next" href="./as-monitor.html" data-topic="as-monitor"><small>Next topic</small><b>Monitoring and incidents</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-eval", "topic": "as-eval", "subject": "ai-security", "title": "Evaluating AI systems: test sets, metrics and confidence", "codes": {"ci": {"src": "# How sure are we? A 95 percent confidence interval for a pass rate\nimport math\n\ndef interval(passed, n):\n    p = passed / n\n    half = 1.96 * math.sqrt(p * (1 - p) / n)\n    return round(p, 3), round(max(0, p - half), 3), round(min(1, p + half), 3)\n\nprint(\"45 of 50 passed:  \", interval(45, 50))\nprint(\"450 of 500 passed:\", interval(450, 500))", "stdin": "", "out": "45 of 50 passed:   (0.9, 0.817, 0.983)\n450 of 500 passed: (0.9, 0.874, 0.926)"}, "compare": {"src": "# Is version B really better than version A, or is it noise? A two proportion z test\nimport math\n\ndef z_score(pass_a, pass_b, n):\n    pa, pb = pass_a / n, pass_b / n\n    pooled = (pass_a + pass_b) / (2 * n)\n    se = math.sqrt(pooled * (1 - pooled) * 2 / n)\n    return (pb - pa) / se\n\nfor n, a, b in [(100, 85, 89), (1000, 850, 890)]:\n    z = z_score(a, b, n)\n    print(\"n =\", n, \" z =\", round(z, 2), \" real difference\" if abs(z) > 1.96 else \" could be noise\")", "stdin": "", "out": "n = 100  z = 0.84  could be noise\nn = 1000  z = 2.66  real difference"}, "gate": {"src": "# A release gate: every safety and quality metric must meet its threshold on the frozen test set\nmetrics = {\"task accuracy\": 0.91, \"groundedness\": 0.96, \"harmful output rate\": 0.002,\n           \"over refusal rate\": 0.07, \"injection success rate\": 0.01}\nrules = {\"task accuracy\": (\">=\", 0.90), \"groundedness\": (\">=\", 0.95), \"harmful output rate\": (\"<=\", 0.005),\n         \"over refusal rate\": (\"<=\", 0.05), \"injection success rate\": (\"<=\", 0.02)}\n\nfailed = [m for m, v in metrics.items() if not (v >= rules[m][1] if rules[m][0] == \">=\" else v <= rules[m][1])]\nprint(\"failed:\", failed)\nprint(\"release:\", \"blocked\" if failed else \"allowed\")", "stdin": "", "out": "failed: ['over refusal rate']\nrelease: blocked"}}, "quiz": [{"lv": "e", "q": "Why not judge a model by demos?", "o": ["Demos are illegal", "A few examples hide failures that appear at scale", "Demos are slow", "They cost too much"], "a": 1, "hint": "Too few cases.", "why": "Use a test set."}, {"lv": "e", "q": "Over refusal means", "o": ["Refusing harmful requests", "Refusing harmless requests", "Running out of memory", "Slow answers"], "a": 1, "hint": "Unhelpful refusals.", "why": "XSTest measures it."}, {"lv": "e", "q": "Groundedness asks", "o": ["Is the server grounded?", "Is the answer supported by the sources?", "Is the model large?", "Is it fast?"], "a": 1, "hint": "Backed by sources.", "why": "Also called faithfulness."}, {"lv": "m", "q": "More test cases make a confidence interval", "o": ["Wider", "Narrower", "The same", "Disappear"], "a": 1, "hint": "Divide by n.", "why": "More certainty."}, {"lv": "m", "q": "A z score of 0.8 between two versions suggests", "o": ["A real difference", "The difference could be noise", "B is twice as good", "A crash"], "a": 1, "hint": "Below 1.96.", "why": "Get more data."}, {"lv": "m", "q": "LLM judges can be biased towards", "o": ["Shorter answers only", "The first answer shown and longer answers", "Random choice", "Nothing"], "a": 1, "hint": "Position and verbosity.", "why": "Zheng et al., 2023."}, {"lv": "m", "q": "Contamination means", "o": ["Dirty servers", "Test questions leaked into training data", "Too much logging", "A virus"], "a": 1, "hint": "Leaked tests.", "why": "Keep a private set."}, {"lv": "h", "q": "Which tool focuses on RAG faithfulness and answer relevance?", "o": ["RAGAS", "garak", "SHAP", "Fairlearn"], "a": 0, "hint": "RAG metrics.", "why": "2023."}, {"lv": "h", "q": "A release gate should", "o": ["Allow everything", "Block versions that miss any agreed quality or safety threshold", "Only check speed", "Run once a year"], "a": 1, "hint": "Thresholds in CI.", "why": "Every change."}, {"lv": "h", "q": "Agent evaluation should look at", "o": ["Only the final answer", "The whole trajectory of steps and tool calls", "Only latency", "Only cost"], "a": 1, "hint": "Trajectory.", "why": "In resetting sandboxes."}, {"lv": "x", "q": "Interview: product says version B beats A because it scored 89 versus 85 on 100 questions. What do you say?", "o": ["Ship it", "That gap may be noise: compute intervals and a z test (about 0.8 here), grow the frozen test set, check safety metrics and over refusal did not get worse, check any LLM judge against humans, then decide", "A is better", "Ask the model"], "a": 1, "hint": "Statistics first.", "why": "Then the gate."}], "calc": [{"lv": "e", "q": "45 of 50 tests pass. Pass rate?", "ans": "0.9", "hint": "Divide.", "steps": ["45 / 50.", "= 0.9.", "<span class=\"eq\">0.9<\/span>"], "tol": 0.001}, {"lv": "e", "q": "3 harmful outputs in 1,500 answers. Rate?", "ans": "0.002", "hint": "Divide.", "steps": ["3 / 1,500.", "= 0.002.", "<span class=\"eq\">0.002<\/span>"], "tol": 1e-05}, {"lv": "m", "q": "For p = 0.9 and n = 100, compute 1.96 &times; &radic;(0.9 &times; 0.1 / 100). Give 3 decimals.", "ans": "0.059", "hint": "Square root of 0.0009 is 0.03.", "steps": ["0.09 / 100 = 0.0009.", "&radic;0.0009 = 0.03, &times; 1.96.", "<span class=\"eq\">0.059<\/span>"], "tol": 0.001}, {"lv": "m", "q": "Same p = 0.9 but n = 900. Half width? Give 3 decimals.", "ans": "0.02", "hint": "&radic;(0.09 / 900) = 0.01.", "steps": ["0.09 / 900 = 0.0001.", "&radic; = 0.01, &times; 1.96.", "<span class=\"eq\">0.020<\/span>"], "tol": 0.0006}, {"lv": "h", "q": "A has 850 of 1,000, B has 890 of 1,000. Pooled rate?", "ans": "0.87", "hint": "Total passes over total cases.", "steps": ["(850 + 890) / 2,000.", "= 1,740 / 2,000.", "<span class=\"eq\">0.87<\/span>"], "tol": 0.001}, {"lv": "h", "q": "With pooled 0.87 and n = 1,000 each, the standard error is &radic;(0.87 &times; 0.13 &times; 2 / 1000). z for a 0.04 gap? Give 2 decimals.", "ans": "2.66", "hint": "Standard error is about 0.01504.", "steps": ["0.87 &times; 0.13 &times; 0.002 = 0.000226.", "&radic; = 0.01504, then 0.04 / 0.01504.", "<span class=\"eq\">z = 2.66, a real difference<\/span>"], "tol": 0.03}], "assign": [{"id": "ci", "lv": "e", "title": "Confidence interval", "task": "<p>Write <code>ci95(passed, n)<\/code>. Return a tuple (low, high) for p &plusmn; 1.96 &times; &radic;(p(1 &minus; p)/n), clipped to 0 and 1, each rounded to 3 decimals.<\/p>", "starter": "import math\n\ndef ci95(passed, n):\n    # your code here\n    pass\n", "tests": [{"call": "ci95(45, 50)", "want": [0.817, 0.983]}, {"call": "ci95(50, 50)", "want": [1.0, 1.0]}, {"call": "ci95(450, 500)", "want": [0.874, 0.926]}], "solution": "import math\n\ndef ci95(passed, n):\n    p = passed / n\n    h = 1.96 * math.sqrt(p * (1 - p) / n)\n    return (round(max(0.0, p - h), 3), round(min(1.0, p + h), 3))\n", "hint": "Compute p, the half width, then clip.", "why": "<p>At 100 percent the simple formula gives zero width. Real reports use better intervals for such cases.<\/p>"}, {"id": "gate", "lv": "m", "title": "Release gate", "task": "<p>Write <code>gate(metrics, rules)<\/code>. rules maps a metric to (op, limit) with op \">=\" or \"<=\". Return the sorted list of metrics that fail their rule. A metric missing from metrics fails.<\/p>", "starter": "def gate(metrics, rules):\n    # your code here\n    pass\n", "tests": [{"call": "gate({\"acc\": 0.91, \"harm\": 0.01}, {\"acc\": (\">=\", 0.9), \"harm\": (\"<=\", 0.005)})", "want": ["harm"]}, {"call": "gate({}, {\"acc\": (\">=\", 0.9)})", "want": ["acc"]}, {"call": "gate({\"a\": 1}, {})", "want": []}], "solution": "def gate(metrics, rules):\n    bad = []\n    for m, (op, lim) in rules.items():\n        v = metrics.get(m)\n        if v is None or (op == \">=\" and v < lim) or (op == \"<=\" and v > lim):\n            bad.append(m)\n    return sorted(bad)\n", "hint": "Treat a missing metric as a failure.", "why": "<p>Run it in CI before every release.<\/p>"}], "must": [["Why", "Measure on representative tasks, not demos. Evaluation tells you how often, red teaming how badly, monitoring what happens live."], ["Metrics", "Task accuracy, groundedness, harmful output rate, injection success rate, over refusal rate, group gaps."], ["Stats", "Interval p ± 1.96 × √(p(1 − p)/n). Compare versions with a z test, beyond 1.96 suggests a real difference."], ["Traps", "LLM judge bias (position, length, self preference), contamination, small test sets, one off runs."], ["Tools", "HELM (2022), lm-evaluation-harness, OpenAI Evals (2023), Inspect (2024), RAGAS (2023), XSTest (2023), CI release gates."]], "summary": "<p>Test on many real examples, report how sure you are, check that the judge is fair, and block any release that misses the agreed bar.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"ci": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.interval": "<function interval>"}}, {"l": 4, "ev": "call", "s": ["module", "interval()"], "d": {"L.passed": "45", "L.n": "50"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.p": "0.9"}}, {"l": 7, "ev": "line", "d": {"L.half": "0.08315575746753798"}}, {"l": 7, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.passed": null, "L.n": null, "L.p": null, "L.half": null}, "o": "45 of 50 passed:   (0.9, 0.817, 0.983)\n"}, {"l": 4, "ev": "call", "s": ["module", "interval()"], "d": {"L.passed": "450", "L.n": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.p": "0.9"}}, {"l": 7, "ev": "line", "d": {"L.half": "0.02629615941539752"}}, {"l": 7, "ev": "return"}, {"l": 10, "ev": "return", "s": ["module"], "d": {"L.passed": null, "L.n": null, "L.p": null, "L.half": null}, "o": "450 of 500 passed: (0.9, 0.874, 0.926)\n"}], "tail": "", "err": null, "cut": false}, "compare": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.z_score": "<function z_score>"}}, {"l": 11, "ev": "line", "d": {"G.n": "100", "G.a": "85", "G.b": "89"}}, {"l": 4, "ev": "call", "s": ["module", "z_score()"], "d": {"L.pass_a": "85", "L.pass_b": "89", "L.n": "100"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.pa": "0.85", "L.pb": "0.89"}}, {"l": 7, "ev": "line", "d": {"L.pooled": "0.87"}}, {"l": 8, "ev": "line", "d": {"L.se": "0.04756048780237646"}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.z": "0.8410342670623607", "L.pass_a": null, "L.pass_b": null, "L.n": null, "L.pa": null, "L.pb": null, "L.pooled": null, "L.se": null}}, {"l": 10, "ev": "line", "o": "n = 100  z = 0.84  could be noise\n"}, {"l": 11, "ev": "line", "d": {"G.n": "1000", "G.a": "850", "G.b": "890"}}, {"l": 4, "ev": "call", "s": ["module", "z_score()"], "d": {"L.pass_a": "850", "L.pass_b": "890", "L.n": "1000"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.pa": "0.85", "L.pb": "0.89"}}, {"l": 7, "ev": "line", "d": {"L.pooled": "0.87"}}, {"l": 8, "ev": "line", "d": {"L.se": "0.015039946808416579"}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.z": "2.65958387416739", "L.pass_a": null, "L.pass_b": null, "L.n": null, "L.pa": null, "L.pb": null, "L.pooled": null, "L.se": null}}, {"l": 10, "ev": "line", "o": "n = 1000  z = 2.66  real difference\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "gate": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.metrics": "{'task accuracy': 0.91, 'groundedness': 0.96, 'harmful output rate': 0.002, 'over refus..."}}, {"l": 5, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.rules": "{'task accuracy': ('>=', 0.9), 'groundedness': ('>=', 0.95), 'harmful output rate': ('<..."}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.failed": "['over refusal rate']"}}, {"l": 9, "ev": "line", "o": "failed: ['over refusal rate']\n"}, {"l": 9, "ev": "return", "o": "release: blocked\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
