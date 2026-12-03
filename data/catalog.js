@@ -14310,6 +14310,26 @@ function rsSysModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-s2", title: "Shared state and async", emoji: "2", step: 2, part: "sys", level: "Advanced", blurb: "Locks, atomics, async tasks and the tools behind them.", topics: [
+      { id: "rs-sync", title: "Shared state: Mutex, Arc and atomics", emoji: "3.3", page: "content/rust/rs-sync.html",
+        summary: "Mutex, Arc, RwLock, atomics, Send and Sync, deadlocks.",
+        keywords: ["Mutex", "Arc", "RwLock", "atomic", "Send", "Sync", "deadlock"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Shared state and why it is hard", emoji: "", group: "Lesson", keywords: ["data race", "race condition", "shared state", "blackout", "deadlock"] },
+        { id: "mutex", title: "Mutex: one thread at a time", emoji: "", group: "Lesson", keywords: ["Mutex", "lock", "MutexGuard", "mutual exclusion", "poisoning", "into_inner"] },
+        { id: "arc", title: "Arc: sharing ownership across threads", emoji: "", group: "Lesson", keywords: ["Arc", "Arc<Mutex>", "Rc", "Send", "E0277", "atomic reference count"] },
+        { id: "rw", title: "RwLock and atomics", emoji: "", group: "Lesson", keywords: ["RwLock", "read", "write", "atomics", "AtomicUsize", "fetch_add", "Ordering", "Relaxed", "SeqCst"] },
+        { id: "send", title: "Send and Sync", emoji: "", group: "Lesson", keywords: ["Send", "Sync", "marker trait", "OnceLock", "LazyLock", "static", "global"] },
+        { id: "deadlock", title: "Deadlocks and how to avoid them", emoji: "", group: "Lesson", keywords: ["deadlock", "lock order", "try_lock", "WouldBlock", "parking_lot", "loom"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

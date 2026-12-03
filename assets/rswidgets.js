@@ -1535,3 +1535,87 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.3  Shared counter: no lock (what C allows), Mutex, or atomic fetch_add
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const NAMES = ['A', 'B', 'C'];
+  trace('rsmutex', {
+    title: 'Two threads, one counter',
+    sub: 'Each thread adds 1 to a shared counter several times. An add is really three steps: read, add, write. Pick a mode and a run number. Without a lock, updates can be lost. With a Mutex or an atomic, the total is always right. Safe Rust will not even compile the first mode.',
+    W: 660, H: 380,
+    params: [
+      { k: 'mode', label: 'How the counter is shared', type: 'select', v: 'race', opts: [['race', 'No lock (C style, Rust refuses)'], ['mutex', 'Arc of Mutex'], ['atomic', 'AtomicUsize fetch_add']] },
+      { k: 'threads', label: 'Threads', type: 'range', v: 2, min: 2, max: 3 },
+      { k: 'adds', label: 'Adds per thread', type: 'range', v: 2, min: 1, max: 3 },
+      { k: 'seed', label: 'Run number (a different schedule each run)', type: 'range', v: 1, min: 1, max: 9 }
+    ],
+    tips: [
+      { t: 'No lock: watch two threads read the same old value.', set: { mode: 'race', threads: 2, adds: 2, seed: 1 }, play: true },
+      { t: 'Same schedule with a Mutex: the second thread waits.', set: { mode: 'mutex', threads: 2, adds: 2, seed: 1 }, play: true },
+      { t: 'Atomic: one indivisible step, no waiting.', set: { mode: 'atomic', threads: 3, adds: 2, seed: 3 }, play: true }
+    ],
+    frames(p) {
+      const T = +p.threads, A = +p.adds, mode = p.mode; let seed = +p.seed * 7919;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      let counter = 0, owner = -1;
+      const st = [...Array(T)].map(() => ({ done: 0, phase: 0, reg: null, wait: false }));
+      const snap = extra => ({ counter, owner, st: st.map(s => ({ ...s })), ...extra });
+      const fr = [snap({ say: `counter starts at 0. ${T} threads will each add 1, ${A} time${A > 1 ? 's' : ''}. The right answer is ${T * A}.` })];
+      let guard = 0;
+      while (guard++ < 300) {
+        const live = [...Array(T).keys()].filter(i => st[i].done < A);
+        if (!live.length) break;
+        const i = live[Math.floor(rnd() * live.length)], s = st[i], n = NAMES[i];
+        st.forEach(x => { x.wait = false; });
+        if (mode === 'atomic') {
+          const old = counter; counter++; s.done++;
+          fr.push(snap({ hot: i, say: `thread ${n}: fetch_add(1) reads ${old} and writes ${counter} in one indivisible step. Nobody can slip in between.` }));
+          continue;
+        }
+        if (mode === 'mutex' && s.phase === 0 && owner !== -1 && owner !== i) {
+          s.wait = true;
+          fr.push(snap({ hot: i, say: `thread ${n}: lock() but thread ${NAMES[owner]} holds the key, so ${n} waits.` }));
+          continue;
+        }
+        if (s.phase === 0) {
+          if (mode === 'mutex') owner = i;
+          s.reg = counter; s.phase = 1;
+          fr.push(snap({ hot: i, say: `thread ${n}: ${mode === 'mutex' ? 'takes the lock, then ' : ''}reads counter = ${counter} into its own register.` }));
+        } else if (s.phase === 1) {
+          s.reg++; s.phase = 2;
+          fr.push(snap({ hot: i, say: `thread ${n}: adds 1 in its register, now ${s.reg}. The counter in memory is still ${counter}.` }));
+        } else {
+          const lost = s.reg <= counter;
+          counter = s.reg; s.phase = 0; s.done++; s.reg = null;
+          if (mode === 'mutex') owner = -1;
+          fr.push(snap({ hot: i, bad: lost, say: `thread ${n}: writes ${counter}${mode === 'mutex' ? ' and drops the guard, releasing the lock' : ''}.${lost ? ' Another thread had already written this value, so one update is lost.' : ''}` }));
+        }
+      }
+      const ok = counter === T * A;
+      fr.push(snap({ end: true, ok, say: ok ? `Final counter ${counter}, exactly ${T} × ${A}. ${mode === 'mutex' ? 'The Mutex made read, add and write one step for each thread.' : mode === 'atomic' ? 'Each fetch_add was one step.' : 'Lucky schedule this time, try another run number.'}` : `Final counter ${counter}, but it should be ${T * A}. ${T * A - counter} update${T * A - counter > 1 ? 's were' : ' was'} lost. This is a data race, and safe Rust refuses to compile it.` }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, T = f.st.length, A = +z.p.adds, mode = z.p.mode;
+      MLZ.rr(z.g, 250, 30, 160, 90, 10, { fill: f.bad ? CYP.tint(z, 'red', 0.25) : CYP.tint(z, 'blue', 0.15), stroke: c.cv, w: 1.5 });
+      D.text(z.g, mode === 'atomic' ? 'AtomicUsize' : mode === 'mutex' ? 'Mutex<usize>' : 'shared usize', 262, 52, { s: 12, b: true, mono: true, c: c.ink2 });
+      D.text(z.g, `counter = ${f.counter}`, 262, 88, { s: 18, b: true, mono: true, c: c.ink });
+      if (mode === 'mutex') D.text(z.g, f.owner >= 0 ? `lock held by ${NAMES[f.owner]}` : 'lock free', 262, 110, { s: 11.5, mono: true, c: f.owner >= 0 ? c.cv : c.ink2 });
+      const w = T === 2 ? 220 : 190, gap = (z.W - 32 - T * w) / (T - 1);
+      f.st.forEach((s, i) => {
+        const x = 16 + i * (w + gap), y = 170, hot = f.hot === i;
+        MLZ.rr(z.g, x, y, w, 120, 8, { fill: s.wait ? CYP.tint(z, 'red', 0.15) : hot ? CYP.tint(z, 'yellow', 0.4) : c.surf, stroke: c.ink2, w: 1.1 });
+        D.text(z.g, `thread ${NAMES[i]}`, x + 12, y + 22, { s: 12.5, b: true, c: c.ink });
+        D.text(z.g, `adds done ${s.done} of ${A}`, x + 12, y + 46, { s: 11.5, mono: true, c: c.ink2 });
+        D.text(z.g, `register: ${s.reg === null ? 'empty' : s.reg}`, x + 12, y + 68, { s: 11.5, mono: true, c: c.ink });
+        D.text(z.g, s.wait ? 'waiting for lock' : s.done >= A ? 'finished' : mode === 'atomic' ? 'step: fetch_add' : ['next: read', 'next: add', 'next: write'][s.phase], x + 12, y + 92, { s: 11.5, mono: true, c: s.wait ? c.ink : c.ink2 });
+        D.arrow(z.g, x + w / 2, y - 4, 330, 124, hot ? c.cv : c.line, 1.3);
+      });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Correct total' : 'Lost updates: a data race', f.ok); face(z, z.W - 40, 60, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
