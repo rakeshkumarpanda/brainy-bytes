@@ -349,8 +349,7 @@ def while_(name, cond, kids):
 
 def foreach(name, input_var, output_var, kids, sep=True):
     return Node('ForeachController', 'ForeachControlPanel', 'ForeachController', name, [
-        S('ForeachController.inputVal', input_var), S('ForeachController.returnVal', output_var), B('ForeachController.useSeparator', sep),
-        S('ForeachController.startIndex', ''), S('ForeachController.endIndex', '')], kids)
+        S('ForeachController.inputVal', input_var), S('ForeachController.returnVal', output_var), B('ForeachController.useSeparator', sep)], kids)
 
 
 def once(name, kids):

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extractors: catch values from responses · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter extractors, post-processor, Regular Expression Extractor, template, Match No., matchNr, default value, Boundary Extractor, CSS Selector Extractor, XPath2 Extractor, JSON Extractor, JSON path, JMESPath, ForEach Controller, RegExp Tester, JSON Path Tester, Debug Sampler">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=data">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=data" target="_top">Performance Testing with JMeter</a><span>›</span><span>Data and scripting</span><span>›</span><span>Step 1: Test data and extraction</span><span>›</span><span>Extractors</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Data and scripting</div>
+    <h1>Extractors: catch values from responses</h1>
+    <p class="lead">Regular Expression, Boundary, CSS Selector, XPath2 and JSON extractors, Match No. and defaults, ForEach over many matches, and how to debug an extraction, with a real run.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-extract" data-topic="cheatsheet" data-h="jm-extract">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why catch values from responses</span></a></li><li><a href="#regex" data-l="regex"><span class="n">2</span><span class="t">Regular Expression Extractor, field by field</span></a></li><li><a href="#json" data-l="json"><span class="n">3</span><span class="t">JSON, CSS and Boundary extractors</span></a></li><li><a href="#real" data-l="real"><span class="n">4</span><span class="t">A real run: six extractors and a ForEach</span></a></li><li><a href="#debug" data-l="debug"><span class="n">5</span><span class="t">See your variables while you build</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why catch values from responses</h2>
+<div class="vt-talk" hidden>Many answers contain something you need in the next request. A login page has a hidden security token. A login API returns a token for every later call. A product list returns ids you want to open. A new order returns its order number. An extractor reads the response of its sampler, finds the value with an expression, and saves it in a variable for later samplers of the same thread. Extractors are post-processors: they run right after their sampler, before the assertions. Try it in the animation with a regular expression, a boundary pair or a JSON path.</div>
+<div class="cvz" data-viz="jmextract"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Extractor</th><th>Best for</th><th>Expression example</th></tr></thead><tbody><tr><td>Regular Expression Extractor</td><td>Any text: HTML, headers, anything</td><td><code>name="csrf" value="([0-9a-f]+)"</code></td></tr><tr><td>Boundary Extractor</td><td>Text between a left and right string, no regex</td><td>Left <code>value="</code> Right <code>"</code></td></tr><tr><td>CSS Selector Extractor</td><td>HTML elements and attributes</td><td><code>input[name=csrf]</code>, attribute value</td></tr><tr><td>XPath2 Extractor</td><td>XML and well formed HTML</td><td><code>//input[@name="csrf"]/@value</code></td></tr><tr><td>JSON Extractor</td><td>JSON with JSON path</td><td><code>$.token</code>, <code>$[*].id</code></td></tr><tr><td>JSON JMESPath Extractor</td><td>JSON with JMESPath</td><td><code>[0].name</code></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="regex" data-l="regex" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Regular Expression Extractor, field by field</h2>
+<div class="vt-talk" hidden>The regular expression extractor is the oldest and most flexible. You write a pattern with round brackets around the part you want. The template dollar one dollar means keep group one. Match No. 1 takes the first match, 0 takes a random one, and minus 1 takes all of them, saved as name underscore 1, name underscore 2 and so on, plus name underscore matchNr with the count. Field to check lets you search the body, the headers, the URL or the response code. Always give a default value, like NOT FOUND, so a failed extraction is easy to spot.</div>
+<div class="jm-cfg"><b>Regular Expression Extractor fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Field to check</td><td>Body</td><td>Or Body (unescaped), Body as a Document, Response Headers, Request Headers, URL, Response Code, Response Message</td></tr><tr><td>Name of created variable</td><td>csrf</td><td>Read it later as ${csrf}</td></tr><tr><td>Regular Expression</td><td>name="csrf" value="([0-9a-f]+)"</td><td>Brackets mark the group to keep</td></tr><tr><td>Template</td><td>$1$</td><td>Group 1. $0$ is the whole match, $1$-$2$ joins two groups</td></tr><tr><td>Match No.</td><td>1</td><td>0 random, -1 all with csrf_1, csrf_2 and csrf_matchNr</td></tr><tr><td>Default Value</td><td>NOT_FOUND</td><td>Used when nothing matches</td></tr><tr><td>Use empty default value</td><td>unticked</td><td>Ticked: the default is an empty string</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="regex"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-extract/regex.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 regex.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Regex piece</th><th>Means</th></tr></thead><tbody><tr><td><code>(...)</code></td><td>A group to keep</td></tr><tr><td><code>.+?</code></td><td>Any text, as little as possible (lazy)</td></tr><tr><td><code>[0-9a-f]+</code></td><td>One or more hex characters</td></tr><tr><td><code>\S+</code></td><td>One or more characters that are not spaces</td></tr><tr><td><code>\d+</code></td><td>One or more digits</td></tr></tbody></table></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>Greedy .+ runs to the last possible match on the page and can swallow half of it. Use the lazy .+? or a character class like [^"]+ instead.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="json" data-l="json" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>JSON, CSS and Boundary extractors</h2>
+<div class="vt-talk" hidden>For APIs, the JSON Extractor is clearer than a regex. Dollar dot token reads the field token. Dollar bracket star bracket dot id reads the id of every item in a list. A filter like question mark at price less than 100 keeps only matching items. The CSS Selector Extractor reads HTML the way a web page styles it: input with name csrf, then the attribute value. The Boundary Extractor is the simplest of all: give the text on the left and the text on the right, and it keeps what is between, with no regular expression to get wrong, and it is usually the fastest.</div>
+<div class="jm-cfg"><b>JSON Extractor fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Names of created variables</td><td>token</td><td>Several names separated by semicolons</td></tr><tr><td>JSON Path expressions</td><td>$.token</td><td>One per name, separated by semicolons</td></tr><tr><td>Match No.</td><td>1</td><td>0 random, -1 all, as for regex</td></tr><tr><td>Compute concatenation var</td><td>unticked</td><td>Ticked: also saves all matches joined by commas as name_ALL</td></tr><tr><td>Default Values</td><td>NOT_FOUND</td><td>One per name</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="jsonpath"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-extract/jsonpath.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 jsonpath.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>JSON path</th><th>Reads</th></tr></thead><tbody><tr><td><code>$.token</code></td><td>The field token at the top</td></tr><tr><td><code>$.user.name</code></td><td>A nested field</td></tr><tr><td><code>$[0].name</code></td><td>name of the first item</td></tr><tr><td><code>$[*].id</code></td><td>id of every item</td></tr><tr><td><code>$[?(@.price &lt; 100)].name</code></td><td>names of items cheaper than 100</td></tr><tr><td><code>$..id</code></td><td>every id at any depth</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>A real run: six extractors and a ForEach</h2>
+<div class="vt-talk" hidden>Here is a real run. The login page goes through three extractors that all catch the same csrf token in three different ways, one regex that reads the Server response header, and one regex that finds nothing on purpose. The product list goes through JSON extractors: all ids with Match No. minus 1, the first name, and the names of cheap products. A ForEach Controller then opens every product by id. Last, a JSR223 Sampler writes the variables to the log, which is printed under the table. Look how all three csrf values are equal, and how the missing one became NOT FOUND.</div>
+<div class="jm-plan"><div class="jm-plan-h">Extractors on HTML, headers and JSON</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Extract values</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Extractor demo</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Login page</b><small>HTTP Request</small></span><ul><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>Regex csrf</b><small>Regular Expression Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>CSS csrf</b><small>CSS Selector Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>Boundary csrf</b><small>Boundary Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>Regex on headers: Server</b><small>Regular Expression Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>Regex that finds nothing</b><small>Regular Expression Extractor</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product list</b><small>HTTP Request</small></span><ul><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>JSON all ids</b><small>JSON Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>JSON first name</b><small>JSON Extractor</small></span></li><li class="jt-post"><span class="jt-n"><i class="jt-i" title="Post processor"></i><b>JSON cheap names</b><small>JSON Extractor</small></span></li></ul></li><li class="jt-logic"><span class="jt-n"><i class="jt-i" title="Logic controller"></i><b>ForEach id</b><small>ForEach Controller</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product ${pid}</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Show variables</b><small>JSR223 Sampler</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Login page</b> Regex, CSS and Boundary extractors catch csrf. One regex reads the Server header. One finds nothing.</li><li><b>Product list</b> JSON Extractors: $[*].id with Match No. -1, $[0].name, and a filter on price.</li><li><b>ForEach id</b> Input prefix id, output variable pid. Runs once for each id_1 to id_6.</li><li><b>Show variables</b> A JSR223 Sampler logs every variable so you can see the values.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-extract/extract.jmx" download>Download extract.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t extract.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 9 samples in 3.4 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t extract.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using extract.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +      1 in 00:00:00 =    6.9/s Avg:    39 Min:    39 Max:    39 Err:     0 (0.00%) Active: 1 Started: 1 Finished: 0
+summary +      8 in 00:00:01 =    8.7/s Avg:   110 Min:    21 Max:   483 Err:     0 (0.00%) Active: 0 Started: 1 Finished: 1
+summary =      9 in 00:00:01 =    8.5/s Avg:   102 Min:    21 Max:   483 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="pl pl-t"><div class="pl-h"><span>From jmeter.log</span><small>log</small></div><pre class="pl-b">INFO o.a.j.p.j.s.J.Show variables: csrf by regex    = dbcbddacc897ef70
+INFO o.a.j.p.j.s.J.Show variables: csrf by CSS      = dbcbddacc897ef70
+INFO o.a.j.p.j.s.J.Show variables: csrf by boundary = dbcbddacc897ef70
+INFO o.a.j.p.j.s.J.Show variables: server header    = BrainyShop/1.0
+INFO o.a.j.p.j.s.J.Show variables: ids found        = 6, first name = Blue Pen
+INFO o.a.j.p.j.s.J.Show variables: cheap products   = Blue Pen, Notebook
+INFO o.a.j.p.j.s.J.Show variables: missing          = NOT_FOUND</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Login page</td><td>1</td><td>39</td><td>39</td><td>39</td><td>39</td><td>39</td><td>39</td><td>39</td><td>0.00%</td><td>25.6/sec</td></tr><tr><td>Product list</td><td>1</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>0.00%</td><td>47.6/sec</td></tr><tr><td>Product 1</td><td>1</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>15.9/sec</td></tr><tr><td>Product 2</td><td>1</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>15.9/sec</td></tr><tr><td>Product 3</td><td>1</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>15.9/sec</td></tr><tr><td>Product 4</td><td>1</td><td>64</td><td>64</td><td>64</td><td>64</td><td>64</td><td>64</td><td>64</td><td>0.00%</td><td>15.6/sec</td></tr><tr><td>Product 5</td><td>1</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>15.9/sec</td></tr><tr><td>Product 6</td><td>1</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>15.9/sec</td></tr><tr><td>Show variables</td><td>1</td><td>483</td><td>483</td><td>483</td><td>483</td><td>483</td><td>483</td><td>483</td><td>0.00%</td><td>2.1/sec</td></tr><tr><td>TOTAL</td><td>9</td><td>102</td><td>63</td><td>64</td><td>483</td><td>483</td><td>21</td><td>483</td><td>0.00%</td><td>9.1/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="pl"><div class="pl-h"><span>Show variables (JSR223 Sampler, Groovy)</span><small>groovy</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">log.info(&quot;csrf by regex    = &quot; + vars.get(&quot;csrf_re&quot;))</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">log.info(&quot;csrf by CSS      = &quot; + vars.get(&quot;csrf_css&quot;))</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">log.info(&quot;csrf by boundary = &quot; + vars.get(&quot;csrf_b&quot;))</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">log.info(&quot;server header    = &quot; + vars.get(&quot;server&quot;))</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">log.info(&quot;ids found        = &quot; + vars.get(&quot;id_matchNr&quot;) + &quot;, first name = &quot; + vars.get(&quot;first_name&quot;))</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">log.info(&quot;cheap products   = &quot; + vars.get(&quot;cheap_1&quot;) + &quot;, &quot; + vars.get(&quot;cheap_2&quot;))</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">log.info(&quot;missing          = &quot; + vars.get(&quot;missing&quot;))</span></span></pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="debug" data-l="debug" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>See your variables while you build</h2>
+<div class="vt-talk" hidden>When an extractor does not work, look before you guess. In View Results Tree, choose the RegExp Tester, CSS Selector Tester, JSON Path Tester or Boundary Extractor Tester from the drop down, paste your expression and press Test: it runs against the real response. To see every variable of a thread, add a Debug Sampler or a Debug PostProcessor and look at its response data in View Results Tree. Remove them before the load test.</div>
+<div class="walk"><div class="walk-h"><span>Debug an extractor</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Run the plan with one thread and View Results Tree on.</li><li>Click the sampler whose response you want. In the drop down at the top left choose <b>JSON Path Tester</b> (or RegExp Tester, CSS Selector Tester, Boundary Extractor Tester).</li><li>Type the expression and click <b>Test</b>. The result box shows what matches.</li><li>Add <b>Sampler, Debug Sampler</b> after the extractor. Its Response data lists every variable of the thread.</li><li>When it works, disable the Debug Sampler and View Results Tree.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>An extractor only sees the sampler it is attached to, plus sub samples if Apply to says so. A JSON Extractor placed at the thread group level runs after every sampler, and it overwrites the variable with the default value whenever the path is missing. Put extractors as children of the one sampler they read.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner extracts a token with a regex. A student picks the right extractor for HTML, JSON or plain text and sets defaults. A professional checks every extraction with an assertion and keeps extractors under the right sampler. An expert prefers the cheap extractors, Boundary and JSON, on large responses and tests every expression with the testers first.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>One Regular Expression Extractor with $1$.</p></div><div class="ld-p" data-ld="college" hidden><p>JSON, CSS and Boundary extractors, Match No. -1 with ForEach, defaults.</p></div><div class="ld-p" data-ld="masters" hidden><p>Extractors scoped to their sampler, assertions that the value was found, testers in View Results Tree.</p></div><div class="ld-p" data-ld="research" hidden><p>Cheap extractors at scale, shared patterns kept in modules, no Debug elements in load runs.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Extract the csrf token three ways.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Loop over all ids with ForEach.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Assert that no extracted value equals NOT_FOUND.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Extractors</b> are post-processors that save values from a response into variables.</li><li><b>Regex</b>: brackets, template $1$, Match No. 1, 0 random, -1 all with _matchNr, a default.</li><li><b>JSON Extractor</b>: $.token, $[*].id, filters. <b>CSS</b>: selector plus attribute. <b>Boundary</b>: left and right text.</li><li><b>ForEach Controller</b> loops over name_1, name_2 from Match No. -1.</li><li><b>Debug</b> with the testers in View Results Tree and the Debug Sampler.</li></ol><p class="rc-next"><b>Next:</b> Data 1.3: correlation.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a regex extractor and a Match No. -1 extractor.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-extract/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-extract/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-csv.html" data-topic="jm-csv"><small>Previous topic</small><b>CSV data and functions</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-extract", "topic": "jm-extract", "subject": "jmeter", "title": "Extractors: catch values from responses", "codes": {"regex": {"src": "# A Regular Expression Extractor in Python: the group in brackets is what JMeter keeps with template $1$\nimport re\npage = '<form><input type=\"hidden\" name=\"csrf\" value=\"9f3a61c0e2b4d785\"><input name=\"username\"><\/form>'\nm = re.search(r'name=\"csrf\" value=\"([0-9a-f]+)\"', page)\nprint(\"csrf =\", m.group(1) if m else \"NOT_FOUND\")", "stdin": "", "out": "csrf = 9f3a61c0e2b4d785"}, "jsonpath": {"src": "# JSON Extractor ideas in Python: $[*].id with Match No. -1, $[0].name, and a filter on price\nimport json\nproducts = json.loads('[{\"id\": 1, \"name\": \"Blue Pen\", \"price\": 20}, {\"id\": 2, \"name\": \"Notebook\", \"price\": 55}, {\"id\": 3, \"name\": \"School Bag\", \"price\": 899}]')\nids = [p[\"id\"] for p in products]                       # $[*].id\nfor i, v in enumerate(ids, 1):\n    print(f\"id_{i} = {v}\")\nprint(\"id_matchNr =\", len(ids))\nprint(\"first =\", products[0][\"name\"])                   # $[0].name\nprint(\"cheap =\", [p[\"name\"] for p in products if p[\"price\"] < 100])   # $[?(@.price < 100)].name", "stdin": "", "out": "id_1 = 1\nid_2 = 2\nid_3 = 3\nid_matchNr = 3\nfirst = Blue Pen\ncheap = ['Blue Pen', 'Notebook']"}}, "quiz": [{"lv": "e", "q": "Extractors are which kind of element?", "o": ["Timers", "Post-processors", "Listeners", "Config elements"], "a": 1, "hint": "After the sampler.", "why": "They run before assertions."}, {"lv": "e", "q": "Template $1$ in a Regular Expression Extractor keeps", "o": ["The whole page", "Group 1, the part in the first brackets", "The first line", "Nothing"], "a": 1, "hint": "Group 1.", "why": "$0$ is the whole match."}, {"lv": "e", "q": "Best extractor for an API answer {\"token\": \"abc\"}", "o": ["CSS Selector", "JSON Extractor with $.token", "XPath2", "Boundary on HTML"], "a": 1, "hint": "JSON.", "why": "Clear and safe."}, {"lv": "m", "q": "Match No. -1 creates", "o": ["One random value", "var_1, var_2 and var_matchNr", "Nothing", "An error"], "a": 1, "hint": "All matches.", "why": "Use with ForEach."}, {"lv": "m", "q": "Nothing matches. The variable gets", "o": ["Empty always", "The default value, like NOT_FOUND", "The last value", "null"], "a": 1, "hint": "Default.", "why": "Tick Use empty default value for an empty string."}, {"lv": "m", "q": "Which extractor needs no regular expression?", "o": ["Regular Expression Extractor", "Boundary Extractor", "XPath2", "JSR223"], "a": 1, "hint": "Left and right.", "why": "Simple and fast."}, {"lv": "m", "q": "To read a response header like Server, set Field to check to", "o": ["Body", "Response Headers", "URL", "Response Code"], "a": 1, "hint": "Headers.", "why": "The real run read BrainyShop/1.0 this way."}, {"lv": "h", "q": "A JSON Extractor under the thread group, not under one sampler. Problem?", "o": ["None", "It runs after every sampler and overwrites the variable with the default when the path is missing", "It never runs", "It doubles threads"], "a": 1, "hint": "Scope.", "why": "Attach it to its sampler."}, {"lv": "h", "q": "Greedy .+ in value=\"(.+)\" on a big page may", "o": ["Match nothing", "Run to the last quote on the page and catch far too much", "Be faster", "Fail the sample"], "a": 1, "hint": "Greedy.", "why": "Use .+? or [^\"]+."}, {"lv": "h", "q": "Fastest way to check a JSON path against the real response?", "o": ["Run 100 threads", "JSON Path Tester in View Results Tree", "Read the jmx", "Ask the developers"], "a": 1, "hint": "Testers.", "why": "Also RegExp and CSS Selector testers."}, {"lv": "x", "q": "Interview: how do you open every product returned by a list API?", "o": ["Hard code the ids", "JSON Extractor $[*].id with Match No. -1, then a ForEach Controller over id_1..id_n with a sampler using ${pid}", "Use a Random Controller", "CSV file"], "a": 1, "hint": "Extract all, then ForEach.", "why": "id_matchNr gives the count."}], "calc": [{"lv": "e", "q": "Match No. -1 finds 6 ids. How many variables are created including matchNr?", "ans": "7", "hint": "Six plus one.", "steps": ["id_1 to id_6.", "+ id_matchNr.", "<span class=\"eq\">7 variables<\/span>"]}, {"lv": "e", "q": "ForEach over 6 ids, 1 sampler inside. Samples?", "ans": "6", "hint": "One per value.", "steps": ["6 values.", "&times; 1.", "<span class=\"eq\">6 samples<\/span>"]}, {"lv": "m", "q": "50 threads, 4 loops, a ForEach over 6 ids each loop. Product samples?", "ans": "1200", "hint": "Multiply.", "steps": ["50 &times; 4 = 200 iterations.", "&times; 6.", "<span class=\"eq\">1,200<\/span>"]}, {"lv": "m", "q": "Products with price under 100 among 20, 55, 899, 249, 150, 99. Count?", "ans": "3", "hint": "Filter.", "steps": ["20, 55 and 99 are under 100.", "899, 249, 150 are not.", "<span class=\"eq\">3<\/span>"]}, {"lv": "h", "q": "An extractor costs 0.5 ms on a 200 KB page. 1,000 samples per second use it. CPU ms per second?", "ans": "500", "hint": "Multiply.", "steps": ["1,000 &times; 0.5.", "= 500 ms.", "<span class=\"eq\">half a CPU core<\/span>"]}, {"lv": "h", "q": "Same with a Boundary Extractor at 0.1 ms. CPU ms saved per second?", "ans": "400", "hint": "Difference.", "steps": ["500 - 100.", "= 400.", "<span class=\"eq\">400 ms per second saved<\/span>"]}], "assign": [{"id": "rx", "lv": "e", "title": "A regex extractor", "task": "<p>Write <code>extract(body, pattern, default)<\/code>. Use <code>re.search<\/code>, return group 1 of the first match, or the default when nothing matches.<\/p>", "starter": "import re\n\ndef extract(body, pattern, default):\n    # your code here\n    pass\n", "tests": [{"call": "extract('<input name=\"csrf\" value=\"ab12\">', r'value=\"(\\w+)\"', \"NOT_FOUND\")", "want": "ab12"}, {"call": "extract(\"nothing\", r\"id=(\\d+)\", \"NOT_FOUND\")", "want": "NOT_FOUND"}], "solution": "import re\n\ndef extract(body, pattern, default):\n    m = re.search(pattern, body)\n    return m.group(1) if m else default\n", "hint": "One search, one group.", "why": "<p>Exactly what template $1$ with Match No. 1 does.<\/p>"}, {"id": "all", "lv": "m", "title": "Match No. -1", "task": "<p>Write <code>extract_all(name, values)<\/code>. values is the list of matches. Return a dictionary with name_1, name_2 and so on, plus name_matchNr as a string count. Values are kept as strings.<\/p>", "starter": "def extract_all(name, values):\n    # your code here\n    pass\n", "tests": [{"call": "extract_all(\"id\", [1, 2])", "want": {"id_1": "1", "id_2": "2", "id_matchNr": "2"}}, {"call": "extract_all(\"x\", [])", "want": {"x_matchNr": "0"}}], "solution": "def extract_all(name, values):\n    out = {f\"{name}_{i}\": str(v) for i, v in enumerate(values, 1)}\n    out[f\"{name}_matchNr\"] = str(len(values))\n    return out\n", "hint": "Number from 1, then add the count.", "why": "<p>JMeter variables are always text.<\/p>"}], "must": [["Extractors", "Post-processors that save values into variables. Run after their sampler, before assertions."], ["Regex", "Brackets for the group, template $1$, Match No. 1 first, 0 random, -1 all (name_n, name_matchNr), default NOT_FOUND, field to check."], ["Others", "JSON Extractor ($.token, $[*].id, filters), CSS Selector (selector + attribute), Boundary (left, right), XPath2, JMESPath."], ["ForEach", "ForEach Controller with input prefix and output variable loops over name_1..name_n."], ["Debug", "Testers in View Results Tree, Debug Sampler or Debug PostProcessor. Scope extractors to their own sampler."]], "summary": "<p>Pick the extractor that fits the response, keep it under its sampler, give it a default, and test the expression with the testers before running load.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"regex": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.page": "'<form><input type=\"hidden\" name=\"csrf\" value=\"9f3a61c0e2b4d785\"><input name=\"username\"..."}}, {"l": 5, "ev": "line", "d": {"G.m": "<re.Match object; span=(27, 63), match='name=\"csrf\" value=\"9f3a61c0e2b4d785\"'>"}}, {"l": 5, "ev": "return", "o": "csrf = 9f3a61c0e2b4d785\n"}], "tail": "", "err": null, "cut": false}, "jsonpath": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.products": "[{'id': 1, 'name': 'Blue Pen', 'price': 20}, {'id': 2, 'name': 'Notebook', 'price': 55}..."}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.ids": "[1, 2, 3]"}}, {"l": 6, "ev": "line", "d": {"G.i": "1", "G.v": "1"}}, {"l": 5, "ev": "line", "o": "id_1 = 1\n"}, {"l": 6, "ev": "line", "d": {"G.i": "2", "G.v": "2"}}, {"l": 5, "ev": "line", "o": "id_2 = 2\n"}, {"l": 6, "ev": "line", "d": {"G.i": "3", "G.v": "3"}}, {"l": 5, "ev": "line", "o": "id_3 = 3\n"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "o": "id_matchNr = 3\n"}, {"l": 9, "ev": "line", "o": "first = Blue Pen\n"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "o": "cheap = ['Blue Pen', 'Notebook']\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

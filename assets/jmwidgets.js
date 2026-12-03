@@ -963,3 +963,62 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Data 1.2  Extractors: find a value in a response and save it in a variable
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const BODY = {
+    html: '<form method="post" action="/login"><input type="hidden" name="csrf" value="9f3a61c0e2b4d785"><input name="username"></form>',
+    json: '[{"id": 1, "name": "Blue Pen", "price": 20}, {"id": 2, "name": "Notebook", "price": 55}, {"id": 6, "name": "Crayons", "price": 99}]'
+  };
+  function find(p) {
+    const body = BODY[p.resp], e = String(p.expr);
+    if (p.kind === 'regex') { try { const re = new RegExp(e, 'g'); return [...body.matchAll(re)].map(m => m[1] !== undefined ? m[1] : m[0]); } catch (x) { return null; } }
+    if (p.kind === 'boundary') { const [l, r] = e.split('|'); const out = []; let i = 0; if (!l || r === undefined) return null; while ((i = body.indexOf(l, i)) >= 0) { const j = body.indexOf(r, i + l.length); if (j < 0) break; out.push(body.slice(i + l.length, j)); i = j + r.length; } return out; }
+    let data; try { data = JSON.parse(body); } catch (x) { return []; }
+    let m = e.match(/^\$\[\*\]\.(\w+)$/); if (m) return Array.isArray(data) ? data.map(o => o[m[1]]).filter(v => v !== undefined).map(String) : [];
+    m = e.match(/^\$\[(\d+)\]\.(\w+)$/); if (m) { const o = Array.isArray(data) ? data[+m[1]] : undefined; return o && o[m[2]] !== undefined ? [String(o[m[2]])] : []; }
+    return null;
+  }
+  trace('jmextract', {
+    title: 'Extractors: catch a value and keep it for later',
+    sub: 'Pick a response, an extractor and an expression. For the Boundary Extractor write left|right. Match No. 1 is the first, 0 a random one, -1 all of them.',
+    W: 660, H: 360,
+    params: [
+      { k: 'resp', label: 'Response', type: 'select', v: 'html', opts: [['html', 'GET /login (HTML)'], ['json', 'GET /api/products (JSON)']] },
+      { k: 'kind', label: 'Extractor', type: 'select', v: 'regex', opts: [['regex', 'Regular Expression Extractor'], ['boundary', 'Boundary Extractor'], ['json', 'JSON Extractor']] },
+      { k: 'expr', label: 'Expression', type: 'text', v: 'name="csrf" value="([0-9a-f]+)"' },
+      { k: 'match', label: 'Match No.', type: 'select', v: '1', opts: [['1', '1 (first)'], ['2', '2 (second)'], ['0', '0 (random)'], ['-1', '-1 (all)']] },
+      { k: 'var', label: 'Name of created variable', type: 'text', v: 'csrf' }
+    ],
+    tips: [
+      { t: 'Regex on the login page: play it.', play: true },
+      { t: 'Boundary Extractor: no regex needed.', set: { kind: 'boundary', expr: 'value="|"' }, play: true },
+      { t: 'JSON: every id with Match No. -1.', set: { resp: 'json', kind: 'json', expr: '$[*].id', match: '-1', var: 'id' }, play: true }
+    ],
+    frames(p) {
+      const hits = find(p), v = String(p.var).trim() || 'v', m = +p.match;
+      const fr = [{ s: 0, hits: [], say: `The sampler gets its response. The extractor is a post-processor, so it runs right after the sampler, before assertions.` }];
+      if (hits === null) { fr.push({ s: 1, hits: [], end: true, ok: false, say: 'This expression is not valid for this extractor. Check the syntax.' }); return fr; }
+      fr.push({ s: 1, hits, say: hits.length ? `The expression finds <b>${hits.length}</b> match${hits.length > 1 ? 'es' : ''}: ${hits.slice(0, 4).join(', ')}.` : 'The expression finds nothing.' });
+      let res;
+      if (!hits.length) res = [[v, 'NOT_FOUND']];
+      else if (m === -1) res = hits.map((h, i) => [`${v}_${i + 1}`, h]).concat([[`${v}_matchNr`, String(hits.length)]]);
+      else if (m === 0) res = [[v, hits[Math.floor(hits.length / 2)]]];
+      else res = [[v, hits[m - 1] !== undefined ? hits[m - 1] : 'NOT_FOUND']];
+      fr.push({ s: 2, hits, res, end: true, ok: hits.length > 0, say: !hits.length ? `No match, so ${v} gets the default value <b>NOT_FOUND</b>. Always set a default you can spot and check it.` : m === -1 ? `Match No. -1 saves all of them: ${v}_1, ${v}_2 and so on, plus ${v}_matchNr = ${hits.length}. A ForEach Controller can loop over them.` : `The variable <b>${v}</b> now holds ${res[0][1]}. Later samplers in this thread can send it as \${${v}}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, body = BODY[z.p.resp];
+      MLZ.rr(z.g, 16, 14, z.W - 32, 92, 10, { fill: c.surf, stroke: c.line });
+      MLZ.wrap(z.g, body, 28, 34, z.W - 56, { s: 11.5, c: c.ink, mono: true });
+      if (f.s >= 1) { D.text(z.g, 'Matches', 16, 130, { s: 13, b: true, c: c.ink }); f.hits.slice(0, 6).forEach((h, i) => { MLZ.rr(z.g, 16 + i * 104, 140, 96, 28, 6, { fill: CYP.tint(z, 'orange', 0.3), stroke: c.line }); D.text(z.g, String(h).slice(0, 12), 24 + i * 104, 159, { s: 11.5, c: c.ink, mono: true }); }); }
+      if (f.res) { D.text(z.g, 'Variables', 16, 196, { s: 13, b: true, c: c.ink }); f.res.slice(0, 5).forEach(([k, v], i) => { MLZ.rr(z.g, 16, 206 + i * 22, 330, 20, 5, { fill: CYP.tint(z, 'green', 0.25), stroke: c.line }); D.text(z.g, `${k} = ${v}`, 24, 221 + i * 22, { s: 12, c: c.ink, mono: true }); }); }
+      if (f.end) banner(z, z.H - 36, f.ok ? 'Value saved in a variable' : 'Default value used', f.ok);
+    }
+  });
+})();

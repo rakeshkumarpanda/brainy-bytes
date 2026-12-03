@@ -14206,6 +14206,24 @@ function jmDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-extract", title: "Extractors: catch values from responses", emoji: "1.2", page: "content/jmeter/jm-extract.html",
+        summary: "Save values from responses into variables with the right extractor.",
+        keywords: ["Regular Expression Extractor", "JSON Extractor", "Boundary Extractor", "Match No.", "ForEach"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why catch values from responses", emoji: "", group: "Lesson", keywords: ["extractor", "post-processor", "variable", "dynamic value", "token"] },
+        { id: "regex", title: "Regular Expression Extractor, field by field", emoji: "", group: "Lesson", keywords: ["Regular Expression Extractor", "template $1$", "Match No.", "matchNr", "default value", "field to check", "lazy regex"] },
+        { id: "json", title: "JSON, CSS and Boundary extractors", emoji: "", group: "Lesson", keywords: ["JSON Extractor", "JSON path", "CSS Selector Extractor", "Boundary Extractor", "filter expression", "concatenation"] },
+        { id: "real", title: "A real run: six extractors and a ForEach", emoji: "", group: "Lesson", keywords: ["real run", "ForEach Controller", "JSR223 log variables", "csrf", "NOT_FOUND"] },
+        { id: "debug", title: "See your variables while you build", emoji: "", group: "Lesson", keywords: ["RegExp Tester", "JSON Path Tester", "Debug Sampler", "Debug PostProcessor", "extractor scope", "overwrite default"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
