@@ -181,5 +181,31 @@ var PG_EXAMPLES = {
    "stdin": "",
    "code": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string[] days = { \"Mon\", \"Tue\", \"Wed\" };\n        for (int i = 0; i <= days.Length; i++)   // <= goes one step too far\n        {\n            Console.WriteLine(days[i]);\n        }\n    }\n}\n"
   }
+ ],
+ "go": [
+  {
+   "id": "hello",
+   "title": "Hello and input",
+   "stdin": "Asha\n12\n",
+   "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar name string\n\tvar age int\n\tfmt.Print(\"What is your name? \")\n\tfmt.Scanln(&name)\n\tfmt.Print(\"How old are you? \")\n\tfmt.Scanln(&age)\n\tfmt.Println(\"Hello, \" + name + \"!\")\n\tfmt.Println(\"In 5 years you will be\", age+5)\n\tif age >= 13 {\n\t\tfmt.Println(\"You are a teenager or older.\")\n\t} else {\n\t\tfmt.Println(\"You are a kid. Have fun!\")\n\t}\n}\n"
+  },
+  {
+   "id": "shop",
+   "title": "Shop bill: a loop and a function",
+   "stdin": "",
+   "code": "package main\n\nimport \"fmt\"\n\nfunc lineTotal(price, qty int) int {\n\treturn price * qty\n}\n\nfunc main() {\n\titems := []string{\"Notebook\", \"Pencil\", \"Water bottle\"}\n\tprices := []int{45, 10, 120}\n\tqty := []int{3, 5, 1}\n\n\tbill := 0\n\tfor i := 0; i < len(items); i++ {\n\t\tcost := lineTotal(prices[i], qty[i])\n\t\tfmt.Println(items[i], \"x\", qty[i], \"=\", cost)\n\t\tbill += cost\n\t}\n\tif bill > 200 {\n\t\tbill = bill - bill/10 // 10% off on big bills\n\t}\n\tfmt.Println(\"You pay:\", bill, \"rupees\")\n}\n"
+  },
+  {
+   "id": "grades",
+   "title": "Report card: a class and sorting",
+   "stdin": "",
+   "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sort\"\n)\n\ntype Student struct {\n\tName  string\n\tMarks []int\n}\n\nfunc (s Student) Average() float64 {\n\tsum := 0\n\tfor _, m := range s.Marks {\n\t\tsum += m\n\t}\n\treturn float64(sum) / float64(len(s.Marks))\n}\n\nfunc main() {\n\tstudents := []Student{\n\t\t{\"Asha\", []int{88, 92, 79}},\n\t\t{\"Ravi\", []int{65, 70, 81}},\n\t\t{\"Meera\", []int{95, 89, 99}},\n\t}\n\tsort.Slice(students, func(a, b int) bool {\n\t\treturn students[a].Average() > students[b].Average()\n\t})\n\tfor i, s := range students {\n\t\tfmt.Printf(\"%d %s %.1f\\n\", i+1, s.Name, s.Average())\n\t}\n\tfmt.Println(\"Top student:\", students[0].Name)\n}\n"
+  },
+  {
+   "id": "bug",
+   "title": "Find the bug: read an error",
+   "stdin": "",
+   "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tscores := []int{12, 7, 15}\n\ttotal := 0\n\tfor i := 0; i < 4; i++ { // the slice has only 3 items\n\t\ttotal += scores[i]\n\t}\n\tfmt.Println(\"Total:\", total)\n}\n"
+  }
  ]
 };
