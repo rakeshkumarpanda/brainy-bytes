@@ -14213,6 +14213,27 @@ function rsAbsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-a3", title: "Iterators, tests and patterns", emoji: "3", step: 3, part: "abs", level: "Intermediate", blurb: "Process data with iterator chains, prove code works with tests, and master patterns.", topics: [
+      { id: "rs-iterators", title: "Iterators: lazy chains of work", emoji: "2.6", page: "content/rust/rs-iterators.html",
+        summary: "Iterator trait, lazy adapters, consumers, custom iterators and performance.",
+        keywords: ["iterator", "map", "filter", "collect", "lazy", "next"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "trait", title: "The Iterator trait", emoji: "", group: "Lesson", keywords: ["Iterator", "next", "Some", "None", "Item"] },
+        { id: "three", title: "iter, iter_mut and into_iter", emoji: "", group: "Lesson", keywords: ["iter", "iter_mut", "into_iter", "for loop"] },
+        { id: "lazy", title: "Adapters are lazy", emoji: "", group: "Lesson", keywords: ["lazy", "adapter", "map", "filter", "take", "collect", "must_use"] },
+        { id: "capture", title: "Closures that capture their environment", emoji: "", group: "Lesson", keywords: ["filter", "closure capture", "shoes_in_size", "into_iter collect"] },
+        { id: "toolkit", title: "The adapter toolkit", emoji: "", group: "Lesson", keywords: ["zip", "enumerate", "chain", "rev", "flat_map", "fold", "any", "all", "find", "position", "partition", "windows", "chunks"] },
+        { id: "custom", title: "Your own iterator", emoji: "", group: "Lesson", keywords: ["impl Iterator", "custom iterator", "Fibonacci", "take_while", "peekable", "infinite iterator"] },
+        { id: "speed", title: "Zero cost: iterators are as fast as loops", emoji: "", group: "Lesson", keywords: ["zero cost abstraction", "performance", "inlining", "bounds check", "release build"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

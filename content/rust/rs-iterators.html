@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterators: lazy chains of work · Rust</title>
+<meta name="description" content="Rust iterators, Iterator trait, next, iter, iter_mut, into_iter, lazy adapters, map, filter, take, collect, sum, zip, enumerate, chain, rev, flat_map, fold, any, all, find, position, partition, windows, chunks, custom iterator, Fibonacci, peekable, zero cost abstraction">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=abs">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=abs" target="_top">Rust</a><span>›</span><span>Building abstractions</span><span>›</span><span>Step 3: Iterators, tests and patterns</span><span>›</span><span>Iterators</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Intermediate</div>
+    <h1>Iterators: lazy chains of work</h1>
+    <p class="lead">How next works, iter versus iter_mut versus into_iter, why adapters are lazy, the toolkit of zip, fold, flat_map and friends, writing your own iterator, and why it is all zero cost.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-iterators" data-topic="cheatsheet" data-h="rs-iterators">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#trait" data-l="trait"><span class="n">1</span><span class="t">The Iterator trait</span></a></li><li><a href="#three" data-l="three"><span class="n">2</span><span class="t">iter, iter_mut and into_iter</span></a></li><li><a href="#lazy" data-l="lazy"><span class="n">3</span><span class="t">Adapters are lazy</span></a></li><li><a href="#capture" data-l="capture"><span class="n">4</span><span class="t">Closures that capture their environment</span></a></li><li><a href="#toolkit" data-l="toolkit"><span class="n">5</span><span class="t">The adapter toolkit</span></a></li><li><a href="#custom" data-l="custom"><span class="n">6</span><span class="t">Your own iterator</span></a></li><li><a href="#speed" data-l="speed"><span class="n">7</span><span class="t">Zero cost: iterators are as fast as loops</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="trait" data-l="trait" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>The Iterator trait</h2>
+<div class="vt-talk" hidden>An iterator hands out items one at a time, like a ticket machine giving the next number each time you press the button. In Rust that button is the next method. It returns Some of the next item, or None when there are no more. Anything that implements the Iterator trait with a next method gets dozens of useful methods for free, such as sum, map and filter.</div>
+<div class="cv-code" data-k="next"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/next.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div><code>trait Iterator { type Item; fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;; }</code>, plus many default methods.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>One shared way to walk through lists, ranges, maps, lines of a file, characters of a string and more.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>A for loop calls next until it gets None. Adapter methods wrap one iterator in another. Consuming methods like sum or collect call next until the end.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="three" data-l="three" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>iter, iter_mut and into_iter</h2>
+<div class="vt-talk" hidden>There are three ways to walk a collection, matching the three ways to hold a value. iter lends each item, so you can look. iter mut lends each item mutably, so you can change it. into iter gives each item away, so you own it and the collection is used up. A for loop over a Vec uses into iter, over and Vec uses iter, and over and mut Vec uses iter mut.</div>
+<div class="cv-code" data-k="three"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/three.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>Item type</th><th>for loop shortcut</th><th>Collection after</th></tr></thead><tbody><tr><td>iter()</td><td>&amp;T</td><td><code>for x in &amp;v</code></td><td>Unchanged</td></tr><tr><td>iter_mut()</td><td>&amp;mut T</td><td><code>for x in &amp;mut v</code></td><td>Maybe changed</td></tr><tr><td>into_iter()</td><td>T</td><td><code>for x in v</code></td><td>Moved, gone</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="lazy" data-l="lazy" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Adapters are lazy</h2>
+<div class="vt-talk" hidden>Methods like map and filter are called adapters. They do not run anything on their own. They just build a bigger iterator that remembers what to do. Work starts only when something consumes the chain, like collect, sum or a for loop. Then each item travels through the whole chain before the next one starts. That is why take can stop early and skip work that was never needed.</div>
+<div class="cv-code" data-k="lazy"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/lazy.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>The compiler warns: unused Map that must be used. Iterators are lazy and do nothing unless consumed. If you only want side effects, use a for loop or for_each.</div></div>
+<div class="cvz" data-viz="rsiter"></div>
+<div class="cv-code" data-k="chain"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/chain.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="capture" data-l="capture" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Closures that capture their environment</h2>
+<div class="vt-talk" hidden>Most adapters take a closure, and that closure can use values from around it. Here a shoe shop keeps only shoes in the size the customer asked for. The filter closure captures shoe size from the function’s parameter. into iter is used, so the shoes that pass are moved into the new Vec, with no copying.</div>
+<div class="cv-code" data-k="shoes"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/shoes.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="toolkit" data-l="toolkit" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>The adapter toolkit</h2>
+<div class="vt-talk" hidden>Iterators come with a large toolbox. zip walks two lists side by side, enumerate adds a counter, chain joins two iterators, rev walks backwards. flat map turns each item into many. fold carries a running value. any, all, find and position answer questions. partition splits into two groups. On slices, windows gives overlapping pairs and chunks gives fixed size groups. Learning these replaces most hand written loops.</div>
+<div class="cv-code" data-k="adapters"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/adapters.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>Methods</th><th>Returns</th></tr></thead><tbody><tr><td>Adapters (lazy)</td><td>map, filter, zip, enumerate, chain, rev, skip, take, take_while, flat_map, peekable</td><td>Another iterator</td></tr><tr><td>Consumers</td><td>collect, sum, count, fold, for_each, last, min, max</td><td>A value</td></tr><tr><td>Questions</td><td>any, all, find, position, min_by_key, max_by_key</td><td>bool or Option, may stop early</td></tr><tr><td>Splitting</td><td>partition, unzip</td><td>Two collections</td></tr><tr><td>Slice helpers</td><td>windows(n), chunks(n), split</td><td>Iterators over sub slices</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="custom" data-l="custom" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Your own iterator</h2>
+<div class="vt-talk" hidden>To make your own iterator, implement next for a struct that remembers where it is. The Fibonacci iterator keeps the last two numbers. It never returns None, so it goes on forever, and the caller decides when to stop with take or take while. Because the chain is lazy, an endless iterator is perfectly safe as long as something stops it.</div>
+<div class="cv-code" data-k="custom"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/custom.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="speed" data-l="speed" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>Zero cost: iterators are as fast as loops</h2>
+<div class="vt-talk" hidden>You might think all these closures and adapters are slow. They are not. The compiler inlines the closures and turns the chain into the same machine code as a hand written loop, often better, because it can drop bounds checks that an index loop needs. This is what Rust means by a zero cost abstraction: you do not pay for the nicer way to write it.</div>
+<div class="cv-code" data-k="speed"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-iterators/speed.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Timings change from run to run and machine to machine, so treat the numbers above as one example. Always measure with an optimised build: debug builds do no inlining and can make iterators look many times slower than they are.</div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>An iterator hands out items one at a time with next. for loops use them.</p></div><div class="ld-p" data-ld="college" hidden><p>iter, iter_mut and into_iter borrow, mutably borrow or take items. Adapters like map and filter are lazy until collect or sum.</p></div><div class="ld-p" data-ld="masters" hidden><p>Implement Iterator with next to make your own. Chains run item by item, so take and find stop early. Endless iterators are fine.</p></div><div class="ld-p" data-ld="research" hidden><p>Adapters compile to tight loops after inlining. Traits like ExactSizeIterator, DoubleEndedIterator and FromIterator let collect build any collection, and Rayon’s par_iter runs the same chains on all cores.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Iterator</b>: next() returns Some(item) or None. Many methods come free.</li><li><b>iter / iter_mut / into_iter</b> give &amp;T, &amp;mut T or T.</li><li><b>Adapters</b> (map, filter, zip, take...) are lazy. <b>Consumers</b> (collect, sum, fold...) run the chain.</li><li><b>Custom iterators</b> implement next. Endless ones are fine with take or take_while.</li><li><b>Zero cost</b>: chains compile to loops as fast as hand written ones.</li></ol><p class="rc-next"><b>Next:</b> Building abstractions 2.7: writing tests with cargo test.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: sum of squares of odd numbers, word lengths with zip, and a countdown iterator.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-iterators/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-iterators/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-closures.html" data-topic="rs-closures"><small>Previous topic</small><b>Closures</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-iterators", "topic": "rs-iterators", "subject": "rust", "title": "Iterators: lazy chains of work", "codes": {"next": {"src": "fn main() {\n    let v1 = vec![1, 2, 3];\n    let mut it = v1.iter();            // must be mut: next changes its position\n    println!(\"{:?}\", it.next());\n    println!(\"{:?}\", it.next());\n    println!(\"{:?}\", it.next());\n    println!(\"{:?}\", it.next());       // the end\n    let total: i32 = v1.iter().sum();  // a consuming adaptor\n    println!(\"sum = {total}, v1 still usable: {v1:?}\");\n}", "stdin": "", "out": "Some(1)\nSome(2)\nSome(3)\nNone\nsum = 6, v1 still usable: [1, 2, 3]"}, "three": {"src": "fn main() {\n    let mut names = vec![String::from(\"asha\"), String::from(\"ravi\")];\n\n    for n in names.iter() {            // &String: look\n        print!(\"{n} \");\n    }\n    println!();\n    for n in names.iter_mut() {        // &mut String: change\n        n.make_ascii_uppercase();\n    }\n    println!(\"{names:?}\");\n    for n in names.into_iter() {       // String: take ownership\n        let owned: String = n;\n        print!(\"{} \", owned.len());\n    }\n    println!();\n    // names cannot be used here: into_iter consumed it\n}", "stdin": "", "out": "asha ravi \n[\"ASHA\", \"RAVI\"]\n4 4 "}, "lazy": {"src": "fn main() {\n    let v1: Vec<i32> = vec![1, 2, 3];\n    v1.iter().map(|x| x + 1);          // does nothing: no one asks for items\n    let v2: Vec<_> = v1.iter().map(|x| x + 1).collect();\n    println!(\"{v2:?}\");\n}", "stdin": "", "out": "[2, 3, 4]"}, "chain": {"src": "fn main() {\n    let v = vec![1, 2, 3, 4, 5, 6, 7, 8];\n    let result: Vec<i32> = v\n        .iter()\n        .filter(|&&x| {\n            println!(\"  filter looks at {x}\");\n            x % 2 == 0\n        })\n        .map(|&x| x * x)\n        .take(2)\n        .collect();\n    println!(\"{result:?}\");\n}", "stdin": "", "out": "  filter looks at 1\n  filter looks at 2\n  filter looks at 3\n  filter looks at 4\n[4, 16]"}, "shoes": {"src": "#[derive(PartialEq, Debug)]\nstruct Shoe {\n    size: u32,\n    style: String,\n}\n\nfn shoes_in_size(shoes: Vec<Shoe>, shoe_size: u32) -> Vec<Shoe> {\n    shoes.into_iter().filter(|s| s.size == shoe_size).collect()\n}\n\nfn main() {\n    let shoes = vec![\n        Shoe { size: 10, style: String::from(\"sneaker\") },\n        Shoe { size: 13, style: String::from(\"sandal\") },\n        Shoe { size: 10, style: String::from(\"boot\") },\n    ];\n    println!(\"{:?}\", shoes_in_size(shoes, 10));\n}", "stdin": "", "out": "[Shoe { size: 10, style: \"sneaker\" }, Shoe { size: 10, style: \"boot\" }]"}, "adapters": {"src": "fn main() {\n    let names = [\"Asha\", \"Ravi\", \"Meera\"];\n    let marks = [91, 78, 85];\n\n    for (i, (n, m)) in names.iter().zip(marks.iter()).enumerate() {\n        println!(\"{}. {n} scored {m}\", i + 1);\n    }\n    let all: Vec<i32> = (1..=3).chain(7..=8).rev().collect();\n    println!(\"chain + rev: {all:?}\");\n    let words = vec![\"hello world\", \"rust is fun\"];\n    let flat: Vec<&str> = words.iter().flat_map(|s| s.split(' ')).collect();\n    println!(\"flat_map: {flat:?}\");\n    println!(\"skip 2: {:?}\", marks.iter().skip(2).collect::<Vec<_>>());\n    println!(\"fold: {}\", marks.iter().fold(0, |acc, m| acc + m));\n    println!(\"any above 90? {} all pass? {}\", marks.iter().any(|&m| m > 90), marks.iter().all(|&m| m >= 40));\n    println!(\"find: {:?}, position: {:?}\", marks.iter().find(|&&m| m < 80), marks.iter().position(|&m| m == 85));\n    let best = names.iter().zip(marks).max_by_key(|&(_, m)| m).unwrap();\n    println!(\"top: {best:?}\");\n    let (pass, fail): (Vec<i32>, Vec<i32>) = [35, 60, 20, 90].into_iter().partition(|&m| m >= 40);\n    println!(\"pass {pass:?} fail {fail:?}\");\n    println!(\"windows: {:?}\", [1, 4, 9, 16].windows(2).map(|w| w[1] - w[0]).collect::<Vec<_>>());\n    println!(\"chunks: {:?}\", [1, 2, 3, 4, 5].chunks(2).collect::<Vec<_>>());\n}", "stdin": "", "out": "1. Asha scored 91\n2. Ravi scored 78\n3. Meera scored 85\nchain + rev: [8, 7, 3, 2, 1]\nflat_map: [\"hello\", \"world\", \"rust\", \"is\", \"fun\"]\nskip 2: [85]\nfold: 254\nany above 90? true all pass? true\nfind: Some(78), position: Some(2)\ntop: (\"Asha\", 91)\npass [60, 90] fail [35, 20]\nwindows: [3, 5, 7]\nchunks: [[1, 2], [3, 4], [5]]"}, "custom": {"src": "struct Fibonacci {\n    a: u64,\n    b: u64,\n}\n\nimpl Iterator for Fibonacci {\n    type Item = u64;\n    fn next(&mut self) -> Option<u64> {\n        let out = self.a;\n        self.a = self.b;\n        self.b += out;\n        Some(out)                      // never ends: the caller must stop it\n    }\n}\n\nfn main() {\n    let fib = Fibonacci { a: 0, b: 1 };\n    let first: Vec<u64> = fib.take(10).collect();\n    println!(\"{first:?}\");\n    let even_sum: u64 = Fibonacci { a: 0, b: 1 }\n        .take_while(|&x| x < 4_000_000)\n        .filter(|x| x % 2 == 0)\n        .sum();\n    println!(\"even Fibonacci numbers below four million add up to {even_sum}\");\n    let mut p = [3, 3, 5].iter().peekable();\n    while let Some(x) = p.next() {\n        if p.peek() == Some(&x) {\n            println!(\"{x} repeats next\");\n        }\n    }\n}", "stdin": "", "out": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\neven Fibonacci numbers below four million add up to 4613732\n3 repeats next"}, "speed": {"src": "use std::time::Instant;\n\nfn main() {\n    let data: Vec<u64> = (0..10_000_000).collect();\n\n    let t = Instant::now();\n    let mut loop_sum = 0;\n    for i in 0..data.len() {\n        if data[i] % 3 == 0 {\n            loop_sum += data[i] * 2;\n        }\n    }\n    let loop_time = t.elapsed();\n\n    let t = Instant::now();\n    let iter_sum: u64 = data.iter().filter(|&&x| x % 3 == 0).map(|x| x * 2).sum();\n    let iter_time = t.elapsed();\n\n    println!(\"same answer: {}\", loop_sum == iter_sum);\n    println!(\"loop: {loop_time:?}, iterator: {iter_time:?} (built with -O)\");\n}", "stdin": "", "out": "same answer: true\nloop: 14.558534ms, iterator: 14.343531ms (built with -O)"}}, "quiz": [{"lv": "e", "q": "What does next() return at the end of an iterator?", "o": ["0", "None", "An error", "The first item again"], "a": 1, "hint": "Option.", "why": "Some(item) before that."}, {"lv": "e", "q": "Which method gives mutable references to each item?", "o": ["iter", "iter_mut", "into_iter", "map"], "a": 1, "hint": "mut.", "why": "Use it to change items in place."}, {"lv": "e", "q": "What does <code>v.iter().map(|x| x + 1);<\/code> alone do?", "o": ["Adds 1 to every item", "Nothing, adapters are lazy", "Panics", "Prints"], "a": 1, "hint": "Lazy.", "why": "The compiler warns that it must be used."}, {"lv": "m", "q": "Which turns an iterator into a Vec?", "o": ["into_vec", "collect", "gather", "to_list"], "a": 1, "hint": "Consumes.", "why": "Often needs a type hint like Vec&lt;_&gt;."}, {"lv": "m", "q": "After <code>for n in names<\/code> with a Vec names, can you use names?", "o": ["Yes", "No, into_iter moved it", "Only names.len()", "Only in release"], "a": 1, "hint": "Ownership.", "why": "Loop over &amp;names to keep it."}, {"lv": "m", "q": "What does zip do?", "o": ["Compresses data", "Walks two iterators side by side, giving pairs", "Sorts", "Removes duplicates"], "a": 1, "hint": "Like a zipper.", "why": "Stops at the shorter one."}, {"lv": "m", "q": "In <code>filter(..).map(..).take(2)<\/code>, how are items processed?", "o": ["Whole list filtered, then whole list mapped", "One item at a time through the whole chain", "Randomly", "In parallel"], "a": 1, "hint": "Item by item.", "why": "So take can stop early."}, {"lv": "h", "q": "Why must <code>let mut it = v.iter();<\/code> be mut to call next?", "o": ["Style", "<code>next takes &amp;mut self, because it moves the position forward<\/code>", "v is mut", "It does not"], "a": 1, "hint": "State.", "why": "for loops handle this for you."}, {"lv": "h", "q": "Are iterator chains slower than index loops in release builds?", "o": ["Yes, much", "No, they compile to equally fast or faster code", "Only with closures", "Only for Vec"], "a": 1, "hint": "Zero cost.", "why": "Bounds checks may even disappear."}, {"lv": "h", "q": "What does partition return?", "o": ["One Vec", "Two collections: items where the closure is true, and the rest", "A bool", "An iterator"], "a": 1, "hint": "Split.", "why": "Both are built in one pass."}, {"lv": "x", "q": "What lets collect build a HashMap, a String or a Vec from the same iterator?", "o": ["Magic", "The FromIterator trait, picked by the type you ask for", "Macros", "Clone"], "a": 1, "hint": "Return type driven.", "why": "Write collect::&lt;HashMap&lt;_, _&gt;&gt;()."}], "calc": [{"lv": "e", "q": "v = [1, 2, 3]. What is v.iter().sum()?", "ans": "6", "hint": "Add them.", "steps": ["1 + 2 + 3.", "sum consumes.", "<span class=\"eq\">6<\/span>"]}, {"lv": "e", "q": "[1..8] filter even, map square, take 2. What is the sum of the result?", "ans": "20", "hint": "Squares of 2 and 4.", "steps": ["Evens: 2, 4, ...", "4 + 16.", "<span class=\"eq\">20<\/span>"]}, {"lv": "m", "q": "In that same chain, how many numbers does filter look at?", "ans": "4", "hint": "It stops at the second hit.", "steps": ["1, 2, 3, 4.", "take has two results after 4.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "marks = [91, 78, 85]. What is fold(0, |acc, m| acc + m)?", "ans": "254", "hint": "Running total.", "steps": ["91 + 78 = 169.", "169 + 85.", "<span class=\"eq\">254<\/span>"]}, {"lv": "h", "q": "The first 10 Fibonacci numbers from 0: what is the 10th?", "ans": "34", "hint": "0, 1, 1, 2, 3, 5, 8, 13, 21, 34.", "steps": ["Each is the sum of the two before.", "Count ten.", "<span class=\"eq\">34<\/span>"]}, {"lv": "h", "q": "Even Fibonacci numbers below four million: what is their sum? (Project Euler problem 2)", "ans": "4613732", "hint": "The program prints it.", "steps": ["take_while stops at 4,000,000.", "filter keeps the even ones.", "<span class=\"eq\">4,613,732<\/span>"]}], "assign": [{"id": "odd", "lv": "e", "title": "Sum of squares of odd numbers", "task": "<p>Write <code>odd_squares(v: &amp;[i32]) -&gt; i32<\/code> using filter, map and sum, with no for loop.<\/p>", "starter": "fn odd_squares(v: &[i32]) -> i32 {\n    todo!()\n}\n", "tests": [{"call": "odd_squares(&[1, 2, 3, 4])", "want": "10"}, {"call": "odd_squares(&[])", "want": "0"}, {"call": "odd_squares(&[-3, 5])", "want": "34"}], "solution": "fn odd_squares(v: &[i32]) -> i32 {\n    v.iter().filter(|&&x| x % 2 != 0).map(|&x| x * x).sum()\n}\n", "hint": "Odd means <code>x % 2 != 0<\/code>, which also works for negative numbers.", "why": "<p>x % 2 == 1 would miss -3, because -3 % 2 is -1 in Rust.<\/p>"}, {"id": "lens", "lv": "m", "title": "Words with their lengths", "task": "<p>Write <code>with_lengths(s: &amp;str) -&gt; Vec&lt;(String, usize)&gt;<\/code> that splits on whitespace and pairs each word with its length in chars.<\/p>", "starter": "fn with_lengths(s: &str) -> Vec<(String, usize)> {\n    todo!()\n}\n", "tests": [{"call": "with_lengths(\"hi there\")", "want": "[(\"hi\", 2), (\"there\", 5)]"}, {"call": "with_lengths(\"\")", "want": "[]"}], "solution": "fn with_lengths(s: &str) -> Vec<(String, usize)> {\n    s.split_whitespace().map(|w| (w.to_string(), w.chars().count())).collect()\n}\n", "hint": "map each word to a tuple, then collect.", "why": "<p>chars().count() counts letters. len() would count bytes, which differs for non English text.<\/p>"}, {"id": "countdown", "lv": "h", "title": "A countdown iterator", "task": "<p>Implement Iterator for <code>Countdown(u32)<\/code> so <code>Countdown(3)<\/code> gives 3, 2, 1 and then None. The test collects it.<\/p>", "starter": "struct Countdown(u32);\n\nimpl Iterator for Countdown {\n    type Item = u32;\n    fn next(&mut self) -> Option<u32> {\n        todo!()\n    }\n}\n\nfn launch(n: u32) -> Vec<u32> {\n    Countdown(n).collect()\n}\n", "tests": [{"call": "launch(3)", "want": "[3, 2, 1]"}, {"call": "launch(0)", "want": "[]"}, {"call": "launch(1)", "want": "[1]"}], "solution": "struct Countdown(u32);\n\nimpl Iterator for Countdown {\n    type Item = u32;\n    fn next(&mut self) -> Option<u32> {\n        if self.0 == 0 {\n            return None;\n        }\n        let now = self.0;\n        self.0 -= 1;\n        Some(now)\n    }\n}\n\nfn launch(n: u32) -> Vec<u32> {\n    Countdown(n).collect()\n}\n", "hint": "Return None at 0. Otherwise remember the value, subtract 1, return Some.", "why": "<p>Once next exists, collect, sum, map and every other method work on Countdown too.<\/p>"}], "must": [["Iterator", "next() gives Some(item) or None. Implement next and get dozens of methods free."], ["Three ways", "iter() gives &amp;T, iter_mut() gives &amp;mut T, into_iter() gives T and consumes the collection."], ["Lazy", "Adapters build a chain. Consumers like collect, sum and for loops run it, one item at a time."], ["Toolkit", "map, filter, zip, enumerate, chain, rev, take, skip, flat_map, fold, any, all, find, partition, windows, chunks."], ["Zero cost", "Chains compile to loops as fast as hand written ones. Measure in release builds."]], "summary": "<p>Iterators hand out items with next. Adapters like map and filter are lazy, consumers like collect run the chain item by item, and it all compiles to fast loops.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"next": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.v1": "[1, 2, 3]"}}, {"l": 4, "ev": "line", "d": {"L.it": "Iter<i32> {ptr: NonNull<i32> {pointer: }, end_or_len: , _marker: PhantomData<&i32>}"}}, {"l": 5, "ev": "line", "o": "Some(1)\n"}, {"l": 6, "ev": "line", "o": "Some(2)\n"}, {"l": 7, "ev": "line", "o": "Some(3)\n"}, {"l": 8, "ev": "line", "o": "None\n"}, {"l": 9, "ev": "line", "d": {"L.total": "6"}}, {"l": 10, "ev": "line", "d": {"L.total": null, "L.it": null, "L.v1": null}, "o": "sum = 6, v1 still usable: [1, 2, 3]\n"}], "tail": "", "err": null, "cut": false}, "three": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.names": "[\"asha\", \"ravi\"]"}}, {"l": 5, "ev": "line", "d": {"L.n": "&\"asha\""}}, {"l": 4, "ev": "line", "d": {"L.n": null}}, {"l": 5, "ev": "line", "d": {"L.n": "&\"ravi\""}}, {"l": 4, "ev": "line", "d": {"L.n": null}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "o": "asha ravi \n"}, {"l": 9, "ev": "line", "d": {"L.n": "&\"asha\""}}, {"l": 8, "ev": "line", "d": {"L.names": "[\"ASHA\", \"ravi\"]", "L.n": null}}, {"l": 9, "ev": "line", "d": {"L.n": "&\"ravi\""}}, {"l": 8, "ev": "line", "d": {"L.names": "[\"ASHA\", \"RAVI\"]", "L.n": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "o": "[\"ASHA\", \"RAVI\"]\n"}, {"l": 13, "ev": "line", "d": {"L.n": "\"ASHA\""}}, {"l": 14, "ev": "line", "d": {"L.owned": "\"ASHA\""}}, {"l": 15, "ev": "line", "d": {"L.owned": null}}, {"l": 12, "ev": "line", "d": {"L.names": "[\"\\255UUU\", \"RAVI\"]", "L.n": null}}, {"l": 13, "ev": "line", "d": {"L.n": "\"RAVI\""}}, {"l": 14, "ev": "line", "d": {"L.owned": "\"RAVI\""}}, {"l": 15, "ev": "line", "d": {"L.owned": null}}, {"l": 12, "ev": "line", "d": {"L.names": "[\"\\255UUU\", \"\\r\\210\\017\\000\"]", "L.n": null}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.names": "[\"<error: Cannot access memory at address 0x8529119a8c5d07c1>\", \"\\r\\210\\017\\000\"]"}}, {"l": 18, "ev": "line", "d": {"L.names": null}, "o": "4 4 \n"}], "tail": "", "err": null, "cut": false}, "lazy": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.v1": "[1, 2, 3]"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.v2": "[2, 3, 4]"}}, {"l": 6, "ev": "line", "d": {"L.v2": null}, "o": "[2, 3, 4]\n"}], "tail": "", "err": null, "cut": false}, "chain": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.v": "[1, 2, 3, 4, 5, 6, 7, 8]"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.result": "[4, 16]"}, "o": "  filter looks at 1\n  filter looks at 2\n  filter looks at 3\n  filter looks at 4\n"}, {"l": 13, "ev": "line", "d": {"L.result": null}, "o": "[4, 16]\n"}], "tail": "", "err": null, "cut": false}, "shoes": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 17, "ev": "line", "d": {"L.shoes": "[Shoe { size: 10, style: \"sneaker\"}, Shoe { size: 13, style: \"sandal\"}, Shoe { size: 10..."}}, {"l": 8, "ev": "call", "s": ["main()", "shoes_in_size()"], "d": {"L.shoe_size": "10"}}, {"l": 9, "ev": "line", "d": {"L.shoes": "?"}}, {"l": 17, "ev": "line", "s": ["main()"], "d": {"L.shoes": "[Shoe { size: 10, style: \"sneaker\"}, Shoe { size: 10, style: \"boot\"}, Shoe { size: 10, ...", "L.shoe_size": null}}, {"l": 18, "ev": "line", "d": {"L.shoes": null}, "o": "[Shoe { size: 10, style: \"sneaker\" }, Shoe { size: 10, style: \"boot\" }]\n"}], "tail": "", "err": null, "cut": false}, "adapters": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.names": "[\"Asha\", \"Ravi\", \"Meera\"]"}}, {"l": 5, "ev": "line", "d": {"L.marks": "[91, 78, 85]"}}, {"l": 6, "ev": "line", "d": {"L.n": "&\"Asha\"", "L.m": "&91", "L.i": "0"}}, {"l": 5, "ev": "line", "d": {"L.n": null, "L.m": null, "L.i": null}, "o": "1. Asha scored 91\n"}, {"l": 6, "ev": "line", "d": {"L.n": "&\"Ravi\"", "L.m": "&78", "L.i": "1"}}, {"l": 5, "ev": "line", "d": {"L.n": null, "L.m": null, "L.i": null}, "o": "2. Ravi scored 78\n"}, {"l": 6, "ev": "line", "d": {"L.n": "&\"Meera\"", "L.m": "&85", "L.i": "2"}}, {"l": 5, "ev": "line", "d": {"L.n": null, "L.m": null, "L.i": null}, "o": "3. Meera scored 85\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.all": "[8, 7, 3, 2, 1]"}}, {"l": 10, "ev": "line", "o": "chain + rev: [8, 7, 3, 2, 1]\n"}, {"l": 11, "ev": "line", "d": {"L.words": "[\"hello world\", \"rust is fun\"]"}}, {"l": 12, "ev": "line", "d": {"L.flat": "[\"hello\", \"world\", \"rust\", \"is\", \"fun\"]"}}, {"l": 13, "ev": "line", "o": "flat_map: [\"hello\", \"world\", \"rust\", \"is\", \"fun\"]\n"}, {"l": 14, "ev": "line", "o": "skip 2: [85]\n"}, {"l": 15, "ev": "line", "o": "fold: 254\n"}, {"l": 16, "ev": "line", "o": "any above 90? true all pass? true\n"}, {"l": 17, "ev": "line", "o": "find: Some(78), position: Some(2)\n"}, {"l": 18, "ev": "line", "d": {"L.best": "(, 91)"}}, {"l": 19, "ev": "line", "o": "top: (\"Asha\", 91)\n"}, {"l": 20, "ev": "line", "d": {"L.pass": "[60, 90]", "L.fail": "[35, 20]"}}, {"l": 21, "ev": "line", "o": "pass [60, 90] fail [35, 20]\n"}, {"l": 22, "ev": "line", "o": "windows: [3, 5, 7]\n"}, {"l": 23, "ev": "line", "d": {"L.pass": null, "L.fail": null}, "o": "chunks: [[1, 2], [3, 4], [5]]\n"}], "tail": "", "err": null, "cut": false}, "custom": {"steps": [{"l": 17, "ev": "line", "s": ["main()"]}, {"l": 18, "ev": "line", "d": {"L.fib": "Fibonacci { a: 0, b: 1}"}}, {"l": 19, "ev": "line", "d": {"L.first": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]"}}, {"l": 21, "ev": "line", "o": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n"}, {"l": 22, "ev": "line"}, {"l": 23, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 24, "ev": "line", "d": {"L.even_sum": "4613732"}}, {"l": 25, "ev": "line", "o": "even Fibonacci numbers below four million add up to 4613732\n"}, {"l": 26, "ev": "line", "d": {"L.p": "None}"}}, {"l": 27, "ev": "line", "d": {"L.x": "&3"}}, {"l": 28, "ev": "line", "d": {"L.p": "Some(Some())}"}}, {"l": 26, "ev": "line", "d": {"L.x": null}, "o": "3 repeats next\n"}, {"l": 27, "ev": "line", "d": {"L.x": "&3", "L.p": "None}"}}, {"l": 26, "ev": "line", "d": {"L.p": "Some(Some())}", "L.x": null}}, {"l": 27, "ev": "line", "d": {"L.x": "&5", "L.p": "None}"}}, {"l": 26, "ev": "line", "d": {"L.p": "Some(None)}", "L.x": null}}, {"l": 31, "ev": "line", "d": {"L.p": null, "L.even_sum": null, "L.first": null}}], "tail": "", "err": null, "cut": false}, "speed": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

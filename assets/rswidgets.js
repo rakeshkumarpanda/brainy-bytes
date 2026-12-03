@@ -1203,3 +1203,59 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Abstractions 2.6  Iterators are lazy: each item is pulled through the whole chain, one at a time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const FILT = { even: ['|x| x % 2 == 0', x => x % 2 === 0], big: ['|x| x > 3', x => x > 3], all: ['|_| true', () => true] };
+  const MAP = { sq: ['|x| x * x', x => x * x], plus: ['|x| x + 10', x => x + 10], same: ['|x| x', x => x] };
+  trace('rsiter', {
+    title: 'An iterator chain, one item at a time',
+    sub: 'v.iter().filter(..).map(..).take(n).collect() does nothing until collect asks for items. Step through to see collect pull each item through filter and map, and take stop the whole chain early.',
+    W: 660, H: 380,
+    params: [
+      { k: 'v', label: 'Numbers in v', type: 'text', v: '1, 2, 3, 4, 5, 6, 7, 8' },
+      { k: 'f', label: 'filter', type: 'select', v: 'even', opts: Object.keys(FILT).map(k => [k, FILT[k][0]]) },
+      { k: 'm', label: 'map', type: 'select', v: 'sq', opts: Object.keys(MAP).map(k => [k, MAP[k][0]]) },
+      { k: 'n', label: 'take(n)', type: 'range', v: 2, min: 1, max: 8 }
+    ],
+    tips: [
+      { t: 'take(2) stops after the second result: 5 to 8 are never even looked at.', set: { v: '1, 2, 3, 4, 5, 6, 7, 8', f: 'even', m: 'sq', n: 2 }, play: true },
+      { t: 'When take asks for more than exist, the chain runs to the end.', set: { f: 'big', m: 'plus', n: 8 }, play: true }
+    ],
+    frames(p) {
+      const v = String(p.v).split(/[ ,]+/).filter(Boolean).slice(0, 10).map(Number);
+      if (!v.length || v.some(x => !Number.isInteger(x))) throw new Error('Type whole numbers separated by commas.');
+      const f = FILT[p.f][1], m = MAP[p.m][1], n = +p.n, out = [];
+      const fr = [{ out: [], st: {}, say: 'Building the chain allocates nothing and runs nothing. Iterator adapters are lazy.' }];
+      let i = 0;
+      for (; i < v.length && out.length < n; i++) {
+        const x = v[i];
+        fr.push({ i, x, out: [...out], st: { iter: x }, say: `collect asks take, take asks map, map asks filter, filter asks iter. iter hands over ${x}.` });
+        if (!f(x)) { fr.push({ i, x, out: [...out], st: { iter: x, filter: 'no' }, say: `filter tests ${x}: false. It drops ${x} and asks iter for the next one.` }); continue; }
+        const y = m(x); out.push(y);
+        fr.push({ i, x, out: [...out], st: { iter: x, filter: 'yes', map: y, take: out.length }, say: `filter passes ${x}, map turns it into ${y}, take counts ${out.length} of ${n}, and collect pushes ${y}.` });
+      }
+      const skipped = v.length - i;
+      fr.push({ i: v.length, out, st: {}, end: true, skipped, say: out.length >= n && skipped ? `take reached ${n}, so it returns None without asking for more. ${skipped} number${skipped > 1 ? 's were' : ' was'} never touched. Result: [${out.join(', ')}].` : `iter ran out, so every stage returns None. Result: [${out.join(', ')}].` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, v = String(z.p.v).split(/[ ,]+/).filter(Boolean).slice(0, 10).map(Number);
+      v.forEach((x, k) => MLZ.box(z, 20 + k * 52, 22, 44, 30, String(x), { mono: true, fill: k === f.i ? CYP.tint(z, 'yellow', 0.5) : f.i !== undefined && k < f.i ? c.bg : c.surf }));
+      const stages = [['iter', 'iter()'], ['filter', FILT[z.p.f][0]], ['map', MAP[z.p.m][0]], ['take', `take(${z.p.n})`]];
+      stages.forEach(([k, lab], j) => {
+        const x = 20 + j * 158, y = 100, val = f.st[k];
+        MLZ.box(z, x, y, 140, 34, lab, { mono: true, b: true, fill: val === 'no' ? CYP.tint(z, 'red', 0.3) : val !== undefined ? CYP.tint(z, 'green', 0.3) : c.surf });
+        if (val !== undefined) D.text(z.g, val === 'no' ? 'dropped' : val === 'yes' ? 'passed' : k === 'take' ? `${val} of ${z.p.n}` : String(val), x + 70, y + 54, { a: 'center', s: 12, b: true, mono: true, c: c.ink });
+        if (j < 3) D.arrow(z.g, x + 142, y + 17, x + 156, y + 17, c.ink2, 1.5);
+      });
+      D.text(z.g, 'collect() into a Vec', 20, 196, { s: 12, b: true, c: c.ink2 });
+      (f.out || []).forEach((y, k) => MLZ.box(z, 20 + k * 60, 206, 52, 30, String(y), { mono: true, fill: CYP.tint(z, 'green', 0.3) }));
+      if (f.end) { banner(z, z.H - 44, f.skipped ? `Stopped early, ${f.skipped} never read` : 'Ran to the end', true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
+    }
+  });
+})();
