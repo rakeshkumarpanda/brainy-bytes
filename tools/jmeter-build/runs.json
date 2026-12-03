@@ -133,5 +133,173 @@
    ]
   ],
   "when": "2026-12-03"
+ },
+ "jm-threads/life": {
+  "cmd": "jmeter -n -t life.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using life.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +      2 in 00:00:01 =    2.9/s Avg:    31 Min:    22 Max:    41 Err:     0 (0.00%) Active: 1 Started: 1 Finished: 0",
+   "summary +     39 in 00:00:07 =    5.3/s Avg:    21 Min:    21 Max:    23 Err:     0 (0.00%) Active: 0 Started: 1 Finished: 1",
+   "summary =     41 in 00:00:08 =    5.1/s Avg:    21 Min:    21 Max:    41 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 41,
+  "seconds": 10.4,
+  "sig": "f4f815352203c397",
+  "table": [
+   [
+    "Health check",
+    1,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    "0.00%",
+    "24.4/sec"
+   ],
+   [
+    "Home page",
+    39,
+    21,
+    21,
+    22,
+    22,
+    23,
+    21,
+    23,
+    "0.00%",
+    "5.3/sec"
+   ],
+   [
+    "Server stats",
+    1,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    22,
+    "0.00%",
+    "45.5/sec"
+   ],
+   [
+    "TOTAL",
+    41,
+    22,
+    21,
+    22,
+    23,
+    41,
+    21,
+    41,
+    "0.00%",
+    "5.2/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
+ "jm-threads/open": {
+  "cmd": "jmeter -n -t open.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using open.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =     50 in 00:00:12 =    4.2/s Avg:    22 Min:    21 Max:    38 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 50,
+  "seconds": 73.2,
+  "sig": "4868d9bb7472e6a0",
+  "table": [
+   [
+    "Home page",
+    50,
+    22,
+    22,
+    22,
+    22,
+    38,
+    21,
+    38,
+    "0.00%",
+    "5.1/sec"
+   ],
+   [
+    "TOTAL",
+    50,
+    22,
+    22,
+    22,
+    22,
+    38,
+    21,
+    38,
+    "0.00%",
+    "5.1/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
+ "jm-threads/stairs": {
+  "cmd": "jmeter -n -t stairs.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using stairs.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +    105 in 00:00:07 =   15.6/s Avg:   262 Min:   222 Max:   269 Err:     0 (0.00%) Active: 6 Started: 6 Finished: 0",
+   "summary +     79 in 00:00:03 =   23.0/s Avg:   264 Min:   262 Max:   268 Err:     0 (0.00%) Active: 0 Started: 6 Finished: 6",
+   "summary =    184 in 00:00:10 =   18.1/s Avg:   263 Min:   222 Max:   269 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 184,
+  "seconds": 12.6,
+  "sig": "b12fdd94db85de4b",
+  "table": [
+   [
+    "Slow page 200 ms",
+    184,
+    263,
+    264,
+    267,
+    268,
+    268,
+    222,
+    269,
+    "0.00%",
+    "18.2/sec"
+   ],
+   [
+    "TOTAL",
+    184,
+    263,
+    264,
+    267,
+    268,
+    268,
+    222,
+    269,
+    "0.00%",
+    "18.2/sec"
+   ]
+  ],
+  "when": "2026-12-03"
  }
 }

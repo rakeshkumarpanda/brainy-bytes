@@ -519,3 +519,70 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 1.1  Thread Group, Concurrency Thread Group (stairs) and Open Model Thread Group: load over time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { chart } = JMZ;
+  const { banner } = CYP;
+  const M = {
+    tg: { n: 'Thread Group (classic)', y: 'active threads' },
+    ctg: { n: 'Concurrency Thread Group (plugin)', y: 'active threads' },
+    open: { n: 'Open Model Thread Group', y: 'new arrivals per second' }
+  };
+  function level(p, t) {
+    const n = +p.n, ramp = +p.ramp, steps = +p.steps;
+    if (t > ramp + +p.hold) return 0;
+    if (p.model === 'tg') return ramp === 0 ? n : Math.min(n, Math.floor(t * n / ramp) + 1);
+    if (p.model === 'ctg') {
+      if (t >= ramp) return n;
+      if (steps > 0) return Math.min(n, Math.round(n * (Math.floor(t / (ramp / steps)) + 1) / steps));
+      return Math.max(1, Math.round(n * t / ramp));
+    }
+    return ramp === 0 ? n : Math.min(n, n * t / ramp);
+  }
+  trace('jmthreads', {
+    title: 'Three ways to shape the load: users over time',
+    sub: 'Choose a thread group and its settings. Each step moves the clock forward. The line shows how many threads are busy, or for the open model how many new users arrive each second.',
+    W: 660, H: 360,
+    params: [
+      { k: 'model', label: 'Thread group', type: 'select', v: 'tg', opts: Object.entries(M).map(([k, v]) => [k, v.n]) },
+      { k: 'n', label: 'Users (or arrivals per second)', type: 'range', v: 10, min: 2, max: 40, step: 1 },
+      { k: 'ramp', label: 'Ramp-up (seconds)', type: 'range', v: 20, min: 0, max: 60, step: 5 },
+      { k: 'steps', label: 'Steps (Concurrency Thread Group)', type: 'range', v: 4, min: 0, max: 8, step: 1 },
+      { k: 'hold', label: 'Hold time after ramp-up (seconds)', type: 'range', v: 30, min: 10, max: 60, step: 10 }
+    ],
+    tips: [
+      { t: 'Play the classic Thread Group.', play: true },
+      { t: 'Stairs: 4 steps of the Concurrency Thread Group.', set: { model: 'ctg', steps: 4 }, play: true },
+      { t: 'Open model: users arrive at a rate, however slow the server is.', set: { model: 'open' }, play: true }
+    ],
+    frames(p) {
+      const end = +p.ramp + +p.hold, fr = [], m = M[p.model];
+      const intro = p.model === 'tg' ? `A classic Thread Group with ${p.n} threads and ${p.ramp} s ramp-up starts one new thread every ${p.ramp > 0 ? (p.ramp / p.n).toFixed(1) : 0} s. Each thread loops through the samplers until the duration ends.`
+        : p.model === 'ctg' ? `The Concurrency Thread Group keeps a target of ${p.n} threads busy. ${+p.steps ? `It climbs in ${p.steps} stairs over ${p.ramp} s` : `It climbs smoothly over ${p.ramp} s`}, then holds for ${p.hold} s. If a thread ends, a new one takes its place.`
+        : `The Open Model Thread Group does not count threads. It starts a new user at random moments so that on average ${p.n} arrive each second after ${p.ramp} s. Schedule: rate(0) random_arrivals(${p.ramp} sec) rate(${p.n}/sec) random_arrivals(${p.hold} sec).`;
+      fr.push({ t: 0, say: intro });
+      const N = 8;
+      for (let i = 1; i <= N; i++) {
+        const t = Math.round(end * i / N), v = level(p, t);
+        fr.push({ t, say: `At ${t} s: <b>${Math.round(v * 10) / 10}</b> ${m.y}. ${t < +p.ramp ? 'Still ramping up.' : 'Holding steady, this is the part of the test you measure.'}` });
+      }
+      fr[fr.length - 1].end = true;
+      fr[fr.length - 1].say += p.model === 'open' ? ' A slow server cannot slow down new arrivals here, just like real shoppers who keep coming.' : ' A closed model: when the server slows down, each thread waits, so fewer requests are sent.';
+      return fr;
+    },
+    paint(z, f) {
+      const p = z.p, c = z.col, end = +p.ramp + +p.hold, pts = [];
+      for (let t = 0; t <= f.t; t += Math.max(0.25, end / 240)) pts.push([t, level(p, t)]);
+      pts.push([f.t, level(p, f.t)]);
+      chart(z, [16, 14, z.W - 60, 250], [0, end + 2], [0, +p.n * 1.15], [
+        { pts: [[0, +p.n], [end, +p.n]], col: c.green, dash: [6, 4], label: p.model === 'open' ? 'Target rate' : 'Target users' },
+        { pts, col: c.accent || '#2563eb', label: M[p.model].y }
+      ], { legend: true, xl: 'seconds' });
+      if (f.end) banner(z, z.H - 36, M[p.model].n, true);
+    }
+  });
+})();

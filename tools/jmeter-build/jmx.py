@@ -141,6 +141,16 @@ def open_model(name, schedule, kids=(), seed=0):
                  S('ThreadGroup.on_sample_error', 'continue')], kids)
 
 
+def concurrency(name, target, ramp=0, steps=0, hold=0, unit='S', iterations='', kids=()):
+    """Concurrency Thread Group from the Custom Thread Groups plugin (jpgc-casutg). Keeps target threads running.
+    ramp and hold are in unit (S seconds or M minutes), steps splits the ramp-up into stairs (0 means smooth)."""
+    C = 'com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup'
+    return Node(C, C + 'Gui', C, name, [
+        raw('<elementProp name="ThreadGroup.main_controller" elementType="com.blazemeter.jmeter.control.VirtualUserController"/>'),
+        S('ThreadGroup.on_sample_error', 'continue'), S('TargetLevel', target), S('RampUp', ramp), S('Steps', steps),
+        S('Hold', hold), S('LogFilename', ''), S('Iterations', iterations), S('Unit', unit)], kids)
+
+
 # ---------- HTTP ----------
 def defaults(domain, port=8080, protocol='http', path=''):
     return Node('ConfigTestElement', 'HttpDefaultsGui', 'ConfigTestElement', 'HTTP Request Defaults', [
