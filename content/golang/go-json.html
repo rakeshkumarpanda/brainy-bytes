@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON with encoding/json · Go Programming</title>
+<meta name="description" content="Go encoding/json Marshal Unmarshal MarshalIndent, struct tags omitempty omitzero dash, map[string]any float64, json.Decoder DisallowUnknownFields, json.Encoder, MarshalJSON, encoding/json/v2 Go 1.27 differences">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=std">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=std" target="_top">Go Programming</a><span>›</span><span>Standard library and tools</span><span>›</span><span>Step 1: Text, files and data</span><span>›</span><span>JSON</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Intermediate</div>
+    <h1>JSON with encoding/json</h1>
+    <p class="lead">Turn Go structs into JSON and back, control names with struct tags, decode unknown shapes, stream large data, write custom formats, and meet encoding/json/v2 from Go 1.27.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-json" data-topic="cheatsheet" data-h="go-json">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">What JSON is and why Go loves it</span></a></li><li><a href="#marshal" data-l="marshal"><span class="n">2</span><span class="t">Marshal and struct tags</span></a></li><li><a href="#unmarshal" data-l="unmarshal"><span class="n">3</span><span class="t">Unmarshal: JSON into Go values</span></a></li><li><a href="#stream" data-l="stream"><span class="n">4</span><span class="t">Streams, custom formats and json v2</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What JSON is and why Go loves it</h2>
+<div class="vt-talk" hidden>When a weather app on your phone asks a server for the forecast, the answer usually comes back as JSON: plain text with names and values, like a name in quotes, a colon, then a value. Almost every web API, config file and log system speaks JSON. Go turns a struct into JSON with json dot Marshal and turns JSON back into a struct with json dot Unmarshal. Small labels called struct tags say what each field is called in the JSON.</div>
+<div class="cvz" data-viz="gojson"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Go type</th><th>JSON</th></tr></thead><tbody><tr><td><code>bool</code></td><td><code>true</code> or <code>false</code></td></tr><tr><td><code>int</code>, <code>float64</code></td><td>number</td></tr><tr><td><code>string</code></td><td>string in double quotes</td></tr><tr><td><code>[]T</code>, arrays</td><td>array, a nil slice is <code>null</code> in v1</td></tr><tr><td><code>map[string]T</code>, structs</td><td>object</td></tr><tr><td><code>nil</code> pointer or interface</td><td><code>null</code></td></tr><tr><td><code>time.Time</code></td><td>string in RFC 3339 form</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="marshal" data-l="marshal" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Marshal and struct tags</h2>
+<div class="vt-talk" hidden>Only exported fields, the ones that start with a capital letter, appear in the JSON. A tag like json colon quote name quote renames the field. Adding omitempty skips the field when it is empty, such as zero, an empty string or a nil slice. A dash hides the field completely, which is how you keep a password out of an API reply. Go 1.24 added omitzero, which skips a value only when it is the zero value of its type, and works well for time dot Time.</div>
+<div class="go-run" data-k="marshal"><div class="pl-h"><span>marshal.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type User struct {</span>
+<span class="ln">	Name     string   `json:&quot;name&quot;`</span>
+<span class="ln">	Age      int      `json:&quot;age,omitempty&quot;`</span>
+<span class="ln">	Email    string   `json:&quot;email&quot;`</span>
+<span class="ln">	Password string   `json:&quot;-&quot;`</span>
+<span class="ln">	Tags     []string `json:&quot;tags,omitempty&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	u := User{Name: &quot;Asha&quot;, Email: &quot;asha@example.com&quot;, Password: &quot;secret&quot;}</span>
+<span class="ln">	b, err := json.Marshal(u)</span>
+<span class="ln">	fmt.Println(string(b), err)</span>
+<span class="ln"></span>
+<span class="ln">	u.Age = 30</span>
+<span class="ln">	u.Tags = []string{&quot;admin&quot;}</span>
+<span class="ln">	pretty, _ := json.MarshalIndent(u, &quot;&quot;, &quot;  &quot;)</span>
+<span class="ln">	fmt.Println(string(pretty))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> The tag gives the JSON name.</li><li><b>Line 10</b> omitempty: leave it out when Age is 0.</li><li><b>Line 12</b> A dash: never put the password in JSON.</li><li><b>Line 18</b> Marshal returns bytes and an error.</li><li><b>Line 23</b> MarshalIndent makes it easy for people to read.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{&quot;name&quot;:&quot;Asha&quot;,&quot;email&quot;:&quot;asha@example.com&quot;} &lt;nil&gt;
+{
+  &quot;name&quot;: &quot;Asha&quot;,
+  &quot;age&quot;: 30,
+  &quot;email&quot;: &quot;asha@example.com&quot;,
+  &quot;tags&quot;: [
+    &quot;admin&quot;
+  ]
+}</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;u&quot;,&quot;{Name: Age:0 Email: Password: Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;b&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:0 Email:asha@example.com Password:secret Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:0 Email:asha@example.com Password:secret Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:0 Email:asha@example.com Password:secret Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:0 Email:asha@example.com Password:secret Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:30 Email:asha@example.com Password:secret Tags:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;pretty&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:30 Email:asha@example.com Password:secret Tags:[admin]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;pretty&quot;,&quot;[123 10 32 32 34 110 97 109 101 34 58 32 34 65 115 104 97 34 44 10 32 32 34 97 103 101 ...&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:30 Email:asha@example.com Password:secret Tags:[admin]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:143,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;pretty&quot;,&quot;[123 10 32 32 34 110 97 109 101 34 58 32 34 65 115 104 97 34 44 10 32 32 34 97 103 101 ...&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:30 Email:asha@example.com Password:secret Tags:[admin]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:143,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;b&quot;,&quot;[123 34 110 97 109 101 34 58 34 65 115 104 97 34 44 34 101 109 97 105 108 34 58 34 97 1...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;pretty&quot;,&quot;[123 10 32 32 34 110 97 109 101 34 58 32 34 65 115 104 97 34 44 10 32 32 34 97 103 101 ...&quot;,&quot;&quot;],[&quot;u&quot;,&quot;{Name:Asha Age:30 Email:asha@example.com Password:secret Tags:[admin]}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;{\&quot;name\&quot;:\&quot;Asha\&quot;,\&quot;email\&quot;:\&quot;asha@example.com\&quot;} &lt;nil&gt;\n{\n  \&quot;name\&quot;: \&quot;Asha\&quot;,\n  \&quot;age\&quot;: 30,\n  \&quot;email\&quot;: \&quot;asha@example.com\&quot;,\n  \&quot;tags\&quot;: [\n    \&quot;admin\&quot;\n  ]\n}\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-json/marshal.go" download>Download marshal.go</a><span>Run it with <code>go run marshal.go</code></span></div></div>
+<div class="note note-tip"><b>Remember</b><div>Marshal returns <code>[]byte</code>. Convert with <code>string(b)</code> to print it. A map is written with its keys sorted, so the output is stable.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="unmarshal" data-l="unmarshal" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Unmarshal: JSON into Go values</h2>
+<div class="vt-talk" hidden>Unmarshal reads JSON bytes into a pointer to your value. Fields that are missing in the JSON keep their zero values, and extra keys in the JSON are ignored. When you do not know the shape, decode into a map of string to any. Be careful: every JSON number then becomes a float64, even 5, because JSON has only one number type. For strict APIs, a Decoder with DisallowUnknownFields refuses keys you did not expect, which catches typing mistakes in config files.</div>
+<div class="go-run" data-k="unmarshal"><div class="pl-h"><span>unmarshal.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Order struct {</span>
+<span class="ln">	ID    int     `json:&quot;id&quot;`</span>
+<span class="ln">	Item  string  `json:&quot;item&quot;`</span>
+<span class="ln">	Price float64 `json:&quot;price&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var o Order</span>
+<span class="ln">	err := json.Unmarshal([]byte(`{&quot;id&quot;: 7, &quot;item&quot;: &quot;Dosa&quot;, &quot;price&quot;: 60.5, &quot;extra&quot;: true}`), &amp;o)</span>
+<span class="ln">	fmt.Printf(&quot;%+v %v\n&quot;, o, err)</span>
+<span class="ln"></span>
+<span class="ln">	var any1 map[string]any</span>
+<span class="ln">	json.Unmarshal([]byte(`{&quot;n&quot;: 5, &quot;ok&quot;: true, &quot;list&quot;: [1, 2]}`), &amp;any1)</span>
+<span class="ln">	n := any1[&quot;n&quot;].(float64)</span>
+<span class="ln">	fmt.Println(n+1, any1[&quot;ok&quot;], len(any1[&quot;list&quot;].([]any)))</span>
+<span class="ln"></span>
+<span class="ln">	err = json.Unmarshal([]byte(`{&quot;id&quot;: &quot;seven&quot;}`), &amp;o)</span>
+<span class="ln">	var te *json.UnmarshalTypeError</span>
+<span class="ln">	if errors.As(err, &amp;te) {</span>
+<span class="ln">		fmt.Println(&quot;bad field:&quot;, te.Field, &quot;got a JSON&quot;, te.Value)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	dec := json.NewDecoder(strings.NewReader(`{&quot;id&quot;: 1, &quot;itme&quot;: &quot;Idli&quot;}`))</span>
+<span class="ln">	dec.DisallowUnknownFields()</span>
+<span class="ln">	var strict Order</span>
+<span class="ln">	fmt.Println(dec.Decode(&amp;strict))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 18</b> Pass a pointer. The unknown key extra is ignored.</li><li><b>Line 21</b> Unknown shape: map of string to any.</li><li><b>Line 23</b> JSON numbers become float64 inside any.</li><li><b>Line 26</b> A string where an int is expected gives an error.</li><li><b>Line 28</b> errors.As finds the detailed UnmarshalTypeError inside.</li><li><b>Line 32</b> A Decoder reads from any io.Reader, such as an HTTP body.</li><li><b>Line 33</b> Strict mode: the typo itme is reported.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{ID:7 Item:Dosa Price:60.5} &lt;nil&gt;
+6 true 2
+bad field: id got a JSON string
+json: unknown field &quot;itme&quot;</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;o&quot;,&quot;{ID:0 Item: Price:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:0 Item: Price:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:34,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:43,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[] d:{data:[] off:0 opcode:0 scan:{step:&lt;nil&gt; endTop:false parseSta...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[] d:{data:[] off:0 opcode:0 scan:{step:&lt;nil&gt; endTop:false parseSta...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;strict&quot;,&quot;{ID:0 Item: Price:0}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[] d:{data:[] off:0 opcode:0 scan:{step:&lt;nil&gt; endTop:false parseSta...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;strict&quot;,&quot;{ID:0 Item: Price:0}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:75,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[123 34 105 100 34 58 32 49 44 32 34 105 116 109 101 34 58 32 34 73...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;strict&quot;,&quot;{ID:1 Item: Price:0}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:102,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[123 34 105 100 34 58 32 49 44 32 34 105 116 109 101 34 58 32 34 73...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;strict&quot;,&quot;{ID:1 Item: Price:0}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:102,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;any1&quot;,&quot;map[list:[1 2] n:5 ok:true]&quot;,&quot;&quot;],[&quot;dec&quot;,&quot;&amp;{r:0xc0003a27a0 buf:[123 34 105 100 34 58 32 49 44 32 34 105 116 109 101 34 58 32 34 73...&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;o&quot;,&quot;{ID:7 Item:Dosa Price:60.5}&quot;,&quot;&quot;],[&quot;strict&quot;,&quot;{ID:1 Item: Price:0}&quot;,&quot;&quot;],[&quot;te&quot;,&quot;&amp;{Value:string Type:int Offset:14 Struct: Field:id}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;{ID:7 Item:Dosa Price:60.5} &lt;nil&gt;\n6 true 2\nbad field: id got a JSON string\njson: unknown field \&quot;itme\&quot;\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-json/unmarshal.go" download>Download unmarshal.go</a><span>Run it with <code>go run unmarshal.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stream" data-l="stream" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Streams, custom formats and json v2</h2>
+<div class="vt-talk" hidden>For an HTTP request body or a huge file you do not read everything first. json dot NewDecoder reads values one after another from any Reader, and json dot NewEncoder writes them to any Writer, one per line. A type can also decide its own JSON look by having MarshalJSON and UnmarshalJSON methods. Finally, Go 1.27 ships encoding slash json slash v2, a faster and stricter version. It writes an empty list instead of null for a nil slice, matches names with exact case, and rejects duplicate names.</div>
+<div class="go-run" data-k="custom"><div class="pl-h"><span>custom.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Rupees int</span>
+<span class="ln"></span>
+<span class="ln">func (r Rupees) MarshalJSON() ([]byte, error) {</span>
+<span class="ln">	return []byte(fmt.Sprintf(`&quot;Rs %d.%02d&quot;`, r/100, r%100)), nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Line struct {</span>
+<span class="ln">	Item  string `json:&quot;item&quot;`</span>
+<span class="ln">	Price Rupees `json:&quot;price&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	enc := json.NewEncoder(os.Stdout)</span>
+<span class="ln">	enc.Encode(Line{&quot;Chai&quot;, 1550})</span>
+<span class="ln"></span>
+<span class="ln">	dec := json.NewDecoder(strings.NewReader(`{&quot;item&quot;:&quot;A&quot;} {&quot;item&quot;:&quot;B&quot;} {&quot;item&quot;:&quot;C&quot;}`))</span>
+<span class="ln">	count := 0</span>
+<span class="ln">	for dec.More() {</span>
+<span class="ln">		var l Line</span>
+<span class="ln">		if err := dec.Decode(&amp;l); err != nil {</span>
+<span class="ln">			break</span>
+<span class="ln">		}</span>
+<span class="ln">		count++</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;decoded&quot;, count)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Money kept in paise as an int avoids float rounding.</li><li><b>Line 12</b> MarshalJSON decides how this type looks in JSON.</li><li><b>Line 22</b> Encoder writes JSON plus a new line to any Writer.</li><li><b>Line 25</b> A stream of three JSON values in a row.</li><li><b>Line 27</b> More reports whether another value is waiting.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{&quot;item&quot;:&quot;Chai&quot;,&quot;price&quot;:&quot;Rs 15.50&quot;}
+decoded 3</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-json/custom.go" download>Download custom.go</a><span>Run it with <code>go run custom.go</code></span></div></div>
+<div class="go-run" data-k="v2"><div class="pl-h"><span>encoding/json v1 versus v2 (real Go 1.27)</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	jsonv1 &quot;encoding/json&quot;</span>
+<span class="ln">	&quot;encoding/json/v2&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type P struct {</span>
+<span class="ln">	Name string         `json:&quot;name&quot;`</span>
+<span class="ln">	Tags []string       `json:&quot;tags&quot;`</span>
+<span class="ln">	M    map[string]int `json:&quot;m&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b1, _ := jsonv1.Marshal(P{Name: &quot;a&quot;})</span>
+<span class="ln">	b2, _ := json.Marshal(P{Name: &quot;a&quot;})</span>
+<span class="ln">	fmt.Println(&quot;v1:&quot;, string(b1))</span>
+<span class="ln">	fmt.Println(&quot;v2:&quot;, string(b2))</span>
+<span class="ln"></span>
+<span class="ln">	var x, y P</span>
+<span class="ln">	json.Unmarshal([]byte(`{&quot;NAME&quot;:&quot;z&quot;}`), &amp;x)</span>
+<span class="ln">	jsonv1.Unmarshal([]byte(`{&quot;NAME&quot;:&quot;z&quot;}`), &amp;y)</span>
+<span class="ln">	fmt.Printf(&quot;v2 %q, v1 %q\n&quot;, x.Name, y.Name)</span>
+<span class="ln"></span>
+<span class="ln">	var z P</span>
+<span class="ln">	fmt.Println(json.Unmarshal([]byte(`{&quot;name&quot;:&quot;a&quot;,&quot;name&quot;:&quot;b&quot;}`), &amp;z))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> The new package of Go 1.27.</li><li><b>Line 18</b> v1 writes null for nil slices and maps.</li><li><b>Line 19</b> v2 writes [] and {} instead.</li><li><b>Line 24</b> v2 matches names with exact case. v1 ignores case.</li><li><b>Line 27</b> v2 rejects duplicate names, a known security trap.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>v1: {&quot;name&quot;:&quot;a&quot;,&quot;tags&quot;:null,&quot;m&quot;:null}
+v2: {&quot;name&quot;:&quot;a&quot;,&quot;tags&quot;:[],&quot;m&quot;:{}}
+v2 &quot;&quot;, v1 &quot;z&quot;
+jsontext: duplicate object member name &quot;name&quot;</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "encoding/json/v2" error: unable to find source related to: "encoding/jso). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-json/v2.go" download>Download v2.go</a><span>Run it with <code>go run v2.go</code></span></div></div>
+<div class="vs"><div class="vs-h">encoding/json (v1)</div><div class="tw"><table class="cvt "><thead><tr><th>Since Go 1.0, used everywhere</th><th>nil slice is null</th><th>Names match ignoring case</th><th>Duplicate names: last one wins</th></tr></thead><tbody><tr><td>e</td></tr><tr><td>n</td></tr><tr><td>c</td></tr><tr><td>o</td></tr><tr><td>d</td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td>g</td></tr><tr><td>/</td></tr><tr><td>j</td></tr><tr><td>s</td></tr><tr><td>o</td></tr><tr><td>n</td></tr><tr><td>/</td></tr><tr><td>v</td></tr><tr><td>2</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> ['Standard in Go 1.27', 'nil slice is []', 'Names match exactly', 'Duplicate names are an error, and it is faster']</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Marshal a struct, Unmarshal into a struct, use json tags.</p></div><div class="ld-p" data-ld="college" hidden><p>omitempty, omitzero, the dash tag, map of any, Decoder over an HTTP body.</p></div><div class="ld-p" data-ld="masters" hidden><p>Custom MarshalJSON, RawMessage for delayed decoding, strict decoding, json v2 options.</p></div><div class="ld-p" data-ld="research" hidden><p>Streaming gigabytes with Decoder tokens, choosing v2 for speed and safety, versioning API payloads.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Turn structs into JSON.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Decode real API replies.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design safe, fast payloads.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Total of an order</b></div><div class="go-task-t"><p>Decode the JSON into the <code>Order</code> struct and print the total price of all lines as <code>total: 95</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>total: 95</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Line struct {</span>
+<span class="ln">	Item  string</span>
+<span class="ln">	Price int</span>
+<span class="ln">	Qty   int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Order struct {</span>
+<span class="ln">	Lines []Line</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	data := `{&quot;lines&quot;:[{&quot;item&quot;:&quot;tea&quot;,&quot;price&quot;:15,&quot;qty&quot;:3},{&quot;item&quot;:&quot;cake&quot;,&quot;price&quot;:50,&quot;qty&quot;:1}]}`</span>
+<span class="ln">	var o Order</span>
+<span class="ln">	_ = data</span>
+<span class="ln">	_ = json.Unmarshal</span>
+<span class="ln">	fmt.Println(&quot;total:&quot;, len(o.Lines))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> v1 matches lines to Lines ignoring case, so no tags are needed here. Multiply price by qty.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Line struct {</span>
+<span class="ln">	Item  string</span>
+<span class="ln">	Price int</span>
+<span class="ln">	Qty   int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Order struct {</span>
+<span class="ln">	Lines []Line</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	data := `{&quot;lines&quot;:[{&quot;item&quot;:&quot;tea&quot;,&quot;price&quot;:15,&quot;qty&quot;:3},{&quot;item&quot;:&quot;cake&quot;,&quot;price&quot;:50,&quot;qty&quot;:1}]}`</span>
+<span class="ln">	var o Order</span>
+<span class="ln">	if err := json.Unmarshal([]byte(data), &amp;o); err != nil {</span>
+<span class="ln">		fmt.Println(err)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	total := 0</span>
+<span class="ln">	for _, l := range o.Lines {</span>
+<span class="ln">		total += l.Price * l.Qty</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;total:&quot;, total)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Marshal</b> turns exported fields into JSON. Tags rename, omitempty and omitzero skip, a dash hides.</li><li><b>Unmarshal</b> needs a pointer. Missing keys stay zero, extra keys are ignored unless you disallow them.</li><li><b>any</b> holds numbers as float64, objects as map[string]any, arrays as []any.</li><li><b>Encoder and Decoder</b> stream JSON through any Writer and Reader.</li><li><b>json/v2</b> in Go 1.27: [] for nil slices, exact names, duplicate names rejected.</li></ol><p class="rc-next"><b>Next:</b> Standard library 1.3: time.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-fmtio.html" data-topic="go-fmtio"><small>Previous topic</small><b>fmt and io</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-json", "topic": "go-json", "subject": "golang", "title": "JSON with encoding/json", "codes": {}, "quiz": [{"lv": "e", "q": "Which function turns a struct into JSON?", "o": ["json.Unmarshal", "json.Marshal", "json.Parse", "fmt.JSON"], "a": 1, "hint": "Marshal.", "why": "It returns []byte and error."}, {"lv": "e", "q": "Which fields appear in JSON?", "o": ["All fields", "Exported fields (capital letter)", "Only tagged fields", "Only strings"], "a": 1, "hint": "Exported.", "why": "Lower case fields are skipped."}, {"lv": "e", "q": "What does the tag <code>json:\"-\"<\/code> do?", "o": ["Renames to dash", "Hides the field", "Makes it optional", "Nothing"], "a": 1, "hint": "Hide.", "why": "Good for passwords."}, {"lv": "e", "q": "What must you pass to Unmarshal?", "o": ["A value", "A pointer", "A string", "A channel"], "a": 1, "hint": "Pointer.", "why": "It needs to write into it."}, {"lv": "m", "q": "A JSON number decoded into any has which Go type?", "o": ["int", "float64", "string", "json.Number"], "a": 1, "hint": "One number type.", "why": "Unless you use UseNumber."}, {"lv": "m", "q": "What does omitempty skip?", "o": ["Nothing", "Empty values like 0, \"\", nil, empty slices", "Only nil", "Only strings"], "a": 1, "hint": "Empty.", "why": "omitzero (Go 1.24) skips only zero values."}, {"lv": "m", "q": "How does v1 write a nil slice?", "o": ["[]", "null", "\"\"", "It panics"], "a": 1, "hint": "null.", "why": "v2 writes []."}, {"lv": "m", "q": "Which method gives a type its own JSON form?", "o": ["String()", "MarshalJSON()", "Format()", "Encode()"], "a": 1, "hint": "Marshaler.", "why": "UnmarshalJSON for the reverse."}, {"lv": "h", "q": "How do you catch a typo like \"itme\" in a config file?", "o": ["omitempty", "Decoder.DisallowUnknownFields()", "MarshalIndent", "A dash tag"], "a": 1, "hint": "Strict.", "why": "Unknown keys become errors."}, {"lv": "h", "q": "v2 and the JSON {\"name\":\"a\",\"name\":\"b\"}?", "o": ["Takes a", "Takes b", "Returns a duplicate name error", "Merges them"], "a": 2, "hint": "Strict.", "why": "Duplicates can be used to trick parsers."}, {"lv": "x", "q": "Interview: why keep money as an int number of paise rather than float64 in JSON?", "o": ["Shorter JSON", "Floats cannot hold most decimal fractions exactly, so sums drift", "Faster parsing only", "JSON has no floats"], "a": 1, "hint": "Exactness.", "why": "0.1 + 0.2 is not exactly 0.3 in floating point."}], "calc": [{"lv": "e", "q": "An order has tea 15 x 3 and cake 50 x 1. Total?", "ans": "95", "hint": "Price times qty.", "steps": ["15 &times; 3 = 45.", "50 &times; 1 = 50.", "<span class=\"eq\">45 + 50 = 95<\/span>"]}, {"lv": "e", "q": "A User has 6 fields: 4 exported, one tagged \"-\", one lower case. How many can ever appear in JSON?", "ans": "3", "hint": "Exported and not hidden.", "steps": ["4 exported.", "One of them is hidden by the dash.", "<span class=\"eq\">4 &minus; 1 = 3<\/span>"]}, {"lv": "m", "q": "Rupees(1550) with the MarshalJSON above prints Rs 15.50. What is r/100 for r = 1550?", "ans": "15", "hint": "Integer division.", "steps": ["1550 / 100 = 15 remainder 50.", "r%100 = 50.", "<span class=\"eq\">15<\/span>"]}, {"lv": "m", "q": "How many bytes is the JSON <code>{\"id\":7}<\/code>?", "ans": "8", "hint": "Count characters.", "steps": ["{ and } are 2.", "\"id\" is 4, : is 1.", "7 is 1.", "<span class=\"eq\">2 + 4 + 1 + 1 = 8<\/span>"]}, {"lv": "h", "q": "A stream has 3 JSON values. How many times does dec.More() return true?", "ans": "3", "hint": "Once per value.", "steps": ["True before A, B and C.", "False after C.", "<span class=\"eq\">3<\/span>"]}, {"lv": "h", "q": "An API returns 2,000 orders per second, each 600 bytes. Megabytes per minute (1 MB = 1,000,000 bytes)?", "ans": "72", "hint": "Rate times size times 60.", "steps": ["2,000 &times; 600 = 1,200,000 bytes a second.", "&times; 60 = 72,000,000.", "<span class=\"eq\">72 MB a minute<\/span>"]}], "assign": [], "must": [["Marshal", "json.Marshal(v) ([]byte, error). MarshalIndent for humans. Only exported fields."], ["Tags", "`json:\"name\"`, `json:\"name,omitempty\"`, `json:\"when,omitzero\"` (Go 1.24), `json:\"-\"`."], ["Unmarshal", "json.Unmarshal(data, &v). Missing keys stay zero. any gives float64, map[string]any, []any."], ["Streams", "json.NewDecoder(r).Decode(&v), dec.More(), DisallowUnknownFields. json.NewEncoder(w).Encode(v)."], ["Custom and v2", "MarshalJSON and UnmarshalJSON methods. encoding/json/v2 (Go 1.27): [] for nil, exact names, no duplicates."]], "summary": "<p>Struct tags name the fields, Marshal and Unmarshal convert, Decoder and Encoder stream, and json/v2 is stricter and faster.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

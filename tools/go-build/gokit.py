@@ -69,10 +69,11 @@ def _cli():
 
 def _runner_sig():
     h = hashlib.sha256()
-    for f in sorted(os.listdir(RUNNER)):
-        p = os.path.join(RUNNER, f)
-        if f.endswith(('.go', '.patch', '.py')):
-            h.update(open(p, 'rb').read())
+    for sub in ('', 'sym'):
+        for f in sorted(os.listdir(os.path.join(RUNNER, sub))):
+            p = os.path.join(RUNNER, sub, f)
+            if f.endswith(('.go', '.patch', '.py')):
+                h.update(open(p, 'rb').read())
     return h.hexdigest()[:12]
 
 

@@ -1056,3 +1056,278 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Standard library 1.1  fmt verbs: width, precision and flags worked out step by step
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  function fmtGo(verb, kind, raw) {
+    const m = /^%([-+ #0]*)(\d+)?(?:\.(\d+))?([a-zA-Z%])$/.exec(verb);
+    if (!m) throw new Error('Write a verb like %d, %5.2f, %-8s, %x or %q.');
+    const [, flags, w, pr, c] = m;
+    let v, s;
+    if (kind === 'int') { v = parseInt(raw, 10); if (isNaN(v)) throw new Error('Type a whole number.'); }
+    else if (kind === 'float') { v = parseFloat(raw); if (isNaN(v)) throw new Error('Type a number.'); }
+    else if (kind === 'bool') v = raw.trim() === 'true';
+    else v = raw;
+    const note = [];
+    switch (c) {
+      case 'v': s = kind === 'float' ? String(+v) : String(v); note.push('%v prints the default format for the type.'); break;
+      case 'd': if (kind !== 'int') return { s: `%!d(${kind === 'float' ? 'float64' : kind}=${v})`, note: ['%d is only for integers, so fmt prints a %!d(...) warning in the output. go vet catches this before you run.'] }; s = String(Math.abs(v)); if (v < 0) s = '-' + s; else if (flags.includes('+')) s = '+' + s; note.push('%d prints an integer in base 10.'); break;
+      case 'b': case 'o': case 'x': case 'X': if (kind !== 'int') return { s: `%!${c}(${kind}=${v})`, note: ['Wrong type for this verb.'] }; s = Math.abs(v).toString({ b: 2, o: 8, x: 16, X: 16 }[c]); if (c === 'X') s = s.toUpperCase(); if (flags.includes('#')) s = { b: '0b', o: '0', x: '0x', X: '0X' }[c] + s; if (v < 0) s = '-' + s; note.push(`%${c} prints base ${{ b: 2, o: 8, x: 16, X: 16 }[c]}${flags.includes('#') ? ' with a prefix because of #' : ''}.`); break;
+      case 'f': case 'e': if (kind === 'string' || kind === 'bool') return { s: `%!${c}(${kind}=${v})`, note: ['Wrong type for this verb.'] }; { const p = pr === undefined ? 6 : +pr; s = c === 'f' ? Number(v).toFixed(p) : Number(v).toExponential(p).replace(/e([+-])(\d)$/, 'e$10$2'); if (flags.includes('+') && v >= 0) s = '+' + s; note.push(`${c === 'f' ? '%f' : '%e'} with precision ${p}${pr === undefined ? ' (the default)' : ''}: ${p} digits after the point, rounded.`); } break;
+      case 's': s = String(v); if (pr !== undefined) { s = [...s].slice(0, +pr).join(''); note.push(`Precision .${pr} on a string keeps at most ${pr} characters.`); } else note.push('%s prints the string as it is.'); break;
+      case 'q': s = kind === 'string' ? JSON.stringify(String(v)) : kind === 'int' ? `'${String.fromCodePoint(v)}'` : `%!q(${kind}=${v})`; note.push('%q adds Go quotes and escapes.'); break;
+      case 't': s = kind === 'bool' ? String(v) : `%!t(${kind}=${v})`; note.push('%t is for bools.'); break;
+      case 'c': s = kind === 'int' ? String.fromCodePoint(v) : `%!c(${kind}=${v})`; note.push('%c prints the character with that code point.'); break;
+      case 'U': s = kind === 'int' ? 'U+' + v.toString(16).toUpperCase().padStart(4, '0') : `%!U(${kind}=${v})`; note.push('%U prints the Unicode code point.'); break;
+      case 'T': s = { int: 'int', float: 'float64', string: 'string', bool: 'bool' }[kind]; note.push('%T prints the type.'); break;
+      case '%': s = '%'; note.push('%% prints a percent sign.'); break;
+      default: throw new Error(`%${c} is not handled here. Try d, b, o, x, f, e, s, q, t, c, U, v or T.`);
+    }
+    if (w !== undefined && s.length < +w) {
+      const pad = +w - [...s].length;
+      if (flags.includes('-')) { s = s + ' '.repeat(pad); note.push(`Width ${w} with - pads on the right.`); }
+      else if (flags.includes('0') && /[dbxXofe]/.test(c)) { const sign = /^[-+]/.test(s) ? s[0] : ''; s = sign + '0'.repeat(pad) + s.slice(sign.length); note.push(`Width ${w} with 0 pads with zeros after the sign.`); }
+      else { s = ' '.repeat(pad) + s; note.push(`Width ${w} pads with spaces on the left.`); }
+    }
+    return { s, note };
+  }
+  trace('goverbs', {
+    title: 'Build a fmt.Printf verb and see the result',
+    sub: 'A verb is % then optional flags (- + 0 # space), width, .precision and a letter. Choose a value and a verb.',
+    W: 620, H: 260,
+    params: [
+      { k: 'kind', label: 'Value type', type: 'select', v: 'float', opts: [['int', 'int'], ['float', 'float64'], ['string', 'string'], ['bool', 'bool']] },
+      { k: 'val', label: 'Value', type: 'text', v: '3.14159' },
+      { k: 'verb', label: 'Verb', type: 'text', v: '%8.2f' }
+    ],
+    tips: [{ t: 'Play it: %8.2f rounds to 2 places and pads to 8 characters.', play: true }, { t: 'Price table style: an int with %05d.', set: { kind: 'int', val: '42', verb: '%05d' }, play: true }, { t: 'Use %d on a float to see the warning fmt prints.', set: { kind: 'float', val: '2.5', verb: '%d' }, play: true }],
+    frames(p) {
+      const r = fmtGo(String(p.verb).trim(), p.kind, String(p.val));
+      const fr = [{ out: '', say: `<code>fmt.Printf("[${p.verb}]", ${p.kind === 'string' ? JSON.stringify(p.val) : p.val})</code>. The brackets show where the padding goes.` }];
+      r.note.forEach((n, i) => fr.push({ out: i === r.note.length - 1 ? r.s : '', say: n }));
+      fr.push({ out: r.s, done: true, say: `Printed: <code>[${r.s.replace(/ /g, '&nbsp;')}]</code>. Use fmt.Sprintf to get the same text as a string instead of printing it.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, `fmt.Printf("[${z.p.verb}]\\n", value)`, 20, 40, { s: 14, mono: true, b: true, c: c.ink });
+      const s = f.out || '';
+      const cw = 30;
+      [...('[' + s + ']')].forEach((ch, i) => box(z, 20 + i * cw, 80, cw - 2, 44, ch === ' ' ? '·' : ch, { mono: true, s: 15, b: true, fill: ch === '[' || ch === ']' ? c.surf : ch === ' ' ? tint(z, c.orange, 0.15) : tint(z, c.cv, 0.18) }));
+      if (s) D.text(z.g, `${[...s].length} characters (· marks a padding space)`, 20, 160, { s: 12.5, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 1.2  encoding/json: which fields appear and under which name
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('gojson', {
+    title: 'json.Marshal, field by field',
+    sub: 'type User struct { Name string `json:"name"`, Age int `json:"age,omitempty"`, Email string `json:"-"`, City string, password string }. Change the values and tags.',
+    W: 620, H: 320,
+    params: [
+      { k: 'name', label: 'Name', type: 'text', v: 'Asha' },
+      { k: 'age', label: 'Age', type: 'range', v: 0, min: 0, max: 99 },
+      { k: 'omit', label: 'Age tag has omitempty', type: 'check', v: true },
+      { k: 'city', label: 'City', type: 'text', v: 'Pune' }
+    ],
+    tips: [{ t: 'Age 0 with omitempty: the field disappears from the JSON.', play: true }, { t: 'Untick omitempty: "age":0 appears.', set: { omit: false }, play: true }],
+    frames(p) {
+      const parts = [];
+      const fields = [
+        ['Name', 'string', 'json:"name"', true, () => ['name', JSON.stringify(p.name)], 'The tag renames Name to name.'],
+        ['Age', 'int', `json:"age${p.omit ? ',omitempty' : ''}"`, !(p.omit && p.age === 0), () => ['age', String(p.age)], p.omit && p.age === 0 ? 'Age is 0, the zero value, and the tag says omitempty, so it is left out.' : `Age goes out as "age":${p.age}.`],
+        ['Email', 'string', 'json:"-"', false, null, 'The tag "-" means never put this field in JSON.'],
+        ['City', 'string', '(no tag)', true, () => ['City', JSON.stringify(p.city)], 'No tag: the Go field name City is used as the key.'],
+        ['password', 'string', '(unexported)', false, null, 'password starts with a small letter, so encoding/json cannot see it at all.']
+      ];
+      const fr = [{ k: -1, parts: [], say: '<code>b, err := json.Marshal(u)</code> walks the exported fields in order.' }];
+      fields.forEach((fd, i) => { if (fd[3]) parts.push(fd[4]()); fr.push({ k: i, parts: parts.slice(), inc: fd[3], say: `${fd[0]} ${fd[1]} ${fd[2]}: ${fd[5]}` }); });
+      fr.push({ k: 9, parts, done: true, say: 'Done. json.Unmarshal goes the other way and matches keys to fields without caring about upper or lower case. Go 1.27 also has encoding/json/v2, which is stricter and faster.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const rows = ['Name string `json:"name"`', `Age int \`json:"age${z.p.omit ? ',omitempty' : ''}"\``, 'Email string `json:"-"`', 'City string', 'password string'];
+      rows.forEach((r, i) => box(z, 14, 14 + i * 44, 300, 38, r, { mono: true, s: 12, b: f.k === i, fill: f.k === i ? tint(z, f.inc ? c.green : c.orange, 0.3) : c.surf }));
+      panel(z, 330, 14, 276, 214, 'JSON output', ['{'].concat(f.parts.map((p, i) => `  "${p[0]}": ${p[1]}${i < f.parts.length - 1 ? ',' : ''}`)).concat(['}']));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 1.3  time formatting with the reference time Mon Jan 2 15:04:05 MST 2006
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  const TOK = ['January', 'Monday', '2006', '-0700', 'Z07:00', '.000', 'Jan', 'Mon', 'MST', '__2', '_2', '01', '02', '03', '04', '05', '06', '15', 'PM', 'pm', '1', '2', '3', '4', '5'];
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  trace('gotime', {
+    title: 'Go time layouts: write the reference time the way you want',
+    sub: 'Go has no YYYY-MM-DD codes. You write how the reference time Mon Jan 2 15:04:05 MST 2006 should look (1 2 3 4 5 6 7: month, day, hour, minute, second, year, zone) and Go formats your time the same way.',
+    W: 620, H: 300,
+    params: [
+      { k: 'layout', label: 'Layout', type: 'text', v: '02 Jan 2006, 3:04 PM' },
+      { k: 'when', label: 'Your time (YYYY-MM-DD hh:mm:ss, IST +05:30)', type: 'text', v: '2026-12-03 14:07:09' }
+    ],
+    tips: [{ t: 'Play it. Each piece of the layout is matched to a part of the reference time.', play: true }, { t: 'ISO 8601: time.RFC3339 is 2006-01-02T15:04:05Z07:00.', set: { layout: '2006-01-02T15:04:05Z07:00' }, play: true }, { t: 'A common bug: 2006-02-01 swaps month and day.', set: { layout: '2006-02-01' }, play: true }],
+    frames(p) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/.exec(String(p.when).trim());
+      if (!m) throw new Error('Write the time as 2026-12-03 14:07:09.');
+      const [Y, Mo, Dd, h, mi, se] = m.slice(1).map(Number);
+      const dow = new Date(Date.UTC(Y, Mo - 1, Dd)).getUTCDay();
+      const h12 = h % 12 || 12;
+      const val = { January: MON[Mo - 1], Monday: DAY[dow], 2006: String(Y), '-0700': '+0530', 'Z07:00': '+05:30', '.000': '.000', Jan: MON[Mo - 1].slice(0, 3), Mon: DAY[dow].slice(0, 3), MST: 'IST', __2: String(Math.round((Date.UTC(Y, Mo - 1, Dd) - Date.UTC(Y, 0, 1)) / 864e5) + 1).padStart(3, ' '), _2: String(Dd).padStart(2, ' '), '01': String(Mo).padStart(2, '0'), '02': String(Dd).padStart(2, '0'), '03': String(h12).padStart(2, '0'), '04': String(mi).padStart(2, '0'), '05': String(se).padStart(2, '0'), '06': String(Y).slice(2), 15: String(h).padStart(2, '0'), PM: h < 12 ? 'AM' : 'PM', pm: h < 12 ? 'am' : 'pm', 1: String(Mo), 2: String(Dd), 3: String(h12), 4: String(mi), 5: String(se) };
+      const what = { January: 'full month', Monday: 'full weekday', 2006: 'year', '-0700': 'zone offset', 'Z07:00': 'zone offset with colon', '.000': 'milliseconds', Jan: 'short month', Mon: 'short weekday', MST: 'zone name', __2: 'day of the year', _2: 'day padded with a space', '01': 'month, 2 digits', '02': 'day, 2 digits', '03': 'hour 1 to 12, 2 digits', '04': 'minute', '05': 'second', '06': 'year, 2 digits', 15: 'hour 0 to 23', PM: 'AM or PM', pm: 'am or pm', 1: 'month', 2: 'day', 3: 'hour 1 to 12', 4: 'minute', 5: 'second' };
+      const L = String(p.layout).slice(0, 40);
+      let i = 0, out = '';
+      const fr = [{ out: '', at: 0, say: `<code>t.Format("${L}")</code>. Go reads the layout from left to right and looks for pieces of the reference time.` }];
+      while (i < L.length) {
+        const t = TOK.find(k => L.startsWith(k, i));
+        if (t) { out += val[t]; fr.push({ out, at: i + t.length, hl: [i, t.length], say: `"${t}" is the <b>${what[t]}</b> of the reference time, so it becomes <b>${val[t].replace(/ /g, '&nbsp;')}</b>.` }); i += t.length; }
+        else { let j = i; while (j < L.length && !TOK.some(k => L.startsWith(k, j))) j++; const lit = L.slice(i, j); out += lit; fr.push({ out, at: j, hl: [i, j - i], say: `"${lit.replace(/ /g, '&nbsp;')}" is not part of the reference time, so it is copied as it is.` }); i = j; }
+      }
+      fr.push({ out, at: L.length, done: true, say: `Result: <b>${out}</b>. Parsing uses the same layout: <code>time.Parse("${L}", text)</code>.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, L = String(z.p.layout).slice(0, 40);
+      D.text(z.g, 'layout', 20, 30, { s: 12.5, b: true, c: c.ink2 });
+      const cw = Math.min(22, 580 / Math.max(L.length, 1));
+      [...L].forEach((ch, k) => box(z, 20 + k * cw, 40, cw - 2, 40, ch === ' ' ? '·' : ch, { mono: true, s: 13, fill: f.hl && k >= f.hl[0] && k < f.hl[0] + f.hl[1] ? tint(z, c.cv, 0.35) : k < f.at ? tint(z, c.green, 0.15) : c.surf }));
+      D.text(z.g, 'reference: Mon Jan 2 15:04:05 MST 2006', 20, 120, { s: 12.5, mono: true, c: c.ink2 });
+      box(z, 20, 150, 580, 56, f.out || ' ', { mono: true, s: 16, b: true, fill: f.done ? tint(z, c.green, 0.25) : c.surf });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 2.1  a table driven test with t.Run subtests
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  const FN = {
+    good: n => Math.abs(n),
+    bug: n => n,
+    off: n => n < 0 ? -n - 1 : n
+  };
+  trace('gotable', {
+    title: 'Running a table driven test',
+    sub: 'TestAbs loops over a table of {name, in, want} and runs t.Run for each row. Pick the Abs you are testing and edit the table: one row per line as name in want.',
+    W: 620, H: 320,
+    params: [
+      { k: 'fn', label: 'Abs implementation', type: 'select', v: 'bug', opts: [['good', 'correct: if n < 0 { return -n }'], ['bug', 'buggy: forgot negatives, return n'], ['off', 'off by one: return -n - 1 for negatives']] },
+      { k: 'rows', label: 'Test table (name in want)', type: 'area', v: 'positive 5 5\nzero 0 0\nnegative -3 3\nbig -1000 1000' }
+    ],
+    tips: [{ t: 'Play with the buggy Abs. go test runs every row and reports each failing subtest by name.', play: true }, { t: 'Switch to the correct one. Every row passes.', set: { fn: 'good' }, play: true }],
+    frames(p) {
+      const rows = String(p.rows).split('\n').map(l => l.trim().split(/\s+/)).filter(r => r.length === 3 && !isNaN(+r[1]) && !isNaN(+r[2])).slice(0, 6);
+      if (!rows.length) throw new Error('Write rows like: negative -3 3');
+      const res = [];
+      const fr = [{ res: [], say: `<code>go test -run TestAbs -v</code>. The table has ${rows.length} rows.` }];
+      rows.forEach(r => {
+        const got = FN[p.fn](+r[1]), ok = got === +r[2];
+        res.push({ name: r[0], ok, got, want: +r[2], in: +r[1] });
+        fr.push({ res: res.slice(), say: `<code>t.Run("${r[0]}", ...)</code>: Abs(${r[1]}) = ${got}, want ${r[2]}. ${ok ? 'PASS' : `<b>FAIL</b>: t.Errorf("Abs(%d) = %d, want %d") is called, and the other rows still run.`}` });
+      });
+      const bad = res.filter(r => !r.ok).length;
+      fr.push({ res, done: true, say: bad ? `${bad} of ${res.length} subtests failed, so TestAbs fails and go test exits with status 1. Rerun one row with <code>go test -run 'TestAbs/${res.find(r => !r.ok).name}'</code>.` : `All ${res.length} subtests passed: <code>ok</code>. Adding a case is one more line in the table.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, '=== RUN   TestAbs', 20, 30, { s: 13, mono: true, c: c.ink2 });
+      f.res.forEach((r, i) => box(z, 20, 44 + i * 42, 580, 36, `${r.ok ? '--- PASS' : '--- FAIL'}: TestAbs/${r.name}   Abs(${r.in}) = ${r.got}, want ${r.want}`, { mono: true, s: 12.5, b: !r.ok, fill: tint(z, r.ok ? c.green : c.red, 0.22) }));
+      if (f.done) { const bad = f.res.some(r => !r.ok); D.text(z.g, bad ? 'FAIL' : 'ok', 20, 44 + f.res.length * 42 + 24, { s: 15, b: true, mono: true, c: bad ? c.red : c.green }); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 2.2  fuzzing: mutate inputs until a property breaks
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const valid = b => { try { new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(b)); return true; } catch (e) { return false; } };
+  trace('gofuzz', {
+    title: 'How go test -fuzz finds a bug',
+    sub: 'FuzzReverse checks a property for every input: Reverse(s) must be valid UTF-8 when s is. The fuzzer starts from your seed corpus and keeps changing the input.',
+    W: 620, H: 300,
+    params: [
+      { k: 'seed', label: 'Seed input (f.Add)', type: 'text', v: 'hello' },
+      { k: 'impl', label: 'Reverse works on', type: 'select', v: 'bytes', opts: [['bytes', 'bytes: b := []byte(s)'], ['runes', 'runes: r := []rune(s)']] }
+    ],
+    tips: [{ t: 'Play it. Plain English letters pass, but as soon as the fuzzer tries a 2 byte letter the byte version breaks it.', play: true }, { t: 'Switch to runes. The same inputs all pass.', set: { impl: 'runes' }, play: true }],
+    frames(p) {
+      const seed = String(p.seed).slice(0, 12) || 'a';
+      const muts = [seed, seed.split('').reverse().join(''), seed + '!', seed.slice(0, 2) + 'é' + seed.slice(2), '世' + seed.slice(1), seed.toUpperCase()];
+      const fr = [{ rows: [], say: '<code>go test -fuzz=FuzzReverse</code>. The fuzzer first runs the seed corpus, then generates new inputs by mutating them.' }];
+      const rows = [];
+      for (const s of muts) {
+        const enc = [...new TextEncoder().encode(s)];
+        const rev = p.impl === 'bytes' ? enc.slice().reverse() : [...new TextEncoder().encode([...s].reverse().join(''))];
+        const ok = valid(rev);
+        rows.push({ s, ok, n: enc.length });
+        fr.push({ rows: rows.slice(), say: `Input "${s}" (${enc.length} bytes): reversed ${p.impl === 'bytes' ? 'byte by byte' : 'rune by rune'} is ${ok ? 'valid UTF-8. Pass.' : '<b>not valid UTF-8</b>. The property fails!'}` });
+        if (!ok) { fr.push({ rows: rows.slice(), fail: s, done: true, say: `Failing input found. Go saves it in testdata/fuzz/FuzzReverse/ so plain <code>go test</code> runs it from now on as a regression test. Fix: reverse runes, not bytes.` }); return fr; }
+      }
+      fr.push({ rows, done: true, say: 'No failure in these inputs. A real fuzz run tries millions of inputs per minute until you stop it or set -fuzztime.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.rows.forEach((r, i) => box(z, 20, 14 + i * 40, 400, 34, `"${r.s}"  (${r.n} bytes)  ${r.ok ? 'pass' : 'FAIL'}`, { mono: true, s: 12.5, b: !r.ok, fill: tint(z, r.ok ? c.green : c.red, 0.22) }));
+      panel(z, 440, 14, 166, 110, 'property', ['Reverse(s) is', 'valid UTF-8', 'when s is']);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 3.1  the Go tools: what each check catches before your users do
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  const BUGS = [
+    ['fmt', 'A file is not gofmt formatted', 'gofmt -l .'],
+    ['printf', 'fmt.Printf("%d", "hi") uses the wrong verb', 'go vet ./...'],
+    ['unused', 'An unused result of strings.ToUpper is thrown away', 'staticcheck ./...'],
+    ['race', 'Two goroutines write a map without a lock', 'go test -race ./...'],
+    ['vuln', 'go.mod uses a module version with a known security hole', 'govulncheck ./...'],
+    ['old', 'Old style code: a hand written min loop', 'go fix ./... (Go 1.26 modernizers)']
+  ];
+  trace('gotools', {
+    title: 'Which tool catches which problem',
+    sub: 'Tick the problems hiding in a project. The checks run in the order a CI pipeline uses, and each one reports only what it is built to find.',
+    W: 620, H: 330,
+    params: BUGS.map((b, i) => ({ k: b[0], label: b[1], type: 'check', v: i % 2 === 1 })),
+    tips: [{ t: 'Play it. Each tool catches a different kind of problem, so a good CI runs all of them.', play: true }],
+    frames(p) {
+      const fr = [{ k: -1, say: 'A typical CI pipeline for Go runs these commands one after another.' }];
+      BUGS.forEach((b, i) => fr.push({ k: i, hit: !!p[b[0]], say: `<code>${b[2]}</code>: ${p[b[0]] ? `<b>reports</b> that ${b[1].charAt(0).toLowerCase() + b[1].slice(1)}.` : 'nothing found.'}` }));
+      const n = BUGS.filter(b => p[b[0]]).length;
+      fr.push({ k: 9, done: true, say: `${n} problem${n === 1 ? '' : 's'} caught before release. gopls in your editor runs gofmt, vet and many staticcheck checks as you type.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      BUGS.forEach((b, i) => {
+        const on = f.k === i, past = f.k > i, hit = !!z.p[b[0]];
+        box(z, 14, 12 + i * 50, 260, 42, b[2], { mono: true, s: 12, b: on, fill: on ? tint(z, c.cv, 0.25) : c.surf });
+        if (on || past) D.text(z.g, hit ? `caught: ${b[1]}` : 'clean', 290, 12 + i * 50 + 26, { s: 12, b: hit, c: hit ? c.red : c.green });
+      });
+    }
+  });
+})();
