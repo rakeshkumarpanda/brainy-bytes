@@ -23,7 +23,7 @@ _cat = None
 # chapters of this subject that later sections add: links to them are allowed before they are built, and the final
 # full build checks every one of them against the catalog again
 PLANNED = {'as-' + s for s in (
-    'intro threats principles threatmodel inject jailbreak leak output agent dos evasion poison privacy extract supply '
+    'intro threats principles threatmodel lab inject jailbreak leak output agent dos evasion poison privacy extract supply '
     'fair explain transp content human mrm nist iso euact global impact redteam eval monitor sdlc careers').split()}
 
 

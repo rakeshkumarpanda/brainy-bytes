@@ -13286,6 +13286,30 @@ function asFoundModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "as-f3", title: "Your practice lab", emoji: "3", step: 3, part: "found", level: "Foundations", blurb: "Install the free tools and a local model, step by step, and the rules that keep practice safe.", topics: [
+      { id: "as-lab", title: "Set up your AI security practice lab", emoji: "3.1", page: "content/ai-security/as-lab.html",
+        summary: "Install a safe, local AI security lab with every tool this subject uses.",
+        keywords: ["practice lab", "setup", "Ollama", "garak", "promptfoo"],
+        minutes: 60, counts: {"lessons": 11, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why you need your own lab", emoji: "", group: "Lesson", keywords: ["practice lab", "home lab", "local lab", "hands on", "sandbox", "set up"] },
+        { id: "layout", title: "What goes in the lab", emoji: "", group: "Lesson", keywords: ["lab layout", "Python 3.12", "uv", "virtual environment", "JupyterLab", "Ollama", "garak", "PyRIT", "Inspect", "promptfoo"] },
+        { id: "check", title: "Step 0: check your computer", emoji: "", group: "Lesson", keywords: ["RAM", "disk space", "system requirements", "model size", "GPU", "Llama 3.2"] },
+        { id: "python", title: "Step 1 and 2: Python, uv and the lab environment", emoji: "", group: "Lesson", keywords: ["install Python", "uv", "uv venv", "virtual environment", "activate", "pip install", "JupyterLab", "spaCy model"] },
+        { id: "libs", title: "Step 3: the libraries, grouped by job", emoji: "", group: "Lesson", keywords: ["fairlearn", "SHAP", "Presidio", "spaCy", "PyTorch", "Opacus", "Adversarial Robustness Toolbox", "safetensors", "dependencies"] },
+        { id: "ollama", title: "Step 4: a local model with Ollama", emoji: "", group: "Lesson", keywords: ["Ollama", "local model", "llama3.2", "localhost", "port 11434", "ollama pull", "ollama run"] },
+        { id: "llmtools", title: "Step 5: LLM test tools pointed at your own model", emoji: "", group: "Lesson", keywords: ["garak", "PyRIT", "Inspect", "inspect eval", "promptfoo", "Node.js", "YAML", "LLM scanning", "evaluation"] },
+        { id: "rules", title: "Lab safety rules", emoji: "", group: "Lesson", keywords: ["lab safety", "authorisation", "scope", "localhost only", "Computer Misuse Act", "IT Act", "fake data"] },
+        { id: "trouble", title: "When something goes wrong", emoji: "", group: "Lesson", keywords: ["troubleshooting", "command not found", "module not found", "connection refused", "ollama serve", "errors"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Docker", "containers", "CI", "automation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -95,7 +95,7 @@ K.lesson('pin', 'Pin, verify and sign', f'''
 {viz('assupply')}
 {run('hash')}
 {setup('Safe model loading in Python', [
-    ['Install', '<code>pip install safetensors torch</code> and pin versions in a requirements or lock file.'],
+    ['Install', '<code>pip install safetensors torch</code> and pin versions in a requirements or lock file. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Prefer safetensors', 'Load weights with <code>safetensors.torch.load_file(path)</code>.'],
     ['If you must load a .pt file', 'Use <code>torch.load(path, weights_only=True)</code>, the default from PyTorch 2.6.'],
     ['Pin hub models', 'Pass an exact commit with <code>revision=</code> when downloading from a hub, not just a name.'],

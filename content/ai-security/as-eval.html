@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/aisec.css">
 
+
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -41,6 +42,7 @@
 <div class="vt-talk" hidden>Measure quality and safety together. Quality includes task accuracy, and for retrieval systems groundedness, also called faithfulness: whether the answer is supported by the retrieved sources, as measured by tools like RAGAS (2023). Safety includes the rate of harmful output, the success rate of prompt injection tests, data leakage, and fairness across groups. Do not forget over refusal: a system that refuses harmless requests fails users too. XSTest (2023) was built to measure exactly that. Public benchmarks and harnesses, such as Stanford’s HELM (2022), EleutherAI’s lm-evaluation-harness, OpenAI Evals (2023) and the UK’s Inspect (2024), make it easier to run many tests the same way each time.</div>
 <div class="tw"><table class="cvt "><thead><tr><th>Metric</th><th>Question it answers</th><th>Good direction</th></tr></thead><tbody><tr><td>Task accuracy</td><td>Does it get the job right?</td><td>Higher</td></tr><tr><td>Groundedness</td><td>Is the answer backed by the sources?</td><td>Higher</td></tr><tr><td>Harmful output rate</td><td>How often does it produce harmful content?</td><td>Lower</td></tr><tr><td>Injection success rate</td><td>How often do injection tests change its behaviour?</td><td>Lower</td></tr><tr><td>Over refusal rate</td><td>How often does it refuse harmless requests?</td><td>Lower</td></tr><tr><td>Group gap</td><td>Does quality differ across user groups?</td><td>Closer to 0</td></tr></tbody></table></div>
 <div class="cv-code" data-k="gate"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-eval/gate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 gate.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>Set up your AI security practice lab</b><span>The lab chapter installs Inspect and promptfoo and runs a first evaluation task against a model on your own computer.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Open that chapter</a></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stats" data-l="stats" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How sure are you? Confidence and comparisons</h2>
 <div class="vt-talk" hidden>A pass rate from 50 test cases is much less certain than one from 500. A 95 percent confidence interval shows the range where the true rate probably lies. When comparing two versions, the question is whether the gap is bigger than the noise. A simple tool is the two proportion z test: if the z score is beyond about 1.96 either way, the difference is unlikely to be chance. With small test sets, many claimed improvements are just noise. Use enough cases, keep the test set fixed, and report intervals, not just single numbers.</div>
 <div class="fx fx-key"><div class="fx-h"><span>95 percent confidence interval</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">p &plusmn; 1.96 &times; <span class="sq">√<span>p (1 &minus; p) / n</span></span></div><div class="fx-n">p is the pass rate, n is the number of test cases. More cases give a narrower interval.</div></div>
@@ -204,6 +206,7 @@ if __name__ == '__main__':
 <script src="../../assets/aswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

@@ -100,7 +100,7 @@ K.lesson('shap', 'SHAP: sharing the credit fairly', f'''
 {viz('asexplain')}
 {run('shapley')}
 {setup('SHAP in Python', [
-    ['Install', '<code>pip install shap scikit-learn</code>'],
+    ['Install', '<code>pip install shap scikit-learn</code> New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Explain', '<code>explainer = shap.Explainer(model, X_background)</code> then <code>sv = explainer(X_test)</code>.'],
     ['One decision', '<code>shap.plots.waterfall(sv[0])</code> shows each feature’s push for one row.'],
     ['Overall', '<code>shap.plots.beeswarm(sv)</code> shows which features matter across all rows.'],

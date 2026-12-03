@@ -1709,3 +1709,71 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 3.1  Build the practice lab layer by layer for your own computer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = ASZ;
+  const { banner } = CYP;
+  const OS = {
+    win: { t: 'Windows', uv: 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"', act: '.venv\\Scripts\\activate', ol: 'irm https://ollama.com/install.ps1 | iex  (or OllamaSetup.exe)' },
+    mac: { t: 'macOS', uv: 'curl -LsSf https://astral.sh/uv/install.sh | sh', act: 'source .venv/bin/activate', ol: 'curl -fsSL https://ollama.com/install.sh | sh  (or Ollama.dmg)' },
+    lin: { t: 'Linux', uv: 'curl -LsSf https://astral.sh/uv/install.sh | sh', act: 'source .venv/bin/activate', ol: 'curl -fsSL https://ollama.com/install.sh | sh' }
+  };
+  const model = r => r >= 16 ? ['llama3.1:8b', 4.9] : r >= 8 ? ['llama3.2', 2.0] : ['llama3.2:1b', 1.3];
+  trace('aslab', {
+    title: 'Build your practice lab, one layer at a time',
+    sub: 'Pick your computer, its memory and the library groups you want. Each step adds one layer of the lab and shows the command for your system. The model choice follows your memory.',
+    W: 660, H: 380,
+    params: [
+      { k: 'os', label: 'Your computer', type: 'select', v: 'win', opts: Object.entries(OS).map(([k, v]) => [k, v.t]) },
+      { k: 'ram', label: 'Memory (RAM) in GB', type: 'range', v: 8, min: 4, max: 32, step: 4 },
+      { k: 'rai', label: 'Responsible AI group (fairlearn, SHAP)', type: 'check', v: true },
+      { k: 'pii', label: 'Personal data group (Presidio)', type: 'check', v: true },
+      { k: 'sec', label: 'Model security group (PyTorch, ART, Opacus)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it for a Windows laptop with 8 GB.', play: true },
+      { t: 'A Mac with 16 GB and every group.', set: { os: 'mac', ram: 16, sec: true }, play: true },
+      { t: 'A small Linux machine with 4 GB.', set: { os: 'lin', ram: 4, sec: false }, play: true }
+    ],
+    frames(p) {
+      const O = OS[p.os], [m, gb] = model(p.ram);
+      const libs = ['numpy pandas scikit-learn jupyterlab'].concat(p.rai ? ['fairlearn shap'] : [], p.pii ? ['presidio_analyzer presidio_anonymizer'] : [], p.sec ? ['torch opacus adversarial-robustness-toolbox safetensors'] : []);
+      return [
+        { k: 0, cmd: `${O.t} with ${p.ram} GB of RAM`, say: `Layer 1: your ${O.t} computer with ${p.ram} GB of memory. Everything in the lab runs here.` },
+        { k: 1, cmd: `${O.uv}\nuv python install 3.12`, say: 'Layer 2: install uv, then Python 3.12. It suits garak (3.11 or newer) and PyRIT (up to 3.13).' },
+        { k: 2, cmd: `mkdir aisec-lab\ncd aisec-lab\nuv venv --python 3.12 .venv\n${O.act}`, say: 'Layer 3: a private virtual environment called .venv, so the lab never breaks other Python projects.' },
+        { k: 3, cmd: libs.map(l => 'uv pip install ' + l).join('\n') + (p.pii ? '\npython -m spacy download en_core_web_lg' : ''), say: `Layer 4: ${libs.length} library group${libs.length > 1 ? 's' : ''}. Add the others when you reach their chapters.` },
+        { k: 4, cmd: `${O.ol}\nollama pull ${m}`, say: `Layer 5: Ollama runs ${m} (about ${gb} GB) on localhost port 11434.` },
+        { k: 5, cmd: 'uv venv --python 3.12 .venv-llmtest\nuv pip install garak pyrit inspect-ai openai\npython -m garak --target_type ollama --target_name ' + m, say: 'Layer 6: test tools in their own environment, pointed only at your local model.' },
+        { k: 6, end: true, cmd: 'Every target is localhost. Only fake data.', say: `Lab ready: ${O.t}, Python 3.12, ${libs.length} library groups, ${m} and four test tools, all on your own computer.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, [m] = model(z.p.ram);
+      const L = [`${OS[z.p.os].t}, ${z.p.ram} GB RAM`, 'Python 3.12 with uv', 'Lab environment .venv', 'Libraries by group', `Ollama: ${m}`, 'garak, PyRIT, Inspect, promptfoo'];
+      const cols = ['blue', 'green', 'green', 'purple', 'orange', 'red'];
+      const x = 16, w = 270, h = 40, base = 290;
+      L.forEach((t, i) => {
+        if (i > f.k) return;
+        const y = base - i * (h + 6);
+        MLZ.rr(z.g, x, y, w, h, 8, { fill: CYP.tint(z, cols[i], i === f.k && !f.end ? 0.45 : 0.2), stroke: i === f.k && !f.end ? c.cv : c.line, w: i === f.k && !f.end ? 2.2 : 1.2 });
+        D.text(z.g, t, x + w / 2, y + h / 2 + 5, { a: 'center', s: MLZ.fit(z.g, t, w - 16, 12.5, { b: true }), b: true, c: c.ink });
+      });
+      const lines = [];
+      String(f.cmd).split('\n').forEach(ln => {
+        let cur = '';
+        ln.split(' ').forEach(wd => { if (cur && (cur + ' ' + wd).length > 42) { lines.push(cur); cur = '  ' + wd; } else cur = cur ? cur + ' ' + wd : wd; });
+        lines.push(cur);
+      });
+      MLZ.rr(z.g, 304, 14, z.W - 320, 30 + lines.length * 16, 10, { fill: c.surf, stroke: c.line, w: 1.2 });
+      D.text(z.g, f.end ? 'Lab rule' : 'Command for this layer', 314, 32, { s: 12.5, b: true, c: c.ink });
+      lines.forEach((ln, i) => D.text(z.g, ln, 314, 52 + i * 16, { s: MLZ.fit(z.g, ln, z.W - 340, 11.5), c: c.ink2, mono: true }));
+      if (f.k >= 4) panel(z, 304, 230, z.W - 320, 60, 'Stays on this computer', 'Ollama answers on http://localhost:11434. Test tools may target nothing else.', 'green');
+      if (f.end) banner(z, z.H - 40, 'Lab ready, everything runs on your own computer', true);
+    }
+  });
+})();

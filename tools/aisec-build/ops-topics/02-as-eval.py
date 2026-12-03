@@ -71,6 +71,7 @@ K.lesson('metrics', 'What to measure', f'''
     ['Over refusal rate', 'How often does it refuse harmless requests?', 'Lower'],
     ['Group gap', 'Does quality differ across user groups?', 'Closer to 0']])}
 {run('gate')}
+{see('ai-security', 'as-lab', 'Set up your AI security practice lab', 'The lab chapter installs Inspect and promptfoo and runs a first evaluation task against a model on your own computer.')}
 ''', kw=['accuracy', 'groundedness', 'faithfulness', 'RAGAS', 'harmful output rate', 'over refusal', 'XSTest', 'HELM', 'lm-evaluation-harness', 'Inspect'])
 
 K.lesson('stats', 'How sure are you? Confidence and comparisons', f'''
