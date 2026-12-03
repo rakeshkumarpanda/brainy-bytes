@@ -1121,3 +1121,61 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Data 2.2: build a REST call, see the answer and check it ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmapi', {
+    title: 'A REST call, piece by piece',
+    sub: 'Build one call to the cart API of the practice shop. Pick the method, the login, the body and the status code your assertion expects.',
+    W: 660, H: 350,
+    params: [
+      { k: 'method', label: 'Method', type: 'select', v: 'PUT', opts: [['GET', 'GET (read)'], ['PUT', 'PUT (replace qty)'], ['PATCH', 'PATCH (change qty)'], ['DELETE', 'DELETE (remove)'], ['POST', 'POST (not allowed here)']] },
+      { k: 'auth', label: 'Authorization header', type: 'select', v: 'bearer', opts: [['bearer', 'Bearer ${token}'], ['none', 'No header'], ['basic', 'Basic admin:secret']] },
+      { k: 'qty', label: 'Body qty (PUT and PATCH)', type: 'text', v: '3' },
+      { k: 'expect', label: 'Assertion expects status', type: 'select', v: '200', opts: [['200', '200'], ['204', '204'], ['400', '400'], ['401', '401'], ['405', '405']] }
+    ],
+    tips: [{ t: 'A good PUT: 200 and qty 3.', set: { method: 'PUT', auth: 'bearer', qty: '3', expect: '200' }, play: true }, { t: 'Negative test: qty two must give 400.', set: { method: 'PATCH', qty: 'two', expect: '400' }, play: true }, { t: 'Forget the token: 401.', set: { auth: 'none', expect: '401' }, play: true }, { t: 'DELETE answers 204 with no body.', set: { method: 'DELETE', expect: '204' }, play: true }],
+    frames(p) {
+      const m = p.method, hasBody = m === 'PUT' || m === 'PATCH', q = String(p.qty).trim(), n = /^\d+$/.test(q) ? parseInt(q, 10) : NaN;
+      const hdr = ['Content-Type: application/json'];
+      if (p.auth === 'bearer') hdr.push('Authorization: Bearer 9a41c0...'); else if (p.auth === 'basic') hdr.push('Authorization: Basic YWRtaW46c2VjcmV0');
+      const body = hasBody ? `{"qty": ${/^\d+$/.test(q) ? q : JSON.stringify(q)}}` : '(no body)';
+      let code, ans;
+      if (p.auth !== 'bearer') { code = 401; ans = '{"error": "missing or wrong bearer token"}'; }
+      else if (m === 'POST') { code = 405; ans = '{"error": "method not allowed"}'; }
+      else if (m === 'DELETE') { code = 204; ans = '(empty body)'; }
+      else if (hasBody && !(n >= 1)) { code = 400; ans = '{"error": "qty must be a whole number from 1"}'; }
+      else { code = 200; ans = `{"cartId": "C77f0e1a", "productId": 1, "qty": ${hasBody ? n : 2}}`; }
+      const pass = String(code) === p.expect;
+      const rows = [
+        { lab: 'Request line', txt: `${m} /api/cart/C77f0e1a HTTP/1.1` },
+        { lab: 'Headers', txt: hdr.join('   ') },
+        { lab: 'Body', txt: body },
+        { lab: 'Answer', txt: `${code}  ${ans}`, col: code < 300 ? 'green' : 'red' },
+        { lab: 'Assertion', txt: `Response Code equals ${p.expect}: ${pass ? 'PASS' : 'FAIL'}`, col: pass ? 'green' : 'red' }
+      ];
+      const say = [
+        `The method says what to do with the cart: ${m === 'GET' ? 'read it' : m === 'PUT' ? 'replace its quantity' : m === 'PATCH' ? 'change part of it' : m === 'DELETE' ? 'remove it' : 'POST, which this address does not allow'}. The path names which cart.`,
+        p.auth === 'bearer' ? 'An HTTP Header Manager adds Content-Type and the bearer token caught at login.' : p.auth === 'basic' ? 'This sends Basic login details, but the cart API wants a bearer token.' : 'No Authorization header is sent. The cart API will refuse.',
+        hasBody ? `The body is JSON. ${/^\d+$/.test(q) ? 'qty is a number.' : 'qty is text, not a whole number.'}` : 'GET, DELETE and this POST send no body here.',
+        `The shop answers ${code}. ${code === 204 ? '204 means done, with nothing to send back.' : code === 200 ? 'The JSON shows the cart now.' : 'The JSON explains the error.'}`,
+        pass ? `The assertion expected ${p.expect} and got it, so the sample is green.${code >= 400 ? ' This is a negative test: the API was right to refuse.' : ''}` : `The assertion expected ${p.expect} but got ${code}, so the sample is red.`
+      ];
+      return rows.map((r, i) => ({ k: i, rows, pass, say: say[i], end: i === rows.length - 1 }));
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.rows.forEach((r, i) => {
+        if (i > f.k) return;
+        const y = 12 + i * 56;
+        MLZ.rr(z.g, 16, y, 120, 44, 8, { fill: CYP.tint(z, 'purple', 0.2), stroke: c.line });
+        D.text(z.g, r.lab, 26, y + 27, { s: 12.5, b: true, c: c.ink });
+        MLZ.rr(z.g, 146, y, z.W - 162, 44, 8, { fill: CYP.tint(z, r.col || 'blue', r.col ? 0.3 : 0.15), stroke: c.line });
+        D.text(z.g, r.txt.slice(0, 68), 156, y + 27, { s: 11.5, mono: true, c: c.ink });
+      });
+      if (f.end) banner(z, z.H - 36, f.pass ? 'Sample passes' : 'Sample fails', f.pass);
+    }
+  });
+})();

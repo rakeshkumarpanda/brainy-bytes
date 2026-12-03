@@ -21,14 +21,17 @@ Pages and APIs
   GET  /api/products/<id>     one product, or 404
   POST /api/cart              needs the header Authorization: Bearer <token>. JSON {"productId": 1, "qty": 2}
   POST /api/orders            needs the bearer token. JSON {"cartId": "..."}
+  GET, PUT, PATCH, DELETE /api/cart/<cartId>   needs the bearer token. Read the cart, set qty with {"qty": 3}, or remove it
+  GET  /api/admin/stats       needs HTTP Basic auth, user admin, password secret
   GET  /api/slow?ms=200       waits ms milliseconds, then answers
   GET  /api/stats             how many requests the shop has served
   GET  /health                {"status": "UP"}
   GET  /static/shop.css, /static/logo.svg   files the home page embeds, sent with Cache-Control: max-age=3600
-  GET  /echo                  JSON with the method and the headers the shop received
+  ANY  /echo                  JSON with the method, the headers and the body the shop received
 Every user name works. The password for every user is  secret.
 """
 import argparse
+import base64
 import json
 import secrets
 import threading
@@ -91,6 +94,15 @@ class Shop(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.handle_any('POST')
+
+    def do_PUT(self):
+        self.handle_any('PUT')
+
+    def do_PATCH(self):
+        self.handle_any('PATCH')
+
+    def do_DELETE(self):
+        self.handle_any('DELETE')
 
     def handle_any(self, method):
         with LOCK:
@@ -167,6 +179,28 @@ class Shop(BaseHTTPRequestHandler):
                 STATS['orders'] += 1
                 n = STATS['orders']
             return self.send(201, {'orderId': f'ORD-{n:05d}', 'status': 'PLACED'})
+        if p.startswith('/api/cart/'):
+            who, cid = self.user(), p.rsplit('/', 1)[1]
+            if not who:
+                return self.send(401, {'error': 'missing or wrong bearer token'})
+            if cid not in CARTS or CARTS[cid][0] != who:
+                return self.send(404, {'error': 'no such cart'})
+            if method in ('PUT', 'PATCH'):
+                b = self.json_body()
+                if not b or not isinstance(b.get('qty'), int) or b['qty'] < 1:
+                    return self.send(400, {'error': 'qty must be a whole number from 1'})
+                CARTS[cid] = (who, CARTS[cid][1], b['qty'])
+            elif method == 'DELETE':
+                del CARTS[cid]
+                return self.send(204, '', 'text/plain')
+            elif method != 'GET':
+                return self.send(405, {'error': 'method not allowed'})
+            w, pid, qty = CARTS[cid]
+            return self.send(200, {'cartId': cid, 'productId': pid, 'qty': qty})
+        if method == 'GET' and p == '/api/admin/stats':
+            if self.headers.get('Authorization', '') != 'Basic ' + base64.b64encode(b'admin:secret').decode():
+                return self.send(401, {'error': 'admin login needed'}, headers={'WWW-Authenticate': 'Basic realm="BrainyShop"'})
+            return self.send(200, dict(STATS, carts=len(CARTS), tokens=len(TOKENS)))
         if method == 'GET' and p == '/api/slow':
             ms = min(int((q.get('ms') or ['200'])[0]), 10000)
             time.sleep(ms / 1000)
@@ -175,8 +209,8 @@ class Shop(BaseHTTPRequestHandler):
             return self.send(200, dict(STATS))
         if method == 'GET' and p in STATIC:
             return self.send(200, STATIC[p][1], STATIC[p][0], {'Cache-Control': 'max-age=3600'})
-        if method == 'GET' and p == '/echo':
-            return self.send(200, {'method': method, 'headers': dict(self.headers.items())})
+        if p == '/echo':
+            return self.send(200, {'method': method, 'headers': dict(self.headers.items()), 'body': self.body()})
         if method == 'GET' and p == '/health':
             return self.send(200, {'status': 'UP'})
         return self.send(404, {'error': 'not found'})

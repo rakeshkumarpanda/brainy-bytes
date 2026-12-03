@@ -70,7 +70,7 @@ ICON = {
     'PostThreadGroup': ('users', 'tearDown Thread Group'), 'OpenModelThreadGroup': ('users', 'Open Model Thread Group'),
     'com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup': ('users', 'Concurrency Thread Group'),
     'HTTPSamplerProxy': ('sampler', 'HTTP Request'), 'JSR223Sampler': ('sampler', 'JSR223 Sampler'), 'DebugSampler': ('sampler', 'Debug Sampler'),
-    'JDBCSampler': ('sampler', 'JDBC Request'), 'ConfigTestElement': ('config', 'HTTP Request Defaults'), 'HeaderManager': ('config', 'HTTP Header Manager'),
+    'JDBCSampler': ('sampler', 'JDBC Request'), 'ConfigTestElement': ('config', 'HTTP Request Defaults'), 'HeaderManager': ('config', 'HTTP Header Manager'), 'AuthManager': ('config', 'HTTP Authorization Manager'),
     'CookieManager': ('config', 'HTTP Cookie Manager'), 'CacheManager': ('config', 'HTTP Cache Manager'), 'CSVDataSet': ('config', 'CSV Data Set Config'),
     'CounterConfig': ('config', 'Counter'), 'Arguments': ('config', 'User Defined Variables'), 'JDBCDataSource': ('config', 'JDBC Connection Configuration'),
     'JSONPostProcessor': ('post', 'JSON Extractor'), 'RegexExtractor': ('post', 'Regular Expression Extractor'), 'BoundaryExtractor': ('post', 'Boundary Extractor'),

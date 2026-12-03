@@ -14263,6 +14263,25 @@ function jmDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-api", title: "REST API testing with JSON", emoji: "2.2", page: "content/jmeter/jm-api.html",
+        summary: "Test REST APIs with every method, login type and JSON check, then put them under load.",
+        keywords: ["REST API", "JSON Assertion", "bearer token", "Basic auth", "negative test"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What a REST API is", emoji: "", group: "Lesson", keywords: ["REST", "API", "GET", "POST", "PUT", "PATCH", "DELETE", "status code", "idempotent"] },
+        { id: "build", title: "Build an API request in JMeter", emoji: "", group: "Lesson", keywords: ["Body Data", "Content-Type", "HTTP Header Manager", "Import from cURL", "query parameters"] },
+        { id: "auth", title: "Logins for APIs: bearer, Basic and API keys", emoji: "", group: "Lesson", keywords: ["bearer token", "Basic auth", "HTTP Authorization Manager", "pre-emptive", "API key", "OAuth"] },
+        { id: "real", title: "A real run: a full API test", emoji: "", group: "Lesson", keywords: ["negative test", "Ignore Status", "JSON Assertion", "end to end API test"] },
+        { id: "assert", title: "Checking JSON answers well", emoji: "", group: "Lesson", keywords: ["JSON Assertion", "expected value", "Ignore Status", "indefinite path", "negative test"] },
+        { id: "load", title: "From one call to load: an API mix", emoji: "", group: "Lesson", keywords: ["API load", "Once Only Controller", "__threadNum", "__Random", "rate limit", "429"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

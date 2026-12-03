@@ -188,6 +188,20 @@ def headers(pairs, name='HTTP Header Manager'):
     return Node('HeaderManager', 'HeaderPanel', 'HeaderManager', name, [raw(f'<collectionProp name="HeaderManager.headers">\n{rows}\n</collectionProp>')])
 
 
+def auth(rows, name='HTTP Authorization Manager'):
+    """rows: (base url, username, password, mechanism) where mechanism is BASIC, DIGEST or KERBEROS"""
+    items = '\n'.join(f'''  <elementProp name="" elementType="Authorization">
+    <stringProp name="Authorization.url">{escape(u)}</stringProp>
+    <stringProp name="Authorization.username">{escape(n)}</stringProp>
+    <stringProp name="Authorization.password">{escape(p)}</stringProp>
+    <stringProp name="Authorization.domain"></stringProp>
+    <stringProp name="Authorization.realm"></stringProp>
+    <stringProp name="Authorization.mechanism">{m}</stringProp>
+  </elementProp>''' for u, n, p, m in rows)
+    return Node('AuthManager', 'AuthPanel', 'AuthManager', name, [raw(f'<collectionProp name="AuthManager.auth_list">\n{items}\n</collectionProp>'),
+                                                                    B('AuthManager.controlledByThreadGroup', False)])
+
+
 def cookies(clear_each=True):
     return Node('CookieManager', 'CookiePanel', 'CookieManager', 'HTTP Cookie Manager', [
         raw('<collectionProp name="CookieManager.cookies"/>'), B('CookieManager.clearEachIteration', clear_each),
