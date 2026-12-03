@@ -1306,7 +1306,7 @@ const GOZ = (() => {
     ['unused', 'An unused result of strings.ToUpper is thrown away', 'staticcheck ./...'],
     ['race', 'Two goroutines write a map without a lock', 'go test -race ./...'],
     ['vuln', 'go.mod uses a module version with a known security hole', 'govulncheck ./...'],
-    ['old', 'Old style code: a hand written min loop', 'go fix ./... (Go 1.26 modernizers)']
+    ['old', 'Old style code: a hand written min loop', 'go fix ./... (Go 1.26)']
   ];
   trace('gotools', {
     title: 'Which tool catches which problem',

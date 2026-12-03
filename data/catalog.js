@@ -14311,6 +14311,59 @@ function goStdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-s2", title: "Testing", emoji: "2", step: 2, part: "std", level: "Intermediate", blurb: "Unit tests, tables, benchmarks and fuzzing.", topics: [
+      { id: "go-testing", title: "Testing, tables and benchmarks", emoji: "2.1", page: "content/golang/go-testing.html",
+        summary: "Go tests, table driven subtests, helpers, httptest, benchmarks and examples.",
+        keywords: ["go test", "table driven", "t.Run", "benchmark", "b.Loop"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "first", title: "Your first test", emoji: "", group: "Lesson", keywords: ["go test", "_test.go", "testing.T", "t.Errorf", "t.Fatalf"] },
+        { id: "table", title: "Table driven tests and subtests", emoji: "", group: "Lesson", keywords: ["table driven tests", "t.Run", "subtests", "test cases"] },
+        { id: "helpers", title: "Helpers, cleanup and test tools", emoji: "", group: "Lesson", keywords: ["t.Helper", "t.Cleanup", "t.TempDir", "t.Parallel", "t.Context", "httptest", "coverage"] },
+        { id: "bench", title: "Benchmarks and examples", emoji: "", group: "Lesson", keywords: ["benchmark", "b.Loop", "benchmem", "allocations", "Example tests", "strings.Builder"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz table"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-fuzz", title: "Fuzzing: let Go find the bugs", emoji: "2.2", page: "content/golang/go-fuzz.html",
+        summary: "Native Go fuzzing: seeds, properties, finding and fixing a real bug.",
+        keywords: ["fuzzing", "go test -fuzz", "testing.F", "corpus", "properties"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What fuzzing is", emoji: "", group: "Lesson", keywords: ["fuzzing", "fuzz test", "testing.F", "corpus", "Go 1.18"] },
+        { id: "find", title: "Fuzzing finds a real bug", emoji: "", group: "Lesson", keywords: ["go test -fuzz", "f.Add", "f.Fuzz", "properties", "UTF-8 bug", "Reverse"] },
+        { id: "fix", title: "Fixing the bug and fuzzing again", emoji: "", group: "Lesson", keywords: ["fix", "runes", "invalid UTF-8", "fuzz properties", "round trip"] },
+        { id: "more", title: "Types, limits and where fuzzing shines", emoji: "", group: "Lesson", keywords: ["fuzz types", "fuzztime", "CI", "parsers", "security"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "reverse runes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-s3", title: "Tools", emoji: "3", step: 3, part: "std", level: "Advanced", blurb: "Vet, fix, lint, profile, scan and debug.", topics: [
+      { id: "go-tools", title: "The Go toolbox: vet, fix, pprof and more", emoji: "3.1", page: "content/golang/go-tools.html",
+        summary: "Format, vet, modernise, profile, scan and debug Go code.",
+        keywords: ["go vet", "go fix", "pprof", "govulncheck", "Delve"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "A toolbox that comes with Go", emoji: "", group: "Lesson", keywords: ["go tools", "gofmt", "go vet", "staticcheck", "golangci-lint", "govulncheck", "Delve"] },
+        { id: "vet", title: "go vet: code that compiles but is wrong", emoji: "", group: "Lesson", keywords: ["go vet", "printf check", "copylocks", "lostcancel", "unreachable"] },
+        { id: "fmtfix", title: "gofmt, go fix and staying modern", emoji: "", group: "Lesson", keywords: ["gofmt", "go fix", "modernizers", "Go 1.26", "go mod tidy"] },
+        { id: "pprof", title: "Profiling with pprof", emoji: "", group: "Lesson", keywords: ["pprof", "cpuprofile", "flame graph", "profiling", "PGO"] },
+        { id: "more", title: "Security scans, linters and the debugger", emoji: "", group: "Lesson", keywords: ["govulncheck", "golangci-lint", "staticcheck", "Delve", "tool directive", "CI pipeline"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "strings.Builder"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

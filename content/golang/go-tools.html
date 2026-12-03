@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Go toolbox: vet, fix, pprof and more · Go Programming</title>
+<meta name="description" content="Go tools gofmt go vet printf copylocks lostcancel, go fix modernizers Go 1.26, pprof cpuprofile go tool pprof top flame graph PGO, govulncheck, golangci-lint, staticcheck, tool directive Go 1.24, Delve dlv debugger, CI pipeline">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=std">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=std" target="_top">Go Programming</a><span>›</span><span>Standard library and tools</span><span>›</span><span>Step 3: Tools</span><span>›</span><span>Go tools</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Advanced</div>
+    <h1>The Go toolbox: vet, fix, pprof and more</h1>
+    <p class="lead">Use the tools that come with Go and the ones every team adds: gofmt, go vet, go fix modernizers, pprof profiles, the race detector, govulncheck, golangci-lint and the Delve debugger.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-tools" data-topic="cheatsheet" data-h="go-tools">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">A toolbox that comes with Go</span></a></li><li><a href="#vet" data-l="vet"><span class="n">2</span><span class="t">go vet: code that compiles but is wrong</span></a></li><li><a href="#fmtfix" data-l="fmtfix"><span class="n">3</span><span class="t">gofmt, go fix and staying modern</span></a></li><li><a href="#pprof" data-l="pprof"><span class="n">4</span><span class="t">Profiling with pprof</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">Security scans, linters and the debugger</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>A toolbox that comes with Go</h2>
+<div class="vt-talk" hidden>A carpenter does not only own a hammer. They have a measuring tape, a level and sandpaper. Go ships with its own toolbox in the go command, and a few famous extra tools sit next to it. gofmt makes every file look the same, so code reviews are about logic and not spaces. go vet finds suspicious code that compiles but is probably wrong. The race detector finds data races. govulncheck tells you if your program calls code with a known security hole. pprof shows where time and memory go. Pick the mistakes in the animation and see which tool catches each one.</div>
+<div class="cvz" data-viz="gotools"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Catches or does</th><th>Comes with Go</th></tr></thead><tbody><tr><td><code>gofmt</code>, <code>go fmt</code></td><td>One standard layout for all code</td><td>yes</td></tr><tr><td><code>go vet</code></td><td>Printf mistakes, copied locks, lost cancel functions, unreachable code</td><td>yes</td></tr><tr><td><code>go fix</code></td><td>Updates old code to modern Go (rebuilt in Go 1.26)</td><td>yes</td></tr><tr><td><code>go test -race</code></td><td>Data races while the program runs</td><td>yes</td></tr><tr><td><code>go tool pprof</code></td><td>CPU and memory profiles</td><td>yes</td></tr><tr><td><code>go doc</code></td><td>Documentation in the terminal</td><td>yes</td></tr><tr><td><code>staticcheck</code></td><td>Many more bug and style checks</td><td>no, honnef.co/go/tools</td></tr><tr><td><code>golangci-lint</code></td><td>Runs dozens of linters at once</td><td>no</td></tr><tr><td><code>govulncheck</code></td><td>Known vulnerabilities that your code really calls</td><td>no, golang.org/x/vuln</td></tr><tr><td><code>dlv</code> (Delve)</td><td>Debugger: breakpoints, stepping, variables</td><td>no</td></tr><tr><td><code>gopls</code></td><td>Language server behind VS Code, GoLand and others</td><td>no</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="vet" data-l="vet" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>go vet: code that compiles but is wrong</h2>
+<div class="vt-talk" hidden>The compiler checks the rules of the language. go vet checks for mistakes that follow the rules but still look like bugs. Below, each line compiles fine, yet go vet complains about four of them: a Printf verb that does not match its value, a struct with a mutex copied by value, a cancel function that is thrown away so the context leaks, and code after a return that can never run. go test runs a small set of vet checks on its own, and most teams run go vet in CI on every push.</div>
+<div class="go-run go-proj" data-k="vet"><div class="pl-h"><span>go vet finds four bugs the compiler accepts (real output)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shop</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Counter struct {</span>
+<span class="ln">	mu sync.Mutex</span>
+<span class="ln">	n  int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func show(c Counter) {</span>
+<span class="ln">	fmt.Println(c.n)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func greet() {</span>
+<span class="ln">	fmt.Println(&quot;hello&quot;)</span>
+<span class="ln">	return</span>
+<span class="ln">	fmt.Println(&quot;never runs&quot;)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Printf(&quot;total %d rupees\n&quot;, &quot;120&quot;)</span>
+<span class="ln">	var c Counter</span>
+<span class="ln">	show(c)</span>
+<span class="ln">	ctx, _ := context.WithTimeout(context.Background(), time.Second)</span>
+<span class="ln">	_ = ctx</span>
+<span class="ln">	greet()</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Passing Counter by value copies its mutex.</li><li><b>Line 22</b> Code after return never runs.</li><li><b>Line 26</b> %d with a string argument.</li><li><b>Line 29</b> The cancel function is dropped, so the timer leaks.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go vet .
+main.go:26:20: fmt.Printf format %d has arg &quot;120&quot; of wrong type string
+main.go:22:2: unreachable code
+main.go:15:13: show passes lock by value: example.com/shop.Counter contains sync.Mutex
+main.go:28:7: call of show copies lock value: example.com/shop.Counter contains sync.Mutex
+main.go:29:7: the cancel function returned by context.WithTimeout should be called, not discarded, to avoid a context leak</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fmtfix" data-l="fmtfix" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>gofmt, go fix and staying modern</h2>
+<div class="vt-talk" hidden>gofmt rewrites a file into the one official layout: tabs for indents, spaces in the right places, imports sorted. Editors run it every time you save, so in Go nobody argues about style. go fix goes further. In Go 1.26 it was rebuilt with modernizers that update old patterns to newer Go: interface curly braces becomes any, a counting loop becomes range over an int, a hand written clamp becomes min, and splitting into a slice only to loop over it becomes strings dot SplitSeq. Run it with minus diff first to see what it would change.</div>
+<div class="go-run go-proj" data-k="fix"><div class="pl-h"><span>go fix -diff shows the modern version (real Go 1.27.4 output)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shop</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func show(v interface{}) {</span>
+<span class="ln">	fmt.Println(v)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for i := 0; i &lt; 3; i++ {</span>
+<span class="ln">		show(i)</span>
+<span class="ln">	}</span>
+<span class="ln">	parts := strings.Split(&quot;a,b,c&quot;, &quot;,&quot;)</span>
+<span class="ln">	for _, p := range parts {</span>
+<span class="ln">		show(p)</span>
+<span class="ln">	}</span>
+<span class="ln">	m := 5</span>
+<span class="ln">	if m &gt; 10 {</span>
+<span class="ln">		m = 10</span>
+<span class="ln">	}</span>
+<span class="ln">	show(m)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> Old spelling of the empty interface.</li><li><b>Line 13</b> A classic counting loop.</li><li><b>Line 16</b> Builds a whole slice only to loop once over it.</li><li><b>Line 21</b> A hand written clamp.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go fix -diff .
+--- main.go (old)
++++ main.go (new)
+@@ -5,21 +5,18 @@
+ 	&quot;strings&quot;
+ )
+ 
+-func show(v interface{}) {
++func show(v any) {
+ 	fmt.Println(v)
+ }
+ 
+ func main() {
+-	for i := 0; i &lt; 3; i++ {
++	for i := range 3 {
+ 		show(i)
+ 	}
+-	parts := strings.Split(&quot;a,b,c&quot;, &quot;,&quot;)
+-	for _, p := range parts {
++	parts := strings.SplitSeq(&quot;a,b,c&quot;, &quot;,&quot;)
++	for p := range parts {
+ 		show(p)
+-	}
+-	m := 5
+-	if m &gt; 10 {
+-		m = 10
+ 	}
++	m := min(5, 10)
+ 	show(m)
+ }</pre></div></div>
+<div class="pl pl-t"><div class="pl-h"><span>Keeping code tidy</span><small>shell</small></div><pre class="pl-b">$ gofmt -l .          # list files that are not formatted
+$ gofmt -w main.go    # rewrite a file in place
+$ go fix ./...        # apply the modernizers
+$ go mod tidy         # add missing and remove unused modules</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pprof" data-l="pprof" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Profiling with pprof</h2>
+<div class="vt-talk" hidden>When a program is slow, guessing is a trap. A profiler watches the program and counts where the time goes, about a hundred times a second. Go has one built in. Add minus cpuprofile to a benchmark, or import net slash http slash pprof in a server, then read the result with go tool pprof. The top view lists the functions that used the most CPU. Here, building a string with plus equals in a loop spends its time copying memory again and again.</div>
+<div class="go-run go-proj" data-k="prof"><div class="pl-h"><span>A benchmark with -cpuprofile, then go tool pprof -top (real run)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+join.go
+join_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shop</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>join.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package shop</span>
+<span class="ln"></span>
+<span class="ln">import &quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">func JoinPlus(n int) string {</span>
+<span class="ln">	s := &quot;&quot;</span>
+<span class="ln">	for range n {</span>
+<span class="ln">		s += &quot;x&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func JoinBuilder(n int) string {</span>
+<span class="ln">	var sb strings.Builder</span>
+<span class="ln">	for range n {</span>
+<span class="ln">		sb.WriteString(&quot;x&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return sb.String()</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>join_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package shop</span>
+<span class="ln"></span>
+<span class="ln">import &quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinPlus(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinPlus(2000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinBuilder(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinBuilder(2000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -run x -bench . -benchmem -benchtime 300x -cpuprofile cpu.out .
+goos: linux
+goarch: amd64
+pkg: example.com/shop
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkJoinPlus-4      	     300	    804690 ns/op	 2127773 B/op	    1999 allocs/op
+BenchmarkJoinBuilder-4   	     300	      2780 ns/op	    5368 B/op	      10 allocs/op
+PASS
+ok  	example.com/shop	0.249s
+$ go tool pprof -top -nodecount 6 cpu.out
+File: shop.test
+Build ID: bc04fbb44fd0b7a0c79406429778a276c2fdbda6
+Type: cpu
+Time: 2026-12-03 20:31:52 UTC
+Duration: 245.48ms, Total samples = 390ms (158.87%)
+Showing nodes accounting for 220ms, 56.41% of 390ms total
+Showing top 6 nodes out of 112
+      flat  flat%   sum%        cum   cum%
+      70ms 17.95% 17.95%       70ms 17.95%  runtime.memmove
+      40ms 10.26% 28.21%       40ms 10.26%  runtime.futex
+      40ms 10.26% 38.46%       40ms 10.26%  runtime.madvise
+      30ms  7.69% 46.15%       30ms  7.69%  runtime.osyield
+      20ms  5.13% 51.28%       20ms  5.13%  internal/runtime/atomic.(*Uint32).Add
+      20ms  5.13% 56.41%       40ms 10.26%  runtime.(*mheap).freeSpanLocked</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Profile</th><th>How to get it</th><th>Answers</th></tr></thead><tbody><tr><td>CPU</td><td><code>-cpuprofile</code> or <code>/debug/pprof/profile</code></td><td>Where is the time spent</td></tr><tr><td>Heap</td><td><code>-memprofile</code> or <code>/debug/pprof/heap</code></td><td>Who allocates memory</td></tr><tr><td>Goroutine</td><td><code>/debug/pprof/goroutine</code></td><td>Which goroutines are stuck and where</td></tr><tr><td>Block and mutex</td><td><code>-blockprofile</code>, <code>-mutexprofile</code></td><td>Where goroutines wait</td></tr><tr><td>Trace</td><td><code>-trace</code> then <code>go tool trace</code></td><td>A timeline of scheduling and GC</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div><code>go tool pprof -http=:8080 cpu.out</code> opens a web view with a flame graph. Since Go 1.21, a CPU profile saved as default.pgo in the main package also lets the compiler optimise the hot paths (profile guided optimisation).</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Security scans, linters and the debugger</h2>
+<div class="vt-talk" hidden>Your code is only part of your program, the rest comes from modules you import. govulncheck compares your dependencies against the Go vulnerability database, and it is clever: it only warns when your code really calls the vulnerable function, so you are not flooded with noise. golangci lint runs many linters together, such as staticcheck, errcheck and gosec, and is the usual choice in CI. Delve, the dlv command, is the Go debugger used under the hood by VS Code and GoLand. And since Go 1.24, a tool directive in go dot mod pins tools like these to exact versions for the whole team.</div>
+<div class="pl pl-t"><div class="pl-h"><span>Scanners, linters and the debugger</span><small>shell</small></div><pre class="pl-b">$ go install golang.org/x/vuln/cmd/govulncheck@latest
+$ govulncheck ./...                  # reports only vulnerable code you really call
+$ golangci-lint run ./...            # many linters in one pass
+$ go get -tool honnef.co/go/tools/cmd/staticcheck   # Go 1.24 tool directive
+$ go tool staticcheck ./...          # runs the pinned version
+$ dlv debug . -- --port 8080         # start the debugger
+(dlv) break main.go:25
+(dlv) continue
+(dlv) print total</pre></div>
+<div class="walk"><div class="walk-h"><span>A sensible CI pipeline for Go</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>gofmt -l . must print nothing.</li><li>go vet ./...</li><li>golangci-lint run (or staticcheck).</li><li>go test -race -cover ./...</li><li>govulncheck ./...</li><li>go build for each target, for example GOOS=linux GOARCH=arm64.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Format on save, run go vet and go test.</p></div><div class="ld-p" data-ld="college" hidden><p>Add golangci-lint and the race detector to CI, read go vet messages, use go doc.</p></div><div class="ld-p" data-ld="masters" hidden><p>Profile with pprof, fix hot spots, run govulncheck, pin tools with the tool directive.</p></div><div class="ld-p" data-ld="research" hidden><p>Write custom analyzers, use PGO, trace scheduler issues with go tool trace, debug production with Delve and core dumps.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Format and vet.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Lint and test in CI.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Profile, scan and debug deeply.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Use strings.Builder</b></div><div class="go-task-t"><p>Rewrite <code>stars</code> with a <code>strings.Builder</code> so it still prints <code>*****</code> and then <code>length: 1000</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>*****
+length: 1000</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func stars(n int) string {</span>
+<span class="ln">	s := &quot;&quot;</span>
+<span class="ln">	for range n {</span>
+<span class="ln">		s += &quot;*&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(stars(5))</span>
+<span class="ln">	fmt.Println(&quot;length:&quot;, len(stars(100)))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> var sb strings.Builder, sb.WriteString inside the loop, return sb.String(). Grow(n) avoids regrowing.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func stars(n int) string {</span>
+<span class="ln">	var sb strings.Builder</span>
+<span class="ln">	sb.Grow(n)</span>
+<span class="ln">	for range n {</span>
+<span class="ln">		sb.WriteString(&quot;*&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return sb.String()</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(stars(5))</span>
+<span class="ln">	fmt.Println(&quot;length:&quot;, len(stars(1000)))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>gofmt</b> gives one layout. <b>go vet</b> catches Printf, copied lock, lost cancel and unreachable code bugs.</li><li><b>go fix</b> (Go 1.26) modernises code: any, range over int, min, SplitSeq.</li><li><b>pprof</b> shows where CPU and memory go. -cpuprofile, -memprofile, go tool pprof -top or -http.</li><li><b>govulncheck</b> reports vulnerable code you really call. <b>golangci-lint</b> bundles linters.</li><li><b>Delve</b> debugs. The <b>tool directive</b> (Go 1.24) pins tools in go.mod.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 1.1: HTTP servers.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-fuzz.html" data-topic="go-fuzz"><small>Previous topic</small><b>Fuzzing</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-tools", "topic": "go-tools", "subject": "golang", "title": "The Go toolbox: vet, fix, pprof and more", "codes": {}, "quiz": [{"lv": "e", "q": "Which tool gives all Go code the same layout?", "o": ["go vet", "gofmt", "pprof", "dlv"], "a": 1, "hint": "Format.", "why": "Editors run it on save."}, {"lv": "e", "q": "Which tool finds Printf verb mistakes?", "o": ["gofmt", "go vet", "go build", "go doc"], "a": 1, "hint": "Vet.", "why": "The printf analyzer."}, {"lv": "e", "q": "Which tool is the Go debugger?", "o": ["gdb only", "Delve (dlv)", "pprof", "gopls"], "a": 1, "hint": "Delve.", "why": "Used by VS Code and GoLand."}, {"lv": "e", "q": "Which flag runs tests with the race detector?", "o": ["-cover", "-race", "-vet", "-bench"], "a": 1, "hint": "Race.", "why": "go test -race ./..."}, {"lv": "m", "q": "Why does go vet warn about passing a struct with a sync.Mutex by value?", "o": ["Slow", "Copying a lock breaks it", "Style", "It is too big"], "a": 1, "hint": "copylocks.", "why": "Pass a pointer."}, {"lv": "m", "q": "What does go fix do since Go 1.26?", "o": ["Formats code", "Applies modernizers that update old patterns", "Fixes all bugs", "Updates modules"], "a": 1, "hint": "Modernizers.", "why": "Try go fix -diff first."}, {"lv": "m", "q": "What is special about govulncheck?", "o": ["Scans images", "Reports a vulnerability only if your code calls the affected function", "Fixes code", "Runs tests"], "a": 1, "hint": "Call graph.", "why": "Less noise."}, {"lv": "m", "q": "Which Go 1.24 feature pins tools in go.mod?", "o": ["replace", "The tool directive", "toolchain", "exclude"], "a": 1, "hint": "tool.", "why": "go get -tool, then go tool name."}, {"lv": "h", "q": "pprof top shows runtime.memmove high in JoinPlus. Meaning?", "o": ["Network", "Time spent copying strings again and again", "GC is off", "Disk"], "a": 1, "hint": "Copying.", "why": "strings.Builder fixes it."}, {"lv": "h", "q": "What is PGO in Go?", "o": ["Package graph", "Profile guided optimisation from a default.pgo CPU profile", "A linter", "A debugger"], "a": 1, "hint": "Go 1.21.", "why": "The compiler optimises hot paths."}, {"lv": "x", "q": "Interview: what would you put in a Go CI pipeline?", "o": ["Only go build", "gofmt check, go vet, linters, go test -race -cover, govulncheck, builds", "Only tests", "Manual review"], "a": 1, "hint": "Layers.", "why": "Cheap checks first."}], "calc": [{"lv": "e", "q": "go vet printed 5 messages, and the copied lock shows up twice (in show and in its call). How many different kinds of bug?", "ans": "4", "hint": "Count kinds.", "steps": ["Printf %d with a string.", "Copied lock, 2 messages.", "Lost cancel.", "Unreachable code.", "<span class=\"eq\">5 &minus; 1 = 4 kinds<\/span>"]}, {"lv": "e", "q": "go fix changed how many patterns in the example?", "ans": "4", "hint": "Count the hunks.", "steps": ["interface{} to any.", "Loop to range 3.", "Split to SplitSeq.", "Clamp to min.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "Building a string of n characters with += copies 1 + 2 + ... + n bytes. Total copies for n = 100?", "ans": "5050", "hint": "n(n+1)/2.", "steps": ["100 &times; 101 = 10100.", "/ 2.", "<span class=\"eq\">5050 bytes<\/span>"]}, {"lv": "m", "q": "A profiler samples 100 times a second for 30 s. Samples?", "ans": "3000", "hint": "Rate times time.", "steps": ["100 &times; 30.", "Default CPU profile rate is 100 Hz.", "<span class=\"eq\">3000 samples<\/span>"]}, {"lv": "h", "q": "A function has 600 of 3000 CPU samples. Percent of CPU time?", "ans": "20", "hint": "600 / 3000.", "steps": ["0.2.", "&times; 100.", "<span class=\"eq\">20%<\/span>"]}, {"lv": "h", "q": "You build for linux/amd64, linux/arm64, darwin/arm64 and windows/amd64. How many binaries from one machine?", "ans": "4", "hint": "Cross compile.", "steps": ["GOOS and GOARCH pairs.", "No extra compilers needed.", "<span class=\"eq\">4 binaries<\/span>"]}], "assign": [], "must": [["Format and vet", "gofmt -l . and gofmt -w, go vet ./... (printf, copylocks, lostcancel, unreachable)."], ["Modernise", "go fix -diff ./..., then go fix ./... (Go 1.26 modernizers). go mod tidy."], ["Profile", "go test -bench . -cpuprofile cpu.out, go tool pprof -top cpu.out, -http=:8080 for a flame graph, net/http/pprof in servers."], ["Security and lint", "govulncheck ./..., golangci-lint run, staticcheck. Pin with go get -tool (Go 1.24)."], ["Debug and build", "dlv debug, break, continue, print. GOOS=linux GOARCH=arm64 go build."]], "summary": "<p>Format and vet always, lint and race test in CI, profile before optimising, and scan dependencies with govulncheck.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
