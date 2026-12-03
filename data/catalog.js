@@ -14347,6 +14347,25 @@ function rsSysModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-s3", title: "Unsafe and macros", emoji: "3", step: 3, part: "sys", level: "Advanced", blurb: "The escape hatch below safe Rust and code that writes code.", topics: [
+      { id: "rs-unsafe", title: "Unsafe Rust and FFI", emoji: "3.5", page: "content/rust/rs-unsafe.html",
+        summary: "Raw pointers, safe wrappers, FFI, statics and Miri.",
+        keywords: ["unsafe", "raw pointer", "FFI", "extern", "Miri", "static mut"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What unsafe means", emoji: "", group: "Lesson", keywords: ["unsafe", "undefined behaviour", "superpowers", "memory safety", "Android"] },
+        { id: "raw", title: "Raw pointers", emoji: "", group: "Lesson", keywords: ["raw pointer", "*const", "*mut", "&raw", "E0133", "null", "dereference"] },
+        { id: "safe", title: "Safe wrappers around unsafe code", emoji: "", group: "Lesson", keywords: ["safe abstraction", "split_at_mut", "from_raw_parts_mut", "SAFETY comment", "Miri", "assert"] },
+        { id: "ffi", title: "Calling C and other languages", emoji: "", group: "Lesson", keywords: ["FFI", "extern \"C\"", "unsafe extern", "CString", "CStr", "c_int", "bindgen", "PyO3"] },
+        { id: "more", title: "Mutable statics and unsafe traits", emoji: "", group: "Lesson", keywords: ["static mut", "static", "unsafe trait", "unsafe impl Send", "Sync", "union"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

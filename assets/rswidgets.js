@@ -1678,3 +1678,71 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.5  split_at_mut: two raw slices over one buffer, with and without the safety check
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('rsub', {
+    title: 'A safe wrapper around unsafe code',
+    sub: 'split_at_mut builds two &amp;mut slices from one raw pointer. Pick the length and mid. Turn the assert off to see what the unsafe block would do without its safety check: the right slice reaches memory the vector does not own.',
+    W: 660, H: 360,
+    params: [
+      { k: 'len', label: 'Slice length', type: 'range', v: 6, min: 2, max: 8 },
+      { k: 'mid', label: 'mid', type: 'range', v: 2, min: 0, max: 10 },
+      { k: 'check', label: 'Keep assert!(mid &lt;= len)', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'A normal split: two halves that touch but never overlap.', set: { len: 6, mid: 2, check: true }, play: true },
+      { t: 'mid past the end with the assert: a clean panic, nothing touched.', set: { len: 4, mid: 6, check: true }, play: true },
+      { t: 'Same mistake without the assert: undefined behaviour.', set: { len: 4, mid: 6, check: false }, play: true }
+    ],
+    frames(p) {
+      const len = +p.len, mid = +p.mid, check = p.check === true || p.check === 'true';
+      const fr = [{ stage: 0, say: `values is a slice of ${len} i32 numbers. as_mut_ptr() gives a raw pointer to the first one. Making the pointer is safe.` }];
+      if (check) {
+        fr.push({ stage: 1, say: `assert!(mid <= len): is ${mid} <= ${len}? ${mid <= len ? 'Yes, so we carry on.' : 'No, so the function panics here. A panic is safe: no memory was touched.'}` });
+        if (mid > len) { fr.push({ stage: 1, end: true, ok: true, panic: true, say: 'The safe signature held: a bad mid cannot cause undefined behaviour, only a clear panic message.' }); return fr; }
+      } else fr.push({ stage: 1, say: 'No check. The unsafe block trusts mid blindly.' });
+      fr.push({ stage: 2, say: `from_raw_parts_mut(ptr, ${mid}): the left slice covers items 0 to ${mid - 1 < 0 ? 'none' : mid - 1}.` });
+      const rlen = len - mid;
+      if (rlen < 0) {
+        fr.push({ stage: 3, bad: true, say: `ptr.add(${mid}) already points past the end, and len - mid = ${len} - ${mid} underflows to a huge usize. The right slice claims memory far beyond the vector.` });
+        fr.push({ stage: 3, end: true, ok: false, say: 'Undefined behaviour: the program may crash, return garbage or quietly corrupt other data. This is the bug unsafe code must rule out with checks.' });
+      } else {
+        fr.push({ stage: 3, say: `from_raw_parts_mut(ptr.add(${mid}), ${rlen}): the right slice covers the remaining ${rlen} item${rlen === 1 ? '' : 's'}.` });
+        fr.push({ stage: 3, end: true, ok: true, say: `Two &mut slices of ${mid} and ${rlen} items that do not overlap. Callers get this with no unsafe in their own code.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, len = +z.p.len, mid = +z.p.mid, cells = 12, x0 = 30, w = 48, y = 120;
+      D.text(z.g, 'memory', x0, y - 46, { s: 11.5, b: true, c: c.ink2 });
+      for (let i = 0; i < cells; i++) {
+        const own = i < len, x = x0 + i * w;
+        let fill = own ? c.surf : c.bg;
+        if (f.stage >= 2 && i < Math.min(mid, len)) fill = CYP.tint(z, 'blue', 0.3);
+        if (f.stage >= 3 && i >= mid && i < len) fill = CYP.tint(z, 'green', 0.35);
+        if (f.stage >= 3 && f.bad && i >= len) fill = CYP.tint(z, 'red', 0.35);
+        MLZ.rr(z.g, x, y, w - 4, 44, 6, { fill, stroke: own ? c.ink2 : c.line, w: 1, dash: own ? undefined : [3, 3] });
+        D.text(z.g, own ? String(i + 1) : '?', x + 16, y + 28, { s: 13, b: own, mono: true, c: own ? c.ink : c.ink2 });
+        D.text(z.g, String(i), x + 16, y + 62, { s: 10, mono: true, c: c.ink2 });
+      }
+      D.text(z.g, `the vector owns ${len} cells, the dashed ones belong to someone else`, x0, y + 86, { s: 11, c: c.ink2 });
+      D.arrow(z.g, x0 + 20, y - 34, x0 + 20, y - 4, c.cv, 1.5);
+      D.text(z.g, 'ptr', x0 + 30, y - 26, { s: 11, b: true, mono: true, c: c.cv });
+      if (f.stage >= 3 && !(f.panic)) {
+        const mx = x0 + Math.min(mid, cells - 1) * w + 20;
+        D.arrow(z.g, mx, y - 34, mx, y - 4, f.bad ? c.ink : c.cv, 1.5);
+        D.text(z.g, `ptr.add(${mid})`, mx + (mid === 0 ? 40 : 8), y - 26, { s: 11, b: true, mono: true, c: f.bad ? c.ink : c.cv });
+      }
+      if (f.stage >= 2 && !f.panic) {
+        D.text(z.g, `left: ${Math.min(mid, len)} items`, x0, y + 116, { s: 12, b: true, c: c.ink });
+        if (f.stage >= 3) D.text(z.g, f.bad ? 'right: claims a huge length' : `right: ${len - mid} items`, x0 + 220, y + 116, { s: 12, b: true, c: c.ink });
+      }
+      if (f.end) { banner(z, z.H - 44, f.panic ? 'Panic: safe failure' : f.ok ? 'Sound: two separate slices' : 'Undefined behaviour', f.ok); face(z, z.W - 40, 40, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
