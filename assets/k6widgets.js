@@ -526,3 +526,232 @@ const K6Z = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Scripting 5.1  Checks: every response gets a tick or a cross, and the checks rate is what a threshold can judge
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6check', {
+    title: 'Checks: ticks and crosses, then a rate',
+    sub: 'Choose how many responses arrive and how many of them are bad. Each one is checked. A failed check never stops the test, it only lowers the checks rate. Add a threshold to turn the rate into pass or fail.',
+    W: 660, H: 300,
+    params: [
+      { k: 'n', label: 'Responses', type: 'range', v: 40, min: 10, max: 80 },
+      { k: 'bad', label: 'Bad responses', type: 'range', v: 2, min: 0, max: 40 },
+      { k: 'thr', label: "Threshold checks: ['rate>X'], X in %", type: 'range', v: 99, min: 50, max: 100 }
+    ],
+    tips: [{ t: 'Play it: 2 bad out of 40 is 95 percent, below 99.', play: true }, { t: 'No threshold strict enough? Set 90 percent.', set: { thr: 90 }, play: true }],
+    frames(p) {
+      const bad = Math.min(p.bad, p.n), rate = (p.n - bad) / p.n * 100;
+      const marks = [];
+      for (let i = 0; i < p.n; i++) marks.push(true);
+      for (let i = 0; i < bad; i++) marks[Math.floor((i + 0.5) * p.n / bad)] = false;
+      return [
+        { k: 0, marks, show: Math.ceil(p.n / 2), say: 'Each response runs through check(res, { status is 200 }). A tick is 1, a cross is 0.' },
+        { k: 1, marks, show: p.n, say: `All ${p.n} checked: ${p.n - bad} ticks and ${bad} crosses. The test kept running through every cross.` },
+        { k: 2, marks, show: p.n, rate, say: `checks rate = ${p.n - bad} ÷ ${p.n} = ${rate.toFixed(2)}%. Without a threshold, k6 still exits with code 0.` },
+        { k: 3, marks, show: p.n, rate, end: true, ok: rate > p.thr, say: rate > p.thr ? `${rate.toFixed(2)}% is above ${p.thr}%, so the threshold passes and the exit code is 0.` : `${rate.toFixed(2)}% is not above ${p.thr}%, so the threshold fails and k6 exits with code 99.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, cols = 20, s = (z.W - 60) / cols;
+      for (let i = 0; i < f.show; i++) {
+        const x = 30 + (i % cols) * s, y = 30 + Math.floor(i / cols) * 34;
+        MLZ.rr(g, x, y, s - 6, 26, 6, { fill: CYP.tint(z, f.marks[i] ? 'green' : 'red', 0.35), stroke: f.marks[i] ? c.green : c.red, w: 1.2 });
+        D.text(g, f.marks[i] ? '✓' : '✗', x + (s - 6) / 2, y + 18, { a: 'center', s: 14, b: true, c: f.marks[i] ? c.green : c.red });
+      }
+      if (f.k >= 2) panel(z, 30, 200, 280, 70, 'checks rate', `${f.rate.toFixed(2)}% of checks passed`, 'purple');
+      if (f.k >= 3) CYP.banner(z, 236, f.ok ? 'threshold passed, exit 0' : 'threshold failed, exit 99', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Scripting 5.2  Thresholds: type a rule, give the numbers, see pass or fail like k6 would
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { pctOf } = K6Z;
+  trace('k6thresh', {
+    title: 'Evaluate a threshold the way k6 does',
+    sub: 'Type response times in ms and a threshold rule for http_req_duration, such as p(95)<200, avg<100, max<500 or med<=150. The trace works out the number and compares it.',
+    W: 660, H: 280,
+    params: [
+      { k: 'v', label: 'Response times (ms)', type: 'text', v: '90, 110, 95, 120, 105, 98, 130, 101, 99, 640, 112, 97, 104, 118, 93, 260, 100, 96, 108, 115' },
+      { k: 'rule', label: 'Rule', type: 'text', v: 'p(95)<200' }
+    ],
+    tips: [{ t: 'Play it. Two slow requests push p(95) over 200.', play: true }, { t: 'Try the median instead.', set: { rule: 'med<200' }, play: true }, { t: 'Try p(90)<200.', set: { rule: 'p(90)<200' }, play: true }],
+    frames(p) {
+      const xs = String(p.v).split(/[ ,]+/).map(Number).filter(x => !isNaN(x) && x >= 0);
+      if (!xs.length) throw new Error('Type at least one number.');
+      const m = String(p.rule).replace(/\s/g, '').match(/^(avg|min|max|med|p\((\d+(?:\.\d+)?)\))(<=|>=|==|===|!=|<|>)(\d+(?:\.\d+)?)$/);
+      if (!m) throw new Error('Write a rule like p(95)<200, avg<100, max<=500 or med<150.');
+      const s = [...xs].sort((a, b) => a - b);
+      const val = { avg: xs.reduce((a, b) => a + b, 0) / xs.length, min: s[0], max: s[s.length - 1], med: pctOf(s, 50) }[m[1]] ?? pctOf(s, +m[2]);
+      const lim = +m[4], op = m[3];
+      const ok = { '<': val < lim, '<=': val <= lim, '>': val > lim, '>=': val >= lim, '==': val === lim, '===': val === lim, '!=': val !== lim }[op];
+      return [
+        { k: 0, s, say: `Sort the ${xs.length} times from fastest to slowest.` },
+        { k: 1, s, val, agg: m[1], say: `${m[1]} = ${val.toFixed(2)} ms.` },
+        { k: 2, s, val, agg: m[1], lim, ok, end: true, say: `${m[1]} ${op} ${lim}: ${val.toFixed(2)} ${op} ${lim} is ${ok}. ${ok ? 'The threshold passes.' : 'The threshold fails, k6 marks it ✗ and exits with code 99.'}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, n = f.s.length, mx = Math.max(...f.s, f.lim || 0) || 1;
+      const x0 = 30, w = z.W - 60, y1 = 190, bw = w / n;
+      f.s.forEach((v, i) => MLZ.rr(g, x0 + i * bw + 1, y1 - v / mx * 150, Math.max(2, bw - 3), v / mx * 150, 3, { fill: f.k >= 2 && v > f.lim ? c.red : c.cv }));
+      if (f.k >= 2) { const y = y1 - f.lim / mx * 150; D.line(g, x0, y, x0 + w, y, c.orange, 2, [6, 4]); D.text(g, `limit ${f.lim}`, x0 + 4, y - 6, { s: 12, b: true, c: c.orange }); }
+      if (f.k >= 1) { const y = y1 - f.val / mx * 150; D.line(g, x0, y, x0 + w, y, c.green, 2); D.text(g, `${f.agg} = ${f.val.toFixed(1)}`, x0 + w, y - 6, { a: 'right', s: 12, b: true, c: c.green }); }
+      if (f.k >= 2) CYP.banner(z, 232, f.ok ? '✓ threshold passed' : '✗ threshold failed, exit 99', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Scripting 6.1  The four metric types: the same samples summed, kept last, counted as a share, or spread out
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6mtypes', {
+    title: 'Counter, Gauge, Rate and Trend from the same numbers',
+    sub: 'Type a few values that a script adds to a metric. The trace shows what each of the four metric types keeps and what the summary prints.',
+    W: 660, H: 300,
+    params: [{ k: 'v', label: 'Values added (for Rate, 0 means false, anything else true)', type: 'text', v: '3, 0, 5, 2, 0, 4' }],
+    tips: [{ t: 'Play it.', play: true }, { t: 'All zeros: the Rate drops to 0 percent.', set: { v: '0, 0, 0' }, play: true }],
+    frames(p) {
+      const xs = String(p.v).split(/[ ,]+/).map(Number).filter(x => !isNaN(x));
+      if (!xs.length) throw new Error('Type at least one number.');
+      const sum = xs.reduce((a, b) => a + b, 0), nz = xs.filter(x => x !== 0).length, s = [...xs].sort((a, b) => a - b);
+      const R = [
+        ['Counter', `sum = ${sum}`, 'adds every value. Use it for totals, such as orders placed or bytes sent.'],
+        ['Gauge', `value = ${xs[xs.length - 1]} (min ${s[0]}, max ${s[s.length - 1]})`, 'keeps only the latest value. Use it for things like queue length right now.'],
+        ['Rate', `${(nz / xs.length * 100).toFixed(2)}% (${nz} out of ${xs.length})`, 'counts how often the value was non zero. Use it for success or error shares.'],
+        ['Trend', `avg=${(sum / xs.length).toFixed(2)} min=${s[0]} med=${K6Z.pctOf(s, 50)} max=${s[s.length - 1]} p(95)=${K6Z.pctOf(s, 95).toFixed(2)}`, 'keeps every value and prints statistics. Use it for times and sizes.']
+      ];
+      return R.map((r, i) => ({ k: i, R, xs, end: i === 3, say: `${r[0]} ${r[2]} Here it prints ${r[1]}.` }));
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      D.text(g, 'samples: ' + f.xs.join('  '), 24, 30, { s: 13, b: true, mono: true, c: c.ink });
+      f.R.forEach((r, i) => {
+        if (i > f.k) return;
+        const y = 48 + i * 60;
+        panel(z, 16, y, z.W - 32, 52, null, null, i === f.k ? 'purple' : null);
+        D.text(g, r[0], 30, y + 22, { s: 14, b: true, c: c.cv });
+        D.text(g, r[1], 120, y + 22, { s: 12.5, mono: true, c: c.ink });
+        D.text(g, r[2], 30, y + 42, { s: 11.5, c: c.ink2 });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Scripting 6.2  Which row does each VU get? Picking test data per VU, per iteration or at random
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  trace('k6pick', {
+    title: 'Hand out test users to VUs',
+    sub: 'Choose how many rows the data file has, how many VUs run and how many iterations each runs, and how a row is picked. The trace shows which row every iteration used and spots repeats.',
+    W: 660, H: 320,
+    params: [
+      { k: 'rows', label: 'Rows in users.csv', type: 'range', v: 6, min: 2, max: 12 },
+      { k: 'vus', label: 'VUs', type: 'range', v: 3, min: 1, max: 6 },
+      { k: 'it', label: 'Iterations per VU', type: 'range', v: 4, min: 1, max: 6 },
+      { k: 'how', label: 'Pick', type: 'select', v: 'vu', opts: [['vu', 'one row per VU: (exec.vu.idInTest - 1) % rows'], ['iter', 'new row every iteration: exec.scenario.iterationInTest % rows'], ['rand', 'random: Math.floor(Math.random() * rows)']] }
+    ],
+    tips: [{ t: 'Per VU: each VU keeps its own user, like a real person.', play: true }, { t: 'Per iteration: more iterations than rows means rows repeat.', set: { how: 'iter' }, play: true }, { t: 'Random: repeats happen even with spare rows.', set: { how: 'rand' }, play: true }],
+    frames(p) {
+      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      const grid = []; let n = 0;
+      for (let v = 0; v < p.vus; v++) { grid.push([]); }
+      for (let i = 0; i < p.it; i++) for (let v = 0; v < p.vus; v++) {
+        const r = p.how === 'vu' ? v % p.rows : p.how === 'iter' ? n % p.rows : Math.floor(rnd() * p.rows);
+        grid[v].push(r); n++;
+      }
+      const used = new Set(grid.flat()).size, total = p.vus * p.it;
+      const clash = p.how === 'vu' ? (p.vus > p.rows ? 'More VUs than rows, so some VUs share a user.' : 'Every VU has its own user, no two VUs share one.') : `${total} iterations used ${used} different rows, so ${total - used} were repeats.`;
+      return [
+        { k: 0, grid, upto: 1, say: 'Iteration 1 of every VU picks a row.' },
+        { k: 1, grid, upto: p.it, say: `All ${p.it} iterations of the ${p.vus} VUs have picked.` },
+        { k: 2, grid, upto: p.it, end: true, say: clash + ' Pick the rule that matches what the system needs, for example unique users for log ins.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, rows = f.grid.length, its = f.grid[0].length;
+      const cw = Math.min(80, (z.W - 140) / its), ch = Math.min(40, 250 / rows);
+      for (let i = 0; i < its; i++) D.text(g, `iter ${i}`, 110 + i * cw + cw / 2, 30, { a: 'center', s: 11.5, b: true, c: c.ink2 });
+      f.grid.forEach((row, v) => {
+        D.text(g, `VU ${v + 1}`, 30, 50 + v * ch + ch / 2 + 4, { s: 12.5, b: true, c: c.ink });
+        row.forEach((r, i) => { if (i < f.upto) MLZ.box(z, 110 + i * cw + 3, 42 + v * ch + 3, cw - 6, ch - 6, `user ${r + 1}`, { s: 11.5, b: true }); });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Scripting 6.3  Correlation: a value the server gives you must be sent back on the next request
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages } = K6Z;
+  trace('k6corr', {
+    title: 'Correlation: catch the token, send it back',
+    sub: 'A login form hides a csrf token that changes on every visit. Choose whether the script copies the token from the page or reuses one recorded yesterday, and whether cookies are kept. The trace follows each request.',
+    W: 660, H: 280,
+    params: [
+      { k: 'tok', label: 'csrf token', type: 'select', v: 'extract', opts: [['extract', 'extract it from the page (correlated)'], ['hard', 'paste the recorded value (hard coded)']] },
+      { k: 'pw', label: 'Password', type: 'select', v: 'ok', opts: [['ok', 'pass123'], ['bad', 'wrong']] }
+    ],
+    tips: [{ t: 'Play the correlated script.', play: true }, { t: 'Hard coded token: the server refuses.', set: { tok: 'hard' }, play: true }],
+    frames(p) {
+      const f = [{ k: 0, st: ['cur'], say: 'GET /login. The page holds <input name="csrf" value="9f3a..."> and a new value every time.' }];
+      f.push({ k: 1, st: ['ok', 'cur'], say: p.tok === 'extract' ? 'res.html().find(\'input[name=csrf]\').attr(\'value\') copies today’s token.' : 'The script sends the old token from the recording, 4b1c..., which the server no longer knows.' });
+      const bad = p.tok !== 'extract' ? 403 : p.pw === 'bad' ? 401 : 0;
+      f.push({ k: 2, st: ['ok', 'ok', bad ? 'bad' : 'ok'], say: bad === 403 ? 'POST /login answers 403 Forbidden: bad csrf token. This is the classic failure of a recorded script.' : bad === 401 ? 'POST /login answers 401: the token was right, the password was not.' : 'POST /login answers 303 and sets the sid cookie. k6 follows the redirect and keeps the cookie in the VU’s jar.' });
+      f.push({ k: 3, end: true, st: ['ok', 'ok', bad ? 'bad' : 'ok', bad ? 'off' : 'ok'], say: bad ? 'The journey stops here. A check on the status would catch it.' : 'GET /account sends the cookie automatically and shows asha’s page.' });
+      return f;
+    },
+    paint(z, f) {
+      stages(z, ['GET /login\nform + token', 'read token\nfrom HTML', 'POST /login\ntoken + password', 'GET /account\ncookie sid'], 50, f.st, { h: 80 });
+      if (f.k >= 1) MLZ.box(z, 16, 160, z.W - 32, 40, z.p.tok === 'extract' ? 'csrf = 9f3a... (fresh from this page)' : 'csrf = 4b1c... (from yesterday’s recording)', { s: 13, mono: true, b: true });
+      if (f.end) CYP.banner(z, 220, f.st[2] === 'bad' ? 'login refused' : 'logged in, journey complete', f.st[2] !== 'bad');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Scripting 6.4  Where does an import come from? Built in module, local file, remote URL or extension
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages, panel } = K6Z;
+  const KIND = s => /^k6\/x\//.test(s) ? 'ext' : /^k6(\/|$)/.test(s) ? 'builtin' : /^https?:\/\//.test(s) ? 'remote' : /^\.{1,2}\//.test(s) || /^\//.test(s) ? 'local' : 'bare';
+  trace('k6mods', {
+    title: 'Where does this import come from?',
+    sub: 'Type the text after from in an import line. The trace decides what kind of module it is and what k6 does to load it.',
+    W: 660, H: 260,
+    params: [{ k: 'm', label: "import ... from '?'", type: 'text', v: 'k6/http' }],
+    tips: [{ t: 'A built in module.', set: { m: 'k6/http' }, play: true }, { t: 'Your own file.', set: { m: './lib/cafe.js' }, play: true },
+      { t: 'A jslib module from the internet.', set: { m: 'https://jslib.k6.io/k6-utils/1.4.0/index.js' }, play: true }, { t: 'An extension.', set: { m: 'k6/x/faker' }, play: true }, { t: 'An npm package name.', set: { m: 'lodash' }, play: true }],
+    frames(p) {
+      const k = KIND(String(p.m).trim());
+      const T = {
+        builtin: ['Built into k6', 'Nothing to install. k6/http, k6/metrics, k6/data, k6/execution, k6/browser, k6/net/grpc and others ship inside the k6 program.'],
+        local: ['A file next to your script', 'k6 reads the file from disk in the init stage. The path is relative to the script that imports it. Use it to share helpers between tests.'],
+        remote: ['A remote module', 'k6 downloads the file over HTTPS when the test starts, in the init stage. Pin the version in the URL, and keep a local copy for machines without internet.'],
+        ext: ['A k6 extension written in Go', 'Since k6 v1.2 official and community extensions are fetched automatically (automatic extension resolution). Others need a custom binary built with xk6.'],
+        bare: ['A bare npm package name', 'k6 is not Node.js and does not read node_modules. Bundle the package into one file with esbuild or webpack first, and only if it uses no Node APIs.']
+      }[k];
+      return [{ k: 0, kind: k, say: `"${p.m}" is ${T[0].toLowerCase()}.` }, { k: 1, kind: k, T, end: true, say: T[1] }];
+    },
+    paint(z, f) {
+      const order = ['builtin', 'local', 'remote', 'ext', 'bare'];
+      stages(z, ['built in\nk6/...', 'local file\n./ or ../', 'remote URL\nhttps://', 'extension\nk6/x/...', 'npm name\nneeds a bundle'], 30, order.map(o => o === f.kind ? (o === 'bare' ? 'warn' : 'ok') : 'off'), { h: 70, noArrow: true });
+      if (f.k >= 1) panel(z, 16, 130, z.W - 32, 100, f.T[0], f.T[1], f.kind === 'bare' ? 'orange' : 'purple');
+    }
+  });
+})();

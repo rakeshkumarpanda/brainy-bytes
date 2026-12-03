@@ -102,11 +102,11 @@ export default function () {
 }
 """, cut='log', expect='request timeout')}
 {table(['Param', 'Example', 'Why'], [
-    ['<code>headers</code>', '<code>{{ Authorization: &#39;Bearer abc&#39; }}</code>', 'Tokens, content type, custom headers'],
-    ['<code>tags</code>', '<code>{{ name: &#39;menu-item&#39; }}</code>', 'Group and filter metrics, used by thresholds'],
+    ['<code>headers</code>', '<code>{ Authorization: &#39;Bearer abc&#39; }</code>', 'Tokens, content type, custom headers'],
+    ['<code>tags</code>', '<code>{ name: &#39;menu-item&#39; }</code>', 'Group and filter metrics, used by thresholds'],
     ['<code>timeout</code>', '<code>&#39;10s&#39;</code> or <code>10000</code>', 'Do not wait forever, default 60s'],
     ['<code>redirects</code>', '<code>0</code>', 'Follow fewer redirects (default 10)'],
-    ['<code>cookies</code>, <code>jar</code>', '<code>{{ theme: &#39;dark&#39; }}</code>', 'Send cookies or use a separate cookie jar'],
+    ['<code>cookies</code>, <code>jar</code>', '<code>{ theme: &#39;dark&#39; }</code>', 'Send cookies or use a separate cookie jar'],
     ['<code>responseType</code>', '<code>&#39;none&#39;</code>', 'Skip keeping the body when you do not need it, saves memory'],
     ['<code>responseCallback</code>', '<code>http.expectedStatuses(404)</code>', 'Say which statuses count as success for this request'],
     ['<code>auth</code>', '<code>&#39;digest&#39;</code>', 'Digest or NTLM login']])}

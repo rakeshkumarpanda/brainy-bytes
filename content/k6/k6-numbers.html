@@ -18,12 +18,6 @@
 <link rel="stylesheet" href="../../assets/k6.css">
 
 
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -77,7 +71,7 @@ export default function () {
 <div class="note note-tip"><b>Remember</b><div>Look at how far avg sits from med. A big gap means a few slow requests are pulling the average up, which is exactly the tail that percentiles show.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="slo" data-l="slo" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>SLI, SLO and SLA: turning numbers into promises</h2>
 <div class="vt-talk" hidden>A number on its own is not good or bad. It needs a goal. Site reliability engineers use three words. A service level indicator, SLI, is what you measure, such as the share of requests faster than 500 ms. A service level objective, SLO, is the goal you set for it, such as 99 percent of requests faster than 500 ms over 30 days. A service level agreement, SLA, is a promise to a customer with a penalty, such as money back if availability falls below 99.9 percent. In k6, an SLO becomes a threshold, so a test passes or fails against the same goal the business cares about.</div>
-<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Meaning</th><th>Example</th><th>In k6</th></tr></thead><tbody><tr><td>SLI</td><td>What you measure</td><td>Share of searches answered under 500 ms</td><td>http_req_duration</td></tr><tr><td>SLO</td><td>The internal goal</td><td>99 percent of searches under 500 ms</td><td>thresholds: {{ http_req_duration: ['p(99)<500'] }}</td></tr><tr><td>SLA</td><td>A contract with a penalty</td><td>99.9 percent uptime or a refund</td><td>Usually not in the test itself</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Meaning</th><th>Example</th><th>In k6</th></tr></thead><tbody><tr><td>SLI</td><td>What you measure</td><td>Share of searches answered under 500 ms</td><td>http_req_duration</td></tr><tr><td>SLO</td><td>The internal goal</td><td>99 percent of searches under 500 ms</td><td>thresholds: { http_req_duration: ['p(99)<500'] }</td></tr><tr><td>SLA</td><td>A contract with a penalty</td><td>99.9 percent uptime or a refund</td><td>Usually not in the test itself</td></tr></tbody></table></div>
 <div class="fx"><div class="fx-h"><span>Error budget</span></div><div class="fx-b"><span class="eq">error budget = 100% − SLO</span></div><div class="fx-n">An SLO of 99.9 percent success allows 0.1 percent failures: 1 in 1,000 requests.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="apdex" data-l="apdex" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Apdex and the user’s point of view</h2>
 <div class="vt-talk" hidden>Apdex is a simple score from 0 to 1 that some monitoring tools use. You pick a target time T. A request faster than T counts as satisfied. A request between T and 4 times T counts as tolerating. Slower requests count as frustrated. The score is satisfied plus half the tolerating, divided by all requests. It turns many numbers into one, which managers like, but it hides detail, so keep the percentiles too.</div>
@@ -247,12 +241,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
 
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->

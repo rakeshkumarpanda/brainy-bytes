@@ -107,6 +107,9 @@ def main():
         k6kit.stop()
     write_files()
     pages = sorted(glob.glob(os.path.join(B.ROOT, 'content', SUBJECT, '*.html')))
+    for pg in pages:  # a {{ written inside an f-string expression is not unescaped and leaks into the page
+        if '{{' in open(pg, encoding='utf-8').read():
+            raise SystemExit(f'{os.path.basename(pg)}: a literal {{{{ leaked into the page, use single braces inside {{...}} expressions')
     if pages:
         subprocess.run([sys.executable, os.path.join(TOOLS, 'md3-build', 'inject.py'), *pages], check=True,
                        stdout=subprocess.DEVNULL)

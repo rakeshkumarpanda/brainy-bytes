@@ -86,7 +86,7 @@ K.lesson('report', 'Reading the end of test summary', f'''
 {table(['Line', 'Plain meaning', 'Healthy value'], [
     ['<code>checks_succeeded</code>', 'Percent of check() questions answered yes', 'Close to 100%'],
     ['<code>http_req_duration</code>', 'Time for one request, from sending to the last byte received', 'Low, judged by p(95) and p(99)'],
-    ['<code>{{ expected_response:true }}</code>', 'The same, counting only successful responses', 'Close to the line above'],
+    ['<code>{ expected_response:true }</code>', 'The same, counting only successful responses', 'Close to the line above'],
     ['<code>http_req_failed</code>', 'Percent of requests that failed (status 400 and above, or no answer)', '0.00% or very low'],
     ['<code>http_reqs</code>', 'Total requests and requests per second (throughput)', 'Matches your plan'],
     ['<code>iteration_duration</code>', 'Time for one full run of the default function, sleep included', 'Response times plus sleep'],

@@ -37,7 +37,7 @@ K.lesson('slo', 'SLI, SLO and SLA: turning numbers into promises', f'''
 {talk('A number on its own is not good or bad. It needs a goal. Site reliability engineers use three words. A service level indicator, SLI, is what you measure, such as the share of requests faster than 500 ms. A service level objective, SLO, is the goal you set for it, such as 99 percent of requests faster than 500 ms over 30 days. A service level agreement, SLA, is a promise to a customer with a penalty, such as money back if availability falls below 99.9 percent. In k6, an SLO becomes a threshold, so a test passes or fails against the same goal the business cares about.')}
 {table(['Word', 'Meaning', 'Example', 'In k6'], [
     ['SLI', 'What you measure', 'Share of searches answered under 500 ms', 'http_req_duration'],
-    ['SLO', 'The internal goal', '99 percent of searches under 500 ms', "thresholds: {{ http_req_duration: ['p(99)<500'] }}"],
+    ['SLO', 'The internal goal', '99 percent of searches under 500 ms', "thresholds: { http_req_duration: ['p(99)<500'] }"],
     ['SLA', 'A contract with a penalty', '99.9 percent uptime or a refund', 'Usually not in the test itself']])}
 {fx('Error budget', eq('error budget = 100% − SLO'), 'An SLO of 99.9 percent success allows 0.1 percent failures: 1 in 1,000 requests.')}
 ''', kw=['SLI', 'SLO', 'SLA', 'error budget', 'service level objective', 'thresholds'])

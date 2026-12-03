@@ -31,7 +31,7 @@ K.lesson('where', 'Five places to set an option', f'''
 {table(['Place', 'Example', 'Good for'], [
     ['1. Default', 'vus is 1, timeout 60s, user agent Grafana k6/2.4.0', 'Nothing to do'],
     ['2. Config file', '<code>k6 run --config options.json script.js</code>', 'Shared settings for a team, for example hosts or user agent'],
-    ['3. Script options', '<code>export const options = {{ vus: 10 }}</code>', 'The main place, kept in Git with the script'],
+    ['3. Script options', '<code>export const options = { vus: 10 }</code>', 'The main place, kept in Git with the script'],
     ['4. Environment variable', '<code>K6_VUS=4 k6 run script.js</code>', 'CI pipelines, Docker, secrets kept out of code'],
     ['5. Command line flag', '<code>k6 run --vus 2 script.js</code>', 'Quick one off changes']])}
 ''', kw=['k6 options', 'order of precedence', 'config file', 'environment variables', 'command line flags', 'which option wins'])
