@@ -14146,6 +14146,24 @@ function jmBuildModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-assert", title: "Assertions: check every response, not just the status code", emoji: "2.3", page: "content/jmeter/jm-assert.html",
+        summary: "Catch silent failures with the right assertion on every request.",
+        keywords: ["Response Assertion", "JSON Assertion", "Duration Assertion", "Ignore Status", "JSR223 Assertion"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why every request needs a check", emoji: "", group: "Lesson", keywords: ["assertion", "silent failure", "status 200 error", "check response"] },
+        { id: "response", title: "The Response Assertion, field by field", emoji: "", group: "Lesson", keywords: ["Response Assertion", "field to test", "Substring", "Contains", "Matches", "Equals", "Not", "Or", "Ignore Status", "custom failure message"] },
+        { id: "others", title: "JSON, Duration, Size and script assertions", emoji: "", group: "Lesson", keywords: ["JSON Assertion", "JMESPath", "Duration Assertion", "Size Assertion", "XPath2", "JSR223 Assertion", "AssertionResult"] },
+        { id: "real", title: "A real run with passing and failing checks", emoji: "", group: "Lesson", keywords: ["real run", "failure message", "error percent", "Ignore Status 404", "expected failures"] },
+        { id: "cost", title: "Scope, order and cost", emoji: "", group: "Lesson", keywords: ["assertion scope", "execution order", "post-processors", "assertion cost", "performance of assertions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

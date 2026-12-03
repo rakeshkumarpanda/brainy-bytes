@@ -802,3 +802,51 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 2.3  Assertions: each one checks the response, any failure fails the sample
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('jmassert', {
+    title: 'Assertions judge every response',
+    sub: 'Make up a response from the server, then step through the assertions under the sampler. One failed assertion is enough to mark the sample as failed.',
+    W: 660, H: 340,
+    params: [
+      { k: 'code', label: 'Response code', type: 'select', v: '200', opts: [['200', '200 OK'], ['302', '302 Found'], ['404', '404 Not Found'], ['500', '500 Server Error']] },
+      { k: 'body', label: 'Response body', type: 'text', v: '{"name": "Blue Pen", "price": 20}' },
+      { k: 'ms', label: 'Response time (ms)', type: 'range', v: 180, min: 20, max: 1500, step: 20 },
+      { k: 'text', label: 'Response Assertion: text must contain', type: 'text', v: 'Blue Pen' },
+      { k: 'limit', label: 'Duration Assertion: faster than (ms)', type: 'range', v: 500, min: 100, max: 2000, step: 100 },
+      { k: 'price', label: 'JSON Assertion: $.price equals', type: 'text', v: '20' }
+    ],
+    tips: [{ t: 'Play it: everything passes.', play: true }, { t: 'A slow answer fails only the Duration Assertion.', set: { ms: 900 }, play: true }, { t: 'An error page with code 200: the status passes, the content checks fail.', set: { body: '<h1>Service unavailable</h1>' }, play: true }],
+    frames(p) {
+      const code = +p.code, body = String(p.body), list = [];
+      const codeOk = code >= 200 && code < 400;
+      list.push({ n: 'HTTP status', ok: codeOk, why: codeOk ? `${code} is a success code` : `${code} is an error code, the sample already fails` });
+      const t = String(p.text).trim();
+      list.push({ n: 'Response Assertion', ok: !t || body.includes(t), why: !t ? 'no pattern set' : body.includes(t) ? `the body contains "${t}"` : `"${t}" is not in the body` });
+      list.push({ n: 'Duration Assertion', ok: +p.ms <= +p.limit, why: `${p.ms} ms ${+p.ms <= +p.limit ? 'is within' : 'is over'} the limit of ${p.limit} ms` });
+      let price = null; try { price = JSON.parse(body).price; } catch (e) { price = undefined; }
+      const want = String(p.price).trim();
+      list.push({ n: 'JSON Assertion', ok: price !== undefined && String(price) === want, why: price === undefined ? 'the body is not JSON, so $.price cannot be read' : `$.price is ${price}, expected ${want}` });
+      const fr = [{ k: -1, list, say: `The server answered ${code} after ${p.ms} ms. JMeter now runs every assertion in scope, after the post-processors.` }];
+      list.forEach((a, i) => fr.push({ k: i, list, say: `<b>${a.n}</b>: ${a.ok ? 'pass' : 'FAIL'}, because ${a.why}.` }));
+      const bad = list.filter(a => !a.ok);
+      fr.push({ k: list.length, list, end: true, ok: !bad.length, say: bad.length ? `The sample is marked failed. JMeter keeps the failure message of each failed assertion, so the report tells you why: ${bad.map(a => a.n).join(', ')}.` : 'All checks passed, so the sample counts as a success.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.list.forEach((a, i) => {
+        const y = 18 + i * 56, shown = i <= f.k;
+        MLZ.rr(z.g, 16, y, z.W - 32, 46, 10, { fill: !shown ? c.surf : CYP.tint(z, a.ok ? 'green' : 'red', 0.3), stroke: i === f.k ? c.cv : c.line, w: i === f.k ? 2.2 : 1.2 });
+        D.text(z.g, a.n, 30, y + 20, { s: 13, b: true, c: c.ink });
+        if (shown) { D.text(z.g, a.ok ? 'PASS' : 'FAIL', z.W - 80, y + 28, { s: 14, b: true, c: c.ink }); D.text(z.g, a.why.slice(0, 70), 30, y + 38, { s: 11.5, c: c.ink2 }); }
+      });
+      if (f.end) { banner(z, z.H - 40, f.ok ? 'Sample passed' : 'Sample failed', f.ok); face(z, z.W - 34, z.H - 64, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();

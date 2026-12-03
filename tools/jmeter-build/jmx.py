@@ -241,16 +241,16 @@ def css_extract(var, selector, attribute='', match=1, default='NOT_FOUND', name=
 
 
 # ---------- assertions ----------
-def assert_text(*patterns, field='Assertion.response_data', mode=16, name='Response Assertion'):
+def assert_text(*patterns, field='Assertion.response_data', mode=16, name='Response Assertion', ignore_status=False, message=''):
     """mode: 2 contains (regex), 1 matches, 8 equals, 16 substring. Add 4 to negate (NOT), 32 for OR."""
     rows = '\n'.join(f'  <stringProp name="{zlib.crc32(p.encode()) % 10 ** 8}">{escape(p)}</stringProp>' for p in patterns)
     return Node('ResponseAssertion', 'AssertionGui', 'ResponseAssertion', name, [
-        raw(f'<collectionProp name="Asserion.test_strings">\n{rows}\n</collectionProp>'), S('Assertion.custom_message', ''),
-        S('Assertion.test_field', field), B('Assertion.assume_success', False), I('Assertion.test_type', mode)])
+        raw(f'<collectionProp name="Asserion.test_strings">\n{rows}\n</collectionProp>'), S('Assertion.custom_message', message),
+        S('Assertion.test_field', field), B('Assertion.assume_success', ignore_status), I('Assertion.test_type', mode)])
 
 
-def assert_code(code, name='Status code is ' + '{code}'):
-    return assert_text(str(code), field='Assertion.response_code', mode=8, name=name.format(code=code))
+def assert_code(code, name='Status code is ' + '{code}', ignore_status=False):
+    return assert_text(str(code), field='Assertion.response_code', mode=8, name=name.format(code=code), ignore_status=ignore_status)
 
 
 def assert_json(path, expected=None, name=None):

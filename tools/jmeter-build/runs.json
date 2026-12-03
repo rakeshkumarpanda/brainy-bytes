@@ -1,4 +1,144 @@
 {
+ "jm-assert/checks": {
+  "cmd": "jmeter -n -t checks.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using checks.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =     14 in 00:00:02 =    6.5/s Avg:   102 Min:    25 Max:   366 Err:     4 (28.57%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [
+   [
+    "Product 2",
+    "200",
+    "Value in json path '$.name' expected to be 'Blue Pen', but found 'Notebook'"
+   ],
+   [
+    "Slow page",
+    "200",
+    "The operation lasted too long: It took 363 milliseconds, but should not have lasted longer than 250 milliseconds."
+   ],
+   [
+    "Slow page",
+    "200",
+    "The operation lasted too long: It took 366 milliseconds, but should not have lasted longer than 250 milliseconds."
+   ]
+  ],
+  "log": [],
+  "samples": 14,
+  "seconds": 4.7,
+  "sig": "8412d7c775b0f48a",
+  "table": [
+   [
+    "Home page",
+    2,
+    53,
+    43,
+    63,
+    63,
+    63,
+    43,
+    63,
+    "0.00%",
+    "1.5/sec"
+   ],
+   [
+    "Product list",
+    2,
+    64,
+    63,
+    65,
+    65,
+    65,
+    63,
+    65,
+    "0.00%",
+    "1.4/sec"
+   ],
+   [
+    "Product 3",
+    2,
+    44,
+    25,
+    62,
+    62,
+    62,
+    25,
+    62,
+    "0.00%",
+    "2.5/sec"
+   ],
+   [
+    "Product 2",
+    2,
+    64,
+    63,
+    64,
+    64,
+    64,
+    63,
+    64,
+    "100.00%",
+    "2.5/sec"
+   ],
+   [
+    "Missing product",
+    2,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    63,
+    "0.00%",
+    "2.5/sec"
+   ],
+   [
+    "Slow page",
+    2,
+    364,
+    363,
+    366,
+    366,
+    366,
+    363,
+    366,
+    "100.00%",
+    "1.8/sec"
+   ],
+   [
+    "Health",
+    2,
+    62,
+    62,
+    63,
+    63,
+    63,
+    62,
+    63,
+    "0.00%",
+    "2.5/sec"
+   ],
+   [
+    "TOTAL",
+    14,
+    102,
+    63,
+    363,
+    363,
+    366,
+    25,
+    366,
+    "28.57%",
+    "6.8/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
  "jm-config/config": {
   "cmd": "jmeter -n -t config.jmx -l results.jtl -q env-test.properties -Jusers=4 -Jloops=3",
   "console": [
