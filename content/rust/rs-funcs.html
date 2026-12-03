@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions, statements and expressions · Rust</title>
+<meta name="description" content="Rust functions, fn, parameters, return type, statements and expressions, semicolon, block value, unit type, E0308, early return, tuple return, println format, Debug, Display, doc comments, recursion, never type">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 3: Functions and flow</span><span>›</span><span>Functions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Beginner</div>
+    <h1>Functions, statements and expressions</h1>
+    <p class="lead">Write functions with typed parameters and return values, learn the expression rule that makes the last line the result, format output and document your code.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-funcs" data-topic="cheatsheet" data-h="rs-funcs">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#fn" data-l="fn"><span class="n">1</span><span class="t">Writing functions</span></a></li><li><a href="#expr" data-l="expr"><span class="n">2</span><span class="t">Statements and expressions</span></a></li><li><a href="#return" data-l="return"><span class="n">3</span><span class="t">return, early exits and returning several values</span></a></li><li><a href="#print" data-l="print"><span class="n">4</span><span class="t">Printing and formatting</span></a></li><li><a href="#comments" data-l="comments"><span class="n">5</span><span class="t">Comments and documentation</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="fn" data-l="fn" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Writing functions</h2>
+<div class="vt-talk" hidden>A function is a named recipe. You write fn, a name in snake case, round brackets with the inputs, called parameters, and a body in curly braces. Every parameter must have a type. If the function gives back a value, you write an arrow and the return type after the brackets. Functions can be written before or after main, the order does not matter.</div>
+<div class="cv-code" data-k="basic"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/basic.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A named block of code with typed inputs (parameters) and an optional typed output (return type).</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>To reuse a calculation, give it a clear name and test it on its own.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Call it with its name and arguments: <code>rectangle_area(4, 7)</code>. The body runs and the last expression is the result.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>Example</th><th>Rule</th></tr></thead><tbody><tr><td>Name</td><td><code>rectangle_area</code></td><td>snake_case</td></tr><tr><td>Parameters</td><td><code>(width: u32, height: u32)</code></td><td>Every parameter needs a type</td></tr><tr><td>Return type</td><td><code>-&gt; u32</code></td><td>Leave it out when nothing is returned (then it is unit ())</td></tr><tr><td>Body</td><td><code>{{ width * height }}</code></td><td>The last expression is the value returned</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="expr" data-l="expr" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Statements and expressions</h2>
+<div class="vt-talk" hidden>This is one of the most important ideas in Rust. An expression is something that gives back a value, like 5 plus 6, a function call, or a whole block in curly braces. A statement does an action and gives back nothing, like a let line. Adding a semicolon to the end of an expression turns it into a statement and throws the value away. That is why the last line of a function has no semicolon: it is the value the function returns.</div>
+<div class="cv-code" data-k="blocks"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/blocks.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsexpr"></div>
+<div class="cv-code" data-k="semi"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/semi.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error[E0308]: mismatched types. The function promised i32, but the body gives back the unit type () because of the semicolon. The help line says exactly what to do: remove this semicolon to return this value.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Kind</th><th>Value</th></tr></thead><tbody><tr><td><code>let x = 5;</code></td><td>Statement</td><td>none</td></tr><tr><td><code>5 + 6</code></td><td>Expression</td><td>11</td></tr><tr><td><code>{{ let a = 2; a * 3 }}</code></td><td>Expression (a block)</td><td>6</td></tr><tr><td><code>a * 3;</code></td><td>Statement (expression with a semicolon)</td><td>() unit</td></tr><tr><td><code>if x > 0 {{ 1 }} else {{ 2 }}</code></td><td>Expression</td><td>1 or 2</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="return" data-l="return" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>return, early exits and returning several values</h2>
+<div class="vt-talk" hidden>You can still use the return keyword to leave a function early, for example when a child gets in free. Most Rust code uses return only for early exits and lets the last expression be the normal result. To give back several values, return a tuple and unpack it where you call the function.</div>
+<div class="cv-code" data-k="early"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/early.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="tuple"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/tuple.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>A function that never returns at all, like one that exits the process or loops forever, has the return type <code>!</code>, called the never type. It became fully stable in Rust 1.100 (November 2026).</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="print" data-l="print" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Printing and formatting</h2>
+<div class="vt-talk" hidden>println prints a line, print prints without a new line, and eprintln prints to the error stream. format makes a String instead of printing. Inside the curly braces you can put a variable name directly, a colon question mark for the debug view, a dot and a number for decimal places, and arrows for alignment. These all come from the standard formatting system called std fmt.</div>
+<div class="cv-code" data-k="fmt"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/fmt.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Placeholder</th><th>Meaning</th><th>Example output</th></tr></thead><tbody><tr><td><code>{{}}</code></td><td>Display, for people</td><td>Asha</td></tr><tr><td><code>{{name}}</code></td><td>A variable by name</td><td>Asha</td></tr><tr><td><code>{{:?}}</code></td><td>Debug, for programmers</td><td>[3, 1, 4]</td></tr><tr><td><code>{{:#?}}</code></td><td>Debug, pretty printed on many lines</td><td></td></tr><tr><td><code>{{:.2}}</code></td><td>2 decimal places</td><td>3.14</td></tr><tr><td><code>{{:&gt;8}}</code> <code>{{:&lt;8}}</code> <code>{{:^8}}</code></td><td>Right, left, centre in 8 columns</td><td></td></tr><tr><td><code>{{:08.3}}</code></td><td>Width 8, zero padded, 3 decimals</td><td>0003.142</td></tr><tr><td><code>{{:b}}</code> <code>{{:x}}</code> <code>{{:o}}</code></td><td>Binary, hex, octal</td><td>1010 ff 10</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="comments" data-l="comments" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Comments and documentation</h2>
+<div class="vt-talk" hidden>Two slashes start a comment that the compiler ignores. Three slashes start a documentation comment that describes the next item. cargo doc turns those into a website, and code examples inside them are run as tests. Two slashes and an exclamation mark describe the whole file or crate.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Comment</th><th>Used for</th></tr></thead><tbody><tr><td><code>// note</code></td><td>A normal comment for readers of the code</td></tr><tr><td><code>/* ... */</code></td><td>A block comment, rarely used</td></tr><tr><td><code>/// Adds one.</code></td><td>Documentation of the next function, struct or module</td></tr><tr><td><code>//! A crate for ...</code></td><td>Documentation of the whole file or crate</td></tr></tbody></table></div>
+<div class="cv-code" data-k="recur"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-funcs/recur.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>Each call of factorial gets its own stack frame with its own n. factorial(5) waits for factorial(4), and so on down to factorial(0). Then the answers multiply back up: 1, 1, 2, 6, 24, 120. Press Run line by line to watch the frames.</div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A function is a named recipe. You give it inputs and it gives back an answer.</p></div><div class="ld-p" data-ld="college" hidden><p>Functions have typed parameters and a return type. The last expression of the body is the result. A semicolon turns an expression into a statement whose value is unit.</p></div><div class="ld-p" data-ld="masters" hidden><p>Rust is expression oriented: if, match, loop and blocks are all expressions. Diverging expressions like return, break, panic!() and loop without break have type ! and can stand in for any type.</p></div><div class="ld-p" data-ld="research" hidden><p>The calling convention, inlining and tail position matter for performance. Rust does not guarantee tail call elimination, so deep recursion can overflow the stack. The become keyword for guaranteed tail calls is still an unstable feature.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>fn</b> name(param: Type) -&gt; Return {{ body }}. Every parameter has a type.</li><li><b>Expressions</b> give values, <b>statements</b> do not. A semicolon turns an expression into a statement.</li><li><b>The last expression</b> of a block is its value, so functions usually end without a semicolon. Use return for early exits.</li><li><b>Formatting</b>: {{}}, {{name}}, {{:?}}, {{:.2}}, {{:&gt;8}}. format! makes a String.</li><li><b>Comments</b>: // for readers, /// for documentation that cargo doc publishes and tests.</li></ol><p class="rc-next"><b>Next:</b> Foundations 3.2: if, match, loop, while and for.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a ticket price with early return and a min and max returned as a tuple.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-funcs/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-funcs/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-types.html" data-topic="rs-types"><small>Previous topic</small><b>Data types</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-funcs", "topic": "rs-funcs", "subject": "rust", "title": "Functions, statements and expressions", "codes": {"basic": {"src": "fn main() {\n    say_hello(\"Ravi\");\n    let area = rectangle_area(4, 7);\n    println!(\"area = {area}\");\n    println!(\"bmi = {:.1}\", bmi(68.0, 1.72));\n}\n\nfn say_hello(name: &str) {\n    println!(\"Hello, {name}!\");\n}\n\nfn rectangle_area(width: u32, height: u32) -> u32 {\n    width * height              // no semicolon: this value is returned\n}\n\nfn bmi(weight_kg: f64, height_m: f64) -> f64 {\n    weight_kg / (height_m * height_m)\n}", "stdin": "", "out": "Hello, Ravi!\narea = 28\nbmi = 23.0"}, "blocks": {"src": "fn main() {\n    let y = {\n        let x = 3;\n        x + 1                   // the block's value\n    };\n    println!(\"y = {y}\");\n\n    let marks = 72;\n    let grade = if marks >= 90 { \"A\" } else if marks >= 60 { \"B\" } else { \"C\" };\n    println!(\"grade {grade}\");\n\n    let nothing = ();          // what a block ending in ; gives back\n    println!(\"{nothing:?}\");\n}", "stdin": "", "out": "y = 4\ngrade B\n()"}, "semi": {"src": "fn plus_one(x: i32) -> i32 {\n    x + 1;\n}\n\nfn main() {\n    println!(\"{}\", plus_one(5));\n}", "stdin": "", "out": "error[E0308]: mismatched types\n --> main.rs:1:24\n  |\n1 | fn plus_one(x: i32) -> i32 {\n  |    --------            ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     x + 1;\n  |          - help: remove this semicolon to return this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.", "fail": true}, "early": {"src": "fn ticket_price(age: u32) -> u32 {\n    if age < 5 {\n        return 0;                // leave early: small children are free\n    }\n    if age >= 60 {\n        return 50;\n    }\n    100\n}\n\nfn main() {\n    for age in [3, 30, 65] {\n        println!(\"age {age}: {} rupees\", ticket_price(age));\n    }\n}", "stdin": "", "out": "age 3: 0 rupees\nage 30: 100 rupees\nage 65: 50 rupees"}, "tuple": {"src": "fn min_max(values: &[i32]) -> (i32, i32) {\n    let mut lo = values[0];\n    let mut hi = values[0];\n    for &v in values {\n        if v < lo { lo = v; }\n        if v > hi { hi = v; }\n    }\n    (lo, hi)\n}\n\nfn main() {\n    let temps = [31, 27, 35, 29, 33];\n    let (low, high) = min_max(&temps);\n    println!(\"lowest {low}, highest {high}, range {}\", high - low);\n}", "stdin": "", "out": "lowest 27, highest 35, range 8"}, "fmt": {"src": "fn main() {\n    let name = \"Asha\";\n    let pi = 3.14159265;\n    let items = vec![3, 1, 4];\n    println!(\"{name} has {} items\", items.len());\n    println!(\"{:?}\", items);             // Debug format\n    println!(\"{:>8}|\", name);            // right align in 8\n    println!(\"{:<8}|\", name);            // left align\n    println!(\"{:^8}|\", name);            // centre\n    println!(\"{pi:.2}\");                 // 2 decimals\n    println!(\"{:08.3}\", pi);             // width 8, zero padded\n    println!(\"{:b} {:x} {:o}\", 10, 255, 8);\n    eprintln!(\"this line goes to standard error\");\n    let text = format!(\"{name}-{}\", 42);\n    println!(\"{text}\");\n}", "stdin": "", "out": "Asha has 3 items\n[3, 1, 4]\n    Asha|\nAsha    |\n  Asha  |\n3.14\n0003.142\n1010 ff 10\nAsha-42"}, "recur": {"src": "fn factorial(n: u64) -> u64 {\n    if n == 0 { 1 } else { n * factorial(n - 1) }\n}\n\nfn main() {\n    println!(\"5! = {}\", factorial(5));\n}", "stdin": "", "out": "5! = 120"}}, "quiz": [{"lv": "e", "q": "Which keyword starts a function?", "o": ["func", "function", "fn", "def"], "a": 2, "hint": "Two letters.", "why": "fn name() { }"}, {"lv": "e", "q": "Must every parameter have a type?", "o": ["No, it is inferred", "Yes", "Only in main", "Only for numbers"], "a": 1, "hint": "Signatures are written out.", "why": "Inference stays inside function bodies."}, {"lv": "e", "q": "What does <code>{:?}<\/code> print?", "o": ["Nothing", "The Debug view of a value", "A question mark", "An error"], "a": 1, "hint": "For programmers.", "why": "[3, 1, 4] for a Vec."}, {"lv": "m", "q": "Why does a function body often end without a semicolon?", "o": ["Style only", "The last expression is the return value, a semicolon would throw it away", "Semicolons are optional in Rust", "It is faster"], "a": 1, "hint": "Expression versus statement.", "why": "Otherwise you get E0308."}, {"lv": "m", "q": "What is the value of this block?", "o": ["3", "4", "()", "It does not compile"], "a": 1, "hint": "Last expression.", "why": "x + 1 with x = 3.", "code": "{\n    let x = 3;\n    x + 1\n}", "lang": "rs"}, {"lv": "m", "q": "What does a block that ends with <code>a * 3;<\/code> give back?", "o": ["a * 3", "()", "0", "null"], "a": 1, "hint": "The unit type.", "why": "A statement has no value."}, {"lv": "m", "q": "How do you return two values?", "o": ["return a, b", "Return a tuple like (lo, hi)", "Use two return lines", "It is impossible"], "a": 1, "hint": "Group them.", "why": "Unpack with <code>let (lo, hi) = f();<\/code>"}, {"lv": "h", "q": "Which comment becomes documentation on docs.rs and runs its examples as tests?", "o": ["// comment", "/// comment", "# comment", "-- comment"], "a": 1, "hint": "Three slashes.", "why": "cargo test runs doc examples."}, {"lv": "h", "q": "What does <code>println!(\"{:>5}|\", \"ab\")<\/code> print?", "o": ["ab   |", "   ab|", " ab  |", "ab|"], "a": 1, "hint": "Right align in 5.", "why": "Three spaces then ab."}, {"lv": "h", "q": "Is <code>if<\/code> an expression in Rust?", "o": ["No, a statement", "Yes, it gives a value, so both branches must have the same type", "Only with else if", "Only inside match"], "a": 1, "hint": "let grade = if ...", "why": "Mismatched branch types give E0308."}, {"lv": "x", "q": "What type does <code>std::process::exit(1)<\/code> return?", "o": ["()", "i32", "! (never)", "Result"], "a": 2, "hint": "It never comes back.", "why": "The never type coerces to any type, stable since 1.100."}], "calc": [{"lv": "e", "q": "rectangle_area(4, 7) returns width times height. What is it?", "ans": "28", "hint": "Multiply.", "steps": ["width 4.", "height 7.", "<span class=\"eq\">4 &times; 7 = 28<\/span>"]}, {"lv": "e", "q": "With a block <code>let y = { let x = 3; x + 1 };<\/code> what is y?", "ans": "4", "hint": "Last expression of the block.", "steps": ["x is 3 inside.", "x + 1 has no semicolon.", "<span class=\"eq\">y = 4<\/span>"]}, {"lv": "m", "q": "ticket_price returns 0 below age 5, 50 from age 60 and 100 otherwise. What do ages 3, 30 and 65 pay together?", "ans": "150", "hint": "Add each price.", "steps": ["age 3: 0.", "age 30: 100, age 65: 50.", "<span class=\"eq\">0 + 100 + 50 = 150<\/span>"]}, {"lv": "m", "q": "What is factorial(6)?", "ans": "720", "hint": "6 times 5!.", "steps": ["5! = 120.", "6 times 120.", "<span class=\"eq\">720<\/span>"]}, {"lv": "h", "q": "BMI is weight divided by height squared. For 68 kg and 1.72 m, give 1 decimal.", "ans": "23.0", "hint": "Square the height first.", "steps": ["1.72 &times; 1.72 = 2.9584.", "68 / 2.9584 = 22.99.", "<span class=\"eq\">about 23.0<\/span>"], "tol": 0.05}, {"lv": "h", "q": "min_max([31, 27, 35, 29, 33]) gives (27, 35). What is the range high minus low?", "ans": "8", "hint": "Subtract.", "steps": ["low 27.", "high 35.", "<span class=\"eq\">35 - 27 = 8<\/span>"]}], "assign": [{"id": "fare", "lv": "e", "title": "Bus fare with early return", "task": "<p>Write <code>fare(km: u32) -&gt; u32<\/code>. Up to 2 km costs 10. Above that, each extra km costs 5 more. Use <code>return<\/code> for the short trip and let the last expression handle the rest.<\/p>", "starter": "fn fare(km: u32) -> u32 {\n    todo!()\n}\n", "tests": [{"call": "fare(1)", "want": "10u32"}, {"call": "fare(2)", "want": "10u32"}, {"call": "fare(5)", "want": "25u32"}, {"call": "fare(0)", "want": "10u32"}], "solution": "fn fare(km: u32) -> u32 {\n    if km <= 2 {\n        return 10;\n    }\n    10 + (km - 2) * 5\n}\n", "hint": "For 5 km: 10 + 3 &times; 5.", "why": "<p>The early return keeps the main formula simple and safe: km - 2 is never below zero.<\/p>"}, {"id": "stats", "lv": "m", "title": "Return a tuple", "task": "<p>Write <code>sum_and_avg(values: &amp;[i32]) -&gt; (i32, f64)<\/code> that returns the sum and the average. Assume the slice is not empty.<\/p>", "starter": "fn sum_and_avg(values: &[i32]) -> (i32, f64) {\n    todo!()\n}\n", "tests": [{"call": "sum_and_avg(&[2, 4, 6])", "want": "(12, 4.0)"}, {"call": "sum_and_avg(&[5])", "want": "(5, 5.0)"}, {"call": "sum_and_avg(&[1, 2])", "want": "(3, 1.5)"}], "solution": "fn sum_and_avg(values: &[i32]) -> (i32, f64) {\n    let mut sum = 0;\n    for v in values {\n        sum += v;\n    }\n    (sum, sum as f64 / values.len() as f64)\n}\n", "hint": "Convert both sum and len to f64 before dividing.", "why": "<p>Returning a tuple is the light way to give back two related values. For more, use a struct.<\/p>"}], "must": [["Function shape", "fn name(param: Type) -> Return { body }. Parameters always need types. Names are snake_case."], ["Expressions", "Blocks, if and function calls are expressions with values. let is a statement."], ["Semicolon rule", "The last expression without a semicolon is the value. Adding a semicolon gives unit () and often E0308."], ["return", "Use return for early exits. Return several values as a tuple."], ["Formatting", "{} Display, {:?} Debug, {:.2} decimals, {:>8} alignment, format! builds a String, /// writes docs."]], "summary": "<p>Rust functions return their last expression. A semicolon turns a value into a statement, which is the most common beginner error and the compiler explains it.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"basic": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 9, "ev": "call", "s": ["main()", "say_hello()"], "d": {"L.name": "\"Ravi\""}}, {"l": 10, "ev": "line", "o": "Hello, Ravi!\n"}, {"l": 3, "ev": "line", "s": ["main()"], "d": {"L.name": null}}, {"l": 13, "ev": "call", "s": ["main()", "rectangle_area()"], "d": {"L.width": "4", "L.height": "7"}}, {"l": 14, "ev": "line"}, {"l": 4, "ev": "line", "s": ["main()"], "d": {"L.area": "28", "L.width": null, "L.height": null}}, {"l": 5, "ev": "line", "o": "area = 28\n"}, {"l": 17, "ev": "call", "s": ["main()", "bmi()"], "d": {"L.weight_kg": "68", "L.height_m": "1.72", "L.area": null}}, {"l": 18, "ev": "line"}, {"l": 5, "ev": "line", "s": ["main()"], "d": {"L.area": "28", "L.weight_kg": null, "L.height_m": null}}, {"l": 6, "ev": "line", "d": {"L.area": null}, "o": "bmi = 23.0\n"}], "tail": "", "err": null, "cut": false}, "blocks": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.x": "3"}}, {"l": 6, "ev": "line", "d": {"L.y": "4", "L.x": null}}, {"l": 8, "ev": "line", "o": "y = 4\n"}, {"l": 9, "ev": "line", "d": {"L.marks": "72"}}, {"l": 10, "ev": "line", "d": {"L.grade": "\"B\""}}, {"l": 13, "ev": "line", "d": {"L.nothing": "()"}, "o": "grade B\n"}, {"l": 14, "ev": "line", "d": {"L.nothing": null, "L.grade": null, "L.marks": null, "L.y": null}, "o": "()\n"}], "tail": "", "err": null, "cut": false}, "semi": {"steps": [], "tail": "", "err": null, "cut": false}, "early": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 13, "ev": "line", "d": {"L.age": "3"}}, {"l": 2, "ev": "call", "s": ["main()", "ticket_price()"]}, {"l": 3, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 12, "ev": "line", "d": {"L.age": null}, "o": "age 3: 0 rupees\n"}, {"l": 13, "ev": "line", "d": {"L.age": "30"}}, {"l": 2, "ev": "call", "s": ["main()", "ticket_price()"]}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 12, "ev": "line", "d": {"L.age": null}, "o": "age 30: 100 rupees\n"}, {"l": 13, "ev": "line", "d": {"L.age": "65"}}, {"l": 2, "ev": "call", "s": ["main()", "ticket_price()"]}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 12, "ev": "line", "d": {"L.age": null}, "o": "age 65: 50 rupees\n"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}], "tail": "", "err": null, "cut": false}, "tuple": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 13, "ev": "line", "d": {"L.temps": "[31, 27, 35, 29, 33]"}}, {"l": 2, "ev": "call", "s": ["main()", "min_max()"], "d": {"L.values": "&[31, 27, 35, 29, 33]", "L.temps": null}}, {"l": 3, "ev": "line", "d": {"L.lo": "31"}}, {"l": 4, "ev": "line", "d": {"L.hi": "31"}}, {"l": 5, "ev": "line", "d": {"L.v": "31"}}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 5, "ev": "line", "d": {"L.v": "27"}}, {"l": 6, "ev": "line", "d": {"L.lo": "27"}}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 5, "ev": "line", "d": {"L.v": "35"}}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.hi": "35", "L.v": null}}, {"l": 5, "ev": "line", "d": {"L.v": "29"}}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 5, "ev": "line", "d": {"L.v": "33"}}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.hi": null, "L.lo": null}}, {"l": 14, "ev": "line", "s": ["main()"], "d": {"L.low": "27", "L.high": "35", "L.temps": "[31, 27, 35, 29, 33]", "L.values": null}}, {"l": 15, "ev": "line", "d": {"L.low": null, "L.high": null, "L.temps": null}, "o": "lowest 27, highest 35, range 8\n"}], "tail": "", "err": null, "cut": false}, "fmt": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.name": "\"Asha\""}}, {"l": 4, "ev": "line", "d": {"L.pi": "3.1415926500000002"}}, {"l": 5, "ev": "line", "d": {"L.items": "[3, 1, 4]"}}, {"l": 6, "ev": "line", "o": "Asha has 3 items\n"}, {"l": 7, "ev": "line", "o": "[3, 1, 4]\n"}, {"l": 8, "ev": "line", "o": "    Asha|\n"}, {"l": 9, "ev": "line", "o": "Asha    |\n"}, {"l": 10, "ev": "line", "o": "  Asha  |\n"}, {"l": 11, "ev": "line", "o": "3.14\n"}, {"l": 12, "ev": "line", "o": "0003.142\n"}, {"l": 13, "ev": "line", "o": "1010 ff 10\n"}, {"l": 14, "ev": "line", "o": "this line goes to standard error\n"}, {"l": 15, "ev": "line", "d": {"L.text": "\"Asha-42\""}}, {"l": 16, "ev": "line", "d": {"L.text": null}, "o": "Asha-42\n"}], "tail": "", "err": null, "cut": false}, "recur": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "factorial()"], "d": {"L.n": "5"}}, {"l": 2, "ev": "call", "s": ["main()", "factorial()", "factorial()"], "d": {"L.n": "4"}}, {"l": 2, "ev": "call", "s": ["main()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "3"}}, {"l": 2, "ev": "call", "s": ["main()", "factorial()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "2"}}, {"l": 2, "ev": "call", "s": ["main()", "factorial()", "factorial()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "1"}}, {"l": 2, "ev": "call", "s": ["main()", "factorial()", "factorial()", "factorial()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "0"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line", "s": ["main()", "factorial()", "factorial()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "1"}}, {"l": 3, "ev": "line", "s": ["main()", "factorial()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "2"}}, {"l": 3, "ev": "line", "s": ["main()", "factorial()", "factorial()", "factorial()"], "d": {"L.n": "3"}}, {"l": 3, "ev": "line", "s": ["main()", "factorial()", "factorial()"], "d": {"L.n": "4"}}, {"l": 3, "ev": "line", "s": ["main()", "factorial()"], "d": {"L.n": "5"}}, {"l": 6, "ev": "line", "s": ["main()"], "d": {"L.n": null}}, {"l": 7, "ev": "line", "o": "5! = 120\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

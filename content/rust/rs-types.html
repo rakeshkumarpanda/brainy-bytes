@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data types: numbers, chars, tuples and arrays · Rust</title>
+<meta name="description" content="Rust data types, integer types, i32, u8, usize, overflow, checked_add, wrapping_add, saturating_add, f64, float precision, char Unicode, bool, tuple, array, unit, as cast, try_from, Ariane 5">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Values and types</span><span>›</span><span>Data types</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Beginner</div>
+    <h1>Data types: numbers, chars, tuples and arrays</h1>
+    <p class="lead">Every scalar and compound type in Rust: integer sizes and overflow, floats and their traps, bool and 4 byte chars, tuples, arrays and safe conversions.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-types" data-topic="cheatsheet" data-h="rs-types">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#scalar" data-l="scalar"><span class="n">1</span><span class="t">Every value has a type</span></a></li><li><a href="#ints" data-l="ints"><span class="n">2</span><span class="t">Integers</span></a></li><li><a href="#overflow" data-l="overflow"><span class="n">3</span><span class="t">When a number does not fit: overflow</span></a></li><li><a href="#floats" data-l="floats"><span class="n">4</span><span class="t">Floating point numbers and maths</span></a></li><li><a href="#chars" data-l="chars"><span class="n">5</span><span class="t">bool and char</span></a></li><li><a href="#compound" data-l="compound"><span class="n">6</span><span class="t">Tuples and arrays</span></a></li><li><a href="#cast" data-l="cast"><span class="n">7</span><span class="t">Converting between types</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="scalar" data-l="scalar" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Every value has a type</h2>
+<div class="vt-talk" hidden>Rust is a statically typed language. That means the compiler knows the type of every value before the program runs. A type tells the computer how much memory to use and what you can do with a value. Rust has four simple scalar types: integers, floating point numbers, booleans and characters. It also has compound types that group values: tuples and arrays.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A type says what kind of value something is: a whole number, a decimal, true or false, a letter, or a group of values.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Knowing every type at compile time lets the compiler catch mistakes early and pick the exact amount of memory.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>You write the type after a colon, like <code>let age: u8 = 12;</code>, or let the compiler infer it.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Group</th><th>Types</th><th>Example</th></tr></thead><tbody><tr><td>Signed integers</td><td><code>i8 i16 i32 i64 i128 isize</code></td><td><code>-7</code></td></tr><tr><td>Unsigned integers</td><td><code>u8 u16 u32 u64 u128 usize</code></td><td><code>255</code></td></tr><tr><td>Floating point</td><td><code>f32 f64</code></td><td><code>3.14</code></td></tr><tr><td>Boolean</td><td><code>bool</code></td><td><code>true</code>, <code>false</code></td></tr><tr><td>Character</td><td><code>char</code></td><td><code>'z'</code>, <code>'🦀'</code></td></tr><tr><td>Tuple</td><td><code>(i32, f64, &amp;str)</code></td><td><code>(1, 2.5, "hi")</code></td></tr><tr><td>Array</td><td><code>[i32; 5]</code></td><td><code>[1, 2, 3, 4, 5]</code></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ints" data-l="ints" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Integers</h2>
+<div class="vt-talk" hidden>An integer is a whole number. The letter i means signed, which can be negative, and u means unsigned, only zero or positive. The number is how many bits it uses. A u8 uses 8 bits and holds 0 to 255. An i8 holds minus 128 to 127. When you do not say, Rust uses i32. isize and usize are as wide as a memory address, 64 bits on most computers today, and usize is the type for lengths and indexes. You can write underscores in numbers to make them readable, like 1 underscore 000.</div>
+<div class="cv-code" data-k="ints"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/ints.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Type</th><th>Bits</th><th>Smallest</th><th>Largest</th><th>Typical use</th></tr></thead><tbody><tr><td><code>u8</code></td><td>8</td><td>0</td><td>255</td><td>Bytes, colour channels, ages</td></tr><tr><td><code>i32</code></td><td>32</td><td>-2,147,483,648</td><td>2,147,483,647</td><td>The default whole number</td></tr><tr><td><code>u32</code></td><td>32</td><td>0</td><td>4,294,967,295</td><td>Counts, IDs</td></tr><tr><td><code>i64</code></td><td>64</td><td>about -9.2 &times; 10<sup>18</sup></td><td>about 9.2 &times; 10<sup>18</sup></td><td>Money in paise or cents, timestamps</td></tr><tr><td><code>u128</code></td><td>128</td><td>0</td><td>about 3.4 &times; 10<sup>38</sup></td><td>Very big IDs, cryptography</td></tr><tr><td><code>usize</code></td><td>64 on a 64 bit computer</td><td>0</td><td>about 1.8 &times; 10<sup>19</sup></td><td>Lengths and indexes</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Pick the smallest type that is always big enough. A u8 for a person’s age is fine. A u8 for the number of people in a city is not.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="overflow" data-l="overflow" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>When a number does not fit: overflow</h2>
+<div class="vt-talk" hidden>What happens if a u8 holding 250 gets 10 added? 260 does not fit. In a debug build, Rust stops the program with a panic that says attempt to add with overflow. In a release build it does not check, for speed, and the value wraps around to 4, like a car odometer rolling over. Because silent wrapping can hide bugs, Rust gives you methods that say exactly what you want: checked add gives None when it does not fit, wrapping add wraps on purpose, and saturating add stops at the largest value.</div>
+<div class="cv-code" data-k="boom"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/boom.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="overflow"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/overflow.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsint"></div>
+<div class="scene"><div class="scene-h">Real world scenario: Ariane 5 and the number that did not fit</div><p>On 4 June 1996 the first Ariane 5 rocket broke up 37 seconds after launch. Software converted a 64 bit floating point value about horizontal speed into a 16 bit signed integer. The value was too big, the conversion failed, and the guidance system shut down. A clear rule about what happens when a number does not fit, plus a test, would have saved the rocket. In Rust you choose: <code>checked</code>, <code>wrapping</code>, <code>saturating</code> or <code>try_from</code>.</p></div>
+<div class="note note-exam"><b>In the exam</b><div>Overflow is not undefined behaviour in Rust, unlike signed overflow in C. Debug builds panic and release builds wrap, both well defined. You can turn the checks on in release with overflow-checks = true in Cargo.toml.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="floats" data-l="floats" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Floating point numbers and maths</h2>
+<div class="vt-talk" hidden>Numbers with a decimal point are floating point numbers. Rust has f32 and f64, and f64 is the default because it is more precise and just as fast on modern computers. Floating point cannot store most decimals exactly, so 0.1 plus 0.2 is not exactly 0.3. Compare floats with a small tolerance instead of double equals. Dividing two integers drops the remainder, so 7 divided by 2 is 3. The percent sign gives the remainder.</div>
+<div class="cv-code" data-k="floats"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/floats.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Expression</th><th>Result</th><th>Why</th></tr></thead><tbody><tr><td><code>7 / 2</code></td><td>3</td><td>Integer division drops the fraction</td></tr><tr><td><code>7.0 / 2.0</code></td><td>3.5</td><td>Float division</td></tr><tr><td><code>-7 / 2</code></td><td>-3</td><td>Rounds toward zero</td></tr><tr><td><code>-7 % 2</code></td><td>-1</td><td>The remainder takes the sign of the left side</td></tr><tr><td><code>1.0 / 0.0</code></td><td>inf</td><td>Floats have infinity. Integer division by zero panics</td></tr><tr><td><code>0.1 + 0.2 == 0.3</code></td><td>false</td><td>Binary floats cannot store 0.1 exactly</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never store money as f64. Use whole paise or cents in an i64, or a decimal crate such as rust_decimal.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="chars" data-l="chars" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>bool and char</h2>
+<div class="vt-talk" hidden>A bool is either true or false and uses one byte. A char is one Unicode character, written in single quotes. In Rust a char is 4 bytes, so it can hold any letter from any language, symbols and even emoji like the crab. Double quotes make text, a string, which is a different type you meet soon.</div>
+<div class="cv-code" data-k="chars"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/chars.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>'a' with single quotes is a char. "a" with double quotes is a string slice of type &amp;str. Mixing them up gives error E0308 mismatched types.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="compound" data-l="compound" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Tuples and arrays</h2>
+<div class="vt-talk" hidden>A tuple groups a fixed number of values that can have different types, like a name, an age and marks. You can unpack it with let, or read one part with dot zero, dot one and so on. An array holds a fixed number of values of the same type, like the five weekdays. Its length is part of its type. Arrays live on the stack and Rust checks every index. The empty tuple, written as two round brackets, is called unit. Functions that return nothing return unit.</div>
+<div class="cv-code" data-k="compound"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/compound.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>An array <code>[i32; 5]</code> is 5 numbers side by side, 20 bytes, usually on the stack. A tuple stores its parts side by side too, possibly with padding between them. For a list that grows or shrinks, use <code>Vec</code> from Ownership and data 2.3.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cast" data-l="cast" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>Converting between types</h2>
+<div class="vt-talk" hidden>Rust never changes a type behind your back. Adding an i32 to an i64 is an error until you convert one of them. The keyword as does quick conversions, but it can lose information: 300 as u8 keeps only the low 8 bits and gives 44. The safer way is try from, which returns a Result: Ok if the value fits, Err if it does not. From and into are for conversions that can never fail, like u8 into u32.</div>
+<div class="cv-code" data-k="cast"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-types/cast.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>Example</th><th>Can lose data?</th></tr></thead><tbody><tr><td><code>as</code></td><td><code>300_i32 as u8</code> is 44</td><td>Yes, silently</td></tr><tr><td><code>From</code> / <code>into()</code></td><td><code>u32::from(7_u8)</code></td><td>No, only for safe widenings</td></tr><tr><td><code>TryFrom</code> / <code>try_into()</code></td><td><code>u8::try_from(300)</code> is Err</td><td>No, it reports the problem</td></tr><tr><td><code>parse</code></td><td><code>"42".parse::&lt;u8&gt;()</code></td><td>No, Err if the text is not a valid number</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Each value has a kind: whole number, decimal, true or false, letter, or a group. Rust always knows which.</p></div><div class="ld-p" data-ld="college" hidden><p>Integers come in fixed widths. Overflow panics in debug and wraps in release. Use checked, wrapping or saturating methods to say what you mean, and try_from for conversions that might fail.</p></div><div class="ld-p" data-ld="masters" hidden><p>f32 and f64 follow IEEE 754. NaN is not equal to itself, so floats implement PartialEq but not Eq, and PartialOrd but not Ord. That is why you cannot call sort on a Vec of f64 directly, you use sort_by with total_cmp.</p></div><div class="ld-p" data-ld="research" hidden><p>usize matches the pointer width of the target. On a 64 bit target it is 8 bytes, on wasm32 it is 4. Code that casts usize to u32 must think about such targets, which is why clippy warns about cast_possible_truncation.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Integers</b>: i8 to i128 (signed), u8 to u128 (unsigned), isize and usize. Default i32.</li><li><b>Overflow</b> panics in debug, wraps in release. Say what you mean with checked, wrapping or saturating.</li><li><b>Floats</b>: f64 is the default. 0.1 + 0.2 is not exactly 0.3. Integer division drops the fraction.</li><li><b>char</b> is a 4 byte Unicode character in single quotes. <b>bool</b> is true or false.</li><li><b>Tuples</b> mix types, <b>arrays</b> repeat one type with a fixed length. Convert with as, From and TryFrom.</li></ol><p class="rc-next"><b>Next:</b> Foundations 3.1: functions, statements and expressions.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a safe score adder and an average of an array.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-types/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-types/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-vars.html" data-topic="rs-vars"><small>Previous topic</small><b>Variables</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-types", "topic": "rs-types", "subject": "rust", "title": "Data types: numbers, chars, tuples and arrays", "codes": {"ints": {"src": "fn main() {\n    let age: u8 = 12;              // 0 to 255\n    let temperature: i32 = -7;     // the default integer\n    let population: u64 = 1_428_627_663;\n    let big: i128 = 170_141_183_460_469_231_731_687_303_715_884_105_727;\n    println!(\"{age} {temperature} {population}\");\n    println!(\"i128 max = {big}\");\n    println!(\"u8 range: {} to {}\", u8::MIN, u8::MAX);\n    println!(\"i8 range: {} to {}\", i8::MIN, i8::MAX);\n    println!(\"hex {} octal {} binary {} byte {}\", 0xff, 0o77, 0b1111_0000, b'A');\n}", "stdin": "", "out": "12 -7 1428627663\ni128 max = 170141183460469231731687303715884105727\nu8 range: 0 to 255\ni8 range: -128 to 127\nhex 255 octal 63 binary 240 byte 65"}, "overflow": {"src": "fn main() {\n    let level: u8 = 250;\n    println!(\"checked:    {:?}\", level.checked_add(10));\n    println!(\"wrapping:   {}\", level.wrapping_add(10));\n    println!(\"saturating: {}\", level.saturating_add(10));\n    println!(\"overflowing:{:?}\", level.overflowing_add(10));\n    println!(\"fits:       {:?}\", level.checked_add(5));\n}", "stdin": "", "out": "checked:    None\nwrapping:   4\nsaturating: 255\noverflowing:(4, true)\nfits:       Some(255)"}, "boom": {"src": "fn add_bonus(score: u8, bonus: u8) -> u8 {\n    score + bonus\n}\n\nfn main() {\n    println!(\"{}\", add_bonus(200, 50));\n    println!(\"{}\", add_bonus(250, 10));   // 260 does not fit in a u8\n}", "stdin": "", "out": "250\n\nthread 'main' (887) panicked at main.rs:2:5:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}, "floats": {"src": "fn main() {\n    let price = 19.99;            // f64 by default\n    let small: f32 = 0.1;\n    println!(\"{price} {small}\");\n    println!(\"0.1 + 0.2 = {}\", 0.1 + 0.2);\n    println!(\"equal to 0.3? {}\", 0.1 + 0.2 == 0.3);\n    println!(\"close to 0.3? {}\", (0.1_f64 + 0.2 - 0.3).abs() < 1e-9);\n    println!(\"7 / 2 = {} but 7.0 / 2.0 = {}\", 7 / 2, 7.0 / 2.0);\n    println!(\"-7 / 2 = {} and -7 % 2 = {}\", -7 / 2, -7 % 2);\n    println!(\"1.0 / 0.0 = {}\", 1.0_f64 / 0.0);\n    println!(\"square root of 2 = {:.4}\", 2.0_f64.sqrt());\n}", "stdin": "", "out": "19.99 0.1\n0.1 + 0.2 = 0.30000000000000004\nequal to 0.3? false\nclose to 0.3? true\n7 / 2 = 3 but 7.0 / 2.0 = 3.5\n-7 / 2 = -3 and -7 % 2 = -1\n1.0 / 0.0 = inf\nsquare root of 2 = 1.4142"}, "chars": {"src": "fn main() {\n    let letter = 'z';\n    let heart = '♥';\n    let crab = '🦀';\n    let is_rust_fun: bool = true;\n    println!(\"{letter} {heart} {crab} {is_rust_fun}\");\n    println!(\"a char is {} bytes\", std::mem::size_of::<char>());\n    println!(\"crab as a number: {}\", crab as u32);\n    println!(\"'A' + 2 = {}\", (b'A' + 2) as char);\n    println!(\"is 7 a digit? {}\", '7'.is_ascii_digit());\n}", "stdin": "", "out": "z ♥ 🦀 true\na char is 4 bytes\ncrab as a number: 129408\n'A' + 2 = C\nis 7 a digit? true"}, "compound": {"src": "fn main() {\n    let student: (&str, u32, f64) = (\"Asha\", 14, 91.5);\n    let (name, age, marks) = student;          // unpack\n    println!(\"{name} is {age} and scored {marks}\");\n    println!(\"first item with .0: {}\", student.0);\n\n    let days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"];\n    let zeros = [0; 4];                        // [0, 0, 0, 0]\n    println!(\"{} days, the third is {}\", days.len(), days[2]);\n    println!(\"{zeros:?}\");\n    let unit = ();                             // the empty tuple, called unit\n    println!(\"unit looks like {unit:?}\");\n}", "stdin": "", "out": "Asha is 14 and scored 91.5\nfirst item with .0: Asha\n5 days, the third is Wed\n[0, 0, 0, 0]\nunit looks like ()"}, "cast": {"src": "fn main() {\n    let big: i32 = 300;\n    let small = big as u8;           // keeps only the low 8 bits: 300 - 256\n    println!(\"300 as u8 = {small}\");\n    let f = 9.99_f64;\n    println!(\"9.99 as i32 = {}\", f as i32);       // drops the fraction\n    println!(\"-1 as u8 = {}\", -1_i32 as u8);\n    println!(\"1e10 as u8 = {}\", 1e10_f64 as u8);  // floats saturate\n    let safe: Result<u8, _> = u8::try_from(big);\n    println!(\"u8::try_from(300) = {safe:?}\");\n    let ok = u8::try_from(200_i32).unwrap();\n    println!(\"u8::try_from(200) = {ok}\");\n}", "stdin": "", "out": "300 as u8 = 44\n9.99 as i32 = 9\n-1 as u8 = 255\n1e10 as u8 = 255\nu8::try_from(300) = Err(TryFromIntError(PosOverflow))\nu8::try_from(200) = 200"}}, "quiz": [{"lv": "e", "q": "What range does a u8 hold?", "o": ["-128 to 127", "0 to 255", "0 to 65,535", "Any whole number"], "a": 1, "hint": "8 bits, no sign.", "why": "2 to the power 8 is 256 values."}, {"lv": "e", "q": "Which type is the default for <code>let x = 3.5;<\/code>?", "o": ["f32", "f64", "i32", "decimal"], "a": 1, "hint": "The more precise one.", "why": "f64 is the default float."}, {"lv": "e", "q": "Which is a char?", "o": ["'a'", "\"a\"", "a", "[a]"], "a": 0, "hint": "Single quotes.", "why": "Double quotes make a string slice."}, {"lv": "e", "q": "What does <code>7 / 2<\/code> give for two integers?", "o": ["3.5", "3", "4", "An error"], "a": 1, "hint": "Whole numbers only.", "why": "The fraction is dropped."}, {"lv": "m", "q": "A u8 holds 250 and you add 10 in a debug build. What happens?", "o": ["It becomes 260", "The program panics: attempt to add with overflow", "It becomes 255", "Compile error"], "a": 1, "hint": "Debug checks.", "why": "In release it would wrap to 4."}, {"lv": "m", "q": "What does <code>250u8.saturating_add(10)<\/code> give?", "o": ["4", "255", "260", "None"], "a": 1, "hint": "Stops at the edge.", "why": "Saturating clamps to the max."}, {"lv": "m", "q": "How many bytes is a Rust char?", "o": ["1", "2", "4", "8"], "a": 2, "hint": "Any Unicode scalar.", "why": "That is why it can hold the crab emoji."}, {"lv": "m", "q": "What is <code>300_i32 as u8<\/code>?", "o": ["255", "44", "300", "A panic"], "a": 1, "hint": "Low 8 bits.", "why": "300 minus 256 is 44."}, {"lv": "h", "q": "Why is <code>0.1 + 0.2 == 0.3<\/code> false?", "o": ["A Rust bug", "Binary floating point cannot store 0.1 or 0.2 exactly", "f64 is too small", "Integer division"], "a": 1, "hint": "IEEE 754.", "why": "Compare with a tolerance."}, {"lv": "h", "q": "What is <code>-7 % 2<\/code> in Rust?", "o": ["1", "-1", "0", "3"], "a": 1, "hint": "Sign of the left side.", "why": "Use rem_euclid for a result that is never negative."}, {"lv": "h", "q": "Which conversion reports failure instead of losing data?", "o": ["as", "u8::try_from", "into", "transmute"], "a": 1, "hint": "Try.", "why": "It returns Result."}, {"lv": "x", "q": "Why can you not call <code>.sort()<\/code> on a <code>Vec&lt;f64&gt;<\/code>?", "o": ["Vec cannot sort", "f64 is not Ord because NaN is not comparable, use sort_by(f64::total_cmp)", "f64 is too big", "It needs unsafe"], "a": 1, "hint": "Total order.", "why": "NaN breaks the rules sort needs."}], "calc": [{"lv": "e", "q": "How many different values can a u8 hold?", "ans": "256", "hint": "2 to the power of the bits.", "steps": ["u8 has 8 bits.", "2 to the 8 is 256.", "<span class=\"eq\">0 to 255 is 256 values<\/span>"]}, {"lv": "e", "q": "What is <code>17 % 5<\/code>?", "ans": "2", "hint": "Remainder.", "steps": ["17 = 3 times 5 + 2.", "The remainder is what is left.", "<span class=\"eq\">17 % 5 = 2<\/span>"]}, {"lv": "m", "q": "In a release build, what is 250_u8 + 10 after wrapping?", "ans": "4", "hint": "260 minus 256.", "steps": ["260 does not fit in u8.", "Wrap: subtract 256.", "<span class=\"eq\">260 - 256 = 4<\/span>"]}, {"lv": "m", "q": "What is <code>300_i32 as u8<\/code>?", "ans": "44", "hint": "Keep the low 8 bits.", "steps": ["300 in binary is 1_0010_1100.", "Drop everything above 8 bits.", "<span class=\"eq\">300 - 256 = 44<\/span>"]}, {"lv": "h", "q": "What is the largest value of an i16?", "ans": "32767", "hint": "2 to the 15, minus 1.", "steps": ["i16 has 15 value bits and a sign bit.", "2 to the 15 = 32,768.", "<span class=\"eq\">32,768 - 1 = 32,767<\/span>"]}, {"lv": "h", "q": "An array <code>[i32; 5]<\/code> uses how many bytes?", "ans": "20", "hint": "4 bytes each.", "steps": ["An i32 is 32 bits = 4 bytes.", "5 of them side by side.", "<span class=\"eq\">5 &times; 4 = 20 bytes<\/span>"]}], "assign": [{"id": "bonus", "lv": "e", "title": "A score that never overflows", "task": "<p>Write <code>add_bonus(score: u8, bonus: u8) -&gt; u8<\/code>. The score must stop at 255 instead of panicking or wrapping. Use a saturating method.<\/p>", "starter": "fn add_bonus(score: u8, bonus: u8) -> u8 {\n    todo!()\n}\n", "tests": [{"call": "add_bonus(200, 50)", "want": "250u8"}, {"call": "add_bonus(250, 10)", "want": "255u8"}, {"call": "add_bonus(0, 0)", "want": "0u8"}], "solution": "fn add_bonus(score: u8, bonus: u8) -> u8 {\n    score.saturating_add(bonus)\n}\n", "hint": "score.saturating_add(bonus).", "why": "<p>Games often use saturating maths for health and scores.<\/p>"}, {"id": "average", "lv": "m", "title": "Average of an array", "task": "<p>Write <code>average(marks: [u32; 5]) -&gt; f64<\/code>. Add the five marks, convert the sum to f64 with <code>as f64<\/code> and divide by 5.0.<\/p>", "starter": "fn average(marks: [u32; 5]) -> f64 {\n    todo!()\n}\n", "tests": [{"call": "average([80, 90, 70, 60, 100])", "want": "80.0"}, {"call": "average([1, 2, 3, 4, 5])", "want": "3.0"}, {"call": "average([0, 0, 0, 0, 1])", "want": "0.2"}], "solution": "fn average(marks: [u32; 5]) -> f64 {\n    let mut sum = 0;\n    for m in marks {\n        sum += m;\n    }\n    sum as f64 / 5.0\n}\n", "hint": "Sum as u32 first, then sum as f64 / 5.0.", "why": "<p>Converting before dividing keeps the fraction. 1 / 5 in integers would be 0.<\/p>"}], "must": [["Integer types", "i8 to i128 and u8 to u128, plus isize and usize for sizes. The default is i32. u8 holds 0 to 255."], ["Overflow", "Debug builds panic, release builds wrap. Use checked_, wrapping_ or saturating_ methods to choose."], ["Floats", "f64 is the default. Do not compare floats with ==, and do not keep money in floats."], ["char and bool", "char is 4 bytes and holds any Unicode scalar value in single quotes. bool is true or false."], ["Tuples, arrays, casts", "Tuples mix types, arrays have one type and a fixed length. as can lose data, try_from reports it."]], "summary": "<p>Rust knows the type of every value. Choose integer sizes on purpose, handle overflow on purpose, and convert with try_from when a value might not fit.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"ints": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.age": "12"}}, {"l": 4, "ev": "line", "d": {"L.temperature": "-7"}}, {"l": 5, "ev": "line", "d": {"L.population": "1428627663"}}, {"l": 6, "ev": "line", "d": {"L.big": "170141183460469231731687303715884105727"}}, {"l": 7, "ev": "line", "o": "12 -7 1428627663\n"}, {"l": 8, "ev": "line", "o": "i128 max = 170141183460469231731687303715884105727\n"}, {"l": 9, "ev": "line", "o": "u8 range: 0 to 255\n"}, {"l": 10, "ev": "line", "o": "i8 range: -128 to 127\n"}, {"l": 11, "ev": "line", "d": {"L.big": null, "L.population": null, "L.temperature": null, "L.age": null}, "o": "hex 255 octal 63 binary 240 byte 65\n"}], "tail": "", "err": null, "cut": false}, "overflow": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.level": "250"}}, {"l": 4, "ev": "line", "o": "checked:    None\n"}, {"l": 5, "ev": "line", "o": "wrapping:   4\n"}, {"l": 4, "ev": "line", "o": "saturating: 255\n"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "o": "overflowing:(4, true)\n"}, {"l": 8, "ev": "line", "d": {"L.level": null}, "o": "fits:       Some(255)\n"}], "tail": "", "err": null, "cut": false}, "boom": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "add_bonus()"], "d": {"L.score": "200", "L.bonus": "50"}}, {"l": 3, "ev": "line"}, {"l": 6, "ev": "line", "s": ["main()"], "d": {"L.score": null, "L.bonus": null}}, {"l": 7, "ev": "line", "o": "250\n"}, {"l": 2, "ev": "call", "s": ["main()", "add_bonus()"], "d": {"L.score": "250", "L.bonus": "10"}}], "tail": "", "err": "thread 'main' (906) panicked at main.rs:2:5:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace", "cut": false}, "floats": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.price": "19.989999999999998"}}, {"l": 4, "ev": "line", "d": {"L.small": "0.100000001"}}, {"l": 5, "ev": "line", "o": "19.99 0.1\n"}, {"l": 6, "ev": "line", "o": "0.1 + 0.2 = 0.30000000000000004\n"}, {"l": 7, "ev": "line", "o": "equal to 0.3? false\n"}, {"l": 8, "ev": "line", "o": "close to 0.3? true\n"}, {"l": 9, "ev": "line", "o": "7 / 2 = 3 but 7.0 / 2.0 = 3.5\n"}, {"l": 10, "ev": "line", "o": "-7 / 2 = -3 and -7 % 2 = -1\n"}, {"l": 11, "ev": "line", "o": "1.0 / 0.0 = inf\n"}, {"l": 12, "ev": "line", "d": {"L.small": null, "L.price": null}, "o": "square root of 2 = 1.4142\n"}], "tail": "", "err": null, "cut": false}, "chars": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.letter": "'z'"}}, {"l": 4, "ev": "line", "d": {"L.heart": "'\\u{002665}'"}}, {"l": 5, "ev": "line", "d": {"L.crab": "'\\u{01f980}'"}}, {"l": 6, "ev": "line", "d": {"L.is_rust_fun": "true"}}, {"l": 7, "ev": "line", "o": "z ♥ 🦀 true\n"}, {"l": 8, "ev": "line", "o": "a char is 4 bytes\n"}, {"l": 9, "ev": "line", "o": "crab as a number: 129408\n"}, {"l": 10, "ev": "line", "o": "'A' + 2 = C\n"}, {"l": 11, "ev": "line", "d": {"L.is_rust_fun": null, "L.crab": null, "L.heart": null, "L.letter": null}, "o": "is 7 a digit? true\n"}], "tail": "", "err": null, "cut": false}, "compound": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.student": "(\"Asha\", 14, 91.5)"}}, {"l": 4, "ev": "line", "d": {"L.name": "\"Asha\"", "L.age": "14", "L.marks": "91.5"}}, {"l": 5, "ev": "line", "o": "Asha is 14 and scored 91.5\n"}, {"l": 7, "ev": "line", "o": "first item with .0: Asha\n"}, {"l": 8, "ev": "line", "d": {"L.days": "[\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]"}}, {"l": 9, "ev": "line", "d": {"L.zeros": "[0, 0, 0, 0]"}}, {"l": 10, "ev": "line", "o": "5 days, the third is Wed\n"}, {"l": 12, "ev": "line", "d": {"L.unit": "()"}, "o": "[0, 0, 0, 0]\n"}, {"l": 13, "ev": "line", "d": {"L.unit": null, "L.zeros": null, "L.days": null, "L.name": null, "L.age": null, "L.marks": null, "L.student": null}, "o": "unit looks like ()\n"}], "tail": "", "err": null, "cut": false}, "cast": {"steps": [{"l": 5, "ev": "line", "s": ["main()"], "d": {"L.small": "0", "L.big": "0"}}, {"l": 2, "ev": "line", "d": {"L.small": null, "L.big": null}}, {"l": 3, "ev": "line", "d": {"L.big": "300"}}, {"l": 4, "ev": "line", "d": {"L.small": "44"}}, {"l": 6, "ev": "line", "d": {"L.f": "9.9900000000000002"}, "o": "300 as u8 = 44\n"}, {"l": 7, "ev": "line", "o": "9.99 as i32 = 9\n"}, {"l": 8, "ev": "line", "o": "-1 as u8 = 255\n"}, {"l": 9, "ev": "line", "o": "1e10 as u8 = 255\n"}, {"l": 10, "ev": "line", "d": {"L.safe": "Err(TryFromIntError (PosOverflow))"}}, {"l": 11, "ev": "line", "o": "u8::try_from(300) = Err(TryFromIntError(PosOverflow))\n"}, {"l": 12, "ev": "line", "d": {"L.ok": "200"}}, {"l": 13, "ev": "line", "d": {"L.ok": null, "L.safe": null, "L.f": null, "L.small": null, "L.big": null}, "o": "u8::try_from(200) = 200\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

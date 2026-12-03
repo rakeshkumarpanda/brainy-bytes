@@ -196,6 +196,7 @@ const RSZ = (() => {
       if (L === '}') {
         if (!depth) throw new Error(`Line ${i + 1}: there is no open block to close.`);
         vars.forEach(v => { if (v.d === depth && !v.gone) v.gone = true; });
+        vars.forEach(v => { if (!v.gone && v.hidden && !vars.some(w => w !== v && !w.gone && w.n === v.n && vars.indexOf(w) > vars.indexOf(v))) v.hidden = false; });
         depth--;
         fr.push({ l: i, vars: vars.map(v => ({ ...v })), say: 'The block ends. Every name made inside it goes out of scope, and an outer name with the same spelling is visible again.' });
         continue;
@@ -239,7 +240,7 @@ const RSZ = (() => {
       const c = z.col, lines = String(z.p.src).split('\n').map(l => l.trim()).filter(Boolean);
       codePanel(z, 16, 14, 300, lines, f.l, { bad: f.bad ? f.l : -1 });
       D.text(z.g, 'Stack (newest at the bottom)', 340, 28, { s: 12, b: true, c: c.ink2 });
-      f.vars.slice(-8).forEach((v, i) => slot(z, 340, 38 + i * 36, 300, (v.mut ? 'mut ' : '') + v.n, v.gone ? 'out of scope' : String(v.v), v.gone ? 'gone' : v.hidden ? 'moved' : v.fresh || v.chg ? 'new' : ''));
+      f.vars.slice(-8).forEach((v, i) => slot(z, 340, 38 + i * 36, 300, (v.mut ? 'mut ' : '') + v.n, v.gone ? 'out of scope' : v.hidden ? v.v + '  (shadowed)' : String(v.v), v.gone ? 'gone' : v.hidden ? 'moved' : v.fresh || v.chg ? 'new' : ''));
       if (f.out) MLZ.box(z, 16, z.H - 86, 300, 30, 'prints: ' + f.out, { mono: true, fill: c.bg });
       if (f.bad) { banner(z, z.H - 44, 'error[E0384]: cannot assign twice to immutable variable', false); face(z, z.W - 40, z.H - 70, 13, 'sad'); }
       if (f.end) { banner(z, z.H - 44, 'Every value checked by the compiler', true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
@@ -309,6 +310,107 @@ const RSZ = (() => {
         MLZ.box(z, 204, 140 + i * 34, 200, 28, r[1], { mono: true, s: 12, fill: !fits && i === 0 ? CYP.tint(z, 'red', 0.25) : c.surf });
       });
       if (f.end) { banner(z, z.H - 40, f.fits ? 'It fits: all the same' : 'Choose checked, wrapping or saturating on purpose', f.fits); face(z, z.W - 40, z.H - 66, 13, f.fits ? 'happy' : 'think'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 3.1  Statements and expressions: what value does a block give back?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  trace('rsexpr', {
+    title: 'A block gives back its last expression',
+    sub: 'A function adds a bonus to a score. Change the numbers, or put a semicolon after the last line, and step through to see what the function returns.',
+    W: 660, H: 340,
+    params: [
+      { k: 'score', label: 'score', type: 'range', v: 40, min: 0, max: 100 },
+      { k: 'bonus', label: 'bonus', type: 'range', v: 5, min: 0, max: 20 },
+      { k: 'semi', label: 'Put a semicolon after the last line', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: the last line has no semicolon, so its value is returned.', play: true },
+      { t: 'Add the semicolon and see the real compiler error E0308.', set: { semi: true }, play: true }
+    ],
+    frames(p) {
+      const s = +p.score, b = +p.bonus, d = s * 2, t = d + b;
+      const fr = [
+        { l: 0, say: `total(${s}, ${b}) is called. The parameters score = ${s} and bonus = ${b} are ready.` },
+        { l: 1, v: [['doubled', d]], say: `let doubled = score * 2; is a statement. It stores ${d} and gives back no value.` }
+      ];
+      if (p.semi) {
+        fr.push({ l: 2, bad: true, v: [['doubled', d]], say: 'doubled + bonus; now ends with a semicolon, which turns it into a statement. The value is thrown away and the block gives back (), the unit value.' });
+        fr.push({ l: 2, bad: true, end: true, v: [['doubled', d]], say: 'error[E0308]: mismatched types. The function promised to return u32 but the block gives (). The compiler even says: remove this semicolon to return this value.' });
+      } else {
+        fr.push({ l: 2, v: [['doubled', d]], ret: t, say: `doubled + bonus has no semicolon, so it is an expression and its value ${t} is what the block gives back.` });
+        fr.push({ l: 3, end: true, ret: t, v: [['doubled', d]], say: `The function returns ${t}. No return keyword needed: the last expression of a block is its value.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, src = ['fn total(score: u32, bonus: u32) -> u32 {', '    let doubled = score * 2;', '    doubled + bonus' + (z.p.semi ? ';' : ''), '}'];
+      codePanel(z, 16, 14, 400, src, f.l, { bad: f.bad ? 2 : -1 });
+      D.text(z.g, 'Values', 440, 30, { s: 12, b: true, c: c.ink2 });
+      [['score', z.p.score], ['bonus', z.p.bonus], ...(f.v || [])].forEach((v, i) => RSZ.slot(z, 440, 40 + i * 36, 200, v[0], String(v[1]), i >= 2 ? 'new' : ''));
+      if (f.ret !== undefined) MLZ.box(z, 16, 120, 400, 34, `the block gives back ${f.ret}`, { b: true, fill: CYP.tint(z, 'green', 0.25) });
+      if (f.bad && f.end) MLZ.box(z, 16, 120, 400, 34, 'the block gives back ()  but u32 was promised', { b: true, fill: CYP.tint(z, 'red', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'error[E0308]: remove the semicolon to return the value' : 'Returned ' + f.ret, !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 3.2  Loops: for over a range, with continue and a break that carries a value
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner, face } = CYP;
+  trace('rsloop', {
+    title: 'Step through a loop',
+    sub: 'The loop counts from start to end. Numbers that divide by skip are skipped with continue, and the loop stops with break at the first number bigger than stop. Watch the running total.',
+    W: 660, H: 360,
+    params: [
+      { k: 'a', label: 'start', type: 'range', v: 1, min: 0, max: 10 },
+      { k: 'b', label: 'end (inclusive, ..=)', type: 'range', v: 8, min: 1, max: 15 },
+      { k: 'skip', label: 'skip multiples of', type: 'range', v: 3, min: 2, max: 9 },
+      { k: 'stop', label: 'break when n is bigger than', type: 'range', v: 6, min: 1, max: 15 }
+    ],
+    tips: [
+      { t: 'Play: 3 and 6 are skipped, and the loop breaks at 7.', play: true },
+      { t: 'Make stop large so the loop reaches the end of the range.', set: { stop: 15 }, play: true },
+      { t: 'An empty range: start bigger than end runs zero times.', set: { a: 9, b: 4 }, play: true }
+    ],
+    frames(p) {
+      const a = +p.a, b = +p.b, sk = +p.skip, st = +p.stop, fr = [{ l: 0, n: null, t: 0, say: 'let mut total = 0; makes the running total.' }];
+      let t = 0, ended = false;
+      if (a > b) fr.push({ l: 1, t, say: `${a}..=${b} is empty because start is bigger than end, so the body never runs.` });
+      for (let n = a; n <= b; n++) {
+        fr.push({ l: 1, n, t, say: `for gives the next number: n = ${n}.` });
+        if (n > st) { fr.push({ l: 2, n, t, brk: true, say: `${n} > ${st}, so break leaves the loop right now.` }); ended = true; break; }
+        if (n % sk === 0) { fr.push({ l: 3, n, t, skip: true, say: `${n} % ${sk} == 0, so continue jumps to the next number. Nothing is added.` }); continue; }
+        t += n;
+        fr.push({ l: 4, n, t, say: `total += ${n}, so total is now ${t}.` });
+      }
+      if (!ended && a <= b) fr.push({ l: 5, t, say: 'The range is used up, so the loop ends by itself.' });
+      fr.push({ l: 6, t, end: true, say: `println! prints total = ${t}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, p = z.p;
+      const src = ['let mut total = 0;', `for n in ${p.a}..=${p.b} {`, `    if n > ${p.stop} { break; }`, `    if n % ${p.skip} == 0 { continue; }`, '    total += n;', '}', 'println!("total = {total}");'];
+      codePanel(z, 16, 14, 330, src, f.l);
+      const a = +p.a, b = +p.b, w = Math.min(36, (z.W - 380) / Math.max(1, b - a + 1));
+      for (let n = a; n <= b; n++) {
+        const x = 370 + (n - a) * w, cur = f.n === n;
+        const skipped = n % +p.skip === 0, past = f.n !== null && f.n !== undefined && n < f.n;
+        MLZ.box(z, x, 30, w - 3, 30, String(n), { mono: true, s: 12, b: cur, fill: cur ? CYP.tint(z, f.brk ? 'red' : f.skip ? 'orange' : 'blue', 0.35) : past ? (skipped ? c.bg : CYP.tint(z, 'green', 0.2)) : c.surf });
+      }
+      D.text(z.g, 'range', 370, 22, { s: 12, b: true, c: c.ink2 });
+      MLZ.box(z, 370, 90, 200, 40, 'total = ' + f.t, { b: true, mono: true, s: 15, fill: CYP.tint(z, 'green', 0.18) });
+      if (f.end) { banner(z, z.H - 44, 'total = ' + f.t, true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
     }
   });
 })();

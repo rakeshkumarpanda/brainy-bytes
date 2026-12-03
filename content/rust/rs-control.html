@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control flow: if, match and loops · Rust</title>
+<meta name="description" content="Rust control flow, if else, bool condition, match, patterns, guard, exhaustive, E0004, loop, break value, loop labels, while, for, range, rev, step_by, enumerate, let else, if let chains">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 3: Functions and flow</span><span>›</span><span>Control flow</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Beginner</div>
+    <h1>Control flow: if, match and loops</h1>
+    <p class="lead">Make decisions with if and match, repeat with loop, while and for, break out of nested loops with labels, and use let else and if let chains.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-control" data-topic="cheatsheet" data-h="rs-control">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#if" data-l="if"><span class="n">1</span><span class="t">if, else if and else</span></a></li><li><a href="#match" data-l="match"><span class="n">2</span><span class="t">match: choose by pattern</span></a></li><li><a href="#loop" data-l="loop"><span class="n">3</span><span class="t">loop, break with a value, and labels</span></a></li><li><a href="#while" data-l="while"><span class="n">4</span><span class="t">while and for</span></a></li><li><a href="#letelse" data-l="letelse"><span class="n">5</span><span class="t">let else and if let chains</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="if" data-l="if" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>if, else if and else</h2>
+<div class="vt-talk" hidden>if lets a program choose. If the condition is true, the first block runs, otherwise the else block. You can chain choices with else if. In Rust the condition must be a real bool. Writing if number, as you might in C or JavaScript, is an error. Because if is an expression, you can use it on the right side of a let, as long as both branches give the same type.</div>
+<div class="cv-code" data-k="ifelse"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/ifelse.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="notbool"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/notbool.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>Rust never treats a number as true or false. Write the comparison you mean, such as <code>if number != 0</code>.</div></div>
+<div class="note note-tip"><b>Remember</b><div>No round brackets are needed around the condition. Curly braces around each branch are always required, even for one line.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="match" data-l="match" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>match: choose by pattern</h2>
+<div class="vt-talk" hidden>match compares a value against patterns, top to bottom, and runs the first arm that fits. Patterns can be exact values, several values joined with a vertical bar, ranges like 90 to 100, or guards that add an if. The underscore matches anything. match must be exhaustive, which means every possible value must be covered, so you cannot forget a case. Think of a coin sorting machine where every coin must fall into some slot.</div>
+<div class="cv-code" data-k="matchit"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/matchit.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Pattern</th><th>Matches</th></tr></thead><tbody><tr><td><code>5</code></td><td>exactly 5</td></tr><tr><td><code>6 | 7</code></td><td>6 or 7</td></tr><tr><td><code>90..=100</code></td><td>90 to 100, both included</td></tr><tr><td><code>n if n &gt; 7</code></td><td>any value bigger than 7, bound to n (a guard)</td></tr><tr><td><code>_</code></td><td>anything else</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>If you remove the _ arm from describe, rustc says error[E0004]: non-exhaustive patterns: 101_u32..=u32::MAX not covered. It names exactly which values you forgot.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="loop" data-l="loop" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>loop, break with a value, and labels</h2>
+<div class="vt-talk" hidden>loop repeats forever until you break out. break can carry a value out, which makes loop handy for retrying until something works. When loops are inside loops, a plain break leaves only the innermost one. Give the outer loop a label that starts with an apostrophe, like counting up, and break with that label to leave it.</div>
+<div class="cv-code" data-k="loopval"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/loopval.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="labels"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/labels.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsloop"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="while" data-l="while" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>while and for</h2>
+<div class="vt-talk" hidden>while repeats as long as a condition is true. for walks through every item of a collection or a range, and it is the loop Rust programmers use most, because it can never run past the end. 1 dot dot 4 is the range 1, 2, 3, without the 4. 1 dot dot equals 4 includes the 4. rev goes backwards, step by skips, and enumerate gives the position with each item.</div>
+<div class="cv-code" data-k="whilefor"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/whilefor.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Range</th><th>Values</th></tr></thead><tbody><tr><td><code>1..4</code></td><td>1, 2, 3</td></tr><tr><td><code>1..=4</code></td><td>1, 2, 3, 4</td></tr><tr><td><code>(1..4).rev()</code></td><td>3, 2, 1</td></tr><tr><td><code>(0..10).step_by(3)</code></td><td>0, 3, 6, 9</td></tr><tr><td><code>..</code> in a slice</td><td>the whole thing: <code>&amp;a[..]</code></td></tr></tbody></table></div>
+<div class="vs"><div class="vs-h">Which loop?</div><div class="tw"><table class="cvt "><thead><tr><th>Loop</th><th>Use it when</th><th>Example</th></tr></thead><tbody><tr><td>for</td><td>You go through items or a range (most of the time)</td><td>for p in planets</td></tr><tr><td>while</td><td>You repeat while a condition holds</td><td>while fuel > 0</td></tr><tr><td>loop</td><td>You repeat until you decide to break, maybe with a value</td><td>retry until success</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Prefer for. Index based while loops can go out of bounds and are slower because each index is checked.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="letelse" data-l="letelse" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>let else and if let chains</h2>
+<div class="vt-talk" hidden>Two newer tools make code flatter. let else unpacks a value and, if the pattern does not fit, runs an else block that must leave, for example with return. It became stable in Rust 1.65. if let chains, stable in Rust 1.88 for the 2024 edition, let you join an if let with more conditions using double ampersand.</div>
+<div class="cv-code" data-k="letelse"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/letelse.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>if makes a choice, match sorts a value into the right box, and loops repeat work.</p></div><div class="ld-p" data-ld="college" hidden><p>if and match are expressions, so they produce values. match must be exhaustive. for loops over iterators, loop can break with a value, and labels pick which loop to leave.</p></div><div class="ld-p" data-ld="masters" hidden><p>The compiler checks match exhaustiveness with a usefulness algorithm over the pattern space, which is why it can name the exact missing range. A for loop is sugar for calling IntoIterator::into_iter and then next in a loop until it gives None.</p></div><div class="ld-p" data-ld="research" hidden><p>Control flow is lowered to MIR as a graph of basic blocks. The borrow checker (NLL, non lexical lifetimes) works on this graph, which is why a borrow can end in the middle of a block, after its last use.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>if</b> needs a bool. It is an expression, so <code>let x = if c {{ a }} else {{ b }};</code> works when both branches have one type.</li><li><b>match</b> tries patterns top to bottom and must cover every value. Use |, ranges, guards and _.</li><li><b>loop</b> repeats until break, and break can carry a value. Labels like <code>'outer</code> choose the loop to leave.</li><li><b>for</b> over ranges and collections is the safest loop. <code>..</code> excludes the end, <code>..=</code> includes it.</li><li><b>let else</b> and <b>if let chains</b> keep code flat.</li></ol><p class="rc-next"><b>Next:</b> Ownership and data 1.1: ownership, the heart of Rust.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: FizzBuzz with match and the digit sum with a while loop.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-control/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-control/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-funcs.html" data-topic="rs-funcs"><small>Previous topic</small><b>Functions</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-control", "topic": "rs-control", "subject": "rust", "title": "Control flow: if, match and loops", "codes": {"ifelse": {"src": "fn main() {\n    let temperature = 31;\n    if temperature > 35 {\n        println!(\"Very hot. Stay inside.\");\n    } else if temperature > 25 {\n        println!(\"Warm. Drink water.\");\n    } else {\n        println!(\"Pleasant.\");\n    }\n    let clothes = if temperature > 25 { \"cotton\" } else { \"sweater\" };\n    println!(\"wear {clothes}\");\n}", "stdin": "", "out": "Warm. Drink water.\nwear cotton"}, "notbool": {"src": "fn main() {\n    let number = 3;\n    if number {\n        println!(\"number was three\");\n    }\n}", "stdin": "", "out": "error[E0308]: mismatched types\n --> main.rs:3:8\n  |\n3 |     if number {\n  |        ^^^^^^ expected `bool`, found integer\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.", "fail": true}, "matchit": {"src": "fn describe(marks: u32) -> &'static str {\n    match marks {\n        90..=100 => \"excellent\",\n        75..=89 => \"very good\",\n        50..=74 => \"pass\",\n        0..=49 => \"try again\",\n        _ => \"not a valid mark\",\n    }\n}\n\nfn main() {\n    for m in [95, 80, 50, 12, 140] {\n        println!(\"{m}: {}\", describe(m));\n    }\n    let day = 6;\n    let kind = match day {\n        6 | 7 => \"weekend\",\n        1..=5 => \"weekday\",\n        n if n > 7 => \"no such day\",\n        _ => \"unknown\",\n    };\n    println!(\"day {day} is a {kind}\");\n}", "stdin": "", "out": "95: excellent\n80: very good\n50: pass\n12: try again\n140: not a valid mark\nday 6 is a weekend"}, "loopval": {"src": "fn main() {\n    let mut counter = 0;\n    let result = loop {\n        counter += 1;\n        if counter == 10 {\n            break counter * 2;      // break can carry a value out of loop\n        }\n    };\n    println!(\"The result is {result}\");\n}", "stdin": "", "out": "The result is 20"}, "labels": {"src": "fn main() {\n    let mut count = 0;\n    'counting_up: loop {\n        println!(\"count = {count}\");\n        let mut remaining = 10;\n        loop {\n            println!(\"remaining = {remaining}\");\n            if remaining == 9 {\n                break;                    // leaves the inner loop only\n            }\n            if count == 2 {\n                break 'counting_up;       // leaves the outer loop\n            }\n            remaining -= 1;\n        }\n        count += 1;\n    }\n    println!(\"End count = {count}\");\n}", "stdin": "", "out": "count = 0\nremaining = 10\nremaining = 9\ncount = 1\nremaining = 10\nremaining = 9\ncount = 2\nremaining = 10\nEnd count = 2"}, "whilefor": {"src": "fn main() {\n    let mut number = 3;\n    while number != 0 {\n        println!(\"{number}!\");\n        number -= 1;\n    }\n    println!(\"LIFTOFF!!!\");\n\n    let planets = [\"Mercury\", \"Venus\", \"Earth\"];\n    for p in planets {\n        println!(\"hello {p}\");\n    }\n    for (i, p) in planets.iter().enumerate() {\n        println!(\"{i}: {p}\");\n    }\n    for n in (1..4).rev() {\n        print!(\"{n} \");\n    }\n    println!();\n    for n in (0..10).step_by(3) {\n        print!(\"{n} \");\n    }\n    println!();\n}", "stdin": "", "out": "3!\n2!\n1!\nLIFTOFF!!!\nhello Mercury\nhello Venus\nhello Earth\n0: Mercury\n1: Venus\n2: Earth\n3 2 1 \n0 3 6 9 "}, "letelse": {"src": "fn parse_age(text: &str) -> u32 {\n    let Ok(age) = text.trim().parse::<u32>() else {\n        return 0;                       // the else block must leave the function\n    };\n    age\n}\n\nfn main() {\n    println!(\"{} {} {}\", parse_age(\"14\"), parse_age(\" 30 \"), parse_age(\"abc\"));\n    let reading: Option<i32> = Some(42);\n    if let Some(v) = reading && v > 40 {     // an if let chain, Rust 2024\n        println!(\"high reading {v}\");\n    }\n}", "stdin": "", "out": "14 30 0\nhigh reading 42"}}, "quiz": [{"lv": "e", "q": "Does <code>if number { }<\/code> compile when number is an i32?", "o": ["Yes", "No, the condition must be a bool", "Only if number is 1", "Only in release"], "a": 1, "hint": "No truthy numbers.", "why": "E0308: expected bool, found integer."}, {"lv": "e", "q": "Which loop does Rust code use most to go through a list?", "o": ["while", "loop", "for", "goto"], "a": 2, "hint": "It cannot run past the end.", "why": "for x in list."}, {"lv": "e", "q": "Which values does <code>1..4<\/code> give?", "o": ["1, 2, 3, 4", "1, 2, 3", "2, 3, 4", "0, 1, 2, 3"], "a": 1, "hint": "End excluded.", "why": "Use 1..=4 to include 4."}, {"lv": "m", "q": "What does <code>_<\/code> match in a match arm?", "o": ["Nothing", "Anything", "Only zero", "Only strings"], "a": 1, "hint": "The catch all.", "why": "Put it last."}, {"lv": "m", "q": "What is printed?", "o": ["10", "20", "0", "It does not compile"], "a": 1, "hint": "break carries a value.", "why": "counter is 10, times 2 is 20.", "code": "let mut c = 0;\nlet r = loop {\n    c += 1;\n    if c == 10 { break c * 2; }\n};\nprintln!(\"{r}\");", "lang": "rs"}, {"lv": "m", "q": "How do you leave an outer loop from an inner one?", "o": ["break twice", "Label it and use break with the label", "return", "continue outer"], "a": 1, "hint": "An apostrophe name.", "why": "<code>break 'counting_up;<\/code>"}, {"lv": "m", "q": "A match without a _ arm on a u32 that covers only 0..=100 gives", "o": ["A warning", "error[E0004] non-exhaustive patterns", "A panic at run time", "Nothing"], "a": 1, "hint": "Exhaustive.", "why": "It names 101 to u32::MAX."}, {"lv": "h", "q": "What is true about the else block of a let else?", "o": ["It is optional", "It must diverge, for example return, break or panic", "It runs after the let", "It must return a value"], "a": 1, "hint": "It cannot fall through.", "why": "The bound names would not exist otherwise."}, {"lv": "h", "q": "Which loop is sugar for IntoIterator and next() until None?", "o": ["while", "for", "loop", "match"], "a": 1, "hint": "Iterators.", "why": "You build iterators in Building abstractions 3.2."}, {"lv": "h", "q": "Both branches of <code>let x = if c { 5 } else { \"five\" };<\/code> must", "o": ["Be the same type", "End with semicolons", "Use return", "Be numbers"], "a": 0, "hint": "An expression has one type.", "why": "Otherwise E0308: if and else have incompatible types."}, {"lv": "x", "q": "Why is a for loop over a slice often faster than a while loop with an index?", "o": ["for uses threads", "The iterator knows the length, so per item bounds checks can be removed", "while is interpreted", "for skips items"], "a": 1, "hint": "Bounds checks.", "why": "Indexing checks every access unless the optimiser proves it safe."}], "calc": [{"lv": "e", "q": "How many times does the body of <code>for n in 3..8<\/code> run?", "ans": "5", "hint": "End minus start.", "steps": ["3, 4, 5, 6, 7.", "8 is excluded.", "<span class=\"eq\">8 - 3 = 5<\/span>"]}, {"lv": "e", "q": "A while loop starts with number = 3 and subtracts 1 until it is 0. How many lines like 3! does it print?", "ans": "3", "hint": "Count down.", "steps": ["3!, 2!, 1!.", "At 0 the loop stops.", "<span class=\"eq\">3 lines<\/span>"]}, {"lv": "m", "q": "Sum of every n in <code>1..=10<\/code> that is not a multiple of 3.", "ans": "37", "hint": "Total minus multiples of 3.", "steps": ["1 + ... + 10 = 55.", "Multiples of 3: 3 + 6 + 9 = 18.", "<span class=\"eq\">55 - 18 = 37<\/span>"]}, {"lv": "m", "q": "What does <code>(0..20).step_by(4)<\/code> give as its last number?", "ans": "16", "hint": "Count by 4.", "steps": ["0, 4, 8, 12, 16.", "20 is excluded.", "<span class=\"eq\">16<\/span>"]}, {"lv": "h", "q": "In the labels example, what is the End count?", "ans": "2", "hint": "The outer break happens when count is 2.", "steps": ["count 0 and 1 finish their inner loop.", "At count 2 the inner loop breaks the outer one before count += 1.", "<span class=\"eq\">End count = 2<\/span>"]}, {"lv": "h", "q": "A loop doubles x from 1 until x is over 1000 and breaks with x. What value does it give?", "ans": "1024", "hint": "Powers of 2.", "steps": ["1, 2, 4, ..., 512 are not over 1000.", "The next one is 1024.", "<span class=\"eq\">1024<\/span>"]}], "assign": [{"id": "fizz", "lv": "e", "title": "FizzBuzz with match", "task": "<p>Write <code>fizzbuzz(n: u32) -&gt; String<\/code>. Return \"FizzBuzz\" if n divides by 15, \"Fizz\" if by 3, \"Buzz\" if by 5, otherwise the number as text. Try <code>match (n % 3, n % 5)<\/code>.<\/p>", "starter": "fn fizzbuzz(n: u32) -> String {\n    todo!()\n}\n", "tests": [{"call": "fizzbuzz(15)", "want": "\"FizzBuzz\""}, {"call": "fizzbuzz(9)", "want": "\"Fizz\""}, {"call": "fizzbuzz(10)", "want": "\"Buzz\""}, {"call": "fizzbuzz(7)", "want": "\"7\""}], "solution": "fn fizzbuzz(n: u32) -> String {\n    match (n % 3, n % 5) {\n        (0, 0) => \"FizzBuzz\".to_string(),\n        (0, _) => \"Fizz\".to_string(),\n        (_, 0) => \"Buzz\".to_string(),\n        _ => n.to_string(),\n    }\n}\n", "hint": "Match on a tuple of two remainders.", "why": "<p>Matching on a tuple handles all four cases with no nested if.<\/p>"}, {"id": "digits", "lv": "m", "title": "Digit sum with while", "task": "<p>Write <code>digit_sum(n: u64) -&gt; u64<\/code> that adds the digits of n. Use <code>while n &gt; 0<\/code>, <code>n % 10<\/code> and <code>n /= 10<\/code> (make a mutable copy first).<\/p>", "starter": "fn digit_sum(n: u64) -> u64 {\n    todo!()\n}\n", "tests": [{"call": "digit_sum(1234)", "want": "10u64"}, {"call": "digit_sum(0)", "want": "0u64"}, {"call": "digit_sum(9999)", "want": "36u64"}], "solution": "fn digit_sum(n: u64) -> u64 {\n    let mut n = n;\n    let mut sum = 0;\n    while n > 0 {\n        sum += n % 10;\n        n /= 10;\n    }\n    sum\n}\n", "hint": "<code>let mut n = n;<\/code> shadows the parameter with a changeable copy.", "why": "<p>% 10 gives the last digit and /= 10 removes it.<\/p>"}], "must": [["if", "The condition must be a bool. if is an expression and both branches must have the same type."], ["match", "Arms are tried top to bottom. Every possible value must be covered (E0004 otherwise). Patterns: values, |, ranges, guards, _."], ["loop", "loop repeats until break, and break can return a value. Labels pick which loop break or continue applies to."], ["for and ranges", "for is the main loop. 1..4 excludes 4, 1..=4 includes it. rev, step_by and enumerate change the walk."], ["Newer forms", "let else (1.65) leaves early when a pattern fails. if let chains joined with && are stable in edition 2024."]], "summary": "<p>if needs a real bool, match must cover every case, and for over ranges and collections is the everyday loop.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"ifelse": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 5, "ev": "line", "d": {"L.temperature": "31"}}, {"l": 6, "ev": "line"}, {"l": 10, "ev": "line", "o": "Warm. Drink water.\n"}, {"l": 11, "ev": "line", "d": {"L.clothes": "\"cotton\""}}, {"l": 12, "ev": "line", "d": {"L.clothes": null, "L.temperature": null}, "o": "wear cotton\n"}], "tail": "", "err": null, "cut": false}, "notbool": {"steps": [], "tail": "", "err": null, "cut": false}, "matchit": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 13, "ev": "line", "d": {"L.m": "95"}}, {"l": 3, "ev": "call", "s": ["main()", "describe()"], "d": {"L.marks": "95", "L.m": null}}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.m": "95", "L.marks": null}}, {"l": 12, "ev": "line", "d": {"L.m": null}, "o": "95: excellent\n"}, {"l": 13, "ev": "line", "d": {"L.m": "80"}}, {"l": 3, "ev": "call", "s": ["main()", "describe()"], "d": {"L.marks": "80", "L.m": null}}, {"l": 4, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.m": "80", "L.marks": null}}, {"l": 12, "ev": "line", "d": {"L.m": null}, "o": "80: very good\n"}, {"l": 13, "ev": "line", "d": {"L.m": "50"}}, {"l": 3, "ev": "call", "s": ["main()", "describe()"], "d": {"L.marks": "50", "L.m": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.m": "50", "L.marks": null}}, {"l": 12, "ev": "line", "d": {"L.m": null}, "o": "50: pass\n"}, {"l": 13, "ev": "line", "d": {"L.m": "12"}}, {"l": 3, "ev": "call", "s": ["main()", "describe()"], "d": {"L.marks": "12", "L.m": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.m": "12", "L.marks": null}}, {"l": 12, "ev": "line", "d": {"L.m": null}, "o": "12: try again\n"}, {"l": 13, "ev": "line", "d": {"L.m": "140"}}, {"l": 3, "ev": "call", "s": ["main()", "describe()"], "d": {"L.marks": "140", "L.m": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.m": "140", "L.marks": null}}, {"l": 12, "ev": "line", "d": {"L.m": null}, "o": "140: not a valid mark\n"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line", "d": {"L.day": "6"}}, {"l": 22, "ev": "line", "d": {"L.kind": "\"weekend\""}}, {"l": 23, "ev": "line", "d": {"L.kind": null, "L.day": null}, "o": "day 6 is a weekend\n"}], "tail": "", "err": null, "cut": false}, "loopval": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.counter": "0"}}, {"l": 5, "ev": "line", "d": {"L.counter": "1"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "2"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "3"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "4"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "5"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "6"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "7"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "8"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "9"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.counter": "10"}}, {"l": 6, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.result": "20"}}, {"l": 10, "ev": "line", "d": {"L.result": null, "L.counter": null}, "o": "The result is 20\n"}], "tail": "", "err": null, "cut": false}, "labels": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.count": "0"}}, {"l": 5, "ev": "line", "o": "count = 0\n"}, {"l": 7, "ev": "line", "d": {"L.remaining": "10"}}, {"l": 8, "ev": "line", "o": "remaining = 10\n"}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.remaining": "9"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "o": "remaining = 9\n"}, {"l": 16, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.count": "1", "L.remaining": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "o": "count = 1\n"}, {"l": 7, "ev": "line", "d": {"L.remaining": "10"}}, {"l": 8, "ev": "line", "o": "remaining = 10\n"}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.remaining": "9"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "o": "remaining = 9\n"}, {"l": 16, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.count": "2", "L.remaining": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "o": "count = 2\n"}, {"l": 7, "ev": "line", "d": {"L.remaining": "10"}}, {"l": 8, "ev": "line", "o": "remaining = 10\n"}, {"l": 11, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.remaining": null}}, {"l": 19, "ev": "line", "d": {"L.count": null}, "o": "End count = 2\n"}], "tail": "", "err": null, "cut": false}, "whilefor": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.number": "3"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "o": "3!\n"}, {"l": 3, "ev": "line", "d": {"L.number": "2"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "o": "2!\n"}, {"l": 3, "ev": "line", "d": {"L.number": "1"}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "o": "1!\n"}, {"l": 3, "ev": "line", "d": {"L.number": "0"}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line", "o": "LIFTOFF!!!\n"}, {"l": 10, "ev": "line", "d": {"L.planets": "[\"Mercury\", \"Venus\", \"Earth\"]"}}, {"l": 11, "ev": "line", "d": {"L.p": "\"Mercury\""}}, {"l": 10, "ev": "line", "d": {"L.p": null}, "o": "hello Mercury\n"}, {"l": 11, "ev": "line", "d": {"L.p": "\"Venus\""}}, {"l": 10, "ev": "line", "d": {"L.p": null}, "o": "hello Venus\n"}, {"l": 11, "ev": "line", "d": {"L.p": "\"Earth\""}}, {"l": 10, "ev": "line", "d": {"L.p": null}, "o": "hello Earth\n"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.i": "0", "L.p": "&\"Mercury\""}}, {"l": 13, "ev": "line", "d": {"L.i": null, "L.p": null}, "o": "0: Mercury\n"}, {"l": 14, "ev": "line", "d": {"L.i": "1", "L.p": "&\"Venus\""}}, {"l": 13, "ev": "line", "d": {"L.i": null, "L.p": null}, "o": "1: Venus\n"}, {"l": 14, "ev": "line", "d": {"L.i": "2", "L.p": "&\"Earth\""}}, {"l": 13, "ev": "line", "d": {"L.i": null, "L.p": null}, "o": "2: Earth\n"}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line", "d": {"L.n": "3"}}, {"l": 16, "ev": "line", "d": {"L.n": null}}, {"l": 17, "ev": "line", "d": {"L.n": "2"}}, {"l": 16, "ev": "line", "d": {"L.n": null}}, {"l": 17, "ev": "line", "d": {"L.n": "1"}}, {"l": 16, "ev": "line", "d": {"L.n": null}}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "o": "3 2 1 \n"}, {"l": 21, "ev": "line", "d": {"L.n": "0"}}, {"l": 20, "ev": "line", "d": {"L.n": null}}, {"l": 21, "ev": "line", "d": {"L.n": "3"}}, {"l": 20, "ev": "line", "d": {"L.n": null}}, {"l": 21, "ev": "line", "d": {"L.n": "6"}}, {"l": 20, "ev": "line", "d": {"L.n": null}}, {"l": 21, "ev": "line", "d": {"L.n": "9"}}, {"l": 20, "ev": "line", "d": {"L.n": null}}, {"l": 23, "ev": "line"}, {"l": 24, "ev": "line", "d": {"L.planets": null, "L.number": null}, "o": "0 3 6 9 \n"}], "tail": "", "err": null, "cut": false}, "letelse": {"steps": [{"l": 9, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "parse_age()"], "d": {"L.text": "\"14\""}}, {"l": 5, "ev": "line", "d": {"L.age": "14"}}, {"l": 6, "ev": "line", "d": {"L.age": null}}, {"l": 2, "ev": "line", "d": {"L.text": "\" 30 \""}}, {"l": 5, "ev": "line", "d": {"L.age": "30"}}, {"l": 6, "ev": "line", "d": {"L.age": null}}, {"l": 2, "ev": "line", "d": {"L.text": "\"abc\""}}, {"l": 3, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 9, "ev": "line", "s": ["main()"], "d": {"L.text": null}}, {"l": 10, "ev": "line", "o": "14 30 0\n"}, {"l": 11, "ev": "line", "d": {"L.reading": "Some(42)"}}, {"l": 12, "ev": "line", "d": {"L.v": "42"}}, {"l": 14, "ev": "line", "d": {"L.reading": null, "L.v": null}, "o": "high reading 42\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

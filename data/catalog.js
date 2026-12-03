@@ -13944,6 +13944,61 @@ function rsFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-types", title: "Data types: numbers, chars, tuples and arrays", emoji: "2.2", page: "content/rust/rs-types.html",
+        summary: "Integers and overflow, floats, chars, tuples, arrays and conversions.",
+        keywords: ["integer", "overflow", "float", "char", "tuple", "array", "cast"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "scalar", title: "Every value has a type", emoji: "", group: "Lesson", keywords: ["types", "scalar", "static typing", "compound"] },
+        { id: "ints", title: "Integers", emoji: "", group: "Lesson", keywords: ["integer", "i32", "u8", "usize", "isize", "literal", "hex", "binary"] },
+        { id: "overflow", title: "When a number does not fit: overflow", emoji: "", group: "Lesson", keywords: ["overflow", "checked_add", "wrapping_add", "saturating_add", "panic", "Ariane 5"] },
+        { id: "floats", title: "Floating point numbers and maths", emoji: "", group: "Lesson", keywords: ["f64", "f32", "float", "division", "remainder", "precision"] },
+        { id: "chars", title: "bool and char", emoji: "", group: "Lesson", keywords: ["bool", "char", "Unicode", "emoji", "4 bytes"] },
+        { id: "compound", title: "Tuples and arrays", emoji: "", group: "Lesson", keywords: ["tuple", "array", "unit", "index", "destructuring"] },
+        { id: "cast", title: "Converting between types", emoji: "", group: "Lesson", keywords: ["as", "try_from", "From", "into", "cast", "conversion"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-f3", title: "Functions and flow", emoji: "3", step: 3, part: "found", level: "Beginner", blurb: "Functions, expressions, decisions and loops.", topics: [
+      { id: "rs-funcs", title: "Functions, statements and expressions", emoji: "3.1", page: "content/rust/rs-funcs.html",
+        summary: "Functions, the expression rule, return, formatting and comments.",
+        keywords: ["fn", "expression", "statement", "return", "println", "format"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "fn", title: "Writing functions", emoji: "", group: "Lesson", keywords: ["fn", "function", "parameter", "return type", "snake_case"] },
+        { id: "expr", title: "Statements and expressions", emoji: "", group: "Lesson", keywords: ["statement", "expression", "semicolon", "block", "E0308", "unit"] },
+        { id: "return", title: "return, early exits and returning several values", emoji: "", group: "Lesson", keywords: ["return", "early return", "tuple return", "never type"] },
+        { id: "print", title: "Printing and formatting", emoji: "", group: "Lesson", keywords: ["println!", "format!", "eprintln!", "Debug", "Display", "formatting"] },
+        { id: "comments", title: "Comments and documentation", emoji: "", group: "Lesson", keywords: ["comments", "doc comments", "cargo doc", "recursion", "stack frame"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-control", title: "Control flow: if, match and loops", emoji: "3.2", page: "content/rust/rs-control.html",
+        summary: "if, match, loop, while, for, labels, let else and if let chains.",
+        keywords: ["if", "match", "loop", "while", "for", "range"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "if", title: "if, else if and else", emoji: "", group: "Lesson", keywords: ["if", "else if", "condition", "bool", "E0308"] },
+        { id: "match", title: "match: choose by pattern", emoji: "", group: "Lesson", keywords: ["match", "pattern", "range pattern", "guard", "exhaustive", "E0004"] },
+        { id: "loop", title: "loop, break with a value, and labels", emoji: "", group: "Lesson", keywords: ["loop", "break", "continue", "loop label", "break value"] },
+        { id: "while", title: "while and for", emoji: "", group: "Lesson", keywords: ["while", "for", "range", "rev", "step_by", "enumerate"] },
+        { id: "letelse", title: "let else and if let chains", emoji: "", group: "Lesson", keywords: ["let else", "if let", "if let chains", "Rust 2024"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
