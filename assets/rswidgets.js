@@ -1474,3 +1474,64 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Memory 3.2  Channels: several producer threads, one receiver, and the loop that ends when all senders drop
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const NAMES = ['A', 'B', 'C'];
+  trace('rschan', {
+    title: 'Messages through a channel',
+    sub: 'Each producer thread owns a clone of tx and sends its messages, then ends, which drops its tx. The receiver loops over rx. Change the counts and the run number: the operating system picks a different order each run, but nothing is lost, and the loop ends only when every tx is gone.',
+    W: 660, H: 400,
+    params: [
+      { k: 'threads', label: 'Producer threads', type: 'range', v: 2, min: 1, max: 3 },
+      { k: 'msgs', label: 'Messages per thread', type: 'range', v: 3, min: 1, max: 4 },
+      { k: 'seed', label: 'Run number (a different schedule each run)', type: 'range', v: 1, min: 1, max: 9 }
+    ],
+    tips: [
+      { t: 'Two threads, three messages each.', set: { threads: 2, msgs: 3, seed: 1 }, play: true },
+      { t: 'Same program, another run: a different order, the same messages.', set: { threads: 2, msgs: 3, seed: 4 }, play: true },
+      { t: 'Three threads: the loop ends only after the last sender is dropped.', set: { threads: 3, msgs: 2, seed: 7 }, play: true }
+    ],
+    frames(p) {
+      const T = +p.threads, M = +p.msgs; let seed = +p.seed * 7919;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const sent = new Array(T).fill(0), done = new Array(T).fill(false), q = [], got = [];
+      const snap = extra => ({ sent: [...sent], done: [...done], q: [...q], got: [...got], ...extra });
+      const fr = [snap({ say: `let (tx, rx) = mpsc::channel(); then ${T} thread${T > 1 ? 's' : ''} start, each with tx.clone() moved in. The original tx is dropped in main, so only the threads hold senders.` })];
+      let guard = 0;
+      while (guard++ < 200) {
+        const live = [...Array(T).keys()].filter(i => !done[i]);
+        const canRecv = q.length > 0;
+        if (!live.length && !canRecv) break;
+        if (canRecv && (!live.length || rnd() < 0.4)) { const m = q.shift(); got.push(m); fr.push(snap({ hot: 'rx', say: `main: rx gives "${m}". It prints it. recv waits whenever the queue is empty, it never busy loops.` })); continue; }
+        const i = live[Math.floor(rnd() * live.length)];
+        if (sent[i] < M) { sent[i]++; const m = `${NAMES[i]}${sent[i]}`; q.push(m); fr.push(snap({ hot: i, say: `thread ${NAMES[i]}: tx.send("${m}"). The String moves into the channel, so thread ${NAMES[i]} cannot touch it any more.` })); }
+        else { done[i] = true; fr.push(snap({ hot: i, say: `thread ${NAMES[i]} finishes. Its tx is dropped. ${done.filter(Boolean).length} of ${T} senders gone.` })); }
+      }
+      fr.push(snap({ end: true, say: `Every sender is gone and the queue is empty, so the for loop over rx ends. ${got.length} messages arrived in this order: ${got.join(', ')}. Each thread’s own messages stay in the order it sent them.` }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, T = f.sent.length, M = +z.p.msgs;
+      for (let i = 0; i < T; i++) {
+        const y = 30 + i * 86, hot = f.hot === i;
+        MLZ.rr(z.g, 16, y, 170, 70, 8, { fill: f.done[i] ? c.bg : hot ? CYP.tint(z, 'yellow', 0.4) : c.surf, stroke: c.ink2, w: 1.1, dash: f.done[i] ? [4, 3] : undefined });
+        D.text(z.g, `thread ${NAMES[i]}`, 28, y + 20, { s: 12.5, b: true, c: c.ink });
+        D.text(z.g, f.done[i] ? 'finished, tx dropped' : `sent ${f.sent[i]} of ${M}`, 28, y + 42, { s: 11.5, mono: true, c: c.ink2 });
+        D.arrow(z.g, 190, y + 35, 226, 190, f.done[i] ? c.line : c.cv, 1.4);
+      }
+      MLZ.rr(z.g, 230, 168, 260, 44, 8, { fill: CYP.tint(z, 'blue', 0.12), stroke: c.cv, w: 1.3 });
+      D.text(z.g, 'channel queue', 236, 160, { s: 11, b: true, c: c.ink2 });
+      f.q.slice(0, 7).forEach((m, k) => MLZ.box(z, 238 + k * 36, 176, 32, 28, m, { mono: true, fill: CYP.tint(z, 'green', 0.3) }));
+      D.arrow(z.g, 492, 190, 512, 190, c.cv, 1.6);
+      MLZ.rr(z.g, 514, 30, 130, 300, 8, { fill: f.hot === 'rx' ? CYP.tint(z, 'yellow', 0.3) : c.surf, stroke: c.ink2, w: 1.1 });
+      D.text(z.g, 'main: for m in rx', 522, 50, { s: 11, b: true, mono: true, c: c.ink });
+      f.got.slice(-12).forEach((m, k) => D.text(z.g, `got ${m}`, 524, 74 + k * 20, { s: 11.5, mono: true, c: c.ink }));
+      if (f.end) { banner(z, z.H - 44, `${f.got.length} messages, none lost, loop ended`, true); face(z, z.W - 40, z.H - 70, 13, 'happy'); }
+    }
+  });
+})();

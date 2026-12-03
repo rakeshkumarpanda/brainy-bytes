@@ -26,9 +26,17 @@ def header(T, what):
 def practice(T, solved):
     parts = [header(T, 'Model answers for the assignments.' if solved else 'Assignments with starter code. Replace each todo!() and run the file.'),
              '#![allow(unused, dead_code)]\n// Every test prints ok when it passes.\n']
+    seen = set()
     for n, a in enumerate(T['assign'], 1):
         code = a['solution'] if solved else a['starter']
-        parts.append(f'\n// ===== Task {n}: {a["title"]} =====\n' + code.rstrip('\n') + '\n')
+        keep = []
+        for line in code.rstrip('\n').split('\n'):
+            if re.match(r'use [\w:{}, ]+;$', line):
+                if line in seen:
+                    continue  # two tasks importing the same thing would clash in one file
+                seen.add(line)
+            keep.append(line)
+        parts.append(f'\n// ===== Task {n}: {a["title"]} =====\n' + '\n'.join(keep) + '\n')
     body = []
     for n, a in enumerate(T['assign'], 1):
         body.append(f'    println!("Task {n}: {a["title"]}");\n    {{')

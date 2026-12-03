@@ -14292,6 +14292,23 @@ function rsSysModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-threads", title: "Threads and message passing", emoji: "3.2", page: "content/rust/rs-threads.html",
+        summary: "spawn, join, move, scoped threads and channels.",
+        keywords: ["thread", "spawn", "join", "channel", "mpsc", "scope"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Threads: doing several things at once", emoji: "", group: "Lesson", keywords: ["thread", "thread::spawn", "JoinHandle", "join", "concurrency", "race condition", "deadlock"] },
+        { id: "move", title: "move closures and returning values", emoji: "", group: "Lesson", keywords: ["move", "E0373", "thread return value", "join Result"] },
+        { id: "scope", title: "Scoped threads", emoji: "", group: "Lesson", keywords: ["thread::scope", "scoped threads", "Rust 1.63", "available_parallelism", "Rayon"] },
+        { id: "chan", title: "Message passing with channels", emoji: "", group: "Lesson", keywords: ["channel", "mpsc", "tx", "rx", "send", "recv", "multiple producers", "message passing"] },
+        { id: "bounded", title: "Bounded channels and timeouts", emoji: "", group: "Lesson", keywords: ["sync_channel", "back pressure", "recv_timeout", "try_recv", "bounded channel", "crossbeam"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
