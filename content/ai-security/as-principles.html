@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsible AI principles: from values to checks · AI Security and Responsible AI</title>
+<meta name="description" content="responsible AI principles, OECD AI Principles, UNESCO Recommendation on the Ethics of AI, EU HLEG Trustworthy AI, NIST AI RMF trustworthy characteristics, NITI Aayog Responsible AI, India AI Governance Guidelines, seven sutras, AI literacy, trade offs">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=found">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=found" target="_top">AI Security and Responsible AI</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Principles and threat models</span><span>›</span><span>Principles</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Foundations</div>
+    <h1>Responsible AI principles: from values to checks</h1>
+    <p class="lead">The OECD, UNESCO, EU, NIST and Indian principle sets, the seven NIST characteristics of trustworthy AI, trade offs between principles, and how to turn values into measurable checks.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-principles" data-topic="cheatsheet" data-h="as-principles">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why principles come first</span></a></li><li><a href="#frameworks" data-l="frameworks"><span class="n">2</span><span class="t">The main principle sets</span></a></li><li><a href="#seven" data-l="seven"><span class="n">3</span><span class="t">The seven NIST characteristics in plain words</span></a></li><li><a href="#tension" data-l="tension"><span class="n">4</span><span class="t">When principles pull against each other</span></a></li><li><a href="#practice" data-l="practice"><span class="n">5</span><span class="t">From principles to practice</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why principles come first</h2>
+<div class="vt-talk" hidden>Before writing any rule or code, a team has to agree what good looks like. Responsible AI principles are short statements of values, such as fairness, transparency and human oversight, that every AI system in the organisation should meet. They come from governments, standards bodies and companies, and they say much the same thing in different words. On their own they do nothing. They only matter when they are turned into checks, owners and evidence, which is what the rest of this subject does.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Responsible AI principles are agreed values that AI systems must respect, such as fairness, transparency, privacy, safety and accountability.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without shared values, each team decides alone what is acceptable, and harms slip through. Laws now expect organisations to show how they apply these values.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Pick a framework, turn each principle into measurable checks, give each check an owner, and keep evidence.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: school rules</div><p>A school may say “be kind and be fair”. That only works when it becomes real rules: everyone gets a turn on the swings, and a teacher listens when a child complains. AI principles need the same step from values to checkable rules.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="frameworks" data-l="frameworks" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The main principle sets</h2>
+<div class="vt-talk" hidden>The OECD AI Principles were adopted in May 2019 and updated in May 2024, and many countries, including India, have signed up to them. UNESCO’s Recommendation on the Ethics of Artificial Intelligence, from November 2021, was adopted by all 193 member states. In Europe, a High Level Expert Group published Ethics Guidelines for Trustworthy AI in April 2019 with seven requirements, which shaped the EU AI Act. In the US, the NIST AI Risk Management Framework from January 2023 lists seven characteristics of trustworthy AI. In India, NITI Aayog published Responsible AI for All in 2021, and in November 2025 MeitY released the India AI Governance Guidelines built on seven sutras, which are short guiding principles.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Framework</th><th>From</th><th>Year</th><th>Key idea</th></tr></thead><tbody><tr><td>OECD AI Principles</td><td>OECD members and partners</td><td>2019, updated 2024</td><td>Five values based principles</td></tr><tr><td>UNESCO Recommendation</td><td>193 member states</td><td>2021</td><td>Human rights and dignity first</td></tr><tr><td>Ethics Guidelines for Trustworthy AI</td><td>EU expert group</td><td>2019</td><td>Seven requirements</td></tr><tr><td>NIST AI RMF</td><td>US standards body</td><td>2023</td><td>Seven trustworthy characteristics</td></tr><tr><td>Responsible AI for All</td><td>NITI Aayog, India</td><td>2021</td><td>Seven principles</td></tr><tr><td>India AI Governance Guidelines</td><td>MeitY, India</td><td>2025</td><td>Seven sutras, light touch rules</td></tr></tbody></table></div>
+<div class="cv-code" data-k="compare"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-principles/compare.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compare.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="seven" data-l="seven" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The seven NIST characteristics in plain words</h2>
+<div class="vt-talk" hidden>The NIST list is a good one to learn by heart because it is short and practical. Valid and reliable means the system does what it should, again and again. Safe means it does not put people in danger. Secure and resilient means it resists attacks and recovers from problems. Accountable and transparent means someone owns it and people can find out how it is used. Explainable and interpretable means people can understand why it gave an answer. Privacy enhanced means personal data is protected. Fair with harmful bias managed means it does not treat groups of people unfairly.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Characteristic</th><th>In plain words</th><th>One piece of evidence</th></tr></thead><tbody><tr><td>Valid and reliable</td><td>It works, again and again</td><td>Accuracy on fresh test data</td></tr><tr><td>Safe</td><td>It does not endanger people</td><td>Hazard analysis, safe fallbacks</td></tr><tr><td>Secure and resilient</td><td>It resists attacks and recovers</td><td>Threat model, red team report</td></tr><tr><td>Accountable and transparent</td><td>Someone owns it, people can see how it is used</td><td>Owner in the inventory, user notice</td></tr><tr><td>Explainable and interpretable</td><td>People understand its answers</td><td>Reasons shown with each decision</td></tr><tr><td>Privacy enhanced</td><td>Personal data is protected</td><td>Data minimisation, retention limits</td></tr><tr><td>Fair with harmful bias managed</td><td>No unfair treatment of groups</td><td>Error rates compared across groups</td></tr></tbody></table></div>
+<div class="cvz" data-viz="asprinciple"></div>
+<div class="cv-code" data-k="check"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-principles/check.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 check.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tension" data-l="tension" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>When principles pull against each other</h2>
+<div class="vt-talk" hidden>Principles sometimes conflict. Collecting more data about age or gender can help you check fairness, but it reduces privacy. A simpler model is easier to explain but may be less accurate. Showing users exactly how a fraud model works helps transparency but also helps fraudsters. There is no formula that solves this. Good teams write down the trade off, who decided, and why, so it can be reviewed later. The EU’s 2026 Digital Omnibus even added a legal basis for using sensitive data carefully for bias detection, which shows how real this tension is.</div>
+<div class="vs"><div class="vs-h">Common trade offs</div><div class="tw"><table class="cvt "><thead><tr><th>Pulling one way</th><th>Pulling the other way</th><th>A sensible middle</th></tr></thead><tbody><tr><td>Fairness checks need group data</td><td>Privacy says collect less</td><td>Collect only for testing, protect it, delete it after</td></tr><tr><td>Accuracy from a complex model</td><td>Explainability from a simple one</td><td>Use explanation tools, or a simple model where stakes are high</td></tr><tr><td>Transparency to users</td><td>Security against gaming</td><td>Explain the main factors, not the exact thresholds</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Write the trade off down and name who decided.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>A principle with no owner and no evidence is only a poster on the wall.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="practice" data-l="practice" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>From principles to practice</h2>
+<div class="vt-talk" hidden>Turning principles into practice follows the same steps everywhere. Write a short AI policy. Keep an inventory of every AI system with an owner. For each system, set measurable rules, such as a maximum fairness gap, and test against them before launch and on a schedule after. Give people affected by the system a way to complain and to reach a human. Train staff, which the EU AI Act has required since 2 February 2025 under its AI literacy duty. And report regularly to leaders.</div>
+<div class="cv-code" data-k="policy"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-principles/policy.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 policy.py</code>.</span></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>AI policy</td><td>States the principles and who must follow them</td><td>Leadership and governance</td></tr><tr><td>Inventory</td><td>Every AI system with owner and risk level</td><td>Governance team</td></tr><tr><td>Launch checklist</td><td>Measurable rules each system must pass</td><td>Release process</td></tr><tr><td>Appeal route</td><td>A person can review a decision</td><td>Customer service</td></tr><tr><td>AI literacy training</td><td>Staff understand what AI can and cannot do</td><td>HR and team leads</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can name the values: fair, safe, private, transparent, accountable. A student maps them across frameworks. A professional turns them into measurable launch checks with owners. An expert designs governance programs and handles hard trade offs with lawyers and affected communities.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>AI should be fair, safe, private, understandable, and someone should be in charge of it.</p></div><div class="ld-p" data-ld="college" hidden><p>OECD, UNESCO, EU HLEG, NIST and India’s guidelines say similar things in different words.</p></div><div class="ld-p" data-ld="masters" hidden><p>Measurable checks, owners, evidence, appeal routes and AI literacy training.</p></div><div class="ld-p" data-ld="research" hidden><p>Trade off decisions, participation of affected groups, and policy work across countries.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the values.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Turn them into checks.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead responsible AI programs.</div></div></div>
+<details class="deep"><summary>Going deeper: principles versus law</summary><div class="deep-b"><p>Principles are voluntary. Laws such as the EU AI Act turn some of them into duties with fines. A good program uses principles for everything and law as the minimum.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Principles</b>: agreed values like fairness, transparency, privacy, safety and accountability.</li><li><b>Sources</b>: OECD 2019 and 2024, UNESCO 2021, EU HLEG 2019, NIST AI RMF 2023, NITI Aayog 2021, India guidelines 2025.</li><li><b>NIST seven</b>: valid and reliable, safe, secure and resilient, accountable and transparent, explainable, privacy enhanced, fair.</li><li><b>Trade offs</b>: write them down with who decided.</li><li><b>Practice</b>: policy, inventory, measurable checks, appeal routes, AI literacy.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: threat modelling an AI system.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: find gaps and check rules.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-principles/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-principles/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-threats.html" data-topic="as-threats"><small>Previous topic</small><b>Threat landscape</b></a><a class="next" href="./as-threatmodel.html" data-topic="as-threatmodel"><small>Next topic</small><b>Threat modelling</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-principles", "topic": "as-principles", "subject": "ai-security", "title": "Responsible AI principles: from values to checks", "codes": {"check": {"src": "# A responsible AI checklist for a loan approval model, scored against the seven NIST characteristics\nNIST = [\"valid and reliable\", \"safe\", \"secure and resilient\", \"accountable and transparent\",\n        \"explainable and interpretable\", \"privacy enhanced\", \"fair with harmful bias managed\"]\n\nevidence = {\n    \"valid and reliable\": \"accuracy measured on new data\",\n    \"secure and resilient\": \"pen test and rate limits\",\n    \"fair with harmful bias managed\": \"approval rates compared across groups\",\n    \"explainable and interpretable\": \"top reasons shown to each applicant\",\n}\nfor c in NIST:\n    print((\"OK  \" if c in evidence else \"GAP \") + c + (\": \" + evidence[c] if c in evidence else \"\"))\nprint(f\"{len(evidence)} of {len(NIST)} characteristics have evidence\")", "stdin": "", "out": "OK  valid and reliable: accuracy measured on new data\nGAP safe\nOK  secure and resilient: pen test and rate limits\nGAP accountable and transparent\nOK  explainable and interpretable: top reasons shown to each applicant\nGAP privacy enhanced\nOK  fair with harmful bias managed: approval rates compared across groups\n4 of 7 characteristics have evidence"}, "compare": {"src": "# The same ideas appear in every framework, under different names\nframeworks = {\n    \"OECD 2019/2024\": {\"fairness\", \"transparency\", \"robustness\", \"accountability\", \"human rights\"},\n    \"EU HLEG 2019\": {\"human oversight\", \"robustness\", \"privacy\", \"transparency\", \"fairness\", \"wellbeing\", \"accountability\"},\n    \"NIST AI RMF 2023\": {\"reliability\", \"safety\", \"robustness\", \"accountability\", \"transparency\", \"privacy\", \"fairness\"},\n}\ncommon = set.intersection(*frameworks.values())\nprint(\"in all three:\", sorted(common))\nfor name, ideas in frameworks.items():\n    print(f\"{name:17s} only here: {sorted(ideas - common)}\")", "stdin": "", "out": "in all three: ['accountability', 'fairness', 'robustness', 'transparency']\nOECD 2019/2024    only here: ['human rights']\nEU HLEG 2019      only here: ['human oversight', 'privacy', 'wellbeing']\nNIST AI RMF 2023  only here: ['privacy', 'reliability', 'safety']"}, "policy": {"src": "# Turn principles into rules a team can check before launch\nrules = [\n    (\"fairness\", \"approval gap between any two groups is below 5 points\", lambda m: m[\"gap\"] < 5),\n    (\"transparency\", \"users are told they are talking to AI\", lambda m: m[\"disclosed\"]),\n    (\"human oversight\", \"a person reviews every rejection on request\", lambda m: m[\"appeal\"]),\n    (\"privacy\", \"no personal data kept longer than 90 days\", lambda m: m[\"keep_days\"] <= 90),\n]\nmodel = {\"gap\": 7.5, \"disclosed\": True, \"appeal\": True, \"keep_days\": 365}\nfor name, text, test in rules:\n    print((\"PASS \" if test(model) else \"FAIL \") + f\"{name:15s} {text}\")", "stdin": "", "out": "FAIL fairness        approval gap between any two groups is below 5 points\nPASS transparency    users are told they are talking to AI\nPASS human oversight a person reviews every rejection on request\nFAIL privacy         no personal data kept longer than 90 days"}}, "quiz": [{"lv": "e", "q": "Responsible AI principles are", "o": ["Laws with fines", "Agreed values that AI systems should respect", "Programming languages", "Model sizes"], "a": 1, "hint": "Values.", "why": "They become useful when turned into checks."}, {"lv": "e", "q": "Which is a NIST trustworthy characteristic?", "o": ["Cheap", "Privacy enhanced", "Fast", "Colourful"], "a": 1, "hint": "Seven of them.", "why": "Privacy enhanced is one."}, {"lv": "e", "q": "How many member states adopted the UNESCO Recommendation?", "o": ["10", "193", "27", "50"], "a": 1, "hint": "All of them.", "why": "November 2021."}, {"lv": "m", "q": "Why can fairness and privacy conflict?", "o": ["They never do", "Checking fairness needs group data that privacy says to minimise", "Fairness is illegal", "Privacy needs more data"], "a": 1, "hint": "Group data.", "why": "Collect for testing only, protect and delete."}, {"lv": "m", "q": "Since 2 February 2025 the EU AI Act requires", "o": ["Bigger models", "AI literacy for staff of providers and deployers", "Open source only", "No AI"], "a": 1, "hint": "Article 4.", "why": "Staff must understand AI well enough."}, {"lv": "m", "q": "A principle with no owner and no evidence is", "o": ["Strong", "Only a poster on the wall", "A law", "A model"], "a": 1, "hint": "Practice matters.", "why": "Give every check an owner."}, {"lv": "m", "q": "The OECD AI Principles were updated in", "o": ["2010", "May 2024", "2030", "Never"], "a": 1, "hint": "Recent.", "why": "First adopted May 2019."}, {"lv": "h", "q": "Which pair shows accuracy versus explainability?", "o": ["Big font against small font", "A complex model against a simple one", "Cloud against laptop", "Python against Java"], "a": 1, "hint": "Complexity.", "why": "Explanation tools can help."}, {"lv": "h", "q": "India’s AI Governance Guidelines (November 2025) are built on", "o": ["Seven sutras", "One law with fines", "Ten commandments", "No principles"], "a": 0, "hint": "Short guiding principles.", "why": "They favour light touch rules."}, {"lv": "h", "q": "The EU HLEG guidelines (2019) list how many requirements?", "o": ["3", "7", "12", "20"], "a": 1, "hint": "Same as NIST’s count.", "why": "Human oversight is the first."}, {"lv": "x", "q": "Interview: how would you put responsible AI principles into practice at a company?", "o": ["Print a poster", "Adopt one framework, write a policy, keep an inventory with owners, set measurable launch checks, test before and after launch, give users appeal routes, train staff, and report to leadership", "Hire one ethicist and stop", "Ban AI"], "a": 1, "hint": "Values to checks.", "why": "Evidence is what auditors ask for."}], "calc": [{"lv": "e", "q": "A system has evidence for 4 of 7 NIST characteristics. How many gaps?", "ans": "3", "hint": "Subtract.", "steps": ["7 total.", "Minus 4.", "<span class=\"eq\">3 gaps<\/span>"]}, {"lv": "e", "q": "What percent of the 7 is covered with 4? Give 1 decimal.", "ans": "57.1", "hint": "Covered over total.", "steps": ["4 / 7 = 0.5714.", "&times; 100.", "<span class=\"eq\">57.1 percent<\/span>"], "tol": 0.05}, {"lv": "m", "q": "Approval rates are 68 percent for one group and 60.5 percent for another. What is the gap in points?", "ans": "7.5", "hint": "Subtract.", "steps": ["68 - 60.5.", "= 7.5.", "<span class=\"eq\">7.5 points<\/span>"]}, {"lv": "m", "q": "A rule allows a gap below 5 points. By how many points does 7.5 miss it?", "ans": "2.5", "hint": "Subtract.", "steps": ["7.5 - 5.", "= 2.5.", "<span class=\"eq\">2.5 points over<\/span>"]}, {"lv": "h", "q": "Data is kept 365 days but the rule says 90. How many days too long?", "ans": "275", "hint": "Subtract.", "steps": ["365 - 90.", "= 275.", "<span class=\"eq\">275 days<\/span>"]}, {"lv": "h", "q": "A company has 40 AI systems. 70 percent have an owner. How many have none?", "ans": "12", "hint": "30 percent have none.", "steps": ["100 - 70 = 30 percent.", "40 &times; 0.3.", "<span class=\"eq\">12 systems<\/span>"]}], "assign": [{"id": "gaps", "lv": "e", "title": "List the gaps", "task": "<p>Write <code>gaps(required, evidence)<\/code>. required is a list of names and evidence is a dict from name to text. Return the required names with no evidence, in order.<\/p>", "starter": "def gaps(required, evidence):\n    # your code here\n    pass\n", "tests": [{"call": "gaps([\"a\", \"b\", \"c\"], {\"b\": \"x\"})", "want": ["a", "c"]}, {"call": "gaps([\"a\"], {\"a\": \"y\"})", "want": []}, {"call": "gaps([], {})", "want": []}], "solution": "def gaps(required, evidence):\n    return [r for r in required if r not in evidence]\n", "hint": "One list comprehension.", "why": "<p>Gap lists are the start of every audit.<\/p>"}, {"id": "passfail", "lv": "m", "title": "Check a fairness and retention policy", "task": "<p>Write <code>policy_fails(gap, keep_days, max_gap, max_days)<\/code>. Return a list of the failed rule names in this order: \"fairness\" if gap is not below max_gap, \"retention\" if keep_days is above max_days.<\/p>", "starter": "def policy_fails(gap, keep_days, max_gap, max_days):\n    # your code here\n    pass\n", "tests": [{"call": "policy_fails(7.5, 365, 5, 90)", "want": ["fairness", "retention"]}, {"call": "policy_fails(2, 30, 5, 90)", "want": []}, {"call": "policy_fails(5, 90, 5, 90)", "want": ["fairness"]}], "solution": "def policy_fails(gap, keep_days, max_gap, max_days):\n    out = []\n    if not gap < max_gap:\n        out.append(\"fairness\")\n    if keep_days > max_days:\n        out.append(\"retention\")\n    return out\n", "hint": "Note \"below\" means strictly less than.", "why": "<p>Measurable rules make principles testable.<\/p>"}], "must": [["What principles are", "Agreed values: fairness, transparency, privacy, safety, accountability, human oversight. Useful only as checks with owners."], ["Sources", "OECD (2019, 2024), UNESCO (2021, 193 states), EU HLEG (2019, 7 requirements), NIST AI RMF (2023, 7 characteristics), NITI Aayog (2021), India AI Governance Guidelines (Nov 2025, seven sutras)."], ["NIST seven", "Valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy enhanced, fair with harmful bias managed."], ["Trade offs", "Fairness against privacy, accuracy against explainability, transparency against gaming. Record who decided and why."], ["Practice", "Policy, inventory with owners, measurable launch checks, appeals, AI literacy (EU AI Act Article 4 since 2 Feb 2025)."]], "summary": "<p>Principles say what good looks like. They only protect people when each one becomes a measurable check with an owner and evidence.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"check": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.NIST": "['valid and reliable', 'safe', 'secure and resilient', 'accountable and transparent', '..."}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.evidence": "{'valid and reliable': 'accuracy measured on new data', 'secure and resilient': 'pen te..."}}, {"l": 12, "ev": "line", "d": {"G.c": "'valid and reliable'"}}, {"l": 11, "ev": "line", "o": "OK  valid and reliable: accuracy measured on new data\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'safe'"}}, {"l": 11, "ev": "line", "o": "GAP safe\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'secure and resilient'"}}, {"l": 11, "ev": "line", "o": "OK  secure and resilient: pen test and rate limits\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'accountable and transparent'"}}, {"l": 11, "ev": "line", "o": "GAP accountable and transparent\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'explainable and interpretable'"}}, {"l": 11, "ev": "line", "o": "OK  explainable and interpretable: top reasons shown to each applicant\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'privacy enhanced'"}}, {"l": 11, "ev": "line", "o": "GAP privacy enhanced\n"}, {"l": 12, "ev": "line", "d": {"G.c": "'fair with harmful bias managed'"}}, {"l": 11, "ev": "line", "o": "OK  fair with harmful bias managed: approval rates compared across groups\n"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "o": "4 of 7 characteristics have evidence\n"}], "tail": "", "err": null, "cut": false}, "compare": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.frameworks": "{'OECD 2019/2024': {'human rights', 'robustness', 'fairness', 'accountability', 'transp..."}}, {"l": 8, "ev": "line", "d": {"G.common": "{'robustness', 'accountability', 'transparency', 'fairness'}"}}, {"l": 9, "ev": "line", "o": "in all three: ['accountability', 'fairness', 'robustness', 'transparency']\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'OECD 2019/2024'", "G.ideas": "{'human rights', 'robustness', 'fairness', 'accountability', 'transparency'}"}}, {"l": 9, "ev": "line", "o": "OECD 2019/2024    only here: ['human rights']\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'EU HLEG 2019'", "G.ideas": "{'robustness', 'wellbeing', 'transparency', 'fairness', 'human oversight', 'accountabil..."}}, {"l": 9, "ev": "line", "o": "EU HLEG 2019      only here: ['human oversight', 'privacy', 'wellbeing']\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'NIST AI RMF 2023'", "G.ideas": "{'reliability', 'robustness', 'fairness', 'safety', 'accountability', 'transparency', '..."}}, {"l": 9, "ev": "line", "o": "NIST AI RMF 2023  only here: ['privacy', 'reliability', 'safety']\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "policy": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.rules": "[('fairness', 'approval gap between any two groups is below 5 points', <function <lambd..."}}, {"l": 9, "ev": "line", "d": {"G.model": "{'gap': 7.5, 'disclosed': True, 'appeal': True, 'keep_days': 365}"}}, {"l": 10, "ev": "line", "d": {"G.name": "'fairness'", "G.text": "'approval gap between any two groups is below 5 points'", "G.test": "<function <lambda>>"}}, {"l": 3, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.m": "{'gap': 7.5, 'disclosed': True, 'appeal': True, 'keep_days': 365}"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.m": null}, "o": "FAIL fairness        approval gap between any two groups is below 5 points\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'transparency'", "G.text": "'users are told they are talking to AI'"}}, {"l": 4, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.m": "{'gap': 7.5, 'disclosed': True, 'appeal': True, 'keep_days': 365}"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.m": null}, "o": "PASS transparency    users are told they are talking to AI\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'human oversight'", "G.text": "'a person reviews every rejection on request'"}}, {"l": 5, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.m": "{'gap': 7.5, 'disclosed': True, 'appeal': True, 'keep_days': 365}"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.m": null}, "o": "PASS human oversight a person reviews every rejection on request\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'privacy'", "G.text": "'no personal data kept longer than 90 days'"}}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.m": "{'gap': 7.5, 'disclosed': True, 'appeal': True, 'keep_days': 365}"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.m": null}, "o": "FAIL privacy         no personal data kept longer than 90 days\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -89,8 +89,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -577,6 +577,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'ai-security',
+      title: 'AI Security and Responsible AI',
+      emoji: '🛡️',
+      color: '#be123c',
+      layout: 'path',
+      blurb: 'Keep AI systems safe, fair and lawful in six sections: the AI threat landscape, defending LLM apps and agents against prompt injection and data leaks, securing machine learning models and their supply chain, fairness, explainability and content provenance, model risk management with NIST AI RMF, ISO/IEC 42001 and the EU AI Act, and testing and running AI safely.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real incidents from the news, and then goes all the way to the level of an AI security engineer or AI governance lead. This subject is about defence: each attack is named in plain words, and the chapter goes deep on how to prevent it, spot it, govern it and test for it safely in your own sandbox. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Every program runs in your browser with real Python on made up data, can be stepped through line by line and downloaded. Laws and standards are checked against official and expert sources up to December 2026. It pairs with the Cybersecurity, Ethical Hacking (Defence) and Generative AI subjects, and chapters link to them instead of repeating them.',
+      tags: ['Prompt injection defence', 'OWASP LLM Top 10', 'Agent security', 'Adversarial ML', 'Data poisoning', 'Differential privacy', 'AI supply chain', 'Fairness', 'Explainability', 'Deepfakes and C2PA', 'Model risk', 'NIST AI RMF', 'ISO/IEC 42001', 'EU AI Act', 'MITRE ATLAS', 'AI red teaming'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What AI security and responsible AI are, the AI threat landscape, responsible AI principles and threat modelling an AI system.',
+          intro: 'Start here. You learn why AI systems fail in new ways, meet the real incidents that shaped the field, learn the principles every responsible AI program follows, and draw a threat model of an AI app with MITRE ATLAS.' },
+        { id: 'llm', title: 'LLM and agent security', blurb: 'Prompt injection defence, jailbreaks and content safety, data leakage and system prompts, safe output handling and RAG security, agent and tool security, and runaway cost.',
+          intro: 'Defend apps built on large language models. Every chapter maps to the OWASP Top 10 for LLM applications or for agentic applications and builds the defences layer by layer.' },
+        { id: 'ml', title: 'Securing ML models', blurb: 'Adversarial examples and robustness, data poisoning and backdoors, privacy attacks and differential privacy, model extraction and IP protection, and the AI supply chain.',
+          intro: 'Protect the model itself. You see how small changes fool a classifier, how poisoned data plants hidden behaviour, how models can leak their training data, and how to defend each one with robust training, data checks, differential privacy and signed models.' },
+        { id: 'resp', title: 'Responsible AI', blurb: 'Fairness and bias metrics, explainability with SHAP and LIME, model cards and documentation, deepfakes, watermarks and content provenance, and human oversight.',
+          intro: 'Make AI fair, understandable and honest. Measure bias with real formulas, explain single predictions, document models so others can trust them, label synthetic media and keep people in charge.' },
+        { id: 'gov', title: 'Governance, risk and law', blurb: 'Model risk management, the NIST AI Risk Management Framework, ISO/IEC 42001, the EU AI Act, AI laws around the world and AI impact assessments.',
+          intro: 'Run AI like a regulated business. Learn model risk management, the main frameworks and standards, what the EU AI Act asks of whom and when, the laws of India, the US, China and others, and how to write an impact assessment.' },
+        { id: 'ops', title: 'Testing and operations', blurb: 'AI red teaming in authorised sandboxes, safety evaluation, monitoring and AI incident response, the secure AI development lifecycle, and careers with revision.',
+          intro: 'Prove it is safe and keep it safe. Plan an authorised red team exercise, build safety eval sets, watch AI systems in production, respond to AI incidents, and bring it all together for interviews and certifications.' }
+      ],
+      modules: asFoundModules().concat(asLlmModules(), asMlModules(), asRespModules(), asGovModules(), asOpsModules())
     },
     {
       id: 'ai',
@@ -13178,3 +13203,103 @@ function gaProdModules() {
   ];
 }
 /* ===== end of ga-prod-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/aisec-build/build.py */
+function asLlmModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/aisec-build/build.py */
+function asMlModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/aisec-build/build.py */
+function asRespModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/aisec-build/build.py */
+function asGovModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/aisec-build/build.py */
+function asOpsModules() { return []; }
+
+/* ===== as-found-build: AI Security and Responsible AI chapters. Generated by tools/aisec-build/build.py, edit the topic files instead. ===== */
+function asFoundModules() {
+  return [
+    { id: "as-f1", title: "Why AI needs its own security", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What AI security and responsible AI are, and the threats across the life of a model.", topics: [
+      { id: "as-intro", title: "What AI security and responsible AI are", emoji: "1.1", page: "content/ai-security/as-intro.html",
+        summary: "Why AI needs both security and responsibility, with real incidents and the CIA triad.",
+        keywords: ["AI security", "responsible AI", "AI incidents", "CIA triad", "risk"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What AI security and responsible AI are", emoji: "", group: "Lesson", keywords: ["AI security", "responsible AI", "trustworthy AI", "AI safety", "defence", "overview"] },
+        { id: "different", title: "Why AI fails in new ways", emoji: "", group: "Lesson", keywords: ["machine learning risk", "learned rules", "non determinism", "attack surface", "LLM", "data dependence"] },
+        { id: "incidents", title: "Real incidents that shaped the field", emoji: "", group: "Lesson", keywords: ["Tay", "COMPAS", "Amazon recruiting", "stop sign stickers", "Dutch benefits scandal", "Air Canada", "Arup deepfake", "AI incidents"] },
+        { id: "cia", title: "The CIA triad for AI", emoji: "", group: "Lesson", keywords: ["CIA triad", "confidentiality", "integrity", "availability", "fairness", "accountability"] },
+        { id: "who", title: "Who does this work", emoji: "", group: "Lesson", keywords: ["AI security engineer", "AI red team", "AI governance", "responsible AI lead", "compliance", "roles"] },
+        { id: "risk", title: "Thinking in risk", emoji: "", group: "Lesson", keywords: ["risk score", "likelihood", "impact", "risk register", "controls", "inventory"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "NIST AI 100-2", "evasion", "poisoning", "privacy", "misuse"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-threats", title: "The AI threat landscape: attacks across the life of a model", emoji: "1.2", page: "content/ai-security/as-threats.html",
+        summary: "The four attack families, MITRE ATLAS and the OWASP lists, across the life of a model.",
+        keywords: ["threat landscape", "MITRE ATLAS", "evasion", "poisoning", "OWASP"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "map", title: "The life of a model and where it can be attacked", emoji: "", group: "Lesson", keywords: ["AI lifecycle", "attack surface", "data collection", "training", "deployment", "inference"] },
+        { id: "families", title: "The four attack families", emoji: "", group: "Lesson", keywords: ["NIST AI 100-2", "evasion", "poisoning", "privacy attack", "misuse", "taxonomy"] },
+        { id: "knowledge", title: "What the attacker knows: white, gray and black box", emoji: "", group: "Lesson", keywords: ["white box", "black box", "gray box", "threat actor", "attacker knowledge", "query access"] },
+        { id: "atlas", title: "MITRE ATLAS: a map of real attacks on AI", emoji: "", group: "Lesson", keywords: ["MITRE ATLAS", "tactics", "techniques", "mitigations", "case studies", "ML Model Access", "ML Attack Staging", "ATT&CK"] },
+        { id: "owasp", title: "The OWASP lists for AI", emoji: "", group: "Lesson", keywords: ["OWASP ML Top 10", "OWASP LLM Top 10", "OWASP Agentic Top 10", "checklist", "security review"] },
+        { id: "real", title: "Classic IT attacks still hit AI", emoji: "", group: "Lesson", keywords: ["supply chain", "torchtriton", "dependency confusion", "ShadowRay", "Ray", "patching", "exposed clusters"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "threat intelligence"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "as-f2", title: "Principles and threat models", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The values responsible AI rests on, and how to draw what could go wrong.", topics: [
+      { id: "as-principles", title: "Responsible AI principles: from values to checks", emoji: "2.1", page: "content/ai-security/as-principles.html",
+        summary: "Responsible AI principles and the seven NIST characteristics, turned into checks.",
+        keywords: ["responsible AI", "OECD", "UNESCO", "NIST characteristics", "AI policy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why principles come first", emoji: "", group: "Lesson", keywords: ["responsible AI principles", "values", "ethics", "governance", "trustworthy AI"] },
+        { id: "frameworks", title: "The main principle sets", emoji: "", group: "Lesson", keywords: ["OECD AI Principles", "UNESCO Recommendation", "EU HLEG", "NIST AI RMF", "NITI Aayog", "India AI Governance Guidelines", "seven sutras"] },
+        { id: "seven", title: "The seven NIST characteristics in plain words", emoji: "", group: "Lesson", keywords: ["valid and reliable", "safe", "secure and resilient", "accountable", "transparent", "explainable", "privacy enhanced", "fair", "harmful bias"] },
+        { id: "tension", title: "When principles pull against each other", emoji: "", group: "Lesson", keywords: ["trade off", "fairness versus privacy", "accuracy versus explainability", "transparency versus security"] },
+        { id: "practice", title: "From principles to practice", emoji: "", group: "Lesson", keywords: ["AI policy", "inventory", "launch checklist", "appeal", "AI literacy", "evidence"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "principles versus law"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "as-threatmodel", title: "Threat modelling AI systems: STRIDE, trust boundaries and ATLAS", emoji: "2.2", page: "content/ai-security/as-threatmodel.html",
+        summary: "Draw an AI system, mark trust boundaries, apply STRIDE and AI lists, then rank and own threats.",
+        keywords: ["threat modelling", "STRIDE", "trust boundary", "ATLAS", "SAIF"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a threat model is", emoji: "", group: "Lesson", keywords: ["threat model", "four questions", "Adam Shostack", "design review", "secure by design"] },
+        { id: "draw", title: "Draw the system: data flows and trust boundaries", emoji: "", group: "Lesson", keywords: ["data flow diagram", "trust boundary", "DFD", "zones", "external content", "indirect input"] },
+        { id: "stride", title: "STRIDE for AI systems", emoji: "", group: "Lesson", keywords: ["STRIDE", "spoofing", "tampering", "repudiation", "information disclosure", "denial of service", "elevation of privilege"] },
+        { id: "ai", title: "Add AI specific checklists", emoji: "", group: "Lesson", keywords: ["MITRE ATLAS mapping", "OWASP LLM", "SAIF", "Secure AI Framework", "responsible AI questions"] },
+        { id: "rank", title: "Rank, own and track", emoji: "", group: "Lesson", keywords: ["risk ranking", "owner", "accepted risk", "Threat Dragon", "Microsoft Threat Modeling Tool", "living threat model"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "attack tree"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of as-found-build ===== */

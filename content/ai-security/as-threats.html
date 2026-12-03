@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI threat landscape: attacks across the life of a model · AI Security and Responsible AI</title>
+<meta name="description" content="AI threat landscape, AI lifecycle, NIST AI 100-2, evasion, poisoning, privacy attacks, misuse, white box, black box, MITRE ATLAS, OWASP ML Top 10, OWASP LLM Top 10, OWASP Agentic Top 10, torchtriton, ShadowRay, attack surface">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=found">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=found" target="_top">AI Security and Responsible AI</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why AI needs its own security</span><span>›</span><span>Threat landscape</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Foundations</div>
+    <h1>The AI threat landscape: attacks across the life of a model</h1>
+    <p class="lead">Where AI systems can be attacked from data to deployment, the four attack families of NIST AI 100-2, attacker knowledge, MITRE ATLAS, the OWASP lists for AI, and why classic IT attacks still matter.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-threats" data-topic="cheatsheet" data-h="as-threats">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#map" data-l="map"><span class="n">1</span><span class="t">The life of a model and where it can be attacked</span></a></li><li><a href="#families" data-l="families"><span class="n">2</span><span class="t">The four attack families</span></a></li><li><a href="#knowledge" data-l="knowledge"><span class="n">3</span><span class="t">What the attacker knows: white, gray and black box</span></a></li><li><a href="#atlas" data-l="atlas"><span class="n">4</span><span class="t">MITRE ATLAS: a map of real attacks on AI</span></a></li><li><a href="#owasp" data-l="owasp"><span class="n">5</span><span class="t">The OWASP lists for AI</span></a></li><li><a href="#real" data-l="real"><span class="n">6</span><span class="t">Classic IT attacks still hit AI</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="map" data-l="map" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>The life of a model and where it can be attacked</h2>
+<div class="vt-talk" hidden>Every AI system goes through the same life. People collect data, train a model on it, package the model and share it, deploy it inside an app, and then the app answers real users. An attacker can step in at each stage. Bad data can be slipped in during collection. Training code or packages can be tampered with. A shared model file can carry hidden code. And when the model answers users, carefully crafted inputs can fool it, pull secrets out of it, or turn it to harmful uses. Defenders guard every stage, not just the last one.</div>
+<div class="cvz" data-viz="asfamily"></div>
+<div class="cv-code" data-k="lifecycle"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-threats/lifecycle.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lifecycle.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: a food factory</div><p>Food can be spoiled at the farm, in the factory, in the truck or on the shop shelf. A safe food company checks every stage, not only the shop. AI is the same: data, training, packaging, deployment and use.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="families" data-l="families" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>The four attack families</h2>
+<div class="vt-talk" hidden>NIST, the American standards body, published a report called AI 100-2 in March 2025 that sorts attacks on AI into four families. Evasion means inputs that fool a model that is already trained, such as stickers on a road sign. Poisoning means planting bad data or code during training, so the model learns a wrong or hidden rule. Privacy attacks try to learn secrets, such as whether a person’s record was in the training data, or to copy the model. Misuse means turning a generative model to harmful purposes, which includes prompt injection. Each family has its own chapter in this subject with the defences.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Family</th><th>When</th><th>In plain words</th><th>Main defences</th></tr></thead><tbody><tr><td>Evasion</td><td>After training, at use</td><td>Inputs crafted to fool the model</td><td>Robust training, input checks, second opinions</td></tr><tr><td>Poisoning</td><td>During data collection and training</td><td>Bad data or code teaches a wrong or hidden rule</td><td>Data provenance, cleaning, signed pipelines</td></tr><tr><td>Privacy</td><td>At use</td><td>Learning secrets about data or the model</td><td>Differential privacy, query limits, output filters</td></tr><tr><td>Misuse</td><td>At use, for generative AI</td><td>Steering the model to harmful output or actions</td><td>Guardrails, least privilege, monitoring</td></tr></tbody></table></div>
+<div class="as-risk"><b>What is at risk</b><div>An undefended model can be fooled into wrong decisions, taught hidden rules, made to reveal private training data, copied by a competitor, or steered to produce harmful content and actions.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="knowledge" data-l="knowledge" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>What the attacker knows: white, gray and black box</h2>
+<div class="vt-talk" hidden>Security people describe an attacker by what they know. A white box attacker knows everything, including the model’s weights. A black box attacker can only send inputs and read outputs, like any normal user. A gray box attacker is in between, for example knowing the training data but not the weights. Black box attacks are the most common in real life, because public AI services can be queried by anyone. That is why rate limits and monitoring of queries matter so much.</div>
+<div class="cv-code" data-k="knowledge"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-threats/knowledge.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 knowledge.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Keeping weights secret helps, but it is not enough. Many attacks only need the ability to ask lots of questions.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="atlas" data-l="atlas" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>MITRE ATLAS: a map of real attacks on AI</h2>
+<div class="vt-talk" hidden>MITRE ATT&CK is the famous map of how real attackers behave against normal IT. MITRE ATLAS is its sister for AI. It lists tactics, which are the attacker’s goals at each stage, and techniques, which are the ways they reach them, each linked to real case studies and mitigations. Version 5.1.0 from November 2025 has 16 tactics, 84 techniques, 32 mitigations and 42 case studies. Two tactics exist only for AI: ML Model Access, which is about getting to the model, and ML Attack Staging, which is about preparing an attack on it. Defenders use ATLAS to check that each likely technique has a mitigation and a detection.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>ATLAS idea</th><th>What it means</th><th>How defenders use it</th></tr></thead><tbody><tr><td>Tactic</td><td>The attacker’s goal at a stage</td><td>Group your defences by goal</td></tr><tr><td>Technique</td><td>A way to reach that goal</td><td>Check you have a detection for each likely one</td></tr><tr><td>Mitigation</td><td>A defence linked to techniques</td><td>Pick controls that cover many techniques</td></tr><tr><td>Case study</td><td>A real or researched incident</td><td>Learn from what happened to others</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>ATT&amp;CK and defensive frameworks</b><span>The Ethical Hacking (Defence) subject explains ATT&amp;CK, D3FEND and the kill chain. ATLAS uses the same layout for AI.</span></div><a class="ck-nb-a" href="../../subject.html?s=ethical-hacking&amp;t=eh-frameworks" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="owasp" data-l="owasp" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>The OWASP lists for AI</h2>
+<div class="vt-talk" hidden>OWASP is a non profit that publishes famous checklists. It now has three for AI. The Machine Learning Security Top 10 from 2023 covers attacks on classic models. The Top 10 for LLM Applications 2025 covers apps built on large language models, with prompt injection at number one. The Top 10 for Agentic Applications, released in December 2025, covers AI agents that plan and use tools, with agent goal hijack at number one. You will use these lists as checklists in security reviews throughout this subject.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>List</th><th>Year</th><th>Number one risk</th><th>Covered in</th></tr></thead><tbody><tr><td>OWASP ML Security Top 10</td><td>2023</td><td>Input manipulation</td><td>Securing ML models</td></tr><tr><td>OWASP Top 10 for LLM Applications</td><td>2025</td><td>Prompt injection</td><td>LLM and agent security</td></tr><tr><td>OWASP Top 10 for Agentic Applications</td><td>2026</td><td>Agent goal hijack</td><td>LLM and agent security</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Guardrails and the OWASP LLM Top 10</b><span>The Generative AI subject lists all ten LLM risks with a first look at guardrails. This subject goes deeper on each.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-guard" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Classic IT attacks still hit AI</h2>
+<div class="vt-talk" hidden>Many real AI incidents were plain old IT attacks. In December 2022 a fake package called torchtriton was uploaded to the public Python package index, and people who installed the PyTorch nightly build between 25 and 30 December got it, because the package manager preferred the public copy over PyTorch’s own. In March 2024 security firm Oligo reported a campaign it called ShadowRay, in which attackers used AI computing clusters running the Ray framework that had been left open on the internet. So an AI defender also needs the basics: patching, access control, network rules and checking every package.</div>
+<div class="cv-code" data-k="surface"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-threats/surface.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 surface.py</code>.</span></div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Pin and verify packages</td><td>Install only known versions from known sources</td><td>Build pipeline</td></tr><tr><td>Private package index</td><td>Stop public look alike packages winning</td><td>Developer machines and CI</td></tr><tr><td>Do not expose AI clusters</td><td>Keep training and serving dashboards off the open internet</td><td>Network rules</td></tr><tr><td>Least privilege</td><td>Each service gets only the access it needs</td><td>Cloud accounts</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows AI can be attacked at many stages. A student names the four families and the OWASP lists. A professional maps a real system against ATLAS and checks that each technique has a defence and a detection. An expert follows new research and helps write these frameworks.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Data, training, packaging, deployment and use can each be attacked.</p></div><div class="ld-p" data-ld="college" hidden><p>Evasion, poisoning, privacy and misuse. White, gray and black box attackers.</p></div><div class="ld-p" data-ld="masters" hidden><p>ATLAS mapping, OWASP reviews and classic IT hygiene for AI platforms.</p></div><div class="ld-p" data-ld="research" hidden><p>Threat intelligence for AI, new attack research and framework design.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the families.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Map a system to ATLAS.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead AI threat intelligence.</div></div></div>
+<details class="deep"><summary>Going deeper: why black box attacks are enough</summary><div class="deep-b"><p>Research since 2016 has shown that many attacks can be done with queries alone, for example training a copy of a model from its answers. So the public API is the main door. Limit how fast and how much anyone can ask, and watch for unusual query patterns.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Lifecycle</b>: collect data, train, package, deploy, answer users. Each stage can be attacked.</li><li><b>Four families</b> (NIST AI 100-2, March 2025): evasion, poisoning, privacy, misuse.</li><li><b>Attacker knowledge</b>: white, gray and black box. Black box is the most common.</li><li><b>MITRE ATLAS</b> v5.1.0: 16 tactics, 84 techniques, 32 mitigations, 42 case studies.</li><li><b>OWASP</b>: ML Top 10 (2023), LLM Top 10 (2025), Agentic Top 10 (2026). Plus classic IT hygiene.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: the principles of responsible AI.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: map stages to families and count an attack surface.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-threats/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-threats/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./as-intro.html" data-topic="as-intro"><small>Previous topic</small><b>AI security intro</b></a><a class="next" href="./as-principles.html" data-topic="as-principles"><small>Next topic</small><b>Principles</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-threats", "topic": "as-threats", "subject": "ai-security", "title": "The AI threat landscape: attacks across the life of a model", "codes": {"lifecycle": {"src": "# Where can each kind of attack happen in the life of a model?\nstages = [\"collect data\", \"train\", \"package and share\", \"deploy\", \"answer users\"]\nfamilies = {\n    \"poisoning\": [\"collect data\", \"train\"],\n    \"supply chain\": [\"package and share\", \"deploy\"],\n    \"evasion\": [\"answer users\"],\n    \"privacy\": [\"answer users\"],\n    \"misuse of generative AI\": [\"answer users\"],\n}\nfor st in stages:\n    hits = [f for f, where in families.items() if st in where]\n    print(f\"{st:18s} -> {', '.join(hits) if hits else 'normal IT security'}\")", "stdin": "", "out": "collect data       -> poisoning\ntrain              -> poisoning\npackage and share  -> supply chain\ndeploy             -> supply chain\nanswer users       -> evasion, privacy, misuse of generative AI"}, "knowledge": {"src": "# What an attacker knows changes what they can try, and what you must protect\nlevels = {\n    \"white box\": {\"weights\": True, \"training data\": True, \"can query\": True},\n    \"gray box\": {\"weights\": False, \"training data\": True, \"can query\": True},\n    \"black box\": {\"weights\": False, \"training data\": False, \"can query\": True},\n}\nfor name, k in levels.items():\n    known = [x for x, v in k.items() if v]\n    print(f\"{name:9s} knows: {', '.join(known)}\")\nprint(\"Defence idea: keep weights and data private, and limit and watch queries.\")", "stdin": "", "out": "white box knows: weights, training data, can query\ngray box  knows: training data, can query\nblack box knows: can query\nDefence idea: keep weights and data private, and limit and watch queries."}, "surface": {"src": "# Count the attack surface of a small AI app: every input path is a door to guard\npaths = {\n    \"user chat box\": \"prompt\",\n    \"uploaded PDF\": \"document\",\n    \"web search results\": \"document\",\n    \"nightly training data\": \"data\",\n    \"model downloaded from a hub\": \"artifact\",\n    \"Python packages\": \"artifact\",\n}\nby_kind = {}\nfor path, kind in paths.items():\n    by_kind.setdefault(kind, []).append(path)\nfor kind, items in by_kind.items():\n    print(f\"{kind:9s} {len(items)}: {items}\")\nprint(\"total doors to guard:\", len(paths))", "stdin": "", "out": "prompt    1: ['user chat box']\ndocument  2: ['uploaded PDF', 'web search results']\ndata      1: ['nightly training data']\nartifact  2: ['model downloaded from a hub', 'Python packages']\ntotal doors to guard: 6"}}, "quiz": [{"lv": "e", "q": "Which attack happens during training?", "o": ["Evasion", "Poisoning", "Black box query", "Rate limiting"], "a": 1, "hint": "Bad data in.", "why": "Poisoning plants a wrong or hidden rule."}, {"lv": "e", "q": "A black box attacker can", "o": ["Read the weights", "Only send inputs and read outputs", "Change the code", "See the data"], "a": 1, "hint": "Like any user.", "why": "This is the most common case."}, {"lv": "e", "q": "Stickers on a road sign that fool a model are", "o": ["Poisoning", "Evasion", "Privacy", "Supply chain"], "a": 1, "hint": "Fooling a trained model.", "why": "Evasion happens at use time."}, {"lv": "m", "q": "MITRE ATLAS is", "o": ["A map of countries", "A knowledge base of real attacks on AI, with tactics, techniques and mitigations", "A model", "A law"], "a": 1, "hint": "Sister of ATT&CK.", "why": "Defenders map their systems to it."}, {"lv": "m", "q": "Which tactic exists only in ATLAS, not ATT&CK?", "o": ["Initial Access", "ML Model Access", "Persistence", "Exfiltration"], "a": 1, "hint": "About reaching the model.", "why": "ML Attack Staging is the other one."}, {"lv": "m", "q": "What is number one in the OWASP Top 10 for Agentic Applications 2026?", "o": ["Slow tools", "Agent goal hijack", "Missing logs", "Big prompts"], "a": 1, "hint": "ASI01.", "why": "Text that changes what the agent is trying to do."}, {"lv": "m", "q": "The torchtriton incident (December 2022) was a", "o": ["Deepfake", "Supply chain attack through a look alike package", "Fairness bug", "Rate limit"], "a": 1, "hint": "Package manager.", "why": "Use a private index and pin versions."}, {"lv": "h", "q": "Why do query limits defend against many privacy attacks?", "o": ["They make the model smarter", "Many such attacks need huge numbers of queries", "They encrypt weights", "They remove bias"], "a": 1, "hint": "Black box needs questions.", "why": "Also watch for odd query patterns."}, {"lv": "h", "q": "NIST AI 100-2 E2025 was published in", "o": ["2019", "March 2025", "2030", "2010"], "a": 1, "hint": "Recent.", "why": "It replaced the 2024 edition."}, {"lv": "h", "q": "ShadowRay (2024) teaches defenders to", "o": ["Use bigger GPUs", "Keep AI cluster dashboards off the open internet and patched", "Delete models", "Avoid Python"], "a": 1, "hint": "Exposed clusters.", "why": "Classic hygiene applies to AI."}, {"lv": "x", "q": "Interview: how would you start a threat review of a new AI feature?", "o": ["Run a scanner and stop", "Draw the lifecycle and data flows, list every input path, map likely techniques with ATLAS and OWASP, check each has a defence and a detection, then rank by risk", "Ask the model if it is safe", "Only check the UI"], "a": 1, "hint": "Map, then rank.", "why": "The next chapters teach each piece."}], "calc": [{"lv": "e", "q": "An app has 3 prompt inputs, 2 document inputs and 2 artifact sources. How many input paths?", "ans": "7", "hint": "Add them.", "steps": ["3 + 2 + 2.", "All are doors.", "<span class=\"eq\">7<\/span>"]}, {"lv": "e", "q": "ATLAS v5.1.0 has 84 techniques and 16 tactics. Average techniques per tactic? Give 2 decimals.", "ans": "5.25", "hint": "Divide.", "steps": ["84 / 16.", "= 5.25.", "<span class=\"eq\">5.25<\/span>"]}, {"lv": "m", "q": "The torchtriton window was 25 to 30 December inclusive. How many days?", "ans": "6", "hint": "Count both ends.", "steps": ["30 - 25 = 5.", "Add 1 for inclusive.", "<span class=\"eq\">6 days<\/span>"]}, {"lv": "m", "q": "A copy attack needs 50,000 queries. A rate limit allows 1,000 per day. How many days would it take?", "ans": "50", "hint": "Divide.", "steps": ["50,000 / 1,000.", "= 50.", "<span class=\"eq\">50 days, long enough to notice<\/span>"]}, {"lv": "h", "q": "Your defences cover 60 of 84 ATLAS techniques. What percent are covered? Give 1 decimal.", "ans": "71.4", "hint": "Covered over total.", "steps": ["60 / 84 = 0.714.", "&times; 100.", "<span class=\"eq\">71.4 percent<\/span>"], "tol": 0.05}, {"lv": "h", "q": "The rate limit falls to 200 a day. How many days for the 50,000 queries now?", "ans": "250", "hint": "Divide again.", "steps": ["50,000 / 200.", "= 250.", "<span class=\"eq\">250 days<\/span>"]}], "assign": [{"id": "stage", "lv": "e", "title": "Which family fits?", "task": "<p>Write <code>family(stage, goal)<\/code>. If stage is \"train\" return \"poisoning\". If stage is \"use\" and goal is \"secrets\" return \"privacy\". If stage is \"use\" and goal is \"wrong answer\" return \"evasion\". Otherwise return \"misuse\".<\/p>", "starter": "def family(stage, goal):\n    # your code here\n    pass\n", "tests": [{"call": "family(\"train\", \"wrong answer\")", "want": "poisoning"}, {"call": "family(\"use\", \"secrets\")", "want": "privacy"}, {"call": "family(\"use\", \"wrong answer\")", "want": "evasion"}, {"call": "family(\"use\", \"harmful text\")", "want": "misuse"}], "solution": "def family(stage, goal):\n    if stage == \"train\":\n        return \"poisoning\"\n    if goal == \"secrets\":\n        return \"privacy\"\n    if goal == \"wrong answer\":\n        return \"evasion\"\n    return \"misuse\"\n", "hint": "Check stage first, then goal.", "why": "<p>This is the NIST AI 100-2 sorting in code.<\/p>"}, {"id": "cover", "lv": "m", "title": "Find uncovered techniques", "task": "<p>Write <code>uncovered(likely, defended)<\/code>. Both are lists of technique names. Return the likely ones that are not in defended, in the order of likely, without repeats.<\/p>", "starter": "def uncovered(likely, defended):\n    # your code here\n    pass\n", "tests": [{"call": "uncovered([\"a\", \"b\", \"c\"], [\"b\"])", "want": ["a", "c"]}, {"call": "uncovered([\"a\", \"a\", \"b\"], [])", "want": ["a", "b"]}, {"call": "uncovered([], [\"x\"])", "want": []}], "solution": "def uncovered(likely, defended):\n    out = []\n    for t in likely:\n        if t not in defended and t not in out:\n            out.append(t)\n    return out\n", "hint": "A loop with two checks.", "why": "<p>Gap lists like this drive the security roadmap.<\/p>"}], "must": [["Lifecycle", "Data, training, packaging, deployment and use can each be attacked. Defend every stage."], ["Four families", "NIST AI 100-2 E2025: evasion, poisoning, privacy and misuse."], ["Attacker knowledge", "White, gray and black box. Black box needs only queries, so limit and watch queries."], ["ATLAS", "v5.1.0 (Nov 2025): 16 tactics, 84 techniques, 32 mitigations, 42 case studies. ML Model Access and ML Attack Staging are AI only."], ["OWASP and hygiene", "ML Top 10 2023, LLM Top 10 2025, Agentic Top 10 2026. torchtriton and ShadowRay show classic IT attacks still hit AI."]], "summary": "<p>Every stage of a model’s life is a door. Know the four families, map them with ATLAS and OWASP, and keep the classic IT basics strong.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"lifecycle": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.stages": "['collect data', 'train', 'package and share', 'deploy', 'answer users']"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.families": "{'poisoning': ['collect data', 'train'], 'supply chain': ['package and share', 'deploy'..."}}, {"l": 11, "ev": "line", "d": {"G.st": "'collect data'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.hits": "['poisoning']"}}, {"l": 10, "ev": "line", "o": "collect data       -> poisoning\n"}, {"l": 11, "ev": "line", "d": {"G.st": "'train'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 10, "ev": "line", "o": "train              -> poisoning\n"}, {"l": 11, "ev": "line", "d": {"G.st": "'package and share'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.hits": "['supply chain']"}}, {"l": 10, "ev": "line", "o": "package and share  -> supply chain\n"}, {"l": 11, "ev": "line", "d": {"G.st": "'deploy'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 10, "ev": "line", "o": "deploy             -> supply chain\n"}, {"l": 11, "ev": "line", "d": {"G.st": "'answer users'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.hits": "['evasion', 'privacy', 'misuse of generative AI']"}}, {"l": 10, "ev": "line", "o": "answer users       -> evasion, privacy, misuse of generative AI\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "knowledge": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.levels": "{'white box': {'weights': True, 'training data': True, 'can query': True}, 'gray box': ..."}}, {"l": 8, "ev": "line", "d": {"G.name": "'white box'", "G.k": "{'weights': True, 'training data': True, 'can query': True}"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.known": "['weights', 'training data', 'can query']"}}, {"l": 7, "ev": "line", "o": "white box knows: weights, training data, can query\n"}, {"l": 8, "ev": "line", "d": {"G.name": "'gray box'", "G.k": "{'weights': False, 'training data': True, 'can query': True}"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.known": "['training data', 'can query']"}}, {"l": 7, "ev": "line", "o": "gray box  knows: training data, can query\n"}, {"l": 8, "ev": "line", "d": {"G.name": "'black box'", "G.k": "{'weights': False, 'training data': False, 'can query': True}"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.known": "['can query']"}}, {"l": 7, "ev": "line", "o": "black box knows: can query\n"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "o": "Defence idea: keep weights and data private, and limit and watch queries.\n"}], "tail": "", "err": null, "cut": false}, "surface": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.paths": "{'user chat box': 'prompt', 'uploaded PDF': 'document', 'web search results': 'document..."}}, {"l": 11, "ev": "line", "d": {"G.by_kind": "{}"}}, {"l": 12, "ev": "line", "d": {"G.path": "'user chat box'", "G.kind": "'prompt'"}}, {"l": 11, "ev": "line", "d": {"G.by_kind": "{'prompt': ['user chat box']}"}}, {"l": 12, "ev": "line", "d": {"G.path": "'uploaded PDF'", "G.kind": "'document'"}}, {"l": 11, "ev": "line", "d": {"G.by_kind": "{'prompt': ['user chat box'], 'document': ['uploaded PDF']}"}}, {"l": 12, "ev": "line", "d": {"G.path": "'web search results'"}}, {"l": 11, "ev": "line", "d": {"G.by_kind": "{'prompt': ['user chat box'], 'document': ['uploaded PDF', 'web search results']}"}}, {"l": 12, "ev": "line", "d": {"G.path": "'nightly training data'", "G.kind": "'data'"}}, {"l": 11, "ev": "line", "d": {"G.by_kind": "{'prompt': ['user chat box'], 'document': ['uploaded PDF', 'web search results'], 'data..."}}, {"l": 12, "ev": "line", "d": {"G.path": "'model downloaded from a hub'", "G.kind": "'artifact'"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.path": "'Python packages'"}}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.kind": "'prompt'", "G.items": "['user chat box']"}}, {"l": 13, "ev": "line", "o": "prompt    1: ['user chat box']\n"}, {"l": 14, "ev": "line", "d": {"G.kind": "'document'", "G.items": "['uploaded PDF', 'web search results']"}}, {"l": 13, "ev": "line", "o": "document  2: ['uploaded PDF', 'web search results']\n"}, {"l": 14, "ev": "line", "d": {"G.kind": "'data'", "G.items": "['nightly training data']"}}, {"l": 13, "ev": "line", "o": "data      1: ['nightly training data']\n"}, {"l": 14, "ev": "line", "d": {"G.kind": "'artifact'", "G.items": "['model downloaded from a hub', 'Python packages']"}}, {"l": 13, "ev": "line", "o": "artifact  2: ['model downloaded from a hub', 'Python packages']\n"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "o": "total doors to guard: 6\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
