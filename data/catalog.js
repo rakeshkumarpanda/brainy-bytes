@@ -80,8 +80,16 @@ window.CATALOG = {
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
           subjects: ['python', 'java', 'javascript'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
-          blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG and security testing.',
-          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing'] },
+          blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG, security testing, and performance testing with JMeter and k6.',
+          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing', 'k6'],
+          /* groups: subjects of this category shown together under their own heading on the category page.
+             A subject listed in a group belongs to this category even if it is not in subjects above. Ids that
+             do not exist yet are skipped. */
+          groups: [
+            { id: 'performance', title: 'Performance Testing', icon: 'speed',
+              blurb: 'Load, stress, spike and soak tests that show how fast and how stable a system stays when many people use it at once. JMeter and k6 are separate subjects.',
+              subjects: ['jmeter', 'k6'] }
+          ] },
         { id: 'dsa', title: 'Data Structures and Algorithms', icon: 'account_tree', color: '#1565c0',
           blurb: 'Arrays to graphs, recursion to dynamic programming, with every program in Java, JavaScript, Python and TypeScript.',
           subjects: ['dsa'] },
@@ -434,6 +442,33 @@ window.CATALOG = {
       tags: ['Java', 'Python', 'JS and TS', 'Framework', 'Reports', 'CI'],
       layout: 'path',
       modules: asPath('playwright', pwModules().concat(langSheetModule('playwright'), iqModule('playwright')), ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Expert'])
+    },
+    {
+      id: 'k6',
+      title: 'Performance Testing with k6',
+      emoji: '🚀',
+      color: '#7d64ff',
+      layout: 'path',
+      blurb: 'Load and performance testing with Grafana k6 in seven sections: what performance testing is and how to model load, installing k6 on every system, writing JavaScript test scripts with checks, thresholds and data, scenarios and executors, WebSockets, gRPC and browser tests, results in Grafana, and running it all in CI.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real events like a ticket sale or a big cricket final, and then goes all the way to the level of a performance engineer. Every k6 script on these pages was really run with k6 v2.4.0 against Bytes Cafe, a small practice shop that you can run on your own computer too, and the page shows exactly what k6 printed. Press Explain line by line to walk any script, or Try it in the practice lab to change it and run a simulated test right in your browser. Step by step animations take your own numbers, and a voice can read each step aloud. Facts are checked against the official k6 documentation and release notes up to December 2026.',
+      tags: ['k6', 'Load testing', 'JavaScript', 'VUs and iterations', 'Scenarios and executors', 'Checks', 'Thresholds', 'Custom metrics', 'Data parameterisation', 'Browser testing', 'gRPC', 'WebSockets', 'Grafana', 'InfluxDB', 'OpenTelemetry', 'CI/CD'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What performance testing is, the test types, the metrics and percentiles that matter, workload modelling and how k6 works inside.',
+          intro: 'Start here, even before you install anything. You learn why slow and crashing systems cost real money, the six test types, how to read percentiles, how to turn business numbers into a load model with Little’s law, and how k6 compares with JMeter, Gatling and Locust.' },
+        { id: 'start', title: 'Getting started', blurb: 'Install k6 on Windows, macOS, Linux and Docker, write and run your first test, the test lifecycle, HTTP requests and every way to configure options.',
+          intro: 'Set up k6 step by step on your own system, start the Bytes Cafe practice app, write your first script, read the end of test summary line by line, and learn the four stages of a test and the HTTP API.' },
+        { id: 'script', title: 'Scripting', blurb: 'Checks and assertions, thresholds, built in and custom metrics, tags and groups, data parameterisation, correlation and authentication, modules, TypeScript and extensions.',
+          intro: 'Turn a simple script into a real test. Check every response, set pass and fail rules, measure your own metrics, feed each user different data, log in and carry tokens and cookies, and organise code into modules.' },
+        { id: 'load', title: 'Load modelling', blurb: 'Scenarios, the closed model executors, the open model executors, and the right load profile for smoke, load, stress, spike, soak and breakpoint tests.',
+          intro: 'Shape the traffic exactly. Learn how scenarios mix different user journeys, why closed and open models give different answers, and how to build each test type with stages and executors.' },
+        { id: 'proto', title: 'Protocols and browser', blurb: 'WebSockets, gRPC, browser tests with the k6 browser module and Web Vitals, hybrid tests, and recording scripts with k6 Studio.',
+          intro: 'Go beyond plain HTTP. Test a live chat over WebSockets, call a gRPC service, drive a real Chromium browser to measure what users see, and record scripts instead of writing them.' },
+        { id: 'results', title: 'Results and observability', blurb: 'The end of test summary and handleSummary, the web dashboard and file outputs, real time dashboards in Grafana with InfluxDB, Prometheus and OpenTelemetry, and Grafana Cloud k6 with the k6 Operator.',
+          intro: 'See what happened. Read and customise the summary, save JSON and CSV, watch a live dashboard, stream metrics to Grafana with Docker, and run big tests in Grafana Cloud or on Kubernetes.' },
+        { id: 'pro', title: 'Automation and pro', blurb: 'k6 in GitHub Actions, GitLab and Jenkins, analysing results to find bottlenecks, best practices and common mistakes, a full project, careers and revision.',
+          intro: 'Work like a performance engineer. Run tests on every change in CI, find the real bottleneck from the numbers, avoid the classic mistakes, build a complete performance test project and revise for interviews.' }
+      ],
+      modules: k6FoundModules().concat(k6StartModules(), k6ScriptModules(), k6LoadModules(), k6ProtoModules(), k6ResultsModules(), k6ProModules(), sheetModule('k6'), iqModule('k6'))
     },
     {
       id: 'python',
@@ -1564,6 +1599,7 @@ function sheetModule(sid) {
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
+    'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
@@ -1638,6 +1674,7 @@ function iqModule(sid) {
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
+    'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
@@ -13844,3 +13881,47 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6StartModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6ScriptModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6LoadModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6ProtoModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6ResultsModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/k6-build/build.py */
+function k6ProModules() { return []; }
+
+/* ===== k6-found-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6FoundModules() {
+  return [
+    { id: "k6-f1", title: "Why performance matters", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What performance testing is, the test types and the numbers that matter.", topics: [
+      { id: "k6-perf", title: "What performance testing is and why it matters", emoji: "1.1", page: "content/k6/k6-perf.html",
+        summary: "What performance testing is, with real events, the key words and a first k6 script.",
+        keywords: ["performance testing", "load testing", "latency", "throughput", "k6"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What performance testing is", emoji: "", group: "Lesson", keywords: ["performance testing", "load testing", "what is performance testing", "virtual users", "non functional testing"] },
+        { id: "why", title: "Why speed and stability matter", emoji: "", group: "Lesson", keywords: ["why performance testing", "HealthCare.gov", "Ticketmaster Eras Tour", "Hotstar World Cup", "outage", "cost of slowness"] },
+        { id: "words", title: "The words every performance tester uses", emoji: "", group: "Lesson", keywords: ["latency", "response time", "throughput", "concurrency", "error rate", "utilisation", "requests per second"] },
+        { id: "first", title: "A first look at k6", emoji: "", group: "Lesson", keywords: ["k6", "Grafana k6", "first script", "virtual user", "end of test summary", "Bytes Cafe"] },
+        { id: "when", title: "When to test performance", emoji: "", group: "Lesson", keywords: ["shift left", "when to performance test", "continuous performance testing", "CI", "performance goals", "SLO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["performance engineer", "beginner to expert", "performance engineering", "capacity planning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-found-build ===== */

@@ -29,7 +29,10 @@
   const byTitle = (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
   const ready = s => !s.soon;
   /* coming soon subjects and chapters are not shown anywhere on the home page (asked 2026-11-23) */
-  cat.domains.forEach(d => d.categories.forEach(c => { c.items = c.items.filter(ready); }));
+  cat.domains.forEach(d => d.categories.forEach(c => {
+    c.items = c.items.filter(ready);
+    (c.groups || []).forEach(gr => { gr.items = gr.items.filter(ready); });
+  }));
   cat.domains.forEach(d => { d.categories = d.categories.filter(c => c.items.length); });
   const counts = subs => {
     const ts = subs.flatMap(s => s.liveTopics);
@@ -122,11 +125,18 @@
   /* ---------- the subjects of one category ---------- */
   function categoryView(c) {
     document.title = c.title + ' · ' + c.domain.title + ' · ' + site.name;
-    const subs = c.items.slice().sort(byTitle);
+    /* subjects in a group (Performance Testing) get their own heading below the other subjects */
+    const groups = (c.groups || []).filter(gr => gr.items.length);
+    const grouped = new Set(groups.flatMap(gr => gr.items));
+    const subs = c.items.filter(s => !grouped.has(s)).sort(byTitle);
+    const groupHtml = groups.map(gr => `<section class="md-group" id="group-${esc(gr.id || '')}">
+        <div class="md-sechead md-grouphead"><div><h3>${icon(gr.icon || 'folder', 'fill')}${esc(gr.title)}</h3><p>${esc(gr.blurb || '')}</p></div></div>
+        <div class="md-cards">${gr.items.slice().sort(byTitle).map(card).join('')}</div></section>`).join('');
     view.innerHTML = `<div class="md-view">
       ${crumbs([['Home', 'index.html'], [c.domain.title, LH.domainUrl(c.domain)], [c.title]])}
       <div class="md-sechead"><div><h2>${esc(c.title)}</h2><p>${esc(c.blurb || '')}</p></div></div>
-      <div class="md-cards">${subs.map(card).join('')}</div>
+      ${subs.length ? `<div class="md-cards">${subs.map(card).join('')}</div>` : ''}
+      ${groupHtml}
     </div>`;
     requestAnimationFrame(() => view.querySelectorAll('.md-meter i').forEach(i => { i.style.width = i.dataset.w + '%'; }));
   }
