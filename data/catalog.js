@@ -14438,6 +14438,22 @@ function rsAppsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-db", title: "Databases: SQLite and sqlx", emoji: "4.4", page: "content/rust/rs-db.html",
+        summary: "rusqlite, parameters, transactions and sqlx.",
+        keywords: ["database", "SQLite", "rusqlite", "sqlx", "transaction", "SQL injection"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why programs use databases", emoji: "", group: "Lesson", keywords: ["database", "SQL", "SQLite", "rusqlite", "Connection", "execute", "query_map", "prepare"] },
+        { id: "params", title: "Parameters, never string gluing", emoji: "", group: "Lesson", keywords: ["SQL injection", "parameters", "params!", "?1", "optional", "Heartland", "OWASP"] },
+        { id: "tx", title: "Transactions: all or nothing", emoji: "", group: "Lesson", keywords: ["transaction", "commit", "rollback", "ACID", "atomic", "Drop"] },
+        { id: "async", title: "Async databases with sqlx", emoji: "", group: "Lesson", keywords: ["sqlx", "Postgres", "async database", "pool", "query!", "migrations", "DATABASE_URL", "Diesel"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

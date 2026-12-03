@@ -2032,3 +2032,73 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.4  A money transfer with and without a transaction, and a crash in the middle
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('rsdb', {
+    title: 'All or nothing: a transfer',
+    sub: 'asha has 100 and ravi has 20. Send an amount from asha to ravi. Switch the transaction off, or make the program crash between the two UPDATE lines, and watch what happens to the total.',
+    W: 660, H: 380,
+    params: [
+      { k: 'amount', label: 'Amount asha sends', type: 'range', v: 30, min: 10, max: 150, step: 10 },
+      { k: 'tx', label: 'Use a transaction', type: 'check', v: true },
+      { k: 'crash', label: 'Crash after taking the money', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A normal transfer.', set: { amount: 30, tx: true, crash: false }, play: true },
+      { t: 'A crash without a transaction: money vanishes.', set: { amount: 30, tx: false, crash: true }, play: true },
+      { t: 'The same crash inside a transaction: rolled back.', set: { amount: 30, tx: true, crash: true }, play: true },
+      { t: 'Not enough money: the check fails and nothing changes.', set: { amount: 150, tx: true, crash: false }, play: true }
+    ],
+    frames(p) {
+      const amt = +p.amount, tx = p.tx === true || p.tx === 'true', crash = p.crash === true || p.crash === 'true';
+      const disk = { asha: 100, ravi: 20 }; let pend = null;
+      const snap = (line, extra) => ({ disk: { ...disk }, pend: pend && { ...pend }, line, ...extra });
+      const fr = [snap(-1, { say: `On disk: asha 100, ravi 20, total 120. asha wants to send ${amt}.` })];
+      const view = () => pend || disk;
+      if (tx) { pend = { ...disk }; fr.push(snap(0, { say: 'BEGIN: from now on changes go into the transaction, the saved data does not move yet.' })); }
+      const w = view(); w.asha -= amt;
+      fr.push(snap(1, { hot: 'asha', say: `UPDATE asha: ${w.asha + amt} becomes ${w.asha}.${tx ? ' Only inside the transaction.' : ' Written straight to disk.'}` }));
+      if (crash) {
+        fr.push(snap(2, { crash: true, say: 'The program crashes here, before the second UPDATE. Power cut, bug, killed process.' }));
+        if (tx) { pend = null; fr.push(snap(-1, { end: true, ok: true, say: 'On restart the database finds an unfinished transaction and rolls it back. asha 100, ravi 20, total 120. Nothing lost.' })); }
+        else fr.push(snap(-1, { end: true, ok: false, say: `Without a transaction the first change already reached disk. asha ${disk.asha}, ravi 20, total ${disk.asha + 20}. ${amt} vanished.` }));
+        return fr;
+      }
+      if (w.asha < 0) {
+        fr.push(snap(2, { hot: 'asha', say: `Check: asha would have ${w.asha}, below zero.` }));
+        if (tx) { pend = null; fr.push(snap(-1, { end: true, ok: true, say: 'The function returns early, the transaction is dropped without commit, so it rolls back. Nothing changed.' })); }
+        else { w.asha += amt; fr.push(snap(-1, { end: true, ok: true, say: 'Without a transaction we had to undo the first UPDATE by hand. It worked this time, but every error path needs its own undo code.' })); }
+        return fr;
+      }
+      fr.push(snap(2, { say: `Check: asha has ${w.asha}, not below zero.` }));
+      w.ravi += amt;
+      fr.push(snap(3, { hot: 'ravi', say: `UPDATE ravi: ${w.ravi - amt} becomes ${w.ravi}.` }));
+      if (tx) { Object.assign(disk, pend); pend = null; fr.push(snap(4, { say: 'COMMIT: both changes reach the disk together.' })); }
+      fr.push(snap(-1, { end: true, ok: true, say: `asha ${disk.asha}, ravi ${disk.ravi}, total ${disk.asha + disk.ravi}. Money moved, none created or lost.` }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, tx = z.p.tx === true || z.p.tx === 'true';
+      const lines = [tx ? 'let tx = db.transaction()?' : '// no transaction', 'UPDATE account SET balance = balance - amt WHERE name = asha', 'if asha < 0 { return Ok(false) }', 'UPDATE account SET balance = balance + amt WHERE name = ravi', tx ? 'tx.commit()?' : '// nothing to commit'];
+      lines.forEach((l, i) => {
+        if (f.line === i) MLZ.rr(z.g, 16, 22 + i * 26, 628, 24, 4, { fill: f.crash && i === 2 ? CYP.tint(z, 'red', 0.35) : CYP.tint(z, 'yellow', 0.45) });
+        D.text(z.g, l, 24, 39 + i * 26, { s: 11.5, mono: true, c: c.ink });
+      });
+      const box = (x, title, data, dashed) => {
+        MLZ.rr(z.g, x, 170, 300, 120, 10, { fill: data ? c.surf : c.bg, stroke: c.ink2, w: 1.1, dash: dashed ? [4, 3] : undefined });
+        D.text(z.g, title, x + 12, 192, { s: 12, b: true, c: c.ink2 });
+        if (!data) { D.text(z.g, 'nothing pending', x + 12, 230, { s: 12, mono: true, c: c.ink2 }); return; }
+        ['asha', 'ravi'].forEach((k, i) => D.text(z.g, `${k}: ${data[k]}`, x + 12, 222 + i * 24, { s: 13, b: f.hot === k, mono: true, c: c.ink }));
+        D.text(z.g, `total: ${data.asha + data.ravi}`, x + 12, 276, { s: 12, mono: true, c: data.asha + data.ravi === 120 ? c.ink2 : c.ink });
+      };
+      box(16, 'Saved on disk', f.disk, false);
+      box(344, 'Inside the transaction', tx ? f.pend : null, true);
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Total still 120' : 'Money lost', f.ok); face(z, z.W - 40, z.H - 70, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
