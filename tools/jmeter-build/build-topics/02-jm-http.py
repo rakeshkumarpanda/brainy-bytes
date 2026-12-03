@@ -1,0 +1,232 @@
+# Build 1.2: the HTTP Request sampler and the HTTP config elements. Facts from the JMeter 5.6.3 component reference
+# (HTTP Request: implementations Java and HttpClient4, methods, Redirect Automatically and Follow Redirects, embedded
+# resources and the pool of concurrent connections, retry count 0 by default and httpclient4.retrycount, HTTP Header
+# Manager, HTTP Cookie Manager: standard policy and HC4CookieHandler default since 3.0, HTTP Cache Manager: 5000 items
+# per thread by default, conditional headers and Cache-Control/Expires). The plan ran for real against Brainy Shop.
+from cvkit import Kit, ladder, note, deep, table, viz, eq, steps
+from coreaikit import recap
+from pykit import chapter, run, files, grow
+from cykit import talk
+from jmkit import see, jplan, term, cfg, gotcha, shot
+import jmx as J
+
+chapter('jm-http')
+K = Kit()
+
+K.code('url', r'''
+# How JMeter fills an HTTP Request: empty fields come from HTTP Request Defaults
+defaults = {"protocol": "http", "server": "localhost", "port": "8080", "path": ""}
+sampler = {"protocol": "", "server": "", "port": "", "path": "/api/products"}
+
+final = {k: sampler[k] or defaults[k] for k in defaults}
+print(final)
+print(f"{final['protocol']}://{final['server']}:{final['port']}{final['path']}")
+''')
+
+K.code('cache', r'''
+# A browser keeps files it already has. So does the HTTP Cache Manager (one cache per thread).
+cache = {}
+def get(url, loop):
+    if url in cache:
+        return f"loop {loop}: {url} from cache, no request"
+    cache[url] = "file"
+    return f"loop {loop}: {url} downloaded"
+
+for loop in [1, 2, 3]:
+    for url in ["/", "/static/shop.css", "/static/logo.svg"]:
+        if url == "/":
+            print(f"loop {loop}: / downloaded (the page itself is not cached here)")
+        else:
+            print(get(url, loop))
+''')
+
+K.code('parallel', r'''
+# Embedded resources: one after another, or with a pool of parallel connections (default 6)
+files_ms = [40, 35, 60, 25, 50, 45, 30, 55]
+pool = 6
+serial = sum(files_ms)
+lanes = [0] * pool
+for ms in sorted(files_ms, reverse=True):
+    lanes[lanes.index(min(lanes))] += ms
+print("one by one :", serial, "ms")
+print("pool of", pool, ":", max(lanes), "ms")
+''')
+
+BROWSER = J.plan('Act like a browser', [
+    J.defaults('localhost', 8080),
+    J.headers([('User-Agent', 'Mozilla/5.0 (JMeter practice)'), ('Accept-Language', 'en-IN')]),
+    J.cookies(),
+    J.cache(clear_each=False),
+    J.group('Browser', 1, loops=3, kids=[
+        J.http('Home page', '/', embedded=True, kids=[J.assert_text('Brainy Shop')]),
+        J.http('Echo headers', '/echo', kids=[J.assert_text('en-IN')]),
+        J.http('Account without login', '/account'),
+        J.http('API login', '/api/login', method='POST', body='{"username":"asha","password":"secret"}', kids=[
+            J.headers([('Content-Type', 'application/json')], name='JSON header'), J.assert_text('token')])])])
+
+K.lesson('anatomy', 'What an HTTP request is made of', f'''
+{talk('When you open a web page, your browser sends a short text message to a server. The first line says what it wants, for example GET slash api slash products, which means please give me the product list. Then come headers, small labels like which browser you use, which language you read, and your cookies. For sending data, like a login, the method is POST and the data goes in the body after the headers. The server answers with a status code, like 200 for OK, 302 for go somewhere else, 404 for not found, or 500 for a server error, plus its own headers and a body. JMeter’s HTTP Request sampler builds exactly this message.')}
+{table(['Part', 'Example', 'JMeter field'], [
+    ['Method', 'GET, POST, PUT, PATCH, DELETE', 'Method'],
+    ['Protocol, server, port', 'http, localhost, 8080', 'Protocol, Server Name or IP, Port Number'],
+    ['Path and query', '<code>/api/products?q=pen</code>', 'Path, and Parameters for the query'],
+    ['Headers', 'User-Agent, Accept-Language, Content-Type', 'HTTP Header Manager'],
+    ['Cookies', 'SESSION=4f1c...', 'HTTP Cookie Manager'],
+    ['Body', '<code>{"username":"asha"}</code>', 'Body Data tab, or Parameters for a form']])}
+{table(['Status', 'Meaning', 'JMeter counts it as'], [
+    ['2xx', 'Success, like 200 OK or 201 Created', 'Success'],
+    ['3xx', 'Redirect, like 302 Found', 'Success, and followed if Follow Redirects is ticked'],
+    ['4xx', 'Your request is wrong, like 401 or 404', 'Failure'],
+    ['5xx', 'The server broke, like 500 or 503', 'Failure']])}
+''', kw=['HTTP', 'request', 'response', 'method', 'header', 'status code', 'body'])
+
+K.lesson('fields', 'The HTTP Request sampler, field by field', f'''
+{talk('The HTTP Request sampler has a Basic tab and an Advanced tab. On Basic you set the protocol, server, port, method and path, and you add either parameters or a body. Leave server and port empty when you have HTTP Request Defaults, so the whole plan can move to another server by changing one element. On Advanced you choose the client implementation, timeouts, and whether to download embedded resources like pictures and style sheets. Use the animation to see how the sampler, the defaults and the managers come together.')}
+{shot('gui-http.png', 'The HTTP Request sampler in JMeter 5.6.3.')}
+{viz('jmhttp')}
+{cfg('Basic tab', [
+    ('Protocol', 'http', 'http or https. Empty uses the Defaults, then http'),
+    ('Server Name or IP', '(empty)', 'Taken from HTTP Request Defaults. No http:// here'),
+    ('Port Number', '(empty)', 'Taken from Defaults. Empty everywhere means 80 or 443'),
+    ('Method', 'GET', 'GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, TRACE'),
+    ('Path', '/api/products', 'Starts with a slash'),
+    ('Follow Redirects', 'ticked', 'JMeter follows 3xx itself and shows each hop as a sub sample'),
+    ('Redirect Automatically', 'unticked', 'The client follows silently. Only for GET and HEAD'),
+    ('Use KeepAlive', 'ticked', 'Reuse the connection, like a browser'),
+    ('Parameters or Body Data', 'q = pen', 'Parameters for forms and queries, Body Data for JSON or XML')])}
+{cfg('Advanced tab', [
+    ('Implementation', 'HttpClient4', 'The default. Java is the other choice and has limits'),
+    ('Connect timeout (ms)', '5000', 'Give up if the connection does not open in time'),
+    ('Response timeout (ms)', '10000', 'Give up if the answer does not come in time'),
+    ('Retrieve All Embedded Resources', 'ticked', 'Also download images, CSS and scripts the HTML points to'),
+    ('Parallel downloads, Number', '6', 'Pool of connections for embedded resources'),
+    ('URLs must match', '.*brainyshop.*', 'A regular expression to keep only your own files'),
+    ('Source address', '(empty)', 'Send from a chosen local IP address')])}
+{run('url')}
+{gotcha('Retries are off by default (retry count 0). A request that fails is reported as a failure, which is what you want in a load test. Set httpclient4.retrycount only if you know why.')}
+''', kw=['HTTP Request sampler', 'Basic tab', 'Advanced tab', 'HttpClient4', 'timeouts', 'follow redirects', 'keepalive', 'parameters', 'body data'])
+
+K.lesson('managers', 'Defaults, headers, cookies and cache', f'''
+{talk('Four config elements make your threads act like real browsers. HTTP Request Defaults fills empty fields. The HTTP Header Manager adds headers such as User-Agent, Accept-Language or Content-Type. The HTTP Cookie Manager stores the cookies each thread receives, and sends them back, so a login stays logged in. Each thread has its own cookies, like each person has their own browser. The HTTP Cache Manager remembers files like pictures and style sheets, so a second visit does not download them again. Put all four at the top of the test plan, so every request uses them.')}
+{table(['Element', 'What it does', 'Key settings'], [
+    ['HTTP Request Defaults', 'Fills empty fields of every HTTP Request in scope', 'Protocol, server, port, timeouts, embedded resources'],
+    ['HTTP Header Manager', 'Adds headers. Several in scope are merged, the closer one wins for the same name', 'Name and value rows'],
+    ['HTTP Cookie Manager', 'Keeps cookies per thread', 'Clear cookies each iteration, Cookie Policy standard (default since 3.0)'],
+    ['HTTP Cache Manager', 'Browser cache per thread, up to 5000 items by default', 'Clear cache each iteration, Use Cache-Control/Expires header'],
+    ['DNS Cache Manager', 'Looks up host names per thread, or uses a fixed table', 'Use custom DNS resolver, static host table'],
+    ['HTTP Authorization Manager', 'Basic, Digest or Kerberos login for a URL', 'Base URL, user name, password, mechanism']])}
+{steps('Add the managers', [
+    'Right click Test Plan, Add, Config Element, <b>HTTP Request Defaults</b>. Server Name localhost, Port 8080.',
+    'Right click Test Plan, Add, Config Element, <b>HTTP Header Manager</b>. Click Add and type User-Agent and a value.',
+    'Right click Test Plan, Add, Config Element, <b>HTTP Cookie Manager</b>. Tick Clear cookies each iteration if every loop is a new visitor.',
+    'Right click Test Plan, Add, Config Element, <b>HTTP Cache Manager</b>. Leave Use Cache-Control/Expires header ticked.'])}
+{note('Unlike headers, Cookie Managers and Cache Managers are not merged. Use only one of each in a scope.', 'warn')}
+''', kw=['HTTP Request Defaults', 'HTTP Header Manager', 'HTTP Cookie Manager', 'HTTP Cache Manager', 'DNS Cache Manager', 'Authorization Manager', 'cookie policy'])
+
+K.lesson('real', 'A real run: acting like a browser', f'''
+{talk('Here is a real run with all of this together. One thread visits the shop three times. Home page is the parent sample. Under it, Home page dash 0 is the HTML page itself, and on the first visit Home page dash 1 and dash 2 are the style sheet and the logo the page points to. On the second and third visit the Cache Manager already has those two files, so only the page itself is fetched. The echo request proves the Header Manager sent our language header. The account page without a login answers 302, and because Follow Redirects is on, JMeter shows the redirect and the login page it lands on as two sub samples. The API login posts JSON with its own Content-Type header.')}
+{jplan('browser', 'Headers, cookies, cache, redirects and a JSON POST', BROWSER, notes=[
+    ('HTTP Header Manager', 'User-Agent and Accept-Language for every request.'),
+    ('HTTP Cache Manager', 'Keeps the CSS and logo between loops (Clear each iteration unticked).'),
+    ('Home page', 'Retrieve All Embedded Resources ticked, 6 parallel downloads. Sub sample -0 is the page, -1 and -2 the files.'),
+    ('Account without login', 'Answers 302 to /login. Follow Redirects shows both hops.'),
+    ('API login', 'POST with a JSON body. Its own Header Manager adds Content-Type: application/json.')])}
+{note('The summary line counts top level samples only (12 here). The results file and the table also list sub samples such as Home page-0, which is why they show more rows.', 'tip')}
+{run('cache')}
+{run('parallel')}
+''', kw=['embedded resources', 'sub samples', 'cache', 'redirect 302', 'JSON POST', 'Content-Type'])
+
+K.lesson('https', 'HTTPS, timeouts and slow networks', f'''
+{talk('Most real sites use https. Set the protocol to https and the port to 443 or leave it empty. JMeter accepts any server certificate by default, because it tests servers, it does not protect a person. Every new connection also does a TLS handshake, which costs time, and you see it in connect time. Always set connect and response timeouts in HTTP Request Defaults, or a stuck server can hold your threads forever. You can even pretend users are on a slow mobile network: the properties httpclient.socket.http.cps and httpclient.socket.https.cps limit characters per second.')}
+{cfg('Settings for real sites', [
+    ('Protocol', 'https', 'Port 443 is used when the port is empty'),
+    ('Connect timeout', '5000', 'In HTTP Request Defaults'),
+    ('Response timeout', '30000', 'Longer than your slowest normal page'),
+    ('httpclient.socket.https.cps', '12800', 'In user.properties. About 100 kbit per second'),
+    ('https.default.protocol', 'TLSv1.3', 'Change only if the server needs it')])}
+{deep('why keep-alive and the same user matter for numbers', '<p>Opening a connection takes a round trip, and https adds the TLS handshake. Browsers keep connections open and reuse them. With Use KeepAlive ticked and Same user on each iteration ticked, JMeter does the same, so connect time appears on the first request only. If you untick them, every request pays the handshake again and response times look worse than real users see.</p>')}
+''', kw=['https', 'TLS', 'timeouts', 'slow network', 'cps', 'keep-alive'])
+
+K.lesson('levels', 'From beginner to expert', f'''
+{talk('A beginner sends GET requests. A student adds defaults, headers, cookies and POST bodies. A professional sets timeouts, decides on embedded resources and caching on purpose, and filters third party files. An expert matches real browser behaviour from production logs, so the server sees the same mix of requests and connections as on a busy day.')}
+{ladder(
+    '<p>GET and POST requests with a path and a body.</p>',
+    '<p>Defaults, Header, Cookie and Cache managers at the top of the plan.</p>',
+    '<p>Timeouts, embedded resources with URLs must match, redirects understood, https.</p>',
+    '<p>Request mix, connection reuse and caching matched to real traffic.</p>')}
+{grow('Send a POST with JSON.', 'Add the four managers.', 'Compare a run with and without the cache.')}
+''', kw=['beginner', 'expert'])
+
+K.lesson('recap', 'Chapter summary', f'''
+{recap([
+    '<b>Request</b> = method, URL, headers, cookies, body. <b>Response</b> = status, headers, body.',
+    '<b>Defaults</b> fill empty sampler fields. A value in the sampler wins.',
+    '<b>Header Managers</b> merge. Cookie and Cache Managers do not.',
+    '<b>Embedded resources</b> appear as sub samples like Home page-0.',
+    '<b>Follow Redirects</b> shows each hop. Set connect and response timeouts.'],
+    'Build 1.3: record a browser session with the HTTP(S) Test Script Recorder.')}
+{files('Two tasks: fill a request from defaults and merge header lists.')}
+''', kw=['summary', 'recap'])
+
+K.quiz('e', 'Which status code means success?', ['200', '404', '500', '503'], 0, '2xx.', '4xx and 5xx are failures.')
+K.quiz('e', 'Where do you set the server once for all requests?', ['Thread Group', 'HTTP Request Defaults', 'View Results Tree', 'Constant Timer'], 1, 'Defaults.', 'Leave the sampler field empty.')
+K.quiz('e', 'Which element keeps a login cookie for each user?', ['HTTP Cache Manager', 'HTTP Cookie Manager', 'HTTP Header Manager', 'DNS Cache Manager'], 1, 'Cookies.', 'Each thread has its own.')
+K.quiz('m', 'The sampler says server shop.test, Defaults say localhost. Which is used?', ['localhost', 'shop.test', 'Both', 'Neither'], 1, 'Sampler wins.', 'Defaults only fill empty fields.')
+K.quiz('m', 'Two Header Managers in scope set different headers. JMeter', ['Uses only the first', 'Merges them', 'Fails', 'Uses only the last'], 1, 'Headers merge.', 'Cookie and Cache Managers do not.')
+K.quiz('m', 'You see Home page-0 and Home page-1 in results. They are', ['Errors', 'Sub samples: embedded resources or redirect hops', 'Other threads', 'Timers'], 1, 'Sub samples.', 'Named after the parent.')
+K.quiz('m', 'How do you send a JSON body?', ['Parameters tab with Content-Type nothing', 'Body Data tab plus a Content-Type: application/json header', 'URL only', 'A cookie'], 1, 'Body Data.', 'Add the header in a Header Manager.')
+K.quiz('h', 'By default how many times does JMeter retry a failed HTTP request?', ['3', '0', '1', 'Forever'], 1, 'No retry.', 'httpclient4.retrycount changes it.')
+K.quiz('h', 'The HTTP Cache Manager by default keeps how many items per thread?', ['50', '500', '5000', 'Unlimited'], 2, 'maxSize.', 'Bigger needs more heap.')
+K.quiz('h', 'Redirect Automatically differs from Follow Redirects because', ['It is faster', 'The client follows silently, no hop samples, and only for GET and HEAD', 'It is the same', 'It disables cookies'], 1, 'Silent.', 'Follow Redirects shows each hop.')
+K.quiz('x', 'Interview: how do you make JMeter traffic look like real browsers?', ['Use more threads', 'Header, Cookie and Cache managers, keep-alive, embedded resources with a URL filter, realistic think times, and same user on each iteration where it fits', 'Use the GUI', 'Use only GET'], 1, 'Act like a browser.', 'Then compare with real traffic.')
+
+K.calc('e', 'Defaults: http, localhost, 8080. Sampler path /health. Port in the URL?', '8080', 'From Defaults.', ['Sampler port is empty.', 'Defaults give 8080.', eq('8080')], check=8080)
+K.calc('e', 'A page embeds 4 files. First visit, no cache. How many downloads?', '5', 'Page plus files.', ['1 page.', '+ 4 files.', eq('5 downloads')], check=5)
+K.calc('m', '3 visits, page embeds 2 files, cache kept. Total downloads?', '5', 'Files only once.', ['Visit 1: 1 + 2 = 3.', 'Visits 2 and 3: 1 each.', eq('5 downloads')], check=5)
+K.calc('m', '8 files of 50 ms each, pool of 4 parallel downloads. Time in ms?', '100', 'Two rounds.', ['8 / 4 = 2 rounds.', '2 &times; 50.', eq('100 ms')], check=100)
+K.calc('h', 'A slow network of 12,800 characters per second. A 64,000 byte page takes how many seconds?', '5', 'Size over speed.', ['64,000 / 12,800.', '= 5.', eq('5 s')], check=5)
+K.calc('h', 'A handshake costs 60 ms. 100 requests without keep-alive. Extra ms compared with reusing one connection?', '5940', '99 extra handshakes.', ['With keep-alive: 1 handshake.', 'Without: 100.', eq('99 &times; 60 = 5,940 ms')], check=5940)
+
+K.assign('fill', 'e', 'Fill from defaults',
+         '<p>Write <code>fill(sampler, defaults)</code>. Both are dictionaries with the same keys. Return a new dictionary that uses the sampler value when it is not empty, else the default.</p>',
+         '''
+def fill(sampler, defaults):
+    # your code here
+    pass
+''', [('fill({"server": "", "port": ""}, {"server": "localhost", "port": "8080"})', {'server': 'localhost', 'port': '8080'}),
+      ('fill({"server": "shop.test", "port": ""}, {"server": "localhost", "port": "8080"})', {'server': 'shop.test', 'port': '8080'})],
+         '''
+def fill(sampler, defaults):
+    return {k: sampler.get(k) or defaults[k] for k in defaults}
+''', 'or picks the first value that is not empty.', '<p>This is how HTTP Request Defaults work.</p>')
+K.assign('merge', 'm', 'Merge header managers',
+         '<p>Write <code>merge(outer, inner)</code>. Each is a list of (name, value) pairs. Return a dictionary with all headers. When both have the same name (ignore upper and lower case), the inner value wins. Keep the name as written in the list it comes from, lower case is fine to return.</p>',
+         '''
+def merge(outer, inner):
+    # your code here
+    pass
+''', [('merge([("User-Agent", "A")], [("Content-Type", "json")])', {'user-agent': 'A', 'content-type': 'json'}),
+      ('merge([("Accept", "x")], [("accept", "y")])', {'accept': 'y'}), ('merge([], [])', {})],
+         '''
+def merge(outer, inner):
+    out = {}
+    for name, value in outer + inner:
+        out[name.lower()] = value
+    return out
+''', 'Add the outer list first, then the inner one, using lower case names.', '<p>Header names are not case sensitive in HTTP.</p>')
+
+K.must('Sampler', 'Protocol, server, port, method, path, parameters or body data. Advanced: implementation, timeouts, embedded resources, parallel downloads.')
+K.must('Defaults', 'HTTP Request Defaults fill empty fields. A sampler value wins.')
+K.must('Managers', 'Header Managers merge. Cookie Manager (per thread, standard policy) and Cache Manager (per thread, 5000 items) are not merged.')
+K.must('Redirects', 'Follow Redirects shows each hop as a sub sample. Redirect Automatically is silent and only for GET and HEAD.')
+K.must('Real sites', 'https, connect and response timeouts, keep-alive, no retries by default, URLs must match for third party files.')
+
+T = K.topic(
+    slug='jm-http', topic='jm-http', step=(1, 'Users and requests', 'jm-b1', 'Shape the crowd of virtual users, send real HTTP requests and record a browser session.', 'Building test plans'),
+    title='HTTP requests and the managers that make JMeter act like a browser', short='HTTP requests and managers', badge='1.2', minutes=45,
+    lead='Every field of the HTTP Request sampler, HTTP Request Defaults, the Header, Cookie and Cache managers, embedded resources, redirects, JSON bodies and https, with a real run.',
+    desc='JMeter HTTP Request sampler, method, path, parameters, body data, HTTP Request Defaults, HTTP Header Manager, HTTP Cookie Manager, HTTP Cache Manager, DNS Cache Manager, Authorization Manager, embedded resources, parallel downloads, follow redirects, keep-alive, timeouts, https, HttpClient4',
+    summary='Send realistic HTTP traffic with the sampler and the HTTP config elements.',
+    keywords=['HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'Cache Manager', 'embedded resources'],
+    recap='<p>Put Defaults, Header, Cookie and Cache managers at the top, leave sampler fields empty where Defaults fill them, set timeouts, and read sub samples for redirects and embedded files.</p>',
+    added='2026-12-03')

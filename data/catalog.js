@@ -14069,6 +14069,24 @@ function jmBuildModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-http", title: "HTTP requests and the managers that make JMeter act like a browser", emoji: "1.2", page: "content/jmeter/jm-http.html",
+        summary: "Send realistic HTTP traffic with the sampler and the HTTP config elements.",
+        keywords: ["HTTP Request", "HTTP Request Defaults", "Cookie Manager", "Cache Manager", "embedded resources"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "anatomy", title: "What an HTTP request is made of", emoji: "", group: "Lesson", keywords: ["HTTP", "request", "response", "method", "header", "status code", "body"] },
+        { id: "fields", title: "The HTTP Request sampler, field by field", emoji: "", group: "Lesson", keywords: ["HTTP Request sampler", "Basic tab", "Advanced tab", "HttpClient4", "timeouts", "follow redirects", "keepalive", "parameters", "body data"] },
+        { id: "managers", title: "Defaults, headers, cookies and cache", emoji: "", group: "Lesson", keywords: ["HTTP Request Defaults", "HTTP Header Manager", "HTTP Cookie Manager", "HTTP Cache Manager", "DNS Cache Manager", "Authorization Manager", "cookie policy"] },
+        { id: "real", title: "A real run: acting like a browser", emoji: "", group: "Lesson", keywords: ["embedded resources", "sub samples", "cache", "redirect 302", "JSON POST", "Content-Type"] },
+        { id: "https", title: "HTTPS, timeouts and slow networks", emoji: "", group: "Lesson", keywords: ["https", "TLS", "timeouts", "slow network", "cps", "keep-alive"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

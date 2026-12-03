@@ -24,6 +24,8 @@ Pages and APIs
   GET  /api/slow?ms=200       waits ms milliseconds, then answers
   GET  /api/stats             how many requests the shop has served
   GET  /health                {"status": "UP"}
+  GET  /static/shop.css, /static/logo.svg   files the home page embeds, sent with Cache-Control: max-age=3600
+  GET  /echo                  JSON with the method and the headers the shop received
 Every user name works. The password for every user is  secret.
 """
 import argparse
@@ -42,6 +44,10 @@ PRODUCTS = [
     {'id': 5, 'name': 'Geometry Box', 'price': 150, 'stock': 75},
     {'id': 6, 'name': 'Crayons', 'price': 99, 'stock': 210},
 ]
+STATIC = {
+    '/static/shop.css': ('text/css', 'body{font-family:sans-serif;margin:2rem}h1{color:#d22128}'),
+    '/static/logo.svg': ('image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#d22128"/></svg>'),
+}
 LOCK = threading.Lock()
 CSRF, SESSIONS, TOKENS, CARTS = set(), {}, {}, {}
 STATS = {'requests': 0, 'orders': 0}
@@ -101,7 +107,8 @@ class Shop(BaseHTTPRequestHandler):
         p, q = u.path.rstrip('/') or '/', parse_qs(u.query)
         if method == 'GET' and p == '/':
             links = ''.join(f'<li><a href="/api/products/{x["id"]}">{x["name"]}</a></li>' for x in PRODUCTS)
-            return self.send(200, f'<!doctype html><title>Brainy Shop</title><h1>Welcome to Brainy Shop</h1><ul>{links}</ul>', 'text/html')
+            return self.send(200, f'<!doctype html><title>Brainy Shop</title><link rel="stylesheet" href="/static/shop.css">'
+                                  f'<img src="/static/logo.svg" alt="logo"><h1>Welcome to Brainy Shop</h1><ul>{links}</ul>', 'text/html')
         if method == 'GET' and p == '/login':
             tok = secrets.token_hex(8)
             with LOCK:
@@ -166,6 +173,10 @@ class Shop(BaseHTTPRequestHandler):
             return self.send(200, {'waitedMs': ms})
         if method == 'GET' and p == '/api/stats':
             return self.send(200, dict(STATS))
+        if method == 'GET' and p in STATIC:
+            return self.send(200, STATIC[p][1], STATIC[p][0], {'Cache-Control': 'max-age=3600'})
+        if method == 'GET' and p == '/echo':
+            return self.send(200, {'method': method, 'headers': dict(self.headers.items())})
         if method == 'GET' and p == '/health':
             return self.send(200, {'status': 'UP'})
         return self.send(404, {'error': 'not found'})

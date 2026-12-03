@@ -586,3 +586,55 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Build 1.2  How JMeter builds one HTTP request from the sampler, the defaults and the managers
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmhttp', {
+    title: 'Build one request: sampler, defaults and managers',
+    sub: 'Fill some fields in the HTTP Request and leave others empty. Step through to see where every part of the final request comes from.',
+    W: 660, H: 360,
+    params: [
+      { k: 'server', label: 'HTTP Request: Server Name (empty uses Defaults)', type: 'text', v: '' },
+      { k: 'path', label: 'HTTP Request: Path', type: 'text', v: '/api/products' },
+      { k: 'method', label: 'HTTP Request: Method', type: 'select', v: 'GET', opts: [['GET', 'GET'], ['POST', 'POST'], ['PUT', 'PUT'], ['DELETE', 'DELETE']] },
+      { k: 'dserver', label: 'HTTP Request Defaults: Server Name', type: 'text', v: 'localhost' },
+      { k: 'ua', label: 'Header Manager: User-Agent', type: 'text', v: 'Mozilla/5.0' },
+      { k: 'cookie', label: 'Cookie Manager holds a SESSION cookie', type: 'check', v: true }
+    ],
+    tips: [{ t: 'Play it: the server comes from the Defaults.', play: true }, { t: 'Type a server in the sampler: it wins over the Defaults.', set: { server: 'shop.test' }, play: true }],
+    frames(p) {
+      const host = String(p.server).trim() || String(p.dserver).trim() || '(missing)';
+      const from = String(p.server).trim() ? 'the sampler itself' : 'HTTP Request Defaults';
+      const lines = [];
+      const fr = [];
+      lines.push(`${p.method} ${p.path || '/'} HTTP/1.1`);
+      fr.push({ n: 1, lines: lines.slice(), say: `The sampler gives the method <b>${p.method}</b> and the path <b>${p.path || '/'}</b>.` });
+      lines.push(`Host: ${host}:8080`);
+      fr.push({ n: 2, lines: lines.slice(), say: host === '(missing)' ? 'No server in the sampler and none in the Defaults. JMeter cannot send this request and the sample fails.' : `The server <b>${host}</b> comes from ${from}. Empty fields in a sampler are filled from HTTP Request Defaults in scope. A value typed in the sampler always wins.` });
+      if (String(p.ua).trim()) { lines.push(`User-Agent: ${String(p.ua).trim()}`); }
+      fr.push({ n: 3, lines: lines.slice(), say: String(p.ua).trim() ? 'The HTTP Header Manager adds its headers to every request in its scope. If a sampler has its own Header Manager, the two lists are merged and the closer one wins for the same name.' : 'No headers in the Header Manager, so only the headers JMeter always sends are added.' });
+      if (p.cookie) lines.push('Cookie: SESSION=4f1c...');
+      fr.push({ n: 4, lines: lines.slice(), say: p.cookie ? 'The HTTP Cookie Manager adds the cookies this thread received earlier, just like a browser. Each thread has its own cookies.' : 'The Cookie Manager has no cookie yet for this thread, so no Cookie header is sent.' });
+      fr.push({ n: 5, lines: lines.slice(), end: true, ok: host !== '(missing)', say: host === '(missing)' ? 'Fill a server in the Defaults or in the sampler.' : 'JMeter sends the request, waits for the answer, and records one sample with its time, code and size.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const boxes = [['HTTP Request (sampler)', 'blue'], ['HTTP Request Defaults', 'green'], ['HTTP Header Manager', 'orange'], ['HTTP Cookie Manager', 'purple']];
+      boxes.forEach(([t, col], i) => {
+        const y = 16 + i * 58, on = f.n === i + 1;
+        MLZ.rr(z.g, 16, y, 220, 46, 10, { fill: CYP.tint(z, col, on ? 0.35 : 0.12), stroke: on ? c.cv : c.line, w: on ? 2.2 : 1.2 });
+        D.text(z.g, t, 28, y + 28, { s: 12.5, b: true, c: c.ink });
+        if (on) D.arrow(z.g, 238, y + 23, 268, 60 + Math.min(i, 3) * 24, c.line, 1.6);
+      });
+      MLZ.rr(z.g, 272, 16, z.W - 288, 220, 10, { fill: c.surf, stroke: c.line });
+      D.text(z.g, 'The request JMeter sends', 286, 38, { s: 13, b: true, c: c.ink });
+      f.lines.forEach((ln, i) => D.text(z.g, ln, 286, 66 + i * 24, { s: 12.5, c: c.ink, mono: true }));
+      if (f.end) banner(z, z.H - 36, f.ok ? 'Request ready to send' : 'No server: the sample fails', f.ok);
+    }
+  });
+})();
