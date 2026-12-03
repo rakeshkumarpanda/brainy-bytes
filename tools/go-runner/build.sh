@@ -13,6 +13,7 @@ rm -rf vendor
 go mod vendor
 patch -s -p1 -d vendor/github.com/traefik/yaegi < yaegi-record.patch
 patch -s -p1 -d vendor/github.com/traefik/yaegi < yaegi-args.patch
+python3 fixgen.py vendor/github.com/traefik/yaegi
 GOOS=js GOARCH=wasm go build -mod=vendor -ldflags="-s -w" -trimpath -o "$ROOT/assets/playground/gorun.wasm" .
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$ROOT/assets/playground/go-wasm-exec.js"
 if [ "${1:-}" = cli ]; then go build -mod=vendor -o gorun-cli .; fi

@@ -327,3 +327,383 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Data 1.1  slices: a small header (pointer, len, cap) over a backing array that append may replace
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, cells, panel } = GOZ;
+  trace('goslice', {
+    title: 'What append really does to a slice',
+    sub: 's := make([]int, 0, cap), then append 10, 20, 30 and so on. Watch the header (ptr, len, cap) and the array behind it.',
+    W: 620, H: 330,
+    params: [
+      { k: 'cap', label: 'Starting capacity', type: 'range', v: 0, min: 0, max: 4 },
+      { k: 'n', label: 'Number of appends', type: 'range', v: 6, min: 1, max: 9 },
+      { k: 'sub', label: 'Also take t := s[0:2] before the last append and keep it', type: 'check', v: false }
+    ],
+    tips: [{ t: 'Play it with capacity 0. The capacity doubles 1, 2, 4, 8 and every time it grows Go copies into a new array.', play: true }, { t: 'Start with capacity 4. The first four appends need no new array, which is why make with a good capacity is faster.', set: { cap: 4 }, play: true }, { t: 'Tick the sub slice. t keeps pointing at the old array after s moves to a new one.', set: { sub: true, n: 5 }, play: true }],
+    frames(p) {
+      const fr = [];
+      let arr = new Array(p.cap).fill(undefined), id = 1, len = 0, t = null;
+      fr.push({ arr: arr.slice(), id, len, t, say: `<code>s := make([]int, 0, ${p.cap})</code>. The header says len 0, cap ${p.cap}. ${p.cap ? `An array of ${p.cap} ints is ready behind it.` : 'No array yet.'}` });
+      for (let k = 1; k <= p.n; k++) {
+        const v = k * 10;
+        if (p.sub && k === p.n && len >= 2) { t = { id, len: 2, arr: arr.slice() }; fr.push({ arr: arr.slice(), id, len, t, say: '<code>t := s[0:2]</code> makes a second header that shares the same array. No copy is made.' }); }
+        if (len < arr.length) {
+          arr[len] = v; len++;
+          fr.push({ arr: arr.slice(), id, len, t, say: `<code>s = append(s, ${v})</code>: there is room (len ${len - 1} &lt; cap ${arr.length}), so Go writes ${v} into the same array. len is now ${len}.` });
+        } else {
+          const nc = arr.length === 0 ? 1 : arr.length * 2;
+          const na = new Array(nc).fill(undefined);
+          arr.forEach((x, i) => { na[i] = x; });
+          na[len] = v; len++; id++;
+          arr = na;
+          fr.push({ arr: arr.slice(), id, len, t, grow: true, say: `<code>s = append(s, ${v})</code>: the array is full. Go makes a <b>new array</b> with cap ${nc}, copies the ${len - 1} old value${len - 1 === 1 ? '' : 's'}, then adds ${v}. ${t && t.id !== id ? 'The old array stays alive because t still points to it.' : 'The old array becomes garbage.'}${arr.length === 1 ? ' (Since Go 1.26 a slice that stays inside its function may start with a 32 byte stack buffer instead, room for 4 ints.)' : ''}` });
+        }
+      }
+      fr.push({ arr: arr.slice(), id, len, t, done: true, say: `Done: len ${len}, cap ${arr.length}. Small slices double. Beyond 256 elements the runtime grows more gently (about 1.25 times) and rounds up to a memory size class, so real caps can be a little bigger.${t ? ` t still sees ${t.arr.slice(0, 2).join(' and ')} in array ${t.id}.` : ''}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      box(z, 20, 20, 250, 70, '', { fill: tint(z, c.cv, 0.12) });
+      D.text(z.g, 's (header)', 32, 40, { s: 12.5, b: true, c: c.ink2 });
+      D.text(z.g, `ptr → array ${f.id}   len ${f.len}   cap ${f.arr.length}`, 32, 70, { s: 13, mono: true, b: true, c: c.ink });
+      const cw = Math.min(62, 560 / Math.max(1, f.arr.length));
+      D.text(z.g, `array ${f.id}`, 20, 128, { s: 12.5, b: true, c: f.grow ? c.green : c.ink2 });
+      if (f.arr.length) cells(z, f.arr, 20, 138, cw, { hl: i => i === f.len - 1, dim: i => i >= f.len });
+      else D.text(z.g, '(nil, no array)', 20, 160, { s: 13, c: c.ink2 });
+      D.arrow(z.g, 140, 92, 40, 136, c.cv, 2);
+      if (f.t) {
+        box(z, 330, 20, 260, 70, '', { fill: tint(z, c.orange, 0.15) });
+        D.text(z.g, 't := s[0:2]', 342, 40, { s: 12.5, b: true, c: c.ink2 });
+        D.text(z.g, `ptr → array ${f.t.id}   len 2   cap ${f.t.arr.length}`, 342, 70, { s: 13, mono: true, b: true, c: c.ink });
+        if (f.t.id !== f.id) {
+          D.text(z.g, `old array ${f.t.id} (kept alive by t)`, 20, 222, { s: 12.5, b: true, c: c.orange });
+          cells(z, f.t.arr, 20, 232, Math.min(62, 560 / f.t.arr.length), { hl: i => i < 2, dim: i => i >= 2 });
+        }
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 1.2  maps: a Swiss table (Go 1.24 and newer) with groups of 8 slots and a control byte per slot
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, words } = GOZ;
+  const fnv = s => { let h = 0x811c9dc5; for (const ch of new TextEncoder().encode(s)) { h ^= ch; h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; };
+  trace('gomap', {
+    title: 'Inside a Go map: groups, slots and control bytes',
+    sub: 'Since Go 1.24 a map is a Swiss table. The hash of a key is split in two: the high part picks a group of 8 slots, the low 7 bits (h2) are kept in a control byte so most slots are skipped without comparing keys. A simple stand-in hash (FNV-1a) is used here.',
+    W: 620, H: 340,
+    params: [
+      { k: 'keys', label: 'Keys to insert', type: 'text', v: 'apple banana cherry mango kiwi grape lime pear plum fig' },
+      { k: 'find', label: 'Then look up', type: 'text', v: 'mango' }
+    ],
+    tips: [{ t: 'Play it. Each key lands in the group chosen by its hash. When the table is 7/8 full it grows to twice the groups and every key is placed again.', play: true }, { t: 'Look up a key that is not there. Go checks the control bytes of the group, finds no match and an empty slot, so the answer is the zero value.', set: { find: 'papaya' }, play: true }],
+    frames(p) {
+      const keys = [...new Set(words(p.keys))].slice(0, 14);
+      if (!keys.length) throw new Error('Type at least one key.');
+      let G = 2, slots = [];
+      const empty = () => Array.from({ length: G }, () => new Array(8).fill(null));
+      const place = (tab, k) => { const h = fnv(k), h1 = h >>> 7, h2 = h & 127; let g = h1 % G, probes = [g]; for (;;) { const s = tab[g].indexOf(null); if (s >= 0) { tab[g][s] = { k, h2 }; return { g, s, h, h1, h2, probes }; } g = (g + 1) % G; probes.push(g); } };
+      slots = empty();
+      const fr = [{ tab: slots.map(r => r.slice()), G, say: `An empty map with ${G} groups of 8 slots. A control byte per slot says empty or holds 7 bits of the hash.` }];
+      let n = 0;
+      keys.forEach(k => {
+        if (n + 1 > G * 8 * 7 / 8) {
+          const old = slots.flat().filter(Boolean).map(x => x.k);
+          G *= 2; slots = empty(); old.forEach(o => place(slots, o));
+          fr.push({ tab: slots.map(r => r.slice()), G, grow: true, say: `The table is 7/8 full, so it <b>grows</b> to ${G} groups and every key is placed again. This is why a map has no fixed order and why <code>make(map[K]V, n)</code> with a size hint avoids growing.` });
+        }
+        const r = place(slots, k); n++;
+        fr.push({ tab: slots.map(r2 => r2.slice()), G, at: [r.g, r.s], say: `<code>m["${k}"] = …</code>: hash ${r.h.toString(16)}. h1 % ${G} = group ${r.probes[0]}${r.probes.length > 1 ? `, which is full, so Go probes on to group ${r.g}` : ''}. Slot ${r.s} takes it, and its control byte stores h2 = ${r.h2}.` });
+      });
+      const q = String(p.find).trim() || keys[0];
+      const h = fnv(q), h2 = h & 127; let g = (h >>> 7) % G, found = null, seen = [];
+      for (let t = 0; t < G; t++) {
+        seen.push(g);
+        const row = slots[g];
+        const hits = row.map((x, i) => x && x.h2 === h2 ? i : -1).filter(i => i >= 0);
+        const real = hits.find(i => row[i].k === q);
+        if (real !== undefined) { found = [g, real]; break; }
+        if (row.includes(null)) break;
+        g = (g + 1) % G;
+      }
+      fr.push({ tab: slots, G, look: seen, at: found, say: `Look up "${q}": hash ${h.toString(16)}, h2 = ${h2}. Go compares the 8 control bytes of group ${seen[0]} at once (one machine instruction on most CPUs) and only compares full keys where h2 matches.` });
+      fr.push({ tab: slots, G, look: seen, at: found, done: true, say: found ? `Found "${q}" in group ${found[0]}, slot ${found[1]}. <code>v, ok := m["${q}"]</code> gives ok = true.` : `"${q}" is not there: the group has an empty slot and no matching key. <code>m["${q}"]</code> returns the zero value, and <code>v, ok :=</code> gives ok = false.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, rows = f.tab.length, rh = Math.min(48, 290 / rows);
+      f.tab.forEach((row, gi) => {
+        const y = 14 + gi * rh;
+        D.text(z.g, `group ${gi}`, 14, y + rh / 2 + 4, { s: 12, b: true, c: f.look && f.look.includes(gi) ? c.orange : c.ink2 });
+        row.forEach((x, si) => {
+          const on = f.at && f.at[0] === gi && f.at[1] === si;
+          box(z, 80 + si * 66, y + 2, 62, rh - 6, x ? `${x.k}` : '', { fill: on ? tint(z, c.green, 0.35) : x ? tint(z, c.cv, 0.12) : c.surf, s: 11.5, b: on, dash: x ? undefined : [3, 3] });
+          if (x && rh > 34) D.text(z.g, `h2 ${x.h2}`, 80 + si * 66 + 31, y + rh - 8, { a: 'center', s: 9.5, mono: true, c: c.ink2 });
+        });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 1.3  strings are bytes: UTF-8 encoding, len, runes and what for range gives
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('gorunes', {
+    title: 'A Go string is bytes in UTF-8',
+    sub: 'Type any text, including Hindi, Chinese or emoji. Each character (a rune) takes 1 to 4 bytes. len(s) counts bytes, and for i, r := range s walks rune by rune.',
+    W: 620, H: 300,
+    params: [{ k: 's', label: 'The string', type: 'text', v: 'Go café 世' }],
+    tips: [{ t: 'Play it. é takes 2 bytes and 世 takes 3, so len is bigger than the number of characters.', play: true }, { t: 'Try Hindi: नमस्ते. Each letter takes 3 bytes and some letters are two runes joined together.', set: { s: 'नमस्ते' }, play: true }],
+    frames(p) {
+      const s = String(p.s).slice(0, 14);
+      if (!s) throw new Error('Type some text.');
+      const enc = new TextEncoder();
+      const runes = [...s].map(ch => ({ ch, b: [...enc.encode(ch)], cp: ch.codePointAt(0) }));
+      let at = 0;
+      runes.forEach(r => { r.at = at; at += r.b.length; });
+      const fr = [{ k: -1, runes, say: `<code>s := "${s}"</code>. Go stores the text as UTF-8 bytes. <code>len(s)</code> is <b>${at}</b> bytes.` }];
+      runes.forEach((r, i) => fr.push({ k: i, runes, say: `for range gives <code>i = ${r.at}</code>, <code>r = '${r.ch}'</code> (U+${r.cp.toString(16).toUpperCase().padStart(4, '0')}). It uses ${r.b.length} byte${r.b.length > 1 ? 's' : ''}: ${r.b.map(x => x.toString(16).padStart(2, '0')).join(' ')}.` }));
+      fr.push({ k: runes.length, runes, done: true, say: `${runes.length} runes in ${at} bytes. Count runes with <code>utf8.RuneCountInString(s)</code> or <code>len([]rune(s))</code>. s[i] gives a single byte, not a character.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const total = f.runes.reduce((a, r) => a + r.b.length, 0), bw = Math.min(40, 580 / Math.max(total, 1));
+      D.text(z.g, 'runes', 20, 40, { s: 12.5, b: true, c: c.ink2 });
+      D.text(z.g, 'bytes', 20, 150, { s: 12.5, b: true, c: c.ink2 });
+      f.runes.forEach((r, i) => {
+        const x = 20 + r.at * bw, w = r.b.length * bw - 3, on = i === f.k;
+        box(z, x, 52, w, 54, r.ch, { s: 20, b: on, fill: on ? tint(z, c.cv, 0.3) : c.surf });
+        r.b.forEach((b, j) => {
+          box(z, x + j * bw, 162, bw - 3, 34, b.toString(16).padStart(2, '0'), { mono: true, s: 11.5, fill: on ? tint(z, c.green, 0.28) : c.surf });
+          D.text(z.g, String(r.at + j), x + j * bw + (bw - 3) / 2, 212, { a: 'center', s: 10, mono: true, c: c.ink2 });
+        });
+        if (on) D.line(z.g, x + w / 2, 108, x + w / 2, 160, c.cv, 2);
+      });
+      D.text(z.g, `len(s) = ${total}   runes = ${f.runes.length}`, 20, 260, { s: 14, b: true, mono: true, c: c.ink });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 2.1  value receiver against pointer receiver: who gets changed
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('goptr', {
+    title: 'Value or pointer: who gets the change',
+    sub: 'acc := Account{Balance: 100}, then acc.Deposit(amount). Pick the receiver type and watch the frames.',
+    W: 620, H: 300,
+    params: [
+      { k: 'kind', label: 'Deposit has a', type: 'select', v: 'value', opts: [['value', 'value receiver: func (a Account) Deposit'], ['ptr', 'pointer receiver: func (a *Account) Deposit']] },
+      { k: 'amt', label: 'amount', type: 'range', v: 50, min: 10, max: 200, step: 10 }
+    ],
+    tips: [{ t: 'Play with a value receiver. Deposit changes its own copy, and acc in main stays 100.', play: true }, { t: 'Switch to a pointer receiver. a holds the address of acc, so the change is seen in main.', set: { kind: 'ptr' }, play: true }],
+    frames(p) {
+      const v = p.kind === 'value', a = p.amt;
+      return [
+        { st: 0, m: 100, say: '<code>acc := Account{Balance: 100}</code> lives in main\'s frame.' },
+        { st: 1, m: 100, d: 100, say: v ? `<code>acc.Deposit(${a})</code> with a value receiver: Go <b>copies</b> the whole struct into a, a new variable in Deposit's frame.` : `<code>acc.Deposit(${a})</code> with a pointer receiver: Go passes <b>&amp;acc</b>, the address. a points at acc in main. (Go takes the address for you.)` },
+        { st: 2, m: v ? 100 : 100 + a, d: 100 + a, say: v ? `<code>a.Balance += ${a}</code> changes the copy to ${100 + a}.` : `<code>a.Balance += ${a}</code> follows the pointer and changes acc itself to ${100 + a}.` },
+        { st: 3, m: v ? 100 : 100 + a, done: true, say: v ? 'Deposit returns and its copy is thrown away. acc.Balance is still <b>100</b>. Use a pointer receiver when a method must change the value, or when the struct is large.' : `Deposit returns. acc.Balance is now <b>${100 + a}</b>. Rule of thumb: if one method needs a pointer receiver, give all methods of the type pointer receivers.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, v = z.p.kind === 'value';
+      panel(z, 20, 20, 250, 120, 'main', [{ t: `acc  Account`, b: true }, { t: `Balance: ${f.m}`, s: 15, b: true }], { fill: tint(z, c.cv, 0.1) });
+      if (f.st >= 1 && f.st < 3) {
+        panel(z, 340, 20, 260, 120, 'Deposit', v ? [{ t: 'a  Account (a copy)', b: true }, { t: `Balance: ${f.d}`, s: 15, b: true }] : [{ t: 'a  *Account', b: true }, { t: `→ &acc`, s: 15, b: true }], { fill: tint(z, v ? c.orange : c.green, 0.14) });
+        D.arrow(z.g, 338, 80, 274, 80, v ? c.orange : c.green, 2.4);
+        D.text(z.g, v ? 'copied' : 'points to', 306, 70, { a: 'center', s: 11.5, b: true, c: v ? c.orange : c.green });
+      }
+      box(z, 20, 190, 580, 50, `acc.Balance in main = ${f.m}`, { b: true, s: 16, fill: f.done ? tint(z, f.m === 100 ? c.orange : c.green, 0.22) : c.surf });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 2.2  an interface value is two words: a type and a pointer to the data
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const SH = {
+    circle: { t: 'Circle', d: 'Circle{R: 2}', area: '12.57', ok: true },
+    square: { t: 'Square', d: 'Square{S: 3}', area: '9', ok: true },
+    nilptr: { t: '*Circle', d: 'nil pointer', area: '', ok: true },
+    none: { t: 'nil', d: 'nil', area: '', ok: false },
+    text: { t: 'string', d: '"hello"', area: '', ok: false, bad: true }
+  };
+  trace('goiface', {
+    title: 'What is inside an interface value',
+    sub: 'var s Shape = ... where Shape has Area() float64. An interface value holds two words: the dynamic type and the data. Pick what goes in.',
+    W: 620, H: 300,
+    params: [{ k: 'v', label: 'Put into s', type: 'select', v: 'circle', opts: [['circle', 'Circle{R: 2}'], ['square', 'Square{S: 3}'], ['nilptr', 'a nil *Circle'], ['none', 'nothing (s stays nil)'], ['text', 'the string "hello"']] }],
+    tips: [{ t: 'Play with Circle. s.Area() looks up Area for the type Circle and calls it.', play: true }, { t: 'Pick a nil *Circle. The type word is set, so s == nil is false. This is the most famous Go gotcha.', set: { v: 'nilptr' }, play: true }],
+    frames(p) {
+      const x = SH[p.v];
+      if (x.bad) return [{ x, say: '<code>var s Shape = "hello"</code> does not compile: string has no Area method, so it does not satisfy Shape. Go checks this at compile time. There is no implements keyword. Having the methods is enough.' }, { x, done: true, say: 'Compile error: string does not implement Shape (missing method Area).' }];
+      const fr = [{ x, st: 1, say: p.v === 'none' ? '<code>var s Shape</code>: both words are nil. This is a nil interface.' : `<code>var s Shape = ${x.d}</code>. The type word records <b>${x.t}</b>, the data word points to the value.` }];
+      fr.push({ x, st: 2, say: `<code>s == nil</code> is <b>${p.v === 'none'}</b>. An interface is nil only when <b>both</b> words are nil.${p.v === 'nilptr' ? ' Here the type word is *Circle, so s is not nil even though the pointer inside is.' : ''}` });
+      fr.push({ x, st: 3, done: true, say: p.v === 'none' ? '<code>s.Area()</code> panics: nil pointer dereference, because there is no type to find Area on.' : p.v === 'nilptr' ? '<code>s.Area()</code> calls (*Circle).Area with a nil receiver. If Area reads c.R it panics. Return a plain nil, not a typed nil pointer, from functions that return an interface.' : `<code>s.Area()</code>: Go finds Area in the method table for ${x.t} and calls it. Result ${x.area}. <code>c, ok := s.(Circle)</code> gives ok = ${p.v === 'circle'}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x = f.x;
+      if (x.bad) { box(z, 20, 60, 580, 70, 'string has no Area() method', { b: true, s: 16, fill: tint(z, c.red, 0.22) }); return; }
+      D.text(z.g, 's  (Shape)', 20, 30, { s: 13, b: true, c: c.ink2 });
+      box(z, 20, 42, 200, 50, `type: ${x.t}`, { mono: true, b: true, fill: x.t === 'nil' ? c.surf : tint(z, c.cv, 0.22) });
+      box(z, 20, 98, 200, 50, `data: ${x.t === 'nil' ? 'nil' : '●'}`, { mono: true, b: true, fill: x.d === 'nil' ? c.surf : tint(z, c.cv, 0.12) });
+      if (x.t !== 'nil') {
+        D.arrow(z.g, 222, 123, 330, 123, c.ink2, 2);
+        box(z, 332, 98, 260, 50, x.d, { mono: true, fill: x.d === 'nil pointer' ? tint(z, c.orange, 0.2) : c.surf });
+        panel(z, 332, 20, 260, 70, 'method table', [{ t: `${x.t}.Area` }]);
+      }
+      if (f.st >= 2) box(z, 20, 180, 280, 44, `s == nil → ${x.t === 'nil'}`, { mono: true, b: true, s: 15, fill: tint(z, x.t === 'nil' ? c.green : c.orange, 0.2) });
+      if (f.st >= 3) box(z, 320, 180, 272, 44, x.area ? `s.Area() = ${x.area}` : 's.Area() → panic risk', { mono: true, b: true, s: 14, fill: tint(z, x.area ? c.green : c.red, 0.2) });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 2.3  error wrapping with %w and how errors.Is walks the chain
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('goerrwrap', {
+    title: 'Wrapping errors and finding the cause with errors.Is',
+    sub: 'The deepest function returns a base error. Each caller wraps it with fmt.Errorf("context: %w", err). errors.Is then walks down the chain.',
+    W: 620, H: 330,
+    params: [
+      { k: 'layers', label: 'Callers that wrap, from inner to outer', type: 'text', v: 'open config, load settings, start server' },
+      { k: 'base', label: 'Base error', type: 'select', v: 'notexist', opts: [['notexist', 'fs.ErrNotExist (file does not exist)'], ['perm', 'fs.ErrPermission (permission denied)']] },
+      { k: 'v', label: 'Use %v instead of %w in the middle', type: 'check', v: false }
+    ],
+    tips: [{ t: 'Play it. errors.Is unwraps layer by layer until it meets fs.ErrNotExist.', play: true }, { t: 'Tick %v. The chain breaks there, so errors.Is can no longer see the cause even though the text looks the same.', set: { v: true }, play: true }],
+    frames(p) {
+      const L = String(p.layers).split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+      const baseTxt = p.base === 'notexist' ? 'file does not exist' : 'permission denied';
+      const mid = Math.floor(L.length / 2);
+      const chain = [{ t: p.base === 'notexist' ? 'fs.ErrNotExist' : 'fs.ErrPermission', msg: baseTxt, w: true }];
+      const fr = [{ chain: chain.slice(), say: `The deepest call fails with <code>${chain[0].t}</code>: "${baseTxt}".` }];
+      L.forEach((l, i) => {
+        const w = !(p.v && i === mid);
+        chain.unshift({ t: l, msg: `${l}: ${chain[0].msg}`, w });
+        fr.push({ chain: chain.slice(), say: `<code>return fmt.Errorf("${l}: ${w ? '%w' : '%v'}", err)</code>. ${w ? 'The new error <b>wraps</b> the old one, so Unwrap() returns it.' : 'With %v only the <b>text</b> is copied. Unwrap() returns nil, so the chain ends here.'}` });
+      });
+      const target = 'fs.ErrNotExist';
+      fr.push({ chain: chain.slice(), say: `main prints err: "${chain[0].msg}". Now <code>errors.Is(err, ${target})</code>.` });
+      let found = false;
+      for (let i = 0; i < chain.length; i++) {
+        const hit = chain[i].t === target;
+        fr.push({ chain: chain.slice(), at: i, hit, say: hit ? `Layer ${i + 1} <b>is</b> ${target}. errors.Is returns true.` : `Layer ${i + 1} (${chain[i].t}) is not ${target}. ${chain[i].w && i < chain.length - 1 ? 'Unwrap and look deeper.' : 'It does not wrap anything, so the search stops.'}` });
+        if (hit) { found = true; break; }
+        if (!chain[i].w) break;
+      }
+      fr.push({ chain: chain.slice(), done: true, found, say: found ? 'errors.Is(err, fs.ErrNotExist) is <b>true</b>, so main can say "create the config file first". Use errors.As to pull out a typed error such as *fs.PathError.' : 'errors.Is is <b>false</b>. Always wrap with %w when callers may need to check the cause.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.chain.length, h = Math.min(52, 290 / n);
+      f.chain.forEach((e, i) => {
+        const y = 14 + i * h, on = f.at === i;
+        box(z, 20 + i * 18, y, 400 - i * 18, h - 8, e.t, { s: 13, b: on, fill: on ? tint(z, f.hit ? c.green : c.orange, 0.3) : tint(z, c.cv, 0.08 + i * 0.05) });
+        if (i < n - 1) D.text(z.g, e.w ? 'wraps (%w)' : 'text only (%v)', 440, y + h / 2, { s: 12, b: true, c: e.w ? c.green : c.red });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 3.1  generics: does a type argument satisfy the constraint
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const TY = {
+    int: { u: 'int', ord: true, ex: 'Max(3, 7)', r: '7' },
+    float64: { u: 'float64', ord: true, ex: 'Max(2.5, 1.5)', r: '2.5' },
+    string: { u: 'string', ord: true, ex: 'Max("kiwi", "apple")', r: '"kiwi"' },
+    Celsius: { u: 'float64', ord: true, named: true, ex: 'Max(Celsius(21), Celsius(30))', r: '30' },
+    bool: { u: 'bool', ord: false, ex: 'Max(true, false)' },
+    slice: { u: '[]int', ord: false, ex: 'Max([]int{1}, []int{2})' }
+  };
+  trace('gogen', {
+    title: 'Can this type use Max[T cmp.Ordered]',
+    sub: 'func Max[T cmp.Ordered](a, b T) T. cmp.Ordered is a set of types: ~int, ~int8 ... ~float64, ~string. The ~ means any type whose underlying type is one of them.',
+    W: 620, H: 300,
+    params: [{ k: 't', label: 'Call Max with', type: 'select', v: 'int', opts: [['int', 'two ints'], ['float64', 'two float64s'], ['string', 'two strings'], ['Celsius', 'type Celsius float64'], ['bool', 'two bools'], ['slice', 'two []int']] }],
+    tips: [{ t: 'Pick Celsius. Its underlying type is float64 and cmp.Ordered says ~float64, so it is allowed.', set: { t: 'Celsius' }, play: true }, { t: 'Pick bool. bool cannot be compared with <, so the call does not compile.', set: { t: 'bool' }, play: true }],
+    frames(p) {
+      const x = TY[p.t];
+      const name = p.t === 'slice' ? '[]int' : p.t;
+      return [
+        { st: 1, x, say: `<code>${x.ex}</code>. Go <b>infers</b> T from the arguments: T = ${name}. You may also write it: Max[${name}](...).` },
+        { st: 2, x, say: x.named ? `${name} is a named type. Its <b>underlying type</b> is ${x.u}.` : `The underlying type of ${name} is ${x.u}.` },
+        { st: 3, x, say: x.ord ? `cmp.Ordered contains ~${x.u}, so ${name} is in the type set. The constraint is satisfied.` : `cmp.Ordered has no ~${x.u}. ${name} values cannot be ordered with &lt;, so it is not in the type set.` },
+        { st: 4, x, done: true, say: x.ord ? `Compiles. The compiler makes Max work for ${name} (sharing code between types with the same shape) and the call returns ${x.r}.` : `Compile error: ${name} does not satisfy cmp.Ordered. Generics are checked when you compile, never at run time.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, x = f.x;
+      panel(z, 20, 20, 250, 250, 'cmp.Ordered type set', ['~int ~int8 ~int16', '~int32 ~int64', '~uint ~uint8 ~uint16', '~uint32 ~uint64 ~uintptr', '~float32 ~float64', '~string'].map(t => ({ t, b: f.st >= 3 && t.split(' ').includes('~' + x.u), c: f.st >= 3 && t.split(' ').includes('~' + x.u) ? c.green : undefined })));
+      if (f.st >= 1) box(z, 320, 30, 270, 44, `T = ${z.p.t === 'slice' ? '[]int' : z.p.t}`, { mono: true, b: true, fill: tint(z, c.cv, 0.2) });
+      if (f.st >= 2) box(z, 320, 90, 270, 44, `underlying: ${x.u}`, { mono: true, fill: c.surf });
+      if (f.st >= 3) box(z, 320, 150, 270, 44, x.ord ? 'in the type set' : 'not in the type set', { b: true, fill: tint(z, x.ord ? c.green : c.red, 0.25) });
+      if (f.st >= 4) box(z, 320, 210, 270, 44, x.ord ? `returns ${x.r}` : 'does not compile', { mono: true, b: true, fill: tint(z, x.ord ? c.green : c.red, 0.25) });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Data 3.2  range over a function: the iterator pushes values with yield until the loop says stop
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('goiter', {
+    title: 'How for range over an iterator works',
+    sub: 'Countdown(n) returns func(yield func(int) bool). The for loop body becomes the yield function. When the body breaks, yield returns false and the iterator must stop.',
+    W: 620, H: 300,
+    params: [
+      { k: 'n', label: 'Countdown from', type: 'range', v: 5, min: 1, max: 8 },
+      { k: 'stop', label: 'break when v equals (0 means never)', type: 'range', v: 2, min: 0, max: 8 }
+    ],
+    tips: [{ t: 'Play it. Control goes back and forth: the iterator calls yield, the body runs, yield returns true.', play: true }, { t: 'Set break to 0. The iterator runs to the end and returns by itself.', set: { stop: 0 }, play: true }],
+    frames(p) {
+      const fr = [{ side: 'loop', got: [], say: `<code>for v := range Countdown(${p.n})</code>. Go turns the loop body into a function and passes it to the iterator as yield.` }];
+      const got = [];
+      for (let v = p.n; v >= 1; v--) {
+        fr.push({ side: 'iter', v, got: got.slice(), say: `Iterator: <code>if !yield(${v}) { return }</code>. It hands ${v} to the loop.` });
+        if (v === p.stop) { fr.push({ side: 'loop', v, brk: true, got: got.slice(), say: `Body: v is ${v}, so <code>break</code>. yield returns <b>false</b>.` }); fr.push({ side: 'iter', v, got: got.slice(), done: true, say: 'The iterator sees false and returns at once. If it called yield again Go would panic. The loop is over.' }); return fr; }
+        got.push(v);
+        fr.push({ side: 'loop', v, got: got.slice(), say: `Body runs with v = ${v} and prints it. yield returns <b>true</b>: carry on.` });
+      }
+      fr.push({ side: 'iter', got, done: true, say: `The iterator has no more values and returns. The loop ends. Printed: ${got.join(' ')}. Ready made iterators: slices.All, slices.Values, maps.Keys, strings.Lines.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      panel(z, 20, 20, 270, 150, 'iterator Countdown', [`for i := ${z.p.n}; i >= 1; i-- {`, '  if !yield(i) {', '    return', '  }', '}'], { fill: f.side === 'iter' ? tint(z, c.cv, 0.18) : c.surf });
+      panel(z, 330, 20, 270, 150, 'loop body (yield)', ['v := ...', `if v == ${z.p.stop} { break }`, 'fmt.Println(v)'], { fill: f.side === 'loop' ? tint(z, c.green, 0.18) : c.surf });
+      if (f.v !== undefined) {
+        if (f.side === 'iter') D.arrow(z.g, 292, 95, 328, 95, c.cv, 2.5); else D.arrow(z.g, 328, 125, 292, 125, f.brk ? c.red : c.green, 2.5);
+        D.text(z.g, f.side === 'iter' ? `yield(${f.v})` : f.brk ? 'false' : 'true', 310, f.side === 'iter' ? 86 : 145, { a: 'center', s: 12, b: true, c: f.side === 'iter' ? c.cv : f.brk ? c.red : c.green });
+      }
+      box(z, 20, 200, 580, 44, `printed: ${f.got.join(' ') || '(nothing yet)'}`, { mono: true, b: true, s: 14 });
+    }
+  });
+})();

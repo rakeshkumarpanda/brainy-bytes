@@ -71,7 +71,7 @@ def _runner_sig():
     h = hashlib.sha256()
     for f in sorted(os.listdir(RUNNER)):
         p = os.path.join(RUNNER, f)
-        if f.endswith('.go') or f.endswith('.patch'):
+        if f.endswith(('.go', '.patch', '.py')):
             h.update(open(p, 'rb').read())
     return h.hexdigest()[:12]
 
