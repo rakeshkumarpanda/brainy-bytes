@@ -1,1 +1,137 @@
-{}
+{
+ "jm-config/config": {
+  "cmd": "jmeter -n -t config.jmx -l results.jtl -q env-test.properties -Jusers=4 -Jloops=3",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using config.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +      1 in 00:00:01 =    1.7/s Avg:   566 Min:   566 Max:   566 Err:     0 (0.00%) Active: 1 Started: 1 Finished: 0",
+   "summary +     24 in 00:00:03 =    8.8/s Avg:    22 Min:    21 Max:    40 Err:     0 (0.00%) Active: 0 Started: 4 Finished: 4",
+   "summary =     25 in 00:00:03 =    7.6/s Avg:    43 Min:    21 Max:   566 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [
+   "INFO o.a.j.p.j.s.J.Print settings: env=test users=4 loops=3 host=localhost"
+  ],
+  "samples": 25,
+  "seconds": 6.4,
+  "sig": "2e08503860ce53aa",
+  "table": [
+   [
+    "Print settings",
+    1,
+    566,
+    566,
+    566,
+    566,
+    566,
+    566,
+    566,
+    "0.00%",
+    "1.8/sec"
+   ],
+   [
+    "Home page",
+    12,
+    23,
+    21,
+    22,
+    22,
+    40,
+    21,
+    40,
+    "0.00%",
+    "5.9/sec"
+   ],
+   [
+    "Product list",
+    12,
+    21,
+    21,
+    22,
+    22,
+    22,
+    21,
+    22,
+    "0.00%",
+    "6.0/sec"
+   ],
+   [
+    "TOTAL",
+    25,
+    44,
+    21,
+    22,
+    40,
+    566,
+    21,
+    566,
+    "0.00%",
+    "7.6/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
+ "jm-first/first": {
+  "cmd": "jmeter -n -t first.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using first.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =     20 in 00:00:08 =    2.5/s Avg:    22 Min:    21 Max:    39 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 20,
+  "seconds": 10.5,
+  "sig": "3a1f80f04fcb87d2",
+  "table": [
+   [
+    "Home page",
+    10,
+    24,
+    22,
+    24,
+    39,
+    39,
+    21,
+    39,
+    "0.00%",
+    "1.7/sec"
+   ],
+   [
+    "Product list",
+    10,
+    21,
+    21,
+    22,
+    22,
+    22,
+    21,
+    22,
+    "0.00%",
+    "1.7/sec"
+   ],
+   [
+    "TOTAL",
+    20,
+    22,
+    21,
+    23,
+    24,
+    39,
+    21,
+    39,
+    "0.00%",
+    "2.8/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ }
+}

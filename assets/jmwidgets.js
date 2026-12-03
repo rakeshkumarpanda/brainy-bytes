@@ -318,3 +318,204 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Setup 1.1  Install Java and JMeter, one layer at a time, for your computer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const OS = {
+    win: { t: 'Windows 10 or 11', java: 'winget install EclipseAdoptium.Temurin.21.JDK', home: 'setx JAVA_HOME "C:\\Program Files\\Eclipse Adoptium\\jdk-21..."', check: 'java -version', unpack: 'Extract apache-jmeter-5.6.3.zip to C:\\tools (no spaces in the path)', path: 'setx PATH "%PATH%;C:\\tools\\apache-jmeter-5.6.3\\bin"', run: 'jmeter.bat', hash: 'certutil -hashfile apache-jmeter-5.6.3.zip SHA512' },
+    mac: { t: 'macOS', java: 'brew install --cask temurin@21', home: 'export JAVA_HOME=$(/usr/libexec/java_home -v 21)', check: 'java -version', unpack: 'tar -xzf apache-jmeter-5.6.3.tgz -C ~/tools', path: 'export PATH="$HOME/tools/apache-jmeter-5.6.3/bin:$PATH"', run: 'jmeter', hash: 'shasum -a 512 apache-jmeter-5.6.3.tgz' },
+    lin: { t: 'Linux (Ubuntu or Debian)', java: 'sudo apt install openjdk-21-jdk', home: 'export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64', check: 'java -version', unpack: 'tar -xzf apache-jmeter-5.6.3.tgz -C ~/tools', path: 'export PATH="$HOME/tools/apache-jmeter-5.6.3/bin:$PATH"', run: 'jmeter', hash: 'sha512sum apache-jmeter-5.6.3.tgz' }
+  };
+  trace('jminstall', {
+    title: 'Install Java and JMeter on your computer, layer by layer',
+    sub: 'Pick your computer and how much memory JMeter may use. Each step adds one layer and shows the exact command for your system.',
+    W: 660, H: 380,
+    params: [
+      { k: 'os', label: 'Your computer', type: 'select', v: 'win', opts: Object.entries(OS).map(([k, v]) => [k, v.t]) },
+      { k: 'heap', label: 'JMeter heap in GB (default 1)', type: 'range', v: 1, min: 1, max: 8, step: 1 }
+    ],
+    tips: [{ t: 'Play it for Windows.', play: true }, { t: 'A Mac with a 4 GB heap.', set: { os: 'mac', heap: 4 }, play: true }, { t: 'Ubuntu.', set: { os: 'lin', heap: 2 }, play: true }],
+    frames(p) {
+      const O = OS[p.os], heapLine = p.os === 'win' ? `set HEAP=-Xms${p.heap}g -Xmx${p.heap}g -XX:MaxMetaspaceSize=256m` : `export HEAP="-Xms${p.heap}g -Xmx${p.heap}g -XX:MaxMetaspaceSize=256m"`;
+      return [
+        { k: 0, cmd: O.java, say: `Layer 1: install a Java Development Kit. JMeter 5.6.3 runs on Java 8 or newer. Java 21 is a long term support version and also suits the coming JMeter 6.` },
+        { k: 1, cmd: `${O.home}\n${O.check}`, say: 'Layer 2: point JAVA_HOME at the JDK and check that java -version prints 21.' },
+        { k: 2, cmd: `${O.hash}\n(compare with the .sha512 file from jmeter.apache.org)`, say: 'Layer 3: download JMeter 5.6.3 from jmeter.apache.org and check its SHA-512 checksum, so you know the file is genuine and complete.' },
+        { k: 3, cmd: O.unpack, say: 'Layer 4: unpack it into a folder whose path has no spaces. Spaces cause trouble later in distributed testing.' },
+        { k: 4, cmd: O.path, say: 'Layer 5: add the bin folder to PATH so jmeter works from any terminal.' },
+        { k: 5, cmd: p.os === 'win' ? `bin\\setenv.bat:\n${heapLine}` : `bin/setenv.sh:\n${heapLine}`, say: `Layer 6: give JMeter ${p.heap} GB of heap in a setenv file. The default is 1 GB.` },
+        { k: 6, end: true, cmd: `${O.run}          (opens the GUI)\njmeter -v       (prints the version)`, say: `Done: ${O.t}, Java 21, JMeter 5.6.3 with a ${p.heap} GB heap. Run ${O.run} to open the GUI.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, L = ['Your computer', 'Java JDK 21', 'JAVA_HOME set', 'JMeter 5.6.3 checked', 'PATH has bin', `Heap ${z.p.heap} GB`, 'jmeter runs'];
+      const cols = ['blue', 'green', 'green', 'red', 'purple', 'orange', 'blue'];
+      L.forEach((t, i) => {
+        if (i > f.k) return;
+        const y = 300 - i * 42;
+        MLZ.rr(z.g, 16, y, 250, 36, 8, { fill: CYP.tint(z, cols[i], i === f.k && !f.end ? 0.45 : 0.2), stroke: i === f.k && !f.end ? c.cv : c.line, w: i === f.k ? 2 : 1.2 });
+        D.text(z.g, t, 141, y + 23, { a: 'center', s: 13, b: true, c: c.ink });
+      });
+      const lines = [];
+      String(f.cmd).split('\n').forEach(ln => { let cur = ''; ln.split(' ').forEach(w => { if (cur && (cur + ' ' + w).length > 44) { lines.push(cur); cur = '  ' + w; } else cur = cur ? cur + ' ' + w : w; }); lines.push(cur); });
+      MLZ.rr(z.g, 284, 14, z.W - 300, 34 + lines.length * 17, 10, { fill: c.surf, stroke: c.line });
+      D.text(z.g, 'Command for ' + OS[z.p.os].t, 296, 34, { s: 12.5, b: true, c: c.ink });
+      lines.forEach((ln, i) => D.text(z.g, ln, 296, 56 + i * 17, { s: MLZ.fit(z.g, ln, z.W - 320, 12, { mono: true }), mono: true, c: c.ink2 }));
+      if (f.end) banner(z, z.H - 36, 'JMeter is ready on your computer', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Setup 1.2  The order JMeter runs elements in, and which elements apply to which sampler
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const KIND = { C: ['Config', 'purple'], P: ['Pre processor', 'teal'], T: ['Timer', 'orange'], S: ['Sampler', 'green'], O: ['Post processor', 'blue'], A: ['Assertion', 'red'], L: ['Listener', 'pink'] };
+  const PLANS = {
+    doc: { n: 'The manual example: everything under one controller', tree: [['Controller', 0, 'X'], ['Post-Processor 1', 1, 'O'], ['Sampler 1', 1, 'S'], ['Sampler 2', 1, 'S'], ['Timer 1', 1, 'T'], ['Assertion 1', 1, 'A'], ['Pre-Processor 1', 1, 'P'], ['Timer 2', 1, 'T'], ['Post-Processor 2', 1, 'O']] },
+    nested: { n: 'An assertion on one sampler only', tree: [['Thread Group', 0, 'X'], ['HTTP Defaults', 1, 'C'], ['Think time', 1, 'T'], ['Home', 1, 'S'], ['Check title', 2, 'A'], ['Login', 1, 'S'], ['Extract token', 2, 'O'], ['Summary Report', 1, 'L']] }
+  };
+  const ORDER = 'CPTSOAL';
+  function plan(p) {
+    const tree = PLANS[p.plan].tree, out = [];
+    tree.forEach((n, i) => {
+      if (n[2] !== 'S') return;
+      // elements in scope: siblings at the sampler's level (not samplers) and its own children
+      const lvl = n[1], scope = [];
+      tree.forEach((m, j) => {
+        if (m[2] === 'S' || m[2] === 'X') return;
+        if (m[1] === lvl) scope.push(j);
+        else if (m[1] === lvl + 1 && j > i && tree.slice(i + 1, j).every(q => q[1] > lvl)) scope.push(j);
+      });
+      const run = [];
+      ORDER.split('').forEach(k => { if (k === 'S') run.push(i); else scope.filter(j => tree[j][2] === k).forEach(j => run.push(j)); });
+      out.push({ s: i, run });
+    });
+    return out;
+  }
+  trace('jmorder', {
+    title: 'In which order does JMeter run the elements?',
+    sub: 'Pick a tree. For each sampler the trace collects the elements in its scope, then runs them in JMeter\'s fixed order: config, pre processors, timers, the sampler, post processors, assertions, listeners.',
+    W: 660, H: 380,
+    params: [{ k: 'plan', label: 'Test plan tree', type: 'select', v: 'doc', opts: Object.entries(PLANS).map(([k, v]) => [k, v.n]) }],
+    tips: [{ t: 'Play the example from the JMeter manual.', play: true }, { t: 'An assertion under one sampler applies only to it.', set: { plan: 'nested' }, play: true }],
+    frames(p) {
+      const tree = PLANS[p.plan].tree, fr = [];
+      plan(p).forEach(({ s, run }) => {
+        run.forEach((j, k) => {
+          const kind = tree[j][2];
+          fr.push({ s, run: run.slice(0, k + 1), cur: j, say: kind === 'S' ? `<b>${tree[j][0]}</b> sends its request now.` : `Before or after <b>${tree[s][0]}</b>: run <b>${tree[j][0]}</b> (${KIND[kind][0]}).` });
+        });
+      });
+      fr.push({ end: true, run: [], say: 'Samplers and controllers run in tree order. Every other element runs by type and scope: it applies to the samplers at its own level and below.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, tree = PLANS[z.p.plan].tree;
+      tree.forEach((n, i) => {
+        const y = 18 + i * 34, x = 16 + n[1] * 26, k = KIND[n[2]];
+        const on = f.cur === i, done = f.run && f.run.includes(i);
+        MLZ.rr(z.g, x, y, 250 - n[1] * 26, 28, 7, { fill: on ? CYP.tint(z, k ? k[1] : 'blue', 0.55) : done ? CYP.tint(z, k ? k[1] : 'blue', 0.22) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2.2 : 1.1 });
+        D.text(z.g, n[0], x + 10, y + 19, { s: 12.5, b: true, c: c.ink });
+        if (k) D.text(z.g, k[0], x + 240 - n[1] * 26, y + 19, { a: 'right', s: 10.5, c: c.ink2 });
+      });
+      if (f.run && f.run.length) {
+        D.text(z.g, `Run order for ${tree[f.s][0]}`, 300, 30, { s: 13, b: true, c: c.ink });
+        f.run.forEach((j, k) => MLZ.box(z, 300, 42 + k * 32, z.W - 316, 26, `${k + 1}. ${tree[j][0]}`, { fill: CYP.tint(z, KIND[tree[j][2]][1], 0.25), s: 12.5, b: true }));
+      }
+      if (f.end) banner(z, z.H - 36, 'Order by type, scope by place in the tree', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Setup 2.2  Where does a property value come from? Properties against variables
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmprops', {
+    title: 'Which value wins? jmeter.properties, user.properties and -J',
+    sub: 'Set the value of the property "users" in each place. JMeter reads them in order, and each later place overrides the earlier one. Then the plan reads it with ${__P(users,1)}.',
+    W: 660, H: 340,
+    params: [
+      { k: 'jp', label: 'In bin/jmeter.properties', type: 'text', v: '' },
+      { k: 'up', label: 'In bin/user.properties', type: 'text', v: '10' },
+      { k: 'cli', label: 'On the command line -Jusers=', type: 'text', v: '50' }
+    ],
+    tips: [{ t: 'Play it: the command line wins.', play: true }, { t: 'No -J: user.properties wins.', set: { cli: '' }, play: true }, { t: 'Nowhere set: the default in __P is used.', set: { jp: '', up: '', cli: '' }, play: true }],
+    frames(p) {
+      const src = [['bin/jmeter.properties', p.jp], ['bin/user.properties', p.up], ['-Jusers on the command line', p.cli]];
+      let val = null, from = '';
+      const fr = [];
+      src.forEach(([where, v], i) => {
+        const has = String(v).trim() !== '';
+        if (has) { val = String(v).trim(); from = where; }
+        fr.push({ k: i, val, say: has ? `JMeter reads <b>${where}</b>: users = ${String(v).trim()}. This ${i ? 'overrides anything before it' : 'is the first value'}.` : `JMeter reads <b>${where}</b>: users is not set here, so the value stays ${val === null ? 'unset' : val}.` });
+      });
+      fr.push({ k: 3, val, end: true, say: val === null ? '${__P(users,1)} finds no property, so it returns its default: <b>1</b>.' : `\${__P(users,1)} returns <b>${val}</b>, from ${from}. Every thread sees the same property value.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['jmeter.properties', 'user.properties', '-J on command line', '${__P(users,1)} in the plan'];
+      const vals = [z.p.jp, z.p.up, z.p.cli];
+      names.forEach((nm, i) => {
+        if (i > f.k) return;
+        const y = 20 + i * 62, set = i < 3 && String(vals[i]).trim() !== '';
+        MLZ.rr(z.g, 16, y, 330, 50, 10, { fill: i === 3 ? CYP.tint(z, 'green', 0.3) : set ? CYP.tint(z, 'blue', 0.25) : c.surf, stroke: i === f.k ? c.cv : c.line, w: i === f.k ? 2.2 : 1.2 });
+        D.text(z.g, nm, 30, y + 22, { s: 13, b: true, c: c.ink, mono: i === 3 });
+        D.text(z.g, i === 3 ? `= ${f.val === null ? '1 (default)' : f.val}` : set ? `users=${String(vals[i]).trim()}` : 'not set', 30, y + 41, { s: 12, c: c.ink2, mono: true });
+        if (i < 3 && i < f.k) D.arrow(z.g, 181, y + 50, 181, y + 62, c.line, 1.5);
+      });
+      MLZ.rr(z.g, 370, 20, z.W - 386, 120, 10, { fill: CYP.tint(z, 'orange', 0.14), stroke: c.line });
+      D.text(z.g, 'Property or variable?', 382, 42, { s: 13, b: true, c: c.ink });
+      MLZ.wrap(z.g, 'A property is global: one value for the whole JMeter. A variable belongs to one thread: ${token} can differ for every user.', 382, 62, z.W - 410, { s: 12, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, 'Later places override earlier ones', true);
+    }
+  });
+
+  trace('jmvars', {
+    title: 'Variables belong to one thread, properties are shared',
+    sub: 'Pick how many users run and what thread 1 changes. Watch which threads see the new value.',
+    W: 660, H: 330,
+    params: [
+      { k: 'n', label: 'Threads (users)', type: 'range', min: 2, max: 5, step: 1, v: 3 },
+      { k: 'act', label: 'Thread 1 runs', type: 'select', v: 'var', opts: [['var', 'vars.put("cart", value)'], ['prop', 'props.put("cart", value)'], ['set', '${__setProperty(cart,value)}']] },
+      { k: 'val', label: 'New value', type: 'text', v: 'C-9' }
+    ],
+    tips: [{ t: 'Play it: a variable changes for thread 1 only.', play: true }, { t: 'Now a property: every thread sees it.', set: { act: 'prop' }, play: true }],
+    frames(p) {
+      const n = +p.n, v = String(p.val).trim() || 'C-9', shared = p.act !== 'var';
+      const how = p.act === 'var' ? 'vars.put' : p.act === 'prop' ? 'props.put' : '__setProperty';
+      return [
+        { k: 0, say: `${n} threads start. Each thread gets its own copy of the variables, so ${'${cart}'} is empty in every thread. The property cart is not set yet.` },
+        { k: 1, say: `Thread 1 runs <b>${how}</b> with the value ${v}.` },
+        { k: 2, say: shared ? `It was a <b>property</b>. There is only one property store for the whole JMeter, so every thread now reads ${v} with ${'${__P(cart)}'} or props.get.` : `It was a <b>variable</b>. Only thread 1 has ${'${cart}'} = ${v}. The other ${n - 1} threads still have it empty.` },
+        { k: 3, end: true, shared, say: shared ? 'Use properties for settings shared by everybody, like the host, the number of users or a token fetched once in setUp.' : 'Use variables for things that differ per user, like a login token, a cart id or a row from a CSV file.' }
+      ].map(f => Object.assign(f, { n, v, shared }));
+    },
+    paint(z, f) {
+      const c = z.col, n = f.n, bw = Math.min(110, (z.W - 40 - (n - 1) * 12) / n);
+      MLZ.rr(z.g, 20, 16, z.W - 40, 54, 10, { fill: f.k >= 2 && f.shared ? CYP.tint(z, 'green', 0.3) : CYP.tint(z, 'orange', 0.14), stroke: c.line });
+      D.text(z.g, 'Properties (one store for the whole JMeter)', 34, 38, { s: 13, b: true, c: c.ink });
+      D.text(z.g, f.k >= 2 && f.shared ? `cart = ${f.v}` : 'cart is not set', 34, 58, { s: 12, c: c.ink2, mono: true });
+      for (let i = 0; i < n; i++) {
+        const x = 20 + i * (bw + 12), y = 110, mine = i === 0 && f.k >= 2 && !f.shared, sees = f.k >= 2 && (f.shared || i === 0);
+        MLZ.rr(z.g, x, y, bw, 120, 10, { fill: mine ? CYP.tint(z, 'blue', 0.3) : c.surf, stroke: i === 0 && f.k >= 1 ? c.cv : c.line, w: i === 0 && f.k >= 1 ? 2.2 : 1.2 });
+        D.text(z.g, `Thread ${i + 1}`, x + 10, y + 22, { s: 13, b: true, c: c.ink });
+        D.text(z.g, 'variables', x + 10, y + 46, { s: 11, c: c.ink2 });
+        D.text(z.g, mine ? `cart=${f.v}` : 'cart=', x + 10, y + 64, { s: 12, c: c.ink, mono: true });
+        D.text(z.g, 'reads property', x + 10, y + 90, { s: 11, c: c.ink2 });
+        D.text(z.g, sees && f.shared ? f.v : 'none', x + 10, y + 108, { s: 12, c: c.ink, mono: true });
+        if (f.k >= 2 && f.shared) D.arrow(z.g, x + bw / 2, 72, x + bw / 2, y - 2, c.line, 1.4);
+      }
+      if (f.end) banner(z, z.H - 36, f.shared ? 'Properties: shared by all threads' : 'Variables: private to each thread', true);
+    }
+  });
+})();

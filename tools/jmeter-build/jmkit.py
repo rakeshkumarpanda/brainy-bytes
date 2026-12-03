@@ -285,3 +285,11 @@ def shop_card():
             '<span>A tiny web shop with HTML pages, a login with a csrf token, and a JSON API with a bearer token. Every test plan in this subject runs against it.</span>'
             '<small>It needs only Python 3.8 or newer. Run python3 shop.py and it listens on http://localhost:8080. Add --workers 4 --work-ms 30 to make it slower and watch queues grow. Never load test a site you do not own.</small></div>'
             '<a class="ck-nb-a" href="./files/shop.py" download>Download shop.py</a></div>')
+
+
+def shot(img, caption):
+    """a real screenshot of the JMeter GUI from screens/gui.py (content/jmeter/img/<img>)"""
+    if not os.path.exists(os.path.join(ROOT, 'content', 'jmeter', 'img', img)):
+        raise SystemExit(f'screenshot {img} is missing: run tools/jmeter-build/screens/gui.py under Xvfb')
+    return (f'<figure class="py-shot jm-shot"><img src="./img/{img}" alt="{_h.escape(caption)}" loading="lazy">'
+            f'<figcaption>{caption} Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>')

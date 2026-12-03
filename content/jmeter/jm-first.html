@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first test plan: build it, debug it and run it for real · Performance Testing with JMeter</title>
+<meta name="description" content="first JMeter test plan, Brainy Shop, Thread Group, ramp-up, loop count, HTTP Request, HTTP Request Defaults, Cookie Manager, Response Assertion, Constant Timer, View Results Tree, Summary Report, CLI mode, jmeter -n -t -l, jtl">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=setup">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=setup" target="_top">Performance Testing with JMeter</a><span>›</span><span>Setup and first plan</span><span>›</span><span>Step 2: Your first plan and settings</span><span>›</span><span>Your first test plan</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 1 · Setup and first plan</div>
+    <h1>Your first test plan: build it, debug it and run it for real</h1>
+    <p class="lead">Start the Brainy Shop practice server, build a test plan click by click in the GUI, debug it with View Results Tree and Summary Report, then run it in CLI mode, with the real output of that run.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-first" data-topic="cheatsheet" data-h="jm-first">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#shop" data-l="shop"><span class="n">1</span><span class="t">Start the practice shop</span></a></li><li><a href="#build" data-l="build"><span class="n">2</span><span class="t">Build the plan step by step in the GUI</span></a></li><li><a href="#gui" data-l="gui"><span class="n">3</span><span class="t">Run it in the GUI and read the results</span></a></li><li><a href="#cli" data-l="cli"><span class="n">4</span><span class="t">Run it the right way: CLI mode</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="shop" data-l="shop" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Start the practice shop</h2>
+<div class="vt-talk" hidden>Every plan in this subject runs against Brainy Shop, a tiny web shop written in plain Python that you run on your own computer. It has a home page, a login form with a hidden security token, and a small JSON API for products, a cart and orders. Download shop.py, open a terminal in that folder and run python3 shop.py. It listens on localhost port 8080. Leave that terminal open while you test, and press Control and C to stop it. Because it runs on your own computer, you are allowed to load test it as much as you like.</div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Brainy Shop, the practice server</b><span>A tiny web shop with HTML pages, a login with a csrf token, and a JSON API with a bearer token. Every test plan in this subject runs against it.</span><small>It needs only Python 3.8 or newer. Run python3 shop.py and it listens on http://localhost:8080. Add --workers 4 --work-ms 30 to make it slower and watch queues grow. Never load test a site you do not own.</small></div><a class="ck-nb-a" href="./files/shop.py" download>Download shop.py</a></div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal 1: the practice shop</span><small>shell</small></div><pre class="pl-b">$ python3 shop.py
+Brainy Shop is running on http://localhost:8080  (workers=8, work-ms=20). Press Ctrl+C to stop.</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Address</th><th>What it returns</th></tr></thead><tbody><tr><td>GET /</td><td>Home page (HTML) with product links</td></tr><tr><td>GET /login, POST /login</td><td>Login form with a hidden csrf token, then a SESSION cookie</td></tr><tr><td>POST /api/login</td><td>JSON with a bearer token. Password for every user: secret</td></tr><tr><td>GET /api/products</td><td>JSON list of six products</td></tr><tr><td>POST /api/cart, POST /api/orders</td><td>Need the bearer token</td></tr><tr><td>GET /api/slow?ms=300</td><td>Waits 300 ms, for timing practice</td></tr><tr><td>GET /health</td><td>JSON status UP</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="build" data-l="build" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Build the plan step by step in the GUI</h2>
+<div class="vt-talk" hidden>Now build the first plan by hand, so you know every click. Open JMeter. Rename the Test Plan. Add a Thread Group with 5 threads, a ramp up of 5 seconds and 2 loops. Under the test plan add HTTP Request Defaults with server localhost and port 8080, so you do not repeat them in every request. Add an HTTP Cookie Manager. Under the thread group add two HTTP Requests, one for the path slash and one for slash api slash products. Under each, add a Response Assertion that checks for a word that must be in the page. Add a Constant Timer of 1000 milliseconds as a pause between iterations. Finally add a View Results Tree to see what happened, and save the plan.</div>
+<div class="walk"><div class="walk-h"><span>Build the first test plan</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Click Test Plan and type the name <b>Brainy Shop first test</b>.</li><li>Right click Test Plan, Add, Config Element, <b>HTTP Request Defaults</b>. Server Name: localhost. Port Number: 8080.</li><li>Right click Test Plan, Add, Config Element, <b>HTTP Cookie Manager</b>.</li><li>Right click Test Plan, Add, Threads (Users), <b>Thread Group</b>. Name: Shoppers. Number of Threads: 5. Ramp-up period: 5. Loop Count: 2.</li><li>Right click Shoppers, Add, Sampler, <b>HTTP Request</b>. Name: Home page. Method GET. Path: <code>/</code>. Leave server and port empty.</li><li>Right click Home page, Add, Assertions, <b>Response Assertion</b>. Field: Text Response. Pattern Matching: Substring. Add the pattern <code>Brainy Shop</code>.</li><li>Add a second HTTP Request named Product list with Path <code>/api/products</code>, and an assertion for <code>Blue Pen</code>.</li><li>Right click Shoppers, Add, Timer, <b>Constant Timer</b> with Thread Delay 1000.</li><li>Right click Test Plan, Add, Listener, <b>View Results Tree</b>. Save with Ctrl+S as first.jmx.</li></ol></div>
+<figure class="py-shot jm-shot"><img src="./img/gui-threadgroup.png" alt="The Shoppers thread group: 5 threads, 5 seconds ramp-up, 2 loops." loading="lazy"><figcaption>The Shoppers thread group: 5 threads, 5 seconds ramp-up, 2 loops. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<figure class="py-shot jm-shot"><img src="./img/gui-assertion.png" alt="The tree with the Response Assertion under Home page." loading="lazy"><figcaption>The tree with the Response Assertion under Home page. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="jm-cfg"><b>Thread Group fields used here</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Number of Threads (users)</td><td>5</td><td>Five virtual users</td></tr><tr><td>Ramp-up period (seconds)</td><td>5</td><td>Start them over 5 seconds, one per second</td></tr><tr><td>Loop Count</td><td>2</td><td>Each user runs the requests twice</td></tr><tr><td>Action after a Sampler error</td><td>Continue</td><td>Keep going when a request fails</td></tr><tr><td>Same user on each iteration</td><td>ticked</td><td>Keep cookies and cache between loops</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="ramp"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-first/ramp.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 ramp.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gui" data-l="gui" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Run it in the GUI and read the results</h2>
+<div class="vt-talk" hidden>With the shop running, press the green start button or Control and R. Watch the counter at the top right go up to 5 slash 5 and back to 0. Click View Results Tree. Each line is one sample, with a green shield for success and red for failure. Click one and the Sampler result tab shows the load time, connect time, latency, size, the response code and message. The Request tab shows exactly what was sent and the Response data tab shows what came back. That is how you debug a plan. A Summary Report listener gives one row per label with samples, average, min, max, standard deviation, error percent and throughput.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-run-sample.png" alt="View Results Tree after a run: one sample selected, with load time, connect time, latency and the response code." loading="lazy"><figcaption>View Results Tree after a run: one sample selected, with load time, connect time, latency and the response code. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<figure class="py-shot jm-shot"><img src="./img/gui-run-summary.png" alt="Summary Report of the same run: 10 samples per label, no errors." loading="lazy"><figcaption>Summary Report of the same run: 10 samples per label, no errors. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="note note-warn"><b>Common mistake</b><div>View Results Tree keeps every response in memory. Use it to debug with a few threads, then disable it (Ctrl+T) before any real load.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cli" data-l="cli" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Run it the right way: CLI mode</h2>
+<div class="vt-talk" hidden>For real load, close the GUI and run from a terminal. The command jmeter dash n means no GUI, dash t names the test plan, and dash l names the results file to write. While it runs, JMeter prints a summary line, and at the end it prints the totals. Below is the real run of this exact plan against Brainy Shop, made when this page was built. The table under it is worked out from the results file, the same way JMeter’s Aggregate Report does. Every sample passed, and the home page was slower on the first request because the connection had to be opened.</div>
+<div class="jm-plan"><div class="jm-plan-h">Your first plan, run for real</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Brainy Shop first test</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Cookie Manager</b><small>HTTP Cookie Manager</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product list</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Think time 1000 ms</b><small>Constant Timer</small></span></li></ul></li><li class="jt-listen jt-off"><span class="jt-n"><i class="jt-i" title="Listener"></i><b>View Results Tree</b><small>View Results Tree</small></span></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>HTTP Request Defaults</b> localhost and 8080 once for every request.</li><li><b>HTTP Cookie Manager</b> Stores cookies per thread like a browser does.</li><li><b>Shoppers</b> 5 threads, 5 s ramp-up, 2 loops.</li><li><b>Response Assertion</b> Fails the sample if the text is missing, even with code 200.</li><li><b>Think time 1000 ms</b> A pause before each request, so users behave like people.</li><li><b>View Results Tree</b> Disabled (crossed out) for the CLI run, kept for debugging.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-first/first.jmx" download>Download first.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t first.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 20 samples in 10.5 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t first.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using first.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =     20 in 00:00:08 =    2.5/s Avg:    22 Min:    21 Max:    39 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Home page</td><td>10</td><td>24</td><td>22</td><td>24</td><td>39</td><td>39</td><td>21</td><td>39</td><td>0.00%</td><td>1.7/sec</td></tr><tr><td>Product list</td><td>10</td><td>21</td><td>21</td><td>22</td><td>22</td><td>22</td><td>21</td><td>22</td><td>0.00%</td><td>1.7/sec</td></tr><tr><td>TOTAL</td><td>20</td><td>22</td><td>21</td><td>23</td><td>24</td><td>39</td><td>21</td><td>39</td><td>0.00%</td><td>2.8/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="cv-code" data-k="count"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-first/count.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 count.py</code>.</span></div>
+<div class="cv-code" data-k="jtl"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-first/jtl.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 jtl.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner builds and runs this plan. A student reads View Results Tree and the Summary Report and explains every column. A professional always debugs with one or two threads in the GUI, then runs load from the CLI with listeners off. An expert keeps plans small, named and in Git, with smoke runs in every build.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Five pretend shoppers open two pages twice.</p></div><div class="ld-p" data-ld="college" hidden><p>Thread group fields, defaults, assertions, timers, View Results Tree, Summary Report.</p></div><div class="ld-p" data-ld="masters" hidden><p>Debug in the GUI with few threads, run load in CLI mode, read the results file.</p></div><div class="ld-p" data-ld="research" hidden><p>Plans as code reviewed in Git, smoke runs in CI, assertions on every request.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Build and run the first plan.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Debug with View Results Tree.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run everything from the CLI.</div></div></div>
+<details class="deep"><summary>Going deeper: why add assertions from day one</summary><div class="deep-b"><p>A server can answer 200 OK with an error page, a login page or an empty list. Without assertions, JMeter counts these as successes and the test looks perfect while users would see failures. A cheap text check on every request turns these into real errors.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Practice shop</b>: python3 shop.py on localhost:8080. Only load test what you own.</li><li><b>First plan</b>: Defaults, Cookie Manager, Thread Group (5 threads, 5 s ramp-up, 2 loops), two HTTP Requests with assertions, a timer.</li><li><b>Debug</b> in the GUI with View Results Tree, then disable it.</li><li><b>Run load</b> with <code>jmeter -n -t first.jmx -l results.jtl</code>.</li><li><b>Samples</b> = threads &times; loops &times; samplers.</li></ol><p class="rc-next"><b>Next:</b> Setup 2.2: properties, variables and plugins.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: count samples and summarise a results file.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-first/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-first/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-gui.html" data-topic="jm-gui"><small>Previous topic</small><b>The GUI, order and scope</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-first", "topic": "jm-first", "subject": "jmeter", "title": "Your first test plan: build it, debug it and run it for real", "codes": {"jtl": {"src": "# A results file (.jtl) is CSV. Read a few real looking lines and summarise them per label.\nimport csv, io\n\njtl = \"\"\"timeStamp,elapsed,label,responseCode,responseMessage,threadName,success,bytes,Latency,Connect\n1764748800000,46,Home page,200,OK,Shoppers 1-1,true,527,41,17\n1764748800050,22,Product list,200,OK,Shoppers 1-1,true,520,22,0\n1764748801100,21,Home page,200,OK,Shoppers 1-2,true,527,21,1\n1764748801130,23,Product list,200,OK,Shoppers 1-2,true,520,23,0\n1764748802150,24,Home page,500,Server Error,Shoppers 1-3,false,180,24,1\n\"\"\"\nby = {}\nfor row in csv.DictReader(io.StringIO(jtl)):\n    by.setdefault(row[\"label\"], []).append(row)\nfor label, rows in by.items():\n    times = [int(r[\"elapsed\"]) for r in rows]\n    errors = sum(r[\"success\"] != \"true\" for r in rows)\n    print(f\"{label:13s} samples {len(rows)}  avg {sum(times) / len(times):5.1f} ms  errors {errors}\")", "stdin": "", "out": "Home page     samples 3  avg  30.3 ms  errors 1\nProduct list  samples 2  avg  22.5 ms  errors 0"}, "ramp": {"src": "# Ramp-up: JMeter starts threads evenly over the ramp-up period\nthreads, ramp_s = 5, 5\nfor t in range(threads):\n    print(f\"thread {t + 1} starts at {t * ramp_s / threads:.1f} s\")", "stdin": "", "out": "thread 1 starts at 0.0 s\nthread 2 starts at 1.0 s\nthread 3 starts at 2.0 s\nthread 4 starts at 3.0 s\nthread 5 starts at 4.0 s"}, "count": {"src": "# How many samples will the first plan make?\nthreads, loops, samplers = 5, 2, 2\nprint(\"samples:\", threads * loops * samplers)\n# and roughly how long will it take, with a 1 s think time after each iteration?\niteration_s = 0.05 + 1.0\nprint(\"about\", round(5 + loops * iteration_s, 1), \"seconds including a 5 s ramp-up\")", "stdin": "", "out": "samples: 20\nabout 7.1 seconds including a 5 s ramp-up"}}, "quiz": [{"lv": "e", "q": "What does -n mean in jmeter -n -t plan.jmx?", "o": ["New plan", "No GUI (CLI mode)", "Number of threads", "Network"], "a": 1, "hint": "Non GUI.", "why": "-t is the plan, -l the results file."}, {"lv": "e", "q": "HTTP Request Defaults lets you", "o": ["Skip assertions", "Set server and port once for every request", "Add users", "Save results"], "a": 1, "hint": "Defaults.", "why": "Requests leave those fields empty."}, {"lv": "e", "q": "A green shield in View Results Tree means", "o": ["The sample failed", "The sample succeeded", "The test stopped", "A timer ran"], "a": 1, "hint": "Success.", "why": "Red means a failure."}, {"lv": "m", "q": "5 threads, 2 loops, 2 samplers. How many samples?", "o": ["10", "20", "4", "7"], "a": 1, "hint": "Multiply.", "why": "5 &times; 2 &times; 2 = 20."}, {"lv": "m", "q": "5 threads with 5 s ramp-up start", "o": ["All at once", "About one per second", "One per minute", "Randomly"], "a": 1, "hint": "Evenly spread.", "why": "Ramp-up divided by threads."}, {"lv": "m", "q": "Why disable View Results Tree before a load test?", "o": ["It is ugly", "It keeps every response in memory and slows JMeter", "It changes results", "It is not allowed"], "a": 1, "hint": "Memory.", "why": "Ctrl+T toggles an element."}, {"lv": "m", "q": "Which tab of View Results Tree shows what was sent?", "o": ["Sampler result", "Request", "Response data", "Parsed"], "a": 1, "hint": "Request.", "why": "Response data shows what came back."}, {"lv": "h", "q": "A page answers 200 OK with \"Service unavailable\" text. Without an assertion JMeter counts it as", "o": ["A failure", "A success", "Skipped", "A timeout"], "a": 1, "hint": "Only codes count.", "why": "Assertions catch wrong content."}, {"lv": "h", "q": "Why was the first Home page request slower than later ones?", "o": ["Bad luck", "The first request had to open the connection (connect time)", "Assertions are slow", "The timer"], "a": 1, "hint": "Connect time.", "why": "Later requests reuse the kept alive connection."}, {"lv": "h", "q": "Same user on each iteration, when ticked, means", "o": ["Only one thread", "Cookies and cache are kept between loops of a thread", "All threads share one cookie", "The test loops forever"], "a": 1, "hint": "Like one person.", "why": "Untick it to start each loop as a new user."}, {"lv": "x", "q": "Interview: how do you run a JMeter plan you built in the GUI as a real load test?", "o": ["Press start in the GUI with 1,000 threads", "Debug with 1 to 2 threads in the GUI, disable heavy listeners, save, then run jmeter -n -t plan.jmx -l results.jtl -e -o report from a terminal", "Email it to the server team", "Convert it to Python"], "a": 1, "hint": "GUI to build, CLI to run.", "why": "The -e -o options also build the HTML report."}], "calc": [{"lv": "e", "q": "5 threads, 5 s ramp-up. Seconds between thread starts?", "ans": "1", "hint": "Ramp-up over threads.", "steps": ["5 s.", "/ 5 threads.", "<span class=\"eq\">1 s<\/span>"]}, {"lv": "e", "q": "10 threads, 3 loops, 4 samplers. Samples?", "ans": "120", "hint": "Multiply.", "steps": ["10 &times; 3 = 30.", "&times; 4.", "<span class=\"eq\">120 samples<\/span>"]}, {"lv": "m", "q": "20 threads, 60 s ramp-up. When does thread 11 start, in seconds?", "ans": "30", "hint": "(n - 1) &times; ramp / threads.", "steps": ["Gap: 60 / 20 = 3 s.", "(11 - 1) &times; 3.", "<span class=\"eq\">30 s<\/span>"]}, {"lv": "m", "q": "20 samples took a total of 560 ms. Average ms?", "ans": "28", "hint": "Total over count.", "steps": ["560.", "/ 20.", "<span class=\"eq\">28 ms<\/span>"]}, {"lv": "h", "q": "One iteration has 2 requests of 25 ms and a 1,000 ms timer. How long do 2 loops take for one thread in ms?", "ans": "2100", "hint": "Per loop times loops.", "steps": ["Per loop: 25 + 25 + 1,000 = 1,050.", "&times; 2.", "<span class=\"eq\">2,100 ms<\/span>"]}, {"lv": "h", "q": "20 samples over 6.5 s from first start to last end. Throughput per second? 1 decimal.", "ans": "3.1", "hint": "Samples over time.", "steps": ["20 / 6.5.", "= 3.08.", "<span class=\"eq\">3.1 per second<\/span>"]}], "assign": [{"id": "samples", "lv": "e", "title": "How many samples?", "task": "<p>Write <code>samples(threads, loops, samplers)<\/code> that returns how many samples a simple plan makes.<\/p>", "starter": "def samples(threads, loops, samplers):\n    # your code here\n    pass\n", "tests": [{"call": "samples(5, 2, 2)", "want": 20}, {"call": "samples(1, 1, 1)", "want": 1}, {"call": "samples(100, 10, 3)", "want": 3000}], "solution": "def samples(threads, loops, samplers):\n    return threads * loops * samplers\n", "hint": "Multiply all three.", "why": "<p>Knowing the count lets you check the run finished completely.<\/p>"}, {"id": "starts", "lv": "m", "title": "When does each thread start?", "task": "<p>Write <code>starts(threads, ramp)<\/code> that returns a list of start times in seconds, one per thread: thread i (from 0) starts at i * ramp / threads, rounded to 2 decimals.<\/p>", "starter": "def starts(threads, ramp):\n    # your code here\n    pass\n", "tests": [{"call": "starts(5, 5)", "want": [0.0, 1.0, 2.0, 3.0, 4.0]}, {"call": "starts(3, 1)", "want": [0.0, 0.33, 0.67]}, {"call": "starts(2, 0)", "want": [0.0, 0.0]}], "solution": "def starts(threads, ramp):\n    return [round(i * ramp / threads, 2) for i in range(threads)]\n", "hint": "One value per thread with a list comprehension.", "why": "<p>This is how JMeter spreads thread starts over the ramp-up period.<\/p>"}], "must": [["Practice server", "python3 shop.py runs Brainy Shop on localhost:8080. Only load test systems you own."], ["First plan", "HTTP Request Defaults (server, port), Cookie Manager, Thread Group (threads, ramp-up, loops), HTTP Requests with Response Assertions, a timer."], ["Debug", "View Results Tree: Sampler result, Request, Response data. Disable it with Ctrl+T before load."], ["CLI", "jmeter -n -t plan.jmx -l results.jtl. -n no GUI, -t plan, -l results file."], ["Counts", "Samples = threads x loops x samplers. Thread i starts at i x ramp / threads."]], "summary": "<p>Build the plan in the GUI, debug it with a few threads in View Results Tree, then run the real load with jmeter -n -t plan.jmx -l results.jtl.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"jtl": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.jtl": "'timeStamp,elapsed,label,responseCode,responseMessage,threadName,success,bytes,Latency,..."}}, {"l": 12, "ev": "line", "d": {"G.by": "{}"}}, {"l": 13, "ev": "line", "d": {"G.row": "{'timeStamp': '1764748800000', 'elapsed': '46', 'label': 'Home page', 'responseCode': '..."}}, {"l": 12, "ev": "line", "d": {"G.by": "{'Home page': [{'timeStamp': '1764748800000', 'elapsed': '46', 'label': 'Home page', 'r..."}}, {"l": 13, "ev": "line", "d": {"G.row": "{'timeStamp': '1764748800050', 'elapsed': '22', 'label': 'Product list', 'responseCode'..."}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.row": "{'timeStamp': '1764748801100', 'elapsed': '21', 'label': 'Home page', 'responseCode': '..."}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.row": "{'timeStamp': '1764748801130', 'elapsed': '23', 'label': 'Product list', 'responseCode'..."}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.row": "{'timeStamp': '1764748802150', 'elapsed': '24', 'label': 'Home page', 'responseCode': '..."}}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.label": "'Home page'", "G.rows": "[{'timeStamp': '1764748800000', 'elapsed': '46', 'label': 'Home page', 'responseCode': ..."}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"G.times": "[46, 21, 24]"}}, {"l": 16, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fef56b88700>"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.r": "{'timeStamp': '1764748800000', 'elapsed': '46', 'label': 'Home page', 'responseCode': '..."}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.r": "{'timeStamp': '1764748801100', 'elapsed': '21', 'label': 'Home page', 'responseCode': '..."}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.r": "{'timeStamp': '1764748802150', 'elapsed': '24', 'label': 'Home page', 'responseCode': '..."}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.errors": "1", "L..0": null, "L.r": null}}, {"l": 14, "ev": "line", "o": "Home page     samples 3  avg  30.3 ms  errors 1\n"}, {"l": 15, "ev": "line", "d": {"G.label": "'Product list'", "G.rows": "[{'timeStamp': '1764748800050', 'elapsed': '22', 'label': 'Product list', 'responseCode..."}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"G.times": "[22, 23]"}}, {"l": 16, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fef56b88700>"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.r": "{'timeStamp': '1764748800050', 'elapsed': '22', 'label': 'Product list', 'responseCode'..."}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.r": "{'timeStamp': '1764748801130', 'elapsed': '23', 'label': 'Product list', 'responseCode'..."}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.errors": "0", "L..0": null, "L.r": null}}, {"l": 14, "ev": "line", "o": "Product list  samples 2  avg  22.5 ms  errors 0\n"}, {"l": 14, "ev": "return"}], "tail": "", "err": null, "cut": false}, "ramp": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.threads": "5", "G.ramp_s": "5"}}, {"l": 4, "ev": "line", "d": {"G.t": "0"}}, {"l": 3, "ev": "line", "o": "thread 1 starts at 0.0 s\n"}, {"l": 4, "ev": "line", "d": {"G.t": "1"}}, {"l": 3, "ev": "line", "o": "thread 2 starts at 1.0 s\n"}, {"l": 4, "ev": "line", "d": {"G.t": "2"}}, {"l": 3, "ev": "line", "o": "thread 3 starts at 2.0 s\n"}, {"l": 4, "ev": "line", "d": {"G.t": "3"}}, {"l": 3, "ev": "line", "o": "thread 4 starts at 3.0 s\n"}, {"l": 4, "ev": "line", "d": {"G.t": "4"}}, {"l": 3, "ev": "line", "o": "thread 5 starts at 4.0 s\n"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}, "count": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.threads": "5", "G.loops": "2", "G.samplers": "2"}}, {"l": 5, "ev": "line", "o": "samples: 20\n"}, {"l": 6, "ev": "line", "d": {"G.iteration_s": "1.05"}}, {"l": 6, "ev": "return", "o": "about 7.1 seconds including a 5 s ramp-up\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
