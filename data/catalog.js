@@ -14023,6 +14023,25 @@ function rsOwnModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-borrow", title: "References, borrowing and slices", emoji: "1.2", page: "content/rust/rs-borrow.html",
+        summary: "References, the borrowing rule, dangling references and slices.",
+        keywords: ["borrow", "reference", "&mut", "slice", "&str", "NLL"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "refs", title: "References: borrowing instead of owning", emoji: "", group: "Lesson", keywords: ["reference", "borrowing", "&", "pointer", "calculate_length"] },
+        { id: "mutref", title: "Mutable references", emoji: "", group: "Lesson", keywords: ["mutable reference", "&mut", "E0596"] },
+        { id: "rule", title: "One writer or many readers", emoji: "", group: "Lesson", keywords: ["borrow rules", "E0499", "E0502", "data race", "NLL", "non lexical lifetimes"] },
+        { id: "dangle", title: "No dangling references", emoji: "", group: "Lesson", keywords: ["dangling reference", "E0106", "missing lifetime specifier"] },
+        { id: "slices", title: "String slices: &str", emoji: "", group: "Lesson", keywords: ["slice", "&str", "string slice", "range", "first_word", "string literal"] },
+        { id: "utf8", title: "Slices and UTF-8", emoji: "", group: "Lesson", keywords: ["UTF-8", "char boundary", "bytes", "chars", "panic", "is_char_boundary"] },
+        { id: "arr", title: "Array and Vec slices", emoji: "", group: "Lesson", keywords: ["array slice", "&[T]", "Vec slice", "fat pointer", "deref coercion"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

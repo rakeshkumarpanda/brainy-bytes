@@ -566,3 +566,68 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Ownership 1.2  String slices: a slice is a pointer into the bytes plus a length
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const enc = new TextEncoder();
+  trace('rsslice', {
+    title: 'A slice points into the bytes of a String',
+    sub: 'Type any text and a range start..end in bytes. Step through to see which bytes the slice &s[start..end] covers, the pointer and length it stores, and when Rust stops a cut in the middle of a letter.',
+    W: 660, H: 360,
+    params: [
+      { k: 'text', label: 'Text in s', type: 'text', v: 'hello world' },
+      { k: 'a', label: 'start (byte)', type: 'range', v: 0, min: 0, max: 24 },
+      { k: 'b', label: 'end (byte)', type: 'range', v: 5, min: 0, max: 24 }
+    ],
+    tips: [
+      { t: 'The Rust book example: &s[0..5] is "hello".', set: { text: 'hello world', a: 0, b: 5 }, play: true },
+      { t: 'The second word: &s[6..11].', set: { text: 'hello world', a: 6, b: 11 }, play: true },
+      { t: 'Cut a two byte letter in half and Rust panics.', set: { text: 'héllo', a: 0, b: 2 }, play: true },
+      { t: 'An end past the length panics too.', set: { text: 'hi', a: 0, b: 5 }, play: true }
+    ],
+    frames(p) {
+      const text = String(p.text).slice(0, 24), bytes = [...enc.encode(text)], n = bytes.length;
+      const a = +p.a, b = +p.b;
+      const starts = new Set(); let k = 0; for (const ch of text) { starts.add(k); k += enc.encode(ch).length; } starts.add(n);
+      const fr = [{ i: -1, say: `let s = String::from("${RSZ.say(text)}"); The text takes ${n} bytes on the heap. Letters outside plain English take 2 to 4 bytes each in UTF-8.` }];
+      fr.push({ i: 0, say: `let part = &s[${a}..${b}]; A range start..end includes start and stops just before end.` });
+      if (a > b) { fr.push({ i: 1, bad: true, end: true, say: `panic: begin <= end (${a} <= ${b}) when slicing. The start must not be after the end.` }); return fr; }
+      if (b > n) { fr.push({ i: 1, bad: true, end: true, say: `panic: byte index ${b} is out of bounds of "${RSZ.say(text)}". The text only has ${n} bytes.` }); return fr; }
+      const cut = !starts.has(a) ? a : !starts.has(b) ? b : -1;
+      if (cut >= 0) { fr.push({ i: 1, bad: true, end: true, say: `panic: byte index ${cut} is not a char boundary. It falls inside a letter that uses more than one byte. A &str must always hold whole UTF-8 letters.` }); return fr; }
+      const slice = new TextDecoder().decode(new Uint8Array(bytes.slice(a, b)));
+      fr.push({ i: 1, say: `Bytes ${a} to ${b - 1} are covered. Nothing is copied: the slice only points at them.` });
+      fr.push({ i: 2, slice, say: `The slice stores two numbers: a pointer to byte ${a} and a length of ${b - a}. On a 64 bit computer that is 16 bytes, a fat pointer.` });
+      fr.push({ i: 3, slice, end: true, say: `part is "${RSZ.say(slice)}". While part is alive, s cannot be changed or cleared, or part would point at stale bytes. The borrow checker enforces this.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, text = String(z.p.text).slice(0, 24), bytes = [...enc.encode(text)], n = bytes.length;
+      const a = +z.p.a, b = +z.p.b, cw = Math.min(25, (z.W - 40) / Math.max(n, 1)), x0 = 20, y0 = 70;
+      D.text(z.g, 's on the heap (one box per byte)', x0, 30, { s: 12, b: true, c: c.ink2 });
+      let k = 0, ci = 0;
+      const owner = []; for (const ch of text) { const L = enc.encode(ch).length; for (let j = 0; j < L; j++) owner.push([ch, j, ci]); ci++; k += L; }
+      bytes.forEach((v, i) => {
+        const inSl = f.i >= 1 && !f.bad && i >= a && i < b;
+        MLZ.rr(z.g, x0 + i * cw, y0, cw - 2, 34, 4, { fill: inSl ? CYP.tint(z, 'green', 0.35) : owner[i][2] % 2 ? CYP.tint(z, 'blue', 0.1) : c.surf, stroke: c.line, w: 1 });
+        D.text(z.g, owner[i][1] === 0 ? owner[i][0] : '·', x0 + i * cw + cw / 2 - 1, y0 + 22, { a: 'center', s: 12, mono: true, c: c.ink });
+        D.text(z.g, String(i), x0 + i * cw + cw / 2 - 1, y0 + 50, { a: 'center', s: 9.5, mono: true, c: c.ink2 });
+      });
+      if (f.i >= 0) {
+        const mark = (v, lab, col) => { if (v > n + 2) return; const x = x0 + Math.min(v, n + 1) * cw - 1; z.g.save(); z.g.strokeStyle = col; z.g.lineWidth = 2.2; z.g.beginPath(); z.g.moveTo(x, y0 - 12); z.g.lineTo(x, y0 + 40); z.g.stroke(); z.g.restore(); D.text(z.g, lab, x, y0 - 16, { a: 'center', s: 11, b: true, c: col }); };
+        mark(a, 'start ' + a, c.cv); mark(b, 'end ' + b, c.orange);
+      }
+      if (f.i >= 2) {
+        RSZ.slot(z, x0, 160, 220, 'part.ptr', 'byte ' + a, 'borrow');
+        RSZ.slot(z, x0, 196, 220, 'part.len', String(b - a), 'borrow');
+        RSZ.link(z, [x0 + 220, 175], [x0 + a * cw + cw / 2, y0 + 58], c.cv, [4, 3]);
+      }
+      if (f.slice !== undefined) MLZ.box(z, 280, 170, 340, 40, `part = "${f.slice}"`, { b: true, mono: true, fill: CYP.tint(z, 'green', 0.25) });
+      if (f.end) { banner(z, z.H - 44, f.bad ? 'Panic: this slice is not allowed' : 'A valid &str slice', !f.bad); face(z, z.W - 40, z.H - 70, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
