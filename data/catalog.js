@@ -14127,6 +14127,42 @@ function k6ScriptModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "k6-s6", title: "Metrics, data and auth", emoji: "6", step: 6, part: "script", level: "Intermediate", blurb: "Custom metrics, tags, test data, correlation and modules.", topics: [
+      { id: "k6-metrics", title: "Metrics, tags and groups", emoji: "6.1", page: "content/k6/k6-metrics.html",
+        summary: "Built in and custom metrics, tags and groups.",
+        keywords: ["metrics", "custom metrics", "tags", "groups", "Trend"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "builtin", title: "The metrics k6 collects for you", emoji: "", group: "Lesson", keywords: ["built in metrics", "http_reqs", "http_req_duration", "iteration_duration", "vus", "data_received", "metric types"] },
+        { id: "types", title: "The four metric types", emoji: "", group: "Lesson", keywords: ["Counter", "Gauge", "Rate", "Trend", "metric types", "k6/metrics"] },
+        { id: "custom", title: "Your own metrics", emoji: "", group: "Lesson", keywords: ["custom metrics", "new Counter", "new Trend", "isTime", "business metrics", "orders_placed"] },
+        { id: "tags", title: "Tags: labels on every sample", emoji: "", group: "Lesson", keywords: ["tags", "system tags", "custom tags", "options.tags", "testid", "exec.vu.metrics.tags", "cardinality"] },
+        { id: "groups", title: "Groups: steps of a user journey", emoji: "", group: "Lesson", keywords: ["group", "group_duration", "user journey", "summary GROUP block", "groups vs scenarios"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "custom counter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-data", title: "Test data: files, CSV, SharedArray and secrets", emoji: "6.2", page: "content/k6/k6-data.html",
+        summary: "Data driven k6 tests with SharedArray, CSV and secrets.",
+        keywords: ["SharedArray", "CSV", "test data", "secrets", "parameterisation"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why one user is not enough", emoji: "", group: "Lesson", keywords: ["parameterisation", "test data", "data driven testing", "caching", "unique users"] },
+        { id: "shared", title: "SharedArray: one copy for every VU", emoji: "", group: "Lesson", keywords: ["SharedArray", "k6/data", "open()", "users.json", "exec.vu.idInTest", "iterationInTest", "memory per VU"] },
+        { id: "csv", title: "CSV files with k6/experimental/csv", emoji: "", group: "Lesson", keywords: ["CSV", "k6/experimental/csv", "csv.parse", "asObjects", "k6/experimental/fs", "top level await", "papaparse"] },
+        { id: "unique", title: "Random and unique values", emoji: "", group: "Lesson", keywords: ["random data", "Math.random", "unique values", "iterationInInstance", "search words"] },
+        { id: "secrets", title: "Environment variables and secrets", emoji: "", group: "Lesson", keywords: ["secrets", "k6/secrets", "secret source", "SECRET_REDACTED", "__ENV", "API key", "password safety"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "SharedArray"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

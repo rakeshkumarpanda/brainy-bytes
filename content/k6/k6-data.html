@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test data: files, CSV, SharedArray and secrets · Performance Testing with k6</title>
+<meta name="description" content="k6 parameterisation, test data, SharedArray, open(), CSV, k6/experimental/csv, asObjects, exec.vu.idInTest, iterationInTest, random data, k6/secrets, secret source, SECRET_REDACTED">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 6: Metrics, data and auth</span><span>›</span><span>Test data</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 6 · Topic 2 of 2 · Intermediate</div>
+    <h1>Test data: files, CSV, SharedArray and secrets</h1>
+    <p class="lead">Feed tests with realistic, varied data: JSON files in a SharedArray, CSV files parsed with k6/experimental/csv, one row per VU or per iteration, random and unique values, and secrets that k6 hides from logs.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-data" data-topic="cheatsheet" data-h="k6-data">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why one user is not enough</span></a></li><li><a href="#shared" data-l="shared"><span class="n">2</span><span class="t">SharedArray: one copy for every VU</span></a></li><li><a href="#csv" data-l="csv"><span class="n">3</span><span class="t">CSV files with k6/experimental/csv</span></a></li><li><a href="#unique" data-l="unique"><span class="n">4</span><span class="t">Random and unique values</span></a></li><li><a href="#secrets" data-l="secrets"><span class="n">5</span><span class="t">Environment variables and secrets</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why one user is not enough</h2>
+<div class="vt-talk" hidden>Imagine testing a shop where a thousand pretend customers all log in as the same person and order the same dish. The server would cache that one answer and look amazingly fast, while real customers, all different, would be slower. Real traffic has many users, many search words and many products. Parameterisation means feeding your script with varied data from files, so each VU or iteration behaves like a different person.</div>
+<div class="walk"><div class="walk-h"><span>Where test data comes from</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>JSON or text files</b> read with open() in init code.</li><li><b>SharedArray</b> from k6/data, so a big file is kept in memory once for all VUs.</li><li><b>CSV files</b> with k6/experimental/csv, parsed fast in Go.</li><li><b>setup()</b>, for data the system itself must create, such as new accounts.</li><li><b>Environment variables and secrets</b>, for settings and passwords that must not live in the script.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Make sure the test data exists in the system under test before the run, for example the user accounts. A login test with accounts that do not exist measures error pages, not log ins.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shared" data-l="shared" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>SharedArray: one copy for every VU</h2>
+<div class="vt-talk" hidden>Remember that init code runs once per VU. If 1,000 VUs each open a 10 MB file, k6 needs 10 GB of memory. SharedArray solves this. Its function runs only once, the result is stored once, and every VU reads the same copy. It must be created in init code and is read only. The script below gives each VU its own user from a JSON file, using exec.vu.idInTest, which counts VUs from 1.</div>
+<div class="se-tri se-solo k6-ex" data-k="data-shared"><div class="cc-bar se-bar"><span class="lbl">Each VU logs in as a different user from users.json</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="data-shared">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/data-shared.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">users.json</div><pre class="cc-src se-src"><span class="ln">[</span><span class="ln">  { &quot;username&quot;: &quot;asha&quot;, &quot;password&quot;: &quot;pass123&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;ravi&quot;, &quot;password&quot;: &quot;pass123&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;meera&quot;, &quot;password&quot;: &quot;pass123&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;john&quot;, &quot;password&quot;: &quot;pass123&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;fatima&quot;, &quot;password&quot;: &quot;pass123&quot; }</span><span class="ln">]</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln">import { SharedArray } from &#x27;k6/data&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="6">const users = new SharedArray(&#x27;cafe users&#x27;, function () {</span><span class="ln" data-n="7">  return JSON.parse(open(&#x27;./users.json&#x27;));</span><span class="ln">});</span><span class="ln"> </span><span class="ln">export const options = { vus: 3, iterations: 6 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="13">  const u = users[(exec.vu.idInTest - 1) % users.length];</span><span class="ln">  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify(u), { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  console.log(`VU ${exec.vu.idInTest} logged in as ${res.json(&#x27;user&#x27;)}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">runs once, the result is shared by all VUs</li><li data-n="7">must return an array</li><li data-n="13">VU 1 gets row 0, VU 2 row 1, and so on</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 3 logged in as meera&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 2 logged in as ravi&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 1 logged in as asha&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 3 logged in as meera&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 2 logged in as ravi&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;VU 1 logged in as asha&quot; source=console</pre></div><pre class="k6-src" hidden data-k="data-shared" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+import { SharedArray } from &#x27;k6/data&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+const users = new SharedArray(&#x27;cafe users&#x27;, function () {
+  return JSON.parse(open(&#x27;./users.json&#x27;));
+});
+
+export const options = { vus: 3, iterations: 6 };
+
+export default function () {
+  const u = users[(exec.vu.idInTest - 1) % users.length];
+  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify(u), { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });
+  console.log(`VU ${exec.vu.idInTest} logged in as ${res.json(&#x27;user&#x27;)}`);
+}</pre></div>
+<div class="cvz" data-viz="k6pick"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Need</th><th>Pick the row with</th><th>Result</th></tr></thead><tbody><tr><td>Each VU is one person all test long</td><td><code>users[(exec.vu.idInTest - 1) % users.length]</code></td><td>Stable user per VU, like a real session</td></tr><tr><td>Every iteration uses a new row</td><td><code>users[exec.scenario.iterationInTest % users.length]</code></td><td>Unique rows until the file runs out, then repeats</td></tr><tr><td>Any row will do</td><td><code>users[Math.floor(Math.random() * users.length)]</code></td><td>Spread out, but repeats can happen any time</td></tr><tr><td>Every row exactly once, then stop</td><td>shared-iterations executor with iterations equal to the number of rows</td><td>Covered in Load modelling</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="csv" data-l="csv" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>CSV files with k6/experimental/csv</h2>
+<div class="vt-talk" hidden>Testers love CSV files because anyone can edit them in a spreadsheet. The k6/experimental/csv module parses them in fast Go code and returns a SharedArray directly. It reads the file with k6/experimental/fs, and because those functions are asynchronous, the init code uses await at the top level. With asObjects: true each row becomes an object named by the header line.</div>
+<div class="se-tri se-solo k6-ex" data-k="data-csv"><div class="cc-bar se-bar"><span class="lbl">Each iteration takes the next row of orders.csv</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/data-csv.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">orders.csv</div><pre class="cc-src se-src"><span class="ln">username,password,dish</span><span class="ln">asha,pass123,1</span><span class="ln">ravi,pass123,3</span><span class="ln">meera,pass123,5</span><span class="ln">john,pass123,2</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { open } from &#x27;k6/experimental/fs&#x27;;</span><span class="ln">import csv from &#x27;k6/experimental/csv&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="6">const file = await open(&#x27;orders.csv&#x27;);</span><span class="ln" data-n="7">const rows = await csv.parse(file, { asObjects: true });</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="12">  const row = rows[exec.scenario.iterationInTest % rows.length];</span><span class="ln">  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify(row), { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  const dish = http.get(`http://localhost:3333/api/menu/${row.dish}`);</span><span class="ln">  console.log(`iteration ${exec.scenario.iterationInTest}: ${login.json(&#x27;user&#x27;)} looks at ${dish.json(&#x27;name&#x27;)}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">await works in init code</li><li data-n="7">a SharedArray of objects, header row as keys</li><li data-n="12">a new row for every iteration</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;iteration 1: ravi looks at Chicken Biryani&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;iteration 0: asha looks at Masala Dosa&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;iteration 2: meera looks at Filter Coffee&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;iteration 3: john looks at Paneer Wrap&quot; source=console</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>Values from CSV are always text. row.dish is the string "3", which works in a URL, but convert with Number(row.dish) before doing maths.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="unique" data-l="unique" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Random and unique values</h2>
+<div class="vt-talk" hidden>Some data you do not read from a file, you make on the fly: a random quantity, a unique order note, a search word picked from a list. Plain JavaScript does the job. For values that must never repeat in the whole test, combine the VU number and the iteration number, which together are unique.</div>
+<div class="se-tri se-solo k6-ex" data-k="data-random"><div class="cc-bar se-bar"><span class="lbl">Random dish and quantity, unique order note</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="data-random">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/data-random.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">const words = [&#x27;dosa&#x27;, &#x27;wrap&#x27;, &#x27;thali&#x27;, &#x27;coffee&#x27;, &#x27;lassi&#x27;];</span><span class="ln"> </span><span class="ln" data-n="6">function randomInt(min, max) {</span><span class="ln">  return Math.floor(Math.random() * (max - min + 1)) + min;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const word = words[randomInt(0, words.length - 1)];</span><span class="ln">  const found = http.get(`http://localhost:3333/api/search?q=${word}`).json();</span><span class="ln" data-n="15">  const note = `vu${exec.vu.idInTest}-it${exec.vu.iterationInInstance}`;</span><span class="ln">  console.log(`searched &quot;${word}&quot;, found ${found.length}, qty ${randomInt(1, 3)}, note ${note}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">a whole number from min to max</li><li data-n="15">unique for every iteration of the test</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;searched \&quot;dosa\&quot;, found 1, qty 2, note vu2-it0&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;searched \&quot;thali\&quot;, found 1, qty 2, note vu1-it0&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;searched \&quot;lassi\&quot;, found 1, qty 1, note vu2-it1&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;searched \&quot;thali\&quot;, found 1, qty 3, note vu1-it1&quot; source=console</pre></div><pre class="k6-src" hidden data-k="data-random" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+const words = [&#x27;dosa&#x27;, &#x27;wrap&#x27;, &#x27;thali&#x27;, &#x27;coffee&#x27;, &#x27;lassi&#x27;];
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export const options = { vus: 2, iterations: 4 };
+
+export default function () {
+  const word = words[randomInt(0, words.length - 1)];
+  const found = http.get(`http://localhost:3333/api/search?q=${word}`).json();
+  const note = `vu${exec.vu.idInTest}-it${exec.vu.iterationInInstance}`;
+  console.log(`searched &quot;${word}&quot;, found ${found.length}, qty ${randomInt(1, 3)}, note ${note}`);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Random data makes two runs differ a little. When you compare runs, use a fixed data file instead, so a change in the numbers comes from the system and not from the dice.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="secrets" data-l="secrets" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Environment variables and secrets</h2>
+<div class="vt-talk" hidden>Passwords and API keys must never be written in a script that goes into Git. You met __ENV for settings. For real secrets, k6 has secret sources. You point k6 at a secret source with --secret-source, and the script reads the value with the k6/secrets module. The big extra benefit: if the secret value is ever printed in a log, k6 replaces it with ***SECRET_REDACTED***, so it does not leak into CI logs.</div>
+<div class="se-tri se-solo k6-ex" data-k="data-secret"><div class="cc-bar se-bar"><span class="lbl">Read an API key from a secret source</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/data-secret.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">secrets.txt</div><pre class="cc-src se-src"><span class="ln">cafe_api_key=sk-cafe-12345</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import secrets from &#x27;k6/secrets&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln" data-n="6">export default async function () {</span><span class="ln" data-n="7">  const key = await secrets.get(&#x27;cafe_api_key&#x27;);</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/echo&#x27;, { headers: { &#x27;X-Api-Key&#x27;: key } });</span><span class="ln" data-n="9">  console.log(`the key is ${key}`);</span><span class="ln">  console.log(`request sent with status ${res.status}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">secrets.get is async</li><li data-n="7">read from the file given on the command line</li><li data-n="9">k6 hides it in the log</li></ol></div><div class="cc-cap">Real result of <code>k6 run --secret-source=file=secrets.txt script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;the key is ***SECRET_REDACTED***&quot; source=console
+time=&quot;2026-12-03T15:22:07Z&quot; level=info msg=&quot;request sent with status 200&quot; source=console</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Source</th><th>How to run</th><th>Good for</th></tr></thead><tbody><tr><td>File</td><td><code>--secret-source=file=secrets.txt</code> with lines name=value</td><td>Local runs, file kept out of Git</td></tr><tr><td>Environment</td><td><code>--secret-source=env</code>, reads environment variables</td><td>CI systems that inject secrets as variables</td></tr><tr><td>Grafana Cloud</td><td>Secrets stored in Grafana Cloud k6 (since k6 2.0)</td><td>Cloud runs</td></tr><tr><td>Plain __ENV</td><td><code>-e API_KEY=...</code></td><td>Settings, not real secrets, because they are not redacted</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Good test data is often the difference between a realistic test and a flattering one.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read a JSON file with open() and loop over users.</p></div><div class="ld-p" data-ld="college" hidden><p>Use SharedArray, CSV with asObjects, pick rows per VU or per iteration.</p></div><div class="ld-p" data-ld="masters" hidden><p>Plan data volume so rows do not repeat, create data in setup, keep secrets in secret sources.</p></div><div class="ld-p" data-ld="research" hidden><p>Generate large realistic data sets, split them across load generators, and reset the system between runs.</p></div></div>
+<div class="k6-challenge" data-id="data-ch"><b>Challenge: One user per VU</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;One user per VU&quot;, &quot;task&quot;: &quot;Put the five cafe users in a SharedArray (the starter already has the list) and make each VU log in as its own user, chosen with exec.vu.idInTest. Use 5 VUs with 1 iteration each (iterations: 5) and check that every login returns 200.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\nimport { SharedArray } from &#x27;k6/data&#x27;;\nimport exec from &#x27;k6/execution&#x27;;\n\nconst LIST = [&#x27;asha&#x27;, &#x27;ravi&#x27;, &#x27;meera&#x27;, &#x27;john&#x27;, &#x27;fatima&#x27;];\n\nexport const options = { vus: 5, iterations: 5 };\n\nexport default function () {\n  // build a SharedArray in init code above and pick this VU&#x27;s user\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A SharedArray is used&quot;, &quot;test&quot;: &quot;src.includes(&#x27;new SharedArray&#x27;)&quot;}, {&quot;t&quot;: &quot;5 log ins&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.url === &#x27;/api/login&#x27;).length === 5&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.length &gt; 0 &amp;&amp; r.checks.every(c =&gt; c.fail === 0)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">const users = new SharedArray(&#x27;users&#x27;, () =&gt; LIST.map((u) =&gt; ({ username: u, password: &#x27;pass123&#x27; })));
+
+export default function () {
+  const u = users[(exec.vu.idInTest - 1) % users.length];
+  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify(u), { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Load data from a file.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Share and pick rows well.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design data for huge, repeatable tests.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: one user and one product let caches flatter the system. Vary users, words and products.</li><li><b>SharedArray</b>: new SharedArray(name, () => array) in init code, one read only copy for all VUs.</li><li><b>CSV</b>: await open() from k6/experimental/fs, then await csv.parse(file, { asObjects: true }).</li><li><b>Pick rows</b>: per VU with exec.vu.idInTest, per iteration with exec.scenario.iterationInTest, or at random.</li><li><b>Secrets</b>: --secret-source=file=... and k6/secrets, values print as ***SECRET_REDACTED***.</li></ol><p class="rc-next"><b>Next:</b> Metrics, data and auth 6.3: correlation, cookies, csrf tokens and log in flows.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-metrics.html" data-topic="k6-metrics"><small>Previous topic</small><b>Metrics, tags and groups</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-data", "topic": "k6-data", "subject": "k6", "title": "Test data: files, CSV, SharedArray and secrets", "codes": {}, "quiz": [{"lv": "e", "q": "Why use different users in a load test?", "o": ["k6 needs it", "One repeated user lets caches make the system look faster than it is", "It is faster to write", "Servers reject one user"], "a": 1, "hint": "Realism.", "why": "Real traffic is varied."}, {"lv": "e", "q": "Where must open() and SharedArray be used?", "o": ["In the default function", "In init code", "In teardown", "Anywhere"], "a": 1, "hint": "Before the load.", "why": "VU code cannot read files."}, {"lv": "e", "q": "Which module gives SharedArray?", "o": ["k6/http", "k6/data", "k6/metrics", "k6/execution"], "a": 1, "hint": "Data.", "why": "import { SharedArray } from k6/data."}, {"lv": "m", "q": "Why use SharedArray instead of plain open() for a big file?", "o": ["It is faster to type", "It keeps one copy in memory for all VUs instead of one per VU", "It encrypts data", "It can be changed"], "a": 1, "hint": "Memory.", "why": "It is read only."}, {"lv": "m", "q": "exec.vu.idInTest starts at", "o": ["0", "1", "-1", "random"], "a": 1, "hint": "Like __VU.", "why": "Subtract 1 for array indexes."}, {"lv": "m", "q": "Which picks a new row every iteration across the whole test?", "o": ["exec.vu.idInTest", "exec.scenario.iterationInTest", "__VU", "Math.PI"], "a": 1, "hint": "Iteration counter.", "why": "Use % length to wrap around."}, {"lv": "m", "q": "A CSV value row.qty is", "o": ["a number", "text", "a boolean", "an array"], "a": 1, "hint": "Always text.", "why": "Convert with Number()."}, {"lv": "h", "q": "What does csv.parse return?", "o": ["A string", "A SharedArray", "A promise of nothing", "A file"], "a": 1, "hint": "Shared and fast.", "why": "Parsed in Go, not JavaScript."}, {"lv": "h", "q": "A secret read with k6/secrets is printed with console.log. What appears?", "o": ["The value", "***SECRET_REDACTED***", "undefined", "An error"], "a": 1, "hint": "Redacted.", "why": "Plain __ENV values are not redacted."}, {"lv": "h", "q": "1,000 VUs each open() a 5 MB file. Roughly how much memory for the copies?", "o": ["5 MB", "500 MB", "5 GB", "50 GB"], "a": 2, "hint": "Per VU.", "why": "SharedArray would keep 5 MB."}, {"lv": "x", "q": "Interview: how do you make sure each VU logs in with a unique account in a 500 VU test?", "o": ["Hard code one account", "Prepare at least 500 accounts, load them in a SharedArray and pick by exec.vu.idInTest, or create them in setup", "Use random names", "Use one account per test"], "a": 1, "hint": "Enough data, stable mapping.", "why": "Check rows ≥ VUs."}], "calc": [{"lv": "e", "q": "5 users in the file and 3 VUs. Which row index does VU 3 get with (idInTest − 1) % 5?", "ans": "2", "hint": "Subtract 1 then modulo.", "steps": ["3 − 1 = 2.", "2 % 5 = 2.", "<span class=\"eq\">row 2<\/span>"]}, {"lv": "e", "q": "4 rows, iteration number 6. Which row with iterationInTest % 4?", "ans": "2", "hint": "Remainder.", "steps": ["6 ÷ 4 = 1 remainder 2.", "Row 2.", "<span class=\"eq\">row 2<\/span>"]}, {"lv": "m", "q": "200 VUs each open() a 3 MB file. How many MB of copies? And with SharedArray?", "ans": "600", "hint": "Multiply.", "steps": ["200 × 3 = 600 MB.", "SharedArray keeps 3 MB.", "<span class=\"eq\">600 MB vs 3 MB<\/span>"]}, {"lv": "m", "q": "A test runs 1,200 iterations with a 300 row file, one row per iteration. How many times is each row used?", "ans": "4", "hint": "Divide.", "steps": ["1200 ÷ 300.", "= 4.", "<span class=\"eq\">4 times each<\/span>"]}, {"lv": "h", "q": "You need unique rows for 50 VUs × 40 iterations. How many rows at least?", "ans": "2000", "hint": "Multiply.", "steps": ["50 × 40.", "= 2000.", "<span class=\"eq\">2,000 rows<\/span>"]}, {"lv": "h", "q": "Random pick from 10 rows, 2 iterations. What is the chance both pick the same row? Give a percent.", "ans": "10", "hint": "Second pick matches first.", "steps": ["First pick any row.", "Second matches with 1 in 10.", "<span class=\"eq\">10%<\/span>"]}], "assign": [], "must": [["SharedArray", "new SharedArray('name', () => JSON.parse(open('./users.json'))) in init code. One read only copy for all VUs."], ["CSV", "const f = await open('data.csv') from k6/experimental/fs, then await csv.parse(f, { asObjects: true })."], ["Pick rows", "Per VU: (exec.vu.idInTest - 1) % n. Per iteration: exec.scenario.iterationInTest % n. Random: Math.floor(Math.random() * n)."], ["Secrets", "k6 run --secret-source=file=secrets.txt, then await secrets.get(name). Logs show ***SECRET_REDACTED***."], ["Data rules", "Accounts must exist in the system, CSV values are text, enough rows to avoid unwanted repeats."]], "summary": "<p>Realistic tests need varied data. Load it once into a SharedArray, pick rows per VU or per iteration, and keep secrets in secret sources.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

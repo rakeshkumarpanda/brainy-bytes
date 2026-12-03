@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrics, tags and groups · Performance Testing with k6</title>
+<meta name="description" content="k6 built in metrics, Counter, Gauge, Rate, Trend, custom metrics, k6/metrics, tags, system tags, options.tags, exec.vu.metrics.tags, group, group_duration, cardinality">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 6: Metrics, data and auth</span><span>›</span><span>Metrics, tags and groups</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 6 · Topic 1 of 1 · Intermediate</div>
+    <h1>Metrics, tags and groups</h1>
+    <p class="lead">The metrics k6 collects by itself, the four metric types, custom business metrics with thresholds, tags at every level and the cardinality trap, and groups for the steps of a user journey.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-metrics" data-topic="cheatsheet" data-h="k6-metrics">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#builtin" data-l="builtin"><span class="n">1</span><span class="t">The metrics k6 collects for you</span></a></li><li><a href="#types" data-l="types"><span class="n">2</span><span class="t">The four metric types</span></a></li><li><a href="#custom" data-l="custom"><span class="n">3</span><span class="t">Your own metrics</span></a></li><li><a href="#tags" data-l="tags"><span class="n">4</span><span class="t">Tags: labels on every sample</span></a></li><li><a href="#groups" data-l="groups"><span class="n">5</span><span class="t">Groups: steps of a user journey</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="builtin" data-l="builtin" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>The metrics k6 collects for you</h2>
+<div class="vt-talk" hidden>A car dashboard shows speed, fuel and engine temperature without you asking. k6 does the same. Every request, every iteration and every check adds a sample to a built in metric. You have already met many of them in the summary. Each metric has a type, which decides how its samples are combined: added up, kept as the latest value, counted as a share, or kept in full for statistics.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Metric</th><th>Type</th><th>What one sample is</th></tr></thead><tbody><tr><td><code>http_reqs</code></td><td>Counter</td><td>One request made</td></tr><tr><td><code>http_req_duration</code></td><td>Trend (time)</td><td>sending + waiting + receiving of one request</td></tr><tr><td><code>http_req_waiting</code>, <code>_blocked</code>, <code>_connecting</code>, <code>_tls_handshaking</code>, <code>_sending</code>, <code>_receiving</code></td><td>Trend (time)</td><td>One phase of one request</td></tr><tr><td><code>http_req_failed</code></td><td>Rate</td><td>Was this request a failure (true or false)</td></tr><tr><td><code>iterations</code></td><td>Counter</td><td>One finished run of the default function</td></tr><tr><td><code>iteration_duration</code></td><td>Trend (time)</td><td>Time of one iteration, including sleep</td></tr><tr><td><code>dropped_iterations</code></td><td>Counter</td><td>An iteration an arrival rate executor could not start (Load modelling)</td></tr><tr><td><code>vus</code>, <code>vus_max</code></td><td>Gauge</td><td>Active VUs and allocated VUs</td></tr><tr><td><code>checks</code></td><td>Rate</td><td>One check answer</td></tr><tr><td><code>group_duration</code></td><td>Trend (time)</td><td>Time to run one group</td></tr><tr><td><code>data_received</code>, <code>data_sent</code></td><td>Counter</td><td>Bytes in or out</td></tr><tr><td><code>ws_*</code>, <code>grpc_*</code>, <code>browser_*</code></td><td>various</td><td>Added when you use WebSockets, gRPC or the browser module</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="types" data-l="types" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The four metric types</h2>
+<div class="vt-talk" hidden>Every metric in k6, built in or your own, is one of four types. A Counter is like the click counter at a stadium gate, it only adds up. A Gauge is like a fuel gauge, it shows the latest reading. A Rate is like a goalkeeper’s save percentage, a share of yes answers. A Trend keeps every value, like a list of lap times, so it can tell you the average, the median and the percentiles. The trace below feeds the same numbers into all four.</div>
+<div class="cvz" data-viz="k6mtypes"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Type</th><th>Add a sample</th><th>Summary shows</th><th>Threshold uses</th></tr></thead><tbody><tr><td>Counter</td><td><code>c.add(1)</code></td><td>total and per second</td><td>count, rate</td></tr><tr><td>Gauge</td><td><code>g.add(7)</code></td><td>last value, min, max</td><td>value</td></tr><tr><td>Rate</td><td><code>r.add(ok)</code></td><td>percent true, x out of y</td><td>rate</td></tr><tr><td>Trend</td><td><code>t.add(123.4)</code></td><td>avg, min, med, max, p(90), p(95)</td><td>avg, min, max, med, p(N)</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="custom" data-l="custom" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Your own metrics</h2>
+<div class="vt-talk" hidden>Built in metrics describe requests. Your business cares about other things too: how many orders were placed, how long the menu took, how often an order succeeded, how long the kitchen queue was. Create custom metrics with the classes from k6/metrics, in init code, then add samples in VU code. They appear in the CUSTOM block of the summary and can have thresholds like any other metric. For a time Trend, pass true as the second argument so the summary prints milliseconds.</div>
+<div class="se-tri se-solo k6-ex" data-k="met-custom"><div class="cc-bar se-bar"><span class="lbl">Four custom metrics for the cafe</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="met-custom">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/met-custom.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { Counter, Gauge, Rate, Trend } from &#x27;k6/metrics&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">const ordersPlaced = new Counter(&#x27;orders_placed&#x27;);</span><span class="ln">const kitchenBusy = new Gauge(&#x27;kitchen_busy&#x27;);</span><span class="ln">const orderOk = new Rate(&#x27;order_ok&#x27;);</span><span class="ln" data-n="7">const orderTime = new Trend(&#x27;order_time&#x27;, true);</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 4,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln" data-n="12">  thresholds: { order_ok: [&#x27;rate&gt;0.95&#x27;], order_time: [&#x27;p(95)&lt;250&#x27;] },</span><span class="ln">};</span><span class="ln">const H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };</span><span class="ln"> </span><span class="ln">export function setup() {</span><span class="ln">  return { token: http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }), { headers: H }).json(&#x27;token&#x27;) };</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export default function (data) {</span><span class="ln">  const res = http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ itemId: 2, qty: 1 }),</span><span class="ln">    { headers: { ...H, Authorization: `Bearer ${data.token}` } });</span><span class="ln" data-n="23">  orderOk.add(res.status === 201);</span><span class="ln" data-n="24">  orderTime.add(res.timings.duration);</span><span class="ln" data-n="25">  if (res.status === 201) ordersPlaced.add(1);</span><span class="ln" data-n="26">  kitchenBusy.add(http.get(&#x27;http://localhost:3333/api/health&#x27;).json(&#x27;busy&#x27;));</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">made in init code, one per test</li><li data-n="7">true: values are times, print them in ms</li><li data-n="12">thresholds work on custom metrics too</li><li data-n="23">true or false</li><li data-n="24">a time in ms</li><li data-n="25">count only real orders</li><li data-n="26">the latest reading</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    order_ok
+    ✓ &#x27;rate&gt;0.95&#x27; rate=100.00%
+
+    order_time
+    ✓ &#x27;p(95)&lt;250&#x27; p(95)=31.3ms
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    kitchen_busy...................: 0       min=0          max=3
+    order_ok.......................: 100.00% 384 out of 384
+    order_time.....................: avg=30.74ms min=29.55ms med=30.77ms max=34.73ms p(90)=31.19ms p(95)=31.3ms
+    orders_placed..................: 384     126.589442/s
+
+    HTTP
+    http_req_duration..............: avg=15.57ms min=88.67µs med=26.2ms  max=34.73ms p(90)=31.01ms p(95)=31.19ms
+      { expected_response:true }...: avg=15.57ms min=88.67µs med=26.2ms  max=34.73ms p(90)=31.01ms p(95)=31.19ms
+    http_req_failed................: 0.00%   0 out of 769
+    http_reqs......................: 769     253.508544/s
+
+    EXECUTION
+    iteration_duration.............: avg=31.29ms min=29.87ms med=31.27ms max=35.28ms p(90)=31.83ms p(95)=32.02ms
+    iterations.....................: 384     126.589442/s
+    vus............................: 4       min=4          max=4
+    vus_max........................: 4       min=4          max=4
+
+    NETWORK
+    data_received..................: 171 kB  56 kB/s
+    data_sent......................: 108 kB  36 kB/s</pre></div><pre class="k6-src" hidden data-k="met-custom" data-args="">import http from &#x27;k6/http&#x27;;
+import { Counter, Gauge, Rate, Trend } from &#x27;k6/metrics&#x27;;
+
+const ordersPlaced = new Counter(&#x27;orders_placed&#x27;);
+const kitchenBusy = new Gauge(&#x27;kitchen_busy&#x27;);
+const orderOk = new Rate(&#x27;order_ok&#x27;);
+const orderTime = new Trend(&#x27;order_time&#x27;, true);
+
+export const options = {
+  vus: 4,
+  duration: &#x27;3s&#x27;,
+  thresholds: { order_ok: [&#x27;rate&gt;0.95&#x27;], order_time: [&#x27;p(95)&lt;250&#x27;] },
+};
+const H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };
+
+export function setup() {
+  return { token: http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }), { headers: H }).json(&#x27;token&#x27;) };
+}
+
+export default function (data) {
+  const res = http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ itemId: 2, qty: 1 }),
+    { headers: { ...H, Authorization: `Bearer ${data.token}` } });
+  orderOk.add(res.status === 201);
+  orderTime.add(res.timings.duration);
+  if (res.status === 201) ordersPlaced.add(1);
+  kitchenBusy.add(http.get(&#x27;http://localhost:3333/api/health&#x27;).json(&#x27;busy&#x27;));
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Name custom metrics in lower case with underscores, and never reuse a built in name. Creating a metric inside the default function is an error, because metrics belong to init code.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tags" data-l="tags" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Tags: labels on every sample</h2>
+<div class="vt-talk" hidden>A tag is a label stuck on a sample, like a coloured sticker on a lunch box. k6 adds system tags by itself, such as method, status, url, name, scenario and group. You can add your own on a single request, on a check, on a whole test with options.tags, or on everything a VU does from now on with exec.vu.metrics.tags. Tags are how you slice results later: by endpoint in a threshold, by test run in Grafana, by page type in a dashboard.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Where</th><th>How</th><th>Applies to</th></tr></thead><tbody><tr><td>Request</td><td><code>http.get(url, { tags: { page: &#39;menu&#39; } })</code></td><td>That request only</td></tr><tr><td>Check</td><td><code>check(res, { ... }, { step: &#39;login&#39; })</code></td><td>That check only</td></tr><tr><td>Whole test</td><td><code>options.tags = { testid: &#39;release-2.4&#39; }</code> or <code>--tag testid=release-2.4</code></td><td>Every sample of the run</td></tr><tr><td>From now on in this VU</td><td><code>exec.vu.metrics.tags.flow = &#39;checkout&#39;</code></td><td>Everything this VU does afterwards</td></tr><tr><td>System tags</td><td>added by k6: proto, method, status, url, name, group, scenario, expected_response, error_code</td><td>Every request</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="met-tags"><div class="cc-bar se-bar"><span class="lbl">Slice one test by page type</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="met-tags">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/met-tags.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln" data-n="7">  tags: { testid: &#x27;cafe-course&#x27; },</span><span class="ln">  thresholds: {</span><span class="ln" data-n="9">    &#x27;http_req_duration{type:api}&#x27;: [&#x27;p(95)&gt;=0&#x27;],</span><span class="ln">    &#x27;http_req_duration{type:page}&#x27;: [&#x27;p(95)&gt;=0&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="15">  exec.vu.metrics.tags.type = &#x27;api&#x27;;</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu/4&#x27;);</span><span class="ln" data-n="18">  exec.vu.metrics.tags.type = &#x27;page&#x27;;</span><span class="ln">  http.get(&#x27;http://localhost:3333/&#x27;);</span><span class="ln" data-n="20">  delete exec.vu.metrics.tags.type;</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">on every sample of this run</li><li data-n="9">always true, used only to print the line</li><li data-n="15">from here on this VU's samples get type=api</li><li data-n="18">now type=page</li><li data-n="20">stop tagging</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration{type:api}
+    ✓ &#x27;p(95)&gt;=0&#x27; p(95)=8.92ms
+
+    http_req_duration{type:page}
+    ✓ &#x27;p(95)&gt;=0&#x27; p(95)=379.12µs
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=5.04ms   min=95.89µs med=6.48ms  max=11.66ms p(90)=8.55ms   p(95)=8.77ms
+      { expected_response:true }...: avg=5.04ms   min=95.89µs med=6.48ms  max=11.66ms p(90)=8.55ms   p(95)=8.77ms
+      { type:api }.................: avg=7.43ms   min=5.38ms  med=7.43ms  max=11.66ms p(90)=8.69ms   p(95)=8.92ms
+      { type:page }................: avg=249.06µs min=95.89µs med=218.4µs max=2.59ms  p(90)=314.89µs p(95)=379.12µs
+    http_req_failed................: 0.00%  0 out of 1173
+    http_reqs......................: 1173   390.957429/s
+
+    EXECUTION
+    iteration_duration.............: avg=15.33ms  min=13.78ms med=15.35ms max=18.82ms p(90)=16.21ms  p(95)=16.41ms
+    iterations.....................: 391    130.319143/s
+    vus............................: 2      min=2         max=2
+    vus_max........................: 2      min=2         max=2
+
+    NETWORK
+    data_received..................: 672 kB 224 kB/s
+    data_sent......................: 89 kB  30 kB/s</pre></div><pre class="k6-src" hidden data-k="met-tags" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = {
+  vus: 2,
+  duration: &#x27;3s&#x27;,
+  tags: { testid: &#x27;cafe-course&#x27; },
+  thresholds: {
+    &#x27;http_req_duration{type:api}&#x27;: [&#x27;p(95)&gt;=0&#x27;],
+    &#x27;http_req_duration{type:page}&#x27;: [&#x27;p(95)&gt;=0&#x27;],
+  },
+};
+
+export default function () {
+  exec.vu.metrics.tags.type = &#x27;api&#x27;;
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  http.get(&#x27;http://localhost:3333/api/menu/4&#x27;);
+  exec.vu.metrics.tags.type = &#x27;page&#x27;;
+  http.get(&#x27;http://localhost:3333/&#x27;);
+  delete exec.vu.metrics.tags.type;
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Do not put ids, timestamps or user names in tags. Every different value creates a new series, and thousands of series can overload Prometheus or Grafana Cloud. Keep tag values to a small, fixed set.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="groups" data-l="groups" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Groups: steps of a user journey</h2>
+<div class="vt-talk" hidden>A real visit has steps: browse the menu, log in, place an order. group() wraps the requests of one step under a name. Each group adds a group tag to everything inside it and a group_duration sample for how long the whole step took. In the full summary every group gets its own block, which makes long journeys easy to read. Since k6 v2.3, group also works with async functions.</div>
+<div class="se-tri se-solo k6-ex" data-k="met-groups"><div class="cc-bar se-bar"><span class="lbl">Browse, log in, order: three groups</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="met-groups">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/met-groups.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { group, check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln">const B = &#x27;http://localhost:3333&#x27;;</span><span class="ln">const H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="9">  group(&#x27;browse&#x27;, () =&gt; {</span><span class="ln">    check(http.get(`${B}/api/menu`), { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  });</span><span class="ln">  let token;</span><span class="ln" data-n="13">  group(&#x27;login&#x27;, () =&gt; {</span><span class="ln">    const r = http.post(`${B}/api/login`, JSON.stringify({ username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; }), { headers: H });</span><span class="ln">    check(r, { &#x27;logged in&#x27;: (x) =&gt; x.status === 200 });</span><span class="ln">    token = r.json(&#x27;token&#x27;);</span><span class="ln">  });</span><span class="ln" data-n="18">  group(&#x27;order&#x27;, () =&gt; {</span><span class="ln">    const r = http.post(`${B}/api/orders`, JSON.stringify({ itemId: 1, qty: 1 }), { headers: { ...H, Authorization: `Bearer ${token}` } });</span><span class="ln">    check(r, { &#x27;order 201&#x27;: (x) =&gt; x.status === 201 });</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">step 1</li><li data-n="13">step 2</li><li data-n="18">step 3</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode=full script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    checks_total.......: 12      89.108083/s
+    checks_succeeded...: 100.00% 12 out of 12
+    checks_failed......: 0.00%   0 out of 12
+
+    ✓ menu 200
+    ✓ logged in
+    ✓ order 201
+
+    HTTP
+    http_req_blocked...............: avg=52.86µs min=2.99µs  med=4.42µs  max=422.69µs p(90)=111.3µs p(95)=255.04µs
+    http_req_connecting............: avg=18.73µs min=0s      med=0s      max=174.6µs  p(90)=45.2µs  p(95)=106.19µs
+    http_req_duration..............: avg=22.05ms min=8.65ms  med=26.14ms max=30.83ms  p(90)=30.76ms p(95)=30.79ms
+      { expected_response:true }...: avg=22.05ms min=8.65ms  med=26.14ms max=30.83ms  p(90)=30.76ms p(95)=30.79ms
+    http_req_failed................: 0.00%  0 out of 12
+    http_req_receiving.............: avg=72.43µs min=42.17µs med=61.6µs  max=193.71µs p(90)=75.38µs p(95)=128.83µs
+    http_req_sending...............: avg=38.86µs min=9.66µs  med=21.75µs max=103.84µs p(90)=93.04µs p(95)=98.55µs
+    http_req_tls_handshaking.......: avg=0s      min=0s      med=0s      max=0s       p(90)=0s      p(95)=0s
+    http_req_waiting...............: avg=21.94ms min=8.58ms  med=26.01ms max=30.74ms  p(90)=30.67ms p(95)=30.7ms
+    http_reqs......................: 12     89.108083/s
+
+    EXECUTION
+    iteration_duration.............: avg=66.99ms min=65.63ms med=66.85ms max=68.61ms  p(90)=68.44ms p(95)=68.53ms
+    iterations.....................: 4      29.702694/s
+
+    NETWORK
+    data_received..................: 3.7 kB 28 kB/s
+    data_sent......................: 1.8 kB 13 kB/s
+
+  █ GROUP: browse
+
+    checks_total.......: 4       29.702694/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ menu 200
+
+    HTTP
+    http_req_blocked...........: avg=136.9µs min=2.99µs  med=60.96µs max=422.69µs p(90)=331.24µs p(95)=376.96µs
+    http_req_connecting........: avg=56.2µs  min=0s      med=25.11µs max=174.6µs  p(90)=137.28µs p(95)=155.94µs
+    http_req_duration..........: avg=9.22ms  min=8.65ms  med=9.11ms  max=10ms     p(90)=9.85ms   p(95)=9.92ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=89.93µs min=42.17µs med=61.91µs max=193.71µs p(90)=154.82µs p(95)=174.27µs
+    http_req_sending...........: avg=38.93µs min=9.66µs  med=31.85µs max=82.34µs  p(90)=73.6µs   p(95)=77.97µs
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s
+    http_req_waiting...........: avg=9.09ms  min=8.58ms  med=9.03ms  max=9.72ms   p(90)=9.62ms   p(95)=9.67ms
+    http_reqs..................: 4     29.702694/s
+
+  █ GROUP: login
+
+    checks_total.......: 4       29.702694/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ logged in
+
+    HTTP
+    http_req_blocked...........: avg=16.68µs min=3.24µs  med=5.66µs  max=52.17µs  p(90)=38.88µs  p(95)=45.52µs
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s
+    http_req_duration..........: avg=26.18ms min=25.66ms med=26.14ms max=26.8ms   p(90)=26.71ms  p(95)=26.75ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=60.29µs min=56.19µs med=60.61µs max=63.75µs  p(90)=63.12µs  p(95)=63.44µs
+    http_req_sending...........: avg=55.55µs min=9.77µs  med=54.29µs max=103.84µs p(90)=100.96µs p(95)=102.4µs
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s
+    http_req_waiting...........: avg=26.07ms min=25.59ms med=26.01ms max=26.65ms  p(90)=26.56ms  p(95)=26.6ms
+    http_reqs..................: 4     29.702694/s
+
+  █ GROUP: order
+
+    checks_total.......: 4       29.702694/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ order 201
+
+    HTTP
+    http_req_blocked...........: avg=4.99µs  min=3.76µs  med=4.42µs  max=7.34µs  p(90)=6.55µs  p(95)=6.95µs
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s
+    http_req_duration..........: avg=30.74ms min=30.64ms med=30.75ms max=30.83ms p(90)=30.81ms p(95)=30.82ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=67.08µs min=58.96µs med=66.8µs  max=75.75µs p(90)=74.64µs p(95)=75.19µs
+    http_req_sending...........: avg=22.1µs  min=14.46µs med=21.75µs max=30.45µs p(90)=29.91µs p(95)=30.18µs
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s
+    http_req_waiting...........: avg=30.65ms min=30.55ms med=30.66ms max=30.74ms p(90)=30.72ms p(95)=30.73ms
+    http_reqs..................: 4     29.702694/s</pre></div><pre class="k6-src" hidden data-k="met-groups" data-args="--summary-mode=full">import http from &#x27;k6/http&#x27;;
+import { group, check } from &#x27;k6&#x27;;
+
+export const options = { vus: 2, iterations: 4 };
+const B = &#x27;http://localhost:3333&#x27;;
+const H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };
+
+export default function () {
+  group(&#x27;browse&#x27;, () =&gt; {
+    check(http.get(`${B}/api/menu`), { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });
+  });
+  let token;
+  group(&#x27;login&#x27;, () =&gt; {
+    const r = http.post(`${B}/api/login`, JSON.stringify({ username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; }), { headers: H });
+    check(r, { &#x27;logged in&#x27;: (x) =&gt; x.status === 200 });
+    token = r.json(&#x27;token&#x27;);
+  });
+  group(&#x27;order&#x27;, () =&gt; {
+    const r = http.post(`${B}/api/orders`, JSON.stringify({ itemId: 1, qty: 1 }), { headers: { ...H, Authorization: `Bearer ${token}` } });
+    check(r, { &#x27;order 201&#x27;: (x) =&gt; x.status === 201 });
+  });
+}</pre></div>
+<div class="vs"><div class="vs-h">Groups or scenarios?</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>group()</th><th>scenarios</th></tr></thead><tbody><tr><td>What it splits</td><td>Steps inside one journey</td><td>Different workloads running side by side</td></tr><tr><td>Has its own load settings</td><td>No</td><td>Yes, its own executor, VUs and timing</td></tr><tr><td>Metric it adds</td><td>group_duration</td><td>Samples tagged with scenario</td></tr><tr><td>Use it for</td><td>Browse, log in, order</td><td>Browsers 20 percent, API clients 80 percent</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Use groups for readability inside a journey. Use scenarios, from the Load modelling section, when parts of the traffic behave differently.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Metrics are the raw material of every conclusion you draw from a test.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read the built in metrics in the summary.</p></div><div class="ld-p" data-ld="college" hidden><p>Know the four types, make custom metrics for business events, add thresholds to them.</p></div><div class="ld-p" data-ld="masters" hidden><p>Tag requests, checks and whole runs, slice results by tags, group journeys, keep tag values few.</p></div><div class="ld-p" data-ld="research" hidden><p>Design metric and tag naming for Grafana dashboards across many teams and runs, and watch cardinality.</p></div></div>
+<div class="k6-challenge" data-id="met-ch"><b>Challenge: Count the vegetarian orders</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Count the vegetarian orders&quot;, &quot;task&quot;: &quot;Create a Counter called veg_orders and a Trend called menu_load (as a time). For each iteration, load the menu into menu_load, then pick dish 4 if __ITER is even and dish 3 otherwise, and add 1 to veg_orders only for dish 4. Add a threshold veg_orders count&amp;gt;=4.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = { vus: 2, iterations: 10 };\n\nexport default function () {\n  const menu = http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n  const id = __ITER % 2 === 0 ? 4 : 3;\n  const dish = http.get(`http://localhost:3333/api/menu/${id}`);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;veg_orders exists and counted at least 4&quot;, &quot;test&quot;: &quot;r.M.veg_orders &amp;&amp; r.M.veg_orders.samples.reduce((a, s) =&gt; a + s.v, 0) &gt;= 4&quot;}, {&quot;t&quot;: &quot;menu_load has 10 samples&quot;, &quot;test&quot;: &quot;r.M.menu_load &amp;&amp; r.M.menu_load.samples.length === 10&quot;}, {&quot;t&quot;: &quot;The threshold on veg_orders passed&quot;, &quot;test&quot;: &quot;r.results.some(x =&gt; x.metric === &#x27;veg_orders&#x27; &amp;&amp; x.ok)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">import { Counter, Trend } from &#x27;k6/metrics&#x27;;
+
+const vegOrders = new Counter(&#x27;veg_orders&#x27;);
+const menuLoad = new Trend(&#x27;menu_load&#x27;, true);
+
+export const options = { vus: 2, iterations: 10, thresholds: { veg_orders: [&#x27;count&gt;=4&#x27;] } };
+
+export default function () {
+  const menu = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  menuLoad.add(menu.timings.duration);
+  const id = __ITER % 2 === 0 ? 4 : 3;
+  const dish = http.get(`http://localhost:3333/api/menu/${id}`);
+  if (dish.json(&#x27;veg&#x27;)) vegOrders.add(1);
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read metrics.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Create and tag them.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design metrics for whole organisations.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Built in</b>: http_reqs, http_req_duration and its phases, http_req_failed, iterations, iteration_duration, vus, checks, data.</li><li><b>Types</b>: Counter adds, Gauge keeps the last value, Rate is a share of true, Trend keeps all values for statistics.</li><li><b>Custom</b>: new Counter(&#39;orders_placed&#39;) in init code, .add() in VU code, thresholds allowed. Trend(&#39;x&#39;, true) for times.</li><li><b>Tags</b>: on requests, checks, options.tags, exec.vu.metrics.tags. Keep values few to avoid high cardinality.</li><li><b>Groups</b>: group(&#39;name&#39;, fn) adds group_duration and a GROUP block in the full summary.</li></ol><p class="rc-next"><b>Next:</b> Metrics, data and auth 6.2: test data from files, CSV and environment variables.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-thresholds.html" data-topic="k6-thresholds"><small>Previous topic</small><b>Thresholds</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-metrics", "topic": "k6-metrics", "subject": "k6", "title": "Metrics, tags and groups", "codes": {}, "quiz": [{"lv": "e", "q": "Which metric type only adds values up?", "o": ["Gauge", "Counter", "Trend", "Rate"], "a": 1, "hint": "Like a turnstile.", "why": "http_reqs is a Counter."}, {"lv": "e", "q": "Which type keeps every value so it can give percentiles?", "o": ["Counter", "Gauge", "Rate", "Trend"], "a": 3, "hint": "A list of lap times.", "why": "http_req_duration is a Trend."}, {"lv": "e", "q": "Where must custom metrics be created?", "o": ["In the default function", "In init code", "In teardown", "In a config file"], "a": 1, "hint": "Once per test.", "why": "Then .add() in VU code."}, {"lv": "m", "q": "What does new Trend(&#39;order_time&#39;, true) mean?", "o": ["It is a counter", "The values are times, so the summary prints them as ms or s", "It is required", "It fails on true"], "a": 1, "hint": "isTime.", "why": "Without it, plain numbers are printed."}, {"lv": "m", "q": "Which metric type is http_req_failed?", "o": ["Counter", "Gauge", "Rate", "Trend"], "a": 2, "hint": "A share.", "why": "Thresholds use rate."}, {"lv": "m", "q": "How do you tag every sample of a whole run?", "o": ["options.tags or --tag", "Only per request", "With group()", "You cannot"], "a": 0, "hint": "Test wide.", "why": "Useful as testid in Grafana."}, {"lv": "m", "q": "Which summary mode shows a block per group?", "o": ["compact", "full", "disabled", "legacy"], "a": 1, "hint": "More detail.", "why": "legacy was removed in v2.0."}, {"lv": "h", "q": "Why is putting an order id in a tag a bad idea?", "o": ["Tags must be numbers", "Every new value creates a new time series, causing high cardinality in Prometheus or Grafana", "Tags are secret", "k6 forbids it"], "a": 1, "hint": "Too many series.", "why": "Use a fixed set of values."}, {"lv": "h", "q": "What does exec.vu.metrics.tags.flow = &#39;checkout&#39; do?", "o": ["Nothing", "Adds flow=checkout to everything this VU does from that point on", "Changes the scenario", "Starts a group"], "a": 1, "hint": "Dynamic tags.", "why": "Delete it to stop."}, {"lv": "h", "q": "Groups or scenarios for 20 percent browser users and 80 percent API clients?", "o": ["Groups", "Scenarios, because each needs its own load settings", "Tags only", "Thresholds"], "a": 1, "hint": "Different workloads.", "why": "Groups are steps within one journey."}, {"lv": "x", "q": "Interview: what custom metrics would you add to an e-commerce load test?", "o": ["None", "Business events such as orders placed (Counter), checkout time (Trend), payment success (Rate), with thresholds tied to SLOs", "Only CPU", "Only data_sent"], "a": 1, "hint": "Business view.", "why": "Stakeholders understand orders, not bytes."}], "calc": [{"lv": "e", "q": "A Counter gets 1, 1, 1, 1, 1. What does the summary show as the total?", "ans": "5", "hint": "Add them.", "steps": ["Five samples of 1.", "Sum.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "A Gauge gets 3, 8, 2. What value does it show?", "ans": "2", "hint": "The last one.", "steps": ["Gauge keeps the latest.", "Last was 2.", "<span class=\"eq\">value = 2<\/span>"]}, {"lv": "m", "q": "A Rate gets true, false, true, true. What percent?", "ans": "75", "hint": "True ÷ all.", "steps": ["3 true.", "4 samples.", "<span class=\"eq\">3 ÷ 4 = 75%<\/span>"]}, {"lv": "m", "q": "A Trend gets 10, 20, 30, 40. What is the average?", "ans": "25", "hint": "Sum ÷ count.", "steps": ["10 + 20 + 30 + 40 = 100.", "4 values.", "<span class=\"eq\">25<\/span>"]}, {"lv": "h", "q": "6 orders in 0.25 s. What per second rate does the Counter show?", "ans": "24", "hint": "Count ÷ seconds.", "steps": ["6 orders.", "0.25 s.", "<span class=\"eq\">6 ÷ 0.25 = 24/s<\/span>"]}, {"lv": "h", "q": "A tag holds the user id for 50,000 users, on 12 metrics. How many series could that create at most?", "ans": "600000", "hint": "Multiply.", "steps": ["50,000 values.", "12 metrics.", "<span class=\"eq\">600,000 series<\/span>"]}], "assign": [], "must": [["Four types", "Counter (sum), Gauge (last value), Rate (share of true), Trend (all values, statistics)."], ["Custom metrics", "import { Counter, Trend } from 'k6/metrics'. Create in init, .add() in VU code. new Trend('t', true) for times."], ["Tags", "Per request, per check, options.tags or --tag for the run, exec.vu.metrics.tags for a VU. Keep values few."], ["Groups", "group('login', () => {...}) adds group_duration and the group tag. Full summary shows GROUP blocks."], ["Built in metrics", "http_reqs, http_req_duration, http_req_failed, iterations, iteration_duration, vus, checks, data_received, data_sent, dropped_iterations."]], "summary": "<p>Every sample in k6 belongs to a Counter, Gauge, Rate or Trend, carries tags, and can be grouped. Custom metrics measure what the business cares about.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
