@@ -154,7 +154,7 @@ const K6Z = (() => {
         MLZ.rr(g, x0 + i * bw + 1, y1 - h, bw - 2, h, 3, { fill: v > (f.avg || Infinity) ? c.orange : c.cv });
       });
       D.line(g, x0, y1, x0 + w, y1, c.line, 1.2);
-      if (f.avg) { const y = y1 - f.avg / mx * hmax; D.line(g, x0, y, x0 + w, y, c.red, 2, [6, 4]); D.text(g, `average ${Math.round(f.avg)} ms`, x0 + w, y - 5, { a: 'right', s: 12, b: true, c: c.red }); }
+      if (f.avg) { const y = y1 - f.avg / mx * hmax; D.line(g, x0, y, x0 + w, y, c.red, 2, [6, 4]); D.text(g, `average ${Math.round(f.avg)} ms`, x0 + 4, y - 6, { a: 'left', s: 12, b: true, c: c.red }); }
       (f.mk || []).forEach(([k, v], j) => {
         const x = x0 + (k / 100) * (n - 1) * bw + bw / 2;
         D.line(g, x, y1 + 4, x, 30, c.green, 1.6);

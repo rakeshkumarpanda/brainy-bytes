@@ -13920,6 +13920,76 @@ function k6FoundModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-types", title: "The six test types: smoke, load, stress, spike, soak and breakpoint", emoji: "1.2", page: "content/k6/k6-types.html",
+        summary: "The six performance test types, what each answers, and how to shape each one in k6.",
+        keywords: ["test types", "smoke", "load test", "stress", "spike", "soak", "breakpoint"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "family", title: "One system, six questions", emoji: "", group: "Lesson", keywords: ["test types", "smoke test", "load test", "stress test", "spike test", "soak test", "breakpoint test"] },
+        { id: "smoke", title: "Smoke test: is it alive?", emoji: "", group: "Lesson", keywords: ["smoke test", "baseline", "few VUs", "script check"] },
+        { id: "average", title: "Average load test: a normal busy day", emoji: "", group: "Lesson", keywords: ["average load test", "load test", "stages", "ramp up", "plateau", "ramp down"] },
+        { id: "stress", title: "Stress and spike: more than usual, and all at once", emoji: "", group: "Lesson", keywords: ["stress test", "spike test", "sudden load", "flash sale", "autoscaling"] },
+        { id: "soak", title: "Soak and breakpoint: for hours, and until it breaks", emoji: "", group: "Lesson", keywords: ["soak test", "endurance test", "memory leak", "breakpoint test", "capacity test", "ramping-arrival-rate"] },
+        { id: "choose", title: "Choosing the right test", emoji: "", group: "Lesson", keywords: ["test strategy", "which test to run", "test plan"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-f2", title: "Numbers and models", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Percentiles, goals, workload models and the tools.", topics: [
+      { id: "k6-numbers", title: "The numbers that matter: percentiles, SLOs and the knee", emoji: "2.1", page: "content/k6/k6-numbers.html",
+        summary: "Percentiles, trend stats, SLOs and error budgets, Apdex and the throughput knee.",
+        keywords: ["percentile", "p(95)", "SLO", "Apdex", "error budget"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "avg", title: "Why the average lies", emoji: "", group: "Lesson", keywords: ["average", "mean", "percentile", "p(95)", "p(99)", "median", "tail latency"] },
+        { id: "trend", title: "The trend numbers k6 prints", emoji: "", group: "Lesson", keywords: ["trend stats", "summaryTrendStats", "avg", "min", "med", "max", "p(90)", "p(99)", "count"] },
+        { id: "slo", title: "SLI, SLO and SLA: turning numbers into promises", emoji: "", group: "Lesson", keywords: ["SLI", "SLO", "SLA", "error budget", "service level objective", "thresholds"] },
+        { id: "apdex", title: "Apdex and the user’s point of view", emoji: "", group: "Lesson", keywords: ["Apdex", "satisfied", "tolerating", "frustrated", "user satisfaction"] },
+        { id: "curve", title: "Throughput, latency and the knee", emoji: "", group: "Lesson", keywords: ["knee", "throughput vs latency", "saturation", "utilisation", "bottleneck", "queueing"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["coordinated omission", "histograms", "percentile aggregation", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-model", title: "Workload modelling and Little’s law", emoji: "2.2", page: "content/k6/k6-model.html",
+        summary: "Workload modelling, Little’s law, concurrent users from analytics, traffic mix and think time.",
+        keywords: ["Little's law", "workload model", "think time", "concurrent users", "traffic mix"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why a workload model", emoji: "", group: "Lesson", keywords: ["workload model", "user journeys", "traffic mix", "think time", "analytics"] },
+        { id: "little", title: "Little’s law", emoji: "", group: "Lesson", keywords: ["Little's law", "L = lambda W", "concurrency", "throughput", "think time", "how many VUs"] },
+        { id: "analytics", title: "From analytics to concurrent users", emoji: "", group: "Lesson", keywords: ["concurrent users", "analytics", "sessions", "peak hour", "Google Analytics", "safety margin"] },
+        { id: "mix", title: "The traffic mix in a script", emoji: "", group: "Lesson", keywords: ["traffic mix", "weighted journeys", "Math.random", "Counter", "user journeys"] },
+        { id: "think", title: "Think time and pacing", emoji: "", group: "Lesson", keywords: ["think time", "sleep", "random sleep", "pacing", "realistic load"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["workload modelling", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-tools", title: "The tools, and how k6 works inside", emoji: "2.3", page: "content/k6/k6-tools.html",
+        summary: "Load testing tools compared, k6 history and versions, and how k6 runs VUs inside.",
+        keywords: ["k6 vs JMeter", "k6 architecture", "Sobek", "VU", "iteration"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "tools", title: "The main load testing tools", emoji: "", group: "Lesson", keywords: ["k6 vs JMeter", "Gatling", "Locust", "Artillery", "load testing tools", "comparison"] },
+        { id: "history", title: "Where k6 came from", emoji: "", group: "Lesson", keywords: ["k6 history", "Load Impact", "Grafana Labs", "k6 1.0", "k6 2.0", "k6 v2.4.0"] },
+        { id: "inside", title: "How k6 works inside", emoji: "", group: "Lesson", keywords: ["k6 architecture", "Go", "Sobek", "goroutine", "JavaScript runtime", "VU", "not Node.js"] },
+        { id: "vu", title: "Virtual users, iterations and the default function", emoji: "", group: "Lesson", keywords: ["virtual user", "VU", "iteration", "default function", "__VU", "__ITER", "console.log"] },
+        { id: "pick", title: "When to pick k6", emoji: "", group: "Lesson", keywords: ["choose a tool", "k6 or JMeter", "tool selection"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "xk6", "extensions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
