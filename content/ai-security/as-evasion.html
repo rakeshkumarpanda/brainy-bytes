@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adversarial examples and robustness: measuring and hardening models · AI Security and Responsible AI</title>
+<meta name="description" content="adversarial examples, evasion attack, robustness, margin, robust accuracy, epsilon, adversarial training, randomized smoothing, certified robustness, Adversarial Robustness Toolbox, RobustBench, OWASP ML01, sensor fusion">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=ai-security&amp;p=ml">AI Security and Responsible AI learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=ai-security&amp;p=ml" target="_top">AI Security and Responsible AI</a><span>›</span><span>Securing ML models</span><span>›</span><span>Step 1: Attacks on the model</span><span>›</span><span>Robustness</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Securing ML models</div>
+    <h1>Adversarial examples and robustness: measuring and hardening models</h1>
+    <p class="lead">What adversarial examples are, why models are fragile, safety margins, measuring robust accuracy on your own models, adversarial training and certified defences, and system level protections.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#as-evasion" data-topic="cheatsheet" data-h="as-evasion">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What an adversarial example is</span></a></li><li><a href="#why" data-l="why"><span class="n">2</span><span class="t">Why models are fragile</span></a></li><li><a href="#measure" data-l="measure"><span class="n">3</span><span class="t">Measuring robustness</span></a></li><li><a href="#defend" data-l="defend"><span class="n">4</span><span class="t">Defences that work, and ones that do not</span></a></li><li><a href="#system" data-l="system"><span class="n">5</span><span class="t">System level defences</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What an adversarial example is</h2>
+<div class="vt-talk" hidden>In 2013 researchers found that tiny changes to an image, invisible to people, could make a neural network give a confident wrong answer. These are called adversarial examples, and using them is called an evasion attack, because it slips past a model that is already trained. In 2018 researchers showed that a few stickers could make a road sign model read a stop sign as a speed limit sign. In 2019 Tencent’s Keen Security Lab reported that small marks on a road could confuse a car’s lane keeping system. OWASP lists input manipulation as ML01 in its machine learning list. This chapter explains how defenders measure and improve robustness.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An adversarial example is an input changed slightly, often in ways people do not notice, so that a model gives a wrong answer.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Models are used in cars, fraud checks, face recognition and malware detection, where a wrong answer can be dangerous or costly.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Measure robustness, train with hard examples, add input checks and second opinions, certify where possible, and keep humans on high stakes decisions.</div></div></div>
+<div class="as-risk"><b>What is at risk</b><div>A model that is not robust can let fraud, malware or harmful content through when inputs are nudged, or make dangerous mistakes in the physical world, such as misreading a road sign.</div></div>
+<div class="ml-link ga-see"><div><b>Attacks on machine learning</b><span>The Cybersecurity subject shows how evasion works step by step on a toy model. This chapter focuses on measuring and defending robustness.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-advml" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Why models are fragile</h2>
+<div class="vt-talk" hidden>A model draws boundaries between classes in a space with thousands of directions, one for each pixel or feature. Many real inputs sit close to some boundary in at least one direction, even if they look far from it to us. Goodfellow and colleagues argued in 2014 that this comes partly from how nearly linear these models are: many tiny changes, each in the helpful direction, add up to a big change in the score. For a simple linear model you can compute exactly how far each input is from the boundary. That distance is its safety margin.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Margin of a linear model</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">distance = <span class="fr"><span>| w &middot; x + b |</span><span>&#8214; w &#8214;</span></span></div><div class="fx-n">The smallest straight line change that could flip the answer. Bigger is safer.</div></div>
+<div class="cvz" data-viz="asrobust"></div>
+<div class="cv-code" data-k="margin"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-evasion/margin.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 margin.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="measure" data-l="measure" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Measuring robustness</h2>
+<div class="vt-talk" hidden>You cannot defend what you do not measure. Start with plain accuracy. Then measure robust accuracy: the share of test inputs that stay correct when changed by up to a set amount, called epsilon. Cheap checks add random noise. Stronger checks use the same methods attackers use, run by your own team on your own model in a test environment. Open libraries such as IBM’s Adversarial Robustness Toolbox and benchmarks such as RobustBench make this repeatable. Report robust accuracy next to normal accuracy in every model review.</div>
+<div class="cv-code" data-k="noise"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-evasion/noise.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 noise.py</code>.</span></div>
+<div class="ga-setup"><b>Set it up: Adversarial Robustness Toolbox (ART) for your own models</b><ol><li><b>Install</b> <code>pip install adversarial-robustness-toolbox</code> in a virtual environment.</li><li><b>Wrap</b> your trained model with the matching ART estimator class, for example the scikit-learn or PyTorch wrapper.</li><li><b>Evaluate</b> run its robustness evaluation tools on your held out test set with a chosen epsilon.</li><li><b>Record</b> normal accuracy and robust accuracy side by side in the model card.</li><li><b>Repeat</b> the same test in your release pipeline so a new model cannot be less robust without anyone noticing.</li></ol></div>
+<div class="as-sandbox"><b>Test it safely</b><div>Run robustness tests only on models you own or are authorised to assess, using your own test data, in a staging environment. Never test public services or other people’s models without written permission.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="defend" data-l="defend" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Defences that work, and ones that do not</h2>
+<div class="vt-talk" hidden>The defence with the best track record is adversarial training, from Madry and colleagues in 2017: during training, the model is shown hard, slightly changed examples so it learns wider margins. It costs more compute and can lower normal accuracy a little. Certified defences such as randomized smoothing, from Cohen and colleagues in 2019, predict by a majority vote over many noisy copies of the input and can prove that no change below a certain size can flip the answer. Many simple tricks, such as hiding gradients, have been broken later, so be wary of defences that only make attacks harder to compute.</div>
+<div class="vs"><div class="vs-h">Robustness defences</div><div class="tw"><table class="cvt "><thead><tr><th>Defence</th><th>Idea</th><th>Strength</th><th>Cost</th></tr></thead><tbody><tr><td>Adversarial training</td><td>Train on hard examples</td><td>Best empirical defence</td><td>More compute, small accuracy drop</td></tr><tr><td>Randomized smoothing</td><td>Majority vote over noisy copies</td><td>Provable radius</td><td>Many model calls per input</td></tr><tr><td>Input checks</td><td>Detect strange inputs</td><td>Cheap first layer</td><td>Can be bypassed alone</td></tr><tr><td>Ensembles and second sensors</td><td>Several models or sensors must agree</td><td>Harder to fool all at once</td><td>More cost</td></tr><tr><td>Gradient hiding</td><td>Make attacks harder to compute</td><td>Often broken later</td><td>False sense of safety</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Adversarial training plus layers, and certify where the stakes justify it.</p></div>
+<div class="cv-code" data-k="smooth"></div><div class="py-dlrow"><a class="py-dl" href="./files/as-evasion/smooth.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 smooth.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="system" data-l="system" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>System level defences</h2>
+<div class="vt-talk" hidden>Robust models help, but the system around them matters just as much. A self driving car should not trust one camera alone. It can check with radar, maps and other cameras. A fraud model can send borderline cases, those with small margins, to a human. Rate limits and query monitoring slow down anyone probing a model with many slightly different inputs. And logs of low confidence predictions show where the model is fragile in real use.</div>
+<div class="tw"><table class="cvt as-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Second opinion</td><td>Another model, sensor or rule must agree</td><td>Decision logic</td></tr><tr><td>Margin based routing</td><td>Low margin cases go to a human</td><td>Workflow</td></tr><tr><td>Query monitoring</td><td>Spots many near duplicate probes</td><td>API gateway</td></tr><tr><td>Input validation</td><td>Rejects out of range or malformed inputs</td><td>Pre processing</td></tr><tr><td>Robustness in release gates</td><td>New model must not be less robust</td><td>CI pipeline</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt as-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Many similar inputs from one account</td><td>API logs</td><td>Throttle and review</td></tr><tr><td>Spike in low confidence predictions</td><td>Model monitoring</td><td>Check for drift or probing</td></tr><tr><td>Disagreement between model and second sensor</td><td>Decision logs</td><td>Fall back to the safe action</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows tiny changes can fool a model. A student computes margins and robust accuracy. A professional runs robustness tests in pipelines, uses adversarial training and designs second opinions. An expert works on certified defences and new attack and defence research.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Small changes can trick a model, so important decisions need extra checks.</p></div><div class="ld-p" data-ld="college" hidden><p>Margins, epsilon, robust accuracy, noise tests.</p></div><div class="ld-p" data-ld="masters" hidden><p>Adversarial training, ART and RobustBench in release gates, second sensors, margin routing.</p></div><div class="ld-p" data-ld="research" hidden><p>Certified robustness, randomized smoothing theory, and evaluating new defences properly.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know models can be fooled.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Measure and train for robustness.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Research certified defences.</div></div></div>
+<details class="deep"><summary>Going deeper: physical world robustness</summary><div class="deep-b"><p>Stickers on signs must work from many angles and distances, which makes real world attacks harder but possible. Defenders test with many lighting conditions, angles and weather, and rely on several sensors so that one fooled input does not decide alone.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Adversarial examples</b>: small changes that flip a model. Szegedy 2013, stop signs 2018, lane marks 2019. OWASP ML01.</li><li><b>Why</b>: high dimensions and near linear models. Margin = |w &middot; x + b| / &#8214;w&#8214;.</li><li><b>Measure</b>: robust accuracy at an epsilon, with ART or RobustBench, on your own models.</li><li><b>Defend</b>: adversarial training (Madry 2017), randomized smoothing (Cohen 2019), ensembles. Beware gradient hiding.</li><li><b>System</b>: second sensors, margin based human review, query monitoring, release gates.</li></ol><p class="rc-next"><b>Next:</b> Securing ML models 1.2: data poisoning and backdoors.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute margins and robust accuracy.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/as-evasion/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/as-evasion/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "as-evasion", "topic": "as-evasion", "subject": "ai-security", "title": "Adversarial examples and robustness: measuring and hardening models", "codes": {"margin": {"src": "# How robust is each prediction of a linear model? The distance to the decision line is its safety margin.\nimport numpy as np\n\nw = np.array([2.0, -1.0])      # a toy fraud model: score = w . x + b, flag if score > 0\nb = -1.0\npoints = np.array([[2.0, 0.5], [0.9, 0.7], [3.0, -1.0], [0.4, 1.5]])\n\nnorm = np.linalg.norm(w)\nfor x in points:\n    score = w @ x + b\n    radius = abs(score) / norm          # smallest change (in straight line distance) that could flip it\n    print(f\"x={x}  label={'fraud' if score > 0 else 'ok   '}  margin={radius:.2f}\")\nprint(\"Small margins are fragile. Send them to a human or a second model.\")", "stdin": "", "out": "x=[2.  0.5]  label=fraud  margin=1.12\nx=[0.9 0.7]  label=fraud  margin=0.04\nx=[ 3. -1.]  label=fraud  margin=2.68\nx=[0.4 1.5]  label=ok     margin=0.76\nSmall margins are fragile. Send them to a human or a second model."}, "noise": {"src": "# Robustness test: does the prediction stay the same under small random changes? (a cheap first check)\nimport numpy as np\n\nrng = np.random.default_rng(0)\nw, b = np.array([2.0, -1.0]), -1.0\npredict = lambda X: (X @ w + b > 0).astype(int)\n\nx = np.array([0.9, 0.7])\nfor eps in [0.05, 0.1, 0.2, 0.4]:\n    trials = x + rng.uniform(-eps, eps, size=(1000, 2))\n    same = (predict(trials) == predict(x[None])[0]).mean()\n    print(f\"noise up to {eps:.2f}: prediction unchanged in {same:.1%} of 1000 tries\")", "stdin": "", "out": "noise up to 0.05: prediction unchanged in 93.5% of 1000 tries\nnoise up to 0.10: prediction unchanged in 73.1% of 1000 tries\nnoise up to 0.20: prediction unchanged in 61.9% of 1000 tries\nnoise up to 0.40: prediction unchanged in 56.7% of 1000 tries"}, "smooth": {"src": "# Randomized smoothing (the idea behind certified robustness): predict by majority vote over noisy copies\nimport numpy as np\n\nrng = np.random.default_rng(1)\nw, b = np.array([2.0, -1.0]), -1.0\nbase = lambda X: (X @ w + b > 0).astype(int)\n\ndef smoothed(x, sigma=0.3, n=2000):\n    votes = base(x + rng.normal(0, sigma, size=(n, 2)))\n    p = votes.mean()\n    return int(p > 0.5), max(p, 1 - p)\n\nfor x in [np.array([2.0, 0.5]), np.array([0.9, 0.7])]:\n    label, conf = smoothed(x)\n    print(f\"x={x}  smoothed label={label}  vote share={conf:.2f}  (higher share means a larger certified radius)\")", "stdin": "", "out": "x=[2.  0.5]  smoothed label=1  vote share=1.00  (higher share means a larger certified radius)\nx=[0.9 0.7]  smoothed label=1  vote share=0.57  (higher share means a larger certified radius)"}}, "quiz": [{"lv": "e", "q": "An evasion attack happens", "o": ["During training", "After training, at prediction time", "Before data collection", "Never"], "a": 1, "hint": "Slipping past a trained model.", "why": "Poisoning happens during training."}, {"lv": "e", "q": "Which OWASP ML item is input manipulation?", "o": ["ML01", "ML10", "LLM01", "A01"], "a": 0, "hint": "First on the ML list.", "why": "Evasion by crafted inputs."}, {"lv": "e", "q": "A bigger margin means a prediction is", "o": ["More fragile", "More robust", "Wrong", "Slower"], "a": 1, "hint": "Further from the boundary.", "why": "Small margins are fragile."}, {"lv": "m", "q": "Robust accuracy is", "o": ["Accuracy on training data", "Accuracy when inputs are changed by up to epsilon", "Speed", "Model size"], "a": 1, "hint": "Under change.", "why": "Report it next to normal accuracy."}, {"lv": "m", "q": "Adversarial training means", "o": ["Training with an adversary’s data", "Training on hard, slightly changed examples", "Never training", "Training faster"], "a": 1, "hint": "Madry 2017.", "why": "Best empirical defence."}, {"lv": "m", "q": "Randomized smoothing predicts by", "o": ["One call", "A majority vote over many noisy copies of the input", "Random guesses", "Asking a person"], "a": 1, "hint": "Votes.", "why": "It gives a provable radius."}, {"lv": "m", "q": "Why use a second sensor in a car?", "o": ["Style", "So one fooled input does not decide alone", "Cheaper", "Faster"], "a": 1, "hint": "Second opinion.", "why": "Cameras plus radar plus maps."}, {"lv": "h", "q": "Why be wary of gradient hiding defences?", "o": ["They are expensive", "Many were broken later because they only make attacks harder to compute", "They are illegal", "They improve accuracy"], "a": 1, "hint": "False safety.", "why": "Evaluate defences properly."}, {"lv": "h", "q": "For w = (3, 4), b = 0 and x = (1, 1), the margin is", "o": ["7", "1.4", "5", "0"], "a": 1, "hint": "|7| / 5.", "why": "7 / 5 = 1.4."}, {"lv": "h", "q": "Where should robustness tests run?", "o": ["Against any public service", "On your own models in staging, in the release pipeline", "Never", "On competitors"], "a": 1, "hint": "Authorised only.", "why": "Gate releases on them."}, {"lv": "x", "q": "Interview: a bank’s cheque fraud model must resist small edits to images. What is your plan?", "o": ["Hope for the best", "Measure robust accuracy with ART in staging, adversarial training, add image quality and tamper checks, route low margin cheques to humans, monitor probing patterns, and gate releases on robust accuracy", "Bigger model only", "Hide the model"], "a": 1, "hint": "Measure, train, layer.", "why": "Humans for borderline cases."}], "calc": [{"lv": "e", "q": "w = (3, 4). What is the length of w?", "ans": "5", "hint": "Square root of 9 plus 16.", "steps": ["3 squared = 9, 4 squared = 16.", "9 + 16 = 25.", "<span class=\"eq\">&radic;25 = 5<\/span>"]}, {"lv": "e", "q": "With that w, b = -2 and x = (1, 1), what is the score w &middot; x + b?", "ans": "5", "hint": "3 + 4 - 2.", "steps": ["3 &times; 1 + 4 &times; 1 = 7.", "7 - 2.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "What is the margin of that x?", "ans": "1", "hint": "Score over length of w.", "steps": ["|5|.", "Divide by 5.", "<span class=\"eq\">1<\/span>"]}, {"lv": "m", "q": "A model has 95 percent accuracy and 62 percent robust accuracy. How many points are lost to small changes?", "ans": "33", "hint": "Subtract.", "steps": ["95 - 62.", "= 33.", "<span class=\"eq\">33 points<\/span>"]}, {"lv": "h", "q": "Smoothing takes 1,000 noisy copies per input and one call costs 2 ms. How many seconds per input?", "ans": "2", "hint": "Calls times time.", "steps": ["1,000 &times; 2 ms = 2,000 ms.", "Convert to seconds.", "<span class=\"eq\">2 seconds<\/span>"]}, {"lv": "h", "q": "3 independent sensors each get fooled 10 percent of the time. If all must be fooled, what percent of the time does that happen? Give 1 decimal.", "ans": "0.1", "hint": "Multiply.", "steps": ["0.1 &times; 0.1 &times; 0.1 = 0.001.", "&times; 100.", "<span class=\"eq\">0.1 percent<\/span>"]}], "assign": [{"id": "margin", "lv": "e", "title": "Margin of a linear model", "task": "<p>Write <code>margin(w, b, x)<\/code> for lists w and x. Return |w &middot; x + b| divided by the length of w, rounded to 3 decimals.<\/p>", "starter": "import math\n\ndef margin(w, b, x):\n    # your code here\n    pass\n", "tests": [{"call": "margin([3, 4], -2, [1, 1])", "want": 1.0}, {"call": "margin([1, 0], 0, [2, 5])", "want": 2.0}, {"call": "margin([2, -1], -1, [0.9, 0.7])", "want": 0.045}], "solution": "import math\n\ndef margin(w, b, x):\n    score = sum(a * c for a, c in zip(w, x)) + b\n    return round(abs(score) / math.sqrt(sum(a * a for a in w)), 3)\n", "hint": "Dot product, absolute value, divide by the norm.", "why": "<p>Margins tell you which predictions are fragile.<\/p>"}, {"id": "robust", "lv": "m", "title": "Robust accuracy for a linear model", "task": "<p>Write <code>robust_acc(w, b, X, y, eps)<\/code>. A point counts as robust if its prediction (1 when w &middot; x + b is above 0, else 0) equals its label y and its margin is greater than eps. Return the share of robust points rounded to 3 decimals.<\/p>", "starter": "import math\n\ndef robust_acc(w, b, X, y, eps):\n    # your code here\n    pass\n", "tests": [{"call": "robust_acc([1, 0], 0, [[2, 0], [0.5, 0], [-1, 0]], [1, 1, 0], 0.6)", "want": 0.667}, {"call": "robust_acc([1, 0], 0, [[2, 0]], [0], 0.1)", "want": 0.0}, {"call": "robust_acc([0, 2], 0, [[0, 3]], [1], 1)", "want": 1.0}], "solution": "import math\n\ndef robust_acc(w, b, X, y, eps):\n    n = math.sqrt(sum(a * a for a in w))\n    good = 0\n    for x, t in zip(X, y):\n        s = sum(a * c for a, c in zip(w, x)) + b\n        if int(s > 0) == t and abs(s) / n > eps:\n            good += 1\n    return round(good / len(X), 3)\n", "hint": "Correct and far enough from the line.", "why": "<p>For linear models this is exact. For deep models, tools estimate it.<\/p>"}], "must": [["What", "Adversarial examples: small input changes that flip a model (Szegedy 2013, Goodfellow 2014, stop signs 2018). Evasion, OWASP ML01."], ["Margin", "For a linear model the safety margin is |w &middot; x + b| / &#8214;w&#8214;. Small margins are fragile."], ["Measure", "Robust accuracy at epsilon, tested on your own models with ART or RobustBench, in the release pipeline."], ["Defend", "Adversarial training (Madry 2017), randomized smoothing for provable radius (Cohen 2019), ensembles. Gradient hiding is often broken."], ["System", "Second sensors or models, low margin cases to humans, query monitoring, input validation."]], "summary": "<p>Every model has fragile spots. Measure how far inputs can move before answers flip, train for wider margins, and never let one fragile model decide alone on high stakes.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"margin": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.w": "array([ 2., -1.])"}}, {"l": 6, "ev": "line", "d": {"G.b": "-1.0"}}, {"l": 8, "ev": "line", "d": {"G.points": "array([[ 2. ,  0.5],\n       [ 0.9,  0.7],\n       [ 3. , -1. ],\n       [ 0.4,  1.5]])"}}, {"l": 9, "ev": "line", "d": {"G.norm": "np.float64(2.23606797749979)"}}, {"l": 10, "ev": "line", "d": {"G.x": "array([2. , 0.5])"}}, {"l": 11, "ev": "line", "d": {"G.score": "np.float64(2.5)"}}, {"l": 12, "ev": "line", "d": {"G.radius": "np.float64(1.118033988749895)"}}, {"l": 9, "ev": "line", "o": "x=[2.  0.5]  label=fraud  margin=1.12\n"}, {"l": 10, "ev": "line", "d": {"G.x": "array([0.9, 0.7])"}}, {"l": 11, "ev": "line", "d": {"G.score": "np.float64(0.10000000000000009)"}}, {"l": 12, "ev": "line", "d": {"G.radius": "np.float64(0.04472135954999583)"}}, {"l": 9, "ev": "line", "o": "x=[0.9 0.7]  label=fraud  margin=0.04\n"}, {"l": 10, "ev": "line", "d": {"G.x": "array([ 3., -1.])"}}, {"l": 11, "ev": "line", "d": {"G.score": "np.float64(6.0)"}}, {"l": 12, "ev": "line", "d": {"G.radius": "np.float64(2.6832815729997477)"}}, {"l": 9, "ev": "line", "o": "x=[ 3. -1.]  label=fraud  margin=2.68\n"}, {"l": 10, "ev": "line", "d": {"G.x": "array([0.4, 1.5])"}}, {"l": 11, "ev": "line", "d": {"G.score": "np.float64(-1.7)"}}, {"l": 12, "ev": "line", "d": {"G.radius": "np.float64(0.7602631123499285)"}}, {"l": 9, "ev": "line", "o": "x=[0.4 1.5]  label=ok     margin=0.76\n"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "o": "Small margins are fragile. Send them to a human or a second model.\n"}], "tail": "", "err": null, "cut": false}, "noise": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FF063731A80"}}, {"l": 6, "ev": "line", "d": {"G.w": "array([ 2., -1.])", "G.b": "-1.0"}}, {"l": 8, "ev": "line", "d": {"G.predict": "<function <lambda>>"}}, {"l": 9, "ev": "line", "d": {"G.x": "array([0.9, 0.7])"}}, {"l": 10, "ev": "line", "d": {"G.eps": "0.05"}}, {"l": 11, "ev": "line", "d": {"G.trials": "array([[0.91369617, 0.67697867],\n       [0.85409735, 0.65165276],\n       [0.93132702, 0..."}}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.X": "array([[0.91369617, 0.67697867],\n       [0.85409735, 0.65165276],\n       [0.93132702, 0..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.X": "array([[0.9, 0.7]])"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.same": "np.float64(0.935)", "L.X": null}}, {"l": 9, "ev": "line", "o": "noise up to 0.05: prediction unchanged in 93.5% of 1000 tries\n"}, {"l": 10, "ev": "line", "d": {"G.eps": "0.1"}}, {"l": 11, "ev": "line", "d": {"G.trials": "array([[0.99545621, 0.61200825],\n       [0.98358122, 0.65590209],\n       [0.81557742, 0..."}}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.X": "array([[0.99545621, 0.61200825],\n       [0.98358122, 0.65590209],\n       [0.81557742, 0..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.X": "array([[0.9, 0.7]])"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.same": "np.float64(0.731)", "L.X": null}}, {"l": 9, "ev": "line", "o": "noise up to 0.10: prediction unchanged in 73.1% of 1000 tries\n"}, {"l": 10, "ev": "line", "d": {"G.eps": "0.2"}}, {"l": 11, "ev": "line", "d": {"G.trials": "array([[0.94138982, 0.70493199],\n       [0.88362476, 0.84764422],\n       [1.02099317, 0..."}}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.X": "array([[0.94138982, 0.70493199],\n       [0.88362476, 0.84764422],\n       [1.02099317, 0..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.X": "array([[0.9, 0.7]])"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.same": "np.float64(0.619)", "L.X": null}}, {"l": 9, "ev": "line", "o": "noise up to 0.20: prediction unchanged in 61.9% of 1000 tries\n"}, {"l": 10, "ev": "line", "d": {"G.eps": "0.4"}}, {"l": 11, "ev": "line", "d": {"G.trials": "array([[1.01977575, 0.9618189 ],\n       [0.55330411, 0.42210128],\n       [1.23127852, 1..."}}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.X": "array([[1.01977575, 0.9618189 ],\n       [0.55330411, 0.42210128],\n       [1.23127852, 1..."}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.X": "array([[0.9, 0.7]])"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.same": "np.float64(0.567)", "L.X": null}}, {"l": 9, "ev": "line", "o": "noise up to 0.40: prediction unchanged in 56.7% of 1000 tries\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "smooth": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7F649E84A960"}}, {"l": 6, "ev": "line", "d": {"G.w": "array([ 2., -1.])", "G.b": "-1.0"}}, {"l": 8, "ev": "line", "d": {"G.base": "<function <lambda>>"}}, {"l": 13, "ev": "line", "d": {"G.smoothed": "<function smoothed>"}}, {"l": 14, "ev": "line", "d": {"G.x": "array([2. , 0.5])"}}, {"l": 8, "ev": "call", "s": ["module", "smoothed()"], "d": {"L.x": "array([2. , 0.5])", "L.sigma": "0.3", "L.n": "2000"}}, {"l": 9, "ev": "line"}, {"l": 6, "ev": "call", "s": ["module", "smoothed()", "<lambda>()"], "d": {"L.X": "array([[ 2.10367526,  0.74648544],\n       [ 2.09913112,  0.10905283],\n       [ 2.271606...", "L.x": null, "L.sigma": null, "L.n": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module", "smoothed()"], "d": {"L.x": "array([2. , 0.5])", "L.sigma": "0.3", "L.n": "2000", "L.votes": "array([1, 1, 1, ..., 1, 1, 1], shape=(2000,))", "L.X": null}}, {"l": 11, "ev": "line", "d": {"L.p": "np.float64(1.0)"}}, {"l": 11, "ev": "return"}, {"l": 15, "ev": "line", "s": ["module"], "d": {"G.label": "1", "G.conf": "np.float64(1.0)", "L.x": null, "L.sigma": null, "L.n": null, "L.votes": null, "L.p": null}}, {"l": 13, "ev": "line", "o": "x=[2.  0.5]  smoothed label=1  vote share=1.00  (higher share means a larger certified radius)\n"}, {"l": 14, "ev": "line", "d": {"G.x": "array([0.9, 0.7])"}}, {"l": 8, "ev": "call", "s": ["module", "smoothed()"], "d": {"L.x": "array([0.9, 0.7])", "L.sigma": "0.3", "L.n": "2000"}}, {"l": 9, "ev": "line"}, {"l": 6, "ev": "call", "s": ["module", "smoothed()", "<lambda>()"], "d": {"L.X": "array([[0.9921056 , 1.11945801],\n       [1.63902122, 1.08345726],\n       [1.19923235, 0...", "L.x": null, "L.sigma": null, "L.n": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module", "smoothed()"], "d": {"L.x": "array([0.9, 0.7])", "L.sigma": "0.3", "L.n": "2000", "L.votes": "array([0, 1, 1, ..., 1, 1, 1], shape=(2000,))", "L.X": null}}, {"l": 11, "ev": "line", "d": {"L.p": "np.float64(0.5655)"}}, {"l": 11, "ev": "return"}, {"l": 15, "ev": "line", "s": ["module"], "d": {"G.conf": "np.float64(0.5655)", "L.x": null, "L.sigma": null, "L.n": null, "L.votes": null, "L.p": null}}, {"l": 13, "ev": "line", "o": "x=[0.9 0.7]  smoothed label=1  vote share=0.57  (higher share means a larger certified radius)\n"}, {"l": 13, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

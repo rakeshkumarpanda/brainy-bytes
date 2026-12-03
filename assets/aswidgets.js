@@ -555,3 +555,115 @@ const ASZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   ML 1.1  Safety margins: which predictions survive a change of size epsilon?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const W = [2, -1], B = -1, NW = Math.hypot(2, 1);
+  trace('asrobust', {
+    title: 'Safety margins: which predictions survive small changes?',
+    sub: 'A toy fraud model flags points on the orange side of the line. Each point is drawn with a circle of radius epsilon, the largest change we test for. If the circle crosses the line, a change that small could flip the answer, so the point is fragile and goes to a person. Type your own points as x y pairs.',
+    W: 660, H: 380,
+    params: [
+      { k: 'pts', label: 'Points (x y, one per line)', type: 'area', v: '2 0.5\n0.9 0.7\n3 -1\n0.4 1.5\n1.4 1.2\n2.5 3' },
+      { k: 'eps', label: 'Epsilon (size of change tested)', min: 0.05, max: 1.5, step: 0.05, v: 0.3 }
+    ],
+    tips: [
+      { t: 'Play it. Points close to the line are fragile.', play: true },
+      { t: 'Raise epsilon to 0.8. More points become fragile.', set: { eps: 0.8 }, play: true },
+      { t: 'A tiny epsilon of 0.05: almost everything is robust, but that test is weak.', set: { eps: 0.05 }, play: true }
+    ],
+    frames(p) {
+      const P = MLZ.points(p.pts);
+      if (!P.length || P.length > 10) throw new Error('Please give between 1 and 10 points.');
+      const eps = +p.eps, fr = [{ n: 0, P, say: `The model flags fraud when 2x minus y minus 1 is above 0. We test each point with changes up to ${eps}.` }];
+      let rob = 0;
+      P.forEach((q, i) => {
+        const s = W[0] * q.x + W[1] * q.y + B, m = Math.abs(s) / NW, ok = m > eps; if (ok) rob++;
+        fr.push({ n: i + 1, P, say: `Point (${q.x}, ${q.y}) is ${s > 0 ? 'flagged' : 'not flagged'} with margin ${m.toFixed(2)}. ${ok ? 'Bigger than epsilon, so it is robust.' : 'Not bigger than epsilon, so a small change could flip it. Send it to a person.'}` });
+      });
+      fr.push({ n: P.length, P, end: true, rob, say: `${rob} of ${P.length} predictions are robust at epsilon ${eps}. That share is the robust accuracy if all the labels were right.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, eps = +z.p.eps, x0 = 30, y0 = 14, w = z.W - 60, h = 290, S = h / 6, X = v => x0 + (v + 4) * S, Y = v => y0 + h - (v + 2.5) * S;
+      MLZ.rr(z.g, x0, y0, w, h, 6, { fill: c.surf, stroke: c.line, w: 1 });
+      z.g.save(); z.g.beginPath(); z.g.rect(x0, y0, w, h); z.g.clip();
+      z.g.beginPath(); z.g.moveTo(X(-1), Y(-3)); z.g.lineTo(X(4), Y(7)); z.g.lineTo(X(30), Y(7)); z.g.lineTo(X(30), Y(-3)); z.g.closePath(); z.g.fillStyle = CYP.tint(z, 'orange', 0.18); z.g.fill();
+      D.line(z.g, X(-1), Y(-3), X(4), Y(7), c.ink, 2);
+      f.P.forEach((q, i) => { if (i >= f.n) return; const s = W[0] * q.x + W[1] * q.y + B, ok = Math.abs(s) / NW > eps;
+        z.g.beginPath(); z.g.arc(X(q.x), Y(q.y), eps * S, 0, 7); z.g.fillStyle = ok ? CYP.tint(z, 'green', 0.18) : CYP.tint(z, 'red', 0.25); z.g.fill(); z.g.strokeStyle = ok ? c.green : c.red; z.g.lineWidth = 1.5; z.g.stroke(); });
+      f.P.forEach((q, i) => D.circle(z.g, X(q.x), Y(q.y), 5, { fill: i < f.n ? c.ink : c.line }));
+      z.g.restore();
+      D.text(z.g, 'flagged side', x0 + w - 10, y0 + h - 10, { a: 'right', s: 12, b: true, c: '#b45309' });
+      D.text(z.g, 'not flagged', x0 + 10, y0 + 20, { s: 12, b: true, c: c.ink2 });
+      if (f.end) banner(z, z.H - 40, `${f.rob} of ${f.P.length} robust at epsilon ${eps}`, f.rob === f.P.length);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ML 1.2  Poisoned labels and nearest neighbour cleaning
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  function data(seed) {
+    const r = MLZ.rng(seed), g = () => { let s = 0; for (let i = 0; i < 6; i++) s += r(); return s - 3; };
+    const P = [];
+    for (let i = 0; i < 24; i++) P.push({ x: 2.4 + g() * 1.1, y: 2.6 + g() * 1.1, t: 0 });
+    for (let i = 0; i < 24; i++) P.push({ x: 5.6 + g() * 1.1, y: 4.6 + g() * 1.1, t: 1 });
+    return P;
+  }
+  /* a 1 nearest neighbour model: each test point takes the label of the closest kept training point */
+  function acc(P, keep) {
+    const K = P.filter((p, i) => keep[i]), T = data(77);
+    T.forEach(q => { let best = 1e9; K.forEach(p => { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < best) { best = d; q.pred = p.l; } }); });
+    return { a: T.filter(q => q.pred === q.t).length / T.length, T };
+  }
+  trace('aspoison', {
+    title: 'Poisoned labels, then cleaning with nearest neighbours',
+    sub: 'Two groups of training points. A bad data source flips some orange labels to blue. The model labels a new point like its nearest training point, so every flipped label plants a small wrong island. With cleaning on, any point whose label disagrees with most of its 5 nearest neighbours is removed before training. Accuracy is measured on 48 fresh test points.',
+    W: 660, H: 380,
+    params: [
+      { k: 'n', label: 'Labels flipped by the bad source', min: 0, max: 12, v: 8 },
+      { k: 'clean', label: 'Clean with nearest neighbours before training', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play with 8 flipped labels and cleaning on.', play: true },
+      { t: 'Turn cleaning off. Each flipped point misleads the test points near it, and accuracy falls.', set: { clean: false }, play: true },
+      { t: 'Flip 12 labels, half of one group: cleaning still removes most of them.', set: { n: 12, clean: true }, play: true }
+    ],
+    frames(p) {
+      const P = data(11), n = +p.n;
+      P.forEach(q => { q.l = q.t; });
+      const og = P.map((q, i) => i).filter(i => P[i].t === 1), order = n ? Array.from({ length: n }, (_, k) => og[Math.floor(k * og.length / n)]) : [];
+      order.forEach(i => { P[i].l = 0; P[i].bad = true; });
+      const all = P.map(() => true), fr = [];
+      fr.push({ P, keep: all, say: 'The clean data: blue on the left, orange on the right.' });
+      if (n) fr.push({ P, keep: all, flip: true, say: `A bad source flips ${n} orange labels to blue. Those points are drawn with a red ring.` });
+      let keep = all;
+      if (p.clean) {
+        keep = P.map((q, i) => { const nn = P.map((r, j) => [Math.hypot(r.x - q.x, r.y - q.y), j]).filter(d => d[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 5); return nn.filter(d => P[d[1]].l === q.l).length >= 3; });
+        const rm = keep.filter(k => !k).length, caught = P.filter((q, i) => q.bad && !keep[i]).length;
+        fr.push({ P, keep, flip: true, say: `Cleaning removes ${rm} point${rm === 1 ? '' : 's'}, ${caught} of them really poisoned. Removed points are faded.` });
+      }
+      const r = acc(P, keep);
+      fr.push({ P, keep, flip: true, r, end: true, say: `The model is trained on the kept points and tested on 48 fresh points. Test points it gets wrong are marked with a black cross. Accuracy: ${(r.a * 100).toFixed(0)} percent.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = v => 20 + v / 8 * (z.W - 40), Y = v => 304 - v / 7.4 * 290;
+      MLZ.rr(z.g, 14, 8, z.W - 28, 300, 6, { fill: c.surf, stroke: c.line, w: 1 });
+      f.P.forEach((q, i) => { const on = f.keep[i], lab = f.flip ? q.l : q.t;
+        z.g.globalAlpha = on ? 1 : 0.18;
+        D.circle(z.g, X(q.x), Y(q.y), 6, { fill: lab ? '#ea580c' : '#2563eb', stroke: f.flip && q.bad ? c.red : c.surf, w: f.flip && q.bad ? 3 : 1 });
+        z.g.globalAlpha = 1; });
+      if (f.r) f.r.T.forEach(q => { if (q.pred === q.t) return; const x = X(q.x), y = Y(q.y); D.line(z.g, x - 6, y - 6, x + 6, y + 6, c.ink, 2.5); D.line(z.g, x - 6, y + 6, x + 6, y - 6, c.ink, 2.5); });
+      if (f.end) banner(z, z.H - 40, `Accuracy ${(f.r.a * 100).toFixed(0)} percent ${z.p.clean ? 'with' : 'without'} cleaning`, f.r.a > 0.9);
+    }
+  });
+})();
