@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install k6 on Windows, macOS, Linux and Docker · Performance Testing with k6</title>
+<meta name="description" content="install k6, k6 windows, k6 mac, k6 linux, k6 docker, k6 binary, @types/k6, VS Code, Bytes Cafe practice app, upgrade k6">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=start">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=start" target="_top">Performance Testing with k6</a><span>›</span><span>Getting started</span><span>›</span><span>Step 3: Install and first run</span><span>›</span><span>Install k6</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 3 · Beginner</div>
+    <h1>Install k6 on Windows, macOS, Linux and Docker</h1>
+    <p class="lead">Install k6 with winget, Chocolatey, the MSI, Homebrew, apt, dnf, Docker or a single binary, set up your editor, and start the Bytes Cafe practice app for every example in this subject.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-install" data-topic="cheatsheet" data-h="k6-install">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#need" data-l="need"><span class="n">1</span><span class="t">What you need before you start</span></a></li><li><a href="#install" data-l="install"><span class="n">2</span><span class="t">Install k6 on your computer</span></a></li><li><a href="#docker" data-l="docker"><span class="n">3</span><span class="t">Running k6 with Docker</span></a></li><li><a href="#editor" data-l="editor"><span class="n">4</span><span class="t">Set up your code editor</span></a></li><li><a href="#cafe" data-l="cafe"><span class="n">5</span><span class="t">Start the Bytes Cafe practice app</span></a></li><li><a href="#upgrade" data-l="upgrade"><span class="n">6</span><span class="t">Upgrading, versions and old tutorials</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="need" data-l="need" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What you need before you start</h2>
+<div class="vt-talk" hidden>Before you cook, you lay out the pan, the stove and the ingredients. Load testing is the same. You need four things. First, the k6 program itself. Second, a code editor to write scripts, such as Visual Studio Code. Third, a terminal, the black window where you type commands. Fourth, something safe to test. In this subject that is Bytes Cafe, a tiny food ordering app that runs on your own computer, so you never send load to a real website by mistake.</div>
+<div class="ga-setup"><b>Set it up: your k6 workbench</b><ol><li><b>k6:</b> one small program. Install it with your operating system’s package manager, a Windows installer, Docker or a single download.</li><li><b>An editor:</b> Visual Studio Code is free and has a k6 extension. Any editor works.</li><li><b>A terminal:</b> PowerShell or Windows Terminal on Windows, Terminal on macOS, any shell on Linux.</li><li><b>Node.js (only for the practice app):</b> Bytes Cafe is a small Node.js program. k6 itself does not need Node.js.</li><li><b>Bytes Cafe:</b> download three files from this page, run npm install, then node cafe.mjs. It listens on http://localhost:3333.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never point a load test at a website you do not own or have written permission to test. To the owner, a load test looks exactly like an attack, and in many countries it can break the law.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="install" data-l="install" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Install k6 on your computer</h2>
+<div class="vt-talk" hidden>Pick the tab for your computer and follow it from top to bottom. Every command comes from the official Grafana k6 installation guide. When you are done, the command k6 version must print a line that starts with k6 v and a number. If it says command not found, open a new terminal window, because the old one does not know about the program you just installed.</div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Windows</button><button type="button" class="k6-os" data-i="1">macOS</button><button type="button" class="k6-os" data-i="2">Debian or Ubuntu</button><button type="button" class="k6-os" data-i="3">Fedora or CentOS</button><button type="button" class="k6-os" data-i="4">Docker</button><button type="button" class="k6-os" data-i="5">Binary</button></div><div class="k6-osp" data-i="0">
+<p>There are three ways on Windows. Pick one.</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell: Windows Package Manager (winget)</span></div><pre class="cc-src"><span class="ln">winget install k6 --source winget</span></pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell as Administrator: Chocolatey (a community package)</span></div><pre class="cc-src"><span class="ln">choco install k6</span></pre></div>
+<p>Or download the official installer <code>https://dl.k6.io/msi/k6-latest-amd64.msi</code>, double click it and follow the wizard. Then <b>close and open a new terminal</b>, so it sees the new PATH, and check:</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell</span></div><pre class="cc-src"><span class="ln">k6 version</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">k6 v2.4.0 (go1.x, windows/amd64)</pre></div>
+</div><div class="k6-osp" data-i="1" hidden>
+<p>Use Homebrew. If you do not have it yet, install it from brew.sh first.</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">brew install k6</span><span class="ln">k6 version</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">k6 v2.4.0 (go1.x, darwin/arm64)</pre></div>
+<p>On an older Intel Mac the end of the line says <code>darwin/amd64</code>. Both work the same.</p>
+</div><div class="k6-osp" data-i="2" hidden>
+<p>Add the k6 package signing key and the k6 package source, then install. Each line is one command.</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal (Debian or Ubuntu)</span></div><pre class="cc-src"><span class="ln">curl -fsSL https://dl.k6.io/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/k6-archive-keyring.gpg</span><span class="ln">echo &quot;deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main&quot; | sudo tee /etc/apt/sources.list.d/k6.list</span><span class="ln">sudo apt-get update</span><span class="ln">sudo apt-get install k6</span><span class="ln">k6 version</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">k6 v2.4.0 (go1.26.11, linux/amd64)</pre></div>
+<p>If <code>gpg</code> is missing, run <code>sudo apt-get update &amp;&amp; sudo apt-get install -y ca-certificates gnupg2</code> first.</p>
+</div><div class="k6-osp" data-i="3" hidden>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal (Fedora, CentOS, RHEL, use yum on older versions)</span></div><pre class="cc-src"><span class="ln">sudo dnf install https://dl.k6.io/rpm/repo.rpm</span><span class="ln">sudo dnf install k6</span><span class="ln">k6 version</span></pre></div>
+<p>Amazon Linux 2 and CentOS before version 8 cannot check the newer key format. The k6 docs say to use <code>sudo yum install --nogpgcheck k6</code> there.</p>
+</div><div class="k6-osp" data-i="4" hidden>
+<p>No install at all, only Docker. The official image is <code>grafana/k6</code>.</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Any terminal</span></div><pre class="cc-src"><span class="ln">docker pull grafana/k6</span><span class="ln">docker run --rm grafana/k6 version</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">k6 v2.4.0 (go1.x, linux/amd64)</pre></div>
+<p>For browser tests there is a bigger image with Chromium inside: <code>grafana/k6:master-with-browser</code> (version tags such as <code>2.4.0-with-browser</code> also exist).</p>
+</div><div class="k6-osp" data-i="5" hidden>
+<p>The GitHub releases page of grafana/k6 has a ready made archive for every system. Download the one for your computer, unzip it and put the <code>k6</code> (or <code>k6.exe</code>) file in a folder that is on your PATH, for example <code>/usr/local/bin</code> on Linux and macOS.</p>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal (Linux, after unzipping)</span></div><pre class="cc-src"><span class="ln">sudo mv k6 /usr/local/bin/</span><span class="ln">k6 version</span></pre></div>
+<p>This is the best choice on servers without a package manager and inside CI runners.</p>
+</div></div>
+<div class="walk"><div class="walk-h"><span>If something goes wrong</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>k6 is not recognised</b>: open a new terminal. On Windows sign out and in again, or check that the k6 folder is on PATH.</li><li><b>Behind a company proxy</b>: the key download can be blocked. The docs suggest <code>curl -s https://dl.k6.io/key.gpg | gpg --dearmor | sudo tee /usr/share/keyrings/k6-archive-keyring.gpg</code>.</li><li><b>Old Linux</b>: see the Fedora tab for the <code>--nogpgcheck</code> note.</li><li><b>Still stuck</b>: use the Docker tab. It needs nothing but Docker.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="docker" data-l="docker" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Running k6 with Docker</h2>
+<div class="vt-talk" hidden>Docker runs k6 inside a small sealed box called a container. The box cannot see the files on your computer unless you share them, and it cannot see programs on your computer through localhost unless you share the network. Those two facts explain every Docker command below.</div>
+<div class="cvz" data-viz="k6docker"></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Linux or macOS: send the script on standard input</span></div><pre class="cc-src"><span class="ln">docker run --rm -i grafana/k6 run - &lt;script.js</span></pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Windows PowerShell: the same idea</span></div><pre class="cc-src"><span class="ln">cat script.js | docker run --rm -i grafana/k6 run -</span></pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Share the current folder, so scripts can open data files</span></div><pre class="cc-src"><span class="ln">docker run --rm -u $(id -u) -v $PWD:/app -w /app grafana/k6 run script.js</span></pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Problem</th><th>Why</th><th>Fix</th></tr></thead><tbody><tr><td><code>connection refused</code> to localhost:3333</td><td>Inside the container, localhost means the container itself</td><td>Linux: add <code>--network host</code>. Docker Desktop on Windows or macOS: use <code>http://host.docker.internal:3333</code> in the script and start the cafe with <code>HOST=0.0.0.0 node cafe.mjs</code></td></tr><tr><td><code>open users.csv: no such file</code></td><td>The file is on your computer, not in the container</td><td>Share the folder with <code>-v</code> and <code>-w</code> as above</td></tr><tr><td>Results or reports vanish</td><td><code>--rm</code> deletes the container when it stops</td><td>Write files into the shared folder</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>The <code>-</code> after run means read the script from standard input. That only works for a single file. A script that imports other files needs the folder shared with -v.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="editor" data-l="editor" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Set up your code editor</h2>
+<div class="vt-talk" hidden>k6 scripts are JavaScript files, so any editor can open them. With a little set up, your editor can also suggest k6 functions as you type and show their help when you hover, the way a phone keyboard suggests the next word. k6 publishes its type definitions as the npm package @types/k6. Install it once in your test folder and Visual Studio Code or IntelliJ IDEA will understand every k6 module.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal, inside your test folder</span></div><pre class="cc-src"><span class="ln">npm init --yes</span><span class="ln">npm install --save-dev @types/k6</span></pre></div>
+<div class="walk"><div class="walk-h"><span>Visual Studio Code in five steps</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install Visual Studio Code from code.visualstudio.com.</li><li>Open your test folder with File, Open Folder.</li><li>Run the two npm commands above in the built in terminal (View, Terminal).</li><li>Optional: install the k6 extension from the marketplace (its id is k6.k6) to run scripts from the editor.</li><li>Type <code>import http from &#39;k6/http&#39;</code>, then <code>http.</code> and watch the suggestions appear.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Since k6 2.0 the command <code>k6 x mcp</code> starts a k6 MCP server for AI assistants, and <code>k6 x agent</code> sets up editor skills. They are optional helpers, and you should still read and understand every script before you run it.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cafe" data-l="cafe" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Start the Bytes Cafe practice app</h2>
+<div class="vt-talk" hidden>Every example in this subject was run for real against Bytes Cafe, a pretend food shop with six cooks in its kitchen. Because it lives on your own computer, you can hit it as hard as you like and nobody else is affected. It has a menu, a login, orders, a slow endpoint, a flaky endpoint that fails every tenth call, a chat over WebSockets and a gRPC service. When too many orders arrive at once, they wait for a free cook, so you will see response times grow under load just like a real server.</div>
+<div class="ga-setup"><b>Set it up: Bytes Cafe in four steps</b><ol><li><b>Download</b> <a href="./files/cafe.mjs" download>cafe.mjs</a>, <a href="./files/cafe.proto" download>cafe.proto</a> and <a href="./files/package.json" download>package.json</a> into one empty folder.</li><li><b>Install Node.js</b> version 18 or newer from nodejs.org, if you do not have it.</li><li><b>Install the helper packages</b> open a terminal in that folder and run <code>npm install</code>.</li><li><b>Start it</b> run <code>node cafe.mjs</code> and leave that terminal open. Open http://localhost:3333 in a browser to see the shop.</li></ol></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">npm install</span><span class="ln">node cafe.mjs</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">Bytes Cafe on http://localhost:3333 (gRPC on 3334)</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>GET /api/menu</code></td><td>The six dishes as JSON, add <code>?veg=true</code> for vegetarian only</td></tr><tr><td><code>GET /api/menu/2</code></td><td>One dish, 404 if the id does not exist</td></tr><tr><td><code>POST /api/login</code></td><td>JSON body with username and password (asha, ravi, meera, john or fatima, all with pass123), returns a token</td></tr><tr><td><code>POST /api/orders</code></td><td>Needs the header Authorization: Bearer token, body with itemId and qty, returns 201</td></tr><tr><td><code>GET /api/slow?ms=800</code></td><td>Answers after the number of milliseconds you ask for (up to 5000)</td></tr><tr><td><code>GET /api/flaky</code></td><td>Every tenth call fails with 503</td></tr><tr><td><code>GET /api/health</code></td><td>Shows cooks, busy and queued</td></tr><tr><td><code>/login</code> and <code>/account</code></td><td>An HTML form with a hidden csrf token and a session cookie</td></tr><tr><td><code>ws://localhost:3333/ws/chat</code></td><td>A chat room over WebSockets</td></tr><tr><td><code>localhost:3334</code></td><td>gRPC service cafe.Kitchen with GetItem and PlaceOrder</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="hello-cafe"><div class="cc-bar se-bar"><span class="lbl">Your very first k6 run: is the cafe open?</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="hello-cafe">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/hello-cafe.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln" data-n="1">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln" data-n="3">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln" data-n="7">  console.log(`status ${res.status}, body ${res.body}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="1">the k6 module for HTTP requests</li><li data-n="3">run the default function exactly once</li><li data-n="6">one GET request to the cafe</li><li data-n="7">print what came back</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:26:11Z&quot; level=info msg=&quot;status 200, body {\&quot;status\&quot;:\&quot;up\&quot;,\&quot;cooks\&quot;:6,\&quot;busy\&quot;:0,\&quot;queued\&quot;:0}&quot; source=console</pre></div><pre class="k6-src" hidden data-k="hello-cafe" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);
+  console.log(`status ${res.status}, body ${res.body}`);
+}</pre></div>
+<div class="ga-lab"><b>Hands on lab: your first run</b><div>Save this script as hello.js in a new folder, start the cafe in another terminal, then run <code>k6 run hello.js</code>. You should see status 200 and the body with cooks 6. Now stop the cafe with Ctrl+C and run the script again. Read the error k6 prints: connection refused means nothing is listening on that port.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="upgrade" data-l="upgrade" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Upgrading, versions and old tutorials</h2>
+<div class="vt-talk" hidden>k6 releases a new minor version every few weeks. Every page here was run with k6 v2.4.0. Version numbers follow the pattern major.minor.patch. A new major version, like 2.0 in May 2026, may remove old features, so very old blog posts and videos can show commands that no longer exist. When something from an old tutorial fails, check whether it was removed in 2.0.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>System</th><th>Upgrade command</th></tr></thead><tbody><tr><td>Debian or Ubuntu</td><td><code>sudo apt-get update</code> then <code>sudo apt-get install k6</code></td></tr><tr><td>Fedora or CentOS</td><td><code>sudo dnf upgrade k6</code></td></tr><tr><td>macOS</td><td><code>brew upgrade k6</code></td></tr><tr><td>Windows winget</td><td><code>winget upgrade k6</code></td></tr><tr><td>Windows Chocolatey</td><td><code>choco upgrade k6</code></td></tr><tr><td>Windows installer</td><td>download and run the latest MSI again</td></tr><tr><td>Docker</td><td><code>docker pull grafana/k6:latest</code>, or pin a version tag such as <code>grafana/k6:2.4.0</code></td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Old command or option (before 2.0)</th><th>Use this now</th></tr></thead><tbody><tr><td><code>k6 login cloud</code></td><td><code>k6 cloud login</code></td></tr><tr><td><code>k6 cloud script.js</code></td><td><code>k6 cloud run script.js</code></td></tr><tr><td><code>--no-summary</code></td><td><code>--summary-mode=disabled</code></td></tr><tr><td><code>options.ext.loadimpact</code></td><td><code>options.cloud</code></td></tr><tr><td><code>externally-controlled</code> executor, <code>k6 pause</code>, <code>k6 scale</code></td><td>removed, plan the load with stages or scenarios</td></tr><tr><td>First Input Delay (FID) in browser tests</td><td>Interaction to Next Paint (INP)</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>In a team, pin one k6 version in CI (for example the Docker tag 2.4.0) so a new release never changes your results by surprise. Upgrade on purpose, in its own change.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Installing is a one time job, but how you install matters more as tests grow.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Install k6 with one command and check k6 version.</p></div><div class="ld-p" data-ld="college" hidden><p>Run k6 in Docker, share folders and reach localhost services, set up IntelliSense with @types/k6.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pin versions in CI, keep a team image, run the browser image, and read release notes before upgrading.</p></div><div class="ld-p" data-ld="research" hidden><p>Build a custom k6 with extensions, run it on Kubernetes with the k6 Operator, or in Grafana Cloud k6 load zones.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Install and check k6.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Use Docker and the editor well.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Own the team’s k6 toolchain.</div></div></div>
+<details class="deep"><summary>Going deeper: why a single binary is handy</summary><div class="deep-b"><p>k6 is one statically linked Go program with no runtime to install. That is why the same file runs on a laptop, a CI runner and a Kubernetes pod, and why the Docker image is small. Extensions change that, because they need a custom build, which the next sections cover.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Windows</b>: winget install k6 --source winget, choco install k6 or the MSI.</li><li><b>macOS</b>: brew install k6. <b>Debian or Ubuntu</b>: add the dl.k6.io key and source, then apt-get install k6. <b>Fedora</b>: dnf install the repo.rpm, then k6.</li><li><b>Docker</b>: grafana/k6, send the script with run -, share folders with -v, use --network host or host.docker.internal for local apps.</li><li><b>Editor</b>: npm install --save-dev @types/k6 gives autocomplete.</li><li><b>Practice</b>: Bytes Cafe on localhost:3333, started with node cafe.mjs.</li></ol><p class="rc-next"><b>Next:</b> Getting started 3.2: write and run your first real load test and read its summary.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./k6-first.html" data-topic="k6-first"><small>Next topic</small><b>First test and summary</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-install", "topic": "k6-install", "subject": "k6", "title": "Install k6 on Windows, macOS, Linux and Docker", "codes": {}, "quiz": [{"lv": "e", "q": "Which command checks that k6 is installed?", "o": ["k6 check", "k6 version", "k6 status", "k6 --install"], "a": 1, "hint": "Prints the version.", "why": "It prints k6 v and the number."}, {"lv": "e", "q": "On macOS the usual install command is", "o": ["apt-get install k6", "brew install k6", "choco install k6", "pip install k6"], "a": 1, "hint": "Homebrew.", "why": "brew upgrade k6 updates it."}, {"lv": "e", "q": "Why does this subject use the Bytes Cafe app on your own computer?", "o": ["It is faster than the internet", "Load testing a site you do not own can look like an attack and harm others", "k6 only works offline", "It is required by k6"], "a": 1, "hint": "Permission.", "why": "Always test what you own or are allowed to test."}, {"lv": "m", "q": "Which official Docker image runs k6?", "o": ["k6io/k6", "grafana/k6", "apache/k6", "loadimpact/k6pro"], "a": 1, "hint": "The company that owns k6.", "why": "There is also a with-browser image."}, {"lv": "m", "q": "In docker run --rm -i grafana/k6 run - &lt;script.js, what does the - mean?", "o": ["Run nothing", "Read the script from standard input", "Use the default script", "Quiet mode"], "a": 1, "hint": "Input stream.", "why": "Works for single file scripts."}, {"lv": "m", "q": "Inside a Docker container, localhost:3333 points to", "o": ["Your computer", "The container itself", "The internet", "The Docker registry"], "a": 1, "hint": "Sealed box.", "why": "Use --network host or host.docker.internal."}, {"lv": "m", "q": "Which npm package gives editors k6 autocomplete?", "o": ["k6", "@types/k6", "k6-intellisense", "@grafana/k6-cli"], "a": 1, "hint": "Type definitions.", "why": "Install it as a dev dependency."}, {"lv": "h", "q": "You installed k6 but the terminal says k6 is not recognised. What do you try first?", "o": ["Reinstall Windows", "Open a new terminal so it reads the updated PATH", "Use Python", "Delete the MSI"], "a": 1, "hint": "Old window, old PATH.", "why": "Then check the PATH entry."}, {"lv": "h", "q": "Which command replaced k6 login cloud in k6 2.0?", "o": ["k6 cloud login", "k6 auth", "k6 login", "k6 cloud auth"], "a": 0, "hint": "Under cloud.", "why": "Old login was removed."}, {"lv": "h", "q": "Why pin a k6 version tag in CI?", "o": ["It is required", "So a new release cannot change results by surprise", "Tags run faster", "Latest is not allowed"], "a": 1, "hint": "Repeatable runs.", "why": "Upgrade on purpose."}, {"lv": "x", "q": "Interview: a k6 script in Docker cannot open users.csv. Why, and how do you fix it?", "o": ["k6 cannot read CSV", "The file is not inside the container. Share the folder with -v and set the working directory with -w.", "Use JSON instead", "Run as root"], "a": 1, "hint": "Sealed box.", "why": "Same idea for writing reports."}], "calc": [{"lv": "e", "q": "The Debian install uses four commands. You type each in 15 seconds. How many seconds in total?", "ans": "60", "hint": "Multiply.", "steps": ["4 commands.", "15 s each.", "<span class=\"eq\">4 × 15 = 60 s<\/span>"]}, {"lv": "e", "q": "Bytes Cafe runs on port 3333 and gRPC on the next port. Which port is gRPC?", "ans": "3334", "hint": "Add one.", "steps": ["3333 + 1.", "= 3334.", "<span class=\"eq\">3334<\/span>"]}, {"lv": "m", "q": "On Docker Hub the grafana/k6:2.4.0 image for amd64 is about 36 MB compressed and 2.4.0-with-browser about 367 MB. How many times bigger is the browser image? Give 1 decimal.", "ans": "10.2", "hint": "Divide.", "steps": ["367 ÷ 36.", "= 10.19.", "<span class=\"eq\">about 10.2 times<\/span>"], "tol": 0.05}, {"lv": "m", "q": "/api/flaky fails every tenth call. In 250 calls, how many fail?", "ans": "25", "hint": "Divide by 10.", "steps": ["One in ten fails.", "250 ÷ 10.", "<span class=\"eq\">25 failures<\/span>"]}, {"lv": "h", "q": "k6 2.0 came in May 2026 and v2.4.0 in November 2026. Four minor releases in how many months, and how many months per release on average? Give the months per release.", "ans": "1.5", "hint": "Months, then divide.", "steps": ["May to November is 6 months.", "4 releases (2.1 to 2.4).", "<span class=\"eq\">6 ÷ 4 = 1.5 months<\/span>"]}, {"lv": "h", "q": "A team of 8 testers each loses 20 minutes a week fixing different k6 versions. Pinning one version saves that. How many hours a month (4 weeks) are saved? Give 2 decimals.", "ans": "10.67", "hint": "Minutes per week, then per month, then hours.", "steps": ["8 × 20 = 160 min a week.", "160 × 4 = 640 min.", "<span class=\"eq\">640 ÷ 60 ≈ 10.67 h<\/span>"], "tol": 0.01}], "assign": [], "must": [["Install commands", "winget install k6 --source winget, choco install k6, brew install k6, apt-get install k6 after adding the dl.k6.io source, dnf install k6."], ["Check it", "k6 version prints k6 v2.4.0 and the Go version and platform."], ["Docker", "docker run --rm -i grafana/k6 run - &lt;script.js. Share folders with -v and -w. Inside the container localhost is the container."], ["Editor", "npm install --save-dev @types/k6 for autocomplete in VS Code or IntelliJ."], ["Safety", "Only load test systems you own or have written permission to test. Practise on Bytes Cafe."]], "summary": "<p>Install k6 with your system’s package manager or Docker, check it with k6 version, and practise only on apps you own, such as Bytes Cafe.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

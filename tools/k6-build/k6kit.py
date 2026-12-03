@@ -184,8 +184,9 @@ def k6(key, title, src, args='', files=None, fail=False, expect=None, why='', la
     shown = clean(out, cut)
     FILES[key] = code
     extra = ''.join(_file_html(n, t.strip('\n'), [], 'text') for n, t in (files or {}).items())
-    flags = ' '.join(f'-e {k}={v}' for k, v in (env or {}).items())
-    cmd = ' '.join(x for x in ['k6 run', flags, args, name] if x)
+    flags = ' '.join(f'-e {k}={v}' for k, v in (env or {}).items() if not k.startswith('K6_'))
+    pre = ' '.join(f'{k}={v}' for k, v in (env or {}).items() if k.startswith('K6_'))
+    cmd = ' '.join(x for x in [pre, 'k6 run', flags, args, name] if x)
     cap = f'Real {"result" if not rc else "result, exit code " + str(rc)} of <code>{_h.escape(cmd)}</code> against Bytes Cafe ({VERSION})'
     w = f'<div class="se-why">{why}</div>' if why else ''
     labbtn = (f'<button type="button" class="k6-try" data-k="{key}">Try it in the practice lab</button>' if lab else '')
@@ -227,7 +228,7 @@ def see(sid, tid, title, why):
 
 def challenge(id, title, task, starter, goals, answer, args='', files=None):
     """A hands on challenge: the practice lab opens with the starter script, and goals are (text, JavaScript test) pairs
-    checked against the lab result r (r.options, r.M metrics, r.results thresholds, r.checks, r.exitCode, r.scen) and the
+    checked against the lab result r, the script text src and the flags typed, args (r.options, r.M metrics, r.results thresholds, r.checks, r.exitCode, r.scen) and the
     script text src. The model answer is shown in a closed box under it."""
     data = json.dumps({'title': title, 'task': task, 'starter': starter.strip(chr(10)) + chr(10), 'args': args, 'files': files or {},
                        'goals': [{'t': t, 'test': x} for t, x in goals]}, ensure_ascii=False)

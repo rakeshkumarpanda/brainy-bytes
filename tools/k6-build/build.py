@@ -26,6 +26,7 @@ The interview page:  python3 tools/interview-build/build.py k6
 """
 import glob
 import os
+import shutil
 import subprocess
 import sys
 
@@ -73,6 +74,8 @@ def write_files():
                 '// Start the Bytes Cafe practice app first (node cafe.mjs, see the install chapter), then run:  k6 run '
                 f'{k}.js\n')
         open(os.path.join(d, k + '.js'), 'w', encoding='utf-8').write(head + src + '\n')
+    for f in ('cafe.mjs', 'cafe.proto', 'package.json'):  # the practice app, so a learner can run every example at home
+        shutil.copyfile(os.path.join(HERE, 'practice', f), os.path.join(d, f))
 
 
 def main():

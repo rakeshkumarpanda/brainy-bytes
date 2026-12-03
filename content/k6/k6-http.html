@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP requests: GET, POST, params, timings and batch · Performance Testing with k6</title>
+<meta name="description" content="k6 http.get, http.post, http.del, http.query, http.batch, params, headers, tags, timeout, response timings, http_req_duration, expectedStatuses, URL grouping">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=start">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=start" target="_top">Performance Testing with k6</a><span>›</span><span>Getting started</span><span>›</span><span>Step 4: Requests and options</span><span>›</span><span>HTTP requests</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 4 · Topic 1 of 2 · Beginner</div>
+    <h1>HTTP requests: GET, POST, params, timings and batch</h1>
+    <p class="lead">Every request method in k6/http with real runs against Bytes Cafe: GET and JSON, a full log in and order journey, the six timing phases, params for headers, tags and timeouts, parallel batch requests, the new http.query, and what counts as a failed request.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-http" data-topic="cheatsheet" data-h="k6-http">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#get" data-l="get"><span class="n">1</span><span class="t">GET: asking for something</span></a></li><li><a href="#crud" data-l="crud"><span class="n">2</span><span class="t">POST, GET, DELETE: a whole order journey</span></a></li><li><a href="#timings" data-l="timings"><span class="n">3</span><span class="t">Where the time goes in one request</span></a></li><li><a href="#params" data-l="params"><span class="n">4</span><span class="t">Params: headers, tags and timeouts</span></a></li><li><a href="#batch" data-l="batch"><span class="n">5</span><span class="t">Parallel requests with http.batch</span></a></li><li><a href="#status" data-l="status"><span class="n">6</span><span class="t">Failed or expected? Status codes and URL grouping</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="get" data-l="get" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>GET: asking for something</h2>
+<div class="vt-talk" hidden>Every time you open an app, it quietly sends HTTP requests to a server, the way you ask a waiter for the menu. The most common request is GET, which means please give me this. In k6, http.get(url) sends one and waits for the answer, then hands you a response object. The response has the status code, the body, the headers and the timings. res.json() turns a JSON body into a JavaScript value, and res.json(path) picks one piece out, for example 0.name for the name of the first item, or # for how many items there are.</div>
+<div class="se-tri se-solo k6-ex" data-k="http-get"><div class="cc-bar se-bar"><span class="lbl">GET the vegetarian menu and read the response</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-get">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-get.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  const res = http.get(&#x27;http://localhost:3333/api/menu?veg=true&#x27;);</span><span class="ln" data-n="7">  console.log(`status ${res.status_text}`);</span><span class="ln" data-n="8">  console.log(`type ${res.headers[&#x27;Content-Type&#x27;]}`);</span><span class="ln" data-n="9">  console.log(`${res.json(&#x27;#&#x27;)} dishes, first is ${res.json(&#x27;0.name&#x27;)}`);</span><span class="ln" data-n="10">  const dishes = res.json();</span><span class="ln">  console.log(dishes.map((d) =&gt; d.name).join(&#x27;, &#x27;));</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">a query string after ? filters the list</li><li data-n="7">200 OK, the number and its words</li><li data-n="8">headers are an object</li><li data-n="9"># counts, 0.name picks a field</li><li data-n="10">the whole body as a JavaScript array</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;status 200 OK&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;type application/json&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;5 dishes, first is Masala Dosa&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;Masala Dosa, Paneer Wrap, Veg Thali, Filter Coffee, Mango Lassi&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-get" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu?veg=true&#x27;);
+  console.log(`status ${res.status_text}`);
+  console.log(`type ${res.headers[&#x27;Content-Type&#x27;]}`);
+  console.log(`${res.json(&#x27;#&#x27;)} dishes, first is ${res.json(&#x27;0.name&#x27;)}`);
+  const dishes = res.json();
+  console.log(dishes.map((d) =&gt; d.name).join(&#x27;, &#x27;));
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="crud" data-l="crud" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>POST, GET, DELETE: a whole order journey</h2>
+<div class="vt-talk" hidden>Most real journeys use several methods. POST sends new data, like handing over an order slip. GET reads it back. PUT and PATCH change it. DELETE removes it. Bytes Cafe needs a login first, which returns a token, a kind of wristband the server checks on every later request. The body of a POST is usually JSON, so we turn our object into text with JSON.stringify and say so in the Content-Type header.</div>
+<div class="se-tri se-solo k6-ex" data-k="http-crud"><div class="cc-bar se-bar"><span class="lbl">Log in, place an order, read it, cancel it</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-crud">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-crud.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln">const BASE = &#x27;http://localhost:3333&#x27;;</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const login = http.post(`${BASE}/api/login`,</span><span class="ln" data-n="9">    JSON.stringify({ username: &#x27;meera&#x27;, password: &#x27;pass123&#x27; }),</span><span class="ln" data-n="10">    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  const auth = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27;, Authorization: `Bearer ${login.json(&#x27;token&#x27;)}` } };</span><span class="ln"> </span><span class="ln" data-n="13">  const made = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 3, qty: 2 }), auth);</span><span class="ln">  check(made, { &#x27;created 201&#x27;: (r) =&gt; r.status === 201 });</span><span class="ln">  const id = made.json(&#x27;id&#x27;);</span><span class="ln">  console.log(`placed order ${id}: ${made.json(&#x27;qty&#x27;)} x ${made.json(&#x27;item&#x27;)} = ${made.json(&#x27;total&#x27;)} rupees`);</span><span class="ln"> </span><span class="ln" data-n="18">  const read = http.get(`${BASE}/api/orders/${id}`, auth);</span><span class="ln">  console.log(`read back status ${read.json(&#x27;status&#x27;)}`);</span><span class="ln"> </span><span class="ln" data-n="21">  const gone = http.del(`${BASE}/api/orders/${id}`, null, auth);</span><span class="ln">  console.log(`delete answered ${gone.status} ${gone.body}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">JSON.stringify turns the object into text</li><li data-n="10">tell the server it is JSON</li><li data-n="13">create</li><li data-n="18">read</li><li data-n="21">delete, the body is null</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:32:24Z&quot; level=info msg=&quot;placed order 1005: 2 x Chicken Biryani = 440 rupees&quot; source=console
+time=&quot;2026-12-03T10:32:24Z&quot; level=info msg=&quot;read back status cooking&quot; source=console
+time=&quot;2026-12-03T10:32:24Z&quot; level=info msg=&quot;delete answered 200 {\&quot;deleted\&quot;:1005}&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-crud" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { iterations: 1 };
+const BASE = &#x27;http://localhost:3333&#x27;;
+
+export default function () {
+  const login = http.post(`${BASE}/api/login`,
+    JSON.stringify({ username: &#x27;meera&#x27;, password: &#x27;pass123&#x27; }),
+    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  const auth = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27;, Authorization: `Bearer ${login.json(&#x27;token&#x27;)}` } };
+
+  const made = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 3, qty: 2 }), auth);
+  check(made, { &#x27;created 201&#x27;: (r) =&gt; r.status === 201 });
+  const id = made.json(&#x27;id&#x27;);
+  console.log(`placed order ${id}: ${made.json(&#x27;qty&#x27;)} x ${made.json(&#x27;item&#x27;)} = ${made.json(&#x27;total&#x27;)} rupees`);
+
+  const read = http.get(`${BASE}/api/orders/${id}`, auth);
+  console.log(`read back status ${read.json(&#x27;status&#x27;)}`);
+
+  const gone = http.del(`${BASE}/api/orders/${id}`, null, auth);
+  console.log(`delete answered ${gone.status} ${gone.body}`);
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Function</th><th>Method</th><th>Arguments</th></tr></thead><tbody><tr><td><code>http.get(url, params)</code></td><td>GET</td><td>no body</td></tr><tr><td><code>http.post(url, body, params)</code></td><td>POST</td><td>body as text, object (sent as a form) or binary</td></tr><tr><td><code>http.put(url, body, params)</code></td><td>PUT</td><td>replace a whole item</td></tr><tr><td><code>http.patch(url, body, params)</code></td><td>PATCH</td><td>change part of an item</td></tr><tr><td><code>http.del(url, body, params)</code></td><td>DELETE</td><td>body is usually null</td></tr><tr><td><code>http.head(url, params)</code>, <code>http.options(url, body, params)</code></td><td>HEAD, OPTIONS</td><td>rarely needed</td></tr><tr><td><code>http.query(url, body, params)</code></td><td>QUERY</td><td>new in k6 v2.4.0, a safe read that carries a body</td></tr><tr><td><code>http.request(method, url, body, params)</code></td><td>any</td><td>for any method by name</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>If you pass a plain object as the body without JSON.stringify, k6 sends it as a form (application/x-www-form-urlencoded), like an HTML form. That is right for forms, wrong for JSON APIs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="timings" data-l="timings" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Where the time goes in one request</h2>
+<div class="vt-talk" hidden>A request is not one single moment. First k6 may wait for a free connection (blocked). Then it opens a connection (connecting), agrees on encryption for https (TLS handshaking), sends the request (sending), waits while the server works (waiting, also called time to first byte), and downloads the answer (receiving). http_req_duration is sending plus waiting plus receiving. The connection steps are measured separately, and because a VU keeps its connection open, they are usually near zero after the first request.</div>
+<div class="cvz" data-viz="k6timing"></div>
+<div class="se-tri se-solo k6-ex" data-k="http-timings"><div class="cc-bar se-bar"><span class="lbl">Print the timings of the first and second request</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-timings">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-timings.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  for (let i = 1; i &lt;= 2; i++) {</span><span class="ln" data-n="7">    const t = http.get(&#x27;http://localhost:3333/api/menu&#x27;).timings;</span><span class="ln">    console.log(`request ${i}: connecting ${t.connecting.toFixed(2)} ms, waiting ${t.waiting.toFixed(2)} ms, duration ${t.duration.toFixed(2)} ms`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">every response has a timings object in ms</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:32:24Z&quot; level=info msg=&quot;request 1: connecting 3.59 ms, waiting 8.65 ms, duration 8.79 ms&quot; source=console
+time=&quot;2026-12-03T10:32:24Z&quot; level=info msg=&quot;request 2: connecting 0.00 ms, waiting 8.72 ms, duration 8.80 ms&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-timings" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  for (let i = 1; i &lt;= 2; i++) {
+    const t = http.get(&#x27;http://localhost:3333/api/menu&#x27;).timings;
+    console.log(`request ${i}: connecting ${t.connecting.toFixed(2)} ms, waiting ${t.waiting.toFixed(2)} ms, duration ${t.duration.toFixed(2)} ms`);
+  }
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>A long waiting time points at the server, its database or code. Long connecting or TLS times point at the network or at connections not being reused. Long receiving times point at big responses or a slow network.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="params" data-l="params" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Params: headers, tags and timeouts</h2>
+<div class="vt-talk" hidden>The last argument of every request is params, an object with extra settings. headers adds HTTP headers. tags labels the request so you can filter it later. timeout says how long to wait before giving up, 60 seconds by default. When a timeout or a network error happens, there is no HTTP status, so res.status is 0, and res.error and res.error_code explain what went wrong.</div>
+<div class="se-tri se-solo k6-ex" data-k="http-params"><div class="cc-bar se-bar"><span class="lbl">A request that waits too long</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-params">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-params.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/slow?ms=1500&#x27;, {</span><span class="ln" data-n="7">    headers: { &#x27;X-Test-Run&#x27;: &#x27;k6-course&#x27; },</span><span class="ln" data-n="8">    tags: { name: &#x27;slow-endpoint&#x27; },</span><span class="ln" data-n="9">    timeout: &#x27;1s&#x27;,</span><span class="ln">  });</span><span class="ln" data-n="11">  console.log(`status ${res.status}, error &quot;${res.error}&quot;, code ${res.error_code}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">any header you need</li><li data-n="8">a label that shows up in metrics</li><li data-n="9">give up after one second</li><li data-n="11">0, request timeout, 1050</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:32:25Z&quot; level=warning msg=&quot;Request Failed&quot; error=&quot;Get \&quot;http://localhost:3333/api/slow?ms=1500\&quot;: request timeout&quot;
+time=&quot;2026-12-03T10:32:25Z&quot; level=info msg=&quot;status 0, error \&quot;request timeout\&quot;, code 1050&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-params" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/slow?ms=1500&#x27;, {
+    headers: { &#x27;X-Test-Run&#x27;: &#x27;k6-course&#x27; },
+    tags: { name: &#x27;slow-endpoint&#x27; },
+    timeout: &#x27;1s&#x27;,
+  });
+  console.log(`status ${res.status}, error &quot;${res.error}&quot;, code ${res.error_code}`);
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Param</th><th>Example</th><th>Why</th></tr></thead><tbody><tr><td><code>headers</code></td><td><code>{{ Authorization: &#39;Bearer abc&#39; }}</code></td><td>Tokens, content type, custom headers</td></tr><tr><td><code>tags</code></td><td><code>{{ name: &#39;menu-item&#39; }}</code></td><td>Group and filter metrics, used by thresholds</td></tr><tr><td><code>timeout</code></td><td><code>&#39;10s&#39;</code> or <code>10000</code></td><td>Do not wait forever, default 60s</td></tr><tr><td><code>redirects</code></td><td><code>0</code></td><td>Follow fewer redirects (default 10)</td></tr><tr><td><code>cookies</code>, <code>jar</code></td><td><code>{{ theme: &#39;dark&#39; }}</code></td><td>Send cookies or use a separate cookie jar</td></tr><tr><td><code>responseType</code></td><td><code>&#39;none&#39;</code></td><td>Skip keeping the body when you do not need it, saves memory</td></tr><tr><td><code>responseCallback</code></td><td><code>http.expectedStatuses(404)</code></td><td>Say which statuses count as success for this request</td></tr><tr><td><code>auth</code></td><td><code>&#39;digest&#39;</code></td><td>Digest or NTLM login</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="batch" data-l="batch" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Parallel requests with http.batch</h2>
+<div class="vt-talk" hidden>When a browser opens a page, it fetches the page, the pictures and the scripts at the same time over several connections. One VU in k6 normally does one request after another. http.batch sends a list of requests together and waits for all of them, which copies what a browser does. By default at most 6 requests go to the same host at once (batchPerHost) and 20 in total (batch).</div>
+<div class="se-tri se-solo k6-ex" data-k="http-batch"><div class="cc-bar se-bar"><span class="lbl">Three requests one by one, then the same three together</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-batch">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-batch.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln">const B = &#x27;http://localhost:3333&#x27;;</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  let t0 = Date.now();</span><span class="ln">  http.get(`${B}/api/slow?ms=300`);</span><span class="ln">  http.get(`${B}/api/slow?ms=300`);</span><span class="ln">  http.get(`${B}/api/slow?ms=300`);</span><span class="ln" data-n="11">  console.log(`one by one: ${Date.now() - t0} ms`);</span><span class="ln"> </span><span class="ln">  t0 = Date.now();</span><span class="ln" data-n="14">  const res = http.batch([</span><span class="ln">    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],</span><span class="ln">    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],</span><span class="ln">    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],</span><span class="ln">  ]);</span><span class="ln" data-n="19">  console.log(`batch: ${Date.now() - t0} ms, statuses ${res.map((r) =&gt; r.status).join(&#x27; &#x27;)}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="11">about 3 × 300 ms</li><li data-n="14">all three at the same time</li><li data-n="19">about 300 ms</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:32:26Z&quot; level=info msg=&quot;one by one: 905 ms&quot; source=console
+time=&quot;2026-12-03T10:32:26Z&quot; level=info msg=&quot;batch: 301 ms, statuses 200 200 200&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-batch" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+const B = &#x27;http://localhost:3333&#x27;;
+
+export default function () {
+  let t0 = Date.now();
+  http.get(`${B}/api/slow?ms=300`);
+  http.get(`${B}/api/slow?ms=300`);
+  http.get(`${B}/api/slow?ms=300`);
+  console.log(`one by one: ${Date.now() - t0} ms`);
+
+  t0 = Date.now();
+  const res = http.batch([
+    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],
+    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],
+    [&#x27;GET&#x27;, `${B}/api/slow?ms=300`],
+  ]);
+  console.log(`batch: ${Date.now() - t0} ms, statuses ${res.map((r) =&gt; r.status).join(&#x27; &#x27;)}`);
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="http-query"><div class="cc-bar se-bar"><span class="lbl">http.query: a search that carries a body (new in k6 v2.4.0)</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-query">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-query.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.query(&#x27;http://localhost:3333/api/search&#x27;,</span><span class="ln" data-n="7">    JSON.stringify({ term: &#x27;lassi&#x27; }),</span><span class="ln">    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln">  console.log(`${res.status} ${res.body}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">the search sits in the body, not the URL</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:32:26Z&quot; level=info msg=&quot;200 [{\&quot;id\&quot;:6,\&quot;name\&quot;:\&quot;Mango Lassi\&quot;,\&quot;price\&quot;:70,\&quot;veg\&quot;:true}]&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-query" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.query(&#x27;http://localhost:3333/api/search&#x27;,
+    JSON.stringify({ term: &#x27;lassi&#x27; }),
+    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  console.log(`${res.status} ${res.body}`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="status" data-l="status" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Failed or expected? Status codes and URL grouping</h2>
+<div class="vt-talk" hidden>By default k6 counts a response with status 200 to 399 as a success and anything else as failed in http_req_failed. Sometimes a 404 is correct, for example when you test that a deleted dish is really gone. You can tell k6 which statuses you expect with http.expectedStatuses. A second trap is URLs with ids in them. Every different URL becomes a separate entry in your metrics, so a thousand order ids make a thousand entries. Give such requests one name tag, or build the URL with the http.url template, and k6 groups them.</div>
+<div class="se-tri se-solo k6-ex" data-k="http-status"><div class="cc-bar se-bar"><span class="lbl">A 404 that is expected, and ids grouped under one name</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="http-status">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/http-status.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const missing = http.get(&#x27;http://localhost:3333/api/menu/99&#x27;, {</span><span class="ln" data-n="7">    responseCallback: http.expectedStatuses(404),</span><span class="ln">  });</span><span class="ln" data-n="9">  console.log(`dish 99: ${missing.status}, which this request expects`);</span><span class="ln"> </span><span class="ln">  for (const id of [1, 2, 3]) {</span><span class="ln" data-n="12">    const res = http.get(http.url`http://localhost:3333/api/menu/${id}`);</span><span class="ln">    console.log(`fetched ${res.request.url}, status ${res.status}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">for this request, 404 is the right answer</li><li data-n="9">so http_req_failed does not count it</li><li data-n="12">grouped as one name in the metrics</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;dish 99: 404, which this request expects&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;fetched http://localhost:3333/api/menu/1, status 200&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;fetched http://localhost:3333/api/menu/2, status 200&quot; source=console
+time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;fetched http://localhost:3333/api/menu/3, status 200&quot; source=console</pre></div><pre class="k6-src" hidden data-k="http-status" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const missing = http.get(&#x27;http://localhost:3333/api/menu/99&#x27;, {
+    responseCallback: http.expectedStatuses(404),
+  });
+  console.log(`dish 99: ${missing.status}, which this request expects`);
+
+  for (const id of [1, 2, 3]) {
+    const res = http.get(http.url`http://localhost:3333/api/menu/${id}`);
+    console.log(`fetched ${res.request.url}, status ${res.status}`);
+  }
+}</pre></div>
+<p>We also ran this script with <code>--out json=results.json</code>. In that file all three dish requests carry the same tag, <code>name: http://localhost:3333/api/menu/${}</code>, so they form one line in the metrics instead of three.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Status range</th><th>Meaning</th><th>Counted by default as</th></tr></thead><tbody><tr><td>200 to 299</td><td>Success</td><td>success</td></tr><tr><td>300 to 399</td><td>Redirect (k6 follows up to 10)</td><td>success</td></tr><tr><td>400 to 499</td><td>Your request was wrong, for example 401 not logged in, 404 not found, 429 too many requests</td><td>failed</td></tr><tr><td>500 to 599</td><td>The server broke, for example 500, 502, 503 service unavailable, 504 gateway timeout</td><td>failed</td></tr><tr><td>0</td><td>No answer: timeout, connection refused, DNS error</td><td>failed</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Watch for 429 and 503 in a load test. They often mean a rate limiter or an overloaded server is pushing back, not that your script is wrong.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Requests are the bricks of every protocol test. Knowing them well makes scripts short and results trustworthy.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Send GET and POST requests and read status and JSON.</p></div><div class="ld-p" data-ld="college" hidden><p>Use params for headers, tags and timeouts, read timings, use batch for page resources.</p></div><div class="ld-p" data-ld="masters" hidden><p>Control what counts as failed with expectedStatuses, group dynamic URLs with name tags, skip bodies you do not need.</p></div><div class="ld-p" data-ld="research" hidden><p>Tune connection reuse, DNS and TLS options, and use http.asyncRequest for concurrent async flows.</p></div></div>
+<div class="k6-challenge" data-id="http-ch"><b>Challenge: Order two dishes and cancel one</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Order two dishes and cancel one&quot;, &quot;task&quot;: &quot;Log in as john, place one order for itemId 4 and one for itemId 6, then delete only the first order. Use checks so that both orders return 201 and the delete returns 200.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { iterations: 1 };\nconst BASE = &#x27;http://localhost:3333&#x27;;\nconst H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };\n\nexport default function () {\n  // 1. log in as john and build the auth params\n  // 2. place two orders\n  // 3. delete the first one\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Logged in once&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.url.includes(&#x27;/api/login&#x27;) &amp;&amp; x.status === 200).length === 1&quot;}, {&quot;t&quot;: &quot;Two orders created&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.method === &#x27;POST&#x27; &amp;&amp; x.url === &#x27;/api/orders&#x27; &amp;&amp; x.status === 201).length === 2&quot;}, {&quot;t&quot;: &quot;One order deleted&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.method === &#x27;DELETE&#x27; &amp;&amp; x.status === 200).length === 1&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.length &gt;= 3 &amp;&amp; r.checks.every(c =&gt; c.fail === 0)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export default function () {
+  const login = http.post(`${BASE}/api/login`, JSON.stringify({ username: &#x27;john&#x27;, password: &#x27;pass123&#x27; }), { headers: H });
+  const auth = { headers: { ...H, Authorization: `Bearer ${login.json(&#x27;token&#x27;)}` } };
+  const a = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 4, qty: 1 }), auth);
+  const b = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 6, qty: 1 }), auth);
+  check(a, { &#x27;first 201&#x27;: (r) =&gt; r.status === 201 });
+  check(b, { &#x27;second 201&#x27;: (r) =&gt; r.status === 201 });
+  const d = http.del(`${BASE}/api/orders/${a.json(&#x27;id&#x27;)}`, null, auth);
+  check(d, { &#x27;deleted 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Send requests.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Shape them with params.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Make results clean and grouped.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Methods</b>: http.get, post, put, patch, del, head, options, query (v2.4.0), request, and batch for parallel requests.</li><li><b>Response</b>: status, body, json() and json(path), headers, timings, error and error_code.</li><li><b>Timings</b>: blocked, connecting, tls_handshaking, sending, waiting, receiving. Duration = sending + waiting + receiving.</li><li><b>Params</b>: headers, tags, timeout (60s default), redirects, responseType, responseCallback.</li><li><b>Failed</b>: status 400 and above or no answer, change it with http.expectedStatuses. Group ids with name tags or http.url.</li></ol><p class="rc-next"><b>Next:</b> Requests and options 4.2: every place you can set options and which one wins.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-lifecycle.html" data-topic="k6-lifecycle"><small>Previous topic</small><b>Test lifecycle</b></a><a class="next" href="./k6-options.html" data-topic="k6-options"><small>Next topic</small><b>Options and config</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-http", "topic": "k6-http", "subject": "k6", "title": "HTTP requests: GET, POST, params, timings and batch", "codes": {}, "quiz": [{"lv": "e", "q": "Which function sends a GET request in k6?", "o": ["http.fetch", "http.get", "fetch.get", "request.get"], "a": 1, "hint": "From k6/http.", "why": "It returns a response object."}, {"lv": "e", "q": "What does res.status hold?", "o": ["The body", "The HTTP status code, such as 200", "The time", "The URL"], "a": 1, "hint": "A number.", "why": "0 means no answer at all."}, {"lv": "e", "q": "To send JSON in a POST body you should", "o": ["Pass the object directly", "Use JSON.stringify and set Content-Type: application/json", "Use a query string", "Use http.batch"], "a": 1, "hint": "Text plus header.", "why": "A plain object is sent as a form."}, {"lv": "m", "q": "http_req_duration is the sum of", "o": ["All six phases", "sending + waiting + receiving", "connecting + waiting", "blocked + receiving"], "a": 1, "hint": "From sending on.", "why": "Connection phases are separate."}, {"lv": "m", "q": "A request hits its timeout. What is res.status?", "o": ["408", "504", "0", "500"], "a": 2, "hint": "No HTTP answer.", "why": "res.error says request timeout."}, {"lv": "m", "q": "What is the default request timeout?", "o": ["10s", "30s", "60s", "none"], "a": 2, "hint": "One minute.", "why": "Set timeout in params."}, {"lv": "m", "q": "By default, which status is counted as failed?", "o": ["200", "301", "404", "204"], "a": 2, "hint": "400 and above.", "why": "Use expectedStatuses to change it."}, {"lv": "h", "q": "Why give /api/orders/1001, /1002, ... one name tag?", "o": ["It is faster", "So metrics group them instead of creating one entry per id", "Servers need it", "To hide errors"], "a": 1, "hint": "Many URLs, one name.", "why": "http.url does this automatically."}, {"lv": "h", "q": "What does http.batch do?", "o": ["Runs requests one by one", "Sends several requests in parallel and waits for all", "Runs one request many times", "Merges responses"], "a": 1, "hint": "Like a browser.", "why": "batchPerHost is 6 by default."}, {"lv": "h", "q": "Which method was added to k6/http in v2.4.0?", "o": ["http.fetch", "http.query", "http.stream", "http.graphql"], "a": 1, "hint": "A safe read with a body.", "why": "Defined in an RFC for the QUERY method."}, {"lv": "x", "q": "Interview: response times are fine but http_req_failed is 30 percent with status 429. What does it mean?", "o": ["The script is wrong", "A rate limiter is rejecting requests, the test is hitting a limit, not measuring real capacity", "The server is fast", "k6 has a bug"], "a": 1, "hint": "Too many requests.", "why": "Agree limits or allow list the test traffic."}], "calc": [{"lv": "e", "q": "Three requests of 300 ms each, one after another. About how long in total (ms)?", "ans": "900", "hint": "Add them.", "steps": ["300 + 300 + 300.", "Sequential.", "<span class=\"eq\">900 ms<\/span>"]}, {"lv": "e", "q": "The same three in http.batch run in parallel. About how long (ms)?", "ans": "300", "hint": "The slowest one.", "steps": ["All start together.", "Each takes 300 ms.", "<span class=\"eq\">about 300 ms<\/span>"]}, {"lv": "m", "q": "sending 0.1 ms, waiting 180 ms, receiving 15 ms. What is http_req_duration (ms)? Give 1 decimal.", "ans": "195.1", "hint": "Add the three.", "steps": ["0.1 + 180 = 180.1.", "+ 15.", "<span class=\"eq\">195.1 ms<\/span>"]}, {"lv": "m", "q": "Of 2,000 requests, 30 returned 503. What percentage failed?", "ans": "1.5", "hint": "Divide and × 100.", "steps": ["30 ÷ 2000 = 0.015.", "× 100.", "<span class=\"eq\">1.5%<\/span>"]}, {"lv": "h", "q": "A page has 13 resources, batchPerHost is 6. How many rounds of parallel requests are needed?", "ans": "3", "hint": "Divide and round up.", "steps": ["13 ÷ 6 = 2.17.", "Round up.", "<span class=\"eq\">3 rounds<\/span>"]}, {"lv": "h", "q": "An order for qty 2 of Chicken Biryani at 220 rupees each. What total does Bytes Cafe return?", "ans": "440", "hint": "Price × quantity.", "steps": ["220 per plate.", "2 plates.", "<span class=\"eq\">440 rupees<\/span>"]}], "assign": [], "must": [["Request functions", "http.get(url, params), http.post(url, body, params), put, patch, del, query (v2.4.0), request(method, ...), batch([...])."], ["Response", "res.status, res.body, res.json() or res.json(&#39;0.name&#39;), res.headers, res.timings, res.error, res.error_code."], ["JSON bodies", "JSON.stringify(body) with the header Content-Type: application/json. A plain object is sent as a form."], ["Timings", "http_req_duration = sending + waiting + receiving. waiting is time to first byte."], ["Failed requests", "Status 400 and above or 0. Change with responseCallback: http.expectedStatuses(...). Group dynamic URLs with tags name or http.url."]], "summary": "<p>k6/http sends real requests and gives back a response with status, body, headers and timings. Params shape each request, and expectedStatuses decides what counts as failed.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

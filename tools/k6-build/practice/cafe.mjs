@@ -4,7 +4,9 @@
 // response times grow, exactly the way a real server slows down. assets/k6lab.js copies this behaviour in the browser.
 //
 //   node tools/k6-build/practice/cafe.mjs [port]        (default 3333, gRPC on port + 1)
-// WebSocket and gRPC need the packages from tools/k6-build/setup.sh (box/node_modules).
+//   HOST=0.0.0.0 node cafe.mjs                           (also reachable from a Docker container)
+// WebSocket and gRPC need the packages from tools/k6-build/setup.sh (box/node_modules). A learner who downloads
+// cafe.mjs, cafe.proto and package.json from the subject runs  npm install  then  node cafe.mjs  in that folder.
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -12,7 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const require = createRequire(path.join(HERE, '..', 'box', 'package.json'));
+const here = createRequire(path.join(HERE, 'package.json')), box = createRequire(path.join(HERE, '..', 'box', 'package.json'));
+const require = name => { try { return here(name); } catch (e) { return box(name); } };   // own node_modules first
 const PORT = +(process.argv[2] || 3333);
 const COOKS = 6;
 
@@ -189,7 +192,7 @@ try {
       wss.clients.forEach(c => { if (c.readyState === 1) c.send(JSON.stringify({ from: 'guest', text })); });
     });
   });
-} catch (e) { console.error('ws package missing, WebSocket chat is off (run tools/k6-build/setup.sh)'); }
+} catch (e) { console.error('ws package missing, WebSocket chat is off (run npm install next to cafe.mjs)'); }
 
 /* gRPC: cafe.Kitchen/GetItem and cafe.Kitchen/PlaceOrder on PORT + 1, from practice/cafe.proto */
 try {
@@ -211,7 +214,7 @@ try {
       cook(30).then(() => cb(null, { id: ++orderSeq, item: it.name, qty, total: it.price * qty }));
     }
   });
-  g.bindAsync('127.0.0.1:' + (PORT + 1), grpc.ServerCredentials.createInsecure(), err => { if (err) console.error(err); });
-} catch (e) { console.error('grpc packages missing, gRPC is off (run tools/k6-build/setup.sh)'); }
+  g.bindAsync((process.env.HOST || '127.0.0.1') + ':' + (PORT + 1), grpc.ServerCredentials.createInsecure(), err => { if (err) console.error(err); });
+} catch (e) { console.error('grpc packages missing, gRPC is off (run npm install next to cafe.mjs)'); }
 
-server.listen(PORT, '127.0.0.1', () => console.log(`Bytes Cafe on http://localhost:${PORT} (gRPC on ${PORT + 1})`));
+server.listen(PORT, process.env.HOST || '127.0.0.1', () => console.log(`Bytes Cafe on http://localhost:${PORT} (gRPC on ${PORT + 1})`));

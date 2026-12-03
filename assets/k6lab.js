@@ -357,6 +357,8 @@ const K6LAB = (() => {
     /* ---- load the script (the init code runs once here, as VU 0) ---- */
     const __ex = {};
     const vuGlobals = { __VU: 0, __ITER: 0 };
+    const flags = parseArgs(opt.args || '');
+    Object.assign(ENV, flags.env);   // -e values must be there before init code runs, as in k6
     cur = { id: 0, group: '', tags: {}, jar: {}, scen: '', iter: 0 };
     const code = transform(src);
     let fn;
@@ -367,9 +369,7 @@ const K6LAB = (() => {
     cur = null;
     const OPTS = Object.assign({}, __ex.options || {});
     // command line flags win over the script, as in k6
-    const flags = parseArgs(opt.args || '');
     if (flags.vus !== undefined || flags.duration !== undefined || flags.iterations !== undefined || flags.stages) { delete OPTS.scenarios; ['vus', 'duration', 'iterations', 'stages'].forEach(k => { if (flags[k] !== undefined) OPTS[k] = flags[k]; }); if (flags.stages) { delete OPTS.duration; delete OPTS.iterations; } }
-    Object.assign(ENV, flags.env);
     if (typeof __ex.default !== 'function' && !(OPTS.scenarios)) return { error: 'The script has no default function. Every k6 script needs  export default function () { ... }', logs };
 
     /* ---- scenarios ---- */
@@ -770,7 +770,7 @@ const K6LAB = (() => {
       const gl = host.querySelector('.k6-goals');
       gl.innerHTML = '';
       if (o.goals) {
-        const res = o.goals.map(gd => { let ok = false; try { ok = !r.error && !!new Function('r', 'src', 'return (' + gd.test + ')')(r, ta.value); } catch (e) { ok = false; } return { ok, t: gd.t }; });
+        const res = o.goals.map(gd => { let ok = false; try { ok = !r.error && !!new Function('r', 'src', 'args', 'return (' + gd.test + ')')(r, ta.value, ar.value); } catch (e) { ok = false; } return { ok, t: gd.t }; });
         const all = res.every(x => x.ok);
         gl.innerHTML = `<ul>${res.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${x.t}</li>`).join('')}</ul>` + (all ? '<p class="k6-win">Challenge complete. Well done.</p>' : '');
         if (all && typeof FUN !== 'undefined' && FUN.confetti) { const b = host.querySelector('.k6-run').getBoundingClientRect(); FUN.confetti(b.left + b.width / 2, b.top, 50); }

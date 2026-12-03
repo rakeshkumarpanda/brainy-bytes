@@ -113,7 +113,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Foundations 1.3  Average versus percentiles: sort the response times and read p50, p90, p95, p99
+   Foundations 2.1  Average versus percentiles: sort the response times and read p50, p90, p95, p99
    ===================================================================================================== */
 (() => {
   const { trace, D, nums } = MLZ;
@@ -167,7 +167,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Foundations 1.4  Little's law: users = throughput x (response time + think time)
+   Foundations 2.2  Little's law: users = throughput x (response time + think time)
    ===================================================================================================== */
 (() => {
   const { trace, D } = MLZ;
@@ -212,7 +212,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Foundations 1.4  The kitchen: utilisation and queues, why response time explodes near 100 percent
+   Foundations 1.1 and 2.1  The kitchen: utilisation and queues, why response time explodes near 100 percent
    ===================================================================================================== */
 (() => {
   const { trace, D } = MLZ;
@@ -261,7 +261,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Foundations 1.5  How k6 runs a test: one Go program, many VUs, each a JavaScript runtime in a loop
+   Foundations 2.3  How k6 runs a test: one Go program, many VUs, each a JavaScript runtime in a loop
    ===================================================================================================== */
 (() => {
   const { trace, D } = MLZ;
@@ -306,7 +306,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Getting started 2.3  The four stages of a test and how often each runs
+   Getting started 3.3  The four stages of a test and how often each runs
    ===================================================================================================== */
 (() => {
   const { trace } = MLZ;
@@ -322,7 +322,7 @@ const K6Z = (() => {
     tips: [{ t: 'Play it. Notice init runs more often than you might think.', play: true }],
     frames(p) {
       return [
-        { k: 0, say: `Init: the top level code runs once to read the options, then once more for every VU, so ${p.vus + 1} times here. Import modules, open files and make metrics here. No requests are allowed.` },
+        { k: 0, say: `Init: the top level code runs once to read the options, once for every one of the ${p.vus} VUs, and again for the helper k6 uses to run setup, teardown and the summary. So at least ${p.vus + 1} times. Import modules, open files and make metrics here. No requests are allowed.` },
         { k: 1, say: 'Setup: runs once, before the load starts. Good for logging in or creating test data. What it returns is passed to every VU.' },
         { k: 2, say: `VU code: the default function. ${p.it} iterations are shared by ${p.vus} VUs, so it runs ${p.it} times, about ${(p.it / p.vus).toFixed(1)} per VU.` },
         { k: 3, end: true, say: 'Teardown: runs once at the end with the same data from setup. Good for deleting test data. Then k6 prints the summary.' }
@@ -330,7 +330,7 @@ const K6Z = (() => {
     },
     paint(z, f) {
       const p = z.p;
-      stages(z, [`init\n${p.vus + 1} times`, 'setup()\nonce', `default()\n${p.it} times`, 'teardown()\nonce'], 30, [0, 1, 2, 3].map(i => i < f.k ? 'ok' : i === f.k ? 'cur' : ''), { h: 70 });
+      stages(z, [`init\n${p.vus + 1}+ times`, 'setup()\nonce', `default()\n${p.it} times`, 'teardown()\nonce'], 30, [0, 1, 2, 3].map(i => i < f.k ? 'ok' : i === f.k ? 'cur' : ''), { h: 70 });
       const txt = ['Imports, options, open() files, SharedArray, new Trend(...)', 'export function setup() { log in, return data }', 'export default function (data) { requests, checks, sleep }', 'export function teardown(data) { clean up }'][f.k];
       panel(z, 16, 130, z.W - 32, 70, 'What goes here', txt, 'purple');
       if (f.end) CYP.banner(z, 230, 'init and VU code repeat, setup and teardown run once', true);
@@ -339,7 +339,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Getting started 2.4  The timeline of one HTTP request: blocked, connecting, TLS, sending, waiting, receiving
+   Requests and options 4.1  The timeline of one HTTP request: blocked, connecting, TLS, sending, waiting, receiving
    ===================================================================================================== */
 (() => {
   const { trace, D } = MLZ;
@@ -381,7 +381,7 @@ const K6Z = (() => {
 })();
 
 /* =====================================================================================================
-   Getting started 2.5  Which value wins? CLI flag, environment variable, script options, config file, default
+   Requests and options 4.2  Which value wins? CLI flag, environment variable, script options, config file, default
    ===================================================================================================== */
 (() => {
   const { trace } = MLZ;
@@ -412,6 +412,117 @@ const K6Z = (() => {
       stages(z, L.map(([k, n]) => `${n}\n${String(v[k]).trim() || '·'}`), 40, L.map(([k], i) => i > f.k ? '' : k === f.win ? 'ok' : String(v[k]).trim() ? 'off' : ''), { h: 72 });
       MLZ.box(z, 16, 140, z.W - 32, 40, 'weakest  →  strongest', { s: 13, b: true });
       if (f.end) CYP.banner(z, 200, `VUs = ${v[f.win]}`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Getting started 3.1  Where does localhost go? k6 in Docker and the practice app on your computer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6docker', {
+    title: 'k6 in Docker: can it reach the cafe?',
+    sub: 'Pick how you start the container, which address the script uses and where the cafe listens. The trace follows the request step by step and says whether it arrives.',
+    W: 660, H: 300,
+    params: [
+      { k: 'os', label: 'Your computer', type: 'select', v: 'linux', opts: [['linux', 'Linux with Docker Engine'], ['desktop', 'Windows or macOS with Docker Desktop']] },
+      { k: 'net', label: 'docker run network', type: 'select', v: 'bridge', opts: [['bridge', 'default (no flag)'], ['host', '--network host']] },
+      { k: 'url', label: 'Address in the script', type: 'select', v: 'localhost', opts: [['localhost', 'http://localhost:3333'], ['hdi', 'http://host.docker.internal:3333']] },
+      { k: 'bind', label: 'Cafe started with', type: 'select', v: 'lo', opts: [['lo', 'node cafe.mjs (127.0.0.1 only)'], ['all', 'HOST=0.0.0.0 node cafe.mjs']] }
+    ],
+    tips: [{ t: 'Play the default. localhost inside the container is the container itself.', play: true },
+      { t: 'Linux fix: share the host network.', set: { os: 'linux', net: 'host', url: 'localhost', bind: 'lo' }, play: true },
+      { t: 'Docker Desktop fix: host.docker.internal and HOST=0.0.0.0.', set: { os: 'desktop', net: 'bridge', url: 'hdi', bind: 'all' }, play: true }],
+    frames(p) {
+      const f = [];
+      const hostNet = p.net === 'host' && p.os === 'linux';
+      f.push({ k: 0, say: `The script inside the container asks for ${p.url === 'localhost' ? 'localhost:3333' : 'host.docker.internal:3333'}.` });
+      let ok, why;
+      if (p.url === 'localhost') {
+        if (hostNet) { ok = true; why = 'With --network host on Linux the container shares your computer’s network, so localhost is your computer and the cafe answers.'; }
+        else { ok = false; why = p.net === 'host' ? 'Docker Desktop runs containers inside a small virtual machine, so even with --network host localhost is not your computer. Use host.docker.internal.' : 'With the default network the container has its own localhost. Nothing listens on port 3333 there, so the answer is connection refused.'; }
+      } else if (p.os === 'linux' && !hostNet) {
+        ok = false; why = 'On Linux, host.docker.internal only exists if you add --add-host=host.docker.internal:host-gateway, and the cafe must listen on 0.0.0.0. The simple fix is --network host with localhost.';
+      } else if (hostNet) {
+        ok = false; why = 'With --network host, just use localhost. host.docker.internal is not set up on Linux by default.';
+      } else {
+        ok = p.bind === 'all';
+        why = ok ? 'Docker Desktop sends host.docker.internal to your computer, and the cafe listens on every network card because of HOST=0.0.0.0, so it answers.' : 'host.docker.internal reaches your computer, but the cafe only listens on 127.0.0.1. Start it with HOST=0.0.0.0 node cafe.mjs.';
+      }
+      f.push({ k: 1, say: why, ok });
+      f.push({ k: 2, end: true, ok, say: ok ? 'Request arrives. k6 measures a normal response.' : 'Request fails. k6 counts it in http_req_failed and prints a warning with the error.' });
+      return f;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, p = z.p;
+      const hostNet = p.net === 'host' && p.os === 'linux';
+      MLZ.rr(g, 16, 30, z.W - 32, 170, 14, { fill: c.bg, stroke: c.line, w: 1.4 });
+      D.text(g, p.os === 'linux' ? 'your Linux computer' : 'your Windows or Mac computer', 30, 50, { s: 12.5, b: true, c: c.ink2 });
+      MLZ.rr(g, 36, 70, 250, 110, 12, { fill: CYP.tint(z, 'purple', 0.14), stroke: c.cv, w: 1.6, dash: hostNet ? [5, 4] : undefined });
+      D.text(g, hostNet ? 'container (shares the network)' : 'container (own network)', 48, 90, { s: 12, b: true, c: c.ink });
+      MLZ.box(z, 56, 110, 210, 50, 'k6 run script.js', { s: 13, b: true, mono: true });
+      MLZ.box(z, 400, 110, 220, 50, p.bind === 'all' ? 'cafe on 0.0.0.0:3333' : 'cafe on 127.0.0.1:3333', { s: 13, b: true, mono: true });
+      if (f.k >= 1) {
+        const col = f.ok ? c.green : c.red;
+        if (f.ok) D.arrow(g, 268, 135, 398, 135, col, 2.6);
+        else { D.arrow(g, 268, 135, 340, 135, col, 2.6); D.text(g, '✗', 352, 142, { s: 22, b: true, c: col }); }
+      }
+      if (f.k >= 1) panel(z, 16, 210, z.W - 32, 78, f.ok ? 'It works' : 'It fails', null, f.ok ? 'green' : 'red');
+      if (f.k >= 1) MLZ.wrap(g, f.ok ? 'The request reaches the cafe.' : 'connection refused, or no such host', 28, 250, z.W - 60, { s: 12.5, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Getting started 3.2  Read the end of test summary line by line, worked out from your own test
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  trace('k6summary', {
+    title: 'Read the summary, one line at a time',
+    sub: 'Describe a small test: how many VUs, how long, how fast the server answers and how long each VU sleeps. The trace builds the summary k6 would print and explains each line.',
+    W: 660, H: 330,
+    params: [
+      { k: 'vus', label: 'VUs', type: 'range', v: 5, min: 1, max: 50 },
+      { k: 'dur', label: 'Duration (seconds)', type: 'range', v: 10, min: 5, max: 120 },
+      { k: 'rt', label: 'Server answer time (ms)', type: 'range', v: 10, min: 1, max: 2000 },
+      { k: 'sl', label: 'sleep() in seconds', type: 'range', v: 1, min: 0, max: 5, step: 0.5 },
+      { k: 'fail', label: 'Failed responses (%)', type: 'range', v: 0, min: 0, max: 50 }
+    ],
+    tips: [{ t: 'Play the cafe test from this chapter: 5 VUs, 10 s, about 10 ms, sleep 1.', play: true },
+      { t: 'Slow the server to 1000 ms. Fewer iterations fit in the same time.', set: { rt: 1000 }, play: true },
+      { t: 'Remove the sleep. Each VU now hammers the server.', set: { sl: 0, rt: 10 }, play: true }],
+    frames(p) {
+      const it = p.rt / 1000 + p.sl;
+      const iters = Math.floor(p.vus * p.dur / it);
+      const rate = iters / p.dur;
+      const failed = Math.round(iters * p.fail / 100);
+      const L = [
+        ['checks_succeeded', `${(100 - p.fail).toFixed(2)}% ${iters - failed} out of ${iters}`, 'How many check() calls passed. One check per iteration here, so it matches the iterations.'],
+        ['http_req_duration', `avg=${p.rt}ms ... p(95)=${Math.round(p.rt * 1.15)}ms`, 'Time for one request: sending plus waiting plus receiving. This is the number users feel. Look at p(95), not only avg.'],
+        ['http_req_failed', `${p.fail.toFixed(2)}% ${failed} out of ${iters}`, 'Share of requests with an error status (400 and above) or no answer. 0.00% is what you want.'],
+        ['http_reqs', `${iters} ${rate.toFixed(2)}/s`, 'Total requests and requests per second, the throughput. One request per iteration in this script.'],
+        ['iteration_duration', `avg=${it >= 1 ? it.toFixed(2) + 's' : Math.round(it * 1000) + 'ms'}`, `One full run of the default function: ${p.rt} ms answer plus ${p.sl} s sleep.`],
+        ['iterations', `${iters} ${rate.toFixed(2)}/s`, `VUs × seconds ÷ iteration time = ${p.vus} × ${p.dur} ÷ ${it.toFixed(3)} ≈ ${iters}. That is Little’s law again.`],
+        ['vus', `${p.vus} min=${p.vus} max=${p.vus}`, 'How many VUs were active. With vus and duration the number stays flat.']
+      ];
+      const fr = L.map((l, i) => ({ k: i, L, say: `${l[0]}: ${l[2]}` }));
+      fr[fr.length - 1].end = true;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      MLZ.rr(g, 16, 16, z.W - 32, z.H - 32, 12, { fill: '#1e1f2b', stroke: c.line, w: 1.2 });
+      D.text(g, '█ TOTAL RESULTS', 32, 44, { s: 13, b: true, mono: true, c: '#e8e8f0' });
+      f.L.forEach((l, i) => {
+        if (i > f.k) return;
+        const y = 76 + i * 34;
+        if (i === f.k) MLZ.rr(g, 24, y - 20, z.W - 48, 30, 6, { fill: 'rgba(125,100,255,0.35)' });
+        D.text(g, (l[0] + '.'.repeat(22)).slice(0, 22) + ':', 32, y, { s: 12.5, mono: true, c: '#c9c7ff' });
+        D.text(g, l[1], 222, y, { s: 12.5, mono: true, c: '#e8e8f0' });
+      });
     }
   });
 })();
