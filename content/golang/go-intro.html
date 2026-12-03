@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Go is and why it is used · Go Programming</title>
+<meta name="description" content="Go, Golang, history, Rob Pike, Ken Thompson, Robert Griesemer, why Go, compiled language, static binary, go build, go run, cross compile, GOOS, GOARCH, Docker, Kubernetes, Go 1 compatibility promise, Go 1.27">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=found">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=found" target="_top">Go Programming</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Meet Go</span><span>›</span><span>What Go is</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Beginner</div>
+    <h1>What Go is and why it is used</h1>
+    <p class="lead">Where Go came from, why Docker and Kubernetes are written in it, your first program line by line, how go build makes one file, and how Go versions work.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-intro" data-topic="cheatsheet" data-h="go-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What Go is</span></a></li><li><a href="#why" data-l="why"><span class="n">2</span><span class="t">Why people choose Go</span></a></li><li><a href="#first" data-l="first"><span class="n">3</span><span class="t">Your first Go program, line by line</span></a></li><li><a href="#build" data-l="build"><span class="n">4</span><span class="t">How Go turns code into a program</span></a></li><li><a href="#where" data-l="where"><span class="n">5</span><span class="t">Where Go is used</span></a></li><li><a href="#versions" data-l="versions"><span class="n">6</span><span class="t">Versions and the Go 1 promise</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What Go is</h2>
+<div class="vt-talk" hidden>Go is a programming language made at Google. In 2007 three engineers, Robert Griesemer, Rob Pike and Ken Thompson, were tired of waiting for huge C++ programs to compile. They wanted a language that was as fast as C, as easy to read as Python, and built for computers with many cores and programs that talk over networks. Go was shared with the world on 10 November 2009. Today it runs a big part of the cloud: Docker, Kubernetes, Terraform and Prometheus are all written in Go.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Go (often called Golang because its website was golang.org) is a simple, fast, compiled programming language with built in support for doing many things at the same time.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Big companies needed to build fast, reliable servers quickly, with large teams, and keep them easy to read for years. Older languages were either fast but complex (C++) or simple but slow (Python).</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>You write plain .go text files. The go command compiles them into one native program. A small runtime inside that program runs goroutines (very light threads) and cleans memory for you with a garbage collector.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a tiffin delivery service</div><p>Think of the dabbawalas of Mumbai. Thousands of lunch boxes move at the same time, each person does one simple job, they pass boxes along clear routes, and almost nothing gets lost. Go was designed for software that works like that: many small workers (goroutines) passing data along clear routes (channels), with simple rules everyone can follow.</p></div>
+<div class="note note-tip"><b>Remember</b><div>Go is the name of the language. Golang is only a nickname that helps web searches. Both mean the same thing.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Why people choose Go</h2>
+<div class="vt-talk" hidden>Teams pick Go for a few clear reasons. Programs compile in seconds, even big ones. The result is one file that runs without installing anything else, which makes containers tiny. The language is small, so a new team member can read anyone else’s code within weeks. Concurrency is part of the language, so a server can handle thousands of users at once. And the standard library already has a web server, JSON, testing, cryptography and more.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Strength</th><th>What it means for you</th><th>Real example</th></tr></thead><tbody><tr><td>Fast builds</td><td>Change, build and run in seconds</td><td>Large services rebuild in seconds instead of minutes</td></tr><tr><td>One static binary</td><td>Copy one file to a server or container</td><td>Docker images of a few megabytes</td></tr><tr><td>Small language</td><td>About 25 keywords, one way to format code (gofmt)</td><td>Code reviews focus on logic, not style</td></tr><tr><td>Built in concurrency</td><td>goroutines and channels in the language itself</td><td>Kubernetes watches thousands of objects at once</td></tr><tr><td>Big standard library</td><td>HTTP, JSON, crypto, testing included</td><td>A web API with no third party packages</td></tr><tr><td>Stable for years</td><td>Go 1 compatibility promise since 2012</td><td>Code from 2012 still builds today</td></tr></tbody></table></div>
+<div class="vs"><div class="vs-h">Go next to languages you may know</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Python</th><th>Java</th><th>C++</th><th>Go</th></tr></thead><tbody><tr><td>How it runs</td><td>Interpreted</td><td>JVM bytecode</td><td>Native</td><td>Native</td></tr><tr><td>Speed</td><td>Slower</td><td>Fast</td><td>Fastest</td><td>Fast</td></tr><tr><td>Memory cleanup</td><td>Garbage collector</td><td>Garbage collector</td><td>You manage it</td><td>Garbage collector</td></tr><tr><td>Concurrency</td><td>Threads with a lock (GIL), asyncio</td><td>Threads, virtual threads</td><td>Threads</td><td>Goroutines and channels</td></tr><tr><td>Deploy</td><td>Python plus packages</td><td>A JVM plus jar</td><td>One binary</td><td>One binary</td></tr><tr><td>Learning curve</td><td>Gentle</td><td>Medium</td><td>Steep</td><td>Gentle</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Go sits between Python and C++: much faster than Python, much simpler than C++.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Your first Go program, line by line</h2>
+<div class="vt-talk" hidden>Every Go program starts the same way. The first line says which package this file belongs to. A program you can run always lives in package main. Then come the imports, the other packages this file uses. Then a function called main. When you run the program, Go calls main, and when main returns, the program ends. Press Step line by line under the program to watch Go run it.</div>
+<div class="go-run" data-k="hello"><div class="pl-h"><span>hello.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	name := &quot;Asha&quot;</span>
+<span class="ln">	fmt.Println(&quot;Hello,&quot;, name)</span>
+<span class="ln">	fmt.Println(&quot;Go is&quot;, 2009-2007, &quot;years younger than its idea&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> Every Go file starts with its package. A runnable program is always package main.</li><li><b>Line 3</b> Bring in the fmt package from the standard library. fmt formats and prints text.</li><li><b>Line 5</b> main is where the program starts. It takes no arguments and returns nothing.</li><li><b>Line 6</b> A short variable declaration. := makes a new variable and Go works out its type (string) from the value.</li><li><b>Line 7</b> Println prints its values with spaces between them and a new line at the end.</li><li><b>Line 8</b> Go works out 2009 minus 2007 before printing.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Hello, Asha
+Go is 2 years younger than its idea</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;Hello, Asha\nGo is 2 years younger than its idea\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-intro/hello.go" download>Download hello.go</a><span>Run it with <code>go run hello.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Go is strict in a helpful way: if you import a package and never use it, or create a variable and never use it, the program does not compile. This keeps code clean.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="build" data-l="build" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>How Go turns code into a program</h2>
+<div class="vt-talk" hidden>Go is a compiled language. Before anything runs, the go command reads your code, checks it, and turns it into machine code for your processor. Then it joins your code, the packages you use and a small runtime into one file. You can even build a Windows program on a Mac by setting two variables, GOOS and GOARCH. This is called cross compiling.</div>
+<div class="cvz" data-viz="gobuild"></div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ go run hello.go          # compile to a temporary file and run it at once
+Hello, Asha
+$ go build -o hello .      # make a program file called hello
+$ ./hello
+Hello, Asha
+$ GOOS=windows GOARCH=amd64 go build -o hello.exe .   # a Windows program, built anywhere</pre></div>
+<div class="walk"><div class="walk-h"><span>What the go command does on go build</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Finds every .go file of the package and every package they import.</li><li>Parses the text into a syntax tree and reports syntax errors.</li><li>Type checks: types, unused imports and unused variables.</li><li>Compiles each package to machine code and caches it.</li><li>Links everything with the runtime into one executable file.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Where Go is used</h2>
+<div class="vt-talk" hidden>You use Go software every day without knowing it. Docker, which packs apps into containers, is written in Go. Kubernetes, which runs those containers across thousands of machines, is written in Go. Terraform builds cloud infrastructure from text files and Prometheus collects metrics from servers. All in Go. Companies such as Google, Uber, Cloudflare, Twitch, PayPal and many Indian startups use Go for APIs, payment systems, chat servers and command line tools.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Area</th><th>Famous Go projects</th><th>Why Go fits</th></tr></thead><tbody><tr><td>Containers and cloud</td><td>Docker, Kubernetes, containerd, etcd</td><td>Single binaries, concurrency, fast startup</td></tr><tr><td>Infrastructure as code</td><td>Terraform, Pulumi engine, Packer</td><td>Cross platform command line tools</td></tr><tr><td>Monitoring</td><td>Prometheus, Grafana backend, Jaeger</td><td>Handles many connections at once</td></tr><tr><td>Web APIs and microservices</td><td>Payment, ride and chat backends</td><td>net/http and gRPC, low memory</td></tr><tr><td>Command line tools</td><td>GitHub CLI (gh), Hugo, kubectl</td><td>One file per platform</td></tr><tr><td>Databases</td><td>CockroachDB, InfluxDB, Vitess</td><td>Speed with safe memory</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Go is not the best pick for everything. Phone apps, browser front ends, data science notebooks and hard real time systems are usually built with other languages.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versions" data-l="versions" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Versions and the Go 1 promise</h2>
+<div class="vt-talk" hidden>Go 1.0 came out on 28 March 2012 with a promise: code written for Go 1 keeps compiling with every later Go 1 release. Since then a new release comes out every six months, in February and August. Go 1.18 in March 2022 added generics. Go 1.26 came in February 2026 and Go 1.27 on 19 August 2026, with generic methods and a new JSON engine. Each release gets security fixes until two newer releases are out, so you should stay on one of the two newest.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Version</th><th>When</th><th>Big change</th></tr></thead><tbody><tr><td>Go 1.0</td><td>March 2012</td><td>The Go 1 compatibility promise</td></tr><tr><td>Go 1.11 and 1.13</td><td>2018 and 2019</td><td>Modules (go.mod) replace GOPATH</td></tr><tr><td>Go 1.18</td><td>March 2022</td><td>Generics (type parameters)</td></tr><tr><td>Go 1.22</td><td>February 2024</td><td>Each loop iteration gets its own variable, range over int, better HTTP routing</td></tr><tr><td>Go 1.23</td><td>August 2024</td><td>Range over functions (iterators)</td></tr><tr><td>Go 1.26</td><td>February 2026</td><td>Green Tea garbage collector on by default, new(expr), errors.AsType</td></tr><tr><td>Go 1.27</td><td>August 2026</td><td>Generic methods, encoding/json/v2, new uuid package</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: why the compatibility promise matters</summary><div class="deep-b"><p>A bank cannot rewrite a million lines of code every year. Because of the Go 1 promise, teams upgrade Go by changing one line in go.mod and running their tests. The go.mod file also records which Go version the code was written for, and since Go 1.21 the go command can download that toolchain for you automatically (GOTOOLCHAIN).</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Here is the whole road. A beginner writes small programs with variables, loops and functions. An intermediate developer uses slices, maps, structs, interfaces and errors well. A professional builds web services and tools with goroutines, tests and profiling. An expert understands the scheduler, the garbage collector and the memory model, and designs systems that run for years.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Go is a language for writing fast programs. You write text files and the go command turns them into a program.</p></div><div class="ld-p" data-ld="college" hidden><p>Variables, types, loops, functions, slices, maps, structs and errors. Small command line programs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Interfaces, generics, goroutines, channels, context, testing, HTTP services and modules.</p></div><div class="ld-p" data-ld="research" hidden><p>The scheduler, the garbage collector, escape analysis, the memory model, profiling and large system design.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write and run small Go programs.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build tested web services and tools.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design and tune large Go systems.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Your own hello</b></div><div class="go-task-t"><p>Change the program so that it prints exactly the two lines shown below. Use a variable called <code>city</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>Hello from Chennai
+Go was born in 2009</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	city := &quot;Pune&quot;</span>
+<span class="ln">	fmt.Println(&quot;Hello from&quot;, city)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Change the value of city, then add one more Println line.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	city := &quot;Chennai&quot;</span>
+<span class="ln">	fmt.Println(&quot;Hello from&quot;, city)</span>
+<span class="ln">	fmt.Println(&quot;Go was born in&quot;, 2009)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Go</b> was designed at Google in 2007 by Griesemer, Pike and Thompson and released on 10 November 2009.</li><li><b>Why</b>: fast builds, one binary, a small language, built in concurrency and a big standard library.</li><li><b>A program</b> is package main with a func main. Unused imports and variables are errors.</li><li><b>go build</b> parses, type checks, compiles and links into one native file. GOOS and GOARCH cross compile.</li><li><b>Releases</b> come every six months. Go 1.27 (August 2026) is current, and the Go 1 promise keeps old code working.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: install Go on your computer and set up VS Code.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-intro", "topic": "go-intro", "subject": "golang", "title": "What Go is and why it is used", "codes": {}, "quiz": [{"lv": "e", "q": "Which company created Go?", "o": ["Microsoft", "Google", "Apple", "Meta"], "a": 1, "hint": "Search engine.", "why": "Go was designed at Google in 2007."}, {"lv": "e", "q": "Which package must a runnable Go program be in?", "o": ["package run", "package main", "package app", "package start"], "a": 1, "hint": "Same name as the starting function.", "why": "Runnable programs are package main with func main."}, {"lv": "e", "q": "What does fmt.Println do?", "o": ["Reads a line", "Prints values with spaces and a new line", "Formats a disk", "Opens a file"], "a": 1, "hint": "ln means line.", "why": "It prints its values separated by spaces and ends the line."}, {"lv": "e", "q": "Which famous tool is written in Go?", "o": ["Microsoft Word", "Docker", "Photoshop", "Excel"], "a": 1, "hint": "Containers.", "why": "Docker, Kubernetes and Terraform are written in Go."}, {"lv": "m", "q": "What happens if you import a package and never use it?", "o": ["A warning only", "The program does not compile", "It is ignored", "It runs slower"], "a": 1, "hint": "Go is strict.", "why": "Unused imports and unused local variables are compile errors."}, {"lv": "m", "q": "What does go build produce?", "o": ["A .class file", "One native executable file", "A Python script", "A zip of sources"], "a": 1, "hint": "Single file.", "why": "It links your code, packages and the runtime into one executable."}, {"lv": "m", "q": "Which two settings make go build target another computer?", "o": ["GOPATH and GOROOT", "GOOS and GOARCH", "GOPROXY and GOSUMDB", "CGO and GOAMD64"], "a": 1, "hint": "Operating system and architecture.", "why": "GOOS=windows GOARCH=amd64 go build makes a Windows program."}, {"lv": "m", "q": "How often does Go release a new major version?", "o": ["Every month", "Every six months", "Every five years", "Never"], "a": 1, "hint": "February and August.", "why": "Two releases a year."}, {"lv": "h", "q": "Which release added generics?", "o": ["Go 1.0", "Go 1.11", "Go 1.18", "Go 1.27"], "a": 2, "hint": "March 2022.", "why": "Type parameters arrived in Go 1.18."}, {"lv": "h", "q": "What does the Go 1 compatibility promise say?", "o": ["Go never changes", "Code written for Go 1 keeps compiling with later Go 1 releases", "Old versions are supported forever", "Only Google may change Go"], "a": 1, "hint": "Upgrades should not break code.", "why": "Programs keep building as Go 1.x moves forward."}, {"lv": "h", "q": "How long is a Go release supported with security fixes?", "o": ["One month", "Until two newer major releases exist", "Ten years", "Forever"], "a": 1, "hint": "Stay on the two newest.", "why": "Only the two newest major releases get fixes."}, {"lv": "x", "q": "Interview: why are Go programs easy to deploy in containers?", "o": ["They need the JVM", "They compile to one static binary with the runtime inside, so the image can be tiny", "They are interpreted", "They need Python"], "a": 1, "hint": "What goes inside the image.", "why": "A Go binary can run in a scratch or distroless image with nothing else installed."}], "calc": [{"lv": "e", "q": "Go was designed in 2007 and released in 2009. How many years apart?", "ans": "2", "hint": "Subtract.", "steps": ["2009 minus 2007.", "The design started two years before release.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "Go 1.0 came out in 2012 and Go 1.27 in 2026. How many years passed?", "ans": "14", "hint": "Subtract.", "steps": ["2026 minus 2012.", "Fourteen years.", "<span class=\"eq\">14<\/span>"]}, {"lv": "m", "q": "Two releases come out every year. How many major releases come out in 7 years?", "ans": "14", "hint": "Two per year.", "steps": ["Two releases a year.", "2 times 7.", "<span class=\"eq\">14<\/span>"]}, {"lv": "m", "q": "Go 1.27 came out in August 2026. Only the two newest major releases get fixes. If Go 1.28 comes in February 2027, which is the oldest supported release then? Give the minor number.", "ans": "27", "hint": "The two newest are 1.28 and 1.27.", "steps": ["Newest: 1.28.", "Second newest: 1.27.", "<span class=\"eq\">1.27, so 27<\/span>"]}, {"lv": "h", "q": "A Go binary is 9 MB. A Python image needs 120 MB of runtime plus 9 MB of code. How many times smaller is the Go image? Give 1 decimal.", "ans": "14.3", "hint": "Python total over Go.", "steps": ["Python image: 120 + 9 = 129 MB.", "129 / 9 = 14.33.", "<span class=\"eq\">about 14.3 times smaller<\/span>"], "tol": 0.05}, {"lv": "h", "q": "A build takes 3 seconds and a team builds 400 times a day. How many minutes of building is that?", "ans": "20", "hint": "Seconds over 60.", "steps": ["400 times 3 = 1200 seconds.", "1200 / 60.", "<span class=\"eq\">20 minutes<\/span>"]}], "assign": [], "must": [["Origin", "Designed at Google in 2007 by Robert Griesemer, Rob Pike and Ken Thompson, open sourced 10 November 2009, Go 1.0 on 28 March 2012."], ["Program shape", "package main, imports, func main. Unused imports and unused local variables do not compile."], ["Build", "go run compiles and runs, go build makes one native executable, GOOS and GOARCH cross compile."], ["Why Go", "Fast builds, one static binary, small language, goroutines and channels, big standard library, Go 1 promise."], ["Releases", "Every six months (February and August). Go 1.18 generics, Go 1.26 Green Tea GC, Go 1.27 generic methods and encoding/json/v2."]], "summary": "<p>Go is a small, fast, compiled language from Google built for servers, tools and the cloud. A program is package main with func main, and go build turns it into one file you can copy anywhere.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -78,7 +78,7 @@ window.CATALOG = {
       categories: [
         { id: 'languages', title: 'Programming Languages', icon: 'code', color: '#3b5bdb',
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
-          subjects: ['python', 'java', 'javascript'] },
+          subjects: ['python', 'java', 'javascript', 'golang'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
           blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG and security testing.',
           subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing'] },
@@ -454,6 +454,31 @@ window.CATALOG = {
       ],
       /* Advanced steps 1 to 6 come from tools/python-build, step 7 (How Python Works) from tools/py-build, step 8 (exam practice) from tools/python-build again */
       modules: pyCoreModules().concat(pyAdvModules().filter(m => m.step < 7), pyModules(), pyAdvModules().filter(m => m.step >= 7), pyWebModules(), sheetModule('python'), iqModule('python'))
+    },
+    {
+      id: 'golang',
+      title: 'Go Programming',
+      emoji: '🐹',
+      color: '#00add8',
+      layout: 'path',
+      blurb: 'Complete Go (Golang) in six sections: install Go on Windows, macOS and Linux and learn the language, slices, maps, structs, interfaces, errors and generics, goroutines, channels and context, the standard library, testing and tools, HTTP servers, REST APIs, databases, gRPC, Docker and the cloud, and the runtime, performance and interview preparation.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real things around you, and then goes all the way to the level of a professional Go engineer. Step by step animations start empty and fill in as you press Step, and they take your own input. Every Go program was run with the real Go 1.27 toolchain when the page was built, shows its real output, can be stepped through line by line, opened in the Code Playground next to the lesson and downloaded as a .go file. Facts about Go releases are checked against go.dev up to December 2026.',
+      tags: ['Install and setup', 'Types', 'Slices and maps', 'Structs', 'Interfaces', 'Errors', 'Generics', 'Iterators', 'Goroutines', 'Channels', 'Context', 'Testing', 'Fuzzing', 'net/http', 'REST', 'gRPC', 'Docker', 'Runtime and GC', 'Interviews'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What Go is and why it is used, installing Go on Windows, macOS and Linux, variables and types, control flow, functions, packages and modules.',
+          intro: 'Start here, even if you have never written a program. You install Go, write and run your first program, and learn the building blocks every Go file uses.' },
+        { id: 'data', title: 'Data, types and errors', blurb: 'Arrays and slices, maps, strings and runes, structs and methods, pointers, interfaces, errors and panics, generics and iterators.',
+          intro: 'Learn how Go stores and shapes data, how types work together through interfaces, how Go handles errors without exceptions, and how generics and iterators keep code short and safe.' },
+        { id: 'conc', title: 'Concurrency', blurb: 'Goroutines, channels, select, the sync package and atomics, context for cancellation, concurrency patterns, the race detector and the memory model.',
+          intro: 'Concurrency is what made Go famous. Learn to run many things at once safely, with goroutines and channels, and to find and fix races, deadlocks and leaks.' },
+        { id: 'std', title: 'Standard library and tools', blurb: 'fmt, io, bufio and files, JSON, time, testing with table tests and benchmarks, fuzzing, and the Go tools from gofmt to pprof.',
+          intro: 'Go ships with a large standard library and a full set of tools. Learn the packages you use every day and how professionals test, check and profile Go code.' },
+        { id: 'web', title: 'Building real systems', blurb: 'HTTP servers and routing, REST APIs with JSON, databases with database/sql, gRPC and protocol buffers, command line tools and logging, Docker and cloud deployment.',
+          intro: 'Build the kind of software Go is used for at work: web services, APIs, database backed apps, command line tools and containers that run in the cloud.' },
+        { id: 'pro', title: 'Under the hood and career', blurb: 'The scheduler and garbage collector, performance and profiling, idiomatic design and project layout, secure Go, and interview preparation with careers.',
+          intro: 'Understand how Go really runs your code, make it fast, design it the Go way, keep it secure, and prepare for Go interviews.' }
+      ],
+      modules: goFoundModules().concat(goDataModules(), goConcModules(), goStdModules(), goWebModules(), goProModules(), sheetModule('golang'), iqModule('golang'))
     },
     {
       id: 'ml-maths',
@@ -13844,3 +13869,45 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/go-build/build.py */
+function goDataModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/go-build/build.py */
+function goConcModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/go-build/build.py */
+function goStdModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/go-build/build.py */
+function goWebModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/go-build/build.py */
+function goProModules() { return []; }
+
+/* ===== go-found-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goFoundModules() {
+  return [
+    { id: "go-f1", title: "Meet Go", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What Go is, why teams use it, and how to install it on your computer.", topics: [
+      { id: "go-intro", title: "What Go is and why it is used", emoji: "1.1", page: "content/golang/go-intro.html",
+        summary: "What Go is, why teams use it, your first program and how go build works.",
+        keywords: ["Go", "Golang", "go build", "static binary", "Go 1.27"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What Go is", emoji: "", group: "Lesson", keywords: ["Go", "Golang", "Google", "Rob Pike", "Ken Thompson", "Robert Griesemer", "compiled language"] },
+        { id: "why", title: "Why people choose Go", emoji: "", group: "Lesson", keywords: ["why Go", "fast compile", "static binary", "concurrency", "standard library", "Go vs Python", "Go vs Java"] },
+        { id: "first", title: "Your first Go program, line by line", emoji: "", group: "Lesson", keywords: ["hello world", "package main", "import", "func main", "fmt.Println", "short variable declaration"] },
+        { id: "build", title: "How Go turns code into a program", emoji: "", group: "Lesson", keywords: ["go build", "go run", "compile", "link", "cross compile", "GOOS", "GOARCH", "static binary"] },
+        { id: "where", title: "Where Go is used", emoji: "", group: "Lesson", keywords: ["Docker", "Kubernetes", "Terraform", "Prometheus", "microservices", "cloud native", "CLI tools"] },
+        { id: "versions", title: "Versions and the Go 1 promise", emoji: "", group: "Lesson", keywords: ["Go 1", "compatibility promise", "release cycle", "Go 1.18 generics", "Go 1.26", "Go 1.27", "GOTOOLCHAIN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["learning path", "beginner", "expert", "roadmap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-found-build ===== */

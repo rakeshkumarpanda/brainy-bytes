@@ -1,0 +1,51 @@
+/* ===== Go Programming subject (content/golang): program boxes, line by line viewer, practice tasks ===== */
+:root{--gog:#00add8; --gog-soft:#e3f6fb; --gog-hl:#fff3b0; --gog-hl-ink:#3d3000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gog:#4fd1ef; --gog-soft:#0d3240; --gog-hl:#5a4b00; --gog-hl-ink:#fff6c7}}
+:root[data-theme="dark"]{--gog:#4fd1ef; --gog-soft:#0d3240; --gog-hl:#5a4b00; --gog-hl-ink:#fff6c7}
+
+.gop .go-run{border:1px solid var(--cv-line); border-radius:12px; overflow:hidden; margin:12px 0 16px; background:var(--surface)}
+.gop .go-run .pl-h{display:flex; justify-content:space-between; gap:8px; background:var(--gog-soft); color:var(--gog); font-weight:800; padding:6px 12px; font-size:14px}
+.gop .go-run .pl-h small{font-family:"JetBrains Mono", monospace; font-weight:700; opacity:.85}
+.gop .go-src{margin:0; padding:8px 0; font:500 13px/1.6 "JetBrains Mono", monospace; overflow-x:auto; white-space:pre; counter-reset:goln; background:var(--surface)}
+.gop .go-src .ln{display:inline-block; min-width:100%; padding-right:12px; box-sizing:border-box}
+.gop .go-src .ln::before{counter-increment:goln; content:counter(goln); display:inline-block; width:34px; margin-right:12px; text-align:right; color:var(--ink2); opacity:.7; user-select:none}
+.gop .go-src .ln.cur{background:var(--gog-hl); color:var(--gog-hl-ink)}
+.gop .go-src .ln.cur::before{content:"▶"; color:var(--gog-hl-ink); opacity:1}
+.gop .go-run .pl-notes{margin:0; padding:8px 14px 8px 34px; border-top:1px solid var(--line); font-size:14px; line-height:1.5; background:var(--surface2)}
+.gop .go-run .pl-notes li{margin:2px 0}
+.gop .go-out, .gop .go-in, .gop .go-want{border-top:1px solid var(--line); padding:6px 12px 8px}
+.gop .go-out>b, .gop .go-in>b, .gop .go-want>b{font-size:13px; color:var(--ink2)}
+.gop .go-out pre, .gop .go-in pre, .gop .go-want pre{margin:4px 0 0; font:500 13px/1.5 "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-word}
+.gop .go-nostep{margin:0; padding:6px 12px; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink2)}
+.gop .go-run .py-dlrow{margin:0; padding:6px 12px 8px; border-top:1px solid var(--line)}
+.gop .go-run .py-local{margin:6px 12px}
+.gop .go-run .psd-tryrow{padding:0 12px 4px}
+
+/* line by line viewer (assets/gostep.js) */
+.gop .gs-bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 12px; border-top:1px solid var(--line)}
+.gop .gs-bar button{border:1px solid var(--cv-line); background:var(--surface2); color:var(--ink); border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer}
+.gop .gs-bar button.main{background:var(--gog); border-color:var(--gog); color:#fff}
+:root[data-theme="dark"] .gop .gs-bar button.main{color:#062530}
+.gop .gs-bar button:disabled{opacity:.45; cursor:default}
+.gop .gs-bar .gs-pos{font-size:13px; font-weight:700; color:var(--ink2)}
+.gop .gs-view{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; padding:0 12px 10px}
+@media (max-width:640px){.gop .gs-view{grid-template-columns:1fr}}
+.gop .gs-box{border:1px solid var(--line); border-radius:10px; background:var(--surface2); padding:6px 10px; min-width:0}
+.gop .gs-box>b{display:block; font-size:12.5px; color:var(--ink2); margin-bottom:4px}
+.gop .gs-box table{width:100%; border-collapse:collapse; font:500 12.5px/1.45 "JetBrains Mono", monospace}
+.gop .gs-box td{padding:2px 4px; border-top:1px solid var(--line); vertical-align:top; word-break:break-word}
+.gop .gs-box td:first-child{font-weight:800; white-space:nowrap; width:1%}
+.gop .gs-box tr.new td, .gop .gs-box tr.chg td{background:var(--gog-hl); color:var(--gog-hl-ink)}
+.gop .gs-box pre{margin:0; font:500 12.5px/1.45 "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-word; max-height:180px; overflow:auto}
+.gop .gs-say{grid-column:1 / -1; font-size:14.5px; line-height:1.5; padding:6px 10px; border-radius:10px; background:var(--gog-soft)}
+.gop .gs-stack{font:600 12.5px/1.5 "JetBrains Mono", monospace}
+
+/* practice tasks */
+.gop .go-task{border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin:14px 0; background:var(--surface)}
+.gop .go-task-h{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.gop .go-lv{font-size:12px; font-weight:800; border-radius:999px; padding:2px 10px; background:var(--surface2)}
+.gop .go-lv-e{color:#15803d} .gop .go-lv-m{color:#b45309} .gop .go-lv-h{color:#b91c1c}
+.gop .go-task-t{margin:6px 0}
+.gop .go-task .go-want{border:1px dashed var(--line); border-radius:10px; margin:6px 0}
+.gop .go-sol summary{cursor:pointer; font-weight:800; color:var(--gog); margin:6px 0}
+.gop .go-hint{font-size:14.5px; margin:6px 0}
