@@ -1069,3 +1069,55 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Data 2.1: vars belong to one thread, props are shared by every thread ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmgroovy', {
+    title: 'vars or props: who can see the value',
+    sub: 'Every thread runs the Groovy line count = count + 1 once per loop. Choose where the count is kept and watch each step.',
+    W: 660, H: 330,
+    params: [
+      { k: 'threads', label: 'Threads', type: 'range', v: 3, min: 1, max: 4, step: 1 },
+      { k: 'loops', label: 'Loops per thread', type: 'range', v: 2, min: 1, max: 4, step: 1 },
+      { k: 'store', label: 'Keep the count in', type: 'select', v: 'vars', opts: [['vars', 'vars (one copy per thread)'], ['props', 'props (one copy for all threads)']] }
+    ],
+    tips: [{ t: 'vars: each thread counts only its own loops.', set: { store: 'vars' }, play: true }, { t: 'props: one shared count for everybody.', set: { store: 'props' }, play: true }, { t: 'One thread: vars and props give the same number.', set: { threads: 1, store: 'props' }, play: true }],
+    frames(p) {
+      const n = p.threads, L = p.loops, own = Array(n).fill(0);
+      let shared = 0;
+      const line = p.store === 'vars'
+        ? 'vars.put("count", ((vars.get("count") ?: "0") as int) + 1 + "")'
+        : 'props.put("count", ((props.get("count") ?: "0") as int) + 1 + "")';
+      const fr = [{ act: -1, own: own.slice(), shared, line, say: `${n} thread${n > 1 ? 's' : ''} will each run ${L} loop${L > 1 ? 's' : ''}. The count starts empty.` }];
+      for (let l = 1; l <= L; l++) for (let t = 0; t < n; t++) {
+        if (p.store === 'vars') own[t]++; else shared++;
+        const v = p.store === 'vars' ? own[t] : shared;
+        fr.push({ act: t, own: own.slice(), shared, line, say: `Thread ${t + 1}, loop ${l}: it reads count from ${p.store}, adds 1 and saves <b>${v}</b>. ${p.store === 'vars' ? 'No other thread can see this copy.' : 'Every thread reads and writes this same copy.'}` });
+      }
+      const tot = n * L;
+      fr.push({ act: -1, own: own.slice(), shared, line, end: true, say: p.store === 'vars'
+        ? `Each thread ends with count = ${L}, its own loops only. Use vars for things that belong to one user: a token, a cart id, a csrf.`
+        : `The shared count ends at ${tot}, the total of all threads. Use props for things every user needs, like a value made once in a setUp Thread Group. Many threads writing the same property at once can clash, so write props rarely.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.own.length, bw = Math.min(130, (z.W - 40) / n - 14);
+      D.text(z.g, f.line, 20, 22, { s: 11, mono: true, c: c.ink2 });
+      f.own.forEach((v, t) => {
+        const x = 20 + t * (bw + 14), y = 42, on = f.act === t;
+        MLZ.rr(z.g, x, y, bw, 96, 10, { fill: CYP.tint(z, on ? 'orange' : 'blue', on ? 0.35 : 0.18), stroke: c.line });
+        D.text(z.g, `Thread ${t + 1}`, x + 10, y + 22, { s: 13, b: true, c: c.ink });
+        D.text(z.g, 'vars.count', x + 10, y + 50, { s: 11.5, mono: true, c: c.ink2 });
+        D.text(z.g, f.line.startsWith('vars') ? String(v || 'empty') : 'not used', x + 10, y + 76, { s: 15, b: true, c: c.ink });
+        if (on && f.line.startsWith('props')) D.arrow(z.g, x + bw / 2, y + 98, x + bw / 2, 186, c.line, 2);
+      });
+      const py = 190;
+      MLZ.rr(z.g, 20, py, z.W - 40, 60, 10, { fill: CYP.tint(z, 'purple', f.line.startsWith('props') ? 0.3 : 0.12), stroke: c.line });
+      D.text(z.g, 'props.count (one copy shared by the whole JMeter process)', 32, py + 24, { s: 12, b: true, c: c.ink });
+      D.text(z.g, f.line.startsWith('props') ? String(f.shared || 'empty') : 'not used', 32, py + 48, { s: 15, b: true, c: c.ink });
+      if (f.end) banner(z, z.H - 36, f.line.startsWith('vars') ? 'vars: one private copy per thread' : 'props: one copy that every thread shares', true);
+    }
+  });
+})();

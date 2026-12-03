@@ -14244,6 +14244,26 @@ function jmDataModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-d2", title: "Scripting and other protocols", emoji: "2", step: 2, part: "data", level: "Data and scripting", blurb: "Script with Groovy, test REST APIs with JSON and auth, and test a database with JDBC.", topics: [
+      { id: "jm-groovy", title: "Groovy scripting with JSR223", emoji: "2.1", page: "content/jmeter/jm-groovy.html",
+        summary: "Add small, fast Groovy scripts where built in elements are not enough.",
+        keywords: ["Groovy", "JSR223", "vars", "props", "JsonSlurper"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why JMeter needs a little code", emoji: "", group: "Lesson", keywords: ["JSR223", "Groovy", "BeanShell", "script", "compiled"] },
+        { id: "objects", title: "The ready made objects in every script", emoji: "", group: "Lesson", keywords: ["vars", "props", "log", "ctx", "prev", "sampler", "args", "SampleResult", "AssertionResult"] },
+        { id: "real", title: "A real run: Groovy in every place", emoji: "", group: "Lesson", keywords: ["JsonSlurper", "setUp thread group", "setIgnore", "__groovy", "JSR223 Assertion", "Parameters"] },
+        { id: "cache", title: "Fast scripts: cache and no ${} inside", emoji: "", group: "Lesson", keywords: ["Cache compiled script", "inline variables", "compile cost", "jsr223.compiled_scripts_cache_size", "groovy.use.classvalue"] },
+        { id: "recipes", title: "Handy Groovy recipes", emoji: "", group: "Lesson", keywords: ["recipes", "JsonOutput", "Base64", "setStopThread", "closure", "Elvis operator"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
