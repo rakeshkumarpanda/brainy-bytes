@@ -107,6 +107,7 @@ export default function () {
   http.get('http://localhost:3333/api/slow?ms=400');           ## every answer is too slow
 }
 """, fail=True, exit=99, cut='summary', expect='p(95)<300')}
+<p>In this real run the test was planned for 30 seconds but stopped after about 4 seconds, with 10 iterations cut off mid way. The last line of the output says why: at least one threshold has abortOnFail enabled.</p>
 ''', kw=['abortOnFail', 'delayAbortEval', 'stop test early', 'threshold evaluation interval'])
 
 K.lesson('slo', 'Writing good thresholds', f'''
