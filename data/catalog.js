@@ -14404,6 +14404,22 @@ function rsAppsModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-serde", title: "serde: JSON, TOML and CSV", emoji: "4.2", page: "content/rust/rs-serde.html",
+        summary: "serde derive, JSON, attributes, errors, TOML and CSV.",
+        keywords: ["serde", "JSON", "TOML", "CSV", "Serialize", "Deserialize"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Turning data into text and back", emoji: "", group: "Lesson", keywords: ["serde", "serialization", "deserialization", "JSON", "serde_json", "Serialize", "Deserialize", "Mars Climate Orbiter"] },
+        { id: "attrs", title: "Shaping the data with attributes", emoji: "", group: "Lesson", keywords: ["rename_all", "camelCase", "rename", "default", "skip_serializing_if", "deny_unknown_fields", "Option"] },
+        { id: "errors", title: "When the data is wrong", emoji: "", group: "Lesson", keywords: ["serde error", "missing field", "invalid type", "unknown field", "Value", "json!", "untyped JSON"] },
+        { id: "formats", title: "Enums, TOML and CSV", emoji: "", group: "Lesson", keywords: ["tagged enum", "TOML", "toml", "CSV", "csv", "bincode", "YAML", "formats"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

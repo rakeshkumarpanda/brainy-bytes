@@ -1877,3 +1877,81 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.2  serde reading JSON into a struct, field by field
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const FIELDS = [['name', 'String'], ['age', 'u8'], ['email', 'Option<String>'], ['tags', 'Vec<String>']];
+  trace('rsserde', {
+    title: 'serde reads JSON into a struct',
+    sub: 'Edit the JSON. serde walks the fields of struct User, checks each type, uses None for a missing Option, and either fills a missing Vec from Default or stops with an error. Try a wrong type, a missing field and an extra field.',
+    W: 660, H: 400,
+    params: [
+      { k: 'json', label: 'JSON text', type: 'area', v: '{"name": "Asha", "age": 12, "tags": ["chess"]}' },
+      { k: 'dflt', label: '#[serde(default)] on tags', type: 'check', v: true },
+      { k: 'deny', label: '#[serde(deny_unknown_fields)] on User', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A normal user, email missing so it becomes None.', set: { json: '{"name": "Asha", "age": 12, "tags": ["chess"]}', dflt: true, deny: false }, play: true },
+      { t: 'Age sent as text.', set: { json: '{"name": "Ravi", "age": "twelve"}', dflt: true, deny: false }, play: true },
+      { t: 'Age too big for a u8.', set: { json: '{"name": "Ravi", "age": 300}', dflt: true, deny: false }, play: true },
+      { t: 'An extra field with deny_unknown_fields on.', set: { json: '{"name": "Meera", "age": 11, "colour": "red"}', dflt: true, deny: true }, play: true }
+    ],
+    frames(p) {
+      const dflt = p.dflt === true || p.dflt === 'true', deny = p.deny === true || p.deny === 'true';
+      const val = {}, fr = [];
+      let obj;
+      try { obj = JSON.parse(String(p.json)); } catch (e) { return [{ val, say: 'serde_json first reads the text as JSON.' }, { val, end: true, ok: false, err: 'not valid JSON', say: `error: the text is not valid JSON (${String(e.message).slice(0, 80)}). serde_json reports the line and column, and nothing is built.` }]; }
+      if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) return [{ val, end: true, ok: false, err: 'invalid type', say: 'error: invalid type, expected struct User. The JSON must be an object in curly braces.' }];
+      fr.push({ val: {}, say: 'The JSON is valid. Now serde fills struct User one field at a time.' });
+      const fail = (k, msg) => { fr.push({ val: { ...val }, hot: k, bad: true, end: true, ok: false, err: msg, say: `error: ${msg}. from_str returns Err, so bad data never reaches the rest of the program.` }); return fr; };
+      const keys = Object.keys(obj);
+      for (const [k, ty] of FIELDS) {
+        const has = k in obj, v = obj[k];
+        if (k === 'name') {
+          if (!has) return fail(k, 'missing field `name`');
+          if (typeof v !== 'string') return fail(k, `invalid type: ${JSON.stringify(v)}, expected a string`);
+          val[k] = JSON.stringify(v); fr.push({ val: { ...val }, hot: k, say: `name: a JSON string fits a String. name = ${val[k]}.` });
+        } else if (k === 'age') {
+          if (!has) return fail(k, 'missing field `age`');
+          if (typeof v !== 'number' || !Number.isInteger(v)) return fail(k, `invalid type: ${typeof v === 'string' ? 'string ' + JSON.stringify(v) : JSON.stringify(v)}, expected u8`);
+          if (v < 0 || v > 255) return fail(k, `invalid value: integer \`${v}\`, expected u8`);
+          val[k] = String(v); fr.push({ val: { ...val }, hot: k, say: `age: ${v} is a whole number from 0 to 255, so it fits a u8.` });
+        } else if (k === 'email') {
+          if (!has || v === null) { val[k] = 'None'; fr.push({ val: { ...val }, hot: k, say: `email: ${has ? 'null' : 'not in the JSON'}. An Option field becomes None, no error.` }); }
+          else if (typeof v !== 'string') return fail(k, `invalid type: ${JSON.stringify(v)}, expected a string`);
+          else { val[k] = `Some(${JSON.stringify(v)})`; fr.push({ val: { ...val }, hot: k, say: `email: a string, so Some(${JSON.stringify(v)}).` }); }
+        } else {
+          if (!has) {
+            if (!dflt) return fail(k, 'missing field `tags`');
+            val[k] = '[]'; fr.push({ val: { ...val }, hot: k, say: 'tags: missing, but #[serde(default)] fills it with Vec::default(), an empty list.' });
+          } else if (!Array.isArray(v) || v.some(x => typeof x !== 'string')) return fail(k, `invalid type for tags, expected a sequence of strings`);
+          else { val[k] = JSON.stringify(v); fr.push({ val: { ...val }, hot: k, say: `tags: a JSON array of ${v.length} string${v.length === 1 ? '' : 's'} becomes a Vec<String>.` }); }
+        }
+      }
+      const extra = keys.filter(k => !FIELDS.some(f => f[0] === k));
+      if (extra.length) {
+        if (deny) return fail(null, `unknown field \`${extra[0]}\`, expected one of \`name\`, \`age\`, \`email\`, \`tags\``);
+        fr.push({ val: { ...val }, say: `Extra field${extra.length > 1 ? 's' : ''} ${extra.join(', ')} ignored. That is serde’s default, turn on deny_unknown_fields to make it an error.` });
+      }
+      fr.push({ val: { ...val }, end: true, ok: true, say: 'Every field checked. from_str returns Ok(User { ... }).' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'struct User', 16, 26, { s: 12, b: true, mono: true, c: c.ink2 });
+      FIELDS.forEach(([k, ty], i) => {
+        const y = 38 + i * 60, v = f.val[k], hot = f.hot === k;
+        MLZ.rr(z.g, 16, y, 628, 48, 8, { fill: hot && f.bad ? CYP.tint(z, 'red', 0.3) : hot ? CYP.tint(z, 'yellow', 0.45) : v !== undefined ? CYP.tint(z, 'green', 0.2) : c.surf, stroke: c.ink2, w: 1 });
+        D.text(z.g, k, 30, y + 29, { s: 13, b: true, mono: true, c: c.ink });
+        D.text(z.g, ty, 120, y + 29, { s: 12, mono: true, c: c.ink2 });
+        const t = v === undefined ? 'waiting' : v;
+        D.text(z.g, t.length > 34 ? t.slice(0, 33) + '…' : t, 320, y + 29, { s: 12, mono: true, c: v === undefined ? c.ink2 : c.ink });
+      });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Ok(User)' : 'Err: ' + f.err.slice(0, 60), f.ok); face(z, z.W - 40, 22, 11, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
