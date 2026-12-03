@@ -1176,3 +1176,80 @@ const K6Z = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Results 11.2  Where the numbers go: one sample, many outputs
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const OUT = {
+    summary: ['end of test summary', 'aggregated once at the end: avg, p(95), rates', 'always on, --summary-mode compact or full'],
+    json: ['--out json=results.json', '{"metric":"http_req_duration","type":"Point","data":{"value":8.7,"tags":{...}}}', 'one JSON line per sample, every tag kept'],
+    csv: ['--out csv=results.csv', 'http_req_duration,1796329625,8.736,...,GET,...,200,...', 'one CSV row per sample, easy for spreadsheets'],
+    dashboard: ['K6_WEB_DASHBOARD=true', 'live charts on port 5665, HTML report with K6_WEB_DASHBOARD_EXPORT', 'built in, nothing to install'],
+    prometheus: ['-o experimental-prometheus-rw', 'k6_http_req_duration_p99, pushed every 5 s', 'Trends are aggregated before sending'],
+    cloud: ['k6 cloud run --local-execution', 'streamed to Grafana Cloud k6', 'test history, comparisons, sharing']
+  };
+  trace('k6pipe', {
+    title: 'One request, many places to keep the result',
+    sub: 'Every request makes samples: a metric name, a value, a time and tags. Pick an output and play to see what happens to one sample on its way out of k6.',
+    W: 660, H: 320,
+    params: [{ k: 'o', label: 'Output', type: 'select', v: 'json', opts: Object.keys(OUT).map(k => [k, k]) }, { k: 'ms', label: 'Response time of the sample (ms)', type: 'range', v: 9, min: 1, max: 900 }],
+    tips: [{ t: 'JSON keeps every sample with its tags.', set: { o: 'json' }, play: true }, { t: 'Prometheus gets aggregated numbers.', set: { o: 'prometheus' }, play: true }],
+    frames(p) {
+      const o = OUT[p.o];
+      return [
+        { k: 0, o, say: `A VU calls http.get(). k6 creates samples, for example http_req_duration = ${p.ms} ms with tags method GET, status 200, url, scenario default.` },
+        { k: 1, o, say: `Every sample goes to the metrics engine, which keeps running totals for the summary and checks thresholds.` },
+        { k: 2, o, fin: true, say: `The ${p.o} output: ${o[2]}.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, b = (x, y, w, h, t, s, col, on) => { MLZ.rr(g, x, y, w, h, 10, { fill: on ? CYP.tint(z, col, 0.22) : c.surf, stroke: c.line, w: 1.2 }); D.text(g, t, x + w / 2, y + 24, { a: 'center', s: 12.5, b: true, c: c.ink }); if (s) MLZ.wrap(g, s, x + 10, y + 44, w - 20, { s: 11, c: c.ink2 }); };
+      b(16, 30, 160, 90, 'VU request', `http_req_duration ${z.p.ms} ms + tags`, 'purple', true);
+      b(250, 30, 160, 90, 'metrics engine', 'totals, thresholds', 'purple', f.k >= 1);
+      b(484, 30, 160, 90, z.p.o, f.o[0], 'orange', f.k >= 2);
+      D.line(g, 178, 75, 248, 75, f.k >= 1 ? c.cv : c.line, 2); D.line(g, 412, 75, 482, 75, f.k >= 2 ? c.cv : c.line, 2);
+      if (f.fin) panel(z, 16, 150, z.W - 32, 110, 'what it looks like', f.o[1], 'orange');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Results 12.2  Splitting one test over several machines with execution segments
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  trace('k6dist', {
+    title: 'Split one test across several machines',
+    sub: 'One machine can only run so many VUs. The k6 Operator, or execution segments by hand, give each runner a slice of the same test. Pick the total VUs and the number of runners.',
+    W: 660, H: 300,
+    params: [{ k: 'vus', label: 'Total VUs', type: 'range', v: 1000, min: 100, max: 5000, step: 100 }, { k: 'n', label: 'Runners (parallelism)', type: 'range', v: 4, min: 1, max: 8 }],
+    tips: [{ t: 'Four runners share 1,000 VUs.', set: { vus: 1000, n: 4 }, play: true }, { t: 'Three runners: the slices are thirds.', set: { vus: 1000, n: 3 }, play: true }],
+    frames(p) {
+      const seg = [...Array(p.n)].map((_, i) => ({ from: i, to: i + 1, vus: Math.floor(p.vus * (i + 1) / p.n) - Math.floor(p.vus * i / p.n) }));
+      return [
+        { k: 0, seg, say: `One test asks for ${p.vus} VUs. With parallelism ${p.n}, the work is cut into ${p.n} equal segments.` },
+        { k: 1, seg, say: `Each runner gets its own --execution-segment, for example ${p.n > 1 ? `0:1/${p.n}` : '0:1'} for the first, and runs only that slice. The k6 Operator sets these for you.` },
+        { k: 2, seg, fin: true, say: `Runners get ${seg.map(s => s.vus).join(', ')} VUs. Together they make ${p.vus}. Each runner prints its own summary, so collect the results in one place such as Prometheus or Grafana Cloud k6.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, n = f.seg.length, W = z.W - 32, w = W / n;
+      MLZ.rr(g, 16, 20, W, 40, 8, { fill: CYP.tint(z, 'purple', 0.2), stroke: c.line, w: 1 });
+      D.text(g, `one test: ${z.p.vus} VUs`, z.W / 2, 45, { a: 'center', s: 13, b: true, c: c.ink });
+      if (f.k >= 1) f.seg.forEach((s, i) => {
+        const x = 16 + i * w;
+        D.line(g, x + w / 2, 62, x + w / 2, 92, c.cv, 1.6);
+        MLZ.rr(g, x + 4, 94, w - 8, 80, 8, { fill: CYP.tint(z, 'orange', 0.22), stroke: c.line, w: 1 });
+        D.text(g, `runner ${i + 1}`, x + w / 2, 116, { a: 'center', s: 12, b: true, c: c.ink });
+        const fm = v => v === 0 ? '0' : v === n ? '1' : `${v}/${n}`;
+        D.text(g, `${fm(s.from)}:${fm(s.to)}`, x + w / 2, 138, { a: 'center', s: 11, c: c.ink2, mono: true });
+        if (f.k >= 2) D.text(g, `${s.vus} VUs`, x + w / 2, 160, { a: 'center', s: 12, b: true, c: c.ink });
+      });
+      if (f.fin) panel(z, 16, 196, z.W - 32, 80, 'send every runner’s metrics to one store', 'each runner prints its own summary, so a shared output such as Prometheus, or Grafana Cloud k6, gives the whole picture', 'purple');
+    }
+  });
+})();

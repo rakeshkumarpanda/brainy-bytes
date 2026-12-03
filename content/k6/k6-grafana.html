@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafana with Prometheus, InfluxDB and OpenTelemetry · Performance Testing with k6</title>
+<meta name="description" content="k6 Grafana dashboard, Prometheus remote write, experimental-prometheus-rw, native histograms, dashboard 19665, InfluxDB output, OpenTelemetry output, docker compose">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=results">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=results" target="_top">Performance Testing with k6</a><span>›</span><span>Results and observability</span><span>›</span><span>Step 12: Observability and scale</span><span>›</span><span>Grafana stack</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 12 · Topic 1 of 2 · Advanced</div>
+    <h1>Grafana with Prometheus, InfluxDB and OpenTelemetry</h1>
+    <p class="lead">Stream k6 results to Prometheus, InfluxDB or OpenTelemetry and read them in Grafana next to server metrics: a local Docker Compose stack, the k6 Prometheus dashboard, Trend conversion and a checklist for reading a run.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-grafana" data-topic="cheatsheet" data-h="k6-grafana">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Load results next to server health</span></a></li><li><a href="#stack" data-l="stack"><span class="n">2</span><span class="t">Build a local Prometheus and Grafana stack</span></a></li><li><a href="#trend" data-l="trend"><span class="n">3</span><span class="t">How Trends become Prometheus numbers</span></a></li><li><a href="#influx" data-l="influx"><span class="n">4</span><span class="t">InfluxDB and OpenTelemetry</span></a></li><li><a href="#read" data-l="read"><span class="n">5</span><span class="t">Reading a load test dashboard</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Load results next to server health</h2>
+<div class="vt-talk" hidden>A doctor does not judge a treadmill test by your running speed alone. They watch your heart rate and blood pressure on the same screen. Grafana does this for systems. k6 sends its numbers to a time series database, the servers send CPU, memory and database numbers to the same place, and one dashboard shows them on the same time line. When p(95) jumps at 14:07 and the database CPU hits 100 percent at 14:07, you have your cause.</div>
+<div class="vs"><div class="vs-h">Where k6 can send metrics for Grafana</div><div class="tw"><table class="cvt "><thead><tr><th>Store</th><th>How k6 sends</th><th>Notes</th></tr></thead><tbody><tr><td>Prometheus</td><td><code>-o experimental-prometheus-rw</code></td><td>remote write, built in, ready made Grafana dashboard 19665</td></tr><tr><td>InfluxDB v1</td><td><code>--out influxdb=http://host:8086/k6</code></td><td>built in</td></tr><tr><td>InfluxDB v2</td><td>xk6-output-influxdb extension</td><td>needs a custom build or automatic resolution</td></tr><tr><td>OpenTelemetry</td><td><code>--out opentelemetry</code></td><td>to any OTel collector or backend</td></tr><tr><td>Grafana Cloud</td><td>Prometheus remote write or Grafana Cloud k6</td><td>managed, nothing to host</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Prometheus remote write is the most common choice today and has an official Grafana dashboard.</p></div>
+<div class="cvz" data-viz="k6pipe" data-cfg="{&quot;o&quot;: &quot;prometheus&quot;}"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stack" data-l="stack" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Build a local Prometheus and Grafana stack</h2>
+<div class="vt-talk" hidden>You can run the whole stack on a laptop with Docker Compose. Prometheus receives the k6 metrics through remote write, and Grafana reads from Prometheus. The two flags on Prometheus are the ones the k6 docs ask for: one turns on the remote write receiver, the other turns on native histograms, which keep Trend data more accurately.</div>
+<div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">docker-compose.yml</div><pre class="cc-src se-hl" data-hl="yaml">services:
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+      - --enable-feature=native-histograms
+    ports:
+      - &quot;9090:9090&quot;
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml
+    ports:
+      - &quot;3000:3000&quot;</pre></div>
+<div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">datasource.yml (tells Grafana where Prometheus is)</div><pre class="cc-src se-hl" data-hl="yaml">apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true</pre></div>
+<div class="walk"><div class="walk-h"><span>Start it and send a test</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install Docker Desktop on Windows or macOS, or Docker Engine on Linux, as in Getting started 3.1.</li><li>Save both files in one folder and run docker compose up -d there.</li><li>Run the k6 command for your system from the tabs below.</li><li>Open http://localhost:3000, go to Dashboards, New, Import, type 19665 and pick the Prometheus data source. Importing by id needs internet, or download the dashboard JSON on another machine and upload it.</li><li>Pick your testid in the dashboard filter and watch the run live.</li></ol></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Windows</button><button type="button" class="k6-os" data-i="1">macOS and Linux</button><button type="button" class="k6-os" data-i="2">k6 in Docker</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell</span></div><pre class="cc-src"><span class="ln">$env:K6_PROMETHEUS_RW_SERVER_URL=&quot;http://localhost:9090/api/v1/write&quot;</span><span class="ln">$env:K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM=&quot;true&quot;</span><span class="ln">k6 run -o experimental-prometheus-rw --tag testid=run-1 script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write \</span><span class="ln">K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM=true \</span><span class="ln">k6 run -o experimental-prometheus-rw --tag testid=run-1 script.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: k6 joins the same Compose network</span></div><pre class="cc-src"><span class="ln">docker run --rm -i --network host \</span><span class="ln">  -e K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write \</span><span class="ln">  grafana/k6:2.4.0 run -o experimental-prometheus-rw - &lt;script.js</span></pre></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trend" data-l="trend" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How Trends become Prometheus numbers</h2>
+<div class="vt-talk" hidden>Prometheus does not store every single response time. k6 squeezes each Trend before sending, every 5 seconds by default. Without native histograms it sends chosen statistics as separate series, by default only p(99). With native histograms it sends a compact histogram, from which Grafana can work out any percentile later. That is why the docs suggest native histograms when your Prometheus supports them.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>K6_PROMETHEUS_RW_SERVER_URL</code></td><td>http://localhost:9090/api/v1/write</td><td>where to send</td></tr><tr><td><code>K6_PROMETHEUS_RW_TREND_STATS</code></td><td>p(99)</td><td>stats to send for each Trend, for example p(95),p(99),max</td></tr><tr><td><code>K6_PROMETHEUS_RW_TREND_AS_NATIVE_HISTOGRAM</code></td><td>false</td><td>send Trends as native histograms instead</td></tr><tr><td><code>K6_PROMETHEUS_RW_PUSH_INTERVAL</code></td><td>5s</td><td>how often to send</td></tr><tr><td><code>K6_PROMETHEUS_RW_USERNAME</code> and <code>_PASSWORD</code></td><td>empty</td><td>basic auth for a secured endpoint</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Every series starts with k6_. Counters end in _total, Rates in _rate, and each trend stat gets its own ending such as _p95 or _max. Look the exact names up in Grafana Explore before writing your own panels.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="influx" data-l="influx" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>InfluxDB and OpenTelemetry</h2>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">InfluxDB v1 (built in)</button><button type="button" class="k6-os" data-i="1">InfluxDB v2 (extension)</button><button type="button" class="k6-os" data-i="2">OpenTelemetry</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: k6 creates the database if it does not exist</span></div><pre class="cc-src"><span class="ln">k6 run --out influxdb=http://localhost:8086/k6 script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: build once, then send to a bucket</span></div><pre class="cc-src"><span class="ln">xk6 build --with github.com/grafana/xk6-output-influxdb</span><span class="ln">K6_INFLUXDB_ORGANIZATION=my-org \</span><span class="ln">K6_INFLUXDB_BUCKET=k6 \</span><span class="ln">K6_INFLUXDB_TOKEN=my-token \</span><span class="ln">K6_INFLUXDB_ADDR=http://localhost:8086 \</span><span class="ln">./k6 run -o xk6-influxdb script.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: send to an OTel collector over gRPC</span></div><pre class="cc-src"><span class="ln">K6_OTEL_GRPC_EXPORTER_INSECURE=true \</span><span class="ln">K6_OTEL_METRIC_PREFIX=k6_ \</span><span class="ln">k6 run --tag testid=run-1 -o opentelemetry script.js</span></pre></div></div></div>
+<details class="deep"><summary>Going deeper: OpenTelemetry in one sentence</summary><div class="deep-b"><p>OpenTelemetry is a shared standard for metrics, traces and logs that most monitoring tools now accept. If your company already runs an OTel collector, k6 can send to it like any other service, under the service name k6 by default, and your existing dashboards and alerts can use the load test data straight away.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="read" data-l="read" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Reading a load test dashboard</h2>
+<div class="walk"><div class="walk-h"><span>A checklist for any run</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Look at VUs or the request rate first. Did the load shape match the plan?</li><li>Next, p(95) and p(99) over time. Did they rise with load, jump at one moment, or drift slowly?</li><li>Then the error rate. Errors that start when latency jumps point to timeouts or overload.</li><li>Put server CPU, memory, connection pools and database time on the same time axis.</li><li>Note the exact minute of any change and check deploys, backups and autoscaling events at that time.</li><li>Compare with the same panel for the last good run, filtered by its testid.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Start the Compose stack and import dashboard 19665.</p></div><div class="ld-p" data-ld="college" hidden><p>Send runs with a testid and compare two runs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Choose native histograms, trend stats and push intervals on purpose, and add server panels next to k6 panels.</p></div><div class="ld-p" data-ld="research" hidden><p>Build alerting on SLO panels and link each load test run to traces of slow requests.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Prometheus</b>: -o experimental-prometheus-rw with K6_PROMETHEUS_RW_SERVER_URL. Prometheus needs --web.enable-remote-write-receiver.</li><li><b>Trends</b>: sent as stats (default p(99)) or as native histograms (Prometheus 2.40+ with the feature flag).</li><li><b>Grafana</b>: import dashboard 19665, filter by testid, put server metrics on the same time axis.</li><li><b>InfluxDB</b>: v1 built in with --out influxdb=URL/db, v2 through xk6-output-influxdb.</li><li><b>OpenTelemetry</b>: -o opentelemetry to any OTel collector.</li></ol><p class="rc-next"><b>Next:</b> Observability 12.2: Grafana Cloud k6 and distributed tests with the k6 Operator.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-outputs.html" data-topic="k6-outputs"><small>Previous topic</small><b>Outputs and dashboard</b></a><a class="next" href="./k6-scale.html" data-topic="k6-scale"><small>Next topic</small><b>Cloud and Operator</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-grafana", "topic": "k6-grafana", "subject": "k6", "title": "Grafana with Prometheus, InfluxDB and OpenTelemetry", "codes": {}, "quiz": [{"lv": "e", "q": "Which output name sends k6 metrics to Prometheus?", "o": ["prometheus", "experimental-prometheus-rw", "prom", "remote"], "a": 1, "hint": "Remote write.", "why": "Set K6_PROMETHEUS_RW_SERVER_URL."}, {"lv": "e", "q": "Which Prometheus flag lets it receive remote write?", "o": ["--remote", "--web.enable-remote-write-receiver", "--storage", "--k6"], "a": 1, "hint": "Receiver.", "why": "For Prometheus 2.x."}, {"lv": "e", "q": "Which Grafana dashboard id is the official k6 Prometheus dashboard?", "o": ["1860", "19665", "2587", "3000"], "a": 1, "hint": "From the k6 docs.", "why": "Import it by id."}, {"lv": "m", "q": "What is sent for Trends by default without native histograms?", "o": ["Every sample", "p(99)", "avg only", "Nothing"], "a": 1, "hint": "One stat.", "why": "Change with K6_PROMETHEUS_RW_TREND_STATS."}, {"lv": "m", "q": "Why choose native histograms?", "o": ["Smaller Grafana", "Any percentile can be computed later from the histogram", "They are required", "Faster k6"], "a": 1, "hint": "Flexible.", "why": "Needs Prometheus 2.40+ with the feature flag."}, {"lv": "m", "q": "How do you send to InfluxDB v1?", "o": ["--out influxdb=http://localhost:8086/k6", "Only with an extension", "-o prometheus", "It is not supported"], "a": 0, "hint": "Built in.", "why": "v2 needs xk6-output-influxdb."}, {"lv": "m", "q": "How often does the Prometheus output push by default?", "o": ["1s", "5s", "10s", "60s"], "a": 1, "hint": "Five.", "why": "K6_PROMETHEUS_RW_PUSH_INTERVAL changes it."}, {"lv": "h", "q": "p(95) jumps at 14:07 in k6 and database CPU hits 100 percent at 14:07. What is the next step?", "o": ["Add VUs", "Look at which queries ran at that time, for example a backup or a slow query, because the database is the likely bottleneck", "Ignore the database", "Restart k6"], "a": 1, "hint": "Correlate.", "why": "Same time axis, same cause."}, {"lv": "h", "q": "Why add a testid tag when streaming to a shared Prometheus?", "o": ["It is required", "To filter one run and compare it with others", "To save space", "For security"], "a": 1, "hint": "Find the run.", "why": "The dashboard has a filter for it."}, {"lv": "x", "q": "Interview: set up observability for your team’s load tests.", "o": ["Read terminal output", "Stream k6 to Prometheus with native histograms or to Grafana Cloud, tag runs with build ids, use the k6 dashboard beside service dashboards, and alert on SLO breaches", "Email screenshots", "Use CSV only"], "a": 1, "hint": "One place, one time line.", "why": "Make it part of CI."}], "calc": [{"lv": "e", "q": "A 20 minute test pushes every 5 s. How many pushes?", "ans": "240", "hint": "Divide.", "steps": ["20 min = 1200 s.", "÷ 5.", "<span class=\"eq\">240<\/span>"]}, {"lv": "e", "q": "K6_PROMETHEUS_RW_TREND_STATS has 4 stats and there are 6 Trend metrics. How many series without tags?", "ans": "24", "hint": "Multiply.", "steps": ["4 per Trend.", "× 6.", "<span class=\"eq\">24<\/span>"]}, {"lv": "m", "q": "p(95) rises from 120 ms to 480 ms. How many times slower?", "ans": "4", "hint": "Divide.", "steps": ["480 ÷ 120.", "= 4.", "<span class=\"eq\">4 times<\/span>"]}, {"lv": "m", "q": "The test started at 14:00:00 and latency jumps at 14:07:30. Seconds into the test?", "ans": "450", "hint": "Minutes and seconds.", "steps": ["7 min = 420 s.", "+ 30 s.", "<span class=\"eq\">450 s<\/span>"]}, {"lv": "h", "q": "24 series, each with 30 url tag values. How many series in total?", "ans": "720", "hint": "Multiply.", "steps": ["24 base series.", "× 30 tag values.", "<span class=\"eq\">720<\/span>"]}, {"lv": "h", "q": "Database CPU is 35 percent at 200 requests per second and grows in a straight line. At what rate does it reach 100 percent? Round to a whole number.", "ans": "571", "hint": "Scale.", "steps": ["35% per 200 req/s.", "100 ÷ 35 × 200.", "<span class=\"eq\">≈ 571 req/s<\/span>"], "tol": 1}], "assign": [], "must": [["Prometheus", "K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write k6 run -o experimental-prometheus-rw script.js"], ["Prometheus flags", "--web.enable-remote-write-receiver, plus --enable-feature=native-histograms for native histograms."], ["Trends", "Default stat p(99). K6_PROMETHEUS_RW_TREND_STATS=p(95),p(99),max or ..._TREND_AS_NATIVE_HISTOGRAM=true."], ["Grafana", "Import dashboard 19665, filter by testid, show server metrics on the same time line."], ["Other stores", "InfluxDB v1: --out influxdb=URL/db. v2: xk6-output-influxdb. OpenTelemetry: -o opentelemetry."]], "summary": "<p>Streaming k6 metrics into the same Grafana as your servers puts cause and effect on one time line. Prometheus remote write with native histograms is the common setup.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

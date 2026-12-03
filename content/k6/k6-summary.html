@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The end of test summary and custom reports · Performance Testing with k6</title>
+<meta name="description" content="k6 end of test summary, --summary-mode compact full disabled, summaryTrendStats, summaryTimeUnit, handleSummary, custom report, summary.json, textSummary, HTML report">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=results">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=results" target="_top">Performance Testing with k6</a><span>›</span><span>Results and observability</span><span>›</span><span>Step 11: Reading results</span><span>›</span><span>Summary and reports</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 11 · Topic 1 of 1 · Advanced</div>
+    <h1>The end of test summary and custom reports</h1>
+    <p class="lead">Read the k6 summary in compact and full mode, pick the Trend statistics and time unit, and write your own reports to the terminal and files with handleSummary and its data object.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-summary" data-topic="cheatsheet" data-h="k6-summary">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#modes" data-l="modes"><span class="n">1</span><span class="t">Three ways to see the summary</span></a></li><li><a href="#stats" data-l="stats"><span class="n">2</span><span class="t">Choosing the numbers for Trends</span></a></li><li><a href="#handle" data-l="handle"><span class="n">3</span><span class="t">Your own report with handleSummary</span></a></li><li><a href="#data" data-l="data"><span class="n">4</span><span class="t">What is inside the data object</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="modes" data-l="modes" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Three ways to see the summary</h2>
+<div class="vt-talk" hidden>When a cricket match ends, the scoreboard shows the totals, but the full scorecard has every over. k6 works the same way. By default it prints a compact summary with the most useful numbers. --summary-mode full adds every k6 metric and a separate block for each group and scenario. --summary-mode disabled prints nothing, which is handy when a script writes its own report. The old --no-summary flag and the legacy mode were removed in k6 v2.0.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Mode</th><th>Shows</th><th>Use it when</th></tr></thead><tbody><tr><td><code>compact</code> (default)</td><td>thresholds, checks and the key metrics by area</td><td>almost always</td></tr><tr><td><code>full</code></td><td>everything in compact, plus all metrics and per group and per scenario results</td><td>you want to know which journey was slow</td></tr><tr><td><code>disabled</code></td><td>nothing</td><td>handleSummary writes your own report</td></tr></tbody></table></div>
+<div class="cvz" data-viz="k6summary"></div>
+<div class="se-tri se-solo k6-ex" data-k="sum-full"><div class="cc-bar se-bar"><span class="lbl">The full summary with groups</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-full.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { group, check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  group(&#x27;browse&#x27;, () =&gt; {</span><span class="ln">    check(http.get(&#x27;http://localhost:3333/api/menu&#x27;), { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  });</span><span class="ln">  group(&#x27;search&#x27;, () =&gt; {</span><span class="ln">    check(http.get(&#x27;http://localhost:3333/api/search?q=dosa&#x27;), { &#x27;search 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">each group gets its own block in full mode</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode full script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    checks_total.......: 8       180.126215/s
+    checks_succeeded...: 100.00% 8 out of 8
+    checks_failed......: 0.00%   0 out of 8
+
+    ✓ menu 200
+    ✓ search 200
+
+    HTTP
+    http_req_blocked...............: avg=143.26µs min=2.48µs  med=5.08µs  max=560.58µs p(90)=560.33µs p(95)=560.45µs
+    http_req_connecting............: avg=40.05µs  min=0s      med=0s      max=222.88µs p(90)=135.16µs p(95)=179.02µs
+    http_req_duration..............: avg=10.69ms  min=8.54ms  med=10.75ms max=12.7ms   p(90)=12.67ms  p(95)=12.68ms
+      { expected_response:true }...: avg=10.69ms  min=8.54ms  med=10.75ms max=12.7ms   p(90)=12.67ms  p(95)=12.68ms
+    http_req_failed................: 0.00%  0 out of 8
+    http_req_receiving.............: avg=63.99µs  min=32.57µs med=46.63µs max=151.35µs p(90)=110.07µs p(95)=130.71µs
+    http_req_sending...............: avg=22.27µs  min=7.33µs  med=8.54µs  max=67.67µs  p(90)=62.27µs  p(95)=64.97µs
+    http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s
+    http_req_waiting...............: avg=10.6ms   min=8.48ms  med=10.66ms max=12.61ms  p(90)=12.6ms   p(95)=12.61ms
+    http_reqs......................: 8      180.126215/s
+
+    EXECUTION
+    iteration_duration.............: avg=22ms     min=21.28ms med=22.01ms max=22.7ms   p(90)=22.69ms  p(95)=22.69ms
+    iterations.....................: 4      90.063108/s
+
+    NETWORK
+    data_received..................: 2.7 kB 62 kB/s
+    data_sent......................: 660 B  15 kB/s
+
+  █ GROUP: browse
+
+    checks_total.......: 4       90.063108/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ menu 200
+
+    HTTP
+    http_req_blocked...........: avg=282.31µs min=2.48µs  med=283.09µs max=560.58µs p(90)=560.47µs p(95)=560.52µs
+    http_req_connecting........: avg=80.11µs  min=0s      med=48.78µs  max=222.88µs p(90)=185.29µs p(95)=204.08µs
+    http_req_duration..........: avg=8.76ms   min=8.54ms  med=8.78ms   max=8.95ms   p(90)=8.95ms   p(95)=8.95ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=75.94µs  min=32.57µs med=59.91µs  max=151.35µs p(90)=126.55µs p(95)=138.95µs
+    http_req_sending...........: avg=35.82µs  min=7.33µs  med=34.14µs  max=67.67µs  p(90)=65.36µs  p(95)=66.51µs
+    http_req_tls_handshaking...: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s
+    http_req_waiting...........: avg=8.65ms   min=8.48ms  med=8.65ms   max=8.82ms   p(90)=8.79ms   p(95)=8.81ms
+    http_reqs..................: 4     90.063108/s
+
+  █ GROUP: search
+
+    checks_total.......: 4       90.063108/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ search 200
+
+    HTTP
+    http_req_blocked...........: avg=4.21µs  min=3.03µs  med=3.61µs  max=6.58µs  p(90)=5.86µs  p(95)=6.22µs
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s
+    http_req_duration..........: avg=12.62ms min=12.55ms med=12.61ms max=12.7ms  p(90)=12.69ms p(95)=12.69ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=52.05µs min=34.8µs  med=40.51µs max=92.38µs p(90)=77.3µs  p(95)=84.84µs
+    http_req_sending...........: avg=8.71µs  min=7.59µs  med=8.51µs  max=10.24µs p(90)=9.8µs   p(95)=10.02µs
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s
+    http_req_waiting...........: avg=12.56ms min=12.5ms  med=12.56ms max=12.61ms p(90)=12.61ms p(95)=12.61ms
+    http_reqs..................: 4     90.063108/s</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stats" data-l="stats" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Choosing the numbers for Trends</h2>
+<div class="vt-talk" hidden>By default each Trend line shows avg, min, med, max, p(90) and p(95). Your SLO may talk about p(99), or your team may not care about min. summaryTrendStats picks the columns, and summaryTimeUnit prints every time in one unit so numbers are easy to compare.</div>
+<div class="se-tri se-solo k6-ex" data-k="sum-stats"><div class="cc-bar se-bar"><span class="lbl">Show p(99) and count, all in milliseconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="sum-stats">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-stats.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  iterations: 20,</span><span class="ln" data-n="6">  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;, &#x27;count&#x27;],</span><span class="ln" data-n="7">  summaryTimeUnit: &#x27;ms&#x27;,</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/slow?ms=120&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">the columns for every Trend</li><li data-n="7">no mixing of s, ms and µs</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=120.90ms p(95)=121.09ms p(99)=121.16ms max=121.17ms count=20
+      { expected_response:true }...: avg=120.90ms p(95)=121.09ms p(99)=121.16ms max=121.17ms count=20
+    http_req_failed................: 0.00%  0 out of 20
+    http_reqs......................: 20     16.468199/s
+
+    EXECUTION
+    iteration_duration.............: avg=121.39ms p(95)=125.18ms p(99)=125.30ms max=125.32ms count=20
+    iterations.....................: 20     16.468199/s
+    vus............................: 2      min=2       max=2
+    vus_max........................: 2      min=2       max=2
+
+    NETWORK
+    data_received..................: 3.4 kB 2.8 kB/s
+    data_sent......................: 1.7 kB 1.4 kB/s</pre></div><pre class="k6-src" hidden data-k="sum-stats" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  vus: 2,
+  iterations: 20,
+  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;, &#x27;count&#x27;],
+  summaryTimeUnit: &#x27;ms&#x27;,
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/slow?ms=120&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="handle" data-l="handle" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Your own report with handleSummary</h2>
+<div class="vt-talk" hidden>handleSummary(data) is called once at the very end. data holds every metric with its values, the thresholds and the checks, as a plain object. Whatever object you return decides where reports go: the key stdout prints to the terminal, stderr to the error stream, and any other key is a file path. Return several keys to write several reports at once, for example a short line for the chat channel and a full JSON file for later.</div>
+<div class="se-tri se-solo k6-ex" data-k="sum-handle"><div class="cc-bar se-bar"><span class="lbl">A one line report plus a JSON file</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="sum-handle">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/sum-handle.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 10, thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;] } };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function handleSummary(data) {</span><span class="ln">  const d = data.metrics.http_req_duration.values;</span><span class="ln">  const ok = data.metrics.http_req_duration.thresholds[&#x27;p(95)&lt;200&#x27;].ok;</span><span class="ln">  const line = `menu test: p95 ${d[&#x27;p(95)&#x27;].toFixed(1)} ms, ${data.metrics.http_reqs.values.count} requests, ${ok ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;}\n`;</span><span class="ln">  return {</span><span class="ln" data-n="14">    stdout: line,</span><span class="ln" data-n="15">    &#x27;summary.json&#x27;: JSON.stringify(data, null, 2),</span><span class="ln">  };</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="14">printed instead of the normal summary</li><li data-n="15">the whole data object, for tools and history</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 10 iterations shared among 2 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+menu test: p95 8.7 ms, 10 requests, PASS</pre></div><pre class="k6-src" hidden data-k="sum-handle" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { vus: 2, iterations: 10, thresholds: { http_req_duration: [&#x27;p(95)&lt;200&#x27;] } };
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+}
+
+export function handleSummary(data) {
+  const d = data.metrics.http_req_duration.values;
+  const ok = data.metrics.http_req_duration.thresholds[&#x27;p(95)&lt;200&#x27;].ok;
+  const line = `menu test: p95 ${d[&#x27;p(95)&#x27;].toFixed(1)} ms, ${data.metrics.http_reqs.values.count} requests, ${ok ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;}\n`;
+  return {
+    stdout: line,
+    &#x27;summary.json&#x27;: JSON.stringify(data, null, 2),
+  };
+}</pre></div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">A small HTML report (save as report.html by returning it from handleSummary)</div><pre class="cc-src se-hl" data-hl="javascript">export function handleSummary(data) {
+  const rows = Object.entries(data.metrics)
+    .filter(([, m]) =&gt; m.type === &#x27;trend&#x27;)
+    .map(([name, m]) =&gt; `&lt;tr&gt;&lt;td&gt;${name}&lt;/td&gt;&lt;td&gt;${m.values[&#x27;p(95)&#x27;].toFixed(1)}&lt;/td&gt;&lt;/tr&gt;`)
+    .join(&#x27;&#x27;);
+  return {
+    &#x27;report.html&#x27;: `&lt;h1&gt;k6 report&lt;/h1&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;metric&lt;/th&gt;&lt;th&gt;p(95) ms&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;`,
+  };
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>To keep the normal text summary as well, the docs import textSummary from the jslib k6-summary library at https://jslib.k6.io/k6-summary/0.0.2/index.js and return it under stdout. handleSummary has 120 seconds to finish by default, which handleSummaryTimeout can change since k6 v2.2.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="data" data-l="data" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>What is inside the data object</h2>
+<div class="tw"><table class="cvt "><thead><tr><th>Path</th><th>Example</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data.metrics.http_req_duration.type</code></td><td>'trend'</td><td>counter, gauge, rate or trend</td></tr><tr><td><code>data.metrics.http_req_duration.values</code></td><td>{ avg, min, med, max, 'p(90)', 'p(95)' }</td><td>the numbers, using summaryTrendStats</td></tr><tr><td><code>data.metrics.http_req_duration.thresholds</code></td><td>{ 'p(95)&lt;200': { ok: true } }</td><td>each rule and whether it passed</td></tr><tr><td><code>data.metrics.checks.values</code></td><td>{ rate, passes, fails }</td><td>check totals</td></tr><tr><td><code>data.root_group</code></td><td>groups and checks as a tree</td><td>per group checks</td></tr><tr><td><code>data.state</code></td><td>{ testRunDurationMs, isStdOutTTY }</td><td>about the run itself</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>--summary-export file.json still exists, but the docs now discourage it. handleSummary gives the same data and full control.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read the compact summary from top to bottom: thresholds, checks, then metrics.</p></div><div class="ld-p" data-ld="college" hidden><p>Use full mode for groups and scenarios, and set summaryTrendStats to match your SLOs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Write handleSummary reports for chat, CI and files, including JUnit or HTML.</p></div><div class="ld-p" data-ld="research" hidden><p>Store every summary.json with the commit id, and chart p(95) across builds to catch slow drift.</p></div></div>
+<div class="k6-challenge" data-id="sum-ch"><b>Challenge: Show p(99) in milliseconds</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Show p(99) in milliseconds&quot;, &quot;task&quot;: &quot;Change the options so the summary shows avg, p(95), p(99) and max for every Trend, all in milliseconds.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  vus: 2,\n  iterations: 10,\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;summaryTrendStats is set&quot;, &quot;test&quot;: &quot;Array.isArray(r.options.summaryTrendStats)&quot;}, {&quot;t&quot;: &quot;p(99) is one of the stats&quot;, &quot;test&quot;: &quot;(r.options.summaryTrendStats || []).includes(&#x27;p(99)&#x27;)&quot;}, {&quot;t&quot;: &quot;avg, p(95) and max too&quot;, &quot;test&quot;: &quot;[&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;max&#x27;].every(s =&gt; (r.options.summaryTrendStats || []).includes(s))&quot;}, {&quot;t&quot;: &quot;summaryTimeUnit is ms&quot;, &quot;test&quot;: &quot;r.options.summaryTimeUnit === &#x27;ms&#x27;&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  vus: 2,
+  iterations: 10,
+  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;],
+  summaryTimeUnit: &#x27;ms&#x27;,
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read the summary.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Shape it to your SLOs.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Turn it into reports and history.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>--summary-mode</b>: compact (default), full, disabled. --no-summary and legacy were removed in v2.0.</li><li><b>summaryTrendStats</b> picks the Trend columns. <b>summaryTimeUnit</b> fixes the unit.</li><li><b>handleSummary(data)</b> returns { stdout, stderr, &#39;file&#39;: text }. It replaces the default output.</li><li><b>data.metrics</b> holds type, values and thresholds for every metric.</li><li><b>--summary-export</b> still works but is discouraged.</li></ol><p class="rc-next"><b>Next:</b> Results 11.2: JSON and CSV outputs and the web dashboard.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-summary", "topic": "k6-summary", "subject": "k6", "title": "The end of test summary and custom reports", "codes": {}, "quiz": [{"lv": "e", "q": "What is the default summary mode?", "o": ["full", "compact", "legacy", "disabled"], "a": 1, "hint": "Short.", "why": "full adds groups and scenarios."}, {"lv": "e", "q": "How do you turn the summary off in k6 v2?", "o": ["--no-summary", "--summary-mode=disabled", "--quiet", "It cannot be turned off"], "a": 1, "hint": "Mode.", "why": "--no-summary was removed in v2.0."}, {"lv": "e", "q": "Which function builds a custom report?", "o": ["handleReport", "handleSummary", "teardown", "summary"], "a": 1, "hint": "handle.", "why": "It gets the data object."}, {"lv": "m", "q": "In the object returned by handleSummary, what does the key stdout mean?", "o": ["A file named stdout", "Print the value to standard output", "Send to the cloud", "Nothing"], "a": 1, "hint": "Terminal.", "why": "Other keys are file paths."}, {"lv": "m", "q": "Which option sets the Trend columns in the summary?", "o": ["summaryTimeUnit", "summaryTrendStats", "trendColumns", "thresholds"], "a": 1, "hint": "Stats.", "why": "For example p(99)."}, {"lv": "m", "q": "Where are the threshold results inside data?", "o": ["data.thresholds", "data.metrics.<name>.thresholds", "data.root_group", "data.state"], "a": 1, "hint": "Per metric.", "why": "Each rule has ok true or false."}, {"lv": "m", "q": "Which summary mode shows results per group and scenario?", "o": ["compact", "full", "disabled", "legacy"], "a": 1, "hint": "Full.", "why": "Handy to find the slow journey."}, {"lv": "h", "q": "You return only summary.json from handleSummary. What prints at the end?", "o": ["The normal summary", "Nothing from the summary, because returning a map replaces the default", "An error", "Only thresholds"], "a": 1, "hint": "Replaced.", "why": "Add stdout to keep printing something."}, {"lv": "h", "q": "How long may handleSummary run by default?", "o": ["10 s", "60 s", "120 s", "unlimited"], "a": 2, "hint": "Two minutes.", "why": "handleSummaryTimeout changes it since v2.2."}, {"lv": "x", "q": "Interview: how would you track performance across releases with k6 alone?", "o": ["Read the terminal each time", "Write summary.json with handleSummary for every run, tagged with the build id, store it, and chart p(95), error rate and throughput over time", "Keep screenshots", "Use --summary-mode legacy"], "a": 1, "hint": "History.", "why": "Or stream to Prometheus or Grafana Cloud k6."}], "calc": [{"lv": "e", "q": "A summary shows 2,400 requests in 120 s. Requests per second?", "ans": "20", "hint": "Divide.", "steps": ["2400.", "÷ 120 s.", "<span class=\"eq\">20 per second<\/span>"]}, {"lv": "e", "q": "checks passes 1,188, fails 12. Rate in percent?", "ans": "99", "hint": "Passes ÷ total.", "steps": ["Total 1200.", "1188 ÷ 1200.", "<span class=\"eq\">99%<\/span>"]}, {"lv": "m", "q": "p(95) was 180 ms last build and 207 ms now. Percent change? 1 decimal.", "ans": "15.0", "hint": "Change ÷ old.", "steps": ["207 − 180 = 27.", "27 ÷ 180 = 0.15.", "<span class=\"eq\">+15.0%<\/span>"]}, {"lv": "m", "q": "summaryTrendStats has 4 stats and the test has 5 Trend metrics. How many numbers in the Trend lines?", "ans": "20", "hint": "Multiply.", "steps": ["4 per metric.", "5 metrics.", "<span class=\"eq\">20<\/span>"]}, {"lv": "h", "q": "A threshold p(95)<200 failed at 230 ms. By how many percent did it miss? 1 decimal.", "ans": "15.0", "hint": "Over ÷ limit.", "steps": ["230 − 200 = 30.", "30 ÷ 200.", "<span class=\"eq\">15.0%<\/span>"]}, {"lv": "h", "q": "A 30 day history keeps one 40 KB summary.json per build, 12 builds a day. Size in MB? Use 1 MB = 1000 KB.", "ans": "14.4", "hint": "Count × size.", "steps": ["30 × 12 = 360 files.", "360 × 40 KB = 14,400 KB.", "<span class=\"eq\">14.4 MB<\/span>"]}], "assign": [], "must": [["Modes", "--summary-mode compact (default), full or disabled. --no-summary and legacy are gone since v2.0."], ["Trend columns", "summaryTrendStats: ['avg', 'p(95)', 'p(99)', 'max'], summaryTimeUnit: 'ms'."], ["handleSummary", "return { stdout: text, 'summary.json': JSON.stringify(data) }. Replaces the default output."], ["Data", "data.metrics[name].type, .values, .thresholds[rule].ok, data.root_group, data.state."], ["Export", "--summary-export works but is discouraged. handleSummaryTimeout defaults to 120s."]], "summary": "<p>The summary is the scorecard of a test. Shape it with summary options, or replace it with handleSummary to write reports for people and tools.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
