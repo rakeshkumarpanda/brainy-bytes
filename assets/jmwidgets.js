@@ -1452,3 +1452,54 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Pro 1: find the knee, where more users stop giving more throughput ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmknee', {
+    title: 'Find the knee: add users until the server is full',
+    sub: 'A closed test: every user sends a request, waits for the answer, thinks, and sends again. Each step adds users. Watch throughput stop growing while response time starts to climb.',
+    W: 660, H: 330,
+    params: [
+      { k: 'users', label: 'Most users to try', type: 'range', v: 16, min: 2, max: 40, step: 1 },
+      { k: 'workers', label: 'Server workers (--workers)', type: 'range', v: 2, min: 1, max: 8, step: 1 },
+      { k: 'work', label: 'Work per request, ms (--work-ms)', type: 'range', v: 50, min: 10, max: 200, step: 5 },
+      { k: 'think', label: 'Think time per user, ms', type: 'range', v: 0, min: 0, max: 2000, step: 50 }
+    ],
+    tips: [{ t: 'The real run of this chapter: 2 workers, 50 ms.', set: { users: 16, workers: 2, work: 50, think: 0 }, play: true }, { t: 'Double the workers: the knee moves right.', set: { users: 16, workers: 4, work: 50, think: 0 }, play: true }, { t: 'Real users think: 1 second of think time.', set: { users: 40, workers: 2, work: 50, think: 1000 }, play: true }],
+    frames(p) {
+      const extra = 40, S0 = p.work + extra, cap = p.workers * 1000 / p.work;
+      const knee = cap * (S0 + p.think) / 1000;
+      const list = [...new Set([1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 40].filter(n => n < p.users).concat([p.users]))];
+      const pts = list.map(n => {
+        const X = Math.min(n * 1000 / (S0 + p.think), cap);
+        const R = n * 1000 / X - p.think;
+        return { n, X, R };
+      });
+      const fr = [{ k: -1, pts, cap, knee, say: `The server can finish at most ${p.workers} &times; 1000 / ${p.work} = <b>${cap.toFixed(1)}</b> requests per second. One request alone takes about ${S0} ms (${p.work} ms of work plus about ${extra} ms of network and server overhead).` }];
+      pts.forEach((q, i) => {
+        const full = q.X >= cap - 1e-9;
+        fr.push({ k: i, pts, cap, knee, say: `${q.n} user${q.n > 1 ? 's' : ''}: throughput <b>${q.X.toFixed(1)}</b> per second, response time <b>${Math.round(q.R)} ms</b>. ` + (full ? 'The server is full. New users only wait longer in the queue.' : 'Still room: more users give more throughput and the same response time.') });
+      });
+      fr.push({ k: pts.length - 1, pts, cap, knee, end: true, say: `The knee is near ${knee.toFixed(1)} users = capacity ${cap.toFixed(1)}/s &times; (response ${S0} ms + think ${p.think} ms). Past it, throughput is flat and response time grows in a straight line. That flat line is the first sign of a bottleneck.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, shown = f.pts.slice(0, f.k + 1), nmax = f.pts[f.pts.length - 1].n;
+      const half = (z.W - 60) / 2;
+      const ymaxX = Math.ceil(f.cap * 1.25 / 10) * 10 || 10;
+      const ymaxR = Math.max(200, Math.ceil(Math.max(...f.pts.map(q => q.R)) * 1.15 / 100) * 100);
+      const A = JMZ.chart(z, [50, 30, half - 40, 236], [0, nmax], [0, ymaxX], [{ pts: shown.map(q => [q.n, q.X]), col: CYP.tint(z, 'green', 1), dot: true }], { xl: 'users', yl: 'per second' });
+      D.text(z.g, 'Throughput', 56, 20, { s: 12.5, b: true, c: c.ink });
+      D.line(z.g, A.X(0), A.Y(f.cap), A.X(nmax), A.Y(f.cap), c.ink3 || c.line, 1, [5, 4]);
+      D.text(z.g, `capacity ${f.cap.toFixed(1)}`, A.X(nmax) - 4, A.Y(f.cap) + 16, { s: 10.5, c: c.ink2, a: 'right' });
+      const B = JMZ.chart(z, [half + 60, 30, half - 40, 236], [0, nmax], [0, ymaxR], [{ pts: shown.map(q => [q.n, q.R]), col: CYP.tint(z, 'orange', 1), dot: true }], { xl: 'users', yl: 'ms' });
+      D.text(z.g, 'Response time', half + 66, 20, { s: 12.5, b: true, c: c.ink });
+      if (f.knee <= nmax && f.k >= 0) {
+        [A, B].forEach(P => D.line(z.g, P.X(f.knee), P.y0, P.X(f.knee), P.y0 + P.h, CYP.tint(z, 'red', 0.8), 1.2, [3, 3]));
+      }
+      if (f.end) banner(z, z.H - 36, f.knee <= nmax ? `Knee near ${f.knee.toFixed(1)} users` : 'No knee yet: the server still has room', f.knee > nmax);
+    }
+  });
+})();

@@ -1,4 +1,50 @@
 {
+ "jm-analysis/knee16": {
+  "cmd": "jmeter -n -t knee16.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using knee16.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary =    326 in 00:00:08 =   38.8/s Avg:   397 Min:    74 Max:  1378 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 326,
+  "seconds": 10.7,
+  "sig": "9e6468717c716925",
+  "table": [
+   [
+    "Product",
+    326,
+    398,
+    403,
+    407,
+    412,
+    1327,
+    74,
+    1378,
+    "0.00%",
+    "39.3/sec"
+   ],
+   [
+    "TOTAL",
+    326,
+    398,
+    403,
+    407,
+    412,
+    1327,
+    74,
+    1378,
+    "0.00%",
+    "39.3/sec"
+   ]
+  ],
+  "when": "2026-12-04"
+ },
  "jm-api/api": {
   "cmd": "jmeter -n -t api.jmx -l results.jtl",
   "console": [
