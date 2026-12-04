@@ -17,14 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -152,7 +144,7 @@ iterations,1796329827,1.000000,,,,,,,,,default,,,,,,,</pre></div></div>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./k6-summary.html" data-topic="k6-summary"><small>Previous topic</small><b>Summary and reports</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./k6-summary.html" data-topic="k6-summary"><small>Previous topic</small><b>Summary and reports</b></a><a class="next" href="./k6-grafana.html" data-topic="k6-grafana"><small>Next topic</small><b>Grafana stack</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-outputs", "topic": "k6-outputs", "subject": "k6", "title": "Outputs: JSON, CSV and the web dashboard", "codes": {}, "quiz": [{"lv": "e", "q": "Which flag sends results to an output?", "o": ["--report", "--out or -o", "--save", "--export"], "a": 1, "hint": "Out.", "why": "Repeat it for several outputs."}, {"lv": "e", "q": "Which variable turns on the web dashboard?", "o": ["K6_DASHBOARD", "K6_WEB_DASHBOARD=true", "K6_UI", "--dashboard"], "a": 1, "hint": "Web dashboard.", "why": "It listens on port 5665."}, {"lv": "e", "q": "How does the JSON output store results?", "o": ["One file per metric", "One JSON line per sample", "Only totals", "As HTML"], "a": 1, "hint": "Lines.", "why": "Plus metric description lines."}, {"lv": "m", "q": "How do you save an HTML report from the dashboard in CI?", "o": ["Click Report", "K6_WEB_DASHBOARD_EXPORT=report.html, with port -1", "--html", "It is not possible"], "a": 1, "hint": "Export.", "why": "Port -1 means no web server."}, {"lv": "m", "q": "Why gzip a JSON output?", "o": ["It is required", "Long tests make very big files", "For security", "Grafana needs it"], "a": 1, "hint": "Size.", "why": "Name the file with .gz."}, {"lv": "m", "q": "What does --tag testid=build-812 do?", "o": ["Renames the script", "Adds the tag to every sample of the run", "Sets a threshold", "Runs build 812"], "a": 1, "hint": "Every sample.", "why": "Use it to compare runs."}, {"lv": "m", "q": "What does the summary not tell you that a time series does?", "o": ["The average", "When during the test things changed", "The error rate", "The p(95)"], "a": 1, "hint": "Time.", "why": "A slowdown at minute 7 is visible only over time."}, {"lv": "h", "q": "A run of 3 seconds with the dashboard export makes no report. Why?", "o": ["A bug", "k6 skips the report when the run is too short to have enough data", "Wrong port", "It needs internet"], "a": 1, "hint": "Too short.", "why": "Shorten the period or run longer."}, {"lv": "h", "q": "You use --out json and --out csv together. What happens?", "o": ["Error", "Both files are written in the same run", "Only the last one", "Only JSON"], "a": 1, "hint": "Several outputs.", "why": "Repeat --out as needed."}, {"lv": "x", "q": "Interview: how do you investigate a latency spike in the middle of a test?", "o": ["Rerun with more VUs", "Use time series output, find when the spike started, filter by tags such as url and scenario, then line it up with server CPU, GC, database and deploy events in Grafana", "Read the summary again", "Ignore it"], "a": 1, "hint": "Time plus tags.", "why": "Correlate with the system under test."}], "calc": [{"lv": "e", "q": "Each request makes 12 samples. A test makes 50,000 requests. How many samples?", "ans": "600000", "hint": "Multiply.", "steps": ["12 per request.", "× 50,000.", "<span class=\"eq\">600,000<\/span>"]}, {"lv": "e", "q": "Each JSON sample line is about 400 bytes. Size for 600,000 lines in MB? Use 1 MB = 1,000,000 bytes.", "ans": "240", "hint": "Multiply then divide.", "steps": ["600,000 × 400 = 240,000,000 bytes.", "÷ 1,000,000.", "<span class=\"eq\">240 MB<\/span>"]}, {"lv": "m", "q": "gzip shrinks that file to 8 percent. New size in MB?", "ans": "19.2", "hint": "× 0.08.", "steps": ["240 MB.", "× 0.08.", "<span class=\"eq\">19.2 MB<\/span>"]}, {"lv": "m", "q": "The dashboard updates every 10 s. How many updates in a 30 minute test?", "ans": "180", "hint": "Divide.", "steps": ["30 min = 1800 s.", "÷ 10.", "<span class=\"eq\">180<\/span>"]}, {"lv": "h", "q": "A latency spike starts at sample time 1796329700 and the test started at 1796329280. How many minutes in?", "ans": "7", "hint": "Seconds ÷ 60.", "steps": ["1796329700 − 1796329280 = 420 s.", "÷ 60.", "<span class=\"eq\">7 minutes<\/span>"]}, {"lv": "h", "q": "CSV has 19 columns. With 600,000 rows, how many cells?", "ans": "11400000", "hint": "Multiply.", "steps": ["19 per row.", "× 600,000.", "<span class=\"eq\">11,400,000<\/span>"]}], "assign": [], "must": [["Outputs", "k6 run --out json=results.json.gz --out csv=results.csv script.js. Repeat --out for more."], ["JSON and CSV", "JSON: one line per sample plus metric lines. CSV: one row per sample, tags as columns."], ["Web dashboard", "K6_WEB_DASHBOARD=true, http://127.0.0.1:5665, K6_WEB_DASHBOARD_EXPORT=report.html, PORT=-1 in CI."], ["Tag runs", "--tag testid=build-812 or options.tags to tell runs apart in a shared database."], ["When to use what", "Files for small or one off runs, a time series database for long and repeated tests."]], "summary": "<p>Outputs keep every sample with its time and tags. Files suit short runs, the web dashboard shows a run live and saves an HTML report, and tags let you compare runs.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -296,14 +288,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

@@ -17,28 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -48,7 +26,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 7: Scenarios and executors</span><span>›</span><span>Closed executors</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 7 · Topic 2 of 2 · Intermediate</div>
+    <div class="cv-kicker">Step 7 · Topic 2 of 3 · Intermediate</div>
     <h1>Closed model executors: VU based load</h1>
     <p class="lead">The four executors that control the number of virtual users: shared-iterations, per-vu-iterations, constant-vus and ramping-vus, how each hands out work, their defaults, and why a closed model sends less load when the server slows down.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-closed" data-topic="cheatsheet" data-h="k6-closed">This chapter on the cheatsheet</a></div>
@@ -268,7 +246,7 @@ export default function () {
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./k6-scenarios.html" data-topic="k6-scenarios"><small>Previous topic</small><b>Scenarios</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./k6-scenarios.html" data-topic="k6-scenarios"><small>Previous topic</small><b>Scenarios</b></a><a class="next" href="./k6-open.html" data-topic="k6-open"><small>Next topic</small><b>Open executors</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-closed", "topic": "k6-closed", "subject": "k6", "title": "Closed model executors: VU based load", "codes": {}, "quiz": [{"lv": "e", "q": "In a closed model, what do you control directly?", "o": ["Requests per second", "The number of VUs", "Response time", "Bandwidth"], "a": 1, "hint": "Users.", "why": "Throughput follows from the VUs and iteration time."}, {"lv": "e", "q": "Which executor does vus: 10, duration: &#39;30s&#39; create?", "o": ["shared-iterations", "constant-vus", "ramping-vus", "constant-arrival-rate"], "a": 1, "hint": "Same users, set time.", "why": "k6 calls the scenario default."}, {"lv": "e", "q": "shared-iterations with vus 4 and iterations 20. How many iterations in total?", "o": ["4", "20", "80", "24"], "a": 1, "hint": "Shared.", "why": "The 20 are split among the 4 VUs."}, {"lv": "m", "q": "per-vu-iterations with vus 4 and iterations 20. How many in total?", "o": ["20", "24", "80", "5"], "a": 2, "hint": "Each VU.", "why": "4 × 20."}, {"lv": "m", "q": "What is the default maxDuration of shared-iterations?", "o": ["30s", "1m", "10m", "none"], "a": 2, "hint": "Ten.", "why": "The scenario is stopped after it."}, {"lv": "m", "q": "Which executor do stages in options create?", "o": ["ramping-vus", "ramping-arrival-rate", "constant-vus", "per-vu-iterations"], "a": 0, "hint": "VUs ramp.", "why": "startVUs defaults to 1."}, {"lv": "m", "q": "What does gracefulRampDown do?", "o": ["Ramps up slowly", "Lets an iteration finish when its VU is removed during a ramp down", "Stops the test", "Retries requests"], "a": 1, "hint": "Leaving VUs.", "why": "Default 30s."}, {"lv": "h", "q": "The server becomes twice as slow during a constant-vus test. What happens to requests per second?", "o": ["They double", "They stay the same", "They fall, because each VU waits longer", "k6 adds VUs"], "a": 2, "hint": "Closed model.", "why": "This hides the real impact on new users."}, {"lv": "h", "q": "Why can a ramping-vus test with a peak of 5,000 VUs use a lot of memory at the start?", "o": ["It cannot", "k6 creates all VUs up to the highest target before the test starts", "Stages are stored on disk", "Because of thresholds"], "a": 1, "hint": "vus_max.", "why": "Each VU is a separate JavaScript runtime."}, {"lv": "x", "q": "Interview: you need every one of 500 test accounts to place exactly 3 orders. Which executor?", "o": ["constant-vus", "per-vu-iterations with 500 VUs and 3 iterations, mapping accounts by exec.vu.idInTest", "shared-iterations with 1500 iterations", "ramping-arrival-rate"], "a": 1, "hint": "Per VU work.", "why": "shared-iterations would let fast VUs take more."}], "calc": [{"lv": "e", "q": "10 VUs, each iteration takes 2 s. About how many iterations per second?", "ans": "5", "hint": "VUs ÷ iteration time.", "steps": ["10 VUs.", "2 s each.", "<span class=\"eq\">10 ÷ 2 = 5 per second<\/span>"]}, {"lv": "e", "q": "constant-vus with 5 VUs for 60 s, iteration 0.5 s. About how many iterations?", "ans": "600", "hint": "Rate × time.", "steps": ["5 ÷ 0.5 = 10 per second.", "60 s.", "<span class=\"eq\">10 × 60 = 600<\/span>"]}, {"lv": "m", "q": "per-vu-iterations, 8 VUs, 25 iterations each. Total iterations?", "ans": "200", "hint": "Multiply.", "steps": ["25 per VU.", "8 VUs.", "<span class=\"eq\">8 × 25 = 200<\/span>"]}, {"lv": "m", "q": "shared-iterations, 100 iterations, 4 VUs, each iteration 1 s. About how long does it take?", "ans": "25", "hint": "Iterations ÷ (VUs ÷ time).", "steps": ["4 VUs finish 4 per second.", "100 ÷ 4.", "<span class=\"eq\">25 s<\/span>"]}, {"lv": "h", "q": "You need 50 iterations per second and an iteration takes 1.6 s. How many VUs in a closed model?", "ans": "80", "hint": "VUs = rate × time.", "steps": ["50 per second.", "× 1.6 s.", "<span class=\"eq\">80 VUs<\/span>"]}, {"lv": "h", "q": "With 80 VUs the server slows so an iteration takes 4 s. What is the new rate?", "ans": "20", "hint": "VUs ÷ time.", "steps": ["80 VUs.", "4 s each.", "<span class=\"eq\">80 ÷ 4 = 20 per second, down from 50<\/span>"]}], "assign": [], "must": [["Closed model", "You set VUs. Throughput = VUs ÷ iteration time, so it falls when the server slows down."], ["shared-iterations", "Total iterations shared by all VUs. Defaults vus 1, iterations 1, maxDuration 10m."], ["per-vu-iterations", "Each VU does the same count. Total = VUs × iterations. Good for data per VU."], ["constant-vus", "VUs loop for a duration. vus plus duration in options creates it."], ["ramping-vus", "stages of targets, startVUs 1, gracefulRampDown 30s. stages in options creates it."]], "summary": "<p>Closed model executors fix the number of VUs. Each VU starts a new iteration only after the last one, so throughput depends on how fast the server answers.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -412,28 +390,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

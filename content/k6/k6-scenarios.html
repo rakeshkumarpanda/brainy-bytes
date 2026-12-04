@@ -17,29 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -49,7 +26,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 7: Scenarios and executors</span><span>›</span><span>Scenarios</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 7 · Topic 1 of 1 · Intermediate</div>
+    <div class="cv-kicker">Step 7 · Topic 1 of 3 · Intermediate</div>
     <h1>Scenarios: several workloads in one test</h1>
     <p class="lead">Model a real mix of users in one test with scenarios: the scenario options, exec and tags per group, phases with startTime, env per scenario, graceful stop, and running only some scenarios with --scenario.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-scenarios" data-topic="cheatsheet" data-h="k6-scenarios">This chapter on the cheatsheet</a></div>
@@ -287,7 +264,7 @@ export default function () {
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><span></span><a class="next" href="./k6-closed.html" data-topic="k6-closed"><small>Next topic</small><b>Closed executors</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-scenarios", "topic": "k6-scenarios", "subject": "k6", "title": "Scenarios: several workloads in one test", "codes": {}, "quiz": [{"lv": "e", "q": "Where do you define scenarios?", "o": ["In a separate file only", "In options.scenarios", "In the default function", "With the --scenarios flag only"], "a": 1, "hint": "Options.", "why": "One key per scenario."}, {"lv": "e", "q": "Which option is required in every scenario?", "o": ["exec", "tags", "executor", "startTime"], "a": 2, "hint": "The planner.", "why": "Without it k6 cannot know how to plan the work."}, {"lv": "e", "q": "What is the default exec?", "o": ["main", "default", "run", "setup"], "a": 1, "hint": "The default function.", "why": "Set exec to run another exported function."}, {"lv": "m", "q": "Two scenarios have no startTime. When do they run?", "o": ["One after another", "At the same time", "Randomly", "Only the first runs"], "a": 1, "hint": "Parallel.", "why": "startTime defaults to 0s."}, {"lv": "m", "q": "What is the default gracefulStop?", "o": ["0s", "10s", "30s", "1m"], "a": 2, "hint": "Half a minute.", "why": "Running iterations get this long to finish."}, {"lv": "m", "q": "Why add tags to each scenario?", "o": ["They make the test faster", "So metrics and thresholds can be read for each group separately", "They are required", "To skip a scenario"], "a": 1, "hint": "Filtering.", "why": "For example http_req_duration{journey:buy}."}, {"lv": "m", "q": "How does a function learn which scenario runs it?", "o": ["It cannot", "exec.scenario.name from k6/execution", "__VU", "options.name"], "a": 1, "hint": "k6/execution.", "why": "It also gives iteration counters."}, {"lv": "h", "q": "Which flag can NOT be combined with --scenario?", "o": ["--once", "--out", "--vus", "--summary-mode"], "a": 2, "hint": "Load flags.", "why": "Also --duration, --iterations and --stage."}, {"lv": "h", "q": "An iteration is still running when the scenario ends and gracefulStop runs out. What happens?", "o": ["It runs forever", "It is stopped and counted as interrupted", "It is retried", "The test fails with exit 99"], "a": 1, "hint": "Cut off.", "why": "The summary shows interrupted iterations."}, {"lv": "x", "q": "Interview: how would you model a shop with browsers, buyers and an admin job in k6?", "o": ["One loop with if statements", "Three scenarios with their own executors, exec functions and tags, sized from production analytics, each with its own thresholds", "Three separate tests run on different days", "Only buyers matter"], "a": 1, "hint": "Mix in one test.", "why": "They share the system, so they must run together."}], "calc": [{"lv": "e", "q": "Scenario A runs 4 VUs, scenario B runs 2 VUs, both from 0s. How many VUs at most?", "ans": "6", "hint": "They run together.", "steps": ["Both start at 0s.", "4 + 2.", "<span class=\"eq\">6 VUs<\/span>"]}, {"lv": "e", "q": "B has startTime 3s and duration 4s. When does B end, in seconds from the test start?", "ans": "7", "hint": "Start plus length.", "steps": ["Starts at 3 s.", "Runs 4 s.", "<span class=\"eq\">3 + 4 = 7 s<\/span>"]}, {"lv": "m", "q": "A starts at 0s for 5s. B starts at 5s for 5s. A has 10 VUs, B has 20. What is the highest VU count at any moment?", "ans": "20", "hint": "They do not overlap.", "steps": ["A ends when B starts.", "Never both at once.", "<span class=\"eq\">max(10, 20) = 20<\/span>"]}, {"lv": "m", "q": "per-vu-iterations, 2 VUs, 3 iterations each. How many iterations in total?", "ans": "6", "hint": "Each VU does its own.", "steps": ["3 per VU.", "2 VUs.", "<span class=\"eq\">2 × 3 = 6<\/span>"]}, {"lv": "h", "q": "Production has 80 percent browsers and 20 percent buyers. You want 50 VUs in total. How many VUs for buyers?", "ans": "10", "hint": "Share of total.", "steps": ["20 percent of 50.", "0.2 × 50.", "<span class=\"eq\">10 VUs<\/span>"]}, {"lv": "h", "q": "A 30 s scenario has gracefulStop 30s and a startTime of 10s. What is the latest moment, in seconds, it can still be running?", "ans": "70", "hint": "Start, length, grace.", "steps": ["Starts at 10 s.", "Ends at 40 s.", "<span class=\"eq\">40 + 30 = 70 s<\/span>"]}], "assign": [], "must": [["Scenarios", "options.scenarios: { name: { executor, ...settings } }. All run in parallel unless startTime delays one."], ["Common options", "executor (required), startTime 0s, gracefulStop 30s, exec default, env {}, tags {}, options {}."], ["exec and tags", "exec runs another exported function. Tags make per group metrics and thresholds possible."], ["k6/execution", "exec.scenario.name and iteration counters tell code where it is."], ["--scenario", "k6 run --scenario a,b script.js runs only those. Not with --vus, --duration, --iterations or --stage."]], "summary": "<p>A scenario is a named group of users with its own executor, function, schedule and tags. Several scenarios run together in one test and model a real mix of traffic.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -431,29 +408,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

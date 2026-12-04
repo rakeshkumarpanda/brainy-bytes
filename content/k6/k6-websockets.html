@@ -17,21 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -41,7 +26,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 9: Beyond HTTP</span><span>›</span><span>WebSockets</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 9 · Topic 1 of 1 · Advanced</div>
+    <div class="cv-kicker">Step 9 · Topic 1 of 3 · Advanced</div>
     <h1>WebSockets: real time connections</h1>
     <p class="lead">Load test real time features with k6/websockets: open a connection, send and receive messages, close cleanly, read the ws_ metrics, hold several connections per VU and understand message fan out.</p>
     <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-websockets" data-topic="cheatsheet" data-h="k6-websockets">This chapter on the cheatsheet</a></div>
@@ -160,7 +145,7 @@ time=&quot;2026-12-03T20:19:35Z&quot; level=info msg=&quot;connection 3 closed&q
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><span></span><a class="next" href="./k6-grpc.html" data-topic="k6-grpc"><small>Next topic</small><b>gRPC</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-websockets", "topic": "k6-websockets", "subject": "k6", "title": "WebSockets: real time connections", "codes": {}, "quiz": [{"lv": "e", "q": "How is a WebSocket different from plain HTTP?", "o": ["It is slower", "The connection stays open and both sides can send at any time", "It only sends files", "It has no URL"], "a": 1, "hint": "Phone call.", "why": "HTTP needs a request for every response."}, {"lv": "e", "q": "Which module should new k6 scripts use?", "o": ["k6/experimental/websockets", "k6/websockets", "k6/http", "k6/socket"], "a": 1, "hint": "Not experimental.", "why": "The experimental one is deprecated."}, {"lv": "e", "q": "Which handler runs when a message arrives?", "o": ["onopen", "onmessage", "onclose", "onping"], "a": 1, "hint": "Message.", "why": "e.data holds the text."}, {"lv": "m", "q": "Which metric times the connection request?", "o": ["ws_session_duration", "ws_connecting", "http_req_duration", "ws_ping"], "a": 1, "hint": "Connecting.", "why": "It is a Trend."}, {"lv": "m", "q": "When does an iteration with a WebSocket end?", "o": ["When the default function returns", "When all connections are closed and the event loop is empty", "After 1 second", "Never"], "a": 1, "hint": "Event loop.", "why": "Close every socket."}, {"lv": "m", "q": "Why can one VU hold several WebSocket connections?", "o": ["It cannot", "k6/websockets uses a global event loop", "Each VU is multi threaded", "Because of HTTP/2"], "a": 1, "hint": "Event loop.", "why": "The older k6/ws module could not."}, {"lv": "m", "q": "Which metric counts messages the VU received?", "o": ["ws_msgs_sent", "ws_msgs_received", "ws_sessions", "iterations"], "a": 1, "hint": "Received.", "why": "A Counter."}, {"lv": "h", "q": "5 VUs are in a chat room that repeats each message to everyone. Each sends 1 message. How many are received in total?", "o": ["5", "10", "25", "1"], "a": 2, "hint": "Fan out.", "why": "5 messages × 5 receivers."}, {"lv": "h", "q": "A VU never calls close(). What happens?", "o": ["k6 closes it at once", "The iteration keeps running until the scenario ends and gracefulStop cuts it off", "The test fails at once", "Nothing is measured"], "a": 1, "hint": "Hanging call.", "why": "It shows up as interrupted iterations."}, {"lv": "x", "q": "Interview: how would you load test a live sports score feed over WebSockets?", "o": ["Send HTTP GET in a loop", "Open many long lived connections with k6/websockets, keep them for a realistic session time, count received messages per second, threshold ws_connecting and session drops, and watch server memory and connection limits", "Use one VU", "Test only the web page"], "a": 1, "hint": "Long lived.", "why": "The server pushes, so received messages matter most."}], "calc": [{"lv": "e", "q": "20 VUs each open 1 connection per iteration and run 3 iterations. How many ws_sessions?", "ans": "60", "hint": "Multiply.", "steps": ["1 per iteration.", "20 × 3 iterations.", "<span class=\"eq\">60 sessions<\/span>"]}, {"lv": "e", "q": "A VU sends 4 messages and gets 1 welcome plus 4 echoes. ws_msgs_received?", "ans": "5", "hint": "Add.", "steps": ["1 welcome.", "4 echoes.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "10 guests in a room, each sends 3 messages, every message goes to all 10. Total received?", "ans": "300", "hint": "Sent × receivers.", "steps": ["10 × 3 = 30 sent.", "Each to 10 guests.", "<span class=\"eq\">30 × 10 = 300<\/span>"]}, {"lv": "m", "q": "Each connection uses about 40 KB on the server. How many MB for 25,000 connections? Use 1 MB = 1000 KB.", "ans": "1000", "hint": "Multiply.", "steps": ["25000 × 40 KB.", "= 1,000,000 KB.", "<span class=\"eq\">1000 MB<\/span>"]}, {"lv": "h", "q": "Sessions arrive at 50 per second and each lasts 120 s. How many connections are open at once?", "ans": "6000", "hint": "Little's Law.", "steps": ["L = λ × W.", "50 × 120.", "<span class=\"eq\">6000<\/span>"]}, {"lv": "h", "q": "With n users in a room each sending one message, how many receptions for n = 40?", "ans": "1600", "hint": "n squared.", "steps": ["Each of 40 messages.", "goes to 40 people.", "<span class=\"eq\">40 × 40 = 1600<\/span>"]}], "assign": [], "must": [["Module", "import { WebSocket } from 'k6/websockets'. The experimental path is deprecated."], ["Handlers", "onopen, onmessage (e.data), onclose, onerror, onping, onpong. Methods send, close, ping."], ["Iteration end", "Only when all sockets are closed and the event loop is empty. Always close."], ["Metrics", "ws_connecting, ws_session_duration, ws_sessions, ws_msgs_sent, ws_msgs_received, ws_ping."], ["Scale", "Many sockets per VU are possible. Watch fan out, memory per connection and file handle limits."]], "summary": "<p>k6/websockets opens long lived connections that send and receive messages in both directions. Close every socket, and judge the test by connect time and messages.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -304,21 +289,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

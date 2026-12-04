@@ -17,26 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -46,7 +26,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 8: Load profiles and workloads</span><span>›</span><span>Load profiles</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 8 · Topic 1 of 1 · Intermediate</div>
+    <div class="cv-kicker">Step 8 · Topic 1 of 2 · Intermediate</div>
     <h1>Load profiles: every test type in k6</h1>
     <p class="lead">Write smoke, average load, stress, spike, soak and breakpoint tests in k6, following the ramp rules from the Grafana docs, and switch between profiles without changing the user journey.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-profiles" data-topic="cheatsheet" data-h="k6-profiles">This chapter on the cheatsheet</a></div>
@@ -304,7 +284,7 @@ export default function () {
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./k6-open.html" data-topic="k6-open"><small>Previous topic</small><b>Open executors</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./k6-open.html" data-topic="k6-open"><small>Previous topic</small><b>Open executors</b></a><a class="next" href="./k6-workload.html" data-topic="k6-workload"><small>Next topic</small><b>Workload model</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-profiles", "topic": "k6-profiles", "subject": "k6", "title": "Load profiles: every test type in k6", "codes": {}, "quiz": [{"lv": "e", "q": "How many VUs do the docs suggest for a smoke test?", "o": ["2 to 5", "50", "500", "As many as possible"], "a": 0, "hint": "Tiny.", "why": "More than 5 is almost a small load test."}, {"lv": "e", "q": "Which test checks the system over many hours?", "o": ["Smoke", "Spike", "Soak", "Breakpoint"], "a": 2, "hint": "Long.", "why": "It finds leaks and slow drift."}, {"lv": "e", "q": "Which flag adds a stage from the command line?", "o": ["-s or --stage", "-v", "--rate", "-t"], "a": 0, "hint": "duration:target.", "why": "For example -s 5m:100."}, {"lv": "m", "q": "How long should the average load ramp up be?", "o": ["50 percent of the test", "About 5 to 15 percent of the test", "No ramp", "Longer than the plateau"], "a": 1, "hint": "Short.", "why": "The plateau should be at least five times longer."}, {"lv": "m", "q": "What makes a spike test different?", "o": ["It lasts days", "A very fast jump to a very high load, with a short or no plateau", "It uses 1 VU", "It has no thresholds"], "a": 1, "hint": "Sudden.", "why": "Like ticket sales opening."}, {"lv": "m", "q": "Which executor do the docs recommend for a breakpoint test?", "o": ["constant-vus", "per-vu-iterations", "ramping-arrival-rate", "shared-iterations"], "a": 2, "hint": "Keeps raising the rate.", "why": "It does not back off when the system slows."}, {"lv": "m", "q": "How much above average should a stress test go?", "o": ["Exactly 50 percent", "Exactly double", "There is no fixed number, often 50 to 100 percent higher", "10 times"], "a": 2, "hint": "Depends.", "why": "It depends on the stressful situation you model."}, {"lv": "h", "q": "Why add abortOnFail to a breakpoint test?", "o": ["To make it longer", "To stop as soon as the limit is clear and protect shared systems", "It is required", "To hide failures"], "a": 1, "hint": "Stop early.", "why": "The exit code is still 99."}, {"lv": "h", "q": "You use --config stress.json with stages, but the script also has stages. Which wins?", "o": ["The config file", "The script", "Neither", "Whichever is longer"], "a": 1, "hint": "Precedence.", "why": "Default, config, script, env, flag."}, {"lv": "x", "q": "Interview: describe a performance test calendar for a shopping site before a festival sale.", "o": ["One big test the day before", "Smoke on every commit, average load nightly, stress and spike before release, soak a week before, a breakpoint once to know the limit, all from one journey with thresholds from SLOs", "Only spike tests", "No tests, just scale up"], "a": 1, "hint": "Layers.", "why": "Each type answers a different question."}], "calc": [{"lv": "e", "q": "Stages 5m, 30m, 5m. How long is the test in minutes, without graceful stop?", "ans": "40", "hint": "Add.", "steps": ["5 + 30.", "+ 5.", "<span class=\"eq\">40 min<\/span>"]}, {"lv": "e", "q": "A 60 minute average load test. Ramp up at 10 percent. How many minutes?", "ans": "6", "hint": "Percent of total.", "steps": ["10 percent.", "of 60.", "<span class=\"eq\">6 min<\/span>"]}, {"lv": "m", "q": "Ramp up 4 minutes. What is the shortest plateau following the docs?", "ans": "20", "hint": "Five times.", "steps": ["Plateau ≥ 5 × ramp.", "5 × 4.", "<span class=\"eq\">20 min<\/span>"]}, {"lv": "m", "q": "Average load is 120 VUs. A stress test 75 percent higher uses how many?", "ans": "210", "hint": "× 1.75.", "steps": ["75 percent of 120 is 90.", "120 + 90.", "<span class=\"eq\">210 VUs<\/span>"]}, {"lv": "h", "q": "Stages 0 to 100 in 5 min, 100 for 30 min, 100 to 0 in 5 min. How many VU minutes?", "ans": "3500", "hint": "Area under the line.", "steps": ["Ramps: 2 × (100 × 5 ÷ 2) = 500.", "Plateau: 100 × 30 = 3000.", "<span class=\"eq\">3500 VU minutes<\/span>"]}, {"lv": "h", "q": "A breakpoint ramps from 0 to 20,000 requests per second over 2 hours. Roughly what rate at 30 minutes?", "ans": "5000", "hint": "Straight line.", "steps": ["30 min is a quarter of 2 h.", "20000 × 0.25.", "<span class=\"eq\">5000 per second<\/span>"]}], "assign": [], "must": [["Smoke", "2 to 5 VUs, short. Proves the script and system work. Run on every change."], ["Average load", "Ramp 5 to 15 percent of the test, plateau at least 5 times the ramp, ramp down about as long."], ["Stress and spike", "Stress: above average, longer ramps. Spike: very fast jump, short or no plateau."], ["Soak and breakpoint", "Soak: hours at average. Breakpoint: keep climbing with ramping-arrival-rate and abortOnFail."], ["Switch profiles", "-s 5m:100, -e PROFILE=stress, --config stress.json or --scenario, one journey."]], "summary": "<p>Each test type is the same journey with a different load shape. Stages or an arrival rate executor set the shape, and flags or config files switch it.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -448,26 +428,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

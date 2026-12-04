@@ -17,18 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -110,7 +98,7 @@ export default async function () {
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./k6-grpc.html" data-topic="k6-grpc"><small>Previous topic</small><b>gRPC</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./k6-grpc.html" data-topic="k6-grpc"><small>Previous topic</small><b>gRPC</b></a><a class="next" href="./k6-browser.html" data-topic="k6-browser"><small>Next topic</small><b>Browser module</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-protocols", "topic": "k6-protocols", "subject": "k6", "title": "More protocols with extensions", "codes": {}, "quiz": [{"lv": "e", "q": "Which protocol needs an extension?", "o": ["HTTP", "WebSockets", "gRPC", "MQTT"], "a": 3, "hint": "Not built in.", "why": "k6/x/mqtt is an official extension."}, {"lv": "e", "q": "What does k6 do the first time a script imports k6/x/redis (v1.2+)?", "o": ["Fails", "Fetches a k6 binary that includes the extension", "Asks for a licence", "Uses Node.js"], "a": 1, "hint": "Automatic resolution.", "why": "It needs internet the first time."}, {"lv": "e", "q": "Which language are k6 extensions written in?", "o": ["Python", "Go", "Java", "Rust"], "a": 1, "hint": "Same as k6.", "why": "xk6 builds them in."}, {"lv": "m", "q": "Why are Redis calls awaited?", "o": ["Redis is slow", "The client is promise based", "k6 requires it for all modules", "To add think time"], "a": 1, "hint": "Promises.", "why": "Use an async default function."}, {"lv": "m", "q": "What does MQTT QoS 1 mean?", "o": ["At most once", "At least once", "Exactly once", "Never"], "a": 1, "hint": "At least.", "why": "0 at most once, 2 exactly once."}, {"lv": "m", "q": "Your CI has no internet. How do you use an extension?", "o": ["You cannot", "Build a custom binary with xk6 and use it in CI", "Copy the import", "Use the cloud"], "a": 1, "hint": "xk6.", "why": "Pin the versions."}, {"lv": "m", "q": "Which module would test a payment terminal that speaks its own protocol over TCP?", "o": ["k6/http", "k6/x/tcp", "k6/browser", "k6/x/dns"], "a": 1, "hint": "Raw sockets.", "why": "It looks like Node.js net.Socket."}, {"lv": "h", "q": "Why give each VU its own Redis key in a test?", "o": ["Redis needs it", "So parallel VUs do not change the same key and break each other’s checks", "To save memory", "It is faster"], "a": 1, "hint": "Isolation.", "why": "exec.vu.idInTest helps."}, {"lv": "h", "q": "Why pin extension versions?", "o": ["They are free", "A new release could change behaviour or results between runs", "k6 needs it", "For speed"], "a": 1, "hint": "Repeatable.", "why": "Same as pinning remote modules."}, {"lv": "x", "q": "Interview: your company uses Kafka between services. How do you load test it with k6?", "o": ["k6 cannot", "Use a Kafka extension such as xk6-kafka, built with xk6 or resolved automatically, produce and consume at the target rate, and threshold its metrics", "Use k6/http against Kafka", "Only test the REST API"], "a": 1, "hint": "Community extension.", "why": "Check the registry first."}], "calc": [{"lv": "e", "q": "1,000,000 meters send one reading per minute. Messages per second? Round to the nearest whole number.", "ans": "16667", "hint": "Divide by 60.", "steps": ["1,000,000 per minute.", "÷ 60.", "<span class=\"eq\">≈ 16,667 per second<\/span>"], "tol": 1}, {"lv": "e", "q": "A Redis test does 4 calls per iteration and 500 iterations per second. Calls per second?", "ans": "2000", "hint": "Multiply.", "steps": ["4 calls.", "× 500.", "<span class=\"eq\">2000<\/span>"]}, {"lv": "m", "q": "Each MQTT message is 200 bytes. At 16,667 messages per second, how many MB per second? Use 1 MB = 1,000,000 bytes, 2 decimals.", "ans": "3.33", "hint": "Multiply.", "steps": ["16667 × 200 = 3,333,400 bytes.", "÷ 1,000,000.", "<span class=\"eq\">≈ 3.33 MB/s<\/span>"], "tol": 0.01}, {"lv": "m", "q": "A DNS lookup takes 20 ms and a page needs 5 different hosts. Time spent on DNS if done one after another?", "ans": "100", "hint": "Multiply.", "steps": ["5 lookups.", "× 20 ms.", "<span class=\"eq\">100 ms<\/span>"]}, {"lv": "h", "q": "QoS 1 delivers at least once. If 2 percent of 50,000 messages arrive twice, how many arrive in total?", "ans": "51000", "hint": "Add the duplicates.", "steps": ["2% of 50000 = 1000 duplicates.", "50000 + 1000.", "<span class=\"eq\">51,000<\/span>"]}, {"lv": "h", "q": "A cache hit takes 1 ms and a miss goes to the database for 40 ms. With a 90 percent hit rate, what is the average in ms?", "ans": "4.9", "hint": "Weighted average.", "steps": ["0.9 × 1 = 0.9.", "0.1 × 40 = 4.", "<span class=\"eq\">0.9 + 4 = 4.9 ms<\/span>"]}], "assign": [], "must": [["Built in", "k6/http, k6/websockets, k6/net/grpc and k6/browser need no extension."], ["Extensions", "import ... from k6/x/name. k6 v1.2+ resolves it automatically on the first run, needing internet."], ["Offline or CI", "xk6 build --with the extension at a pinned version, then run that binary."], ["Redis and MQTT", "Redis: await client.set/get. MQTT: on connect, subscribe, publish, QoS 0/1/2."], ["TCP and DNS", "k6/x/tcp Socket connect, write, on, destroy. k6/x/dns resolve and lookup."]], "summary": "<p>Anything beyond HTTP, WebSockets, gRPC and the browser comes from Go extensions, fetched automatically on first use or built into a pinned binary with xk6.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -254,18 +242,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

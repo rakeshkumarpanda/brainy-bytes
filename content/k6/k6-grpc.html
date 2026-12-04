@@ -17,20 +17,6 @@
 <link rel="stylesheet" href="../../assets/se.css">
 <link rel="stylesheet" href="../../assets/k6.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -40,7 +26,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 9: Beyond HTTP</span><span>›</span><span>gRPC</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 9 · Topic 2 of 2 · Advanced</div>
+    <div class="cv-kicker">Step 9 · Topic 2 of 3 · Advanced</div>
     <h1>gRPC: fast calls between services</h1>
     <p class="lead">Load test gRPC services with k6/net/grpc: load a .proto, connect, invoke methods, read gRPC status codes, reuse connections under load, threshold grpc_req_duration, and know the stream, reflection and health check APIs.</p>
     <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-grpc" data-topic="cheatsheet" data-h="k6-grpc">This chapter on the cheatsheet</a></div>
@@ -203,7 +189,7 @@ export default () =&gt; {
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./k6-websockets.html" data-topic="k6-websockets"><small>Previous topic</small><b>WebSockets</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./k6-websockets.html" data-topic="k6-websockets"><small>Previous topic</small><b>WebSockets</b></a><a class="next" href="./k6-protocols.html" data-topic="k6-protocols"><small>Next topic</small><b>More protocols</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "k6-grpc", "topic": "k6-grpc", "subject": "k6", "title": "gRPC: fast calls between services", "codes": {}, "quiz": [{"lv": "e", "q": "What does a .proto file describe?", "o": ["The test load", "Services, methods and message fields", "The server CPU", "HTML pages"], "a": 1, "hint": "The contract.", "why": "Both sides agree on it."}, {"lv": "e", "q": "Which module tests gRPC?", "o": ["k6/http", "k6/net/grpc", "k6/websockets", "k6/x/grpc"], "a": 1, "hint": "net.", "why": "It is built in."}, {"lv": "e", "q": "Where should client.load() run?", "o": ["In the default function", "In init code", "In teardown", "Anywhere"], "a": 1, "hint": "Once per VU.", "why": "Reading files is only allowed in init code."}, {"lv": "m", "q": "How is the method named in invoke?", "o": ["GetItem", "/api/GetItem", "package.Service/Method, for example cafe.Kitchen/GetItem", "GET GetItem"], "a": 2, "hint": "Full name.", "why": "Package, service, method."}, {"lv": "m", "q": "A gRPC call returns NotFound. What does k6 do?", "o": ["Throws an exception", "Returns a response with res.status 5 and res.error", "Retries", "Counts http_req_failed"], "a": 1, "hint": "Status, not exception.", "why": "So check the status."}, {"lv": "m", "q": "What does plaintext: true mean?", "o": ["Send text messages", "Connect without TLS", "Use JSON", "Skip the .proto"], "a": 1, "hint": "Insecure.", "why": "The default is false, which means TLS."}, {"lv": "m", "q": "Which metric times gRPC calls?", "o": ["http_req_duration", "grpc_req_duration", "iteration_duration", "grpc_streams"], "a": 1, "hint": "grpc.", "why": "A Trend."}, {"lv": "h", "q": "Why connect only on the first iteration of each VU?", "o": ["It is required", "Real clients reuse a connection, and connecting every time adds cost the real system would not see", "To save memory in k6 only", "It makes errors go away"], "a": 1, "hint": "Realism.", "why": "Use exec.vu.iterationInScenario === 0."}, {"lv": "h", "q": "You have no .proto file but the server supports reflection. What do you do?", "o": ["Give up", "Connect with reflect: true and skip client.load", "Use k6/http", "Write the proto by guessing"], "a": 1, "hint": "Reflection.", "why": "The server describes itself."}, {"lv": "x", "q": "Interview: how do you load test a chain of gRPC microservices?", "o": ["Only test the front door", "Test each service on its own with k6/net/grpc and thresholds per method, then the full chain, tagging calls, checking status codes and correlating with tracing to find the slow hop", "Use HTTP instead", "One VU per service"], "a": 1, "hint": "Each hop, then the chain.", "why": "Tracing shows where time goes."}], "calc": [{"lv": "e", "q": "A gRPC test makes 1,200 calls in 60 s. Calls per second?", "ans": "20", "hint": "Divide.", "steps": ["1200 calls.", "÷ 60 s.", "<span class=\"eq\">20 per second<\/span>"]}, {"lv": "e", "q": "1,000 calls, 12 had StatusUnavailable. Error rate in percent?", "ans": "1.2", "hint": "Share.", "steps": ["12 ÷ 1000.", "= 0.012.", "<span class=\"eq\">1.2%<\/span>"]}, {"lv": "m", "q": "Connecting takes 30 ms and a call takes 5 ms. A VU makes 100 calls, connecting every time. Total ms?", "ans": "3500", "hint": "Each call pays both.", "steps": ["35 ms per call.", "× 100.", "<span class=\"eq\">3500 ms<\/span>"]}, {"lv": "m", "q": "Same VU connects once and makes 100 calls. Total ms?", "ans": "530", "hint": "One connect.", "steps": ["30 ms once.", "100 × 5 = 500 ms.", "<span class=\"eq\">530 ms<\/span>"]}, {"lv": "h", "q": "A tap calls 4 services in a row: 12, 30, 8 and 50 ms. Which share of the total is the slowest hop, in percent?", "ans": "50", "hint": "Slowest ÷ total.", "steps": ["Total 12 + 30 + 8 + 50 = 100 ms.", "Slowest is 50 ms.", "<span class=\"eq\">50%<\/span>"]}, {"lv": "h", "q": "6 cooks, each order takes 60 ms in the kitchen. Most orders per second?", "ans": "100", "hint": "Cooks ÷ time.", "steps": ["1 ÷ 0.06 ≈ 16.7 per cook.", "× 6.", "<span class=\"eq\">100 per second<\/span>"]}], "assign": [], "must": [["Setup", "In init code: const client = new grpc.Client(), then client.load(['.'], 'cafe.proto')."], ["Call", "client.connect('host:port', { plaintext: true }), then client.invoke('pkg.Service/Method', {...})."], ["Status", "Errors are in res.status and res.error, never thrown. Check grpc.StatusOK."], ["Metrics", "grpc_req_duration. Streams: grpc_streams, grpc_streams_msgs_sent, grpc_streams_msgs_received."], ["Load", "Connect once per VU, reflect: true without a .proto, grpc.Stream for streaming methods."]], "summary": "<p>k6/net/grpc loads a .proto contract, connects over HTTP/2 and invokes methods with plain objects. Errors arrive as status codes, so always check res.status.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -347,20 +333,6 @@ if __name__ == '__main__':
 <script src="../../assets/k6widgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
