@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases with database/sql · Go Programming</title>
+<meta name="description" content="Go database/sql, sql.DB connection pool, sql.Open Ping, ExecContext QueryContext QueryRowContext Scan rows.Close rows.Err, sql.ErrNoRows, SQL injection placeholders, transactions BeginTx Commit Rollback, SetMaxOpenConns, modernc sqlite, pgx sqlc GORM migrations">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 1: Web services</span><span>›</span><span>Databases</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Intermediate</div>
+    <h1>Databases with database/sql</h1>
+    <p class="lead">Talk to SQL databases from Go: the sql.DB connection pool, Exec, Query and Scan, safe placeholders that stop SQL injection, transactions with Commit and Rollback, and the popular tools around them.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-db" data-topic="cheatsheet" data-h="go-db">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#pool" data-l="pool"><span class="n">1</span><span class="t">database/sql and the connection pool</span></a></li><li><a href="#crud" data-l="crud"><span class="n">2</span><span class="t">Create, query and scan</span></a></li><li><a href="#inject" data-l="inject"><span class="n">3</span><span class="t">SQL injection and placeholders</span></a></li><li><a href="#tx" data-l="tx"><span class="n">4</span><span class="t">Transactions</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="pool" data-l="pool" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>database/sql and the connection pool</h2>
+<div class="vt-talk" hidden>A bank has a few counters and a queue of customers. The customers are your requests, the counters are database connections. Opening a new connection is slow, so Go keeps a pool of them and lends one to each query, then takes it back. The database slash sql package gives you that pool in a value called sql dot DB, and a driver teaches it one database: PostgreSQL, MySQL, SQLite and others. You open sql dot DB once when the program starts and share it everywhere, because it is safe for many goroutines.</div>
+<div class="cvz" data-viz="godbpool"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting</th><th>Meaning</th><th>Typical start</th></tr></thead><tbody><tr><td><code>SetMaxOpenConns(n)</code></td><td>At most n connections in use plus idle</td><td>Below the database limit, shared by all app copies</td></tr><tr><td><code>SetMaxIdleConns(n)</code></td><td>Keep n spare connections ready</td><td>Same as or a little below max open</td></tr><tr><td><code>SetConnMaxLifetime(d)</code></td><td>Replace connections after d</td><td>A few minutes, below any proxy timeout</td></tr><tr><td><code>db.Stats()</code></td><td>InUse, Idle, WaitCount, WaitDuration</td><td>Export as metrics</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="crud" data-l="crud" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Create, query and scan</h2>
+<div class="vt-talk" hidden>Here is a real program against SQLite, using modernc dot org slash sqlite, a driver written in pure Go, so no C compiler is needed. ExecContext runs statements that change data and tells you the new id or how many rows changed. QueryContext returns rows you walk through with Next and Scan into variables. QueryRowContext is for exactly one row, and returns sql dot ErrNoRows when nothing matches. Always close rows, and check rows dot Err after the loop.</div>
+<div class="go-run go-proj" data-k="crud"><div class="pl-h"><span>CRUD with database/sql and pure Go SQLite (real run)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shopdb</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require modernc.org/sqlite v1.64.0</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;database/sql&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln"></span>
+<span class="ln">	_ &quot;modernc.org/sqlite&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	db, err := sql.Open(&quot;sqlite&quot;, &quot;:memory:&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer db.Close()</span>
+<span class="ln">	db.SetMaxOpenConns(1)</span>
+<span class="ln">	if err := db.PingContext(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	db.ExecContext(ctx, `CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL)`)</span>
+<span class="ln">	for _, p := range []struct {</span>
+<span class="ln">		name  string</span>
+<span class="ln">		price int</span>
+<span class="ln">	}{{&quot;Tea&quot;, 15}, {&quot;Samosa&quot;, 20}, {&quot;Lassi&quot;, 45}} {</span>
+<span class="ln">		res, err := db.ExecContext(ctx, &quot;INSERT INTO products (name, price) VALUES (?, ?)&quot;, p.name, p.price)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		id, _ := res.LastInsertId()</span>
+<span class="ln">		fmt.Println(&quot;inserted&quot;, id, p.name)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	rows, err := db.QueryContext(ctx, &quot;SELECT id, name, price FROM products WHERE price &lt; ? ORDER BY price&quot;, 40)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer rows.Close()</span>
+<span class="ln">	for rows.Next() {</span>
+<span class="ln">		var id, price int</span>
+<span class="ln">		var name string</span>
+<span class="ln">		if err := rows.Scan(&amp;id, &amp;name, &amp;price); err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Printf(&quot;%d %-7s %d\n&quot;, id, name, price)</span>
+<span class="ln">	}</span>
+<span class="ln">	if err := rows.Err(); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	var name string</span>
+<span class="ln">	err = db.QueryRowContext(ctx, &quot;SELECT name FROM products WHERE id = ?&quot;, 99).Scan(&amp;name)</span>
+<span class="ln">	fmt.Println(errors.Is(err, sql.ErrNoRows))</span>
+<span class="ln"></span>
+<span class="ln">	res, _ := db.ExecContext(ctx, &quot;UPDATE products SET price = price + 5 WHERE price &lt; ?&quot;, 30)</span>
+<span class="ln">	n, _ := res.RowsAffected()</span>
+<span class="ln">	fmt.Println(&quot;updated rows:&quot;, n)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> The blank import registers the driver under the name sqlite.</li><li><b>Line 15</b> Open only prepares the pool. It does not connect yet.</li><li><b>Line 19</b> Close the pool when the program ends.</li><li><b>Line 20</b> An in memory SQLite database lives in one connection, so keep just one.</li><li><b>Line 21</b> Ping really connects and proves the settings work.</li><li><b>Line 30</b> Placeholders ? carry the values separately from the SQL text.</li><li><b>Line 34</b> The id SQLite gave the new row.</li><li><b>Line 38</b> Query for many rows.</li><li><b>Line 42</b> Always close rows, or the connection is never returned.</li><li><b>Line 43</b> Next moves to the next row.</li><li><b>Line 46</b> Scan copies columns into variables, in order.</li><li><b>Line 51</b> Errors during the loop show up here.</li><li><b>Line 56</b> One row expected. None found gives sql.ErrNoRows.</li><li><b>Line 60</b> RowsAffected tells how many rows changed.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+inserted 1 Tea
+inserted 2 Samosa
+inserted 3 Lassi
+1 Tea     15
+2 Samosa  20
+true
+updated rows: 2</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inject" data-l="inject" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>SQL injection and placeholders</h2>
+<div class="vt-talk" hidden>SQL injection is one of the oldest and most damaging web attacks. It happens when a program glues user text straight into a SQL string. If a user types a name like quote OR 1 equals 1 dash dash, the database reads it as part of the command and returns every row, or worse. The cure is simple: never build SQL with string concatenation or Sprintf. Pass values as placeholders, question marks for SQLite and MySQL, dollar 1 and dollar 2 for PostgreSQL, and the driver sends them separately so they can never change the command.</div>
+<div class="go-run" data-k="glue"><div class="pl-h"><span>How gluing text breaks the query</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func unsafeQuery(name string) string {</span>
+<span class="ln">	return &quot;SELECT * FROM users WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(unsafeQuery(&quot;asha&quot;))</span>
+<span class="ln">	fmt.Println(unsafeQuery(&quot;x&#x27; OR &#x27;1&#x27;=&#x27;1&quot;))</span>
+<span class="ln">	fmt.Println(unsafeQuery(&quot;x&#x27;; DROP TABLE users; --&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> Gluing user text into SQL. Never do this.</li><li><b>Line 10</b> Normal input looks harmless.</li><li><b>Line 11</b> The quote closes the string and OR makes every row match.</li><li><b>Line 12</b> A second command sneaks in.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>SELECT * FROM users WHERE name = &#x27;asha&#x27;
+SELECT * FROM users WHERE name = &#x27;x&#x27; OR &#x27;1&#x27;=&#x27;1&#x27;
+SELECT * FROM users WHERE name = &#x27;x&#x27;; DROP TABLE users; --&#x27;</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;unsafeQuery&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;unsafeQuery&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;x&#x27; OR &#x27;1&#x27;=&#x27;1\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:40,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;unsafeQuery&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;x&#x27;; DROP TABLE users; --\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:88,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:148,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:148,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;SELECT * FROM users WHERE name = &#x27;asha&#x27;\nSELECT * FROM users WHERE name = &#x27;x&#x27; OR &#x27;1&#x27;=&#x27;1&#x27;\nSELECT * FROM users WHERE name = &#x27;x&#x27;; DROP TABLE users; --&#x27;\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-db/glue.go" download>Download glue.go</a><span>Run it with <code>go run glue.go</code></span></div></div>
+<div class="go-run go-proj" data-k="safe"><div class="pl-h"><span>The same attack against glued SQL and a placeholder (real run)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shopdb</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require modernc.org/sqlite v1.64.0</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;database/sql&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">	_ &quot;modernc.org/sqlite&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func count(db *sql.DB, q string, args ...any) int {</span>
+<span class="ln">	rows, err := db.Query(q, args...)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		fmt.Println(&quot;error:&quot;, err)</span>
+<span class="ln">		return -1</span>
+<span class="ln">	}</span>
+<span class="ln">	defer rows.Close()</span>
+<span class="ln">	n := 0</span>
+<span class="ln">	for rows.Next() {</span>
+<span class="ln">		n++</span>
+<span class="ln">	}</span>
+<span class="ln">	return n</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	db, _ := sql.Open(&quot;sqlite&quot;, &quot;:memory:&quot;)</span>
+<span class="ln">	db.SetMaxOpenConns(1)</span>
+<span class="ln">	db.Exec(&quot;CREATE TABLE users (name TEXT, secret TEXT)&quot;)</span>
+<span class="ln">	db.Exec(&quot;INSERT INTO users VALUES (&#x27;asha&#x27;, &#x27;s1&#x27;), (&#x27;ravi&#x27;, &#x27;s2&#x27;), (&#x27;meena&#x27;, &#x27;s3&#x27;)&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	evil := &quot;x&#x27; OR &#x27;1&#x27;=&#x27;1&quot;</span>
+<span class="ln">	fmt.Println(&quot;glued:      &quot;, count(db, &quot;SELECT * FROM users WHERE name = &#x27;&quot;+evil+&quot;&#x27;&quot;))</span>
+<span class="ln">	fmt.Println(&quot;placeholder:&quot;, count(db, &quot;SELECT * FROM users WHERE name = ?&quot;, evil))</span>
+<span class="ln">	fmt.Println(&quot;normal:     &quot;, count(db, &quot;SELECT * FROM users WHERE name = ?&quot;, &quot;ravi&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 30</b> The attack text from a login form.</li><li><b>Line 31</b> Glued: every one of the 3 users comes back.</li><li><b>Line 32</b> Placeholder: the text is only a value, so 0 rows match.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+glued:       3
+placeholder: 0
+normal:      1</pre></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Placeholders protect values only. Table names, column names and ORDER BY directions cannot be placeholders. If they come from users, pick them from a fixed allow list in your code.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tx" data-l="tx" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Transactions</h2>
+<div class="vt-talk" hidden>Moving 500 rupees from Asha to Ravi is two updates: take from one, add to the other. If the program crashes between them, money disappears. A transaction groups statements so that they all happen or none do. In Go you call BeginTx, run statements on the tx value, and Commit at the end. The trick is to defer tx dot Rollback right after BeginTx. If anything returns early with an error, the rollback undoes the work. After a successful Commit, the deferred Rollback does nothing.</div>
+<div class="go-run go-proj" data-k="tx"><div class="pl-h"><span>A money transfer inside a transaction (real run)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shopdb</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require modernc.org/sqlite v1.64.0</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;database/sql&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">	_ &quot;modernc.org/sqlite&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var ErrFunds = errors.New(&quot;not enough money&quot;)</span>
+<span class="ln"></span>
+<span class="ln">func transfer(ctx context.Context, db *sql.DB, from, to string, amount int) error {</span>
+<span class="ln">	tx, err := db.BeginTx(ctx, nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	defer tx.Rollback()</span>
+<span class="ln"></span>
+<span class="ln">	var bal int</span>
+<span class="ln">	if err := tx.QueryRowContext(ctx, &quot;SELECT balance FROM accounts WHERE name = ?&quot;, from).Scan(&amp;bal); err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	if bal &lt; amount {</span>
+<span class="ln">		return ErrFunds</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := tx.ExecContext(ctx, &quot;UPDATE accounts SET balance = balance - ? WHERE name = ?&quot;, amount, from); err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := tx.ExecContext(ctx, &quot;UPDATE accounts SET balance = balance + ? WHERE name = ?&quot;, amount, to); err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	return tx.Commit()</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func show(db *sql.DB) {</span>
+<span class="ln">	rows, _ := db.Query(&quot;SELECT name, balance FROM accounts ORDER BY name&quot;)</span>
+<span class="ln">	defer rows.Close()</span>
+<span class="ln">	for rows.Next() {</span>
+<span class="ln">		var n string</span>
+<span class="ln">		var b int</span>
+<span class="ln">		rows.Scan(&amp;n, &amp;b)</span>
+<span class="ln">		fmt.Print(n, &quot;=&quot;, b, &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println()</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	db, _ := sql.Open(&quot;sqlite&quot;, &quot;:memory:&quot;)</span>
+<span class="ln">	db.SetMaxOpenConns(1)</span>
+<span class="ln">	db.Exec(&quot;CREATE TABLE accounts (name TEXT PRIMARY KEY, balance INTEGER)&quot;)</span>
+<span class="ln">	db.Exec(&quot;INSERT INTO accounts VALUES (&#x27;asha&#x27;, 1000), (&#x27;ravi&#x27;, 200)&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(transfer(ctx, db, &quot;asha&quot;, &quot;ravi&quot;, 500))</span>
+<span class="ln">	show(db)</span>
+<span class="ln">	fmt.Println(transfer(ctx, db, &quot;ravi&quot;, &quot;asha&quot;, 5000))</span>
+<span class="ln">	show(db)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Start a transaction with a context.</li><li><b>Line 19</b> The safety net: undo unless Commit happened.</li><li><b>Line 26</b> Return early. The deferred Rollback undoes everything.</li><li><b>Line 34</b> Both updates become permanent together.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+&lt;nil&gt;
+asha=500 ravi=700 
+not enough money
+asha=500 ravi=700 </pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Style</th><th>Good for</th></tr></thead><tbody><tr><td><code>database/sql</code> plus a driver</td><td>Plain SQL</td><td>Full control, small services</td></tr><tr><td><code>pgx</code></td><td>PostgreSQL driver and toolkit</td><td>Fast Postgres, COPY, LISTEN</td></tr><tr><td><code>sqlc</code></td><td>Writes typed Go code from your SQL files</td><td>Type safety without an ORM</td></tr><tr><td>GORM</td><td>ORM with structs and methods</td><td>Quick CRUD, many relations</td></tr><tr><td>golang-migrate, goose</td><td>Versioned schema migrations</td><td>Changing tables safely over time</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Open a database, insert and select rows, Scan into variables.</p></div><div class="ld-p" data-ld="college" hidden><p>Placeholders always, context on every call, rows.Close and rows.Err, sql.ErrNoRows.</p></div><div class="ld-p" data-ld="masters" hidden><p>Transactions with defer Rollback, pool settings from db.Stats, migrations, sqlc or pgx.</p></div><div class="ld-p" data-ld="research" hidden><p>Isolation levels and locking, read replicas, connection limits across many pods, query plans and indexes.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run queries.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write safe data code.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run databases at scale.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Build a safe query</b></div><div class="go-task-t"><p>Change <code>build</code> so it returns SQL with <code>?</code> and a separate slice of values. The program must print <code>SELECT * FROM users WHERE name = ? AND city = ? [asha Pune]</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>SELECT * FROM users WHERE name = ? AND city = ? [asha Pune]</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func build(name, city string) (string, []any) {</span>
+<span class="ln">	q := &quot;SELECT * FROM users WHERE name = &#x27;&quot; + name + &quot;&#x27; AND city = &#x27;&quot; + city + &quot;&#x27;&quot;</span>
+<span class="ln">	return q, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	q, args := build(&quot;asha&quot;, &quot;Pune&quot;)</span>
+<span class="ln">	fmt.Println(q, args)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Put ? where the values go and return them in a []any.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func build(name, city string) (string, []any) {</span>
+<span class="ln">	q := &quot;SELECT * FROM users WHERE name = ? AND city = ?&quot;</span>
+<span class="ln">	return q, []any{name, city}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	q, args := build(&quot;asha&quot;, &quot;Pune&quot;)</span>
+<span class="ln">	fmt.Println(q, args)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>sql.DB</b> is a pool, opened once and shared. Open does not connect, Ping does.</li><li><b>Exec</b> for changes, <b>Query</b> plus Next, Scan, Close and Err for rows, <b>QueryRow</b> with sql.ErrNoRows.</li><li><b>Placeholders</b> (? or $1) stop SQL injection. Never glue user text into SQL.</li><li><b>Transactions</b>: BeginTx, defer Rollback, Commit.</li><li><b>Pool settings</b> and db.Stats keep production healthy. pgx, sqlc, GORM and migration tools help.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 2.1: gRPC and protobuf.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-rest.html" data-topic="go-rest"><small>Previous topic</small><b>REST APIs</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-db", "topic": "go-db", "subject": "golang", "title": "Databases with database/sql", "codes": {}, "quiz": [{"lv": "e", "q": "What is sql.DB?", "o": ["One connection", "A pool of connections safe for many goroutines", "A table", "A driver"], "a": 1, "hint": "Pool.", "why": "Open it once."}, {"lv": "e", "q": "Which call runs an INSERT?", "o": ["Query", "ExecContext", "Scan", "Ping"], "a": 1, "hint": "Exec.", "why": "Returns a Result."}, {"lv": "e", "q": "Why the blank import _ \"modernc.org/sqlite\"?", "o": ["Style", "It registers the driver", "Speed", "Testing"], "a": 1, "hint": "Registration.", "why": "Its init function runs."}, {"lv": "e", "q": "Which placeholder does PostgreSQL use?", "o": ["?", "$1, $2", ":name", "%s"], "a": 1, "hint": "Dollar numbers.", "why": "SQLite and MySQL use ?."}, {"lv": "m", "q": "Does sql.Open connect to the database?", "o": ["Yes", "No, use Ping to check", "Only for SQLite", "Only in tests"], "a": 1, "hint": "Lazy.", "why": "Errors appear on first use."}, {"lv": "m", "q": "QueryRow finds nothing. Scan returns?", "o": ["nil", "sql.ErrNoRows", "io.EOF", "A panic"], "a": 1, "hint": "No rows.", "why": "Check with errors.Is."}, {"lv": "m", "q": "What happens if you forget rows.Close()?", "o": ["Nothing", "The connection is not returned to the pool", "Data loss", "A compile error"], "a": 1, "hint": "Leak.", "why": "defer rows.Close()."}, {"lv": "m", "q": "Why defer tx.Rollback() right after BeginTx?", "o": ["Speed", "Any early return undoes the work. After Commit it does nothing", "Required", "Logs"], "a": 1, "hint": "Safety net.", "why": "Simple and safe."}, {"lv": "h", "q": "Name \"x' OR '1'='1\" glued into SQL returns?", "o": ["0 rows", "Every row", "An error always", "One row"], "a": 1, "hint": "Injection.", "why": "OR makes the condition true."}, {"lv": "h", "q": "Can a table name be a placeholder?", "o": ["Yes", "No, use a fixed allow list", "Only in Postgres", "Only with GORM"], "a": 1, "hint": "Values only.", "why": "Identifiers are not values."}, {"lv": "x", "q": "Interview: 10 app pods, database allows 100 connections. SetMaxOpenConns per pod?", "o": ["100", "About 10 or less, leaving room for admin tools", "1", "Unlimited"], "a": 1, "hint": "Share the limit.", "why": "Pods times max must fit."}], "calc": [{"lv": "e", "q": "Products Tea 15, Samosa 20, Lassi 45. How many have price below 40?", "ans": "2", "hint": "Compare each.", "steps": ["15 yes, 20 yes.", "45 no.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "UPDATE adds 5 where price is below 30. How many rows change?", "ans": "2", "hint": "Tea and Samosa.", "steps": ["15 and 20 are below 30.", "45 is not.", "<span class=\"eq\">2 rows<\/span>"]}, {"lv": "m", "q": "Asha 1000, Ravi 200. Transfer 500 from Asha. New balances, Asha?", "ans": "500", "hint": "Subtract.", "steps": ["1000 &minus; 500.", "Ravi becomes 700.", "<span class=\"eq\">500<\/span>"]}, {"lv": "m", "q": "Then Ravi tries to send 5000 with 700. Asha balance after?", "ans": "500", "hint": "Rolled back.", "steps": ["700 &lt; 5000.", "ErrFunds, nothing changes.", "<span class=\"eq\">500<\/span>"]}, {"lv": "h", "q": "7 queries arrive together, pool of 3, each 40 ms. Total time in ms?", "ans": "120", "hint": "Waves.", "steps": ["ceil(7 / 3) = 3 waves.", "3 &times; 40.", "<span class=\"eq\">120 ms<\/span>"]}, {"lv": "h", "q": "12 pods with SetMaxOpenConns(8). Most connections the database can see?", "ans": "96", "hint": "Multiply.", "steps": ["12 &times; 8.", "Must stay below max_connections.", "<span class=\"eq\">96<\/span>"]}], "assign": [], "must": [["Open", "db, err := sql.Open(driver, dsn), PingContext, defer db.Close(). One sql.DB for the whole app."], ["Queries", "ExecContext for writes, QueryContext with defer rows.Close(), Next, Scan, rows.Err(). QueryRowContext plus sql.ErrNoRows."], ["Safety", "Placeholders ? or $1 for every value. Allow lists for identifiers. Never Sprintf SQL."], ["Transactions", "tx, err := db.BeginTx(ctx, nil), defer tx.Rollback(), tx.ExecContext..., return tx.Commit()."], ["Pool and tools", "SetMaxOpenConns, SetMaxIdleConns, SetConnMaxLifetime, db.Stats(). pgx, sqlc, GORM, migrate or goose."]], "summary": "<p>Share one sql.DB pool, pass values as placeholders, close rows, and wrap related changes in a transaction.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP servers with net/http · Go Programming</title>
+<meta name="description" content="Go net/http server, Handler HandlerFunc ResponseWriter Request, ServeMux Go 1.22 patterns GET /items/{id} PathValue 405, middleware func(http.Handler) http.Handler, recover, auth, http.Server timeouts, graceful Shutdown SIGTERM, http.Client Timeout, httptest">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 1: Web services</span><span>›</span><span>HTTP servers</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Intermediate</div>
+    <h1>HTTP servers with net/http</h1>
+    <p class="lead">Build web servers with the standard library: handlers, Go 1.22 routing with methods and wildcards, middleware layers, timeouts, client settings and graceful shutdown for deployments.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-http" data-topic="cheatsheet" data-h="go-http">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">A web server in the standard library</span></a></li><li><a href="#routing" data-l="routing"><span class="n">2</span><span class="t">Routing with ServeMux</span></a></li><li><a href="#middleware" data-l="middleware"><span class="n">3</span><span class="t">Middleware: code around every request</span></a></li><li><a href="#prod" data-l="prod"><span class="n">4</span><span class="t">Timeouts and graceful shutdown</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>A web server in the standard library</h2>
+<div class="vt-talk" hidden>Think of a restaurant. A customer gives an order to the waiter, the waiter takes it to the right cook, and the cook sends back the dish. A web server works the same way. The browser sends a request, the router picks the right handler, and the handler writes a response. Many languages need a framework for this. Go has a production ready web server in its standard library, the net slash http package, the same one used inside tools like Docker, Kubernetes and Caddy. A handler is anything with one method, ServeHTTP, which gets a ResponseWriter to write to and a Request to read.</div>
+<div class="go-run" data-k="hello"><div class="pl-h"><span>A real server and a real request</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func hello(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	name := r.URL.Query().Get(&quot;name&quot;)</span>
+<span class="ln">	if name == &quot;&quot; {</span>
+<span class="ln">		name = &quot;Gopher&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	w.Header().Set(&quot;Content-Type&quot;, &quot;text/plain&quot;)</span>
+<span class="ln">	fmt.Fprintf(w, &quot;Hello, %s!&quot;, name)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	srv := httptest.NewServer(http.HandlerFunc(hello))</span>
+<span class="ln">	defer srv.Close()</span>
+<span class="ln"></span>
+<span class="ln">	resp, err := http.Get(srv.URL + &quot;/?name=Asha&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		fmt.Println(err)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	defer resp.Body.Close()</span>
+<span class="ln">	body, _ := io.ReadAll(resp.Body)</span>
+<span class="ln">	fmt.Println(resp.Status, resp.Header.Get(&quot;Content-Type&quot;))</span>
+<span class="ln">	fmt.Println(string(body))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> A handler function: write to w, read from r.</li><li><b>Line 11</b> Read ?name= from the URL.</li><li><b>Line 15</b> Headers must be set before the body is written.</li><li><b>Line 16</b> Writing the body. Status 200 is sent automatically.</li><li><b>Line 20</b> A real server on a free local port, ready for tests and demos.</li><li><b>Line 23</b> A real HTTP request to it.</li><li><b>Line 28</b> Always close the response body.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>200 OK text/plain
+Hello, Asha!</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "net/http" error: unable to find source related to: "net/http". Either th). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-http/hello.go" download>Download hello.go</a><span>Run it with <code>go run hello.go</code></span></div></div>
+<div class="pl pl-t"><div class="pl-h"><span>Running it on your own computer</span><small>shell</small></div><pre class="pl-b">$ go run .                     # with http.ListenAndServe(&quot;:8080&quot;, mux) in main
+$ curl &quot;localhost:8080/?name=Asha&quot;
+Hello, Asha!</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="routing" data-l="routing" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Routing with ServeMux</h2>
+<div class="vt-talk" hidden>A router is the waiter who knows which cook handles which dish. Since Go 1.22, the standard ServeMux understands methods and wildcards, so most apps no longer need a third party router. GET slash items slash curly id matches slash items slash 42 and r dot PathValue of id gives 42. When two patterns match, the most specific one wins. If the path matches but the method does not, Go answers 405 Method Not Allowed. Try different requests below.</div>
+<div class="cvz" data-viz="gomux"></div>
+<div class="go-run" data-k="mux"><div class="pl-h"><span>Go 1.22 patterns, tested with httptest</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /items&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		fmt.Fprint(w, &quot;all items&quot;)</span>
+<span class="ln">	})</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /items/{id}&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		fmt.Fprint(w, &quot;item &quot;, r.PathValue(&quot;id&quot;))</span>
+<span class="ln">	})</span>
+<span class="ln">	mux.HandleFunc(&quot;POST /items&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		w.WriteHeader(http.StatusCreated)</span>
+<span class="ln">		fmt.Fprint(w, &quot;created&quot;)</span>
+<span class="ln">	})</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /files/{path...}&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		fmt.Fprint(w, &quot;file &quot;, r.PathValue(&quot;path&quot;))</span>
+<span class="ln">	})</span>
+<span class="ln"></span>
+<span class="ln">	for _, req := range []string{&quot;GET /items&quot;, &quot;GET /items/42&quot;, &quot;POST /items&quot;, &quot;PUT /items/7&quot;, &quot;GET /files/a/b.txt&quot;, &quot;GET /nope&quot;} {</span>
+<span class="ln">		var method, path string</span>
+<span class="ln">		fmt.Sscan(req, &amp;method, &amp;path)</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		mux.ServeHTTP(rec, httptest.NewRequest(method, path, nil))</span>
+<span class="ln">		fmt.Printf(&quot;%-18s -&gt; %d %s\n&quot;, req, rec.Code, strings.TrimSpace(rec.Body.String()))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> NewServeMux is the router.</li><li><b>Line 12</b> A method and a path in one pattern (Go 1.22).</li><li><b>Line 15</b> {id} is a wildcard for one path segment.</li><li><b>Line 16</b> PathValue reads the wildcard.</li><li><b>Line 19</b> Set a status code before writing the body.</li><li><b>Line 22</b> {path...} takes the rest of the path.</li><li><b>Line 29</b> A recorder captures what the handler writes, with no network.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>GET /items         -&gt; 200 all items
+GET /items/42      -&gt; 200 item 42
+POST /items        -&gt; 201 created
+PUT /items/7       -&gt; 405 Method Not Allowed
+GET /files/a/b.txt -&gt; 200 file a/b.txt
+GET /nope          -&gt; 404 404 page not found</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "net/http" error: unable to find source related to: "net/http". Either th). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-http/mux.go" download>Download mux.go</a><span>Run it with <code>go run mux.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="middleware" data-l="middleware" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Middleware: code around every request</h2>
+<div class="vt-talk" hidden>Some jobs must happen for every request: logging, checking the login, catching crashes, adding security headers. Writing them in every handler would be messy. Middleware is a function that takes a handler and returns a new handler that does something before and after calling the original one. You stack them like layers of an onion. The first program shows the idea with plain functions, so you can step through it line by line. The second is the real thing with net slash http.</div>
+<div class="cvz" data-viz="gomiddle"></div>
+<div class="go-run" data-k="onion"><div class="pl-h"><span>The middleware idea with plain functions</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Handler func(path string) string</span>
+<span class="ln"></span>
+<span class="ln">func Logger(next Handler) Handler {</span>
+<span class="ln">	return func(path string) string {</span>
+<span class="ln">		fmt.Println(&quot;log: start&quot;, path)</span>
+<span class="ln">		res := next(path)</span>
+<span class="ln">		fmt.Println(&quot;log: done&quot;, res)</span>
+<span class="ln">		return res</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Auth(token string, next Handler) Handler {</span>
+<span class="ln">	return func(path string) string {</span>
+<span class="ln">		if token != &quot;secret&quot; {</span>
+<span class="ln">			return &quot;401 Unauthorized&quot;</span>
+<span class="ln">		}</span>
+<span class="ln">		return next(path)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func items(path string) string {</span>
+<span class="ln">	return &quot;200 OK items&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	good := Logger(Auth(&quot;secret&quot;, items))</span>
+<span class="ln">	bad := Logger(Auth(&quot;guess&quot;, items))</span>
+<span class="ln">	fmt.Println(good(&quot;/items&quot;))</span>
+<span class="ln">	fmt.Println(bad(&quot;/items&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> A tiny stand in for http.Handler.</li><li><b>Line 7</b> Middleware takes a handler and returns a new one.</li><li><b>Line 9</b> Work before the inner handler.</li><li><b>Line 10</b> Call the next layer.</li><li><b>Line 11</b> Work after it returns.</li><li><b>Line 18</b> Auth can stop the request early.</li><li><b>Line 30</b> Layers: Logger outside, Auth inside, items at the centre.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>log: start /items
+log: done 200 OK items
+200 OK items
+log: start /items
+log: done 401 Unauthorized
+401 Unauthorized</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;good&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;next&quot;,&quot;func&quot;,&quot;&quot;],[&quot;token&quot;,&quot;\&quot;secret\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;good&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;next&quot;,&quot;func&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;good&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;bad&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;next&quot;,&quot;func&quot;,&quot;&quot;],[&quot;token&quot;,&quot;\&quot;guess\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;bad&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;next&quot;,&quot;func&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;bad&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;items&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;200 OK items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;200 OK items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;200 OK items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:54,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:54,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:54,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Auth&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;401 Unauthorized\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;401 Unauthorized\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;path&quot;,&quot;\&quot;/items\&quot;&quot;,&quot;&quot;],[&quot;res&quot;,&quot;\&quot;401 Unauthorized\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Logger&quot;,&quot;line&quot;:8,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;bad&quot;,&quot;func&quot;,&quot;&quot;],[&quot;good&quot;,&quot;func&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;log: start /items\nlog: done 200 OK items\n200 OK items\nlog: start /items\nlog: done 401 Unauthorized\n401 Unauthorized\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-http/onion.go" download>Download onion.go</a><span>Run it with <code>go run onion.go</code></span></div></div>
+<div class="go-run" data-k="realmw"><div class="pl-h"><span>Recover and Auth middleware with net/http</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Recover(next http.Handler) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		defer func() {</span>
+<span class="ln">			if err := recover(); err != nil {</span>
+<span class="ln">				log.Println(&quot;panic:&quot;, err)</span>
+<span class="ln">				http.Error(w, &quot;internal error&quot;, http.StatusInternalServerError)</span>
+<span class="ln">			}</span>
+<span class="ln">		}()</span>
+<span class="ln">		next.ServeHTTP(w, r)</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Auth(next http.Handler) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		if r.Header.Get(&quot;Authorization&quot;) != &quot;Bearer secret&quot; {</span>
+<span class="ln">			http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		next.ServeHTTP(w, r)</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	log.SetOutput(os.Stdout)</span>
+<span class="ln">	log.SetFlags(0)</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /ok&quot;, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, &quot;fine&quot;) })</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /boom&quot;, func(w http.ResponseWriter, r *http.Request) { panic(&quot;nil map write&quot;) })</span>
+<span class="ln">	h := Recover(Auth(mux))</span>
+<span class="ln"></span>
+<span class="ln">	for _, c := range []struct{ path, auth string }{{&quot;/ok&quot;, &quot;Bearer secret&quot;}, {&quot;/ok&quot;, &quot;&quot;}, {&quot;/boom&quot;, &quot;Bearer secret&quot;}} {</span>
+<span class="ln">		req := httptest.NewRequest(&quot;GET&quot;, c.path, nil)</span>
+<span class="ln">		req.Header.Set(&quot;Authorization&quot;, c.auth)</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		h.ServeHTTP(rec, req)</span>
+<span class="ln">		fmt.Println(c.path, rec.Code)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> The standard middleware shape: func(http.Handler) http.Handler.</li><li><b>Line 13</b> A deferred recover catches a panic in any inner handler.</li><li><b>Line 16</b> http.Error writes a status and a message.</li><li><b>Line 25</b> Check a header and stop with 401 if it is wrong.</li><li><b>Line 39</b> Wrap the whole router.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>/ok 200
+/ok 401
+panic: nil map write
+/boom 500</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "net/http" error: unable to find source related to: "net/http". Either th). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-http/realmw.go" download>Download realmw.go</a><span>Run it with <code>go run realmw.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="prod" data-l="prod" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Timeouts and graceful shutdown</h2>
+<div class="vt-talk" hidden>The quick server from ListenAndServe has no timeouts, so a slow or bad client can hold a connection forever. In production, build an http dot Server with timeouts. And when you deploy a new version, the platform sends the process a SIGTERM signal. Kubernetes then waits 30 seconds by default before killing it. A graceful server stops taking new requests, lets the ones in flight finish, and then exits, so no customer sees an error during a deploy. Clients need timeouts too: the default http dot Client waits forever.</div>
+<div class="go-run" data-k="shutdown"><div class="pl-h"><span>Graceful shutdown: in flight work finishes (real run)</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /slow&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		time.Sleep(100 * time.Millisecond)</span>
+<span class="ln">		fmt.Fprint(w, &quot;finished&quot;)</span>
+<span class="ln">	})</span>
+<span class="ln">	srv := &amp;http.Server{</span>
+<span class="ln">		Handler:           mux,</span>
+<span class="ln">		ReadHeaderTimeout: 5 * time.Second,</span>
+<span class="ln">		ReadTimeout:       10 * time.Second,</span>
+<span class="ln">		WriteTimeout:      10 * time.Second,</span>
+<span class="ln">		IdleTimeout:       60 * time.Second,</span>
+<span class="ln">	}</span>
+<span class="ln">	ln, _ := net.Listen(&quot;tcp&quot;, &quot;127.0.0.1:0&quot;)</span>
+<span class="ln">	go srv.Serve(ln)</span>
+<span class="ln"></span>
+<span class="ln">	client := &amp;http.Client{Timeout: 2 * time.Second}</span>
+<span class="ln">	got := make(chan string)</span>
+<span class="ln">	go func() {</span>
+<span class="ln">		resp, err := client.Get(&quot;http://&quot; + ln.Addr().String() + &quot;/slow&quot;)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			got &lt;- err.Error()</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		defer resp.Body.Close()</span>
+<span class="ln">		got &lt;- resp.Status</span>
+<span class="ln">	}()</span>
+<span class="ln"></span>
+<span class="ln">	time.Sleep(20 * time.Millisecond)</span>
+<span class="ln">	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln">	err := srv.Shutdown(ctx)</span>
+<span class="ln">	fmt.Println(&quot;shutdown error:&quot;, err)</span>
+<span class="ln">	fmt.Println(&quot;in flight request:&quot;, &lt;-got)</span>
+<span class="ln"></span>
+<span class="ln">	_, err = client.Get(&quot;http://&quot; + ln.Addr().String() + &quot;/slow&quot;)</span>
+<span class="ln">	fmt.Println(&quot;new request refused:&quot;, err != nil)</span>
+<span class="ln">	fmt.Println(errors.Is(srv.ListenAndServe(), http.ErrServerClosed))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 18</b> A real Server value with timeouts, not bare ListenAndServe.</li><li><b>Line 20</b> Protects against clients that send headers very slowly.</li><li><b>Line 25</b> Port 0 asks the system for any free port.</li><li><b>Line 28</b> Clients need a timeout too.</li><li><b>Line 40</b> Pretend SIGTERM arrived while a request is running.</li><li><b>Line 43</b> Shutdown waits for in flight requests, up to the context deadline.</li><li><b>Line 45</b> The slow request still finishes with 200.</li><li><b>Line 47</b> New connections are refused after shutdown.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>shutdown error: &lt;nil&gt;
+in flight request: 200 OK
+new request refused: true
+true</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "net" error: unable to find source related to: "net". Either the GOPATH e). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-http/shutdown.go" download>Download shutdown.go</a><span>Run it with <code>go run shutdown.go</code></span></div></div>
+<div class="go-run go-file"><div class="pl-h"><span>The usual main for a production server</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
+<span class="ln">defer stop()</span>
+<span class="ln">go func() {</span>
+<span class="ln">	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">}()</span>
+<span class="ln">&lt;-ctx.Done()</span>
+<span class="ln">shutdownCtx, cancel := context.WithTimeout(context.Background(), 25*time.Second)</span>
+<span class="ln">defer cancel()</span>
+<span class="ln">srv.Shutdown(shutdownCtx)</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> ctx is cancelled when Ctrl+C or SIGTERM arrives.</li><li><b>Line 8</b> Wait here until the signal.</li><li><b>Line 9</b> 25 s fits inside the Kubernetes default of 30 s.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-http/signal" download>Download signal</a></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A HandlerFunc and ListenAndServe, read query values, write text.</p></div><div class="ld-p" data-ld="college" hidden><p>ServeMux patterns with methods and {id}, status codes, httptest in tests.</p></div><div class="ld-p" data-ld="masters" hidden><p>Middleware chains, http.Server timeouts, graceful shutdown, client timeouts.</p></div><div class="ld-p" data-ld="research" hidden><p>HTTP/2 and TLS, rate limiting, observability with OpenTelemetry, tuning Transport connection pools.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Serve a page.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Route and test an API.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run it safely in production.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Add a timing layer</b></div><div class="go-task-t"><p>Write a middleware <code>Tag</code> that adds <code>[tag]</code> before the inner result, and wrap <code>items</code> twice so the program prints <code>[A][B]items</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>[A][B]items</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Handler func() string</span>
+<span class="ln"></span>
+<span class="ln">func items() string { return &quot;items&quot; }</span>
+<span class="ln"></span>
+<span class="ln">func Tag(name string, next Handler) Handler {</span>
+<span class="ln">	return next</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	h := Tag(&quot;A&quot;, Tag(&quot;B&quot;, items))</span>
+<span class="ln">	fmt.Println(h())</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Return a new func that adds the tag and calls next().</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Handler func() string</span>
+<span class="ln"></span>
+<span class="ln">func items() string { return &quot;items&quot; }</span>
+<span class="ln"></span>
+<span class="ln">func Tag(name string, next Handler) Handler {</span>
+<span class="ln">	return func() string {</span>
+<span class="ln">		return &quot;[&quot; + name + &quot;]&quot; + next()</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	h := Tag(&quot;A&quot;, Tag(&quot;B&quot;, items))</span>
+<span class="ln">	fmt.Println(h())</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>net/http</b> is a full web server. A handler has ServeHTTP(w, r).</li><li><b>ServeMux</b> (Go 1.22): "GET /items/{id}", r.PathValue, most specific wins, 405 and 404 for you.</li><li><b>Middleware</b>: func(http.Handler) http.Handler, stacked in layers. Recover, Auth, Logger.</li><li><b>Production</b>: http.Server timeouts, Shutdown on SIGTERM, http.Client with a Timeout.</li><li><b>httptest</b> tests handlers with NewRecorder or a real NewServer.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 1.2: REST APIs with JSON.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-http", "topic": "go-http", "subject": "golang", "title": "HTTP servers with net/http", "codes": {}, "quiz": [{"lv": "e", "q": "Which package gives Go its web server?", "o": ["web", "net/http", "http/server", "gin"], "a": 1, "hint": "Standard library.", "why": "No framework needed."}, {"lv": "e", "q": "A handler method is called?", "o": ["Handle", "ServeHTTP", "Run", "Serve"], "a": 1, "hint": "ServeHTTP(w, r).", "why": "HandlerFunc adapts a function."}, {"lv": "e", "q": "What reads {id} from \"GET /items/{id}\"?", "o": ["r.Param(\"id\")", "r.PathValue(\"id\")", "r.URL.ID", "mux.Var"], "a": 1, "hint": "Go 1.22.", "why": "PathValue."}, {"lv": "e", "q": "Why close resp.Body?", "o": ["Style", "To free the connection for reuse", "It is required by the compiler", "To read faster"], "a": 1, "hint": "Leaks.", "why": "defer resp.Body.Close()."}, {"lv": "m", "q": "PUT /items/7 when only GET and DELETE /items/{id} exist?", "o": ["404", "405 Method Not Allowed", "200", "500"], "a": 1, "hint": "Path matched.", "why": "The method did not."}, {"lv": "m", "q": "What shape does middleware have?", "o": ["func(w, r)", "func(http.Handler) http.Handler", "func() error", "interface{}"], "a": 1, "hint": "Wrapper.", "why": "Takes and returns a handler."}, {"lv": "m", "q": "Logger(Recover(Auth(h))). Which runs first on a request?", "o": ["Auth", "Logger", "h", "Recover"], "a": 1, "hint": "Outermost.", "why": "Out of it last on the way back."}, {"lv": "m", "q": "What does the default http.Client timeout do?", "o": ["5 s", "There is none, it can wait forever", "30 s", "60 s"], "a": 1, "hint": "Zero means none.", "why": "Always set Timeout."}, {"lv": "h", "q": "What does srv.Shutdown(ctx) do?", "o": ["Kills all requests", "Stops new connections and waits for active requests until ctx ends", "Restarts", "Nothing"], "a": 1, "hint": "Graceful.", "why": "ListenAndServe returns ErrServerClosed."}, {"lv": "h", "q": "Which timeout protects against very slow header senders?", "o": ["IdleTimeout", "ReadHeaderTimeout", "Client.Timeout", "WriteTimeout"], "a": 1, "hint": "Slowloris.", "why": "Set it on every server."}, {"lv": "x", "q": "Interview: how do you deploy a Go API on Kubernetes without dropping requests?", "o": ["Kill -9", "Handle SIGTERM with NotifyContext, call Shutdown within the 30 s grace period, and use readiness probes", "Restart the cluster", "Nothing needed"], "a": 1, "hint": "Graceful.", "why": "Shutdown plus probes."}], "calc": [{"lv": "e", "q": "The mux test sends 6 requests: 4 match, 1 gets 405, 1 gets 404. How many non 2xx replies?", "ans": "2", "hint": "405 and 404.", "steps": ["POST gives 201, still 2xx.", "PUT gives 405.", "GET /nope gives 404.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "Three middleware layers wrap a handler. How many functions run on one request, handler included?", "ans": "4", "hint": "Layers plus one.", "steps": ["Logger, Recover, Auth.", "Plus the handler.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "A server handles each request in 20 ms on one goroutine each. Requests in flight at 500 requests per second?", "ans": "10", "hint": "Little law.", "steps": ["500 &times; 0.02 s.", "L = rate &times; time.", "<span class=\"eq\">10 in flight<\/span>"]}, {"lv": "m", "q": "Grace period 30 s, Shutdown timeout 25 s. Seconds left for cleanup after Shutdown gives up?", "ans": "5", "hint": "Subtract.", "steps": ["30 &minus; 25.", "Close DB pools, flush logs.", "<span class=\"eq\">5 s<\/span>"]}, {"lv": "h", "q": "A slow request takes 100 ms, Shutdown starts at 20 ms. How long does Shutdown wait, in ms?", "ans": "80", "hint": "The rest of the request.", "steps": ["100 &minus; 20.", "It returns when the request ends.", "<span class=\"eq\">about 80 ms<\/span>"]}, {"lv": "h", "q": "Without timeouts, an attacker opens 1,000 slow connections, each holding about 8 KB of buffers. KB used?", "ans": "8000", "hint": "Count times size.", "steps": ["1,000 &times; 8 KB.", "Plus 1,000 goroutines that never end.", "<span class=\"eq\">8,000 KB, about 8 MB<\/span>"]}], "assign": [], "must": [["Handlers", "func(w http.ResponseWriter, r *http.Request). Set headers, then WriteHeader, then write the body."], ["Routing", "mux.HandleFunc(\"GET /items/{id}\", h), r.PathValue(\"id\"), {path...}, {$}. Most specific wins."], ["Middleware", "func(next http.Handler) http.Handler { return http.HandlerFunc(...) }. Recover, Auth, Logger."], ["Production", "http.Server{ReadHeaderTimeout, ReadTimeout, WriteTimeout, IdleTimeout}. signal.NotifyContext then srv.Shutdown(ctx)."], ["Clients and tests", "http.Client{Timeout: ...}, defer resp.Body.Close(). httptest.NewRecorder, httptest.NewServer."]], "summary": "<p>Handlers answer requests, the mux routes them, middleware wraps them, and a Server with timeouts and Shutdown keeps production safe.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

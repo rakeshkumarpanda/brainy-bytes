@@ -1301,12 +1301,12 @@ const GOZ = (() => {
   const { trace } = MLZ;
   const { D, box, tint } = GOZ;
   const BUGS = [
-    ['fmt', 'A file is not gofmt formatted', 'gofmt -l .'],
-    ['printf', 'fmt.Printf("%d", "hi") uses the wrong verb', 'go vet ./...'],
-    ['unused', 'An unused result of strings.ToUpper is thrown away', 'staticcheck ./...'],
-    ['race', 'Two goroutines write a map without a lock', 'go test -race ./...'],
-    ['vuln', 'go.mod uses a module version with a known security hole', 'govulncheck ./...'],
-    ['old', 'Old style code: a hand written min loop', 'go fix ./... (Go 1.26)']
+    ['fmt', 'A file is not gofmt formatted', 'gofmt -l .', 'file not formatted'],
+    ['printf', 'fmt.Printf("%d", "hi") uses the wrong verb', 'go vet ./...', 'wrong Printf verb'],
+    ['unused', 'An unused result of strings.ToUpper is thrown away', 'staticcheck ./...', 'result thrown away'],
+    ['race', 'Two goroutines write a map without a lock', 'go test -race ./...', 'DATA RACE on a map'],
+    ['vuln', 'go.mod uses a module version with a known security hole', 'govulncheck ./...', 'vulnerable module called'],
+    ['old', 'Old style code: a hand written min loop', 'go fix ./... (Go 1.26)', 'rewrites to min()']
   ];
   trace('gotools', {
     title: 'Which tool catches which problem',
@@ -1326,7 +1326,388 @@ const GOZ = (() => {
       BUGS.forEach((b, i) => {
         const on = f.k === i, past = f.k > i, hit = !!z.p[b[0]];
         box(z, 14, 12 + i * 50, 260, 42, b[2], { mono: true, s: 12, b: on, fill: on ? tint(z, c.cv, 0.25) : c.surf });
-        if (on || past) D.text(z.g, hit ? `caught: ${b[1]}` : 'clean', 290, 12 + i * 50 + 26, { s: 12, b: hit, c: hit ? c.red : c.green });
+        if (on || past) D.text(z.g, hit ? `caught: ${b[3]}` : 'clean', 290, 12 + i * 50 + 26, { s: 12, b: hit, c: hit ? c.red : c.green });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 1.1  how http.ServeMux (Go 1.22 patterns) picks a handler
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const ROUTES = [
+    ['GET', '/items', 'listItems'],
+    ['GET', '/items/{id}', 'getItem'],
+    ['POST', '/items', 'createItem'],
+    ['DELETE', '/items/{id}', 'deleteItem'],
+    ['', '/static/', 'fileServer'],
+    ['', '/{$}', 'home']
+  ];
+  /* returns {vals} when the pattern path matches the request path, else null */
+  function match(pat, path) {
+    if (pat.endsWith('/{$}')) return path === pat.slice(0, -3) ? {} : null;
+    if (pat.endsWith('/') && !pat.includes('{')) return path.startsWith(pat) ? {} : null;
+    const a = pat.split('/'), b = path.split('/');
+    if (a.length !== b.length) return null;
+    const vals = {};
+    for (let i = 0; i < a.length; i++) {
+      const m = /^\{(\w+)\}$/.exec(a[i]);
+      if (m) { if (!b[i]) return null; vals[m[1]] = b[i]; } else if (a[i] !== b[i]) return null;
+    }
+    return vals;
+  }
+  trace('gomux', {
+    title: 'Which handler answers this request',
+    sub: 'Go 1.22 ServeMux patterns can name a method and wildcards like {id}. Type a request and watch the router test each pattern.',
+    W: 620, H: 330,
+    params: [
+      { k: 'method', label: 'Method', type: 'select', v: 'GET', opts: [['GET', 'GET'], ['POST', 'POST'], ['DELETE', 'DELETE'], ['PUT', 'PUT'], ['HEAD', 'HEAD']] },
+      { k: 'path', label: 'Path', type: 'text', v: '/items/42' }
+    ],
+    tips: [
+      { t: 'Play it. /items/42 matches GET /items/{id} and r.PathValue("id") is 42.', play: true },
+      { t: 'PUT /items/7: a path matches but no pattern allows PUT, so Go answers 405 Method Not Allowed.', set: { method: 'PUT', path: '/items/7' }, play: true },
+      { t: 'GET /static/css/site.css: a pattern ending in / matches the whole subtree.', set: { method: 'GET', path: '/static/css/site.css' }, play: true },
+      { t: 'GET /nothing: no pattern matches, so 404 Not Found.', set: { method: 'GET', path: '/nothing' }, play: true }
+    ],
+    frames(p) {
+      const path = ('/' + String(p.path).trim().replace(/^\/+/, '')).split('?')[0];
+      const fr = [{ k: -1, say: `Request: <code>${p.method} ${path}</code>. The mux checks every pattern and keeps the most specific one that matches.` }];
+      let best = -1, pathHit = false;
+      const sts = [];
+      ROUTES.forEach((r, i) => {
+        const v = match(r[1], path);
+        const mOk = !r[0] || r[0] === p.method || (r[0] === 'GET' && p.method === 'HEAD');
+        if (v) pathHit = true;
+        const ok = v && mOk;
+        if (ok && best < 0) best = i;
+        sts.push(ok ? 'ok' : v ? 'meth' : 'no');
+        fr.push({ k: i, sts: sts.slice(), say: `<code>${(r[0] + ' ' + r[1]).trim()}</code>: ${!v ? 'path does not match.' : !mOk ? `path matches but the method is ${r[0]}, not ${p.method}.` : 'matches' + (Object.keys(v).length ? ', with ' + Object.entries(v).map(([a, b]) => `${a} = ${b}`).join(', ') : '') + '.'}` });
+      });
+      let res;
+      if (best >= 0) { const v = match(ROUTES[best][1], path); res = { code: 200, h: ROUTES[best][2], v }; }
+      else if (pathHit) res = { code: 405, h: 'Method Not Allowed' };
+      else res = { code: 404, h: 'Not Found' };
+      fr.push({ k: 9, sts: sts.slice(), res, done: true, say: res.code === 200 ? `Handler <b>${res.h}</b> runs${Object.keys(res.v).length ? ' and reads ' + Object.keys(res.v).map(a => `<code>r.PathValue("${a}")</code>`).join(', ') : ''}. Status 200 if it writes nothing else.` : res.code === 405 ? 'A path matched but no method did, so the mux replies <b>405 Method Not Allowed</b> with an Allow header.' : 'Nothing matched, so the mux replies <b>404 Not Found</b>.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      ROUTES.forEach((r, i) => {
+        const st = (f.sts || [])[i] || '';
+        const fill = f.k === i ? tint(z, c.cv, 0.25) : st === 'ok' ? tint(z, c.green, 0.22) : st === 'meth' ? tint(z, c.orange || c.red, 0.18) : c.surf;
+        box(z, 14, 12 + i * 44, 250, 36, (r[0] + ' ' + r[1]).trim(), { mono: true, s: 12.5, b: f.k === i, fill });
+        D.text(z.g, r[2], 276, 12 + i * 44 + 23, { s: 12, c: c.ink2, mono: true });
+      });
+      if (f.res) {
+        const r = f.res;
+        panel(z, 390, 60, 216, 120, 'response', [{ t: `${r.code} ${r.code === 200 ? 'OK' : r.h}`, b: true, c: r.code === 200 ? c.green : c.red }, r.code === 200 ? `handler: ${r.h}` : '', ...(r.v ? Object.entries(r.v).map(([a, b]) => `PathValue("${a}") = ${b}`) : [])]);
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 1.2  middleware: handlers wrapped like layers
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, rr, tint } = GOZ;
+  trace('gomiddle', {
+    title: 'A request passing through middleware',
+    sub: 'Each middleware is a func(http.Handler) http.Handler. The request goes in through every layer, and the response comes back out the same way.',
+    W: 620, H: 320,
+    params: [
+      { k: 'token', label: 'Request has a valid token', type: 'check', v: true },
+      { k: 'panic', label: 'Handler panics', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it with a valid token: in through Logger, Recover, Auth, the handler, then out again.', play: true },
+      { t: 'No token: Auth stops the request with 401 and the handler never runs.', set: { token: false, panic: false }, play: true },
+      { t: 'Handler panics: Recover turns the crash into a 500 reply and the server keeps running.', set: { token: true, panic: true }, play: true }
+    ],
+    frames(p) {
+      const L = ['Logger', 'Recover', 'Auth'];
+      const fr = [{ d: 0, say: 'handler := Logger(Recover(Auth(items))). The outer layer sees the request first.' }];
+      fr.push({ d: 1, say: '<b>Logger</b> notes the start time and calls next.ServeHTTP.' });
+      fr.push({ d: 2, say: '<b>Recover</b> sets up defer with recover(), then calls next.' });
+      let code;
+      if (!p.token) {
+        fr.push({ d: 3, stop: 3, say: '<b>Auth</b> finds no valid token. It writes <b>401 Unauthorized</b> and returns without calling next.' });
+        code = 401;
+      } else {
+        fr.push({ d: 3, say: '<b>Auth</b> checks the token, it is fine, so it calls next.' });
+        if (p.panic) {
+          fr.push({ d: 4, bad: true, say: 'The <b>handler</b> panics. The panic travels back up the stack.' });
+          fr.push({ d: 2, up: true, say: '<b>Recover</b> catches it in its deferred function and writes <b>500 Internal Server Error</b>.' });
+          code = 500;
+        } else {
+          fr.push({ d: 4, say: 'The <b>handler</b> runs and writes 200 with the list of items.' });
+          code = 200;
+        }
+      }
+      fr.push({ d: 1, up: true, code, say: `Back in <b>Logger</b>: it logs the method, path, status ${code} and how long it took.` });
+      fr.push({ d: 0, up: true, code, done: true, say: `The client gets <b>${code}</b>. Order in: ${L.join(', ')}. Order out: the reverse.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const names = ['Logger', 'Recover', 'Auth', 'handler'];
+      names.forEach((n, i) => {
+        const x = 20 + i * 38, y = 20 + i * 34, w = 580 - i * 76, h = 270 - i * 68;
+        const on = f.d === i + 1;
+        rr(z.g, x, y, w, h, 14, { fill: on ? tint(z, f.bad && i === 3 ? c.red : c.cv, 0.22) : tint(z, c.cv, 0.04 + i * 0.03), stroke: on ? c.cv : c.line, w: on ? 2.4 : 1.2 });
+        D.text(z.g, n, x + 12, y + 20, { s: 13, b: true, c: on ? c.ink : c.ink2 });
+      });
+      if (f.code) D.text(z.g, 'status ' + f.code, 300, 300, { a: 'center', s: 14, b: true, c: f.code === 200 ? c.green : c.red });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 1.2  a JSON REST API: one request, its steps and its status code
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { flow, panel, D } = GOZ;
+  trace('gorest', {
+    title: 'One REST request from start to status code',
+    sub: 'The API stores books in memory. Pick a request and a JSON body and follow decode, validate, store and reply.',
+    W: 620, H: 300,
+    params: [
+      { k: 'req', label: 'Request', type: 'select', v: 'post', opts: [['post', 'POST /books'], ['get1', 'GET /books/1'], ['get9', 'GET /books/9'], ['put', 'PUT /books/1'], ['del', 'DELETE /books/1']] },
+      { k: 'body', label: 'JSON body (POST and PUT)', type: 'text', v: '{"title": "Go in Action", "year": 2015}' }
+    ],
+    tips: [
+      { t: 'Play it: a good POST is decoded, validated, stored and answered with 201 Created.', play: true },
+      { t: 'Break the JSON: the decoder fails and the API answers 400 Bad Request.', set: { req: 'post', body: '{"title": "Go", "year": }' }, play: true },
+      { t: 'Empty title: the JSON is fine but validation fails, so 422 Unprocessable Content.', set: { req: 'post', body: '{"title": "", "year": 2020}' }, play: true },
+      { t: 'GET a book that does not exist: 404 Not Found.', set: { req: 'get9' }, play: true },
+      { t: 'DELETE answers 204 No Content with an empty body.', set: { req: 'del' }, play: true }
+    ],
+    frames(p) {
+      const R = { post: ['POST', '/books'], get1: ['GET', '/books/1'], get9: ['GET', '/books/9'], put: ['PUT', '/books/1'], del: ['DELETE', '/books/1'] }[p.req];
+      const store = { 1: { id: 1, title: 'The Go Programming Language', year: 2015 } };
+      const st = ['', '', '', ''];
+      const fr = [];
+      const push = (i, s, say, res) => { st[i] = s; fr.push({ st: st.slice(), say, res }); };
+      fr.push({ st: st.slice(), say: `Request <code>${R[0]} ${R[1]}</code> arrives at the handler.` });
+      let body = null;
+      if (R[0] === 'POST' || R[0] === 'PUT') {
+        try { body = JSON.parse(p.body); } catch (e) { push(0, 'bad', '<code>json.NewDecoder(r.Body).Decode(&amp;in)</code> fails: the body is not valid JSON.', [400, '{"error": "bad JSON"}']); return fr; }
+        push(0, 'ok', `Decode works: title = "${String(body.title ?? '')}", year = ${body.year ?? 0}.`);
+        if (!body.title || typeof body.title !== 'string' || !String(body.title).trim()) { push(1, 'bad', 'Validate: title must not be empty.', [422, '{"error": "title is required"}']); return fr; }
+        if (!Number.isInteger(body.year) || body.year < 1450 || body.year > 2026) { push(1, 'bad', 'Validate: year must be a whole number between 1450 and 2026.', [422, '{"error": "year is out of range"}']); return fr; }
+        push(1, 'ok', 'Validate: title present and year in range.');
+      } else { push(0, 'off', 'No body to decode for ' + R[0] + '.'); push(1, 'off', 'Nothing to validate.'); }
+      const id = +R[1].split('/')[2] || 0;
+      if (R[0] === 'POST') { push(2, 'ok', 'Store: lock the mutex, give it id 2, save it, unlock.'); push(3, 'ok', 'Reply with 201 Created, a Location header and the new book as JSON.', [201, JSON.stringify({ id: 2, title: body.title, year: body.year })]); return fr; }
+      if (!store[id]) { push(2, 'bad', `Store: no book with id ${id}.`); push(3, 'bad', 'Reply 404 Not Found.', [404, '{"error": "not found"}']); return fr; }
+      if (R[0] === 'GET') { push(2, 'ok', 'Store: read book 1 under a read lock.'); push(3, 'ok', 'Reply 200 OK with the book as JSON.', [200, JSON.stringify(store[1])]); return fr; }
+      if (R[0] === 'PUT') { push(2, 'ok', 'Store: replace book 1.'); push(3, 'ok', 'Reply 200 OK with the updated book.', [200, JSON.stringify({ id: 1, title: body.title, year: body.year })]); return fr; }
+      push(2, 'ok', 'Store: delete book 1.'); push(3, 'ok', 'Reply 204 No Content. There is no body.', [204, '(empty)']);
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      flow(z, ['decode\nJSON', 'validate', 'store\n(mutex)', 'reply'], 30, f.st, { h: 60 });
+      if (f.res) panel(z, 14, 130, 592, 120, 'response', [{ t: `HTTP ${f.res[0]}`, b: true, c: f.res[0] < 300 ? c.green : c.red }, 'Content-Type: application/json', f.res[1]]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 1.3  database/sql connection pool: who gets a connection and who waits
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('godbpool', {
+    title: 'The connection pool of database/sql',
+    sub: 'sql.DB is a pool, not one connection. With SetMaxOpenConns(n), at most n queries run at once and the others wait in line.',
+    W: 620, H: 320,
+    params: [
+      { k: 'max', label: 'SetMaxOpenConns', type: 'range', v: 3, min: 1, max: 8 },
+      { k: 'req', label: 'Requests arriving together', type: 'range', v: 7, min: 1, max: 12 },
+      { k: 'ms', label: 'Each query takes (ms)', type: 'range', v: 40, min: 10, max: 100, step: 10 }
+    ],
+    tips: [
+      { t: 'Play it: 7 requests, 3 connections. They run in waves of 3.', play: true },
+      { t: 'Give it 8 connections: everything runs in one wave, but the database must handle 8 at once.', set: { max: 8, req: 7 }, play: true },
+      { t: 'Only 1 connection: every query waits for the one before it.', set: { max: 1, req: 5 }, play: true }
+    ],
+    frames(p) {
+      const n = +p.max, r = +p.req, ms = +p.ms, waves = Math.ceil(r / n);
+      const fr = [{ w: -1, say: `${r} requests call <code>db.QueryContext</code> at the same moment. The pool has room for ${n}.` }];
+      for (let w = 0; w < waves; w++) {
+        const from = w * n, to = Math.min(r, from + n);
+        fr.push({ w, say: `Wave ${w + 1}, from ${w * ms} to ${(w + 1) * ms} ms: requests ${from + 1} to ${to} hold a connection${to < r ? `, ${r - to} still wait` : ''}.` });
+      }
+      fr.push({ w: waves, done: true, say: `All done after ${waves} &times; ${ms} = <b>${waves * ms} ms</b>. The last request waited ${(waves - 1) * ms} ms for a free connection. Watch <code>db.Stats().WaitCount</code> in production.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = +z.p.max, r = +z.p.req;
+      D.text(z.g, 'requests', 14, 22, { s: 12, b: true, c: c.ink2 });
+      for (let i = 0; i < r; i++) {
+        const w = Math.floor(i / n), state = f.w > w || f.done ? 'done' : f.w === w ? 'run' : 'wait';
+        box(z, 14 + (i % 6) * 98, 32 + Math.floor(i / 6) * 44, 90, 36, `#${i + 1} ${state}`, { s: 12, mono: true, b: state === 'run', fill: state === 'run' ? tint(z, c.cv, 0.3) : state === 'done' ? tint(z, c.green, 0.22) : c.surf });
+      }
+      D.text(z.g, `pool: ${n} connection${n > 1 ? 's' : ''}`, 14, 150, { s: 12, b: true, c: c.ink2 });
+      for (let k = 0; k < n; k++) {
+        const busy = f.w >= 0 && !f.done && f.w * n + k < r;
+        box(z, 14 + k * 74, 160, 66, 36, busy ? 'busy' : 'idle', { s: 12, mono: true, fill: busy ? tint(z, c.cv, 0.3) : c.surf });
+      }
+      D.text(z.g, 'database server', 300, 250, { a: 'center', s: 13, b: true, c: c.ink2 });
+      box(z, 160, 260, 280, 40, `${Math.ceil(r / n)} wave(s) of up to ${n} queries`, { s: 12.5, mono: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 2.1  protobuf on the wire: one field becomes a tag byte plus a varint
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, cells, panel } = GOZ;
+  const hex = b => b.toString(16).padStart(2, '0');
+  function varint(v) { const out = []; do { let b = v % 128; v = Math.floor(v / 128); if (v > 0) b += 128; out.push(b); } while (v > 0); return out; }
+  trace('goproto', {
+    title: 'How protobuf writes an int field',
+    sub: 'gRPC sends messages as protobuf bytes. For int32 id = 1, the value 150 becomes a tag byte plus a varint: 7 bits per byte, low bits first.',
+    W: 620, H: 300,
+    params: [
+      { k: 'field', label: 'Field number', type: 'range', v: 1, min: 1, max: 15 },
+      { k: 'val', label: 'Value', type: 'range', v: 150, min: 0, max: 100000 }
+    ],
+    tips: [
+      { t: 'Play it: field 1 with 150 is the classic example from the protobuf docs, bytes 08 96 01.', play: true },
+      { t: 'A value below 128 fits in one byte.', set: { val: 42 }, play: true },
+      { t: 'A bigger value needs three bytes. JSON would need the digits as text plus the field name.', set: { val: 70000, field: 2 }, play: true }
+    ],
+    frames(p) {
+      const f = +p.field, v = +p.val, tag = (f << 3) | 0, vb = varint(v), all = [tag, ...vb];
+      const fr = [{ n: 0, say: `Field ${f}, wire type 0 (varint). Tag = (${f} &lt;&lt; 3) | 0 = <b>${tag}</b>, byte <code>${hex(tag)}</code>.` }];
+      let rest = v;
+      vb.forEach((b, i) => {
+        const low = rest % 128; rest = Math.floor(rest / 128);
+        fr.push({ n: i + 2, say: `Take the low 7 bits of ${rest * 128 + low}: ${low}. ${rest > 0 ? `More bits remain, so set the top bit: ${low} + 128 = ${b}` : 'Nothing remains, so the top bit stays 0'}. Byte <code>${hex(b)}</code>.` });
+      });
+      const json = `{"f${f}":${v}}`;
+      fr.push({ n: all.length, done: true, say: `Done: <b>${all.map(hex).join(' ')}</b>, ${all.length} bytes. The same data as JSON, <code>${json}</code>, is ${json.length} bytes, and the field name is sent every time.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, v = +z.p.val, ff = +z.p.field, all = [(ff << 3), ...varint(v)];
+      D.text(z.g, `message Item { int32 f${ff} = ${ff} }  value ${v}`, 14, 24, { s: 13, mono: true, b: true });
+      cells(z, all.map((b, i) => i < f.n || f.done ? hex(b) : '?'), 14, 50, 70, { hl: i => i === f.n - 1 || (f.n === 0 && i === 0), idx: true });
+      panel(z, 14, 120, 592, 150, 'bits of each byte', all.map((b, i) => (i < Math.max(f.n, 1) || f.done) ? `${hex(b)} = ${b.toString(2).padStart(8, '0')}  ${i === 0 ? 'tag: field ' + ff + ', type 0' : (b & 128 ? 'top bit 1: more bytes follow' : 'top bit 0: last byte')}` : '').filter(Boolean));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 3.1  how the flag package reads a command line
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const DEF = { port: ['int', 8080], v: ['bool', false], name: ['string', 'site'] };
+  trace('goflags', {
+    title: 'flag.Parse reads your command line',
+    sub: 'The program defines -port (int, 8080), -v (bool) and -name (string, "site"). Flags come first. Parsing stops at the first word that is not a flag.',
+    W: 620, H: 300,
+    params: [{ k: 'args', label: 'Arguments after the program name', type: 'text', v: '-port 9000 -v serve ./public' }],
+    tips: [
+      { t: 'Play it. serve and ./public are left over in flag.Args().', play: true },
+      { t: 'Use -port=7000 and --name docs. One or two dashes both work.', set: { args: '-port=7000 --name docs build' }, play: true },
+      { t: 'A flag after a normal word is not parsed: -v stays in Args.', set: { args: 'serve -v' }, play: true },
+      { t: 'A bad number: flag prints an error and the usage, and exits with status 2.', set: { args: '-port abc' }, play: true }
+    ],
+    frames(p) {
+      const words = String(p.args).trim().split(/\s+/).filter(Boolean);
+      const val = { port: 8080, v: false, name: 'site' };
+      const fr = [{ i: -1, val: { ...val }, say: 'Defaults: port 8080, v false, name "site".' }];
+      let i = 0;
+      while (i < words.length) {
+        const w = words[i];
+        if (w === '--') { fr.push({ i, val: { ...val }, say: '<code>--</code> ends the flags.' }); i++; break; }
+        if (!/^--?[^-]/.test(w)) { fr.push({ i, val: { ...val }, say: `"${w}" is not a flag, so parsing stops here.` }); break; }
+        let [nm, eqv] = w.replace(/^--?/, '').split(/=(.*)/s);
+        if (!DEF[nm]) { fr.push({ i, err: true, val: { ...val }, say: `<code>flag provided but not defined: -${nm}</code>. Usage is printed and the program exits with status 2.` }); return fr; }
+        const t = DEF[nm][0];
+        if (t === 'bool') { val[nm] = eqv === undefined ? true : eqv === 'true' || eqv === '1'; fr.push({ i, val: { ...val }, say: `-${nm} is a bool flag, so it needs no value: ${val[nm]}.` }); i++; continue; }
+        let raw = eqv;
+        if (raw === undefined) { raw = words[i + 1]; i++; }
+        if (raw === undefined) { fr.push({ i, err: true, val: { ...val }, say: `<code>flag needs an argument: -${nm}</code>. Exit status 2.` }); return fr; }
+        if (t === 'int' && !/^-?\d+$/.test(raw)) { fr.push({ i, err: true, val: { ...val }, say: `<code>invalid value "${raw}" for flag -${nm}: parse error</code>. Usage is printed and the program exits with status 2.` }); return fr; }
+        val[nm] = t === 'int' ? +raw : raw;
+        fr.push({ i, val: { ...val }, say: `-${nm} = ${t === 'string' ? '"' + raw + '"' : raw}.` });
+        i++;
+      }
+      const rest = words.slice(Math.min(i, words.length));
+      fr.push({ i: words.length, val: { ...val }, rest, done: true, say: `Parsed. flag.Args() = [${rest.map(x => '"' + x + '"').join(', ')}], flag.NArg() = ${rest.length}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, words = String(z.p.args).trim().split(/\s+/).filter(Boolean);
+      let x = 14;
+      words.slice(0, 8).forEach((w, k) => {
+        const wd = Math.min(140, 18 + w.length * 8.2);
+        if (x + wd > 606) return;
+        box(z, x, 16, wd, 34, w, { mono: true, s: 12, b: k === f.i, fill: k === f.i ? tint(z, f.err ? c.red : c.cv, 0.28) : k < f.i ? tint(z, c.green, 0.18) : c.surf });
+        x += wd + 6;
+      });
+      panel(z, 14, 74, 290, 120, 'flag values', [`port = ${f.val.port}`, `v    = ${f.val.v}`, `name = "${f.val.name}"`]);
+      if (f.rest) panel(z, 316, 74, 290, 120, 'flag.Args()', f.rest.length ? f.rest.map(r => `"${r}"`) : ['(none)']);
+      if (f.err) D.text(z.g, 'exit status 2', 14, 230, { s: 14, b: true, c: c.red });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Real systems 3.2  a rolling deploy: SIGTERM, graceful shutdown and the grace period
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, rr, tint, words } = GOZ;
+  trace('goshutdown', {
+    title: 'What happens to requests when a pod is stopped',
+    sub: 'Kubernetes sends SIGTERM, waits terminationGracePeriodSeconds (30 by default), then SIGKILL. Your Shutdown timeout decides which requests finish.',
+    W: 620, H: 300,
+    params: [
+      { k: 'left', label: 'Seconds each in flight request still needs', type: 'text', v: '2 8 14 40' },
+      { k: 'sd', label: 'srv.Shutdown timeout (s)', type: 'range', v: 25, min: 0, max: 40 },
+      { k: 'graceful', label: 'Program handles SIGTERM', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it: three requests finish, the 40 s one is cut at the 25 s Shutdown timeout.', play: true },
+      { t: 'No SIGTERM handling: the process dies at once and every request fails.', set: { graceful: false }, play: true },
+      { t: 'Shutdown timeout 40 is longer than the 30 s grace period, so SIGKILL ends it at 30.', set: { graceful: true, sd: 40 }, play: true }
+    ],
+    frames(p) {
+      const reqs = words(p.left).map(Number).filter(x => x >= 0).slice(0, 6);
+      const cut = !p.graceful ? 0 : Math.min(+p.sd, 30);
+      const fr = [{ t: 0, cut, reqs, say: `SIGTERM arrives at 0 s with ${reqs.length} requests in flight. ${p.graceful ? 'signal.NotifyContext wakes main, which calls srv.Shutdown.' : 'Nothing handles it, so Go exits at once.'}` }];
+      reqs.forEach((s, i) => fr.push({ t: Math.min(s, cut), cut, reqs, i, say: `Request ${i + 1} needs ${s} s: ${s <= cut ? '<b>finishes</b> with its normal reply.' : `<b>cut off</b> at ${cut} s. The client sees a broken connection.`}` }));
+      const ok = reqs.filter(s => s <= cut).length;
+      fr.push({ t: cut, cut, reqs, done: true, say: `${ok} of ${reqs.length} requests finished. ${!p.graceful ? 'Handle SIGTERM.' : +p.sd > 30 ? 'Keep the Shutdown timeout below the grace period, or raise terminationGracePeriodSeconds.' : 'Long jobs belong in a queue, not in a request.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = s => 60 + Math.min(s, 40) * 13.5;
+      D.line(z.g, X(0), 250, X(40), 250, c.ink2, 1.2);
+      [0, 10, 20, 30, 40].forEach(s => D.text(z.g, s + ' s', X(s), 268, { a: 'center', s: 11, c: c.ink2 }));
+      D.line(z.g, X(30), 20, X(30), 250, c.red, 1.5);
+      D.text(z.g, 'SIGKILL', X(30), 16, { a: 'center', s: 11, b: true, c: c.red });
+      f.reqs.forEach((s, i) => {
+        const y = 30 + i * 36, ok = s <= f.cut, shown = f.done || (f.i !== undefined && i <= f.i);
+        D.text(z.g, 'req ' + (i + 1), 14, y + 18, { s: 12, c: c.ink2 });
+        rr(z.g, X(0), y, Math.max(4, X(Math.min(s, 40)) - X(0)), 26, 6, { fill: shown ? tint(z, ok ? c.green : c.red, 0.3) : c.surf, stroke: c.line, w: 1 });
+        if (shown && !ok) D.line(z.g, X(f.cut), y - 2, X(f.cut), y + 28, c.red, 2.5);
       });
     }
   });
