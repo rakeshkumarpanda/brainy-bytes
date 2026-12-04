@@ -142,6 +142,7 @@ def run(key, code, args, files, env, timeout=180, name='script.js'):
         return c[key]['out'], c[key]['rc']
     cafe()
     with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.dirname(os.path.join(d, name)), exist_ok=True)
         open(os.path.join(d, name), 'w', encoding='utf-8').write(code + '\n')
         for fname, text in (files or {}).items():
             p = os.path.join(d, fname)

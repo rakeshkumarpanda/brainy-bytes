@@ -1253,3 +1253,230 @@ const K6Z = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Automation 13.1  A CI pipeline with a k6 quality gate
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel } = K6Z;
+  const names = ['commit', 'build', 'deploy\nto staging', 'k6 smoke\ntest', 'gate', 'release'];
+  trace('k6ci', {
+    title: 'A pipeline with a k6 quality gate',
+    sub: 'Every change goes through the same steps. The k6 step measures the new version, the thresholds decide, and the exit code tells the pipeline to go on or stop. Change what the test measures and the limits.',
+    W: 660, H: 330,
+    params: [
+      { k: 'p95', label: 'Measured p(95) in ms', type: 'range', v: 180, min: 50, max: 900, step: 10 },
+      { k: 'lim', label: 'Threshold p(95) < ms', type: 'range', v: 300, min: 100, max: 800, step: 50 },
+      { k: 'err', label: 'Measured errors in %', type: 'range', v: 0, min: 0, max: 10, step: 0.5 }
+    ],
+    tips: [
+      { t: 'A healthy change passes the gate.', set: { p95: 180, lim: 300, err: 0 }, play: true },
+      { t: 'A slow change is stopped with exit code 99.', set: { p95: 640, lim: 300, err: 0 }, play: true },
+      { t: 'Fast but failing requests are stopped too.', set: { p95: 150, lim: 300, err: 4 }, play: true }
+    ],
+    frames(p) {
+      const tOk = p.p95 < p.lim, eOk = p.err < 1, ok = tOk && eOk, code = ok ? 0 : 99;
+      const f = (k, st, say, extra = {}) => ({ k, st, ok, tOk, eOk, code, say, ...extra });
+      return [
+        f(0, ['cur'], 'A developer pushes a change. The CI tool starts the pipeline by itself.'),
+        f(1, ['ok', 'cur'], 'The code is built and the unit tests run, as usual.'),
+        f(2, ['ok', 'ok', 'cur'], 'The new version is deployed to a staging environment that looks like production.'),
+        f(3, ['ok', 'ok', 'ok', 'cur'], `k6 runs a short smoke test against staging. It measures p(95) = ${p.p95} ms and ${p.err} percent errors.`),
+        f(4, ['ok', 'ok', 'ok', 'ok', ok ? 'ok' : 'bad'], `The thresholds decide. p(95)<${p.lim} ${tOk ? 'passes' : 'fails'} and rate<0.01 for errors ${eOk ? 'passes' : 'fails'}. k6 exits with code ${code}.`),
+        f(5, ['ok', 'ok', 'ok', 'ok', ok ? 'ok' : 'bad', ok ? 'ok' : 'off'], ok ? 'Exit code 0 means the step is green, so the change moves on to release.' : 'Exit code 99 means the step is red. The pipeline stops, nothing is released, and the HTML report is kept as an artifact to find out why.', { fin: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      stages(z, names, 24, f.st, { h: 60 });
+      if (f.k >= 3) {
+        panel(z, 16, 104, 300, 92, 'what k6 measured', '', 'purple');
+        D.text(z.g, `p(95) = ${z.p.p95} ms`, 26, 150, { s: 13, c: c.ink, mono: true });
+        D.text(z.g, `errors = ${z.p.err} %`, 26, 176, { s: 13, c: c.ink, mono: true });
+      }
+      if (f.k >= 4) {
+        const row = (y, txt, good) => {
+          D.text(z.g, good ? '✓' : '✗', 344, y, { s: 15, b: true, c: good ? c.green : c.red });
+          D.text(z.g, txt, 364, y, { s: 12.5, c: c.ink, mono: true });
+        };
+        MLZ.rr(z.g, 330, 104, z.W - 346, 92, 10, { fill: c.surf, stroke: c.line, w: 1.2 });
+        D.text(z.g, 'thresholds', 344, 124, { s: 12.5, b: true, c: c.ink });
+        row(150, `p(95)<${z.p.lim}`, f.tOk);
+        row(176, 'http_req_failed rate<0.01', f.eOk);
+      }
+      if (f.fin) {
+        panel(z, 16, 214, z.W - 32, 92, f.ok ? 'exit code 0: green, release goes on' : 'exit code 99: red, the pipeline stops',
+          f.ok ? 'The same small test runs on every change, so a slowdown is caught the day it is written.' : 'Nobody had to read the summary. The non zero exit code alone failed the CI step. Open the report artifact to see which request got slow.', f.ok ? 'green' : 'red');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Automation 13.2  From a symptom to the broken layer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel } = K6Z;
+  const S = {
+    refused: ['connect: connection refused', 0, 'Status 0 and error_code 1212. The request never reached the app.', 'Check BASE_URL, the port, and that the service is up. Not an app bug.'],
+    timeout: ['context deadline exceeded', 2, 'error_code 1050. The server did not answer in time.', 'Look at server CPU, database and queues. Set the timeout param on purpose.'],
+    auth: ['every check fails with 401', 1, '--http-debug shows the Authorization header is missing or wrong.', 'Correlate the token from the login answer and send it as Bearer.'],
+    nulljson: ['the body is null, can\'t transform to JSON', 1, 'res.json() was called on a failed request.', 'Check res.status before you read the body.'],
+    files: ['socket: too many open files', 3, 'The load generator ran out of file descriptors.', 'Raise ulimit and check generator CPU stays under 80 percent.'],
+    vus: ['Insufficient VUs, reached N active VUs', 3, 'An arrival rate executor had no free VU.', 'Raise preAllocatedVUs or maxVUs, or the server is too slow.'],
+    syntax: ['SyntaxError, exit code 107', 1, 'The script itself is broken, no VU started.', 'Open the file and line number from the message.']
+  };
+  const L = ['network\nand DNS', 'your\nscript', 'the app\nand database', 'the load\ngenerator'];
+  trace('k6debug', {
+    title: 'From a symptom to the broken layer',
+    sub: 'A failing test can break in four places. Pick a message you saw, then step through how to find the layer and what to try first.',
+    W: 660, H: 320,
+    params: [{ k: 's', label: 'What you see', type: 'select', v: 'refused', opts: Object.entries(S).map(([k, v]) => [k, v[0]]) }],
+    tips: [{ t: 'A refused connection is not an app bug.', set: { s: 'refused' }, play: true }, { t: 'Too many open files is the generator, not the server.', set: { s: 'files' }, play: true }],
+    frames(p) {
+      const [msg, layer, clue, fix] = S[p.s];
+      const st = i => L.map((_, j) => j === i ? 'bad' : 'ok');
+      return [
+        { k: 0, st: ['', '', '', ''], msg, say: `The log says: ${msg}. First, shrink the run to 1 VU and 1 iteration, so this is the only thing on the screen.` },
+        { k: 1, st: ['cur', 'cur', 'cur', 'cur'], msg, say: 'It can come from four places: the network, your script, the app with its database, or the machine running k6.' },
+        { k: 2, st: st(layer), msg, clue, say: `The clue: ${clue}` },
+        { k: 3, st: st(layer), msg, clue, fix, fin: true, say: `So the broken layer is ${L[layer].replace('\n', ' ')}. First fix to try: ${fix}` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.rr(z.g, 16, 16, z.W - 32, 36, 8, { fill: CYP.tint(z, 'red', 0.14), stroke: c.line, w: 1 });
+      D.text(z.g, f.msg, 28, 39, { s: 12.5, mono: true, c: c.ink });
+      if (f.k >= 1) stages(z, L, 72, f.st, { h: 60, noArrow: true });
+      if (f.clue) panel(z, 16, 150, z.W - 32, 64, 'the clue', f.clue, 'orange');
+      if (f.fix) panel(z, 16, 228, z.W - 32, 70, 'first fix to try', f.fix, 'green');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Pro 14.1  The knee: throughput stops growing and waiting time shoots up
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  /* Erlang C queue (random arrivals, c workers, service time s seconds). Returns the average time in the system,
+     or null when arrivals pass capacity and the queue grows without end. */
+  function wait(lam, c, s) {
+    const a = lam * s, rho = a / c;
+    if (rho >= 1) return null;
+    let sum = 0, term = 1;
+    for (let k = 0; k < c; k++) { if (k) term *= a / k; sum += term; }
+    const top = term * a / c / (1 - rho);
+    const pw = top / (sum + top);
+    return s + pw * s / (c * (1 - rho));
+  }
+  trace('k6knee', {
+    title: 'Where the knee comes from',
+    sub: 'A system with a few workers, each taking the same time per request. Raise the load and watch throughput hit a ceiling while waiting time shoots up. This uses a standard queue model with random arrivals.',
+    W: 660, H: 340,
+    params: [
+      { k: 'c', label: 'Workers (cooks, threads)', type: 'range', v: 6, min: 1, max: 16 },
+      { k: 's', label: 'Time per request in ms', type: 'range', v: 60, min: 20, max: 200, step: 10 },
+      { k: 'lam', label: 'Your load, requests per second', type: 'range', v: 80, min: 5, max: 400, step: 5 }
+    ],
+    tips: [{ t: 'The Bytes Cafe kitchen: 6 cooks, 60 ms per dish.', set: { c: 6, s: 60, lam: 80 }, play: true }, { t: 'Add two cooks and the knee moves right.', set: { c: 8, s: 60, lam: 80 }, play: true }, { t: 'Or make each dish faster.', set: { c: 6, s: 40, lam: 80 }, play: true }],
+    frames(p) {
+      const s = p.s / 1000, C = p.c / s, w = wait(p.lam, p.c, s);
+      let knee = C; for (let i = 1; i < 1000; i++) { const l = C * i / 1000, v = wait(l, p.c, s); if (v === null || v >= 2 * s) { knee = l; break; } }
+      const here = w === null ? `above the ceiling, so the queue grows every second and waiting time keeps rising` : `average time ${Math.round(w * 1000)} ms, ${(w / s).toFixed(1)} times the work itself`;
+      return [
+        { k: 0, C, knee, w, say: `${p.c} workers at ${p.s} ms each can finish at most ${p.c} ÷ ${s} = ${Math.round(C)} requests per second. That is the ceiling.` },
+        { k: 1, C, knee, w, say: 'The blue line is throughput. It follows the load exactly, until it reaches the ceiling, then it stays flat however much more you send.' },
+        { k: 2, C, knee, w, say: 'The orange line is average time per request. It stays close to the work time at low load, then bends sharply up as workers get busy and requests wait.' },
+        { k: 3, C, knee, w, say: `Call the knee the point where waiting time equals the work time itself. Here that is about ${Math.round(knee)} per second, with workers ${Math.round(knee / C * 100)} percent busy. Plan normal traffic below it.` },
+        { k: 4, C, knee, w, fin: true, say: `At your load of ${p.lam} per second: ${here}.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, p = z.p, s = p.s / 1000;
+      const x0 = 56, y0 = 24, W = z.W - 80, H = 200, maxL = Math.ceil(f.C * 1.6 / 10) * 10, maxW = 10 * s;
+      const X = l => x0 + l / maxL * W, Yt = t => y0 + H - t / maxL * H, Yw = v => y0 + H - Math.min(v, maxW) / maxW * H;
+      D.line(g, x0, y0 + H, x0 + W, y0 + H, c.line, 1.2); D.line(g, x0, y0, x0, y0 + H, c.line, 1.2);
+      D.text(g, 'load sent, requests per second', x0 + W / 2, y0 + H + 30, { a: 'center', s: 11.5, c: c.ink2 });
+      [0, 0.25, 0.5, 0.75, 1].forEach(q => D.text(g, String(Math.round(q * maxL)), X(q * maxL), y0 + H + 14, { a: 'center', s: 10.5, c: c.ink2 }));
+      if (f.k >= 0) { D.line(g, x0, Yt(f.C), x0 + W, Yt(f.C), c.red, 1.3, [5, 4]); D.text(g, `ceiling ${Math.round(f.C)}/s`, x0 + 6, Yt(f.C) - 6, { s: 11.5, b: true, c: c.red }); }
+      if (f.k >= 1) {
+        g.save(); g.strokeStyle = c.cv; g.lineWidth = 2.6; g.beginPath();
+        g.moveTo(X(0), Yt(0)); g.lineTo(X(Math.min(f.C, maxL)), Yt(Math.min(f.C, maxL))); g.lineTo(X(maxL), Yt(Math.min(f.C, maxL))); g.stroke(); g.restore();
+        D.text(g, 'throughput', X(maxL) - 4, Yt(f.C) + 16, { a: 'right', s: 11.5, b: true, c: c.cv });
+      }
+      if (f.k >= 2) {
+        g.save(); g.strokeStyle = c.orange; g.lineWidth = 2.6; g.beginPath();
+        let started = false;
+        for (let i = 1; i <= 300; i++) {
+          const l = maxL * i / 300, w = wait(l, p.c, s);
+          const y = w === null ? y0 : Yw(w);
+          started ? g.lineTo(X(l), y) : g.moveTo(X(l), y); started = true;
+          if (w === null || w > maxW) break;
+        }
+        g.stroke(); g.restore();
+        D.text(g, `average time (top of chart = ${Math.round(maxW * 1000)} ms)`, x0 + 8, y0 + 14, { s: 11.5, b: true, c: c.orange });
+      }
+      if (f.k >= 3) { D.line(g, X(f.knee), y0, X(f.knee), y0 + H, c.ink2, 1.2, [3, 3]); D.text(g, 'knee', X(f.knee) + 4, y0 + H - 8, { s: 11.5, b: true, c: c.ink }); }
+      if (f.fin) {
+        const lx = X(Math.min(p.lam, maxL)), off = p.lam > maxL;
+        D.line(g, lx, y0, lx, y0 + H, c.ink, 1.8);
+        D.text(g, 'you', lx + 4, y0 + H - 24, { s: 12, b: true, c: c.ink });
+        const ok = f.w !== null && p.lam <= f.knee;
+        panel(z, 16, 276, z.W - 32, 50, ok ? 'comfortable: below the knee' : f.w === null ? 'over the ceiling: requests pile up' : 'past the knee: small changes in load make big changes in time', '', ok ? 'green' : 'red');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Pro 14.2  One journey, many workloads: how a tidy project puts a test together
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = K6Z;
+  const P = {
+    smoke: ['shared-iterations, 1 VU, 3 iterations', 'in CI on every change'],
+    average: ['ramping-vus to 5 VUs, hold, ramp down', 'at night on staging'],
+    stress: ['ramping-vus to 20 VUs, hold, ramp down', 'before a release']
+  };
+  trace('k6proj', {
+    title: 'One journey, many workloads',
+    sub: 'A tidy project keeps four ideas in four places. A test file only puts them together. Pick a profile, as you would with -e PROFILE, and step through what k6 builds.',
+    W: 660, H: 320,
+    params: [{ k: 'pr', label: 'PROFILE', type: 'select', v: 'smoke', opts: Object.keys(P).map(k => [k, k]) }],
+    tips: [{ t: 'The smoke profile for CI.', set: { pr: 'smoke' }, play: true }, { t: 'Same journey, stress profile.', set: { pr: 'stress' }, play: true }],
+    frames(p) {
+      const [wl, when] = P[p.pr];
+      return [
+        { k: 0, say: 'The project has four parts: journeys in lib/cafe.js, workloads and goals in lib/workloads.js, data in data/users.json, and small test files.' },
+        { k: 1, say: 'tests/order.js imports the journey: log in, browse the menu, check who I am. It does not know how much load will run.' },
+        { k: 2, wl, say: `PROFILE=${p.pr} picks the workload: ${wl}.` },
+        { k: 3, wl, say: 'The same SLO thresholds apply to every profile, so results are always judged by the same goals.' },
+        { k: 4, wl, when, fin: true, say: `The result is one test, run ${when}. To add a spike test you add one entry to workloads.js, and every journey can use it.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      const box = (x, y, w, h, t, sub, on, col) => {
+        MLZ.rr(g, x, y, w, h, 10, { fill: on ? CYP.tint(z, col, 0.25) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2 : 1.2 });
+        D.text(g, t, x + 10, y + 20, { s: 12.5, b: true, mono: true, c: c.ink });
+        if (sub) MLZ.wrap(g, sub, x + 10, y + 38, w - 20, { s: 11.5, c: c.ink2 });
+      };
+      const W = (z.W - 48) / 3;
+      box(16, 16, W, 84, 'lib/cafe.js', 'login, browseMenu, whoAmI', f.k >= 1, 'purple');
+      box(24 + W, 16, W, 84, 'lib/workloads.js', f.wl ? f.wl : 'smoke, average, stress', f.k >= 2, 'orange');
+      box(32 + 2 * W, 16, W, 84, 'data/users.json', 'asha, ravi, meera', f.k >= 1, 'green');
+      const tx = 16, ty = 150, tw = z.W - 32;
+      if (f.k >= 1) {
+        [16 + W / 2, 24 + W * 1.5, 32 + W * 2.5].forEach((x, i) => { if (i !== 1 || f.k >= 2) D.arrow(g, x, 102, x, ty - 4, c.line, 1.4); });
+        box(tx, ty, tw, 60, 'tests/order.js', `journey + workloads[${z.p.pr}]${f.k >= 3 ? ' + slo thresholds' : ''}`, true, 'purple');
+      }
+      if (f.k >= 3) D.text(g, 'p(95)<300   rate<0.01   checks>0.99', z.W / 2, 236, { a: 'center', s: 12, mono: true, c: c.ink });
+      if (f.fin) panel(z, 16, 252, z.W - 32, 56, `k6 run -e PROFILE=${z.p.pr} tests/order.js`, `runs ${f.when}`, 'green');
+    }
+  });
+})();

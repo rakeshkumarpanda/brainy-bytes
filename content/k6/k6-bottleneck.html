@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding the bottleneck · Performance Testing with k6</title>
+<meta name="description" content="k6 bottleneck analysis, throughput plateau, latency knee, Little&#x27;s Law, USE method, RED method, saturation, load generator CPU, step load test">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=pro">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=pro" target="_top">Performance Testing with k6</a><span>›</span><span>Automation and pro</span><span>›</span><span>Step 14: Becoming a pro</span><span>›</span><span>Bottlenecks</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 14 · Topic 1 of 2 · Expert</div>
+    <h1>Finding the bottleneck</h1>
+    <p class="lead">Turn a slow result into a clear cause: read the knee in k6 numbers, use Little's Law, check services with RED and resources with USE, and fix one thing at a time.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-bottleneck" data-topic="cheatsheet" data-h="k6-bottleneck">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">The narrowest part of the road</span></a></li><li><a href="#signs" data-l="signs"><span class="n">2</span><span class="t">The three signs in the k6 numbers</span></a></li><li><a href="#where" data-l="where"><span class="n">3</span><span class="t">Look on the server side: USE and RED</span></a></li><li><a href="#flow" data-l="flow"><span class="n">4</span><span class="t">A routine for bottleneck hunting</span></a></li><li><a href="#ch" data-l="ch"><span class="n">5</span><span class="t">Hands on: find the knee in the practice lab</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>The narrowest part of the road</h2>
+<div class="vt-talk" hidden>Think of a highway with four lanes that squeezes into one lane at a bridge. It does not matter how wide the rest of the road is. Every car waits at the bridge. A software system is the same. A fast web server does not help if every request waits for one slow database query. That narrow spot is the bottleneck, and finding it is the real reason we load test. A report that only says the system is slow is not enough. A good performance engineer can say why, and where.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>The one resource that runs out first as load grows: CPU, memory, a connection pool, a lock, a disk, a network link, or a downstream service.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Making anything else faster does not help. Only fixing the bottleneck raises the capacity of the whole system.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Raise the load step by step, watch throughput and latency from k6, and at the same moment watch each resource on the server side.</div></div></div>
+<div class="cvz" data-viz="k6knee"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="signs" data-l="signs" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The three signs in the k6 numbers</h2>
+<div class="vt-talk" hidden>Before you even look at the server, k6 shows when a limit is reached. Throughput stops growing, response times climb, and with an open model executor, iterations start to be dropped or VUs run out.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Sign</th><th>What it looks like</th><th>What it means</th></tr></thead><tbody><tr><td>Throughput flattens</td><td>http_reqs per second stops growing while you add load</td><td>something is full, extra work waits in a queue</td></tr><tr><td>Latency climbs</td><td>p(95) and p(99) grow much faster than the average</td><td>requests queue, and the slowest ones wait longest</td></tr><tr><td>Errors or drops appear</td><td>http_req_failed rises, dropped_iterations or Insufficient VUs warnings</td><td>timeouts, a full pool, or the generator cannot keep up</td></tr></tbody></table></div>
+<div class="fx"><div class="fx-h"><span>Little&#39;s Law</span></div><div class="fx-b">L = λ × W</div><div class="fx-n">L is how many requests are inside the system at once, λ is how many arrive per second, W is how long each one stays. If W grows while λ stays the same, L grows, and something must hold all those waiting requests.</div></div>
+<div class="se-tri se-solo k6-ex" data-k="neck-steps"><div class="cc-bar se-bar"><span class="lbl">Step the load up and watch for the knee</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/neck-steps.js" download>Download</a></div><div class="se-why">Read the three steps side by side. At 40 and 80 per second, p(95) stays near the 60 ms cooking time and the kitchen queue stays at 0. At 120 per second, p(95) jumps about ten times and dozens of orders wait in the queue, because the six cooks cannot finish more than about 100 dishes per second. The knee sits between 80 and 120 per second.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln">import { Trend } from &#x27;k6/metrics&#x27;;</span><span class="ln"> </span><span class="ln" data-n="5">const queue = new Trend(&#x27;cafe_queue&#x27;);</span><span class="ln"> </span><span class="ln">const step = (rate, start) =&gt; ({</span><span class="ln">  executor: &#x27;constant-arrival-rate&#x27;, rate, timeUnit: &#x27;1s&#x27;, duration: &#x27;4s&#x27;,</span><span class="ln">  preAllocatedVUs: 40, maxVUs: 200, startTime: start, exec: &#x27;order&#x27;,</span><span class="ln">});</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln" data-n="14">    r40: step(40, &#x27;0s&#x27;),</span><span class="ln" data-n="15">    r80: step(80, &#x27;4s&#x27;),</span><span class="ln" data-n="16">    r120: step(120, &#x27;8s&#x27;),</span><span class="ln">    watch: { executor: &#x27;constant-vus&#x27;, vus: 1, duration: &#x27;12s&#x27;, exec: &#x27;watch&#x27; },</span><span class="ln">  },</span><span class="ln" data-n="19">  thresholds: {</span><span class="ln">    &#x27;http_reqs{scenario:r40}&#x27;: [&#x27;count&gt;=0&#x27;],</span><span class="ln">    &#x27;http_reqs{scenario:r80}&#x27;: [&#x27;count&gt;=0&#x27;],</span><span class="ln">    &#x27;http_reqs{scenario:r120}&#x27;: [&#x27;count&gt;=0&#x27;],</span><span class="ln">    &#x27;http_req_duration{scenario:r40}&#x27;: [&#x27;p(95)&gt;=0&#x27;],</span><span class="ln">    &#x27;http_req_duration{scenario:r80}&#x27;: [&#x27;p(95)&gt;=0&#x27;],</span><span class="ln">    &#x27;http_req_duration{scenario:r120}&#x27;: [&#x27;p(95)&gt;=0&#x27;],</span><span class="ln">    &#x27;cafe_queue{phase:r40}&#x27;: [&#x27;max&gt;=0&#x27;],</span><span class="ln">    &#x27;cafe_queue{phase:r80}&#x27;: [&#x27;max&gt;=0&#x27;],</span><span class="ln">    &#x27;cafe_queue{phase:r120}&#x27;: [&#x27;max&gt;=0&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export function order() {</span><span class="ln" data-n="33">  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">const t0 = Date.now();</span><span class="ln">export function watch() {</span><span class="ln">  const h = http.get(&#x27;http://localhost:3333/api/health&#x27;, { tags: { name: &#x27;health&#x27; } }).json();</span><span class="ln">  const s = (Date.now() - t0) / 1000;</span><span class="ln" data-n="40">  queue.add(h.queued, { phase: s &lt; 4 ? &#x27;r40&#x27; : s &lt; 8 ? &#x27;r80&#x27; : &#x27;r120&#x27; });</span><span class="ln">  sleep(0.25);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="5">a server side number, read from /api/health</li><li data-n="14">40 orders per second</li><li data-n="15">then 80</li><li data-n="16">then 120, above the 100 per second ceiling</li><li data-n="19">always true rules, only to show each step apart</li><li data-n="33">each dish takes 60 ms, 6 cooks</li><li data-n="40">orders waiting in the kitchen</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    cafe_queue{phase:r120}
+    ✓ &#x27;max&gt;=0&#x27; max=54
+
+    cafe_queue{phase:r40}
+    ✓ &#x27;max&gt;=0&#x27; max=0
+
+    cafe_queue{phase:r80}
+    ✓ &#x27;max&gt;=0&#x27; max=0
+
+    http_req_duration{scenario:r120}
+    ✓ &#x27;p(95)&gt;=0&#x27; p(95)=621.23ms
+
+    http_req_duration{scenario:r40}
+    ✓ &#x27;p(95)&gt;=0&#x27; p(95)=61.43ms
+
+    http_req_duration{scenario:r80}
+    ✓ &#x27;p(95)&gt;=0&#x27; p(95)=61.21ms
+
+    http_reqs{scenario:r120}
+    ✓ &#x27;count&gt;=0&#x27; count=454
+
+    http_reqs{scenario:r40}
+    ✓ &#x27;count&gt;=0&#x27; count=161
+
+    http_reqs{scenario:r80}
+    ✓ &#x27;count&gt;=0&#x27; count=321
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    cafe_queue.....................: avg=10.916667 min=0        med=0        max=54       p(90)=42.9     p(95)=50.3
+      { phase:r120 }...............: avg=32.75     min=1        med=36.5     max=54       p(90)=52       p(95)=53.25
+      { phase:r40 }................: avg=0         min=0        med=0        max=0        p(90)=0        p(95)=0
+      { phase:r80 }................: avg=0         min=0        med=0        max=0        p(90)=0        p(95)=0
+
+    HTTP
+    http_req_duration..............: avg=213.5ms   min=223.29µs med=61.21ms  max=658.81ms p(90)=551.79ms p(95)=595.98ms
+      { expected_response:true }...: avg=213.5ms   min=223.29µs med=61.21ms  max=658.81ms p(90)=551.79ms p(95)=595.98ms
+      { scenario:r120 }............: avg=398.34ms  min=60.24ms  med=441.17ms max=658.81ms p(90)=598.41ms p(95)=621.23ms
+      { scenario:r40 }.............: avg=60.69ms   min=59.73ms  med=60.57ms  max=62.55ms  p(90)=61.3ms   p(95)=61.43ms
+      { scenario:r80 }.............: avg=60.6ms    min=59.6ms   med=60.57ms  max=62.72ms  p(90)=61.05ms  p(95)=61.21ms
+    http_req_failed................: 0.00%  0 out of 984
+    http_reqs......................: 984    77.870072/s
+      { scenario:r120 }............: 454    35.927858/s
+      { scenario:r40 }.............: 161    12.740937/s
+      { scenario:r80 }.............: 321    25.402737/s
+
+    EXECUTION
+    dropped_iterations.............: 27     2.136679/s
+    iteration_duration.............: avg=225.89ms  min=59.7ms   med=81.57ms  max=659.29ms p(90)=551.92ms p(95)=596.2ms
+    iterations.....................: 984    77.870072/s
+    vus............................: 67     min=3        max=67
+    vus_max........................: 148    min=121      max=148
+
+    NETWORK
+    data_received..................: 176 kB 14 kB/s
+    data_sent......................: 78 kB  6.2 kB/s</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>The watch scenario is a small trick: one VU reads a server number while the load runs, so k6 and the server tell the same story in one summary. In real projects you read server numbers from Grafana, Prometheus or an APM tool instead.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Look on the server side: USE and RED</h2>
+<div class="vt-talk" hidden>k6 tells you that a limit was hit. The server tells you which one. Two short checklists help you look in a fixed order instead of guessing.</div>
+<div class="vs"><div class="vs-h">Two checklists for the server side</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>USE method</th><th>RED method</th></tr></thead><tbody><tr><td>Made by</td><td>Brendan Gregg</td><td>Tom Wilkie</td></tr><tr><td>Looks at</td><td>every resource: CPU, memory, disk, network, pools</td><td>every service or endpoint</td></tr><tr><td>Asks</td><td>Utilisation, Saturation, Errors</td><td>Rate, Errors, Duration</td></tr><tr><td>Finds</td><td>which resource is full</td><td>which service is slow or failing</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Use RED to find the slow service, then USE inside it to find the full resource.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Resource</th><th>Full when you see</th><th>Common fix</th></tr></thead><tbody><tr><td>CPU</td><td>near 100 percent, run queue grows</td><td>faster code, caching, more instances</td></tr><tr><td>Memory</td><td>swapping, garbage collection pauses, out of memory restarts</td><td>fix leaks, tune heap, more memory</td></tr><tr><td>Database</td><td>slow queries, lock waits, connection pool exhausted</td><td>indexes, query fixes, a bigger pool, read replicas</td></tr><tr><td>Thread or worker pool</td><td>all workers busy, requests wait for a worker</td><td>bigger pool, or non blocking calls</td></tr><tr><td>Downstream service</td><td>its own latency rises first</td><td>timeouts, retries with backoff, caching, talk to its owners</td></tr><tr><td>Network</td><td>bandwidth near the link limit, retransmits</td><td>compression, a CDN, a bigger link</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: Do not blame the server for a tired generator</summary><div class="deep-b"><p>The load generator can be the bottleneck too. The k6 guide for large tests says to keep the generator CPU under about 80 percent and to watch its memory and network. If the k6 machine is saturated, response times grow because k6 itself is late, not the server. Check the generator first when numbers look strange.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="flow" data-l="flow" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>A routine for bottleneck hunting</h2>
+<div class="walk"><div class="walk-h"><span>Find, fix and prove</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Get a baseline.</b> Run an average load test and save p(95), throughput and error rate.</li><li><b>Step the load up.</b> Use a ramping arrival rate or steps like the run above, until throughput flattens.</li><li><b>Mark the time.</b> Note the second where latency starts to climb.</li><li><b>Line it up.</b> At that second, look at RED for each service and USE for each resource of the slow one.</li><li><b>Change one thing.</b> Add an index, grow a pool, cache a result.</li><li><b>Run the same test again.</b> Compare with the baseline. If the knee moved to the right, the fix worked, and the next bottleneck is now visible.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Fixing one bottleneck always uncovers the next one. That is normal. Stop when the capacity meets the goal with a safety margin, not when nothing is left to fix.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ch" data-l="ch" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Hands on: find the knee in the practice lab</h2>
+<div class="k6-challenge" data-id="neck-ch"><b>Challenge: Push the kitchen past its limit</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Push the kitchen past its limit&quot;, &quot;task&quot;: &quot;Write one ramping-arrival-rate scenario named climb that starts at 20 orders per second and rises to 140 per second over 4s, ordering /api/heavy. Give it 20 preAllocatedVUs and 200 maxVUs. Then read when p(95) starts to climb.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  scenarios: {\n    // climb: ...\n  },\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A scenario named climb uses ramping-arrival-rate&quot;, &quot;test&quot;: &quot;(r.options.scenarios.climb || {}).executor === &#x27;ramping-arrival-rate&#x27;&quot;}, {&quot;t&quot;: &quot;It starts at 20 per second&quot;, &quot;test&quot;: &quot;r.options.scenarios.climb.startRate === 20&quot;}, {&quot;t&quot;: &quot;It reaches 140&quot;, &quot;test&quot;: &quot;(r.options.scenarios.climb.stages || []).some(s =&gt; s.target === 140)&quot;}, {&quot;t&quot;: &quot;The heavy dish was ordered&quot;, &quot;test&quot;: &quot;r.reqLog.some(x =&gt; x.url === &#x27;/api/heavy&#x27;)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  scenarios: {
+    climb: {
+      executor: &#x27;ramping-arrival-rate&#x27;,
+      startRate: 20,
+      timeUnit: &#x27;1s&#x27;,
+      preAllocatedVUs: 20,
+      maxVUs: 200,
+      stages: [{ duration: &#x27;4s&#x27;, target: 140 }],
+    },
+  },
+};</pre></details></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know that a bottleneck is the part that runs out first, and spot a flat throughput line.</p></div><div class="ld-p" data-ld="college" hidden><p>Run step or ramping arrival rate tests and read where p(95) starts to climb.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use Little&#39;s Law, RED and USE to name the full resource, and check the generator is not the limit.</p></div><div class="ld-p" data-ld="research" hidden><p>Lead a fix and retest loop, set capacity with a safety margin, and explain it to business owners.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>See the knee.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Name the full resource.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Move the knee to the right.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Bottleneck</b>: the first resource to run out. Only fixing it raises capacity.</li><li><b>k6 signs</b>: throughput flattens, p(95) climbs, errors or dropped_iterations appear.</li><li><b>Little&#39;s Law</b> L = λ × W: longer waits at the same arrival rate mean more requests piling up.</li><li><b>RED</b> per service, then <b>USE</b> per resource, at the second the knee appears.</li><li><b>Check the generator</b>: keep k6 CPU under about 80 percent, then change one thing and retest.</li></ol><p class="rc-next"><b>Next:</b> Pro 14.2: best practices, a full project layout and careers.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-debug.html" data-topic="k6-debug"><small>Previous topic</small><b>Debugging</b></a><a class="next" href="./k6-practice.html" data-topic="k6-practice"><small>Next topic</small><b>Best practices</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-bottleneck", "topic": "k6-bottleneck", "subject": "k6", "title": "Finding the bottleneck", "codes": {}, "quiz": [{"lv": "e", "q": "What is a bottleneck?", "o": ["The fastest server", "The first resource to run out as load grows", "A k6 option", "A test type"], "a": 1, "hint": "First to run out.", "why": "It limits the whole system."}, {"lv": "e", "q": "Which k6 sign shows a limit was reached?", "o": ["Throughput keeps growing with load", "Throughput flattens while latency climbs", "Fewer VUs", "Shorter tests"], "a": 1, "hint": "Flat and climbing.", "why": "That is the knee."}, {"lv": "e", "q": "What do the letters in RED stand for?", "o": ["Read, Edit, Delete", "Rate, Errors, Duration", "Retry, Error, Delay", "Requests, Events, Data"], "a": 1, "hint": "RED.", "why": "Per service."}, {"lv": "m", "q": "What do the letters in USE stand for?", "o": ["Users, Sessions, Events", "Utilisation, Saturation, Errors", "Uptime, Speed, Errors", "Usage, Stress, Endurance"], "a": 1, "hint": "USE.", "why": "Per resource."}, {"lv": "m", "q": "In the step run, why did p(95) jump at 120 per second?", "o": ["A k6 bug", "Arrivals passed the kitchen limit of about 100 per second, so orders queued", "The network failed", "Too few checks"], "a": 1, "hint": "Queue.", "why": "Six cooks at 60 ms each."}, {"lv": "m", "q": "Little's Law says L = ?", "o": ["λ ÷ W", "λ × W", "W − λ", "λ + W"], "a": 1, "hint": "Multiply.", "why": "Arrivals times time in system."}, {"lv": "m", "q": "Why watch the load generator CPU?", "o": ["To save money", "A saturated generator makes results look slow even when the server is fine", "k6 needs it", "It is a threshold"], "a": 1, "hint": "Generator limit.", "why": "Keep it under about 80 percent."}, {"lv": "h", "q": "All web servers are at 30 percent CPU but p(95) climbs. Where do you look next?", "o": ["Add web servers", "Database waits, connection pools, locks and downstream services", "The k6 script only", "Nowhere"], "a": 1, "hint": "Not CPU.", "why": "Waiting is the clue."}, {"lv": "h", "q": "After fixing one bottleneck, a new one appears. What does it mean?", "o": ["The fix failed", "Normal: the next narrowest part now limits the system", "k6 is wrong", "Roll back"], "a": 1, "hint": "Next one.", "why": "Stop at the goal plus a margin."}, {"lv": "x", "q": "Interview: walk through how you found a real bottleneck.", "o": ["I added servers until it was fast", "Baseline, stepped load until throughput flattened, marked the time, used RED to find the slow service and USE to find the full resource, changed one thing, reran the same test and compared", "I asked the developers", "I read the summary"], "a": 1, "hint": "Method.", "why": "Evidence before and after."}], "calc": [{"lv": "e", "q": "6 cooks, each dish takes 60 ms. Dishes per second at most?", "ans": "100", "hint": "6 ÷ 0.06.", "steps": ["One cook makes 1 ÷ 0.06 ≈ 16.7 per second.", "× 6.", "<span class=\"eq\">100 per second<\/span>"]}, {"lv": "e", "q": "Little's Law: 50 requests per second, each stays 0.2 s. How many inside at once?", "ans": "10", "hint": "L = λ × W.", "steps": ["λ = 50.", "W = 0.2.", "<span class=\"eq\">L = 10<\/span>"]}, {"lv": "m", "q": "At 120 per second for 4 s with a ceiling of 100 per second, how many orders pile up?", "ans": "80", "hint": "(120 − 100) × 4.", "steps": ["20 extra each second.", "× 4 s.", "<span class=\"eq\">80 orders<\/span>"]}, {"lv": "m", "q": "Same arrival rate 50 per second, W grows from 0.2 s to 2 s. New L?", "ans": "100", "hint": "50 × 2.", "steps": ["λ = 50.", "W = 2.", "<span class=\"eq\">L = 100<\/span>"]}, {"lv": "h", "q": "A 4 s step at 80 per second made 320 requests. Throughput per second?", "ans": "80", "hint": "320 ÷ 4.", "steps": ["320 requests.", "÷ 4 s.", "<span class=\"eq\">80 per second<\/span>"]}, {"lv": "h", "q": "The goal is 70 per second with a 30 percent margin. Minimum capacity needed?", "ans": "91", "hint": "70 × 1.3.", "steps": ["70.", "× 1.3.", "<span class=\"eq\">91 per second<\/span>"]}], "assign": [], "must": [["Bottleneck", "The first resource to run out. Fixing anything else does not raise capacity."], ["k6 signs", "Throughput flattens, p(95) climbs fast, errors or dropped_iterations appear."], ["Little's Law", "L = λ × W. Longer waits at the same arrival rate mean more requests in the system."], ["RED then USE", "Rate, Errors, Duration per service. Utilisation, Saturation, Errors per resource."], ["Generator", "Keep k6 CPU under about 80 percent, change one thing at a time, rerun and compare."]], "summary": "<p>A bottleneck is the first resource to run out. k6 shows the knee, RED points to the slow service, USE names the full resource, and a retest proves the fix.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
