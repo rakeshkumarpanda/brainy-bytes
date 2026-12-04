@@ -1658,3 +1658,63 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Pro 5: a complete performance testing project, phase by phase ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  const PH = [
+    ['Goals', 'Agree targets: p95, errors, throughput, users', 1],
+    ['Workload', 'Mix, peak volume, think time from logs', 1],
+    ['Scripts', 'Record, correlate, data, assertions', 3],
+    ['Environment', 'Test system, data, monitoring, generators', 2],
+    ['Smoke and baseline', 'Few users, then the first full run', 1],
+    ['Test runs', 'Load, stress, spike, soak as agreed', 3],
+    ['Analyse and tune', 'Knee, bottleneck, one change, rerun', 2],
+    ['Report', 'Verdict first, advice, keep the baseline', 1]];
+  trace('jmproject', {
+    title: 'A performance testing project, start to finish',
+    sub: 'Every real project walks the same phases. Set the weeks you have and the risk, and step through what each phase delivers.',
+    W: 660, H: 330,
+    params: [
+      { k: 'weeks', label: 'Weeks available', type: 'range', v: 6, min: 2, max: 16, step: 1 },
+      { k: 'soak', label: 'Include a soak test', type: 'check', v: true },
+      { k: 'pipe', label: 'Add the test to the CI pipeline at the end', type: 'check', v: true }
+    ],
+    tips: [{ t: 'A typical 6 week project.', set: { weeks: 6, soak: true, pipe: true }, play: true }, { t: 'Only 2 weeks: what gets squeezed?', set: { weeks: 2 }, play: true }, { t: 'A long project with time to tune.', set: { weeks: 12 }, play: true }],
+    frames(p) {
+      const w = PH.map(x => x[2]);
+      const total = w.reduce((a, b) => a + b, 0), days = p.weeks * 5;
+      const raw = w.map(x => x / total * days), d = raw.map(x => Math.max(1, Math.floor(x)));
+      let left = days - d.reduce((a, b) => a + b, 0);
+      const order = raw.map((x, i) => [x - Math.floor(x), i]).sort((p, q) => q[0] - p[0]);
+      for (let j = 0; left > 0; j = (j + 1) % order.length, left--) d[order[j][1]]++;
+      const fr = [{ k: -1, d, say: `${p.weeks} weeks is ${days} working days. The phases share them by their usual weight. Scripts, test runs and analysis take the most time.` }];
+      PH.forEach((ph, i) => {
+        let extra = '';
+        if (i === 5 && p.soak) extra = ' Plan the soak test overnight or at the weekend, it needs hours.';
+        if (i === 7 && p.pipe) extra = ' Then move a short version into the pipeline with a performance gate, so every build is checked.';
+        if (i === 2 && days < 15) extra = ' With so little time, script only the 3 to 5 journeys that carry most of the load or money.';
+        fr.push({ k: i, d, say: `<b>${ph[0]}</b>, about ${d[i]} day${d[i] > 1 ? 's' : ''}: ${ph[1]}.${extra}` });
+      });
+      fr.push({ k: PH.length - 1, d, end: true, tight: days < 15, say: days < 15 ? 'Tight. Agree with the team which risks stay untested and write that in the report.' : 'Enough time for a careful project. Keep every plan, result and report, they are the baseline for the next release.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cols = ['purple', 'blue', 'green', 'yellow', 'orange', 'red', 'purple', 'green'];
+      const sum = f.d.reduce((a, b) => a + b, 0), W = z.W - 32;
+      let x = 16;
+      PH.forEach((ph, i) => {
+        const w = W * f.d[i] / sum;
+        MLZ.rr(z.g, x + 1, 90, w - 2, 70, 6, { fill: CYP.tint(z, cols[i], i <= f.k ? (i === f.k && !f.end ? 0.6 : 0.32) : 0.08), stroke: c.line });
+        if (i <= f.k) D.text(z.g, String(f.d[i]) + 'd', x + w / 2, 130, { s: 12, b: true, mono: true, c: c.ink, a: 'center' });
+        const ly = 186 + (i % 2) * 26;
+        D.line(z.g, x + w / 2, 162, x + w / 2, ly - 12, c.line, 1);
+        D.text(z.g, ph[0], x + w / 2, ly, { s: 10.5, b: i === f.k, c: i <= f.k ? c.ink : c.ink2, a: 'center' });
+        x += w;
+      });
+      D.text(z.g, `${sum} working days`, 16, 60, { s: 12.5, b: true, c: c.ink });
+      if (f.end) banner(z, z.H - 40, f.tight ? 'Tight plan: name the risks' : 'Project plan ready', !f.tight);
+    }
+  });
+})();

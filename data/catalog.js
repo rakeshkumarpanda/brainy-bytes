@@ -14487,6 +14487,26 @@ function jmProModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-p5", title: "Grow as a performance engineer", emoji: "5", step: 5, part: "pro", level: "Analysis and pro skills", blurb: "Choose tools wisely, run a full project, review plans like a senior, build a portfolio and prepare for interviews.", topics: [
+      { id: "jm-careers", title: "Tools, projects and careers in performance testing", emoji: "5.1", page: "content/jmeter/jm-careers.html",
+        summary: "Pick the right tool, run a full project, review plans like a senior, and grow your career.",
+        keywords: ["tools comparison", "project", "plan review", "career", "interview"],
+        minutes: 30, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where JMeter came from and where it stands", emoji: "", group: "Lesson", keywords: ["history", "Stefano Mazzocchi", "Apache License", "k6", "Gatling", "Locust", "LoadRunner"] },
+        { id: "project", title: "A whole project, phase by phase", emoji: "", group: "Lesson", keywords: ["project", "phases", "deliverables", "goals", "environment"] },
+        { id: "review", title: "Review a plan like a senior engineer", emoji: "", group: "Lesson", keywords: ["review", "lint", "jmx XML", "Git", "best practices"] },
+        { id: "roles", title: "Jobs and how to grow", emoji: "", group: "Lesson", keywords: ["career", "performance engineer", "SRE", "portfolio", "roles"] },
+        { id: "interview", title: "Get ready for interviews", emoji: "", group: "Lesson", keywords: ["interview", "questions", "answers", "story"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
