@@ -14424,6 +14424,27 @@ function jmProModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-p2", title: "Model a realistic workload", emoji: "2", step: 2, part: "pro", level: "Analysis and pro skills", blurb: "Turn business numbers and logs into users, pacing, mix and load shape, in closed and open models.", topics: [
+      { id: "jm-workload", title: "Workload models: users, mix, pacing and arrivals", emoji: "2.1", page: "content/jmeter/jm-workload.html",
+        summary: "Build a workload model from real usage and drive it with the right kind of thread group.",
+        keywords: ["workload model", "pacing", "open model", "coordinated omission", "mix"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "A test is only as good as its workload", emoji: "", group: "Lesson", keywords: ["workload model", "access log", "analytics", "transaction mix", "peak hour"] },
+        { id: "calc", title: "From business numbers to threads", emoji: "", group: "Lesson", keywords: ["Little's Law", "pacing", "think time", "threads", "orders per hour"] },
+        { id: "closed", title: "Closed model: users wait for answers", emoji: "", group: "Lesson", keywords: ["closed model", "coordinated omission", "thread group", "fixed users"] },
+        { id: "open", title: "Open model: arrivals do not wait", emoji: "", group: "Lesson", keywords: ["open model", "Open Model Thread Group", "arrival rate", "rate()", "random_arrivals"] },
+        { id: "mix", title: "Make the mix: who does what", emoji: "", group: "Lesson", keywords: ["Throughput Controller", "percent executions", "mix", "journey"] },
+        { id: "shapes", title: "Shapes of load over time", emoji: "", group: "Lesson", keywords: ["load test", "stress test", "spike test", "soak test", "schedule"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

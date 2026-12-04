@@ -1503,3 +1503,51 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Pro 2: from business numbers to threads with Little's Law ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmmix', {
+    title: 'From orders per hour to JMeter threads',
+    sub: 'Type the numbers your business knows. Each step turns them into something JMeter needs, with Little’s Law.',
+    W: 660, H: 320,
+    params: [
+      { k: 'orders', label: 'Orders in the busiest hour', type: 'range', v: 1800, min: 100, max: 36000, step: 100 },
+      { k: 'pages', label: 'Pages per order', type: 'range', v: 6, min: 1, max: 15, step: 1 },
+      { k: 'resp', label: 'Response time per page, ms', type: 'range', v: 400, min: 50, max: 3000, step: 50 },
+      { k: 'think', label: 'Think time per page, s', type: 'range', v: 5, min: 0, max: 30, step: 0.5 }
+    ],
+    tips: [{ t: 'A small shop: 1800 orders, 6 pages.', set: { orders: 1800, pages: 6, resp: 400, think: 5 }, play: true }, { t: 'Sale day: 10 times more orders.', set: { orders: 18000 }, play: true }, { t: 'No think time: few threads, high rate.', set: { think: 0 }, play: true }],
+    frames(p) {
+      const perHour = p.orders * p.pages, x = perHour / 3600, rz = p.resp / 1000 + p.think, n = x * rz, pace = p.pages * rz;
+      const v = [`${perHour.toLocaleString('en')} pages per hour`, `${x.toFixed(2)} requests per second`, `${rz.toFixed(2)} s per page`, `${Math.ceil(n - 1e-9)} threads`, `${pace.toFixed(1)} s per journey`];
+      const say = [
+        `${p.orders.toLocaleString('en')} orders &times; ${p.pages} pages = <b>${v[0]}</b>.`,
+        `Divide by 3600 seconds: <b>${v[1]}</b>. This is the throughput X the test must reach.`,
+        `Each page keeps a user busy for the response (${p.resp} ms) plus the think time (${p.think} s): <b>${v[2]}</b>.`,
+        `Little’s Law: users = X &times; (R + Z) = ${x.toFixed(2)} &times; ${rz.toFixed(2)} = ${n.toFixed(1)}, so set <b>${v[3]}</b>.`,
+        `Pacing: one journey of ${p.pages} pages takes ${p.pages} &times; ${rz.toFixed(2)} = <b>${v[4]}</b> per user.`];
+      const fr = [{ k: -1, v, say: 'Five boxes, filled one by one. Start with what the business knows: orders in the busiest hour and pages per order.' }];
+      say.forEach((s, i) => fr.push({ k: i, v, say: s }));
+      fr.push({ k: 4, v, end: true, n: Math.ceil(n - 1e-9), say: `Put ${Math.ceil(n - 1e-9)} threads in the Thread Group, a timer of about ${p.think} s per page, and check after the run that throughput reached ${x.toFixed(2)} per second.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Pages per hour', 'Throughput X', 'R + Z per page', 'Threads', 'Pacing'], cols = ['blue', 'green', 'yellow', 'purple', 'orange'];
+      const bw = (z.W - 32 - 4 * 12) / 5;
+      names.forEach((nm, i) => {
+        const x = 16 + i * (bw + 12), y = 60;
+        MLZ.rr(z.g, x, y, bw, 120, 10, { fill: CYP.tint(z, cols[i], i <= f.k ? (i === f.k && !f.end ? 0.55 : 0.3) : 0.08), stroke: c.line });
+        D.text(z.g, nm, x + bw / 2, y + 26, { s: 12, b: true, c: c.ink, a: 'center' });
+        if (i <= f.k) {
+          const [num, ...rest] = f.v[i].split(' ');
+          D.text(z.g, num, x + bw / 2, y + 66, { s: 17, b: true, mono: true, c: c.ink, a: 'center' });
+          D.text(z.g, rest.join(' '), x + bw / 2, y + 90, { s: 10.5, c: c.ink2, a: 'center' });
+        }
+        if (i < 4) D.arrow(z.g, x + bw + 1, y + 60, x + bw + 11, y + 60, c.line, 1.5);
+      });
+      if (f.end) banner(z, z.H - 40, `${f.n} threads with think time`, true);
+    }
+  });
+})();

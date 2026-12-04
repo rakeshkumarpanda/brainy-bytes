@@ -2861,5 +2861,175 @@
    ]
   ],
   "when": "2026-12-03"
+ },
+ "jm-workload/closed": {
+  "cmd": "jmeter -n -t closed.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using closed.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +      1 in 00:00:00 =    5.6/s Avg:    76 Min:    76 Max:    76 Err:     0 (0.00%) Active: 10 Started: 10 Finished: 0",
+   "summary +    399 in 00:00:10 =   39.7/s Avg:   251 Min:    77 Max:  1232 Err:     0 (0.00%) Active: 0 Started: 10 Finished: 10",
+   "summary =    400 in 00:00:10 =   39.1/s Avg:   250 Min:    76 Max:  1232 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 400,
+  "seconds": 12.6,
+  "sig": "216ee365fca901c3",
+  "table": [
+   [
+    "Product",
+    400,
+    251,
+    252,
+    252,
+    256,
+    297,
+    76,
+    1232,
+    "0.00%",
+    "39.4/sec"
+   ],
+   [
+    "TOTAL",
+    400,
+    251,
+    252,
+    252,
+    256,
+    297,
+    76,
+    1232,
+    "0.00%",
+    "39.4/sec"
+   ]
+  ],
+  "when": "2026-12-04"
+ },
+ "jm-workload/mix": {
+  "cmd": "jmeter -n -t mix.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using mix.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +     60 in 00:00:03 =   20.4/s Avg:    55 Min:    51 Max:    88 Err:     0 (0.00%) Active: 5 Started: 5 Finished: 0",
+   "summary +    171 in 00:00:07 =   24.0/s Avg:    56 Min:    50 Max:   115 Err:     0 (0.00%) Active: 0 Started: 5 Finished: 5",
+   "summary =    231 in 00:00:10 =   23.0/s Avg:    56 Min:    50 Max:   115 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 231,
+  "seconds": 12.4,
+  "sig": "f749e8e6df4ab292",
+  "table": [
+   [
+    "Browse",
+    140,
+    57,
+    52,
+    72,
+    85,
+    113,
+    51,
+    115,
+    "0.00%",
+    "14.2/sec"
+   ],
+   [
+    "Search",
+    69,
+    55,
+    52,
+    66,
+    75,
+    80,
+    51,
+    87,
+    "0.00%",
+    "7.2/sec"
+   ],
+   [
+    "Product",
+    22,
+    56,
+    52,
+    69,
+    69,
+    88,
+    50,
+    88,
+    "0.00%",
+    "2.5/sec"
+   ],
+   [
+    "TOTAL",
+    231,
+    56,
+    52,
+    70,
+    79,
+    94,
+    50,
+    115,
+    "0.00%",
+    "23.5/sec"
+   ]
+  ],
+  "when": "2026-12-04"
+ },
+ "jm-workload/open": {
+  "cmd": "jmeter -n -t open.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using open.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +      1 in 00:00:00 =    4.1/s Avg:    81 Min:    81 Max:    81 Err:     0 (0.00%) Active: 26 Started: 26 Finished: 0",
+   "summary +    599 in 00:00:25 =   24.3/s Avg:  2911 Min:    51 Max:  5729 Err:     0 (0.00%) Active: 0 Started: 600 Finished: 600",
+   "summary =    600 in 00:00:25 =   24.1/s Avg:  2906 Min:    51 Max:  5729 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 600,
+  "seconds": 86.4,
+  "sig": "bcc1ab550457d3a3",
+  "table": [
+   [
+    "Product",
+    600,
+    2906,
+    2733,
+    5167,
+    5399,
+    5499,
+    51,
+    5729,
+    "0.00%",
+    "39.6/sec"
+   ],
+   [
+    "TOTAL",
+    600,
+    2906,
+    2733,
+    5167,
+    5399,
+    5499,
+    51,
+    5729,
+    "0.00%",
+    "39.6/sec"
+   ]
+  ],
+  "when": "2026-12-04"
  }
 }
