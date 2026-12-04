@@ -2235,3 +2235,61 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Pro 5.1  The cache: walking a grid row by row or column by column, counting slow trips to memory
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('rscache', {
+    title: 'Cache lines: order matters',
+    sub: 'The grid is stored row after row. Reading one cell fetches its whole cache line (a few neighbours) into the fast cache. The cache here is tiny: it remembers only the last few lines. Walk the grid both ways and compare the slow trips to main memory.',
+    W: 660, H: 400,
+    params: [
+      { k: 'order', label: 'Walk order', type: 'select', v: 'rows', opts: [['rows', 'row by row: grid[r * N + c]'], ['cols', 'column by column: same index, loops swapped']] },
+      { k: 'line', label: 'Cells per cache line', type: 'range', v: 4, min: 2, max: 8 },
+      { k: 'slots', label: 'Lines the cache can hold', type: 'range', v: 2, min: 1, max: 8 }
+    ],
+    tips: [
+      { t: 'Row by row: one miss per line.', set: { order: 'rows', line: 4, slots: 2 }, play: true },
+      { t: 'Column by column: a miss almost every time.', set: { order: 'cols', line: 4, slots: 2 }, play: true },
+      { t: 'A bigger cache can hold a whole column’s lines.', set: { order: 'cols', line: 4, slots: 8 }, play: true }
+    ],
+    frames(p) {
+      const N = 8, L = +p.line, S = +p.slots, rows = p.order === 'rows';
+      const cache = [], fr = [];
+      let miss = 0, hit = 0;
+      fr.push({ cache: [], cur: -1, miss, hit, say: `An ${N} × ${N} grid, ${N * N} cells in one long row of memory. Each cache line holds ${L} neighbouring cells, and the cache keeps the last ${S} line${S > 1 ? 's' : ''}.` });
+      for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+        const r = rows ? a : b, c = rows ? b : a, idx = r * N + c, ln = Math.floor(idx / L);
+        const inCache = cache.includes(ln);
+        if (inCache) hit++; else { miss++; cache.push(ln); if (cache.length > S) cache.shift(); }
+        const show = idx < 6 || (a === 0 && b < 6) || (a === 1 && b < 2);
+        fr.push({ cache: [...cache], cur: idx, miss, hit, fast: inCache, quiet: !show, say: `grid[${r}][${c}] is cell ${idx}, in line ${ln}. ${inCache ? 'Already in the cache: fast.' : 'Not in the cache: a slow trip to main memory fetches line ' + ln + '.'}` });
+      }
+      const keep = fr.filter((f, i) => i < 14 || i === fr.length - 1);
+      keep.push({ cache: [...cache], cur: -1, miss, hit, end: true, ok: miss <= N * N / L + 1, say: `Done: ${miss} slow trips and ${hit} fast reads. ${rows ? 'Row by row uses every cell of each fetched line, so only one trip per line.' : miss > N * N / L + 1 ? 'Column by column jumps a whole row each step, so the line is thrown out before its neighbours are used.' : 'The cache was big enough to keep all the lines of a column, so neighbours were still there.'} Real machines have 64 byte lines and much bigger caches, but grids are much bigger too.` });
+      return keep;
+    },
+    paint(z, f) {
+      const c = z.col, N = 8, L = +z.p.line, s = 34;
+      D.text(z.g, 'grid (stored row after row)', 16, 22, { s: 11.5, b: true, c: c.ink2 });
+      for (let i = 0; i < N * N; i++) {
+        const r = Math.floor(i / N), cc = i % N, x = 16 + cc * s, y = 30 + r * s, ln = Math.floor(i / L);
+        const cached = f.cache.includes(ln);
+        MLZ.rr(z.g, x, y, s - 3, s - 3, 4, { fill: f.cur === i ? (f.fast ? CYP.tint(z, 'green', 0.6) : CYP.tint(z, 'red', 0.5)) : cached ? CYP.tint(z, 'blue', 0.22) : c.surf, stroke: c.line, w: 1 });
+        D.text(z.g, String(i), x + 6, y + 20, { s: 10, mono: true, c: c.ink2 });
+      }
+      const x0 = 310;
+      D.text(z.g, 'cache', x0, 22, { s: 11.5, b: true, c: c.ink2 });
+      f.cache.forEach((ln, k) => {
+        MLZ.rr(z.g, x0, 30 + k * 24, 330, 20, 5, { fill: CYP.tint(z, 'blue', 0.22), stroke: c.cv, w: 1 });
+        D.text(z.g, `line ${ln}: cells ${ln * L} to ${ln * L + L - 1}`, x0 + 10, 44 + k * 24, { s: 11, mono: true, c: c.ink });
+      });
+      D.text(z.g, `slow trips: ${f.miss}`, x0, 250, { s: 15, b: true, mono: true, c: c.ink });
+      D.text(z.g, `fast reads: ${f.hit}`, x0, 278, { s: 15, b: true, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Cache friendly' : 'Cache misses everywhere', f.ok); face(z, z.W - 40, 266, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
