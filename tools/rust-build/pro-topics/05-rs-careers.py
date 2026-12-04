@@ -21,7 +21,7 @@ use std::collections::{BTreeSet, HashMap};
 fn main() {
     // skills asked for in three typical job posts
     let roles: HashMap<&str, Vec<&str>> = HashMap::from([
-        ("Backend", vec!["ownership", "traits", "async", "tokio", "axum", "sql", "testing"]),
+        ("Backend", vec!["ownership", "traits", "async", "Tokio", "axum", "sql", "testing"]),
         ("Embedded", vec!["ownership", "traits", "no_std", "unsafe", "embassy", "testing"]),
         ("CLI tools", vec!["ownership", "traits", "clap", "serde", "testing"]),
     ]);

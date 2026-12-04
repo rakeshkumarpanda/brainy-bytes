@@ -15,31 +15,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/rust.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -49,7 +24,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=abs" target="_top">Rust</a><span>›</span><span>Building abstractions</span><span>›</span><span>Step 3: Iterators, tests and patterns</span><span>›</span><span>Testing</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Intermediate</div>
+    <div class="cv-kicker">Step 3 · Topic 2 of 3 · Intermediate</div>
     <h1>Testing with cargo test</h1>
     <p class="lead">Write #[test] functions with assert!, assert_eq! and assert_ne!, organise unit tests, check panics and errors, control which tests run, and add integration and documentation tests.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-testing" data-topic="cheatsheet" data-h="rs-testing">This chapter on the cheatsheet</a></div>
@@ -136,7 +111,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./rs-iterators.html" data-topic="rs-iterators"><small>Previous topic</small><b>Iterators</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./rs-iterators.html" data-topic="rs-iterators"><small>Previous topic</small><b>Iterators</b></a><a class="next" href="./rs-patterns.html" data-topic="rs-patterns"><small>Next topic</small><b>Patterns</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "rs-testing", "topic": "rs-testing", "subject": "rust", "title": "Testing with cargo test", "codes": {"asserts": {"src": "fn add_two(a: i64) -> i64 {\n    a + 2\n}\n\nfn greeting(name: &str) -> String {\n    format!(\"Hello {name}!\")\n}\n\nfn main() {\n    assert!(add_two(1) > 0);                         // a bool must be true\n    assert_eq!(add_two(2), 4);                       // left == right\n    assert_ne!(add_two(2), 5);                       // left != right\n    let result = greeting(\"Carol\");\n    assert!(result.contains(\"Carol\"), \"Greeting did not contain name, value was `{result}`\");\n    println!(\"all checks passed\");\n    assert_eq!(add_two(2), 5, \"the sum is off\");     // this one fails\n}", "stdin": "", "out": "all checks passed\n\nthread 'main' (7829) panicked at main.rs:16:5:\nassertion `left == right` failed: the sum is off\n  left: 4\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}, "unit": {"src": "pub fn add_two(a: u64) -> u64 {\n    a + 2\n}\n\n#[derive(Debug)]\npub struct Guess {\n    value: i32,\n}\n\nimpl Guess {\n    pub fn new(value: i32) -> Guess {\n        if value < 1 || value > 100 {\n            panic!(\"Guess value must be between 1 and 100, got {value}.\");\n        }\n        Guess { value }\n    }\n}\n\nfn internal_double(x: i32) -> i32 {\n    x * 2\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn it_adds_two() {\n        assert_eq!(add_two(2), 4);\n    }\n\n    #[test]\n    fn private_functions_can_be_tested() {\n        assert_eq!(internal_double(21), 42);\n    }\n\n    #[test]\n    #[should_panic(expected = \"between 1 and 100\")]\n    fn greater_than_100() {\n        Guess::new(200);\n    }\n\n    #[test]\n    fn returns_result() -> Result<(), String> {\n        if add_two(2) == 4 { Ok(()) } else { Err(String::from(\"two plus two does not equal four\")) }\n    }\n\n    #[test]\n    #[ignore]\n    fn expensive_test() {\n        assert_eq!(Guess::new(50).value, 50);\n    }\n}", "stdin": "", "out": "\nrunning 5 tests\ntest tests::expensive_test ... ignored\ntest tests::it_adds_two ... ok\ntest tests::greater_than_100 - should panic ... ok\ntest tests::private_functions_can_be_tested ... ok\ntest tests::returns_result ... ok\n\ntest result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s"}}, "quiz": [{"lv": "e", "q": "Which attribute marks a test function?", "o": ["#[check]", "#[test]", "#[cfg(test)]", "#[assert]"], "a": 1, "hint": "Test.", "why": "cfg(test) marks the module."}, {"lv": "e", "q": "When does a test fail?", "o": ["When it prints", "When it panics (or returns Err)", "When it is slow", "Never"], "a": 1, "hint": "Panic means fail.", "why": "assert macros panic on a false check."}, {"lv": "e", "q": "Which command runs the tests?", "o": ["cargo run", "cargo test", "cargo check", "rustc --check"], "a": 1, "hint": "Test.", "why": "It also runs doc tests."}, {"lv": "m", "q": "In assert_eq!(add_two(2), 4) failing, which value is \"left\"?", "o": ["4", "The value add_two(2) returned", "Both", "Neither"], "a": 1, "hint": "First argument.", "why": "Right is the second."}, {"lv": "m", "q": "What does <code>#[should_panic(expected = \"between 1 and 100\")]<\/code> check?", "o": ["That the test does not panic", "That it panics with a message containing that text", "That it is slow", "That it returns Err"], "a": 1, "hint": "Expected text.", "why": "A different panic fails the test."}, {"lv": "m", "q": "Can unit tests call private functions?", "o": ["No", "Yes, the tests module is a child and use super::* brings them in", "Only with pub(crate)", "Only in integration tests"], "a": 1, "hint": "Child sees parent.", "why": "Integration tests cannot."}, {"lv": "m", "q": "How do you run only tests marked #[ignore]?", "o": ["cargo test --all", "cargo test -- --ignored", "cargo ignore", "cargo test ignore"], "a": 1, "hint": "After the two dashes.", "why": "--include-ignored runs all."}, {"lv": "h", "q": "Where do integration tests go?", "o": ["src/tests.rs", "A tests folder next to src", "Cargo.toml", "benches"], "a": 1, "hint": "tests/.", "why": "Each file is its own crate."}, {"lv": "h", "q": "Why might tests that write the same file fail randomly?", "o": ["Bad luck", "Tests run in parallel threads by default", "Rust is unsafe", "Files are slow"], "a": 1, "hint": "Parallel.", "why": "Use -- --test-threads=1 or separate files."}, {"lv": "h", "q": "What are doc tests?", "o": ["Tests of README files", "Code examples in /// comments that cargo test compiles and runs", "Tests for docs.rs", "Benchmarks"], "a": 1, "hint": "rustdoc.", "why": "Examples never go stale."}, {"lv": "x", "q": "Which tool runs code under an interpreter that detects undefined behaviour in unsafe Rust?", "o": ["Clippy", "Miri", "rustfmt", "criterion"], "a": 1, "hint": "cargo miri test.", "why": "It checks aliasing and out of bounds access."}], "calc": [{"lv": "e", "q": "A run says: 4 passed, 0 failed, 1 ignored. How many #[test] functions are there?", "ans": "5", "hint": "Add them.", "steps": ["4 + 0 + 1.", "Ignored tests still exist.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "add_two is changed to a + 3. What is \"left\" in assert_eq!(add_two(2), 4)?", "ans": "5", "hint": "The computed value.", "steps": ["2 + 3.", "Left is the first argument.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "6 tests are named adds_two, adds_zero, adds_negative, adds_big, adds_five, adds_six. How many run for cargo test adds_?", "ans": "6", "hint": "All contain it.", "steps": ["The filter matches substrings.", "Every name contains adds_.", "<span class=\"eq\">6<\/span>"]}, {"lv": "m", "q": "Same six tests with cargo test zero. How many are filtered out?", "ans": "5", "hint": "Only one matches.", "steps": ["adds_zero matches.", "6 minus 1.", "<span class=\"eq\">5 filtered out<\/span>"]}, {"lv": "h", "q": "A test suite has 200 tests of 0.5 seconds each, run on 8 threads with no waiting. About how many seconds does it take?", "ans": "12.5", "hint": "Split the work.", "steps": ["200 × 0.5 = 100 seconds of work.", "100 / 8.", "<span class=\"eq\">12.5 seconds<\/span>"]}, {"lv": "h", "q": "Knight Capital lost about 440 million dollars in 45 minutes. About how many million dollars per minute is that? Round to 1 decimal.", "ans": "9.8", "hint": "Divide.", "steps": ["440 / 45.", "9.777...", "<span class=\"eq\">about 9.8 million per minute<\/span>"]}], "assign": [{"id": "grade", "lv": "e", "title": "Make the checks pass", "task": "<p>Write <code>grade(marks: u32) -&gt; char<\/code>: 90 and above is 'A', 75 to 89 is 'B', 50 to 74 is 'C', below 50 is 'F'. The tests check each band and its edges.<\/p>", "starter": "fn grade(marks: u32) -> char {\n    todo!()\n}\n", "tests": [{"call": "grade(95)", "want": "'A'"}, {"call": "grade(90)", "want": "'A'"}, {"call": "grade(89)", "want": "'B'"}, {"call": "grade(75)", "want": "'B'"}, {"call": "grade(50)", "want": "'C'"}, {"call": "grade(49)", "want": "'F'"}], "solution": "fn grade(marks: u32) -> char {\n    match marks {\n        90.. => 'A',\n        75..=89 => 'B',\n        50..=74 => 'C',\n        _ => 'F',\n    }\n}\n", "hint": "A match with ranges: <code>90.. =&gt; 'A'<\/code> means 90 and above.", "why": "<p>Good tests check the edges of every band, like 89 and 90, because that is where off by one bugs hide.<\/p>"}, {"id": "reject", "lv": "m", "title": "Reject bad input", "task": "<p>Write <code>percent(part: u32, whole: u32) -&gt; Result&lt;u32, String&gt;<\/code> giving part × 100 / whole. Return Err(\"whole is zero\") when whole is 0 and Err(\"part is bigger than whole\") when part &gt; whole.<\/p>", "starter": "fn percent(part: u32, whole: u32) -> Result<u32, String> {\n    todo!()\n}\n", "tests": [{"call": "percent(1, 4)", "want": "Ok(25)"}, {"call": "percent(3, 0)", "want": "Err(\"whole is zero\")"}, {"call": "percent(5, 4)", "want": "Err(\"part is bigger than whole\")"}], "solution": "fn percent(part: u32, whole: u32) -> Result<u32, String> {\n    if whole == 0 {\n        return Err(String::from(\"whole is zero\"));\n    }\n    if part > whole {\n        return Err(String::from(\"part is bigger than whole\"));\n    }\n    Ok(part * 100 / whole)\n}\n", "hint": "Check whole == 0 first, otherwise the division would panic.", "why": "<p>Tests for the error paths matter as much as the happy path. A test returning Result lets you use ? inside it.<\/p>"}, {"id": "clamp", "lv": "h", "title": "Clamp with edge cases", "task": "<p>Write <code>clamp(x: i32, lo: i32, hi: i32) -&gt; i32<\/code> that returns lo if x &lt; lo, hi if x &gt; hi, else x. It must panic with \"lo must not exceed hi\" if lo &gt; hi. The tests check values below, inside, above and on the edges.<\/p>", "starter": "fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    todo!()\n}\n", "tests": [{"call": "clamp(-5, 0, 10)", "want": "0"}, {"call": "clamp(5, 0, 10)", "want": "5"}, {"call": "clamp(15, 0, 10)", "want": "10"}, {"call": "clamp(0, 0, 10)", "want": "0"}, {"call": "clamp(10, 0, 10)", "want": "10"}], "solution": "fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    assert!(lo <= hi, \"lo must not exceed hi\");\n    if x < lo {\n        lo\n    } else if x > hi {\n        hi\n    } else {\n        x\n    }\n}\n", "hint": "Start with <code>assert!(lo &lt;= hi, \"lo must not exceed hi\")<\/code>.", "why": "<p>std has i32::clamp built in, and it also panics when min &gt; max. In a real crate you would add a #[should_panic] test for that case.<\/p>"}], "must": [["Tests", "#[test] functions. Pass by returning, fail by panicking or returning Err."], ["Asserts", "assert!(cond), assert_eq!(left, right), assert_ne!, each with an optional message."], ["Unit tests", "#[cfg(test)] mod tests with use super::*. Can test private code. should_panic(expected = ..)."], ["Running", "cargo test NAME filters. -- --ignored, -- --show-output, -- --test-threads=1."], ["Integration and doc tests", "tests/ folder uses only the public API. /// examples are compiled and run."]], "summary": "<p>Tests are functions marked #[test] that check results with assert macros. Unit tests live next to the code, integration tests in tests/, and doc tests in your comments.<\/p>", "lang": "rs"}</script>
 <script type="application/json" id="cvtrace">{"asserts": {"steps": [{"l": 10, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "1"}}, {"l": 3, "ev": "line"}, {"l": 11, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2"}}, {"l": 3, "ev": "line"}, {"l": 12, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2"}}, {"l": 3, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 6, "ev": "call", "s": ["main()", "greeting()"], "d": {"L.name": "\"Carol\""}}, {"l": 7, "ev": "line"}, {"l": 14, "ev": "line", "s": ["main()"], "d": {"L.result": "\"Hello Carol!\"", "L.name": null}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "o": "all checks passed\n"}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2", "L.result": null}}, {"l": 3, "ev": "line"}, {"l": 16, "ev": "line", "s": ["main()"], "d": {"L.result": "\"Hello Carol!\"", "L.a": null}}], "tail": "", "err": "thread 'main' (7848) panicked at main.rs:16:5:\nassertion `left == right` failed: the sum is off\n  left: 4\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace", "cut": false}, "unit": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
@@ -279,31 +254,6 @@ if __name__ == '__main__':
 <script src="../../assets/rswidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
