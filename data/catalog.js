@@ -14543,6 +14543,25 @@ function rsProModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-new", title: "What is new in Rust", emoji: "5.4", page: "content/rust/rs-new.html",
+        summary: "Release train, editions, new syntax and Rust 1.100.",
+        keywords: ["release", "edition", "let chains", "never type", "allocator", "Rust 1.100"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "train", title: "How Rust grows: the release train", emoji: "", group: "Lesson", keywords: ["release train", "nightly", "beta", "stable", "six weeks", "crater", "rustup update", "feature gate"] },
+        { id: "editions", title: "Editions: big changes without breaking anyone", emoji: "", group: "Lesson", keywords: ["edition", "2015", "2018", "2021", "2024", "cargo fix --edition", "Edition Guide", "gen keyword", "unsafe extern"] },
+        { id: "syntax", title: "Smaller, clearer code: let chains and if let guards", emoji: "", group: "Lesson", keywords: ["let chains", "if let guard", "match guard", "inferred const", "array length underscore", "Rust 1.88", "Rust 1.95"] },
+        { id: "types", title: "The never type and trait upcasting", emoji: "", group: "Lesson", keywords: ["never type", "!", "Infallible", "Result never", "trait upcasting", "dyn", "supertrait", "Rust 1.100", "Rust 1.86"] },
+        { id: "alloc", title: "Custom allocators", emoji: "", group: "Lesson", keywords: ["Allocator", "custom allocator", "Vec::new_in", "Box::new_in", "Global", "System", "arena", "with_capacity_in"] },
+        { id: "apis", title: "Handy new library functions", emoji: "", group: "Lesson", keywords: ["standard library", "array_windows", "assert_matches", "bit_width", "toggle", "trim_prefix", "Vec::from_fn", "map_or_default", "extract_if"] },
+        { id: "cargo", title: "New in Cargo and staying up to date", emoji: "", group: "Lesson", keywords: ["Cargo lints", "dependency cooldown", "minimum publish age", "supply chain", "rust-toolchain.toml", "rustup update", "This Week in Rust"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

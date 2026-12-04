@@ -2408,3 +2408,71 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Pro 5.4  The release train: nightly, then 6 weeks on beta, then stable. Dates are the real release dates
+   from Rust's RELEASES.md, and the headline features are taken from the same file.
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const REL = {
+    85: ['2025-02-20', 'Edition 2024 and async closures'], 86: ['2025-04-03', 'Trait upcasting: &dyn Pet becomes &dyn Animal'],
+    87: ['2025-05-15', 'std::io::pipe, Vec::extract_if, asm goto'], 88: ['2025-06-26', 'let chains in edition 2024, naked functions'],
+    89: ['2025-08-07', 'An underscore can stand for a const argument: [u8; _]'], 90: ['2025-09-18', 'The faster lld linker by default on x86_64 Linux'],
+    91: ['2025-10-30', 'Windows on ARM (aarch64-pc-windows-msvc) becomes Tier 1'], 92: ['2025-12-11', 'Never type fallback lints become errors, ready for !'],
+    93: ['2026-01-22', 'C style variadic functions for the system ABI, asm cfg'], 94: ['2026-03-05', 'array_windows, LazyLock::get, Unicode 17'],
+    95: ['2026-04-16', 'if let guards in match arms, Cargo config include'], 96: ['2026-05-28', 'assert_matches! and debug_assert_matches!'],
+    97: ['2026-07-09', 'Integer bit methods like bit_width and highest_one'], 98: ['2026-08-20', 'bool::ok_or, Option::map_or_default'],
+    99: ['2026-10-01', 'Defining C variadic functions, a built in debug profile in Cargo'], 100: ['2026-11-12', 'The never type ! and custom allocators are stable']
+  };
+  const DAY = 86400000;
+  const d = s => Date.parse(s + 'T00:00:00Z');
+  const fmt = t => new Date(t).toUTCString().slice(5, 16);
+  trace('rsrelease', {
+    title: 'The six week release train',
+    sub: 'Pick a Rust version from 1.85 to 1.100. Every change rides the same train: it lands on nightly, spends six weeks on beta, and then ships as stable. The dates are the real release dates.',
+    W: 660, H: 380,
+    params: [{ k: 'v', label: 'Rust version 1.', type: 'range', v: 100, min: 85, max: 100 }],
+    tips: [
+      { t: 'Edition 2024 arrives.', set: { v: 85 }, play: true },
+      { t: 'let chains land.', set: { v: 88 }, play: true },
+      { t: 'The newest release.', set: { v: 100 }, play: true }
+    ],
+    frames(p) {
+      const v = Math.max(85, Math.min(100, Math.round(+p.v))), [date, what] = REL[v], st = d(date);
+      const beta = st - 42 * DAY, night = st - 84 * DAY, next = st + 42 * DAY;
+      const years = ((st - d('2015-05-15')) / (365.25 * DAY)).toFixed(1);
+      const base = { v, st, beta, night, next, what };
+      return [
+        { ...base, at: 0, say: `Rust 1.${v}.0 starts on the master branch. From ${fmt(night)} every merged change is built each night as nightly. Only nightly may use unstable features behind #![feature].` },
+        { ...base, at: 1, say: `On ${fmt(beta)} the master branch is copied to beta, the same day 1.${v - 1} ships. For six weeks only bug fixes go in, and crater tests the beta against every public crate.` },
+        { ...base, at: 2, say: `On ${fmt(st)} beta becomes stable 1.${v}.0. You get it with rustup update. Headline: ${what}.` },
+        { ...base, at: 3, end: true, ok: true, say: `Release number ${v} since 1.0 on 15 May 2015, ${years} years earlier. The next stable, 1.${v + 1}.0, is due on ${fmt(next)}. A new release every six weeks, no matter what.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 120, x1 = 620, t0 = f.night, t1 = f.next;
+      const X = t => x0 + (t - t0) / (t1 - t0) * (x1 - x0);
+      const lanes = [['nightly', 70, 'purple'], ['beta', 130, 'orange'], ['stable', 190, 'green']];
+      lanes.forEach(([n, y, col], i) => {
+        D.text(z.g, n, 20, y + 5, { s: 13, b: true, mono: true, c: c.ink });
+        D.line(z.g, x0, y, x1, y, c.line, 2);
+        if (f.at >= i) MLZ.rr(z.g, i === 0 ? X(f.night) : i === 1 ? X(f.beta) : X(f.st), y - 13, i === 2 ? x1 - X(f.st) : 42 / 126 * (x1 - x0), 26, 6, { fill: CYP.tint(z, col, i === f.at ? 0.55 : 0.25), stroke: c.ink2, w: 1 });
+      });
+      [[f.night, 'master'], [f.beta, 'beta cut'], [f.st, `1.${f.v}.0`], [f.next, `1.${f.v + 1}.0`]].forEach(([t, l], i) => {
+        const x = X(t);
+        D.line(z.g, x, 40, x, 210, c.line, 1);
+        D.text(z.g, l, x, 236, { a: i === 3 ? 'right' : i === 0 ? 'left' : 'center', s: 11.5, b: true, mono: true, c: c.ink });
+        D.text(z.g, fmt(t), x, 254, { a: i === 3 ? 'right' : i === 0 ? 'left' : 'center', s: 10.5, c: c.ink2 });
+      });
+      if (f.at < 3) {
+        const tx = f.at === 0 ? X(f.night) + 21 : f.at === 1 ? X(f.beta) + 21 : X(f.st) + 21, ty = lanes[f.at][1];
+        z.g.save(); z.g.beginPath(); z.g.arc(tx, ty, 9, 0, Math.PI * 2); z.g.fillStyle = c.cv; z.g.fill(); z.g.restore();
+      }
+      D.text(z.g, '6 weeks', (X(f.beta) + X(f.st)) / 2, 108, { a: 'center', s: 11, c: c.ink2 });
+      if (f.at >= 2) D.text(z.g, f.what, 20, 290, { s: MLZ.fit(z.g, f.what, 620, 13), b: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, `Rust 1.${f.v}.0 is stable`, true); face(z, z.W - 40, 24, 12, 'happy'); }
+    }
+  });
+})();
