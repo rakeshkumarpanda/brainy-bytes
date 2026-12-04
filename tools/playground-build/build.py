@@ -10,7 +10,7 @@ import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / 'assets' / 'playground' / 'pg-examples.js'
-EXT = {'java': 'java', 'python': 'py', 'c': 'c', 'cpp': 'cpp', 'js': 'js', 'ts': 'ts', 'cs': 'cs'}
+EXT = {'java': 'java', 'python': 'py', 'c': 'c', 'cpp': 'cpp', 'js': 'js', 'ts': 'ts', 'cs': 'cs', 'go': 'go'}
 EXAMPLES = [
     ('hello', 'Hello and input', 'Asha\n12\n'),
     ('shop', 'Shop bill: a loop and a function', ''),

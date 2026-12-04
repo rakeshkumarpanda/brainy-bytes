@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options and configuration: which setting wins · Performance Testing with k6</title>
+<meta name="description" content="k6 options, order of precedence, --config, K6_VUS, command line flags, __ENV, -e, summaryTrendStats, userAgent, k6 inspect, k6 archive">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=start">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=start" target="_top">Performance Testing with k6</a><span>›</span><span>Getting started</span><span>›</span><span>Step 4: Requests and options</span><span>›</span><span>Options and config</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 4 · Topic 2 of 2 · Beginner</div>
+    <h1>Options and configuration: which setting wins</h1>
+    <p class="lead">The five places to set k6 options and the order in which they win, proved with real runs, your own settings with __ENV and -e, the options you will use most, and k6 inspect and k6 archive for checking and sharing a test.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-options" data-topic="cheatsheet" data-h="k6-options">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#where" data-l="where"><span class="n">1</span><span class="t">Five places to set an option</span></a></li><li><a href="#proof" data-l="proof"><span class="n">2</span><span class="t">Proving the order with real runs</span></a></li><li><a href="#env" data-l="env"><span class="n">3</span><span class="t">Your own variables with __ENV and -e</span></a></li><li><a href="#common" data-l="common"><span class="n">4</span><span class="t">The options you will use most</span></a></li><li><a href="#inspect" data-l="inspect"><span class="n">5</span><span class="t">See the final options before you run</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Five places to set an option</h2>
+<div class="vt-talk" hidden>Options are the settings of a test: how many VUs, for how long, which thresholds, which user agent. You can write them in five places, the way a family dinner plan can come from the usual habit, a note on the fridge, the recipe, a phone call from mum, or what dad says at the door. When two places disagree, the stronger one wins. From weakest to strongest: the k6 default, a config file given with --config, the options in the script, an environment variable such as K6_VUS, and a flag on the command line.</div>
+<div class="cvz" data-viz="k6opts"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Place</th><th>Example</th><th>Good for</th></tr></thead><tbody><tr><td>1. Default</td><td>vus is 1, timeout 60s, user agent Grafana k6/2.4.0</td><td>Nothing to do</td></tr><tr><td>2. Config file</td><td><code>k6 run --config options.json script.js</code></td><td>Shared settings for a team, for example hosts or user agent</td></tr><tr><td>3. Script options</td><td><code>export const options = { vus: 10 }</code></td><td>The main place, kept in Git with the script</td></tr><tr><td>4. Environment variable</td><td><code>K6_VUS=4 k6 run script.js</code></td><td>CI pipelines, Docker, secrets kept out of code</td></tr><tr><td>5. Command line flag</td><td><code>k6 run --vus 2 script.js</code></td><td>Quick one off changes</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="proof" data-l="proof" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Proving the order with real runs</h2>
+<div class="vt-talk" hidden>Here is one script, run four times. The script asks for 10 VUs. Then we add an environment variable, then also a flag, then a config file. The script prints the options k6 really used, which it reads from the k6/execution module, and the user agent header the request carried.</div>
+<div class="se-tri se-solo k6-ex" data-k="opt-script"><div class="cc-bar se-bar"><span class="lbl">Run 1: only the script</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-script">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-script.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 10, iterations: 20 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln" data-n="8">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln" data-n="9">    const s = exec.test.options.scenarios.default;</span><span class="ln">    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">what the script asks for</li><li data-n="8">print once, from the very first iteration</li><li data-n="9">the options k6 really used</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;vus=10 iterations=20 user agent=Grafana k6/2.4.0&quot; source=console</pre></div><pre class="k6-src" hidden data-k="opt-script" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = { vus: 10, iterations: 20 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);
+  if (exec.scenario.iterationInTest === 0) {
+    const s = exec.test.options.scenarios.default;
+    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);
+  }
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="opt-env"><div class="cc-bar se-bar"><span class="lbl">Run 2: the environment variable K6_VUS=4 beats the script</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-env">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-env.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 10, iterations: 20 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln" data-n="8">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln" data-n="9">    const s = exec.test.options.scenarios.default;</span><span class="ln">    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">still says 10</li><li data-n="8">print once, from the very first iteration</li><li data-n="9">the options k6 really used</li></ol></div><div class="cc-cap">Real result of <code>K6_VUS=4 k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;vus=4 iterations=20 user agent=Grafana k6/2.4.0&quot; source=console</pre></div><pre class="k6-src" hidden data-k="opt-env" data-args="">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = { vus: 10, iterations: 20 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);
+  if (exec.scenario.iterationInTest === 0) {
+    const s = exec.test.options.scenarios.default;
+    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);
+  }
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="opt-cli"><div class="cc-bar se-bar"><span class="lbl">Run 3: the flag --vus 2 beats the environment variable</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-cli">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-cli.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 10, iterations: 20 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln" data-n="8">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln" data-n="9">    const s = exec.test.options.scenarios.default;</span><span class="ln">    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">still says 10 </li><li data-n="8">print once, from the very first iteration</li><li data-n="9">the options k6 really used</li></ol></div><div class="cc-cap">Real result of <code>K6_VUS=4 k6 run --vus 2 script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:02Z&quot; level=info msg=&quot;vus=2 iterations=20 user agent=Grafana k6/2.4.0&quot; source=console</pre></div><pre class="k6-src" hidden data-k="opt-cli" data-args="--vus 2">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = { vus: 10, iterations: 20 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);
+  if (exec.scenario.iterationInTest === 0) {
+    const s = exec.test.options.scenarios.default;
+    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);
+  }
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="opt-config"><div class="cc-bar se-bar"><span class="lbl">Run 4: a config file loses to the script for vus, but fills in what the script leaves out</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-config">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-config.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">options.json</div><pre class="cc-src se-src"><span class="ln">{ &quot;vus&quot;: 3, &quot;userAgent&quot;: &quot;BytesCafeTester/1.0&quot; }</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 10, iterations: 20 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln" data-n="8">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln" data-n="9">    const s = exec.test.options.scenarios.default;</span><span class="ln">    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">vus here beats vus in the file</li><li data-n="8">print once, from the very first iteration</li><li data-n="9">the options k6 really used</li></ol></div><div class="cc-cap">Real result of <code>k6 run --config options.json script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:03Z&quot; level=info msg=&quot;vus=10 iterations=20 user agent=BytesCafeTester/1.0&quot; source=console</pre></div><pre class="k6-src" hidden data-k="opt-config" data-args="--config options.json">import http from &#x27;k6/http&#x27;;
+import exec from &#x27;k6/execution&#x27;;
+
+export const options = { vus: 10, iterations: 20 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);
+  if (exec.scenario.iterationInTest === 0) {
+    const s = exec.test.options.scenarios.default;
+    console.log(`vus=${s.vus} iterations=${s.iterations} user agent=${res.request.headers[&#x27;User-Agent&#x27;]}`);
+  }
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Run 4 shows the subtle part. The file said vus 3, but the script said 10, so 10 won. The file also set userAgent, which the script never mentions, so the file value was used. Each option is decided on its own.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="env" data-l="env" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Your own variables with __ENV and -e</h2>
+<div class="vt-talk" hidden>Besides k6 options, you often want your own settings, such as which server to test. The same script should hit the test server today and the staging server tomorrow without editing the code. k6 puts environment variables into the __ENV object. Pass them with -e NAME=value on the command line, or set them in the shell. Always give a sensible default with ||, so the script still runs when the variable is missing.</div>
+<div class="se-tri se-solo k6-ex" data-k="opt-base"><div class="cc-bar se-bar"><span class="lbl">One script, any server</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-base">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-base.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln" data-n="3">const BASE = __ENV.BASE_URL || &#x27;http://localhost:3333&#x27;;</span><span class="ln" data-n="4">const VEG = __ENV.VEG_ONLY === &#x27;true&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(`${BASE}/api/menu${VEG ? &#x27;?veg=true&#x27; : &#x27;&#x27;}`);</span><span class="ln">  console.log(`testing ${BASE}, veg only ${VEG}, ${res.json(&#x27;#&#x27;)} dishes`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="3">the value from -e, or a default</li><li data-n="4">environment values are always text</li></ol></div><div class="cc-cap">Real result of <code>k6 run -e BASE_URL=http://localhost:3333 -e VEG_ONLY=true script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:34:03Z&quot; level=info msg=&quot;testing http://localhost:3333, veg only true, 5 dishes&quot; source=console</pre></div><pre class="k6-src" hidden data-k="opt-base" data-args="">import http from &#x27;k6/http&#x27;;
+
+const BASE = __ENV.BASE_URL || &#x27;http://localhost:3333&#x27;;
+const VEG = __ENV.VEG_ONLY === &#x27;true&#x27;;
+
+export const options = { iterations: 1 };
+
+export default function () {
+  const res = http.get(`${BASE}/api/menu${VEG ? &#x27;?veg=true&#x27; : &#x27;&#x27;}`);
+  console.log(`testing ${BASE}, veg only ${VEG}, ${res.json(&#x27;#&#x27;)} dishes`);
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>How you set it</th><th>Example</th></tr></thead><tbody><tr><td>Flag (any system)</td><td><code>k6 run -e BASE_URL=https://staging.example.com script.js</code></td></tr><tr><td>Linux or macOS shell</td><td><code>BASE_URL=https://staging.example.com k6 run script.js</code></td></tr><tr><td>Windows PowerShell</td><td><code>$env:BASE_URL="https://staging.example.com"</code>, then <code>k6 run script.js</code></td></tr><tr><td>Windows cmd</td><td><code>set "BASE_URL=https://staging.example.com" &amp;&amp; k6 run script.js</code></td></tr><tr><td>Docker</td><td><code>docker run --rm -i -e BASE_URL=... grafana/k6 run - &lt;script.js</code></td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never write passwords or API keys in the script. Read them from __ENV, or from the secrets source feature (--secret-source), so they stay out of Git. The Scripting section covers secrets.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="common" data-l="common" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The options you will use most</h2>
+<div class="vt-talk" hidden>k6 has dozens of options, but a small set covers most tests. Each one has the same name in the script, an environment variable that starts with K6_, and usually a flag. Here are the ones worth knowing by heart.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Script option</th><th>Environment variable</th><th>Flag</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>vus</code></td><td>K6_VUS</td><td><code>-u</code></td><td>1</td><td>Number of VUs</td></tr><tr><td><code>duration</code></td><td>K6_DURATION</td><td><code>-d</code></td><td>none</td><td>Length of the test</td></tr><tr><td><code>iterations</code></td><td>K6_ITERATIONS</td><td><code>-i</code></td><td>1 when nothing else is set</td><td>Total iterations shared by the VUs</td></tr><tr><td><code>stages</code></td><td>K6_STAGES</td><td><code>-s</code></td><td>none</td><td>Ramp VUs up and down</td></tr><tr><td><code>scenarios</code></td><td>none</td><td><code>--scenario</code> picks some by name</td><td>none</td><td>Several workloads with executors</td></tr><tr><td><code>thresholds</code></td><td>none</td><td><code>--no-thresholds</code> turns them off</td><td>none</td><td>Pass or fail rules</td></tr><tr><td><code>userAgent</code></td><td>K6_USER_AGENT</td><td><code>--user-agent</code></td><td>Grafana k6/2.4.0</td><td>The User-Agent header</td></tr><tr><td><code>insecureSkipTLSVerify</code></td><td>K6_INSECURE_SKIP_TLS_VERIFY</td><td><code>--insecure-skip-tls-verify</code></td><td>false</td><td>Accept self signed certificates, test systems only</td></tr><tr><td><code>noConnectionReuse</code></td><td>K6_NO_CONNECTION_REUSE</td><td><code>--no-connection-reuse</code></td><td>false</td><td>New connection for every request</td></tr><tr><td><code>discardResponseBodies</code></td><td>K6_DISCARD_RESPONSE_BODIES</td><td><code>--discard-response-bodies</code></td><td>false</td><td>Do not keep bodies, saves memory</td></tr><tr><td><code>summaryTrendStats</code></td><td>K6_SUMMARY_TREND_STATS</td><td><code>--summary-trend-stats</code></td><td>avg, min, med, max, p(90), p(95)</td><td>Which numbers the summary shows</td></tr><tr><td><code>hosts</code></td><td>none</td><td>none</td><td>none</td><td>Point a host name at another IP, like a hosts file</td></tr><tr><td><code>setupTimeout</code></td><td>K6_SETUP_TIMEOUT</td><td>none</td><td>60s</td><td>Time allowed for setup()</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="opt-stats"><div class="cc-bar se-bar"><span class="lbl">Show p(99) in the summary with summaryTrendStats</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="opt-stats">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/opt-stats.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 3,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln" data-n="6">  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(50)&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;],</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">choose the columns of trend lines</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.72ms p(50)=8.7ms  p(95)=9.41ms p(99)=10.36ms max=14.27ms
+      { expected_response:true }...: avg=8.72ms p(50)=8.7ms  p(95)=9.41ms p(99)=10.36ms max=14.27ms
+    http_req_failed................: 0.00%  0 out of 1024
+    http_reqs......................: 1024   340.613956/s
+
+    EXECUTION
+    iteration_duration.............: avg=8.79ms p(50)=8.76ms p(95)=9.5ms  p(99)=10.4ms  max=14.32ms
+    iterations.....................: 1024   340.613956/s
+    vus............................: 3      min=3         max=3
+    vus_max........................: 3      min=3         max=3
+
+    NETWORK
+    data_received..................: 490 kB 163 kB/s
+    data_sent......................: 80 kB  27 kB/s</pre></div><pre class="k6-src" hidden data-k="opt-stats" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  vus: 3,
+  duration: &#x27;3s&#x27;,
+  summaryTrendStats: [&#x27;avg&#x27;, &#x27;p(50)&#x27;, &#x27;p(95)&#x27;, &#x27;p(99)&#x27;, &#x27;max&#x27;],
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inspect" data-l="inspect" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>See the final options before you run</h2>
+<div class="vt-talk" hidden>Before a big test, it is wise to check what k6 will actually do. k6 inspect reads the script without running it and prints the options as JSON. With --execution-requirements it also works out the scenarios, the maximum number of VUs and the total time, after applying environment variables. This is a cheap way to catch a typo such as duration: 30 (thirty milliseconds, not seconds) before it wastes an hour.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: the script has vus 3 and duration 10s, K6_VUS is set to 5 (real k6 v2.4.0 output, shortened)</span></div><pre class="cc-src"><span class="ln">K6_VUS=5 k6 inspect --execution-requirements script.js</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">{
+  &quot;vus&quot;: 5,
+  &quot;duration&quot;: &quot;10s&quot;,
+  &quot;scenarios&quot;: {
+    &quot;default&quot;: {
+      &quot;executor&quot;: &quot;constant-vus&quot;,
+      &quot;vus&quot;: 5,
+      ...
+  &quot;totalDuration&quot;: &quot;40s&quot;,
+  &quot;maxVUs&quot;: 5
+}</pre></div>
+<div class="walk"><div class="walk-h"><span>More helpers</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><code>k6 archive script.js</code> packs the script, its imports and its data files into archive.tar, so the exact same test can run on another machine with <code>k6 run archive.tar</code>.</li><li><code>k6 run --once script.js</code> runs one VU for one iteration, the quickest check that the script works.</li><li>The default config file lives at <code>~/.config/k6/config.json</code> on Linux. k6 v2.1 and newer save it readable only by you, because it can hold a cloud token.</li><li><code>k6 run --scenario checkout script.js</code> (v2.3 and newer) runs only the scenario called checkout.</li></ol></div>
+<div class="se-snip k6-conf" data-lang="json"><div class="se-fname">options.json for a team (used with --config)</div><pre class="cc-src se-hl" data-hl="json">{
+  &quot;userAgent&quot;: &quot;BytesCafeTester/1.0&quot;,
+  &quot;hosts&quot;: { &quot;cafe.test&quot;: &quot;127.0.0.1&quot; },
+  &quot;summaryTrendStats&quot;: [&quot;avg&quot;, &quot;p(90)&quot;, &quot;p(95)&quot;, &quot;p(99)&quot;, &quot;max&quot;],
+  &quot;noConnectionReuse&quot;: false
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Good teams keep options in the script, environment specific values in variables, and one off changes on the command line.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Set vus and duration in the script and change them with flags.</p></div><div class="ld-p" data-ld="college" hidden><p>Know the five places and their order, use __ENV with defaults, read the options back with k6 inspect.</p></div><div class="ld-p" data-ld="masters" hidden><p>Keep secrets out of scripts, use summaryTrendStats and discardResponseBodies, share a config file.</p></div><div class="ld-p" data-ld="research" hidden><p>Build one script that runs smoke, load and stress profiles chosen by an environment variable, archived for repeatable runs.</p></div></div>
+<div class="k6-challenge" data-id="opt-ch"><b>Challenge: Pick the profile with an environment variable</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Pick the profile with an environment variable&quot;, &quot;task&quot;: &quot;Make the script choose its options from __ENV.PROFILE. When PROFILE is smoke (the default), use 2 VUs for 3 seconds. When it is load, use 8 VUs for 5 seconds. Then type -e PROFILE=load in the flags box and run it.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { sleep } from &#x27;k6&#x27;;\n\n// build the two profiles here and pick one with __ENV.PROFILE\n\nexport const options = { vus: 1, duration: &#x27;1s&#x27; };\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n  sleep(0.5);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Run with -e PROFILE=load&quot;, &quot;test&quot;: &quot;/PROFILE=load/.test(args || &#x27;&#x27;)&quot;}, {&quot;t&quot;: &quot;8 VUs were used&quot;, &quot;test&quot;: &quot;r.vusMax === 8&quot;}, {&quot;t&quot;: &quot;About 5 seconds long&quot;, &quot;test&quot;: &quot;r.end &gt;= 4.5 &amp;&amp; r.end &lt;= 6&quot;}, {&quot;t&quot;: &quot;The script reads __ENV.PROFILE&quot;, &quot;test&quot;: &quot;src.includes(&#x27;__ENV.PROFILE&#x27;)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">const PROFILES = {
+  smoke: { vus: 2, duration: &#x27;3s&#x27; },
+  load: { vus: 8, duration: &#x27;5s&#x27; },
+};
+
+export const options = PROFILES[__ENV.PROFILE || &#x27;smoke&#x27;];
+
+// run it with:  k6 run -e PROFILE=load script.js</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Set options.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Know which one wins.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design configurable test suites.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Order</b>: default, then --config file, then script options, then K6_ environment variables, then command line flags. The flag wins.</li><li><b>Per option</b>: each option is decided on its own, so a config file can fill gaps the script leaves.</li><li><b>Your own values</b>: __ENV.NAME, set with -e NAME=value or the shell, always with a default.</li><li><b>Must know</b>: vus, duration, iterations, stages, scenarios, thresholds, userAgent, summaryTrendStats, discardResponseBodies.</li><li><b>Check first</b>: k6 inspect --execution-requirements, k6 run --once, and k6 archive for repeatable runs.</li></ol><p class="rc-next"><b>Next:</b> Scripting 5.1: checks and assertions, the yes or no questions of a test.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-http.html" data-topic="k6-http"><small>Previous topic</small><b>HTTP requests</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-options", "topic": "k6-options", "subject": "k6", "title": "Options and configuration: which setting wins", "codes": {}, "quiz": [{"lv": "e", "q": "Which place has the highest priority for an option?", "o": ["The script", "A config file", "A command line flag", "The default"], "a": 2, "hint": "Typed last.", "why": "Flags beat everything else."}, {"lv": "e", "q": "Where is the best everyday place for options?", "o": ["Only flags", "The options object in the script, kept in Git", "A sticky note", "The default"], "a": 1, "hint": "Version control.", "why": "Flags are for quick changes."}, {"lv": "e", "q": "How does a script read -e BASE_URL=...?", "o": ["process.env.BASE_URL", "__ENV.BASE_URL", "env(BASE_URL)", "options.BASE_URL"], "a": 1, "hint": "Two underscores.", "why": "k6 is not Node.js, so there is no process.env."}, {"lv": "m", "q": "The script says vus 10 and you run K6_VUS=4 k6 run script.js. How many VUs?", "o": ["10", "4", "14", "1"], "a": 1, "hint": "Environment beats script.", "why": "A --vus flag would beat both."}, {"lv": "m", "q": "A config file sets vus 3 and userAgent X. The script sets vus 10 only. What runs?", "o": ["3 VUs, agent X", "10 VUs, agent X", "10 VUs, default agent", "3 VUs, default agent"], "a": 1, "hint": "Each option alone.", "why": "The file fills the gap."}, {"lv": "m", "q": "What is the default user agent of k6 v2.4.0?", "o": ["Mozilla/5.0", "Grafana k6/2.4.0", "k6-runner", "curl/8.0"], "a": 1, "hint": "Says k6.", "why": "Change it with userAgent."}, {"lv": "m", "q": "Environment variable values in __ENV are always", "o": ["numbers", "text (strings)", "booleans", "JSON"], "a": 1, "hint": "Text.", "why": "Compare with === 'true' or convert with Number()."}, {"lv": "h", "q": "Which command shows maxVUs and totalDuration without running the test?", "o": ["k6 run --dry", "k6 inspect --execution-requirements", "k6 plan", "k6 status"], "a": 1, "hint": "Inspect.", "why": "It applies environment variables too."}, {"lv": "h", "q": "What does k6 archive create?", "o": ["A zip of results", "archive.tar with the script, imports and files, runnable elsewhere", "A Docker image", "A report"], "a": 1, "hint": "Pack the test.", "why": "Run it with k6 run archive.tar."}, {"lv": "h", "q": "Why is duration: 30 (a number) risky?", "o": ["It is 30 minutes", "A bare number is read as milliseconds, so 30 ms", "It is not allowed", "It means 30 VUs"], "a": 1, "hint": "Units.", "why": "Write '30s'."}, {"lv": "x", "q": "Interview: how do you run one k6 script against dev, staging and pre production safely?", "o": ["Copy the script three times", "Read the base URL and credentials from __ENV with safe defaults, pass them per environment from CI, keep secrets out of Git", "Edit the script each time", "Use only production"], "a": 1, "hint": "Configuration, not copies.", "why": "Profiles can come from __ENV too."}], "calc": [{"lv": "e", "q": "Five places can set an option. The flag is the strongest. How many places are weaker than the flag?", "ans": "4", "hint": "All but one.", "steps": ["5 places.", "Minus the flag.", "<span class=\"eq\">4<\/span>"]}, {"lv": "e", "q": "A script sets vus 10, K6_VUS=4 is set and the flag --vus 2 is given. How many VUs run?", "ans": "2", "hint": "Strongest wins.", "steps": ["Script 10.", "Env 4, beats script.", "<span class=\"eq\">Flag 2 wins<\/span>"]}, {"lv": "m", "q": "With vus 3, duration 10s and the default gracefulStop of 30s, what totalDuration does k6 inspect print (seconds)?", "ans": "40", "hint": "Add gracefulStop.", "steps": ["10 s of test.", "30 s gracefulStop.", "<span class=\"eq\">40 s<\/span>"]}, {"lv": "m", "q": "discardResponseBodies saves a 24 KB body per request. How many MB are saved over 50,000 requests? Use 1 MB = 1000 KB.", "ans": "1200", "hint": "Multiply then divide.", "steps": ["24 × 50,000 = 1,200,000 KB.", "÷ 1000.", "<span class=\"eq\">1,200 MB<\/span>"]}, {"lv": "h", "q": "A test is 8 VUs for 5 s, each iteration 0.5 s. How many iterations (profile load in the challenge)?", "ans": "80", "hint": "VUs × seconds ÷ iteration time.", "steps": ["5 ÷ 0.5 = 10 per VU.", "8 VUs.", "<span class=\"eq\">80 iterations<\/span>"]}, {"lv": "h", "q": "Someone writes duration: 30 meaning seconds. k6 reads 30 ms. How many times shorter than intended?", "ans": "1000", "hint": "Seconds to milliseconds.", "steps": ["30 s = 30,000 ms.", "30,000 ÷ 30.", "<span class=\"eq\">1,000 times shorter<\/span>"]}], "assign": [], "must": [["Order of precedence", "default, --config file, script options, K6_ environment variables, command line flags (strongest)."], ["Per option", "Each option is resolved separately. A config file fills options the script does not set."], ["__ENV", "k6 run -e BASE_URL=... script.js, read with __ENV.BASE_URL || default. Values are text."], ["Common options", "vus, duration, iterations, stages, scenarios, thresholds, userAgent, summaryTrendStats, discardResponseBodies, setupTimeout."], ["Check before running", "k6 inspect --execution-requirements, k6 run --once, k6 archive."]], "summary": "<p>Options can come from defaults, a config file, the script, environment variables or flags, and the later one in that list wins. Use __ENV for values that change between environments.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thread groups: shape the crowd of virtual users · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter Thread Group, threads, ramp-up, loop count, duration, startup delay, action after sampler error, same user on each iteration, setUp Thread Group, tearDown Thread Group, validation mode, closed model, open model, Open Model Thread Group schedule, rate, random_arrivals, Concurrency Thread Group, Ultimate Thread Group, Arrivals Thread Group, jpgc-casutg">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=build">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=build" target="_top">Performance Testing with JMeter</a><span>›</span><span>Building test plans</span><span>›</span><span>Step 1: Users and requests</span><span>›</span><span>Thread groups</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Building test plans</div>
+    <h1>Thread groups: shape the crowd of virtual users</h1>
+    <p class="lead">Every field of the Thread Group, setUp and tearDown groups, closed and open workload models, the Open Model Thread Group and the Concurrency Thread Group plugin, each with a real run.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-threads" data-topic="cheatsheet" data-h="jm-threads">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">A thread is one pretend user</span></a></li><li><a href="#fields" data-l="fields"><span class="n">2</span><span class="t">Every field of the Thread Group</span></a></li><li><a href="#life" data-l="life"><span class="n">3</span><span class="t">setUp and tearDown thread groups</span></a></li><li><a href="#models" data-l="models"><span class="n">4</span><span class="t">Closed and open workload models</span></a></li><li><a href="#open" data-l="open"><span class="n">5</span><span class="t">The Open Model Thread Group</span></a></li><li><a href="#plugin" data-l="plugin"><span class="n">6</span><span class="t">Concurrency and Ultimate thread groups (plugins)</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>A thread is one pretend user</h2>
+<div class="vt-talk" hidden>Every virtual user in JMeter is a thread. A thread is a small worker inside the Java program that runs the steps of your plan from top to bottom, again and again, and waits for every answer before it sends the next request, just like a person who waits for a page before clicking. A Thread Group is a crowd of these users who all do the same thing. Real websites have different crowds: some people only browse, a few buy. So a real plan often has two or three thread groups, one per crowd, each with its own number of users.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Real life</th><th>In JMeter</th></tr></thead><tbody><tr><td>One shopper</td><td>One thread</td></tr><tr><td>A crowd of shoppers doing the same thing</td><td>A Thread Group</td></tr><tr><td>Shoppers arriving over the first minutes</td><td>Ramp-up period</td></tr><tr><td>How many times each shopper repeats the trip</td><td>Loop Count</td></tr><tr><td>How long the shop stays open for the test</td><td>Duration in the thread lifetime</td></tr><tr><td>Browsers and buyers</td><td>Two thread groups with different numbers of threads</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>A thread name like <code>Shoppers 1-3</code> means thread group number 1, thread number 3. You see it in View Results Tree and in the results file.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fields" data-l="fields" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Every field of the Thread Group</h2>
+<div class="vt-talk" hidden>Here are all the settings of the normal Thread Group, in the order you see them on screen. The action after a sampler error decides what a thread does when a request fails. Continue is the usual choice for load tests. Start Next Thread Loop is good when one failed step makes the rest of the journey pointless, for example a failed login. Number of threads, ramp-up and loop count you already know. Same user on each iteration keeps cookies between loops. Delay thread creation until needed saves memory when the ramp-up is long. Specify thread lifetime lets you set a duration in seconds and a startup delay.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-threadgroup.png" alt="The Thread Group screen in JMeter 5.6.3." loading="lazy"><figcaption>The Thread Group screen in JMeter 5.6.3. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="jm-cfg"><b>Thread Group fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Action to be taken after a Sampler error</td><td>Continue</td><td>Or Start Next Thread Loop, Stop Thread, Stop Test, Stop Test Now</td></tr><tr><td>Number of Threads (users)</td><td>10</td><td>How many virtual users</td></tr><tr><td>Ramp-up period (seconds)</td><td>100</td><td>Time to start all of them. Thread 10 starts at 90 s</td></tr><tr><td>Loop Count</td><td>Infinite</td><td>Repeat until the duration ends. Or a number like 5</td></tr><tr><td>Same user on each iteration</td><td>ticked</td><td>Keep cookies and cache between loops</td></tr><tr><td>Delay Thread creation until needed</td><td>ticked</td><td>Create each thread only when it is due to start</td></tr><tr><td>Specify Thread lifetime, Duration (seconds)</td><td>300</td><td>Stop every thread after 5 minutes</td></tr><tr><td>Specify Thread lifetime, Startup delay (seconds)</td><td>0</td><td>Wait before this group starts</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="starts"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/starts.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 starts.py</code>.</span></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>Duration is only checked between samples. JMeter does not cut off a request that is waiting for an answer, so a test can end a little later than the duration says.</div></div>
+<details class="deep"><summary>Going deeper: validate a thread group in one click</summary><div class="deep-b"><p>Right click a Thread Group and choose <b>Validate</b>. JMeter runs it with one thread, one iteration and no timers, which is the quickest way to check a plan works before a real run. The numbers come from properties such as <code>testplan_validation.nb_threads_per_thread_group</code> that you can change in user.properties. Right click also offers Start and Start no pauses for only the selected groups.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="life" data-l="life" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>setUp and tearDown thread groups</h2>
+<div class="vt-talk" hidden>Some work must happen once before the test and once after it. A setUp Thread Group runs before all normal thread groups start. Use it to check the system is up, create test data or fetch a token for everybody. A tearDown Thread Group runs after all normal thread groups are done. Use it to clean up or collect server numbers. In the real run below, the setUp group checked the health page, three shoppers then opened the home page for eight seconds, and the tearDown group read the server statistics. Look at the sample counts: one health check, one stats call, and many home page visits.</div>
+<div class="jm-plan"><div class="jm-plan-h">setUp, main and tearDown in one plan</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Lifecycle of a test</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>setUp: check the shop is up</b><small>setUp Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Health check</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li></ul></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Think time 500 ms</b><small>Constant Timer</small></span></li></ul></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>tearDown: read server stats</b><small>tearDown Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Server stats</b><small>HTTP Request</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>setUp Thread Group</b> 1 thread, runs first. Checks /health says UP.</li><li><b>Shoppers</b> 3 threads, 3 s ramp-up, infinite loops, duration 8 s, think time 500 ms.</li><li><b>tearDown Thread Group</b> 1 thread, runs after Shoppers have stopped.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/life.jmx" download>Download life.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t life.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 41 samples in 10.4 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t life.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using life.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +      2 in 00:00:01 =    2.9/s Avg:    31 Min:    22 Max:    41 Err:     0 (0.00%) Active: 1 Started: 1 Finished: 0
+summary +     39 in 00:00:07 =    5.3/s Avg:    21 Min:    21 Max:    23 Err:     0 (0.00%) Active: 0 Started: 1 Finished: 1
+summary =     41 in 00:00:08 =    5.1/s Avg:    21 Min:    21 Max:    41 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Health check</td><td>1</td><td>41</td><td>41</td><td>41</td><td>41</td><td>41</td><td>41</td><td>41</td><td>0.00%</td><td>24.4/sec</td></tr><tr><td>Home page</td><td>39</td><td>21</td><td>21</td><td>22</td><td>22</td><td>23</td><td>21</td><td>23</td><td>0.00%</td><td>5.3/sec</td></tr><tr><td>Server stats</td><td>1</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>0.00%</td><td>45.5/sec</td></tr><tr><td>TOTAL</td><td>41</td><td>22</td><td>21</td><td>22</td><td>23</td><td>41</td><td>21</td><td>41</td><td>0.00%</td><td>5.2/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>tearDown does not run when you stop a test with the Stop button. After a graceful Shutdown it runs only when the Test Plan option <b>Run tearDown Thread Groups after shutdown of main threads</b> is ticked.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="models" data-l="models" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Closed and open workload models</h2>
+<div class="vt-talk" hidden>The classic Thread Group is a closed model. A fixed number of users each wait for an answer before the next click. If the server slows down, every user waits longer, and the number of requests per second drops on its own. That sounds kind, but it hides problems, because real shoppers on a sale day do not wait for each other. They keep arriving. An open model starts new users at a fixed rate, no matter how slow the server is. If the server falls behind, the number of busy users grows, which is exactly what happens in real life. Use the animation to compare the shapes.</div>
+<div class="cvz" data-viz="jmthreads"></div>
+<div class="cv-code" data-k="closed"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/closed.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 closed.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>Closed model</th><th>Open model</th></tr></thead><tbody><tr><td>You set</td><td>Number of users</td><td>Arrivals per second</td></tr><tr><td>Slow server means</td><td>Fewer requests per second</td><td>More users waiting at the same time</td></tr><tr><td>Good for</td><td>Apps with a known number of users, like staff in an office</td><td>Public websites, APIs, sale days</td></tr><tr><td>JMeter elements</td><td>Thread Group, Concurrency Thread Group</td><td>Open Model Thread Group, Arrivals Thread Group (plugin)</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Workload models in depth</b><span>Pro 2: how to turn real traffic numbers into a model.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-workload" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="open" data-l="open" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>The Open Model Thread Group</h2>
+<div class="vt-talk" hidden>Since JMeter 5.5 there is an Open Model Thread Group. It is still marked experimental. Instead of a number of threads you type a schedule. rate 5 per second, random arrivals 10 seconds means about five new users arrive each second for ten seconds, at random moments like real people. Each arrival runs the children once. A rate at the end of a step makes the load climb or fall in a straight line. The pause at the end matters. The group stops threads as soon as the schedule ends, so the last requests can be cut off. A short pause gives them time to finish. Below is the real run of this schedule.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Schedule</th><th>Meaning</th></tr></thead><tbody><tr><td><code>rate(10/sec) random_arrivals(1 min)</code></td><td>Constant 10 new users per second for 1 minute</td></tr><tr><td><code>rate(0) random_arrivals(1 min) rate(10/sec)</code></td><td>Climb from 0 to 10 per second over 1 minute</td></tr><tr><td><code>rate(10/sec) random_arrivals(1 min) pause(2 sec)</code></td><td>Hold, then give running users 2 s to finish</td></tr><tr><td><code>rate(${__P(rate,5)}/sec) random_arrivals(${__P(dur,60)} sec)</code></td><td>Read the numbers from properties</td></tr><tr><td><code>/* a comment */</code> and <code>// a comment</code></td><td>Comments inside the schedule</td></tr></tbody></table></div>
+<div class="jm-plan"><div class="jm-plan-h">Five arrivals per second for ten seconds</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Open model arrivals</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Arrivals 5 per second</b><small>Open Model Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Open Model Thread Group</b> Schedule rate(5/sec) random_arrivals(10 sec) pause(2 sec).</li><li><b>Home page</b> Each arrival opens the home page once.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/open.jmx" download>Download open.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t open.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 50 samples in 73.2 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t open.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using open.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =     50 in 00:00:12 =    4.2/s Avg:    22 Min:    21 Max:    38 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Home page</td><td>50</td><td>22</td><td>22</td><td>22</td><td>22</td><td>38</td><td>21</td><td>38</td><td>0.00%</td><td>5.1/sec</td></tr><tr><td>TOTAL</td><td>50</td><td>22</td><td>22</td><td>22</td><td>22</td><td>38</td><td>21</td><td>38</td><td>0.00%</td><td>5.1/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>Without the pause, the last arrival of a test run made while building this page failed with Socket closed, because the group stopped its thread in the middle of the request. Always end an open model schedule with a short pause.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="plugin" data-l="plugin" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Concurrency and Ultimate thread groups (plugins)</h2>
+<div class="vt-talk" hidden>Many teams use the Custom Thread Groups plugin. Install it with the Plugins Manager, the id is jpgc dash casutg. Its Concurrency Thread Group says how many users should be busy, the target concurrency, and climbs to it in stairs. It replaces a thread that ends, so the level stays steady. The Ultimate Thread Group lets you draw any shape with rows of start, hold and stop times. The Arrivals Thread Group is its open model cousin. In the real run below, the target was 6 users in 3 steps of 2 seconds against a page that takes 200 milliseconds, so you can see the throughput climb with each stair.</div>
+<div class="jm-cfg"><b>Concurrency Thread Group fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Target Concurrency</td><td>6</td><td>Threads to keep busy at the top</td></tr><tr><td>Ramp Up Time</td><td>6</td><td>Time to reach the target</td></tr><tr><td>Ramp-Up Steps Count</td><td>3</td><td>Number of stairs. Empty or 0 means a smooth climb</td></tr><tr><td>Hold Target Rate Time</td><td>4</td><td>How long to stay at the target</td></tr><tr><td>Time Unit</td><td>seconds</td><td>Or minutes</td></tr><tr><td>Thread Iterations Limit</td><td>(empty)</td><td>Empty means no limit</td></tr></tbody></table></div></div>
+<div class="jm-plan"><div class="jm-plan-h">Stairs to six users</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Concurrency stairs</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Stairs to 6 users</b><small>Concurrency Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Slow page 200 ms</b><small>HTTP Request</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Concurrency Thread Group</b> Plugin element from jpgc-casutg 3.1.1: 6 users, 3 steps over 6 s, hold 4 s.</li><li><b>Slow page 200 ms</b> Each request takes about 200 ms, so one user makes about 4 to 5 requests a second.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/stairs.jmx" download>Download stairs.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t stairs.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 184 samples in 12.6 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t stairs.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using stairs.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +    105 in 00:00:07 =   15.6/s Avg:   262 Min:   222 Max:   269 Err:     0 (0.00%) Active: 6 Started: 6 Finished: 0
+summary +     79 in 00:00:03 =   23.0/s Avg:   264 Min:   262 Max:   268 Err:     0 (0.00%) Active: 0 Started: 6 Finished: 6
+summary =    184 in 00:00:10 =   18.1/s Avg:   263 Min:   222 Max:   269 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Slow page 200 ms</td><td>184</td><td>263</td><td>264</td><td>267</td><td>268</td><td>268</td><td>222</td><td>269</td><td>0.00%</td><td>18.2/sec</td></tr><tr><td>TOTAL</td><td>184</td><td>263</td><td>264</td><td>267</td><td>268</td><td>268</td><td>222</td><td>269</td><td>0.00%</td><td>18.2/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="cv-code" data-k="stairs"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-threads/stairs.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 stairs.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Plugin group</th><th>Shape</th><th>Model</th></tr></thead><tbody><tr><td>Concurrency Thread Group</td><td>Stairs up to a target, then hold</td><td>Closed</td></tr><tr><td>Ultimate Thread Group</td><td>Any shape from rows: start count, delay, startup, hold, shutdown</td><td>Closed</td></tr><tr><td>Arrivals Thread Group</td><td>Target arrivals per minute or second, stairs</td><td>Open</td></tr><tr><td>Free-Form Arrivals Thread Group</td><td>Arrival rate from a table of points</td><td>Open</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner sets threads, ramp-up and loops. A student uses duration instead of loops and adds setUp and tearDown groups. A professional chooses closed or open on purpose and reads the numbers from properties. An expert models each kind of visitor as its own group or arrival rate, taken from real traffic data.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Threads, ramp-up and loops in one Thread Group.</p></div><div class="ld-p" data-ld="college" hidden><p>Infinite loops with a duration, setUp and tearDown groups, validation mode.</p></div><div class="ld-p" data-ld="masters" hidden><p>Open Model or Concurrency Thread Group chosen on purpose, numbers from __P properties.</p></div><div class="ld-p" data-ld="research" hidden><p>One group or arrival rate per user journey, shaped from production traffic and checked against it.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run a plan with duration instead of loops.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Add setUp and tearDown groups.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Try the same test in closed and open model and compare.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Thread</b> = one virtual user. <b>Thread Group</b> = a crowd doing the same journey.</li><li><b>Thread i</b> (from 0) starts at i &times; ramp-up / threads.</li><li><b>Duration</b> with infinite loops is the normal way to run for a set time.</li><li><b>setUp</b> runs before, <b>tearDown</b> after the normal groups.</li><li><b>Closed</b> model: fixed users. <b>Open</b> model: fixed arrival rate. End open schedules with a pause.</li><li><b>Concurrency Thread Group</b> (jpgc-casutg): stairs to a target, then hold.</li></ol><p class="rc-next"><b>Next:</b> Build 1.2: HTTP requests and the managers.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: thread start times and stairs levels.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-threads/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-threads/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./jm-http.html" data-topic="jm-http"><small>Next topic</small><b>HTTP requests and managers</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-threads", "topic": "jm-threads", "subject": "jmeter", "title": "Thread groups: shape the crowd of virtual users", "codes": {"starts": {"src": "# Classic Thread Group: when does each thread start, and when does the test end?\nthreads, ramp, duration = 10, 100, 300\ngap = ramp / threads\nfor i in [0, 1, 2, 9]:\n    print(f\"thread {i + 1:2d} starts at {i * gap:5.1f} s\")\nprint(\"the 10th thread starts at\", 9 * gap, \"s, not\", ramp, \"s\")\nprint(\"all threads stop at\", duration, \"s (loops set to infinite)\")", "stdin": "", "out": "thread  1 starts at   0.0 s\nthread  2 starts at  10.0 s\nthread  3 starts at  20.0 s\nthread 10 starts at  90.0 s\nthe 10th thread starts at 90.0 s, not 100 s\nall threads stop at 300 s (loops set to infinite)"}, "closed": {"src": "# Closed model: a thread sends the next request only after the last one came back.\n# So the request rate depends on how fast the server answers.\nthreads, think_ms = 10, 1000\nfor resp_ms in [100, 500, 2000]:\n    rate = threads * 1000 / (resp_ms + think_ms)\n    print(f\"response {resp_ms:4d} ms  ->  {rate:4.1f} requests per second\")\nprint(\"A slower server gets fewer requests. Real shoppers do not slow down like that.\")", "stdin": "", "out": "response  100 ms  ->   9.1 requests per second\nresponse  500 ms  ->   6.7 requests per second\nresponse 2000 ms  ->   3.3 requests per second\nA slower server gets fewer requests. Real shoppers do not slow down like that."}, "stairs": {"src": "# Concurrency Thread Group: target 6, ramp-up 6 s, 3 steps, hold 4 s\ntarget, ramp, steps, hold = 6, 6, 3, 4\nfor t in range(0, ramp + hold, 1):\n    if t >= ramp:\n        level = target\n    else:\n        level = target * (t // (ramp // steps) + 1) // steps\n    print(f\"second {t}: {level} threads \" + \"#\" * level)", "stdin": "", "out": "second 0: 2 threads ##\nsecond 1: 2 threads ##\nsecond 2: 4 threads ####\nsecond 3: 4 threads ####\nsecond 4: 6 threads ######\nsecond 5: 6 threads ######\nsecond 6: 6 threads ######\nsecond 7: 6 threads ######\nsecond 8: 6 threads ######\nsecond 9: 6 threads ######"}}, "quiz": [{"lv": "e", "q": "In JMeter one virtual user is", "o": ["A sampler", "A thread", "A listener", "A test plan"], "a": 1, "hint": "Thread.", "why": "A Thread Group is a crowd of them."}, {"lv": "e", "q": "Which group runs before the normal thread groups?", "o": ["tearDown Thread Group", "setUp Thread Group", "Open Model Thread Group", "Concurrency Thread Group"], "a": 1, "hint": "setUp.", "why": "tearDown runs after."}, {"lv": "e", "q": "Loop Count infinite with Duration 300 means", "o": ["The test never ends", "Threads loop until 300 seconds have passed", "300 loops", "Nothing runs"], "a": 1, "hint": "Duration ends it.", "why": "The scheduler stops threads."}, {"lv": "m", "q": "10 threads, 100 s ramp-up. When does the 10th thread start?", "o": ["100 s", "90 s", "10 s", "0 s"], "a": 1, "hint": "(10 - 1) &times; 10.", "why": "The manual gives this exact example."}, {"lv": "m", "q": "A failed login makes the rest of the journey useless. Best action after sampler error?", "o": ["Continue", "Start Next Thread Loop", "Stop Test Now", "Ignore"], "a": 1, "hint": "Skip to the next iteration.", "why": "The thread tries again from the top."}, {"lv": "m", "q": "In a closed model, the server gets slower. The requests per second", "o": ["Go up", "Go down", "Stay exactly the same", "Become zero"], "a": 1, "hint": "Threads wait longer.", "why": "That can hide problems."}, {"lv": "m", "q": "rate(0) random_arrivals(1 min) rate(10/sec) means", "o": ["10 per second for 1 minute", "Climb from 0 to 10 per second over 1 minute", "0 per second", "A pause"], "a": 1, "hint": "A rate at the end makes a slope.", "why": "Without it the rate stays the same."}, {"lv": "h", "q": "Why end an Open Model schedule with pause(2 sec)?", "o": ["To slow the test", "The group stops threads when the schedule ends, so running requests need time to finish", "It is required syntax", "To save memory"], "a": 1, "hint": "Threads are interrupted.", "why": "Otherwise the last samples can fail."}, {"lv": "h", "q": "Which plugin id installs the Concurrency Thread Group?", "o": ["jpgc-graphs", "jpgc-casutg", "jpgc-json", "jmeter-core"], "a": 1, "hint": "Custom thread groups.", "why": "Install with PluginsManagerCMD install jpgc-casutg."}, {"lv": "h", "q": "When does tearDown run after you press Stop (not Shutdown)?", "o": ["Always", "Never", "Only in CLI mode", "Only with plugins"], "a": 1, "hint": "Stop is abrupt.", "why": "After Shutdown it runs if the Test Plan option is ticked."}, {"lv": "x", "q": "Interview: why might an open workload model find problems a closed model hides?", "o": ["It uses more threads by default", "Arrivals keep coming at the set rate even when the server slows, so queues and response times grow like in real traffic, while a closed model quietly sends fewer requests", "It is faster", "It has no timers"], "a": 1, "hint": "Closed loops back off.", "why": "This effect is called coordinated omission."}], "calc": [{"lv": "e", "q": "20 threads, 60 s ramp-up. Seconds between starts?", "ans": "3", "hint": "Ramp over threads.", "steps": ["60 s.", "/ 20.", "<span class=\"eq\">3 s<\/span>"]}, {"lv": "e", "q": "50 threads, 100 s ramp-up. When does thread 26 start, in s?", "ans": "50", "hint": "(n - 1) &times; gap.", "steps": ["Gap 100 / 50 = 2 s.", "(26 - 1) &times; 2.", "<span class=\"eq\">50 s<\/span>"]}, {"lv": "m", "q": "Closed model: 10 users, 500 ms response, 1,500 ms think time. Requests per second?", "ans": "5", "hint": "Users over cycle time.", "steps": ["Cycle: 0.5 + 1.5 = 2 s.", "10 / 2.", "<span class=\"eq\">5 per second<\/span>"]}, {"lv": "m", "q": "Same users, response grows to 2,500 ms. Requests per second?", "ans": "2.5", "hint": "New cycle.", "steps": ["Cycle: 2.5 + 1.5 = 4 s.", "10 / 4.", "<span class=\"eq\">2.5 per second<\/span>"]}, {"lv": "h", "q": "Open model at 5 arrivals per second, each visit takes 4 s. Busy users on average?", "ans": "20", "hint": "Little's law.", "steps": ["Users = rate &times; time in system.", "5 &times; 4.", "<span class=\"eq\">20 users<\/span>"]}, {"lv": "h", "q": "Concurrency Thread Group target 12, 4 steps, ramp 8 s. Users at second 5?", "ans": "9", "hint": "Which stair.", "steps": ["Each stair is 8 / 4 = 2 s.", "Second 5 is stair 3 (from 1).", "<span class=\"eq\">12 &times; 3 / 4 = 9 users<\/span>"]}], "assign": [{"id": "starts", "lv": "e", "title": "Thread start times", "task": "<p>Write <code>start_of(i, threads, ramp)<\/code> that returns the start time in seconds of thread number i, counting from 1, rounded to 2 decimals.<\/p>", "starter": "def start_of(i, threads, ramp):\n    # your code here\n    pass\n", "tests": [{"call": "start_of(10, 10, 100)", "want": 90.0}, {"call": "start_of(1, 5, 50)", "want": 0.0}, {"call": "start_of(3, 3, 1)", "want": 0.67}], "solution": "def start_of(i, threads, ramp):\n    return round((i - 1) * ramp / threads, 2)\n", "hint": "Thread 1 starts at 0.", "why": "<p>This is why the last thread starts one gap before the end of the ramp-up.<\/p>"}, {"id": "stairs", "lv": "m", "title": "Stairs of the Concurrency Thread Group", "task": "<p>Write <code>level(t, target, ramp, steps)<\/code>: the number of threads at second t. After the ramp-up it is the target. During it, stair k (from 0) lasts ramp / steps seconds and has target * (k + 1) // steps threads. steps is at least 1.<\/p>", "starter": "def level(t, target, ramp, steps):\n    # your code here\n    pass\n", "tests": [{"call": "level(0, 6, 6, 3)", "want": 2}, {"call": "level(3, 6, 6, 3)", "want": 4}, {"call": "level(7, 6, 6, 3)", "want": 6}, {"call": "level(5, 12, 8, 4)", "want": 9}], "solution": "def level(t, target, ramp, steps):\n    if t >= ramp:\n        return target\n    k = int(t // (ramp / steps))\n    return target * (k + 1) // steps\n", "hint": "Find the stair first, then the level.", "why": "<p>Compare with the throughput climbing in the real run.<\/p>"}], "must": [["Thread Group", "Threads, ramp-up, loops, action after error, same user on each iteration, delay thread creation, duration and startup delay."], ["Start times", "Thread i (from 0) starts at i x ramp-up / threads. Duration is checked only between samples."], ["Lifecycle", "setUp Thread Group before, tearDown after. tearDown is skipped on Stop."], ["Models", "Closed: fixed users, rate drops when the server slows. Open: fixed arrival rate. Open Model Thread Group schedule with rate, random_arrivals, pause."], ["Plugins", "jpgc-casutg: Concurrency (target, ramp, steps, hold), Ultimate, Arrivals and Free-Form Arrivals thread groups."]], "summary": "<p>A thread is a user, a Thread Group is a crowd. Use duration for timed tests, setUp and tearDown for once-only work, and pick a closed or open model on purpose.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"starts": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.threads": "10", "G.ramp": "100", "G.duration": "300"}}, {"l": 4, "ev": "line", "d": {"G.gap": "10.0"}}, {"l": 5, "ev": "line", "d": {"G.i": "0"}}, {"l": 4, "ev": "line", "o": "thread  1 starts at   0.0 s\n"}, {"l": 5, "ev": "line", "d": {"G.i": "1"}}, {"l": 4, "ev": "line", "o": "thread  2 starts at  10.0 s\n"}, {"l": 5, "ev": "line", "d": {"G.i": "2"}}, {"l": 4, "ev": "line", "o": "thread  3 starts at  20.0 s\n"}, {"l": 5, "ev": "line", "d": {"G.i": "9"}}, {"l": 4, "ev": "line", "o": "thread 10 starts at  90.0 s\n"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "o": "the 10th thread starts at 90.0 s, not 100 s\n"}, {"l": 7, "ev": "return", "o": "all threads stop at 300 s (loops set to infinite)\n"}], "tail": "", "err": null, "cut": false}, "closed": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.threads": "10", "G.think_ms": "1000"}}, {"l": 5, "ev": "line", "d": {"G.resp_ms": "100"}}, {"l": 6, "ev": "line", "d": {"G.rate": "9.090909090909092"}}, {"l": 4, "ev": "line", "o": "response  100 ms  ->   9.1 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp_ms": "500"}}, {"l": 6, "ev": "line", "d": {"G.rate": "6.666666666666667"}}, {"l": 4, "ev": "line", "o": "response  500 ms  ->   6.7 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp_ms": "2000"}}, {"l": 6, "ev": "line", "d": {"G.rate": "3.3333333333333335"}}, {"l": 4, "ev": "line", "o": "response 2000 ms  ->   3.3 requests per second\n"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "o": "A slower server gets fewer requests. Real shoppers do not slow down like that.\n"}], "tail": "", "err": null, "cut": false}, "stairs": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.target": "6", "G.ramp": "6", "G.steps": "3", "G.hold": "4"}}, {"l": 4, "ev": "line", "d": {"G.t": "0"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.level": "2"}}, {"l": 3, "ev": "line", "o": "second 0: 2 threads ##\n"}, {"l": 4, "ev": "line", "d": {"G.t": "1"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 1: 2 threads ##\n"}, {"l": 4, "ev": "line", "d": {"G.t": "2"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.level": "4"}}, {"l": 3, "ev": "line", "o": "second 2: 4 threads ####\n"}, {"l": 4, "ev": "line", "d": {"G.t": "3"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 3: 4 threads ####\n"}, {"l": 4, "ev": "line", "d": {"G.t": "4"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.level": "6"}}, {"l": 3, "ev": "line", "o": "second 4: 6 threads ######\n"}, {"l": 4, "ev": "line", "d": {"G.t": "5"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 5: 6 threads ######\n"}, {"l": 4, "ev": "line", "d": {"G.t": "6"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 6: 6 threads ######\n"}, {"l": 4, "ev": "line", "d": {"G.t": "7"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 7: 6 threads ######\n"}, {"l": 4, "ev": "line", "d": {"G.t": "8"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 8: 6 threads ######\n"}, {"l": 4, "ev": "line", "d": {"G.t": "9"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 3, "ev": "line", "o": "second 9: 6 threads ######\n"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

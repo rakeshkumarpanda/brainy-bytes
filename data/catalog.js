@@ -78,10 +78,18 @@ window.CATALOG = {
       categories: [
         { id: 'languages', title: 'Programming Languages', icon: 'code', color: '#3b5bdb',
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
-          subjects: ['python', 'java', 'javascript', 'rust'] },
+          subjects: ['python', 'java', 'javascript', 'golang', 'rust'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
-          blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG and security testing.',
-          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing'] },
+          blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG, security testing, and performance testing with JMeter and k6.',
+          subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing', 'k6'],
+          /* groups: subjects of this category shown together under their own heading on the category page.
+             A subject listed in a group belongs to this category even if it is not in subjects above. Ids that
+             do not exist yet are skipped. */
+          groups: [
+            { id: 'performance', title: 'Performance Testing', icon: 'speed',
+              blurb: 'Load, stress, spike and soak tests that show how fast and how stable a system stays when many people use it at once. JMeter and k6 are separate subjects.',
+              subjects: ['jmeter', 'k6'] }
+          ] },
         { id: 'dsa', title: 'Data Structures and Algorithms', icon: 'account_tree', color: '#1565c0',
           blurb: 'Arrays to graphs, recursion to dynamic programming, with every program in Java, JavaScript, Python and TypeScript.',
           subjects: ['dsa'] },
@@ -436,6 +444,58 @@ window.CATALOG = {
       modules: asPath('playwright', pwModules().concat(langSheetModule('playwright'), iqModule('playwright')), ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Expert'])
     },
     {
+      id: 'jmeter',
+      title: 'Performance Testing with JMeter',
+      emoji: '⏱️',
+      color: '#d22128',
+      layout: 'path',
+      blurb: 'Load, stress, spike and soak testing with Apache JMeter in six sections: performance basics and metrics, installing Java and JMeter on Windows, macOS and Linux, building test plans, data, correlation and Groovy, running at scale with the CLI, HTML reports, distributed tests, Grafana and CI, and finding bottlenecks.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real sale days and outages from the news, and then goes all the way to the level of a performance engineer. Setup chapters give every install and configuration step for Windows, macOS and Linux. Every test plan is a real .jmx file you can download, and each one was run with Apache JMeter 5.6.3 against Brainy Shop, a tiny practice web shop you also download and run on your own computer, so the page shows the real output. Step by step animations take your own input, and a voice can read each step aloud. Python programs that analyse results run in your browser and can be stepped through line by line. It pairs with the k6 subject in the Performance Testing group.',
+      tags: ['Load testing', 'Stress and soak', 'Percentiles', "Little's law", 'Install on Windows, macOS, Linux', 'Thread groups', 'HTTP samplers', 'Recording', 'Assertions', 'CSV data', 'Correlation', 'Groovy', 'CLI mode', 'HTML dashboard', 'Distributed testing', 'Grafana', 'CI/CD'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What performance testing is and why it matters, the kinds of performance tests, the numbers that matter with Little\'s law, and the performance testing life cycle.',
+          intro: 'Start here, no tools needed. You learn why slow and crashing sites lose money with real sale day and launch day stories, meet load, stress, spike, soak and capacity tests, learn to read response times, percentiles, throughput and error rates, and follow a performance test from requirements to the final report.' },
+        { id: 'setup', title: 'Setup and first plan', blurb: 'Install Java and JMeter on Windows, macOS and Linux, tour the GUI and learn the order elements run in, build and run your first test plan, and configure JMeter with properties and plugins.',
+          intro: 'Get JMeter running on your own computer with every step shown for Windows, macOS and Linux, then build and run your first real test plan against Brainy Shop, the practice web shop of this subject.' },
+        { id: 'build', title: 'Building test plans', blurb: 'Thread groups and load shapes, HTTP requests and their managers, recording with the HTTP(S) Test Script Recorder, logic controllers, timers and think time, assertions and listeners.',
+          intro: 'Learn every building block of a test plan. Each chapter adds one family of elements, explains every field you fill in, and runs a real plan that uses it.' },
+        { id: 'data', title: 'Data and scripting', blurb: 'CSV data and functions, extractors, correlation of dynamic values, Groovy scripting with JSR223, REST API testing with tokens, and JDBC and other protocols.',
+          intro: 'Make virtual users behave like real people: each with its own login and data, each catching the tokens the server sends back, with Groovy for anything the elements cannot do.' },
+        { id: 'run', title: 'Running at scale', blurb: 'CLI mode and its options, the HTML dashboard report, distributed testing with many machines, live monitoring with InfluxDB and Grafana, and performance tests in CI/CD with Jenkins, GitHub Actions and Docker.',
+          intro: 'Run real load tests the way professionals do: from the command line, across many machines, watched live on a dashboard, and gated automatically in a pipeline.' },
+        { id: 'pro', title: 'Analysis and pro skills', blurb: 'Reading results and finding bottlenecks, workload modelling and capacity planning, tuning JMeter itself, JMeter in the cloud and what is new, and careers with revision.',
+          intro: 'Turn numbers into answers. Find the bottleneck, model real traffic, plan capacity, keep JMeter itself from becoming the bottleneck, and get ready for performance testing interviews.' }
+      ],
+      modules: jmFoundModules().concat(jmSetupModules(), jmBuildModules(), jmDataModules(), jmRunModules(), jmProModules(), sheetModule('jmeter'), iqModule('jmeter'))
+    },
+    {
+      id: 'k6',
+      title: 'Performance Testing with k6',
+      emoji: '🚀',
+      color: '#7d64ff',
+      layout: 'path',
+      blurb: 'Load and performance testing with Grafana k6 in seven sections: what performance testing is and how to model load, installing k6 on every system, writing JavaScript test scripts with checks, thresholds and data, scenarios and executors, WebSockets, gRPC and browser tests, results in Grafana, and running it all in CI.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real events like a ticket sale or a big cricket final, and then goes all the way to the level of a performance engineer. Every k6 script on these pages was really run with k6 v2.4.0 against Bytes Cafe, a small practice shop that you can run on your own computer too, and the page shows exactly what k6 printed. Press Explain line by line to walk any script, or Try it in the practice lab to change it and run a simulated test right in your browser. Step by step animations take your own numbers, and a voice can read each step aloud. Facts are checked against the official k6 documentation and release notes up to December 2026.',
+      tags: ['k6', 'Load testing', 'JavaScript', 'VUs and iterations', 'Scenarios and executors', 'Checks', 'Thresholds', 'Custom metrics', 'Data parameterisation', 'Browser testing', 'gRPC', 'WebSockets', 'Grafana', 'InfluxDB', 'OpenTelemetry', 'CI/CD'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What performance testing is, the test types, the metrics and percentiles that matter, workload modelling and how k6 works inside.',
+          intro: 'Start here, even before you install anything. You learn why slow and crashing systems cost real money, the six test types, how to read percentiles, how to turn business numbers into a load model with Little’s law, and how k6 compares with JMeter, Gatling and Locust.' },
+        { id: 'start', title: 'Getting started', blurb: 'Install k6 on Windows, macOS, Linux and Docker, write and run your first test, the test lifecycle, HTTP requests and every way to configure options.',
+          intro: 'Set up k6 step by step on your own system, start the Bytes Cafe practice app, write your first script, read the end of test summary line by line, and learn the four stages of a test and the HTTP API.' },
+        { id: 'script', title: 'Scripting', blurb: 'Checks and assertions, thresholds, built in and custom metrics, tags and groups, data parameterisation, correlation and authentication, modules, TypeScript and extensions.',
+          intro: 'Turn a simple script into a real test. Check every response, set pass and fail rules, measure your own metrics, feed each user different data, log in and carry tokens and cookies, and organise code into modules.' },
+        { id: 'load', title: 'Load modelling', blurb: 'Scenarios, the closed model executors, the open model executors, and the right load profile for smoke, load, stress, spike, soak and breakpoint tests.',
+          intro: 'Shape the traffic exactly. Learn how scenarios mix different user journeys, why closed and open models give different answers, and how to build each test type with stages and executors.' },
+        { id: 'proto', title: 'Protocols and browser', blurb: 'WebSockets, gRPC, browser tests with the k6 browser module and Web Vitals, hybrid tests, and recording scripts with k6 Studio.',
+          intro: 'Go beyond plain HTTP. Test a live chat over WebSockets, call a gRPC service, drive a real Chromium browser to measure what users see, and record scripts instead of writing them.' },
+        { id: 'results', title: 'Results and observability', blurb: 'The end of test summary and handleSummary, the web dashboard and file outputs, real time dashboards in Grafana with InfluxDB, Prometheus and OpenTelemetry, and Grafana Cloud k6 with the k6 Operator.',
+          intro: 'See what happened. Read and customise the summary, save JSON and CSV, watch a live dashboard, stream metrics to Grafana with Docker, and run big tests in Grafana Cloud or on Kubernetes.' },
+        { id: 'pro', title: 'Automation and pro', blurb: 'k6 in GitHub Actions, GitLab and Jenkins, analysing results to find bottlenecks, best practices and common mistakes, a full project, careers and revision.',
+          intro: 'Work like a performance engineer. Run tests on every change in CI, find the real bottleneck from the numbers, avoid the classic mistakes, build a complete performance test project and revise for interviews.' }
+      ],
+      modules: k6FoundModules().concat(k6StartModules(), k6ScriptModules(), k6LoadModules(), k6ProtoModules(), k6ResultsModules(), k6ProModules(), sheetModule('k6'), iqModule('k6'))
+    },
+    {
       id: 'python',
       title: 'Python',
       emoji: '🐍',
@@ -454,6 +514,31 @@ window.CATALOG = {
       ],
       /* Advanced steps 1 to 6 come from tools/python-build, step 7 (How Python Works) from tools/py-build, step 8 (exam practice) from tools/python-build again */
       modules: pyCoreModules().concat(pyAdvModules().filter(m => m.step < 7), pyModules(), pyAdvModules().filter(m => m.step >= 7), pyWebModules(), sheetModule('python'), iqModule('python'))
+    },
+    {
+      id: 'golang',
+      title: 'Go Programming',
+      emoji: '🐹',
+      color: '#00add8',
+      layout: 'path',
+      blurb: 'Complete Go (Golang) in six sections: install Go on Windows, macOS and Linux and learn the language, slices, maps, structs, interfaces, errors and generics, goroutines, channels and context, the standard library, testing and tools, HTTP servers, REST APIs, databases, gRPC, Docker and the cloud, and the runtime, performance and interview preparation.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real things around you, and then goes all the way to the level of a professional Go engineer. Step by step animations start empty and fill in as you press Step, and they take your own input. Every Go program was run with the real Go 1.27 toolchain when the page was built, shows its real output, can be stepped through line by line, opened in the Code Playground next to the lesson and downloaded as a .go file. Facts about Go releases are checked against go.dev up to December 2026.',
+      tags: ['Install and setup', 'Types', 'Slices and maps', 'Structs', 'Interfaces', 'Errors', 'Generics', 'Iterators', 'Goroutines', 'Channels', 'Context', 'Testing', 'Fuzzing', 'net/http', 'REST', 'gRPC', 'Docker', 'Runtime and GC', 'Interviews'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What Go is and why it is used, installing Go on Windows, macOS and Linux, variables and types, control flow, functions, packages and modules.',
+          intro: 'Start here, even if you have never written a program. You install Go, write and run your first program, and learn the building blocks every Go file uses.' },
+        { id: 'data', title: 'Data, types and errors', blurb: 'Arrays and slices, maps, strings and runes, structs and methods, pointers, interfaces, errors and panics, generics and iterators.',
+          intro: 'Learn how Go stores and shapes data, how types work together through interfaces, how Go handles errors without exceptions, and how generics and iterators keep code short and safe.' },
+        { id: 'conc', title: 'Concurrency', blurb: 'Goroutines, channels, select, the sync package and atomics, context for cancellation, concurrency patterns, the race detector and the memory model.',
+          intro: 'Concurrency is what made Go famous. Learn to run many things at once safely, with goroutines and channels, and to find and fix races, deadlocks and leaks.' },
+        { id: 'std', title: 'Standard library and tools', blurb: 'fmt, io, bufio and files, JSON, time, testing with table tests and benchmarks, fuzzing, and the Go tools from gofmt to pprof.',
+          intro: 'Go ships with a large standard library and a full set of tools. Learn the packages you use every day and how professionals test, check and profile Go code.' },
+        { id: 'web', title: 'Building real systems', blurb: 'HTTP servers and routing, REST APIs with JSON, databases with database/sql, gRPC and protocol buffers, command line tools and logging, Docker and cloud deployment.',
+          intro: 'Build the kind of software Go is used for at work: web services, APIs, database backed apps, command line tools and containers that run in the cloud.' },
+        { id: 'pro', title: 'Under the hood and career', blurb: 'The scheduler and garbage collector, performance and profiling, idiomatic design and project layout, secure Go, and interview preparation with careers.',
+          intro: 'Understand how Go really runs your code, make it fast, design it the Go way, keep it secure, and prepare for Go interviews.' }
+      ],
+      modules: goFoundModules().concat(goDataModules(), goConcModules(), goStdModules(), goWebModules(), goProModules(), sheetModule('golang'), iqModule('golang'))
     },
     {
       id: 'rust',
@@ -1590,7 +1675,10 @@ function sheetModule(sid) {
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
+    'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
+    'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
+    'golang': ['content/golang/cheatsheet.html', 'Every key idea, command, table, memory aid and common mistake from all six Go Programming sections on one page: installing Go, types and zero values, control flow, functions and defer, modules, slices, maps, strings and runes, structs and methods, interfaces, errors, generics, iterators, goroutines, channels, select, mutexes and atomics, context, concurrency patterns, fmt and io, JSON, time, testing, fuzzing, the Go tools, net/http, REST APIs, database/sql, gRPC, command line tools, Docker, the runtime and garbage collector, performance, idiomatic design, security and interview traps. Search it, filter it, print it or download the PDF.', ['go.mod', 'zero values', 'slices', 'maps', 'runes', 'interfaces', 'errors.Is', 'generics', 'goroutines', 'channels', 'select', 'sync.Mutex', 'context', 'go test', 'fuzzing', 'pprof', 'net/http', 'ServeMux', 'database/sql', 'gRPC', 'Docker', 'GOGC', 'escape analysis'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
     'sql': ['content/sql/cheatsheet.html', 'Every syntax card, key idea, table, memory aid and common mistake from the SQL and Databases chapters on one page, from SELECT, WHERE and NULL to GROUP BY, joins, subqueries, CREATE, UPSERT, views, normal forms, window functions, recursive CTEs, indexes, query plans, transactions, triggers, security, scaling and dialects. Search it, filter it, print it or download the PDF.', ['SELECT', 'WHERE', 'NULL', 'GROUP BY', 'HAVING', 'JOIN', 'subquery', 'UPSERT', 'CTE', 'normal forms', 'window functions', 'WITH RECURSIVE', 'index', 'EXPLAIN', 'ACID', 'isolation levels', 'SQL injection'], 'four'],
@@ -1665,7 +1753,10 @@ function iqModule(sid) {
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
+    'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
+    'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
+    'golang': ['content/golang/interview-questions.html', 'Go interview questions for backend, cloud, platform and SRE roles: types and zero values, slices and maps internals, strings and runes, structs, interfaces and the nil interface trap, errors, generics, goroutines, channels, select, sync and atomics, context, the race detector and memory model, testing and fuzzing, net/http, REST and gRPC services, databases, the runtime and garbage collector, performance and profiling, idiomatic design and security.', ['Go interview', 'Golang', 'slices', 'maps', 'interfaces', 'nil interface', 'errors', 'generics', 'goroutines', 'channels', 'select', 'context', 'race detector', 'sync.Mutex', 'testing', 'net/http', 'gRPC', 'garbage collector', 'escape analysis', 'pprof']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
     'computer-vision': ['content/computer-vision/interview-questions.html', 'Computer vision interview questions on images and filters, edges, Harris, SIFT and HOG, optical flow, CNN arithmetic, anchors, IoU, NMS, focal loss, precision, recall and mAP, segmentation metrics, U-Net, ViT, CLIP and SAM, with debugging scenarios and system design.', ['convolution output size', 'parameter count', 'receptive field', 'Harris', 'optical flow', 'IoU', 'NMS', 'anchor boxes', 'focal loss', 'mAP50-95', 'mIoU', 'Dice', 'U-Net', 'transposed convolution', 'ViT', 'CLIP', 'SAM', 'domain shift']],
@@ -13871,6 +13962,2005 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* ===== go-found-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goFoundModules() {
+  return [
+    { id: "go-f1", title: "Meet Go", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What Go is, why teams use it, and how to install it on your computer.", topics: [
+      { id: "go-intro", title: "What Go is and why it is used", emoji: "1.1", page: "content/golang/go-intro.html",
+        summary: "What Go is, why teams use it, your first program and how go build works.",
+        keywords: ["Go", "Golang", "go build", "static binary", "Go 1.27"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What Go is", emoji: "", group: "Lesson", keywords: ["Go", "Golang", "Google", "Rob Pike", "Ken Thompson", "Robert Griesemer", "compiled language"] },
+        { id: "why", title: "Why people choose Go", emoji: "", group: "Lesson", keywords: ["why Go", "fast compile", "static binary", "concurrency", "standard library", "Go vs Python", "Go vs Java"] },
+        { id: "first", title: "Your first Go program, line by line", emoji: "", group: "Lesson", keywords: ["hello world", "package main", "import", "func main", "fmt.Println", "short variable declaration"] },
+        { id: "build", title: "How Go turns code into a program", emoji: "", group: "Lesson", keywords: ["go build", "go run", "compile", "link", "cross compile", "GOOS", "GOARCH", "static binary"] },
+        { id: "where", title: "Where Go is used", emoji: "", group: "Lesson", keywords: ["Docker", "Kubernetes", "Terraform", "Prometheus", "microservices", "cloud native", "CLI tools"] },
+        { id: "versions", title: "Versions and the Go 1 promise", emoji: "", group: "Lesson", keywords: ["Go 1", "compatibility promise", "release cycle", "Go 1.18 generics", "Go 1.26", "Go 1.27", "GOTOOLCHAIN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["learning path", "beginner", "expert", "roadmap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-install", title: "Install Go and set up your editor", emoji: "1.2", page: "content/golang/go-install.html",
+        summary: "Install Go on any computer, set up VS Code and create your first module.",
+        keywords: ["install Go", "VS Code", "gopls", "go mod init", "go env"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pieces", title: "What you are installing", emoji: "", group: "Lesson", keywords: ["GOROOT", "GOPATH", "go command", "toolchain", "standard library", "gopls"] },
+        { id: "steps", title: "Install Go on Windows, macOS and Linux", emoji: "", group: "Lesson", keywords: ["install Go", "Windows", "macOS", "Linux", "winget", "Homebrew", "tarball", "PATH", "go version"] },
+        { id: "editor", title: "Set up VS Code (or GoLand)", emoji: "", group: "Lesson", keywords: ["VS Code", "Go extension", "gopls", "Delve", "dlv", "GoLand", "format on save"] },
+        { id: "project", title: "Your first module, from an empty folder", emoji: "", group: "Lesson", keywords: ["go mod init", "go.mod", "module path", "go run .", "go build", "first project"] },
+        { id: "env", title: "go env, GOPATH and GOTOOLCHAIN", emoji: "", group: "Lesson", keywords: ["go env", "GOPATH", "GOROOT", "GOPROXY", "GOSUMDB", "GOTOOLCHAIN", "CGO_ENABLED", "go install"] },
+        { id: "trouble", title: "When something goes wrong", emoji: "", group: "Lesson", keywords: ["troubleshooting", "command not found", "PATH", "go mod tidy", "runtime.Version", "NumCPU"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-f2", title: "The building blocks", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Variables, types, control flow, functions, packages and modules.", topics: [
+      { id: "go-basics", title: "Variables, types, constants and zero values", emoji: "2.1", page: "content/golang/go-basics.html",
+        summary: "var and :=, zero values, basic types, conversions, constants and iota.",
+        keywords: ["variables", "zero value", "types", "iota", "conversion"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "vars", title: "Variables: boxes with a name and a type", emoji: "", group: "Lesson", keywords: ["var", "short variable declaration", ":=", "type inference", "swap", "Printf %T"] },
+        { id: "zero", title: "Zero values: no garbage, ever", emoji: "", group: "Lesson", keywords: ["zero value", "nil", "default value", "empty string", "false"] },
+        { id: "types", title: "The basic types", emoji: "", group: "Lesson", keywords: ["int", "int64", "uint8", "byte", "rune", "float64", "bool", "string", "overflow", "floating point"] },
+        { id: "conv", title: "Conversions: Go never changes a type for you", emoji: "", group: "Lesson", keywords: ["type conversion", "float64()", "int()", "strconv", "Itoa", "Atoi", "string(int)"] },
+        { id: "const", title: "Constants and iota", emoji: "", group: "Lesson", keywords: ["const", "iota", "enum", "untyped constant", "bit shift", "KB MB GB"] },
+        { id: "names", title: "Names, scope and exported identifiers", emoji: "", group: "Lesson", keywords: ["exported", "capital letter", "scope", "shadowing", "block", "package level"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-control", title: "Operators, if, for and switch", emoji: "2.2", page: "content/golang/go-control.html",
+        summary: "Operators, if, the many shapes of for, range, labels and switch.",
+        keywords: ["if", "for", "switch", "range", "break"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "ops", title: "Operators", emoji: "", group: "Lesson", keywords: ["operators", "integer division", "remainder", "modulo", "logical operators", "short circuit", "increment"] },
+        { id: "if", title: "if and else", emoji: "", group: "Lesson", keywords: ["if", "else", "else if", "if with short statement", "early return"] },
+        { id: "for", title: "for: the only loop", emoji: "", group: "Lesson", keywords: ["for loop", "while loop", "infinite loop", "range over int", "Collatz", "Go 1.22"] },
+        { id: "range", title: "range, break, continue and labels", emoji: "", group: "Lesson", keywords: ["range", "break", "continue", "labels", "nested loops", "loop variable", "Go 1.22"] },
+        { id: "switch", title: "switch", emoji: "", group: "Lesson", keywords: ["switch", "case", "default", "fallthrough", "tagless switch", "BMI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-funcs", title: "Functions, closures and defer", emoji: "2.3", page: "content/golang/go-funcs.html",
+        summary: "Functions, many results, variadic, closures, recursion, defer, panic and recover.",
+        keywords: ["function", "closure", "defer", "panic", "variadic"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "basics", title: "Writing a function", emoji: "", group: "Lesson", keywords: ["function", "func", "parameters", "return", "pass by value", "exported names"] },
+        { id: "multi", title: "Many results and errors", emoji: "", group: "Lesson", keywords: ["multiple return values", "error", "nil", "named results", "bare return", "blank identifier"] },
+        { id: "variadic", title: "Variadic functions and function values", emoji: "", group: "Lesson", keywords: ["variadic", "...", "function values", "higher order function", "function literal", "anonymous function"] },
+        { id: "closures", title: "Closures and recursion", emoji: "", group: "Lesson", keywords: ["closure", "captured variable", "recursion", "base case", "call stack", "factorial"] },
+        { id: "defer", title: "defer, panic and recover", emoji: "", group: "Lesson", keywords: ["defer", "panic", "recover", "LIFO", "cleanup", "runtime error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "min max"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-modules", title: "Packages, modules and go.mod", emoji: "2.4", page: "content/golang/go-modules.html",
+        summary: "Packages, exported names, init order, go.mod, go.sum, versions and workspaces.",
+        keywords: ["package", "module", "go.mod", "go get", "workspace"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pkgs", title: "Packages: folders of code", emoji: "", group: "Lesson", keywords: ["package", "import", "exported", "unexported", "internal package", "import path", "import cycle"] },
+        { id: "init", title: "How a program starts: init order", emoji: "", group: "Lesson", keywords: ["init", "package initialization", "initialization order", "package level variables"] },
+        { id: "mods", title: "Modules, go.mod and go.sum", emoji: "", group: "Lesson", keywords: ["module", "go.mod", "go.sum", "require", "indirect", "go get", "go mod tidy", "tool directive", "ignore directive", "GOPROXY", "GOPRIVATE"] },
+        { id: "mvs", title: "Choosing versions: semver and MVS", emoji: "", group: "Lesson", keywords: ["semantic versioning", "semver", "minimal version selection", "MVS", "major version suffix", "pseudo version"] },
+        { id: "work", title: "Workspaces and replace", emoji: "", group: "Lesson", keywords: ["go work", "workspace", "go.work", "replace", "local module", "multi module"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "retract", "publish module"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-found-build ===== */
+
+/* ===== go-data-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goDataModules() {
+  return [
+    { id: "go-d1", title: "Collections", emoji: "1", step: 1, part: "data", level: "Beginner", blurb: "Arrays, slices, maps, strings and runes.", topics: [
+      { id: "go-slices", title: "Arrays and slices", emoji: "1.1", page: "content/golang/go-slices.html",
+        summary: "Arrays, slices, len and cap, append growth, copy and the slices package.",
+        keywords: ["slice", "array", "append", "cap", "slices"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "arrays", title: "Arrays: a fixed row of boxes", emoji: "", group: "Lesson", keywords: ["array", "fixed length", "array is a value", "multi dimensional array", "index out of range"] },
+        { id: "slices", title: "Slices: a window on an array", emoji: "", group: "Lesson", keywords: ["slice", "slice header", "len", "cap", "make", "nil slice", "shared array", "slice expression"] },
+        { id: "append", title: "append and how slices grow", emoji: "", group: "Lesson", keywords: ["append", "capacity growth", "copy", "growslice", "preallocate", "aliasing"] },
+        { id: "tools", title: "The slices package and common moves", emoji: "", group: "Lesson", keywords: ["slices package", "slices.Sort", "slices.Contains", "BinarySearch", "Delete", "Insert", "clear", "stack"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "filter slice"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-maps", title: "Maps", emoji: "1.2", page: "content/golang/go-maps.html",
+        summary: "Maps, comma ok, counting, sets, sorted keys and Swiss tables.",
+        keywords: ["map", "comma ok", "delete", "set", "Swiss table"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "basics", title: "Maps: look up by name", emoji: "", group: "Lesson", keywords: ["map", "key value", "comma ok", "delete", "clear", "nil map", "comparable keys", "make"] },
+        { id: "loop", title: "Looping, counting and sorting keys", emoji: "", group: "Lesson", keywords: ["range over map", "random order", "word count", "sorted keys", "maps.Keys"] },
+        { id: "inside", title: "Inside a map: Swiss tables", emoji: "", group: "Lesson", keywords: ["hash table", "Swiss table", "Go 1.24", "control byte", "load factor", "map growth"] },
+        { id: "patterns", title: "Sets, nested maps and safety", emoji: "", group: "Lesson", keywords: ["set", "struct{}", "nested map", "map of slices", "concurrent map writes", "sync.Map", "maps.Clone"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "letter count"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-strings", title: "Strings, bytes and runes", emoji: "1.3", page: "content/golang/go-strings.html",
+        summary: "Strings as UTF-8 bytes, runes, the strings and strconv packages and Builder.",
+        keywords: ["string", "rune", "UTF-8", "strings", "strconv"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "bytes", title: "A string is a row of bytes", emoji: "", group: "Lesson", keywords: ["string", "UTF-8", "byte", "rune", "code point", "len", "RuneCountInString", "range over string"] },
+        { id: "ops", title: "Everyday string work", emoji: "", group: "Lesson", keywords: ["strings package", "Split", "Join", "TrimSpace", "Contains", "Cut", "CutLast", "raw string", "ReplaceAll"] },
+        { id: "build", title: "Building strings and converting numbers", emoji: "", group: "Lesson", keywords: ["strings.Builder", "strconv", "Itoa", "Atoi", "ParseFloat", "FormatInt", "string concatenation"] },
+        { id: "unicode", title: "Changing text safely", emoji: "", group: "Lesson", keywords: ["[]rune", "[]byte", "reverse string", "unicode.IsLetter", "unicode.IsDigit", "grapheme"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "initials"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-d2", title: "Types and behaviour", emoji: "2", step: 2, part: "data", level: "Intermediate", blurb: "Structs, pointers, methods, interfaces and errors.", topics: [
+      { id: "go-structs", title: "Structs, pointers and methods", emoji: "2.1", page: "content/golang/go-structs.html",
+        summary: "Structs, pointers, value and pointer receivers, embedding and tags.",
+        keywords: ["struct", "pointer", "method", "receiver", "embedding"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "structs", title: "Structs: your own types", emoji: "", group: "Lesson", keywords: ["struct", "fields", "struct literal", "zero value struct", "anonymous struct", "struct comparison", "%+v"] },
+        { id: "pointers", title: "Pointers: the address of a value", emoji: "", group: "Lesson", keywords: ["pointer", "address", "&", "*", "dereference", "new", "new(expr)", "Go 1.26", "nil pointer"] },
+        { id: "methods", title: "Methods: functions that belong to a type", emoji: "", group: "Lesson", keywords: ["method", "receiver", "value receiver", "pointer receiver", "constructor", "NewX", "method set"] },
+        { id: "embed", title: "Embedding: reuse by composition", emoji: "", group: "Lesson", keywords: ["embedding", "promoted fields", "promoted methods", "composition", "no inheritance"] },
+        { id: "tags", title: "Struct tags and memory layout", emoji: "", group: "Lesson", keywords: ["struct tags", "json tags", "omitempty", "padding", "alignment", "unsafe.Sizeof"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "bank account"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-interfaces", title: "Interfaces", emoji: "2.2", page: "content/golang/go-interfaces.html",
+        summary: "Interfaces, interface values, the nil trap, type switches and io interfaces.",
+        keywords: ["interface", "any", "type switch", "Stringer", "io.Reader"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Interfaces: what a thing can do", emoji: "", group: "Lesson", keywords: ["interface", "implicit implementation", "method set", "polymorphism", "duck typing"] },
+        { id: "inside", title: "Inside an interface value", emoji: "", group: "Lesson", keywords: ["interface value", "dynamic type", "nil interface", "typed nil", "nil error gotcha"] },
+        { id: "assert", title: "Type assertions, type switches and any", emoji: "", group: "Lesson", keywords: ["type assertion", "comma ok", "type switch", "any", "empty interface", "%T"] },
+        { id: "std", title: "Interfaces you meet every day", emoji: "", group: "Lesson", keywords: ["fmt.Stringer", "io.Reader", "io.Writer", "io.Copy", "error interface", "accept interfaces return structs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "speaker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-errors", title: "Errors", emoji: "2.3", page: "content/golang/go-errors.html",
+        summary: "Errors as values, wrapping, Is, As, AsType, Join, custom types and panic rules.",
+        keywords: ["error", "errors.Is", "errors.As", "%w", "panic"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "values", title: "Errors are values", emoji: "", group: "Lesson", keywords: ["error", "errors.New", "fmt.Errorf", "if err != nil", "sentinel error", "error handling"] },
+        { id: "wrap", title: "Wrapping, errors.Is and errors.As", emoji: "", group: "Lesson", keywords: ["wrapping", "%w", "errors.Is", "errors.As", "errors.AsType", "errors.Unwrap", "fs.ErrNotExist", "PathError"] },
+        { id: "custom", title: "Your own error types", emoji: "", group: "Lesson", keywords: ["custom error", "error type", "errors.Join", "validation errors"] },
+        { id: "panic", title: "When to panic", emoji: "", group: "Lesson", keywords: ["panic", "recover", "MustCompile", "error versus panic", "programmer error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe division"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-d3", title: "Generic code and iteration", emoji: "3", step: 3, part: "data", level: "Advanced", blurb: "Generics, generic methods and iterators.", topics: [
+      { id: "go-generics", title: "Generics", emoji: "3.1", page: "content/golang/go-generics.html",
+        summary: "Type parameters, constraints, generic types and Go 1.27 generic methods.",
+        keywords: ["generics", "type parameter", "constraint", "comparable", "generic methods"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why generics", emoji: "", group: "Lesson", keywords: ["generics", "type parameter", "Go 1.18", "cmp.Ordered", "type inference", "type argument"] },
+        { id: "constraints", title: "Constraints and type sets", emoji: "", group: "Lesson", keywords: ["constraint", "type set", "~", "underlying type", "comparable", "any", "union"] },
+        { id: "types", title: "Generic types", emoji: "", group: "Lesson", keywords: ["generic type", "generic struct", "Stack", "Pair", "zero value of T"] },
+        { id: "methods127", title: "Generic methods (Go 1.27)", emoji: "", group: "Lesson", keywords: ["generic methods", "Go 1.27", "method type parameters", "Map method"] },
+        { id: "when", title: "When to use generics", emoji: "", group: "Lesson", keywords: ["when to use generics", "generics versus interfaces", "GC shape stenciling", "dictionaries"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Filter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-iter", title: "Iterators and range over functions", emoji: "3.2", page: "content/golang/go-iter.html",
+        summary: "Range over functions, yield, iter.Seq, library iterators and custom iterators.",
+        keywords: ["iterator", "yield", "iter.Seq", "range over func", "slices.Collect"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Range over a function", emoji: "", group: "Lesson", keywords: ["iterator", "range over func", "yield", "Go 1.23", "push iterator", "break"] },
+        { id: "seq", title: "iter.Seq and the ready made iterators", emoji: "", group: "Lesson", keywords: ["iter.Seq", "iter.Seq2", "slices.All", "slices.Collect", "maps.Keys", "strings.Lines", "SplitSeq", "Go 1.24"] },
+        { id: "write", title: "Writing your own iterators", emoji: "", group: "Lesson", keywords: ["custom iterator", "All method", "Filter", "lazy sequence", "infinite iterator", "iter.Pull"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "squares iterator"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-data-build ===== */
+
+/* ===== go-conc-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goConcModules() {
+  return [
+    { id: "go-c1", title: "Goroutines and channels", emoji: "1", step: 1, part: "conc", level: "Intermediate", blurb: "Goroutines, channels and select.", topics: [
+      { id: "go-goroutines", title: "Goroutines", emoji: "1.1", page: "content/golang/go-goroutines.html",
+        summary: "Goroutines, WaitGroup, wg.Go, the scheduler and concurrency against parallelism.",
+        keywords: ["goroutine", "WaitGroup", "scheduler", "GOMAXPROCS", "concurrency"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Goroutines: many things at once", emoji: "", group: "Lesson", keywords: ["goroutine", "go statement", "concurrency", "lightweight thread", "main exits"] },
+        { id: "wait", title: "Waiting with sync.WaitGroup", emoji: "", group: "Lesson", keywords: ["sync.WaitGroup", "Add", "Done", "Wait", "WaitGroup.Go", "Go 1.25"] },
+        { id: "sched", title: "How Go runs goroutines", emoji: "", group: "Lesson", keywords: ["scheduler", "GMP", "GOMAXPROCS", "work stealing", "run queue", "preemption", "NumGoroutine", "containers"] },
+        { id: "versus", title: "Concurrency is not parallelism", emoji: "", group: "Lesson", keywords: ["concurrency", "parallelism", "Rob Pike", "goroutine versus thread", "goroutine leak"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "parallel squares"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-channels", title: "Channels", emoji: "1.2", page: "content/golang/go-channels.html",
+        summary: "Channels, buffering, close and range, deadlocks and pipelines.",
+        keywords: ["channel", "buffered", "close", "deadlock", "pipeline"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Channels: pipes between goroutines", emoji: "", group: "Lesson", keywords: ["channel", "chan", "send", "receive", "unbuffered", "share memory by communicating"] },
+        { id: "buffer", title: "Buffered channels, close and range", emoji: "", group: "Lesson", keywords: ["buffered channel", "close", "range over channel", "directional channel", "chan<-", "<-chan", "comma ok"] },
+        { id: "deadlock", title: "Blocking and deadlock", emoji: "", group: "Lesson", keywords: ["deadlock", "blocking", "all goroutines are asleep", "nil channel", "send on closed channel"] },
+        { id: "pipe", title: "A small pipeline", emoji: "", group: "Lesson", keywords: ["pipeline", "stages", "generator", "receive only channel", "assembly line"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "even numbers"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-select", title: "select, timeouts and tickers", emoji: "1.3", page: "content/golang/go-select.html",
+        summary: "select, timeouts, default, tickers, quit channels and nil channels.",
+        keywords: ["select", "timeout", "time.After", "ticker", "default"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "select: wait for whichever comes first", emoji: "", group: "Lesson", keywords: ["select", "multiplexing", "first response", "random choice"] },
+        { id: "timeout", title: "Timeouts and default", emoji: "", group: "Lesson", keywords: ["timeout", "time.After", "default case", "non blocking send", "drop when full"] },
+        { id: "ticker", title: "Tickers and quit channels", emoji: "", group: "Lesson", keywords: ["ticker", "time.NewTicker", "quit channel", "done channel", "close to broadcast", "periodic job"] },
+        { id: "nilcase", title: "Merging channels with the nil trick", emoji: "", group: "Lesson", keywords: ["nil channel", "merge channels", "fan in", "disable select case"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fastest answer"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-c2", title: "Safe sharing and cancellation", emoji: "2", step: 2, part: "conc", level: "Advanced", blurb: "Locks, atomics, the race detector and context.", topics: [
+      { id: "go-sync", title: "Mutexes, atomics and the race detector", emoji: "2.1", page: "content/golang/go-sync.html",
+        summary: "Data races, the race detector, Mutex, RWMutex, atomics and Once.",
+        keywords: ["mutex", "race", "atomic", "Once", "sync"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "race", title: "The problem: a data race", emoji: "", group: "Lesson", keywords: ["data race", "race condition", "race detector", "-race", "lost update", "counter++"] },
+        { id: "mutex", title: "Mutex and RWMutex", emoji: "", group: "Lesson", keywords: ["sync.Mutex", "Lock", "Unlock", "defer Unlock", "RWMutex", "RLock", "critical section", "copylocks"] },
+        { id: "atomic", title: "Atomics and Once", emoji: "", group: "Lesson", keywords: ["sync/atomic", "atomic.Int64", "atomic.Bool", "CompareAndSwap", "sync.Once", "OnceValue", "Go 1.21"] },
+        { id: "choose", title: "Channels or locks", emoji: "", group: "Lesson", keywords: ["channel versus mutex", "shared state", "ownership", "sync.Cond"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe counter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-context", title: "context: cancel, deadlines and values", emoji: "2.2", page: "content/golang/go-context.html",
+        summary: "Context cancellation, deadlines, the context tree and request values.",
+        keywords: ["context", "cancel", "timeout", "deadline", "ctx.Done"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why context exists", emoji: "", group: "Lesson", keywords: ["context", "cancellation", "deadline", "request scoped", "context.Background"] },
+        { id: "cancel", title: "Cancel and deadlines in code", emoji: "", group: "Lesson", keywords: ["ctx.Done", "ctx.Err", "context.Canceled", "DeadlineExceeded", "WithTimeout", "defer cancel"] },
+        { id: "tree", title: "The context tree", emoji: "", group: "Lesson", keywords: ["context tree", "parent context", "child context", "WithCancelCause", "context.Cause", "propagation"] },
+        { id: "values", title: "Values and the rules of context", emoji: "", group: "Lesson", keywords: ["context.WithValue", "request ID", "context key type", "context rules", "context.TODO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "stop a worker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-c3", title: "Patterns and the memory model", emoji: "3", step: 3, part: "conc", level: "Advanced", blurb: "Worker pools, fan in, limits, the memory model and leaks.", topics: [
+      { id: "go-patterns", title: "Concurrency patterns", emoji: "3.1", page: "content/golang/go-patterns.html",
+        summary: "Worker pools, fan out and fan in, semaphores, errgroup and rate limits.",
+        keywords: ["worker pool", "fan in", "semaphore", "errgroup", "rate limit"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pool", title: "Worker pools", emoji: "", group: "Lesson", keywords: ["worker pool", "bounded concurrency", "jobs channel", "results channel"] },
+        { id: "fan", title: "Fan out, fan in", emoji: "", group: "Lesson", keywords: ["fan out", "fan in", "merge channels", "multiplexing"] },
+        { id: "limit", title: "Semaphores, errgroup and rate limits", emoji: "", group: "Lesson", keywords: ["semaphore", "buffered channel semaphore", "errgroup", "SetLimit", "rate limiting", "token bucket"] },
+        { id: "pitfalls", title: "Common mistakes", emoji: "", group: "Lesson", keywords: ["goroutine leak", "common mistakes", "concurrency bugs", "review checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "pool of squares"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-memmodel", title: "The memory model, leaks and testing concurrency", emoji: "3.2", page: "content/golang/go-memmodel.html",
+        summary: "Happens before, safe publishing, goroutine leaks, -race and synctest.",
+        keywords: ["memory model", "happens before", "leak", "synctest", "race"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "hb", title: "Happens before", emoji: "", group: "Lesson", keywords: ["memory model", "happens before", "synchronized before", "reordering", "visibility", "sequential consistency"] },
+        { id: "publish", title: "Publishing data safely", emoji: "", group: "Lesson", keywords: ["publish data", "close channel", "ready signal", "safe initialisation"] },
+        { id: "leaks", title: "Goroutine leaks", emoji: "", group: "Lesson", keywords: ["goroutine leak", "blocked forever", "NumGoroutine", "pprof goroutine", "goroutineleak profile", "Go 1.27"] },
+        { id: "test", title: "Testing concurrent code with synctest", emoji: "", group: "Lesson", keywords: ["testing/synctest", "Go 1.25", "fake clock", "flaky tests", "synctest.Wait", "t.Context"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "publish safely"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-conc-build ===== */
+
+/* ===== go-std-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goStdModules() {
+  return [
+    { id: "go-s1", title: "Text, files and data", emoji: "1", step: 1, part: "std", level: "Intermediate", blurb: "Printing, files, JSON and time.", topics: [
+      { id: "go-fmtio", title: "fmt, io and files", emoji: "1.1", page: "content/golang/go-fmtio.html",
+        summary: "fmt verbs, io.Reader and io.Writer, files with os and bufio.",
+        keywords: ["fmt", "Printf", "io.Reader", "os.ReadFile", "bufio"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "fmt", title: "Printing with fmt", emoji: "", group: "Lesson", keywords: ["fmt", "Printf", "verbs", "%v", "%+v", "%T", "Sprintf", "width", "precision"] },
+        { id: "io", title: "Readers and Writers: the heart of io", emoji: "", group: "Lesson", keywords: ["io.Reader", "io.Writer", "io.Copy", "io.EOF", "io.ReadAll", "bytes.Buffer", "Fprintf"] },
+        { id: "files", title: "Files and folders with os", emoji: "", group: "Lesson", keywords: ["os.ReadFile", "os.WriteFile", "os.Open", "defer Close", "bufio.Scanner", "filepath.Join", "permissions"] },
+        { id: "stdin", title: "Reading user input and buffered output", emoji: "", group: "Lesson", keywords: ["os.Stdin", "bufio.Writer", "Flush", "strconv.Atoi", "strings.Fields", "user input"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "count words"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-json", title: "JSON with encoding/json", emoji: "1.2", page: "content/golang/go-json.html",
+        summary: "JSON in Go: tags, Marshal, Unmarshal, streams, custom types and json/v2.",
+        keywords: ["JSON", "Marshal", "Unmarshal", "struct tags", "json/v2"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What JSON is and why Go loves it", emoji: "", group: "Lesson", keywords: ["JSON", "json.Marshal", "json.Unmarshal", "struct tags", "API"] },
+        { id: "marshal", title: "Marshal and struct tags", emoji: "", group: "Lesson", keywords: ["json.Marshal", "MarshalIndent", "omitempty", "omitzero", "json tag", "exported fields"] },
+        { id: "unmarshal", title: "Unmarshal: JSON into Go values", emoji: "", group: "Lesson", keywords: ["json.Unmarshal", "map[string]any", "float64", "json.Decoder", "DisallowUnknownFields"] },
+        { id: "stream", title: "Streams, custom formats and json v2", emoji: "", group: "Lesson", keywords: ["json.Encoder", "json.Decoder", "MarshalJSON", "encoding/json/v2", "stream", "Go 1.27"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "order total"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-time", title: "Dates, durations and timers with time", emoji: "1.3", page: "content/golang/go-time.html",
+        summary: "The reference time layout, durations, timing, tickers and time zones.",
+        keywords: ["time", "Format", "Duration", "Ticker", "time zone"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "layout", title: "Formatting with the reference time", emoji: "", group: "Lesson", keywords: ["time.Format", "reference time", "2006-01-02", "layout", "time.Parse", "RFC3339"] },
+        { id: "duration", title: "Durations and doing maths with time", emoji: "", group: "Lesson", keywords: ["time.Duration", "time.Add", "Sub", "AddDate", "ParseDuration", "Truncate", "Equal"] },
+        { id: "measure", title: "Measuring, timers and tickers", emoji: "", group: "Lesson", keywords: ["time.Since", "monotonic clock", "Ticker", "Timer", "time.After", "AfterFunc", "Go 1.23 timers"] },
+        { id: "zones", title: "Time zones", emoji: "", group: "Lesson", keywords: ["time zones", "LoadLocation", "time/tzdata", "UTC", "In"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "days between dates"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-s2", title: "Testing", emoji: "2", step: 2, part: "std", level: "Intermediate", blurb: "Unit tests, tables, benchmarks and fuzzing.", topics: [
+      { id: "go-testing", title: "Testing, tables and benchmarks", emoji: "2.1", page: "content/golang/go-testing.html",
+        summary: "Go tests, table driven subtests, helpers, httptest, benchmarks and examples.",
+        keywords: ["go test", "table driven", "t.Run", "benchmark", "b.Loop"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "first", title: "Your first test", emoji: "", group: "Lesson", keywords: ["go test", "_test.go", "testing.T", "t.Errorf", "t.Fatalf"] },
+        { id: "table", title: "Table driven tests and subtests", emoji: "", group: "Lesson", keywords: ["table driven tests", "t.Run", "subtests", "test cases"] },
+        { id: "helpers", title: "Helpers, cleanup and test tools", emoji: "", group: "Lesson", keywords: ["t.Helper", "t.Cleanup", "t.TempDir", "t.Parallel", "t.Context", "httptest", "coverage"] },
+        { id: "bench", title: "Benchmarks and examples", emoji: "", group: "Lesson", keywords: ["benchmark", "b.Loop", "benchmem", "allocations", "Example tests", "strings.Builder"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz table"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-fuzz", title: "Fuzzing: let Go find the bugs", emoji: "2.2", page: "content/golang/go-fuzz.html",
+        summary: "Native Go fuzzing: seeds, properties, finding and fixing a real bug.",
+        keywords: ["fuzzing", "go test -fuzz", "testing.F", "corpus", "properties"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What fuzzing is", emoji: "", group: "Lesson", keywords: ["fuzzing", "fuzz test", "testing.F", "corpus", "Go 1.18"] },
+        { id: "find", title: "Fuzzing finds a real bug", emoji: "", group: "Lesson", keywords: ["go test -fuzz", "f.Add", "f.Fuzz", "properties", "UTF-8 bug", "Reverse"] },
+        { id: "fix", title: "Fixing the bug and fuzzing again", emoji: "", group: "Lesson", keywords: ["fix", "runes", "invalid UTF-8", "fuzz properties", "round trip"] },
+        { id: "more", title: "Types, limits and where fuzzing shines", emoji: "", group: "Lesson", keywords: ["fuzz types", "fuzztime", "CI", "parsers", "security"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "reverse runes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-s3", title: "Tools", emoji: "3", step: 3, part: "std", level: "Advanced", blurb: "Vet, fix, lint, profile, scan and debug.", topics: [
+      { id: "go-tools", title: "The Go toolbox: vet, fix, pprof and more", emoji: "3.1", page: "content/golang/go-tools.html",
+        summary: "Format, vet, modernise, profile, scan and debug Go code.",
+        keywords: ["go vet", "go fix", "pprof", "govulncheck", "Delve"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "A toolbox that comes with Go", emoji: "", group: "Lesson", keywords: ["go tools", "gofmt", "go vet", "staticcheck", "golangci-lint", "govulncheck", "Delve"] },
+        { id: "vet", title: "go vet: code that compiles but is wrong", emoji: "", group: "Lesson", keywords: ["go vet", "printf check", "copylocks", "lostcancel", "unreachable"] },
+        { id: "fmtfix", title: "gofmt, go fix and staying modern", emoji: "", group: "Lesson", keywords: ["gofmt", "go fix", "modernizers", "Go 1.26", "go mod tidy"] },
+        { id: "pprof", title: "Profiling with pprof", emoji: "", group: "Lesson", keywords: ["pprof", "cpuprofile", "flame graph", "profiling", "PGO"] },
+        { id: "more", title: "Security scans, linters and the debugger", emoji: "", group: "Lesson", keywords: ["govulncheck", "golangci-lint", "staticcheck", "Delve", "tool directive", "CI pipeline"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "strings.Builder"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-std-build ===== */
+
+/* ===== go-web-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goWebModules() {
+  return [
+    { id: "go-w1", title: "Web services", emoji: "1", step: 1, part: "web", level: "Intermediate", blurb: "HTTP servers, REST APIs and databases.", topics: [
+      { id: "go-http", title: "HTTP servers with net/http", emoji: "1.1", page: "content/golang/go-http.html",
+        summary: "net/http handlers, routing, middleware, timeouts and graceful shutdown.",
+        keywords: ["net/http", "ServeMux", "middleware", "Shutdown", "PathValue"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "A web server in the standard library", emoji: "", group: "Lesson", keywords: ["net/http", "Handler", "HandlerFunc", "ResponseWriter", "Request", "httptest"] },
+        { id: "routing", title: "Routing with ServeMux", emoji: "", group: "Lesson", keywords: ["ServeMux", "Go 1.22 routing", "PathValue", "wildcards", "405 Method Not Allowed", "HandleFunc"] },
+        { id: "middleware", title: "Middleware: code around every request", emoji: "", group: "Lesson", keywords: ["middleware", "func(http.Handler) http.Handler", "recover", "logging", "authentication"] },
+        { id: "prod", title: "Timeouts and graceful shutdown", emoji: "", group: "Lesson", keywords: ["http.Server", "timeouts", "graceful shutdown", "SIGTERM", "Shutdown", "http.Client Timeout", "signal.NotifyContext"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "middleware task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-rest", title: "REST APIs with JSON", emoji: "1.2", page: "content/golang/go-rest.html",
+        summary: "JSON REST APIs in Go: methods, status codes, handlers and design.",
+        keywords: ["REST", "JSON API", "status codes", "CRUD", "net/http"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "rest", title: "What a REST API is", emoji: "", group: "Lesson", keywords: ["REST", "resources", "HTTP methods", "status codes", "idempotent", "422"] },
+        { id: "flow", title: "Decode, validate, store, reply", emoji: "", group: "Lesson", keywords: ["decode", "validate", "RWMutex", "store", "errors.Is", "sentinel error"] },
+        { id: "api", title: "The full API with net/http", emoji: "", group: "Lesson", keywords: ["JSON API", "writeJSON", "MaxBytesReader", "Location header", "StatusCreated", "httptest"] },
+        { id: "design", title: "Designing APIs people enjoy", emoji: "", group: "Lesson", keywords: ["API design", "pagination", "versioning", "OpenAPI", "Gin", "Echo", "chi"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "status codes task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-db", title: "Databases with database/sql", emoji: "1.3", page: "content/golang/go-db.html",
+        summary: "database/sql pool, queries, placeholders against injection, and transactions.",
+        keywords: ["database/sql", "SQL injection", "transactions", "connection pool", "sqlite"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "pool", title: "database/sql and the connection pool", emoji: "", group: "Lesson", keywords: ["database/sql", "connection pool", "sql.DB", "driver", "SetMaxOpenConns", "db.Stats"] },
+        { id: "crud", title: "Create, query and scan", emoji: "", group: "Lesson", keywords: ["ExecContext", "QueryContext", "QueryRowContext", "rows.Scan", "sql.ErrNoRows", "LastInsertId", "RowsAffected", "SQLite"] },
+        { id: "inject", title: "SQL injection and placeholders", emoji: "", group: "Lesson", keywords: ["SQL injection", "placeholders", "prepared statements", "security", "allow list"] },
+        { id: "tx", title: "Transactions", emoji: "", group: "Lesson", keywords: ["transactions", "BeginTx", "Commit", "Rollback", "pgx", "sqlc", "GORM", "migrations"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-w2", title: "Services and tools", emoji: "2", step: 2, part: "web", level: "Advanced", blurb: "gRPC, command line tools and containers.", topics: [
+      { id: "go-grpc", title: "gRPC and protocol buffers", emoji: "2.1", page: "content/golang/go-grpc.html",
+        summary: "gRPC with protobuf: contracts, wire format, code generation, streaming and production habits.",
+        keywords: ["gRPC", "protobuf", "buf", "streaming", "microservices"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why services talk with gRPC", emoji: "", group: "Lesson", keywords: ["gRPC", "protobuf", "HTTP/2", "microservices", "proto file"] },
+        { id: "proto", title: "The contract: a .proto file", emoji: "", group: "Lesson", keywords: ["proto3", "message", "service", "field numbers", "varint", "wire format"] },
+        { id: "code", title: "Generate, serve and call", emoji: "", group: "Lesson", keywords: ["buf generate", "protoc-gen-go", "protoc-gen-go-grpc", "status codes", "streaming", "grpc.NewClient"] },
+        { id: "prod", title: "gRPC in production", emoji: "", group: "Lesson", keywords: ["interceptors", "deadlines", "TLS", "retries", "grpc-gateway", "Connect"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "protobuf tags"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-cli", title: "Command line tools", emoji: "2.2", page: "content/golang/go-cli.html",
+        summary: "Flags, subcommands, exit codes, pipes, embed and shipping Go CLIs.",
+        keywords: ["CLI", "flag", "subcommands", "go:embed", "GoReleaser"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go is great for command line tools", emoji: "", group: "Lesson", keywords: ["command line", "CLI", "flag package", "flag.Int", "flag.Parse", "os.Args"] },
+        { id: "sub", title: "Subcommands and exit codes", emoji: "", group: "Lesson", keywords: ["subcommands", "FlagSet", "exit codes", "os.Exit", "stderr", "Cobra"] },
+        { id: "pipe", title: "Pipes, signals and embedded files", emoji: "", group: "Lesson", keywords: ["stdin", "pipes", "signal.NotifyContext", "Ctrl+C", "go:embed", "embed.FS"] },
+        { id: "ship", title: "Building and shipping your tool", emoji: "", group: "Lesson", keywords: ["cross compile", "GOOS", "GOARCH", "ldflags", "version stamping", "GoReleaser"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "flags task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-docker", title: "Docker, Kubernetes and the cloud", emoji: "2.3", page: "content/golang/go-docker.html",
+        summary: "Containers, cloud habits and safe Kubernetes deploys for Go services.",
+        keywords: ["Docker", "Kubernetes", "distroless", "slog", "GOMEMLIMIT"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go and containers fit so well", emoji: "", group: "Lesson", keywords: ["Docker", "container", "multi stage build", "distroless", "scratch", "CGO_ENABLED=0"] },
+        { id: "size", title: "Small, static binaries", emoji: "", group: "Lesson", keywords: ["binary size", "ldflags -s -w", "static binary", "scratch", "distroless", "alpine"] },
+        { id: "cloud", title: "Cloud ready habits", emoji: "", group: "Lesson", keywords: ["twelve factor", "environment variables", "log/slog", "JSON logs", "health checks", "GOMAXPROCS", "GOMEMLIMIT"] },
+        { id: "deploy", title: "Deploys without dropped requests", emoji: "", group: "Lesson", keywords: ["Kubernetes", "rolling deploy", "SIGTERM", "grace period", "probes", "resources"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "env config"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-web-build ===== */
+
+/* ===== go-pro-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goProModules() {
+  return [
+    { id: "go-p1", title: "Under the hood", emoji: "1", step: 1, part: "pro", level: "Expert", blurb: "The runtime, the GC and performance.", topics: [
+      { id: "go-runtime", title: "The runtime and garbage collector", emoji: "1.1", page: "content/golang/go-runtime.html",
+        summary: "The Go runtime, the garbage collector, GC tuning and escape analysis.",
+        keywords: ["runtime", "garbage collector", "GOGC", "Green Tea", "escape analysis"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "runtime", title: "What the Go runtime does for you", emoji: "", group: "Lesson", keywords: ["runtime", "scheduler", "goroutine stacks", "allocator", "NumGoroutine"] },
+        { id: "gc", title: "How the garbage collector works", emoji: "", group: "Lesson", keywords: ["garbage collector", "tri colour", "mark and sweep", "GOGC", "GOMEMLIMIT", "Green Tea"] },
+        { id: "heap", title: "Measuring the heap and the GC target", emoji: "", group: "Lesson", keywords: ["heap target", "ReadMemStats", "TotalAlloc", "NumGC", "GOGC formula"] },
+        { id: "escape", title: "Escape analysis: stack or heap", emoji: "", group: "Lesson", keywords: ["escape analysis", "gcflags -m", "stack", "heap", "moved to heap"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "GC target"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-perf", title: "Performance: measure, then optimise", emoji: "1.2", page: "content/golang/go-perf.html",
+        summary: "Measure, cut allocations, reuse memory and use PGO.",
+        keywords: ["performance", "allocations", "sync.Pool", "PGO", "benchstat"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "method", title: "Measure first, then optimise", emoji: "", group: "Lesson", keywords: ["performance", "optimisation", "benchmark", "pprof", "benchstat", "measure first"] },
+        { id: "alloc", title: "Cutting allocations", emoji: "", group: "Lesson", keywords: ["allocations", "make capacity", "map size hint", "strings.Builder", "allocs/op", "benchmem"] },
+        { id: "reuse", title: "Reusing memory and other tricks", emoji: "", group: "Lesson", keywords: ["sync.Pool", "PGO", "default.pgo", "cache friendly", "hot path"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "preallocate"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-p2", title: "Writing great Go", emoji: "2", step: 2, part: "pro", level: "Expert", blurb: "Design, security and careers.", topics: [
+      { id: "go-design", title: "Idiomatic design and project layout", emoji: "2.1", page: "content/golang/go-design.html",
+        summary: "Go proverbs, interfaces, functional options and project layout.",
+        keywords: ["idiomatic Go", "interfaces", "functional options", "project layout", "proverbs"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "proverbs", title: "The Go way of thinking", emoji: "", group: "Lesson", keywords: ["Go proverbs", "idiomatic Go", "clear is better than clever", "zero value", "errors are values"] },
+        { id: "iface", title: "Accept interfaces, return structs", emoji: "", group: "Lesson", keywords: ["accept interfaces return structs", "dependency injection", "small interfaces", "fakes", "testability"] },
+        { id: "options", title: "Constructors and functional options", emoji: "", group: "Lesson", keywords: ["functional options", "constructor", "defaults", "variadic", "API design"] },
+        { id: "layout", title: "Packages and project layout", emoji: "", group: "Lesson", keywords: ["project layout", "cmd", "internal", "package names", "naming", "code review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "options task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-security", title: "Secure Go programming", emoji: "2.2", page: "content/golang/go-security.html",
+        summary: "Tokens, signatures, passwords, safe templates and files, and dependency scanning.",
+        keywords: ["security", "bcrypt", "HMAC", "os.Root", "govulncheck"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Go and security", emoji: "", group: "Lesson", keywords: ["security", "secure coding", "OWASP", "memory safety", "govulncheck"] },
+        { id: "secrets", title: "Random tokens, HMAC and constant time compares", emoji: "", group: "Lesson", keywords: ["crypto/rand", "rand.Text", "HMAC", "hmac.Equal", "ConstantTimeCompare", "timing attack"] },
+        { id: "passwords", title: "Storing passwords", emoji: "", group: "Lesson", keywords: ["password hashing", "bcrypt", "salt", "cost", "argon2"] },
+        { id: "web", title: "Safe web pages and safe files", emoji: "", group: "Lesson", keywords: ["XSS", "html/template", "path traversal", "os.Root", "Go 1.24", "escaping"] },
+        { id: "supply", title: "Dependencies, TLS and a checklist", emoji: "", group: "Lesson", keywords: ["supply chain", "go.sum", "checksum database", "govulncheck", "TLS", "post quantum", "checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "constant time task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-careers", title: "Interviews, careers and what next", emoji: "2.3", page: "content/golang/go-careers.html",
+        summary: "Where Go is used, interview traps, coding rounds and next steps.",
+        keywords: ["Go interview", "careers", "rate limiter", "portfolio", "gotchas"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where Go is used", emoji: "", group: "Lesson", keywords: ["Go jobs", "careers", "cloud native", "Docker", "Kubernetes", "companies using Go"] },
+        { id: "gotchas", title: "Classic interview questions with code", emoji: "", group: "Lesson", keywords: ["interview questions", "defer order", "slice aliasing", "nil map", "nil interface", "predict the output"] },
+        { id: "coding", title: "Coding rounds and system design", emoji: "", group: "Lesson", keywords: ["coding interview", "rate limiter", "token bucket", "system design", "portfolio projects"] },
+        { id: "path", title: "Your learning path from here", emoji: "", group: "Lesson", keywords: ["learning path", "resources", "Go blog", "release cycle", "community"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "defer task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-pro-build ===== */
+
+/* ===== k6-found-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6FoundModules() {
+  return [
+    { id: "k6-f1", title: "Why performance matters", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What performance testing is, the test types and the numbers that matter.", topics: [
+      { id: "k6-perf", title: "What performance testing is and why it matters", emoji: "1.1", page: "content/k6/k6-perf.html",
+        summary: "What performance testing is, with real events, the key words and a first k6 script.",
+        keywords: ["performance testing", "load testing", "latency", "throughput", "k6"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What performance testing is", emoji: "", group: "Lesson", keywords: ["performance testing", "load testing", "what is performance testing", "virtual users", "non functional testing"] },
+        { id: "why", title: "Why speed and stability matter", emoji: "", group: "Lesson", keywords: ["why performance testing", "HealthCare.gov", "Ticketmaster Eras Tour", "Hotstar World Cup", "outage", "cost of slowness"] },
+        { id: "words", title: "The words every performance tester uses", emoji: "", group: "Lesson", keywords: ["latency", "response time", "throughput", "concurrency", "error rate", "utilisation", "requests per second"] },
+        { id: "first", title: "A first look at k6", emoji: "", group: "Lesson", keywords: ["k6", "Grafana k6", "first script", "virtual user", "end of test summary", "Bytes Cafe"] },
+        { id: "when", title: "When to test performance", emoji: "", group: "Lesson", keywords: ["shift left", "when to performance test", "continuous performance testing", "CI", "performance goals", "SLO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["performance engineer", "beginner to expert", "performance engineering", "capacity planning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-types", title: "The six test types: smoke, load, stress, spike, soak and breakpoint", emoji: "1.2", page: "content/k6/k6-types.html",
+        summary: "The six performance test types, what each answers, and how to shape each one in k6.",
+        keywords: ["test types", "smoke", "load test", "stress", "spike", "soak", "breakpoint"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "family", title: "One system, six questions", emoji: "", group: "Lesson", keywords: ["test types", "smoke test", "load test", "stress test", "spike test", "soak test", "breakpoint test"] },
+        { id: "smoke", title: "Smoke test: is it alive?", emoji: "", group: "Lesson", keywords: ["smoke test", "baseline", "few VUs", "script check"] },
+        { id: "average", title: "Average load test: a normal busy day", emoji: "", group: "Lesson", keywords: ["average load test", "load test", "stages", "ramp up", "plateau", "ramp down"] },
+        { id: "stress", title: "Stress and spike: more than usual, and all at once", emoji: "", group: "Lesson", keywords: ["stress test", "spike test", "sudden load", "flash sale", "autoscaling"] },
+        { id: "soak", title: "Soak and breakpoint: for hours, and until it breaks", emoji: "", group: "Lesson", keywords: ["soak test", "endurance test", "memory leak", "breakpoint test", "capacity test", "ramping-arrival-rate"] },
+        { id: "choose", title: "Choosing the right test", emoji: "", group: "Lesson", keywords: ["test strategy", "which test to run", "test plan"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-f2", title: "Numbers and models", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Percentiles, goals, workload models and the tools.", topics: [
+      { id: "k6-numbers", title: "The numbers that matter: percentiles, SLOs and the knee", emoji: "2.1", page: "content/k6/k6-numbers.html",
+        summary: "Percentiles, trend stats, SLOs and error budgets, Apdex and the throughput knee.",
+        keywords: ["percentile", "p(95)", "SLO", "Apdex", "error budget"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "avg", title: "Why the average lies", emoji: "", group: "Lesson", keywords: ["average", "mean", "percentile", "p(95)", "p(99)", "median", "tail latency"] },
+        { id: "trend", title: "The trend numbers k6 prints", emoji: "", group: "Lesson", keywords: ["trend stats", "summaryTrendStats", "avg", "min", "med", "max", "p(90)", "p(99)", "count"] },
+        { id: "slo", title: "SLI, SLO and SLA: turning numbers into promises", emoji: "", group: "Lesson", keywords: ["SLI", "SLO", "SLA", "error budget", "service level objective", "thresholds"] },
+        { id: "apdex", title: "Apdex and the user’s point of view", emoji: "", group: "Lesson", keywords: ["Apdex", "satisfied", "tolerating", "frustrated", "user satisfaction"] },
+        { id: "curve", title: "Throughput, latency and the knee", emoji: "", group: "Lesson", keywords: ["knee", "throughput vs latency", "saturation", "utilisation", "bottleneck", "queueing"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["coordinated omission", "histograms", "percentile aggregation", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-model", title: "Workload modelling and Little’s law", emoji: "2.2", page: "content/k6/k6-model.html",
+        summary: "Workload modelling, Little’s law, concurrent users from analytics, traffic mix and think time.",
+        keywords: ["Little's law", "workload model", "think time", "concurrent users", "traffic mix"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why a workload model", emoji: "", group: "Lesson", keywords: ["workload model", "user journeys", "traffic mix", "think time", "analytics"] },
+        { id: "little", title: "Little’s law", emoji: "", group: "Lesson", keywords: ["Little's law", "L = lambda W", "concurrency", "throughput", "think time", "how many VUs"] },
+        { id: "analytics", title: "From analytics to concurrent users", emoji: "", group: "Lesson", keywords: ["concurrent users", "analytics", "sessions", "peak hour", "Google Analytics", "safety margin"] },
+        { id: "mix", title: "The traffic mix in a script", emoji: "", group: "Lesson", keywords: ["traffic mix", "weighted journeys", "Math.random", "Counter", "user journeys"] },
+        { id: "think", title: "Think time and pacing", emoji: "", group: "Lesson", keywords: ["think time", "sleep", "random sleep", "pacing", "realistic load"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["workload modelling", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-tools", title: "The tools, and how k6 works inside", emoji: "2.3", page: "content/k6/k6-tools.html",
+        summary: "Load testing tools compared, k6 history and versions, and how k6 runs VUs inside.",
+        keywords: ["k6 vs JMeter", "k6 architecture", "Sobek", "VU", "iteration"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "tools", title: "The main load testing tools", emoji: "", group: "Lesson", keywords: ["k6 vs JMeter", "Gatling", "Locust", "Artillery", "load testing tools", "comparison"] },
+        { id: "history", title: "Where k6 came from", emoji: "", group: "Lesson", keywords: ["k6 history", "Load Impact", "Grafana Labs", "k6 1.0", "k6 2.0", "k6 v2.4.0"] },
+        { id: "inside", title: "How k6 works inside", emoji: "", group: "Lesson", keywords: ["k6 architecture", "Go", "Sobek", "goroutine", "JavaScript runtime", "VU", "not Node.js"] },
+        { id: "vu", title: "Virtual users, iterations and the default function", emoji: "", group: "Lesson", keywords: ["virtual user", "VU", "iteration", "default function", "__VU", "__ITER", "console.log"] },
+        { id: "pick", title: "When to pick k6", emoji: "", group: "Lesson", keywords: ["choose a tool", "k6 or JMeter", "tool selection"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "xk6", "extensions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-found-build ===== */
+
+/* ===== k6-start-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6StartModules() {
+  return [
+    { id: "k6-s3", title: "Install and first run", emoji: "3", step: 3, part: "start", level: "Beginner", blurb: "Install k6, run your first test and learn the test lifecycle.", topics: [
+      { id: "k6-install", title: "Install k6 on Windows, macOS, Linux and Docker", emoji: "3.1", page: "content/k6/k6-install.html",
+        summary: "Install k6 on every system, use it in Docker, set up the editor and start the practice app.",
+        keywords: ["install k6", "k6 docker", "k6 windows", "k6 linux", "@types/k6"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "need", title: "What you need before you start", emoji: "", group: "Lesson", keywords: ["install k6", "prerequisites", "what you need", "practice app", "permission to test"] },
+        { id: "install", title: "Install k6 on your computer", emoji: "", group: "Lesson", keywords: ["install k6 windows", "install k6 mac", "install k6 linux", "winget", "chocolatey", "msi", "brew install k6", "apt-get install k6", "dnf install k6", "k6 binary", "k6 version"] },
+        { id: "docker", title: "Running k6 with Docker", emoji: "", group: "Lesson", keywords: ["k6 docker", "grafana/k6 image", "docker run k6", "host.docker.internal", "network host", "volume"] },
+        { id: "editor", title: "Set up your code editor", emoji: "", group: "Lesson", keywords: ["intellisense", "@types/k6", "vs code k6 extension", "code editor", "autocomplete", "k6 x mcp"] },
+        { id: "cafe", title: "Start the Bytes Cafe practice app", emoji: "", group: "Lesson", keywords: ["Bytes Cafe", "practice app", "localhost 3333", "npm install", "node cafe.mjs", "first k6 run", "api health"] },
+        { id: "upgrade", title: "Upgrading, versions and old tutorials", emoji: "", group: "Lesson", keywords: ["upgrade k6", "k6 2.0 migration", "removed commands", "version pinning", "semantic versioning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "k6 toolchain", "single binary"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-first", title: "Your first test and reading the summary", emoji: "3.2", page: "content/k6/k6-first.html",
+        summary: "The first real load test, how to read its summary, run flags and exit codes.",
+        keywords: ["k6 new", "k6 run", "end of test summary", "exit codes", "flags"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "new", title: "k6 new: a script in one command", emoji: "", group: "Lesson", keywords: ["k6 new", "templates", "minimal template", "protocol template", "browser template", "quickpizza"] },
+        { id: "run", title: "Your first load test against Bytes Cafe", emoji: "", group: "Lesson", keywords: ["first load test", "k6 run", "vus", "duration", "check", "sleep", "execution local", "gracefulStop"] },
+        { id: "live", title: "Watching the test while it runs", emoji: "", group: "Lesson", keywords: ["progress bar", "running", "interrupted iterations", "Ctrl+C", "quiet mode"] },
+        { id: "report", title: "Reading the end of test summary", emoji: "", group: "Lesson", keywords: ["end of test summary", "summary mode full", "compact summary", "http_req_duration", "http_req_failed", "http_reqs", "iteration_duration", "data_received"] },
+        { id: "flags", title: "Changing the test from the command line", emoji: "", group: "Lesson", keywords: ["k6 run flags", "--vus", "--duration", "--iterations", "--stage", "--once", "--env", "--quiet", "command line"] },
+        { id: "errors", title: "When things go wrong: errors and exit codes", emoji: "", group: "Lesson", keywords: ["exit codes", "exit code 99", "exit code 107", "exit code 108", "script error", "TypeError", "CI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "first test"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-lifecycle", title: "The test lifecycle: init, setup, VU code and teardown", emoji: "3.3", page: "content/k6/k6-lifecycle.html",
+        summary: "init, setup, VU code and teardown, with real runs that prove the order.",
+        keywords: ["test lifecycle", "setup", "teardown", "init context", "setup data"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "four", title: "The four stages of every test", emoji: "", group: "Lesson", keywords: ["test lifecycle", "init", "setup", "teardown", "default function", "stages of a k6 test"] },
+        { id: "init", title: "Init code: getting ready", emoji: "", group: "Lesson", keywords: ["init context", "init code", "open()", "exit code 107", "requests in init not supported", "load files"] },
+        { id: "setup", title: "setup() and teardown(): once before, once after", emoji: "", group: "Lesson", keywords: ["setup function", "teardown function", "setup data", "token", "setupTimeout", "no-setup", "login once"] },
+        { id: "order", title: "Watching the order of the stages", emoji: "", group: "Lesson", keywords: ["lifecycle order", "__VU 0", "init runs many times", "setup once", "teardown once"] },
+        { id: "loop", title: "The VU loop: what resets between iterations", emoji: "", group: "Lesson", keywords: ["VU loop", "iteration reset", "cookies cleared", "noCookiesReset", "connection reuse", "async default function"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "login once"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-s4", title: "Requests and options", emoji: "4", step: 4, part: "start", level: "Beginner", blurb: "HTTP requests and every way to configure a test.", topics: [
+      { id: "k6-http", title: "HTTP requests: GET, POST, params, timings and batch", emoji: "4.1", page: "content/k6/k6-http.html",
+        summary: "Requests, responses, timings, params, batch and failed statuses with k6/http.",
+        keywords: ["http.get", "http.post", "http.batch", "timings", "expectedStatuses"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "get", title: "GET: asking for something", emoji: "", group: "Lesson", keywords: ["http.get", "GET request", "response object", "res.json", "res.status", "res.headers", "query string"] },
+        { id: "crud", title: "POST, GET, DELETE: a whole order journey", emoji: "", group: "Lesson", keywords: ["http.post", "http.put", "http.patch", "http.del", "http.request", "JSON.stringify", "Content-Type", "Bearer token", "CRUD"] },
+        { id: "timings", title: "Where the time goes in one request", emoji: "", group: "Lesson", keywords: ["request timings", "http_req_waiting", "time to first byte", "http_req_connecting", "tls handshaking", "http_req_blocked", "http_req_duration"] },
+        { id: "params", title: "Params: headers, tags and timeouts", emoji: "", group: "Lesson", keywords: ["params", "headers", "tags", "timeout", "request timeout", "error_code 1050", "responseType", "redirects"] },
+        { id: "batch", title: "Parallel requests with http.batch", emoji: "", group: "Lesson", keywords: ["http.batch", "parallel requests", "batchPerHost", "http.query", "QUERY method", "k6 v2.4.0"] },
+        { id: "status", title: "Failed or expected? Status codes and URL grouping", emoji: "", group: "Lesson", keywords: ["expectedStatuses", "http_req_failed", "status codes", "404", "429", "503", "URL grouping", "http.url", "name tag"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "orders"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-options", title: "Options and configuration: which setting wins", emoji: "4.2", page: "content/k6/k6-options.html",
+        summary: "Where options can be set, which place wins, environment variables and the most used options.",
+        keywords: ["k6 options", "precedence", "__ENV", "k6 inspect", "config file"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "where", title: "Five places to set an option", emoji: "", group: "Lesson", keywords: ["k6 options", "order of precedence", "config file", "environment variables", "command line flags", "which option wins"] },
+        { id: "proof", title: "Proving the order with real runs", emoji: "", group: "Lesson", keywords: ["K6_VUS", "--vus", "--config", "options.json", "userAgent", "k6/execution", "exec.test.options"] },
+        { id: "env", title: "Your own variables with __ENV and -e", emoji: "", group: "Lesson", keywords: ["__ENV", "-e flag", "environment variables", "BASE_URL", "staging", "default value", "secrets"] },
+        { id: "common", title: "The options you will use most", emoji: "", group: "Lesson", keywords: ["common options", "summaryTrendStats", "userAgent", "insecureSkipTLSVerify", "discardResponseBodies", "hosts option", "K6_ variables"] },
+        { id: "inspect", title: "See the final options before you run", emoji: "", group: "Lesson", keywords: ["k6 inspect", "execution requirements", "k6 archive", "config.json", "--scenario", "--once"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "profiles"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-start-build ===== */
+
+/* ===== k6-script-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6ScriptModules() {
+  return [
+    { id: "k6-s5", title: "Checks and thresholds", emoji: "5", step: 5, part: "script", level: "Intermediate", blurb: "Prove answers are correct and turn numbers into pass or fail.", topics: [
+      { id: "k6-checks", title: "Checks and assertions", emoji: "5.1", page: "content/k6/k6-checks.html",
+        summary: "check() for load tests, expect() for functional tests, and how failures are counted.",
+        keywords: ["check", "checks", "expect", "assertions", "k6-testing"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a check is", emoji: "", group: "Lesson", keywords: ["check", "checks", "validation", "k6 check function", "checks rate", "functional correctness under load"] },
+        { id: "many", title: "Several questions about one response", emoji: "", group: "Lesson", keywords: ["multiple checks", "check names", "status is 200", "content type check", "body check", "json length"] },
+        { id: "flaky", title: "Failed checks do not fail the test", emoji: "", group: "Lesson", keywords: ["failed checks", "exit code 0", "checks threshold", "rate>0.99", "flaky endpoint", "503"] },
+        { id: "result", title: "Using the answer of a check", emoji: "", group: "Lesson", keywords: ["check return value", "skip on failure", "check tags", "console.warn", "early return"] },
+        { id: "expect", title: "Assertions with expect()", emoji: "", group: "Lesson", keywords: ["expect", "assertions", "k6-testing", "jslib", "expect.soft", "exit code 110", "check vs expect"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "checks"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-thresholds", title: "Thresholds: pass or fail rules", emoji: "5.2", page: "content/k6/k6-thresholds.html",
+        summary: "Thresholds as pass or fail rules, targeted thresholds and early abort.",
+        keywords: ["thresholds", "abortOnFail", "SLO", "exit code 99", "tagged thresholds"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Thresholds turn numbers into pass or fail", emoji: "", group: "Lesson", keywords: ["thresholds", "pass fail criteria", "SLO", "p(95)<200", "rate<0.01", "exit code 99"] },
+        { id: "agg", title: "What you can measure in a threshold", emoji: "", group: "Lesson", keywords: ["aggregation methods", "avg", "med", "p(N)", "rate", "count", "value", "multiple thresholds"] },
+        { id: "tags", title: "Thresholds for one endpoint or one step", emoji: "", group: "Lesson", keywords: ["tagged thresholds", "sub metric", "http_req_duration{page:menu}", "group_duration", "per endpoint SLO"] },
+        { id: "abort", title: "Stop early with abortOnFail", emoji: "", group: "Lesson", keywords: ["abortOnFail", "delayAbortEval", "stop test early", "threshold evaluation interval"] },
+        { id: "slo", title: "Writing good thresholds", emoji: "", group: "Lesson", keywords: ["good thresholds", "SLO thresholds", "baseline", "common mistakes", "percentiles not averages"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "login threshold"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-s6", title: "Metrics, data and auth", emoji: "6", step: 6, part: "script", level: "Intermediate", blurb: "Custom metrics, tags, test data, correlation and modules.", topics: [
+      { id: "k6-metrics", title: "Metrics, tags and groups", emoji: "6.1", page: "content/k6/k6-metrics.html",
+        summary: "Built in and custom metrics, tags and groups.",
+        keywords: ["metrics", "custom metrics", "tags", "groups", "Trend"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "builtin", title: "The metrics k6 collects for you", emoji: "", group: "Lesson", keywords: ["built in metrics", "http_reqs", "http_req_duration", "iteration_duration", "vus", "data_received", "metric types"] },
+        { id: "types", title: "The four metric types", emoji: "", group: "Lesson", keywords: ["Counter", "Gauge", "Rate", "Trend", "metric types", "k6/metrics"] },
+        { id: "custom", title: "Your own metrics", emoji: "", group: "Lesson", keywords: ["custom metrics", "new Counter", "new Trend", "isTime", "business metrics", "orders_placed"] },
+        { id: "tags", title: "Tags: labels on every sample", emoji: "", group: "Lesson", keywords: ["tags", "system tags", "custom tags", "options.tags", "testid", "exec.vu.metrics.tags", "cardinality"] },
+        { id: "groups", title: "Groups: steps of a user journey", emoji: "", group: "Lesson", keywords: ["group", "group_duration", "user journey", "summary GROUP block", "groups vs scenarios"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "custom counter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-data", title: "Test data: files, CSV, SharedArray and secrets", emoji: "6.2", page: "content/k6/k6-data.html",
+        summary: "Data driven k6 tests with SharedArray, CSV and secrets.",
+        keywords: ["SharedArray", "CSV", "test data", "secrets", "parameterisation"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why one user is not enough", emoji: "", group: "Lesson", keywords: ["parameterisation", "test data", "data driven testing", "caching", "unique users"] },
+        { id: "shared", title: "SharedArray: one copy for every VU", emoji: "", group: "Lesson", keywords: ["SharedArray", "k6/data", "open()", "users.json", "exec.vu.idInTest", "iterationInTest", "memory per VU"] },
+        { id: "csv", title: "CSV files with k6/experimental/csv", emoji: "", group: "Lesson", keywords: ["CSV", "k6/experimental/csv", "csv.parse", "asObjects", "k6/experimental/fs", "top level await", "papaparse"] },
+        { id: "unique", title: "Random and unique values", emoji: "", group: "Lesson", keywords: ["random data", "Math.random", "unique values", "iterationInInstance", "search words"] },
+        { id: "secrets", title: "Environment variables and secrets", emoji: "", group: "Lesson", keywords: ["secrets", "k6/secrets", "secret source", "SECRET_REDACTED", "__ENV", "API key", "password safety"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "SharedArray"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-auth", title: "Correlation, cookies and authentication", emoji: "6.3", page: "content/k6/k6-auth.html",
+        summary: "Correlation of dynamic values, form logins, cookies and tokens.",
+        keywords: ["correlation", "csrf", "cookies", "bearer token", "submitForm"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What correlation means", emoji: "", group: "Lesson", keywords: ["correlation", "dynamic data", "csrf token", "session id", "recorded scripts fail", "extract values"] },
+        { id: "fail", title: "What goes wrong without correlation", emoji: "", group: "Lesson", keywords: ["403 Forbidden", "hard coded token", "recorded script", "form post"] },
+        { id: "csrf", title: "Log in through a real form", emoji: "", group: "Lesson", keywords: ["csrf", "res.html()", "find", "attr", "submitForm", "form login", "redirect 303", "cookie jar"] },
+        { id: "cookies", title: "Cookies: kept per VU, cleared per iteration", emoji: "", group: "Lesson", keywords: ["cookies", "cookie jar", "cookiesForURL", "noCookiesReset", "session cookie", "per iteration reset"] },
+        { id: "tokens", title: "Bearer tokens and other log in types", emoji: "", group: "Lesson", keywords: ["bearer token", "Authorization header", "JWT", "OAuth", "basic auth", "NTLM", "mTLS", "token per VU", "token expiry"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "form login"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-modules", title: "Modules, TypeScript and extensions", emoji: "6.4", page: "content/k6/k6-modules.html",
+        summary: "Local and remote modules, TypeScript, bundling and extensions.",
+        keywords: ["modules", "TypeScript", "jslib", "xk6", "extensions"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "kinds", title: "Four places an import can come from", emoji: "", group: "Lesson", keywords: ["modules", "import", "built in modules", "local modules", "remote modules", "jslib", "extensions"] },
+        { id: "local", title: "Your own helper modules", emoji: "", group: "Lesson", keywords: ["local modules", "export function", "helper library", "reuse", "test repository structure"] },
+        { id: "remote", title: "Remote modules and jslib", emoji: "", group: "Lesson", keywords: ["jslib", "remote modules", "k6-utils", "randomIntBetween", "uuidv4", "version pinning"] },
+        { id: "ts", title: "Writing tests in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "k6 run script.ts", "esbuild", "types", "k6/options", "tsc --noEmit"] },
+        { id: "npm", title: "npm packages and bundling", emoji: "", group: "Lesson", keywords: ["npm", "node_modules", "bundling", "esbuild", "webpack", "external k6", "Node APIs not supported"] },
+        { id: "ext", title: "Extensions and xk6", emoji: "", group: "Lesson", keywords: ["extensions", "xk6", "automatic extension resolution", "k6/x/faker", "xk6-sql", "custom binary", "k6 x subcommands"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "helper function"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-script-build ===== */
+
+/* ===== k6-load-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6LoadModules() {
+  return [
+    { id: "k6-s7", title: "Scenarios and executors", emoji: "7", step: 7, part: "load", level: "Intermediate", blurb: "Model real traffic with scenarios and pick the right executor for closed and open workloads.", topics: [
+      { id: "k6-scenarios", title: "Scenarios: several workloads in one test", emoji: "7.1", page: "content/k6/k6-scenarios.html",
+        summary: "Several workloads in one test with scenarios, exec, tags and startTime.",
+        keywords: ["scenarios", "exec", "startTime", "gracefulStop", "--scenario"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "One test, many kinds of users", emoji: "", group: "Lesson", keywords: ["scenarios", "workload mix", "options.scenarios", "several user types"] },
+        { id: "shape", title: "The parts of a scenario", emoji: "", group: "Lesson", keywords: ["executor", "exec", "startTime", "gracefulStop", "scenario tags", "scenario env", "common options"] },
+        { id: "time", title: "Running scenarios one after another", emoji: "", group: "Lesson", keywords: ["startTime", "sequential scenarios", "k6/execution", "exec.scenario.name", "gracefulStop", "interrupted iterations"] },
+        { id: "env", title: "Different data per scenario", emoji: "", group: "Lesson", keywords: ["scenario env", "__ENV", "same function different data"] },
+        { id: "pick", title: "Run only some scenarios with --scenario", emoji: "", group: "Lesson", keywords: ["--scenario flag", "select scenarios", "--once", "run part of a test"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "scenario mix"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-closed", title: "Closed model executors: VU based load", emoji: "7.2", page: "content/k6/k6-closed.html",
+        summary: "Closed model executors that control VUs, with their defaults and use cases.",
+        keywords: ["shared-iterations", "per-vu-iterations", "constant-vus", "ramping-vus", "closed model"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "idea", title: "Closed model: a fixed group of users", emoji: "", group: "Lesson", keywords: ["closed model", "VU based executors", "iterations per second", "throughput formula"] },
+        { id: "shared", title: "shared-iterations: a pile of work shared by all", emoji: "", group: "Lesson", keywords: ["shared-iterations", "maxDuration", "fixed amount of work", "uneven distribution"] },
+        { id: "pervu", title: "per-vu-iterations: each user does the same amount", emoji: "", group: "Lesson", keywords: ["per-vu-iterations", "data per VU", "exec.vu.idInTest", "SharedArray partition"] },
+        { id: "const", title: "constant-vus: the same crowd for a set time", emoji: "", group: "Lesson", keywords: ["constant-vus", "vus and duration shortcut", "default scenario", "think time"] },
+        { id: "ramp", title: "ramping-vus: users arrive and leave in stages", emoji: "", group: "Lesson", keywords: ["ramping-vus", "stages", "startVUs", "gracefulRampDown", "vus_max"] },
+        { id: "pick", title: "Which closed model executor to choose", emoji: "", group: "Lesson", keywords: ["choose executor", "closed executors compared", "challenge", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-open", title: "Open model executors: arrival rate load", emoji: "7.3", page: "content/k6/k6-open.html",
+        summary: "Arrival rate executors, VU sizing and dropped iterations.",
+        keywords: ["constant-arrival-rate", "ramping-arrival-rate", "dropped_iterations", "open model", "coordinated omission"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "idea", title: "Open model: arrivals on a timetable", emoji: "", group: "Lesson", keywords: ["open model", "arrival rate", "coordinated omission", "requests per second"] },
+        { id: "const", title: "constant-arrival-rate: a steady flow", emoji: "", group: "Lesson", keywords: ["constant-arrival-rate", "rate", "timeUnit", "preAllocatedVUs", "maxVUs", "no sleep at the end"] },
+        { id: "size", title: "How many VUs does an arrival rate need", emoji: "", group: "Lesson", keywords: ["size VUs", "Little's Law", "dropped_iterations", "Insufficient VUs warning", "preAllocatedVUs formula"] },
+        { id: "ramp", title: "ramping-arrival-rate: raise the rate step by step", emoji: "", group: "Lesson", keywords: ["ramping-arrival-rate", "startRate", "breakpoint test", "capacity", "queueing"] },
+        { id: "pick", title: "Open or closed: choosing", emoji: "", group: "Lesson", keywords: ["open vs closed", "choose a model", "challenge", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-s8", title: "Load profiles and workloads", emoji: "8", step: 8, part: "load", level: "Intermediate", blurb: "Write every test type as a k6 profile and make the workload realistic.", topics: [
+      { id: "k6-profiles", title: "Load profiles: every test type in k6", emoji: "8.1", page: "content/k6/k6-profiles.html",
+        summary: "Every test type as a k6 load profile with stages or arrival rates.",
+        keywords: ["smoke test", "stress test", "spike test", "soak test", "breakpoint test"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "idea", title: "One script, many shapes of load", emoji: "", group: "Lesson", keywords: ["load profile", "test types in k6", "stages", "same script different shape"] },
+        { id: "smoke", title: "Smoke test: does it work at all", emoji: "", group: "Lesson", keywords: ["smoke test", "smoke test k6", "few VUs", "every commit"] },
+        { id: "average", title: "Average load: a normal busy day", emoji: "", group: "Lesson", keywords: ["average load test", "ramp up", "plateau", "ramp down", "-s flag"] },
+        { id: "stress", title: "Stress and spike: more than normal, and suddenly", emoji: "", group: "Lesson", keywords: ["stress test", "spike test", "soak test", "breakpoint test", "stages examples"] },
+        { id: "break", title: "Breakpoint: find the limit, then stop", emoji: "", group: "Lesson", keywords: ["breakpoint test", "capacity limit", "abortOnFail", "ramping-arrival-rate"] },
+        { id: "config", title: "Keeping several profiles in one project", emoji: "", group: "Lesson", keywords: ["profiles per environment", "__ENV PROFILE", "--config profile", "one journey many profiles"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "test plan"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-workload", title: "Realistic workloads: think time, pacing and mix", emoji: "8.2", page: "content/k6/k6-workload.html",
+        summary: "Think time, pacing, journey mix and sizing from analytics.",
+        keywords: ["think time", "pacing", "workload model", "Little's Law", "journey mix"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "idea", title: "Real users are not robots", emoji: "", group: "Lesson", keywords: ["realistic workload", "workload model", "test realism", "user behaviour"] },
+        { id: "think", title: "Think time that varies", emoji: "", group: "Lesson", keywords: ["think time", "dynamic think time", "random sleep", "randomIntBetween"] },
+        { id: "pace", title: "Pacing: a fixed rhythm per user", emoji: "", group: "Lesson", keywords: ["pacing", "iteration pacing", "fixed rhythm", "closed model throughput"] },
+        { id: "mix", title: "A mix of journeys with weights", emoji: "", group: "Lesson", keywords: ["journey mix", "weighted scenarios", "user mix", "traffic mix", "group per journey"] },
+        { id: "size", title: "From analytics to VUs and rates", emoji: "", group: "Lesson", keywords: ["Little's Law", "sessions to VUs", "analytics to load model", "component vs end to end"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge", "workload model"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-load-build ===== */
+
+/* ===== k6-proto-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6ProtoModules() {
+  return [
+    { id: "k6-p9", title: "Beyond HTTP", emoji: "9", step: 9, part: "proto", level: "Advanced", blurb: "Test WebSockets, gRPC and other protocols.", topics: [
+      { id: "k6-websockets", title: "WebSockets: real time connections", emoji: "9.1", page: "content/k6/k6-websockets.html",
+        summary: "Real time WebSocket tests with k6/websockets and the ws_ metrics.",
+        keywords: ["WebSocket", "k6/websockets", "ws_connecting", "real time", "fan out"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "A phone call, not a letter", emoji: "", group: "Lesson", keywords: ["WebSocket", "k6/websockets", "real time", "push messages", "persistent connection"] },
+        { id: "first", title: "Your first WebSocket test", emoji: "", group: "Lesson", keywords: ["WebSocket test", "onopen", "onmessage", "onclose", "ws.send", "ws.close"] },
+        { id: "metrics", title: "What a WebSocket test measures", emoji: "", group: "Lesson", keywords: ["ws_connecting", "ws_session_duration", "ws_msgs_sent", "ws_msgs_received", "WebSocket thresholds", "fan out"] },
+        { id: "many", title: "Several connections in one VU", emoji: "", group: "Lesson", keywords: ["multiple connections", "global event loop", "k6/timers", "ws.ping", "socket.io"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "WebSocket skills"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-grpc", title: "gRPC: fast calls between services", emoji: "9.2", page: "content/k6/k6-grpc.html",
+        summary: "gRPC load tests with k6/net/grpc, status codes and grpc_req_duration.",
+        keywords: ["gRPC", "k6/net/grpc", "protobuf", "grpc_req_duration", "status codes"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "gRPC: a strict, fast menu card", emoji: "", group: "Lesson", keywords: ["gRPC", "protocol buffers", ".proto file", "HTTP/2", "microservices"] },
+        { id: "first", title: "Your first gRPC test", emoji: "", group: "Lesson", keywords: ["k6/net/grpc", "client.load", "client.connect", "client.invoke", "grpc.StatusOK"] },
+        { id: "errors", title: "gRPC errors are status codes, not exceptions", emoji: "", group: "Lesson", keywords: ["gRPC status codes", "StatusNotFound", "StatusInvalidArgument", "StatusUnavailable", "res.error"] },
+        { id: "load", title: "Putting gRPC under load", emoji: "", group: "Lesson", keywords: ["grpc_req_duration", "connect once per VU", "gRPC thresholds", "reflection", "loadProtoset"] },
+        { id: "stream", title: "Streams and health checks", emoji: "", group: "Lesson", keywords: ["gRPC streaming", "grpc.Stream", "healthCheck", "asyncInvoke", "gRPC metadata", "mutual TLS"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "gRPC skills"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-protocols", title: "More protocols with extensions", emoji: "9.3", page: "content/k6/k6-protocols.html",
+        summary: "Redis, MQTT, TCP and DNS testing through k6 extensions.",
+        keywords: ["extensions", "Redis", "MQTT", "TCP", "automatic extension resolution"],
+        minutes: 30, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "map", title: "Which protocols k6 speaks", emoji: "", group: "Lesson", keywords: ["protocols k6 supports", "extensions", "automatic extension resolution", "k6/x", "xk6"] },
+        { id: "redis", title: "Redis: test the cache, or use it as test data", emoji: "", group: "Lesson", keywords: ["Redis load test", "k6/x/redis", "cache testing", "async client"] },
+        { id: "mqtt", title: "MQTT: thousands of small devices", emoji: "", group: "Lesson", keywords: ["MQTT load test", "k6/x/mqtt", "IoT", "QoS", "broker"] },
+        { id: "tcp", title: "Raw TCP and DNS", emoji: "", group: "Lesson", keywords: ["TCP load test", "k6/x/tcp", "DNS load test", "k6/x/dns", "custom protocol"] },
+        { id: "choose", title: "Choosing how to test a protocol", emoji: "", group: "Lesson", keywords: ["choose a protocol module", "extension registry", "xk6 build", "write an extension"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-p10", title: "Browser testing", emoji: "10", step: 10, part: "proto", level: "Advanced", blurb: "Measure what users see with a real browser, mix it with protocol load, and create scripts from recordings.", topics: [
+      { id: "k6-browser", title: "The k6 browser module", emoji: "10.1", page: "content/k6/k6-browser.html",
+        summary: "Real browser tests with k6/browser, locators and web vitals.",
+        keywords: ["k6 browser", "web vitals", "LCP", "INP", "Chromium"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "A real browser inside k6", emoji: "", group: "Lesson", keywords: ["k6 browser", "k6/browser", "Chromium", "front end performance", "web vitals"] },
+        { id: "setup", title: "Setting up browser tests", emoji: "", group: "Lesson", keywords: ["browser setup", "K6_BROWSER_HEADLESS", "K6_BROWSER_EXECUTABLE_PATH", "with-browser Docker image", "Chromium install"] },
+        { id: "first", title: "Your first browser test", emoji: "", group: "Lesson", keywords: ["browser test example", "browser.newPage", "page.goto", "getByRole", "getByLabel", "page.close finally"] },
+        { id: "select", title: "Finding elements the robust way", emoji: "", group: "Lesson", keywords: ["selectors", "locators", "getByRole", "getByTestId", "waitForNavigation", "waitForTimeout vs sleep"] },
+        { id: "slow", title: "What a slow network does to users", emoji: "", group: "Lesson", keywords: ["throttleNetwork", "networkProfiles", "Slow 3G", "throttleCPU", "mobile users"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "browser skills"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-hybrid", title: "Hybrid tests: browser plus protocol load", emoji: "10.2", page: "content/k6/k6-hybrid.html",
+        summary: "Protocol load plus a few browser VUs, with thresholds for both.",
+        keywords: ["hybrid test", "browser VUs", "web vitals thresholds", "page objects"],
+        minutes: 35, counts: {"lessons": 5, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Load from the back, eyes at the front", emoji: "", group: "Lesson", keywords: ["hybrid load test", "protocol and browser", "frontend and backend together"] },
+        { id: "run", title: "A hybrid test of the cafe", emoji: "", group: "Lesson", keywords: ["hybrid test example", "browser scenario", "thresholds per URL", "scenario tag threshold"] },
+        { id: "tidy", title: "Keeping browser metrics tidy", emoji: "", group: "Lesson", keywords: ["page.on('metric')", "too many time series", "page object model", "stable browser tests"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "hybrid skills"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-record", title: "Create scripts: k6 new, k6 Studio, HAR and Playwright", emoji: "10.3", page: "content/k6/k6-record.html",
+        summary: "Script creation with k6 new, k6 Studio, HAR, OpenAPI and Playwright migration.",
+        keywords: ["k6 new", "k6 Studio", "HAR", "openapi-to-k6", "Playwright migration"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "ways", title: "Four ways to get a first script", emoji: "", group: "Lesson", keywords: ["create k6 script", "k6 new", "k6 Studio", "HAR", "OpenAPI"] },
+        { id: "new", title: "k6 new: a starter in one command", emoji: "", group: "Lesson", keywords: ["k6 new", "templates", "minimal template", "protocol template", "browser template", "custom template"] },
+        { id: "studio", title: "k6 Studio and HAR recordings", emoji: "", group: "Lesson", keywords: ["k6 Studio", "HAR file", "har-to-k6", "openapi-to-k6", "record user journey", "correlation rules"] },
+        { id: "pw", title: "Moving a Playwright test to k6", emoji: "", group: "Lesson", keywords: ["Playwright to k6", "migrate Playwright", "k6 browser vs Playwright", "browser context limit"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "script creation skills"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-proto-build ===== */
+
+/* ===== k6-results-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6ResultsModules() {
+  return [
+    { id: "k6-r11", title: "Reading results", emoji: "11", step: 11, part: "results", level: "Advanced", blurb: "Read and shape the summary, write reports, and stream every sample to files and dashboards.", topics: [
+      { id: "k6-summary", title: "The end of test summary and custom reports", emoji: "11.1", page: "content/k6/k6-summary.html",
+        summary: "Summary modes, Trend statistics and custom reports with handleSummary.",
+        keywords: ["summary", "handleSummary", "summaryTrendStats", "report", "summary-mode"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "modes", title: "Three ways to see the summary", emoji: "", group: "Lesson", keywords: ["end of test summary", "--summary-mode", "compact", "full", "disabled", "removed --no-summary"] },
+        { id: "stats", title: "Choosing the numbers for Trends", emoji: "", group: "Lesson", keywords: ["summaryTrendStats", "summaryTimeUnit", "p(99) in summary", "--summary-trend-stats"] },
+        { id: "handle", title: "Your own report with handleSummary", emoji: "", group: "Lesson", keywords: ["handleSummary", "custom report", "summary.json", "stdout key", "textSummary", "handleSummaryTimeout"] },
+        { id: "data", title: "What is inside the data object", emoji: "", group: "Lesson", keywords: ["summary data object", "data.metrics", "root_group", "summary-export discouraged"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert", "challenge"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-outputs", title: "Outputs: JSON, CSV and the web dashboard", emoji: "11.2", page: "content/k6/k6-outputs.html",
+        summary: "JSON and CSV outputs, the web dashboard and tagging runs.",
+        keywords: ["--out", "JSON output", "CSV output", "web dashboard", "HTML report"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "From totals to every single sample", emoji: "", group: "Lesson", keywords: ["real time outputs", "--out", "time series", "every sample"] },
+        { id: "files", title: "JSON and CSV files", emoji: "", group: "Lesson", keywords: ["--out json", "--out csv", "results.json", "jq", "pandas", "gzip output"] },
+        { id: "dash", title: "The built in web dashboard", emoji: "", group: "Lesson", keywords: ["web dashboard", "K6_WEB_DASHBOARD", "HTML report", "K6_WEB_DASHBOARD_EXPORT", "port 5665"] },
+        { id: "tags", title: "Tag every run so you can find it later", emoji: "", group: "Lesson", keywords: ["--tag", "test wide tags", "testid", "compare runs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-r12", title: "Observability and scale", emoji: "12", step: 12, part: "results", level: "Advanced", blurb: "Watch tests in Grafana next to server health, and run them at scale in the cloud or on Kubernetes.", topics: [
+      { id: "k6-grafana", title: "Grafana with Prometheus, InfluxDB and OpenTelemetry", emoji: "12.1", page: "content/k6/k6-grafana.html",
+        summary: "k6 metrics in Grafana through Prometheus, InfluxDB or OpenTelemetry.",
+        keywords: ["Grafana", "Prometheus remote write", "InfluxDB", "OpenTelemetry", "dashboard"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Load results next to server health", emoji: "", group: "Lesson", keywords: ["Grafana", "observability", "Prometheus", "InfluxDB", "OpenTelemetry", "correlate load and server metrics"] },
+        { id: "stack", title: "Build a local Prometheus and Grafana stack", emoji: "", group: "Lesson", keywords: ["docker compose Prometheus Grafana", "remote write receiver", "native histograms", "dashboard 19665", "k6 Prometheus setup"] },
+        { id: "trend", title: "How Trends become Prometheus numbers", emoji: "", group: "Lesson", keywords: ["K6_PROMETHEUS_RW_TREND_STATS", "native histogram", "push interval", "k6_ metric names"] },
+        { id: "influx", title: "InfluxDB and OpenTelemetry", emoji: "", group: "Lesson", keywords: ["InfluxDB output", "xk6-output-influxdb", "OpenTelemetry output", "OTel collector"] },
+        { id: "read", title: "Reading a load test dashboard", emoji: "", group: "Lesson", keywords: ["read dashboard", "correlate", "compare runs", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-scale", title: "Scale out: Grafana Cloud k6 and the k6 Operator", emoji: "12.2", page: "content/k6/k6-scale.html",
+        summary: "Grafana Cloud k6, the k6 Operator and execution segments.",
+        keywords: ["Grafana Cloud k6", "k6 Operator", "TestRun", "execution segment", "load zones"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "when", title: "When one laptop is not enough", emoji: "", group: "Lesson", keywords: ["scale k6", "distributed load testing", "Grafana Cloud k6", "k6 Operator", "load zones"] },
+        { id: "cloud", title: "Grafana Cloud k6 from the command line", emoji: "", group: "Lesson", keywords: ["k6 cloud login", "k6 cloud run", "--local-execution", "options.cloud", "load zones", "projectID"] },
+        { id: "operator", title: "Distributed tests on Kubernetes with the k6 Operator", emoji: "", group: "Lesson", keywords: ["k6 Operator", "TestRun", "Kubernetes load testing", "parallelism", "ConfigMap", "Helm"] },
+        { id: "segments", title: "Execution segments by hand", emoji: "", group: "Lesson", keywords: ["execution segment", "execution segment sequence", "distributed manually", "split VUs"] },
+        { id: "os", title: "Getting the most from one machine", emoji: "", group: "Lesson", keywords: ["fine tune OS", "ulimit", "load generator limits", "discardResponseBodies", "CPU of load generator"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-results-build ===== */
+
+/* ===== k6-pro-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
+function k6ProModules() {
+  return [
+    { id: "k6-a13", title: "Automation", emoji: "13", step: 13, part: "pro", level: "Advanced", blurb: "Run k6 by itself in CI pipelines, read exit codes, and debug scripts when they misbehave.", topics: [
+      { id: "k6-ci", title: "k6 in CI/CD pipelines", emoji: "13.1", page: "content/k6/k6-ci.html",
+        summary: "Quality gates in CI with thresholds and exit codes, and pipeline setups for GitHub, GitLab, Jenkins and Azure.",
+        keywords: ["CI/CD", "GitHub Actions", "exit codes", "quality gate", "GitLab CI", "Jenkins"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why run k6 in a pipeline", emoji: "", group: "Lesson", keywords: ["continuous performance testing", "CI/CD", "quality gate", "why automate"] },
+        { id: "exit", title: "Exit codes: how k6 talks to the pipeline", emoji: "", group: "Lesson", keywords: ["exit code", "exit code 99", "exec.test.abort", "exec.test.fail", "107", "108", "110", "ThresholdsHaveFailed"] },
+        { id: "gha", title: "GitHub Actions step by step", emoji: "", group: "Lesson", keywords: ["GitHub Actions", "setup-k6-action", "run-k6-action", "workflow", "upload-artifact", "schedule"] },
+        { id: "others", title: "GitLab, Jenkins and Azure Pipelines", emoji: "", group: "Lesson", keywords: ["GitLab CI", "Jenkins", "Jenkinsfile", "Azure Pipelines", "grafana/k6 image", "artifacts"] },
+        { id: "plan", title: "Which test runs where, and how often", emoji: "", group: "Lesson", keywords: ["test frequency", "environments", "pre-release", "baseline", "trend", "run twice"] },
+        { id: "ch", title: "Hands on: build a CI gate", emoji: "", group: "Lesson", keywords: ["challenge", "CI gate", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-debug", title: "Debugging k6 scripts", emoji: "13.2", page: "content/k6/k6-debug.html",
+        summary: "Find what went wrong with --http-debug, console.log, error codes, k6 inspect and k6 archive.",
+        keywords: ["--http-debug", "debugging", "error codes", "k6 inspect", "k6 archive"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "A calm way to find what went wrong", emoji: "", group: "Lesson", keywords: ["debugging", "troubleshooting", "1 VU 1 iteration", "debug routine"] },
+        { id: "httpdebug", title: "See every request and response", emoji: "", group: "Lesson", keywords: ["--http-debug", "--http-debug=full", "--http-debug-redact", "request log", "response log"] },
+        { id: "console", title: "Print what the script sees", emoji: "", group: "Lesson", keywords: ["console.log", "res.status 0", "error_code", "--console-output", "--log-format json", "verbose"] },
+        { id: "codes", title: "Read the error codes", emoji: "", group: "Lesson", keywords: ["error codes", "1212", "1050", "connection refused", "context deadline exceeded", "too many open files", "--throw"] },
+        { id: "tools", title: "k6 inspect and k6 archive", emoji: "", group: "Lesson", keywords: ["k6 inspect", "execution-requirements", "k6 archive", "tar", "totalDuration"] },
+        { id: "ch", title: "Hands on: find the bug", emoji: "", group: "Lesson", keywords: ["challenge", "fix the script", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "k6-p14", title: "Becoming a pro", emoji: "14", step: 14, part: "pro", level: "Expert", blurb: "Find real bottlenecks, organise a test project well, and grow a career in performance engineering.", topics: [
+      { id: "k6-bottleneck", title: "Finding the bottleneck", emoji: "14.1", page: "content/k6/k6-bottleneck.html",
+        summary: "Find where and why a system slows down under load, using k6 numbers with RED and USE.",
+        keywords: ["bottleneck", "knee", "Little's Law", "USE method", "RED method"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "The narrowest part of the road", emoji: "", group: "Lesson", keywords: ["bottleneck", "capacity", "knee", "saturation"] },
+        { id: "signs", title: "The three signs in the k6 numbers", emoji: "", group: "Lesson", keywords: ["throughput plateau", "latency knee", "Little's Law", "step load", "dropped_iterations"] },
+        { id: "where", title: "Look on the server side: USE and RED", emoji: "", group: "Lesson", keywords: ["USE method", "RED method", "utilisation", "saturation", "database pool", "load generator CPU"] },
+        { id: "flow", title: "A routine for bottleneck hunting", emoji: "", group: "Lesson", keywords: ["bottleneck routine", "baseline", "compare runs", "one change at a time"] },
+        { id: "ch", title: "Hands on: find the knee in the practice lab", emoji: "", group: "Lesson", keywords: ["challenge", "ramping-arrival-rate", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "k6-practice", title: "Best practices, project layout and careers", emoji: "14.2", page: "content/k6/k6-practice.html",
+        summary: "A modular k6 project, best practices for honest results, and careers in performance engineering.",
+        keywords: ["best practices", "project layout", "k6/secrets", "SharedArray", "career"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 10, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "From one script to a test suite", emoji: "", group: "Lesson", keywords: ["project layout", "test suite", "modules", "reuse"] },
+        { id: "run", title: "The layout in action", emoji: "", group: "Lesson", keywords: ["SharedArray", "k6/secrets", "--secret-source", "PROFILE", "modules", "workloads", "SLO thresholds"] },
+        { id: "rules", title: "Best practices that save you later", emoji: "", group: "Lesson", keywords: ["best practices", "SLO", "think time", "baseline", "permission", "test data"] },
+        { id: "career", title: "Careers in performance engineering", emoji: "", group: "Lesson", keywords: ["career", "performance engineer", "SDET", "SRE", "learning plan", "portfolio"] },
+        { id: "ch", title: "Hands on: split workload from journey", emoji: "", group: "Lesson", keywords: ["challenge", "workloads", "__ENV.PROFILE", "beginner to expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of k6-pro-build ===== */
+
+/* ===== jm-found-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmFoundModules() {
+  return [
+    { id: "jm-f1", title: "Why performance matters", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What performance testing is, the real outages that show why it matters, and the kinds of tests.", topics: [
+      { id: "jm-intro", title: "What performance testing is and why it matters", emoji: "1.1", page: "content/jmeter/jm-intro.html",
+        summary: "Why speed under load matters, the basic words, and where JMeter fits.",
+        keywords: ["performance testing", "load testing", "virtual users", "JMeter"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What performance testing is", emoji: "", group: "Lesson", keywords: ["performance testing", "virtual users", "load", "response time", "non functional testing"] },
+        { id: "why", title: "Why it matters: real launch day stories", emoji: "", group: "Lesson", keywords: ["Ticketmaster", "Eras Tour", "Pokemon GO", "HealthCare.gov", "outage", "bounce rate", "business impact"] },
+        { id: "words", title: "The basic words: load, virtual user, request, response", emoji: "", group: "Lesson", keywords: ["request", "response time", "virtual user", "thread", "load", "throughput", "capacity", "error rate"] },
+        { id: "jmeter", title: "Where JMeter fits", emoji: "", group: "Lesson", keywords: ["Apache JMeter", "open source", "Java", "protocols", "k6", "Gatling", "LoadRunner", "Locust"] },
+        { id: "roles", title: "Who does performance testing, and the practice rule", emoji: "", group: "Lesson", keywords: ["performance engineer", "roles", "ethics", "permission", "practice server"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "tail latency", "percentiles"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-types", title: "Kinds of performance tests: load, stress, spike, soak and more", emoji: "1.2", page: "content/jmeter/jm-types.html",
+        summary: "Every kind of performance test, its shape and the question it answers.",
+        keywords: ["load test", "stress test", "spike test", "soak test", "breakpoint test"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "family", title: "One tool, many questions", emoji: "", group: "Lesson", keywords: ["test types", "load test", "stress test", "spike test", "soak test", "smoke test", "breakpoint test"] },
+        { id: "load", title: "Load and stress tests", emoji: "", group: "Lesson", keywords: ["load test", "stress test", "resilience", "recovery", "step load"] },
+        { id: "spike", title: "Spike, soak and breakpoint tests", emoji: "", group: "Lesson", keywords: ["spike test", "soak test", "endurance test", "breakpoint", "capacity test", "headroom", "memory leak", "scalability"] },
+        { id: "jm", title: "How each shape is built in JMeter", emoji: "", group: "Lesson", keywords: ["Thread Group", "Open Model Thread Group", "Concurrency Thread Group", "Ultimate Thread Group", "load shape"] },
+        { id: "more", title: "Other names you will hear", emoji: "", group: "Lesson", keywords: ["volume test", "concurrency test", "configuration test", "baseline", "benchmark", "ISTQB"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "open model", "closed model"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-f2", title: "Numbers and process", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The numbers every performance test reports, and the life cycle from requirements to report.", topics: [
+      { id: "jm-metrics", title: "The numbers that matter: response time, percentiles, throughput and Little's law", emoji: "2.1", page: "content/jmeter/jm-metrics.html",
+        summary: "Read every number a load test gives, and size a test with Little's law.",
+        keywords: ["percentiles", "throughput", "latency", "Apdex", "Little's law"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "time", title: "Response time, latency and connect time", emoji: "", group: "Lesson", keywords: ["elapsed time", "response time", "latency", "time to first byte", "connect time", "TLS handshake"] },
+        { id: "pct", title: "Average, median and percentiles", emoji: "", group: "Lesson", keywords: ["average", "median", "percentile", "p90", "p95", "p99", "90 percent line", "standard deviation", "tail latency"] },
+        { id: "tput", title: "Throughput, errors and bytes", emoji: "", group: "Lesson", keywords: ["throughput", "requests per second", "error rate", "error percent", "KB per second", "bandwidth"] },
+        { id: "apdex", title: "Apdex: one score for user happiness", emoji: "", group: "Lesson", keywords: ["Apdex", "satisfied", "tolerating", "frustrated", "apdex_satisfied_threshold"] },
+        { id: "little", title: "Little's law: users, throughput and think time", emoji: "", group: "Lesson", keywords: ["Little's law", "think time", "concurrent users", "throughput", "workload"] },
+        { id: "server", title: "Numbers from the server side", emoji: "", group: "Lesson", keywords: ["server metrics", "CPU", "memory", "garbage collection", "database connections", "APM", "Prometheus", "Grafana"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["coordinated omission", "SLO", "histogram"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-process", title: "The performance testing life cycle: targets to report", emoji: "2.2", page: "content/jmeter/jm-process.html",
+        summary: "Plan a performance test from measurable targets to a clear decision.",
+        keywords: ["life cycle", "NFR", "SLO", "workload model", "report"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "cycle", title: "The life cycle at a glance", emoji: "", group: "Lesson", keywords: ["performance testing life cycle", "non functional requirements", "NFR", "workload model", "test environment"] },
+        { id: "targets", title: "Targets: NFRs, SLIs, SLOs and SLAs", emoji: "", group: "Lesson", keywords: ["NFR", "SLI", "SLO", "SLA", "error budget", "acceptance criteria"] },
+        { id: "workload", title: "The workload model", emoji: "", group: "Lesson", keywords: ["workload model", "user journeys", "transaction mix", "peak hour", "analytics", "logs"] },
+        { id: "env", title: "The test environment and the run", emoji: "", group: "Lesson", keywords: ["test environment", "production like", "stubs", "mocks", "load generator", "CLI mode"] },
+        { id: "report", title: "Analyse, tune and report", emoji: "", group: "Lesson", keywords: ["analysis", "tuning", "report", "go no go", "bottleneck", "retest"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["shift left", "shift right", "continuous performance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-found-build ===== */
+
+/* ===== jm-setup-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmSetupModules() {
+  return [
+    { id: "jm-s1", title: "Install and meet JMeter", emoji: "1", step: 1, part: "setup", level: "Setup and first plan", blurb: "Install Java and JMeter on your computer and learn your way around the window.", topics: [
+      { id: "jm-install", title: "Install Java and JMeter on Windows, macOS and Linux", emoji: "1.1", page: "content/jmeter/jm-install.html",
+        summary: "Install Java and JMeter step by step on every operating system.",
+        keywords: ["install", "Java", "JAVA_HOME", "heap", "setenv"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "java", title: "Step 1: install Java (a JDK)", emoji: "", group: "Lesson", keywords: ["install Java", "JDK", "JAVA_HOME", "Temurin", "OpenJDK", "winget", "brew", "apt", "java -version"] },
+        { id: "jmeter", title: "Step 2: download, check and unpack JMeter", emoji: "", group: "Lesson", keywords: ["download JMeter", "apache-jmeter-5.6.3", "checksum", "SHA-512", "unzip", "tar", "bin", "lib/ext", "brew install jmeter"] },
+        { id: "path", title: "Step 3: PATH, first start and the version check", emoji: "", group: "Lesson", keywords: ["PATH", "jmeter.bat", "jmeterw.cmd", "jmeter -v", "version", "GUI start"] },
+        { id: "heap", title: "Step 4: memory (heap) and the setenv file", emoji: "", group: "Lesson", keywords: ["heap", "Xmx", "setenv.sh", "setenv.bat", "JVM_ARGS", "OutOfMemoryError", "memory"] },
+        { id: "trouble", title: "When it does not start: common problems", emoji: "", group: "Lesson", keywords: ["troubleshooting", "not recognized", "Unsupported class file major version", "look and feel", "install problems"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Docker image", "keytool"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-gui", title: "A tour of the JMeter GUI: elements, order and scope", emoji: "1.2", page: "content/jmeter/jm-gui.html",
+        summary: "Find your way around JMeter and predict the order elements run in.",
+        keywords: ["GUI", "elements", "execution order", "scope", "templates"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "window", title: "The JMeter window", emoji: "", group: "Lesson", keywords: ["JMeter GUI", "test plan tree", "toolbar", "menu", "start", "stop", "shutdown", "active threads"] },
+        { id: "elements", title: "The families of elements", emoji: "", group: "Lesson", keywords: ["elements", "sampler", "logic controller", "config element", "pre processor", "post processor", "timer", "assertion", "listener", "test fragment"] },
+        { id: "order", title: "Execution order and scope", emoji: "", group: "Lesson", keywords: ["execution order", "scoping rules", "scope", "hierarchy", "timers cumulative", "order of elements"] },
+        { id: "managers", title: "Defaults merge, managers do not", emoji: "", group: "Lesson", keywords: ["HTTP Request Defaults", "Header Manager", "Cookie Manager", "merged", "config scope"] },
+        { id: "tips", title: "Templates, shortcuts and saving", emoji: "", group: "Lesson", keywords: ["templates", "keyboard shortcuts", "Ctrl R", "save jmx", "thread names", "gui.quick"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-s2", title: "Your first plan and settings", emoji: "2", step: 2, part: "setup", level: "Setup and first plan", blurb: "Build and run a real test plan, then learn how JMeter is configured.", topics: [
+      { id: "jm-first", title: "Your first test plan: build it, debug it and run it for real", emoji: "2.1", page: "content/jmeter/jm-first.html",
+        summary: "Build, debug and run a real JMeter test plan against a practice shop.",
+        keywords: ["first test plan", "Thread Group", "HTTP Request", "View Results Tree", "CLI"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "shop", title: "Start the practice shop", emoji: "", group: "Lesson", keywords: ["practice server", "Brainy Shop", "localhost", "shop.py", "python3"] },
+        { id: "build", title: "Build the plan step by step in the GUI", emoji: "", group: "Lesson", keywords: ["first test plan", "Thread Group", "HTTP Request", "HTTP Request Defaults", "Response Assertion", "Constant Timer", "View Results Tree", "save jmx"] },
+        { id: "gui", title: "Run it in the GUI and read the results", emoji: "", group: "Lesson", keywords: ["run test", "View Results Tree", "Summary Report", "sampler result", "response data", "debug"] },
+        { id: "cli", title: "Run it the right way: CLI mode", emoji: "", group: "Lesson", keywords: ["CLI mode", "non GUI", "jmeter -n -t -l", "results.jtl", "summary line"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "assertions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-config", title: "Configure JMeter: properties, variables, logs and plugins", emoji: "2.2", page: "content/jmeter/jm-config.html",
+        summary: "Configure JMeter safely and make test plans read their settings from properties.",
+        keywords: ["user.properties", "__P", "-J", "properties vs variables", "Plugins Manager"],
+        minutes: 40, counts: {"lessons": 9, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "files", title: "The settings files in the bin folder", emoji: "", group: "Lesson", keywords: ["jmeter.properties", "user.properties", "system.properties", "saveservice.properties", "reportgenerator.properties", "log4j2.xml", "bin folder", "configuration"] },
+        { id: "order", title: "Which value wins: the loading order", emoji: "", group: "Lesson", keywords: ["property precedence", "loading order", "-p propfile", "-q addprop", "-J", "override"] },
+        { id: "cli", title: "Command line options for settings", emoji: "", group: "Lesson", keywords: ["command line options", "-J", "-G", "-D", "-q", "-L", "-j", "proxy", "-f"] },
+        { id: "P", title: "Make a plan configurable with __P", emoji: "", group: "Lesson", keywords: ["__P", "__property", "__setProperty", "configurable plan", "environment file", "parameterise threads"] },
+        { id: "vars", title: "Properties against variables", emoji: "", group: "Lesson", keywords: ["properties vs variables", "vars", "props", "thread scope", "User Defined Variables"] },
+        { id: "save", title: "Results file and log settings", emoji: "", group: "Lesson", keywords: ["results file", "saveservice", "csv", "jtl", "sample_variables", "summariser", "jmeter.log", "log level", "Log Viewer"] },
+        { id: "plugins", title: "Install plugins with the Plugins Manager", emoji: "", group: "Lesson", keywords: ["plugins", "Plugins Manager", "lib/ext", "cmdrunner", "PluginsManagerCMD", "install-for-jmx", "jpgc-casutg", "Maven Central"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "configuration as code"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-setup-build ===== */
+
+/* ===== jm-build-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmBuildModules() {
+  return [
+    { id: "jm-b1", title: "Users and requests", emoji: "1", step: 1, part: "build", level: "Building test plans", blurb: "Shape the crowd of virtual users, send real HTTP requests and record a browser session.", topics: [
+      { id: "jm-threads", title: "Thread groups: shape the crowd of virtual users", emoji: "1.1", page: "content/jmeter/jm-threads.html",
+        summary: "Choose and configure the right thread group for the load you need.",
+        keywords: ["Thread Group", "ramp-up", "setUp", "open model", "Concurrency Thread Group"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "A thread is one pretend user", emoji: "", group: "Lesson", keywords: ["thread", "virtual user", "Thread Group", "crowd", "thread name"] },
+        { id: "fields", title: "Every field of the Thread Group", emoji: "", group: "Lesson", keywords: ["Thread Group fields", "action after sampler error", "ramp-up", "loop count", "infinite", "duration", "startup delay", "delay thread creation", "validate"] },
+        { id: "life", title: "setUp and tearDown thread groups", emoji: "", group: "Lesson", keywords: ["setUp Thread Group", "tearDown Thread Group", "test data", "lifecycle", "Run tearDown after shutdown"] },
+        { id: "models", title: "Closed and open workload models", emoji: "", group: "Lesson", keywords: ["closed model", "open model", "arrival rate", "coordinated omission", "workload"] },
+        { id: "open", title: "The Open Model Thread Group", emoji: "", group: "Lesson", keywords: ["Open Model Thread Group", "schedule", "rate", "random_arrivals", "pause", "experimental"] },
+        { id: "plugin", title: "Concurrency and Ultimate thread groups (plugins)", emoji: "", group: "Lesson", keywords: ["Concurrency Thread Group", "Ultimate Thread Group", "Arrivals Thread Group", "jpgc-casutg", "stairs", "target concurrency", "plugin"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-http", title: "HTTP requests and the managers that make JMeter act like a browser", emoji: "1.2", page: "content/jmeter/jm-http.html",
+        summary: "Send realistic HTTP traffic with the sampler and the HTTP config elements.",
+        keywords: ["HTTP Request", "HTTP Request Defaults", "Cookie Manager", "Cache Manager", "embedded resources"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "anatomy", title: "What an HTTP request is made of", emoji: "", group: "Lesson", keywords: ["HTTP", "request", "response", "method", "header", "status code", "body"] },
+        { id: "fields", title: "The HTTP Request sampler, field by field", emoji: "", group: "Lesson", keywords: ["HTTP Request sampler", "Basic tab", "Advanced tab", "HttpClient4", "timeouts", "follow redirects", "keepalive", "parameters", "body data"] },
+        { id: "managers", title: "Defaults, headers, cookies and cache", emoji: "", group: "Lesson", keywords: ["HTTP Request Defaults", "HTTP Header Manager", "HTTP Cookie Manager", "HTTP Cache Manager", "DNS Cache Manager", "Authorization Manager", "cookie policy"] },
+        { id: "real", title: "A real run: acting like a browser", emoji: "", group: "Lesson", keywords: ["embedded resources", "sub samples", "cache", "redirect 302", "JSON POST", "Content-Type"] },
+        { id: "https", title: "HTTPS, timeouts and slow networks", emoji: "", group: "Lesson", keywords: ["https", "TLS", "timeouts", "slow network", "cps", "keep-alive"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-recorder", title: "Record a script with the HTTP(S) Test Script Recorder", emoji: "1.3", page: "content/jmeter/jm-recorder.html",
+        summary: "Record a browser journey, replay it and clean it into a reliable test.",
+        keywords: ["recorder", "proxy 8888", "certificate", "replay", "Import from cURL"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why record a script", emoji: "", group: "Lesson", keywords: ["recorder", "proxy", "record script", "port 8888", "import from cURL"] },
+        { id: "setup", title: "Set up recording, step by step", emoji: "", group: "Lesson", keywords: ["Recording template", "Templates", "Start recorder", "Firefox proxy", "ApacheJMeterTemporaryRootCA", "certificate", "Add suggested Excludes"] },
+        { id: "result", title: "What a real recording looks like", emoji: "", group: "Lesson", keywords: ["Recording Controller", "recorded samplers", "Header Manager", "grouping", "naming scheme", "exclude patterns"] },
+        { id: "replay", title: "Replay it: why recordings break", emoji: "", group: "Lesson", keywords: ["replay", "csrf", "403 Forbidden", "dynamic values", "correlation", "session id"] },
+        { id: "clean", title: "Clean up a recording", emoji: "", group: "Lesson", keywords: ["clean recording", "rename samplers", "third party", "variables", "validate"] },
+        { id: "curl", title: "Import one request from cURL", emoji: "", group: "Lesson", keywords: ["Import from cURL", "Copy as cURL", "developer tools", "Network tab"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-b2", title: "Logic, timing and checks", emoji: "2", step: 2, part: "build", level: "Building test plans", blurb: "Control the flow of each user, add think time, check every answer and read the results.", topics: [
+      { id: "jm-controllers", title: "Logic controllers: model what real users do", emoji: "2.1", page: "content/jmeter/jm-controllers.html",
+        summary: "Use logic controllers to shape each virtual user like a real visitor.",
+        keywords: ["Loop Controller", "Once Only", "Transaction Controller", "If Controller", "Throughput Controller"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Controllers decide the order and the choices", emoji: "", group: "Lesson", keywords: ["logic controllers", "Loop Controller", "Once Only", "If Controller", "Throughput Controller", "Random Controller", "Switch", "ForEach", "While", "Interleave"] },
+        { id: "journey", title: "A real journey built with controllers", emoji: "", group: "Lesson", keywords: ["journey", "Transaction Controller", "Once Only", "token", "real run"] },
+        { id: "trans", title: "Transaction Controller: measure a whole step", emoji: "", group: "Lesson", keywords: ["Transaction Controller", "Generate parent sample", "include timers", "page time"] },
+        { id: "if", title: "If, While and Switch: decisions", emoji: "", group: "Lesson", keywords: ["If Controller", "__jexl3", "__groovy", "While Controller", "Switch Controller", "ForEach Controller", "last_sample_ok"] },
+        { id: "mix", title: "Throughput, Random and Interleave: the traffic mix", emoji: "", group: "Lesson", keywords: ["traffic mix", "Throughput Controller", "Percent Executions", "Total Executions", "Random Controller", "Interleave Controller"] },
+        { id: "reuse", title: "Reuse: Module, Include and Test Fragments", emoji: "", group: "Lesson", keywords: ["Test Fragment", "Module Controller", "Include Controller", "reuse", "login module"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-timers", title: "Timers: think time, pacing and target rates", emoji: "2.2", page: "content/jmeter/jm-timers.html",
+        summary: "Add realistic think time and hold a target request rate with timers.",
+        keywords: ["think time", "Constant Throughput Timer", "Uniform Random Timer", "timer scope", "Synchronizing Timer"],
+        minutes: 35, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why real users need think time", emoji: "", group: "Lesson", keywords: ["think time", "pacing", "request rate", "Little's law", "realistic load"] },
+        { id: "scope", title: "Where a timer acts: scope rules", emoji: "", group: "Lesson", keywords: ["timer scope", "before each sampler", "timers add up", "Flow Control Action"] },
+        { id: "kinds", title: "The timers you can choose", emoji: "", group: "Lesson", keywords: ["Constant Timer", "Uniform Random Timer", "Gaussian Random Timer", "Poisson Random Timer", "JSR223 Timer"] },
+        { id: "ctt", title: "Constant Throughput Timer: aim for a rate", emoji: "", group: "Lesson", keywords: ["Constant Throughput Timer", "samples per minute", "calculation mode", "target rate"] },
+        { id: "precise", title: "Precise Throughput Timer and better choices", emoji: "", group: "Lesson", keywords: ["Precise Throughput Timer", "throughput period", "schedule", "Open Model"] },
+        { id: "sync", title: "Synchronizing Timer: everybody at once", emoji: "", group: "Lesson", keywords: ["Synchronizing Timer", "spike", "simultaneous users", "timeout"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-assert", title: "Assertions: check every response, not just the status code", emoji: "2.3", page: "content/jmeter/jm-assert.html",
+        summary: "Catch silent failures with the right assertion on every request.",
+        keywords: ["Response Assertion", "JSON Assertion", "Duration Assertion", "Ignore Status", "JSR223 Assertion"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why every request needs a check", emoji: "", group: "Lesson", keywords: ["assertion", "silent failure", "status 200 error", "check response"] },
+        { id: "response", title: "The Response Assertion, field by field", emoji: "", group: "Lesson", keywords: ["Response Assertion", "field to test", "Substring", "Contains", "Matches", "Equals", "Not", "Or", "Ignore Status", "custom failure message"] },
+        { id: "others", title: "JSON, Duration, Size and script assertions", emoji: "", group: "Lesson", keywords: ["JSON Assertion", "JMESPath", "Duration Assertion", "Size Assertion", "XPath2", "JSR223 Assertion", "AssertionResult"] },
+        { id: "real", title: "A real run with passing and failing checks", emoji: "", group: "Lesson", keywords: ["real run", "failure message", "error percent", "Ignore Status 404", "expected failures"] },
+        { id: "cost", title: "Scope, order and cost", emoji: "", group: "Lesson", keywords: ["assertion scope", "execution order", "post-processors", "assertion cost", "performance of assertions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-listeners", title: "Listeners: read results and save them the right way", emoji: "2.4", page: "content/jmeter/jm-listeners.html",
+        summary: "Read every column of the JMeter reports and keep listeners out of load tests.",
+        keywords: ["View Results Tree", "Aggregate Report", "90% line", "results file", "throughput"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What a listener does", emoji: "", group: "Lesson", keywords: ["listener", "sample result", "View Results Tree", "Summary Report", "Aggregate Report", "Simple Data Writer"] },
+        { id: "tree", title: "View Results Tree: your debugger", emoji: "", group: "Lesson", keywords: ["View Results Tree", "Sampler result", "Request tab", "Response data", "load time", "latency", "connect time", "renderers"] },
+        { id: "tables", title: "Summary and Aggregate Reports: read the columns", emoji: "", group: "Lesson", keywords: ["Aggregate Report columns", "median", "90% line", "95% line", "99% line", "throughput", "error %", "std dev", "percentile"] },
+        { id: "real", title: "A real run, and the results file", emoji: "", group: "Lesson", keywords: ["real run", "results file", "jtl columns", "summary.csv", "timeStamp", "elapsed", "allThreads"] },
+        { id: "files", title: "Listeners and files: the right way at scale", emoji: "", group: "Lesson", keywords: ["results file", "Browse", "Configure save fields", "CLI mode listeners", "Save Table Data", "after the test"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-build-build ===== */
+
+/* ===== jm-data-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmDataModules() {
+  return [
+    { id: "jm-d1", title: "Test data and extraction", emoji: "1", step: 1, part: "data", level: "Data and scripting", blurb: "Feed each user its own data, catch values from responses and handle dynamic tokens.", topics: [
+      { id: "jm-csv", title: "Test data: CSV files, functions and counters", emoji: "1.1", page: "content/jmeter/jm-csv.html",
+        summary: "Feed every virtual user its own data from CSV files and functions.",
+        keywords: ["CSV Data Set Config", "recycle on EOF", "__Random", "__UUID", "data driven"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why every user needs different data", emoji: "", group: "Lesson", keywords: ["test data", "data driven", "parameterisation", "cache", "unique users"] },
+        { id: "fields", title: "CSV Data Set Config, field by field", emoji: "", group: "Lesson", keywords: ["CSV Data Set Config", "Variable Names", "delimiter", "Recycle on EOF", "Stop thread on EOF", "Sharing mode", "EOF", "quoted data"] },
+        { id: "real", title: "Real runs: data driven users and running out of data", emoji: "", group: "Lesson", keywords: ["real run", "users.csv", "data driven login", "EOF stop thread", "variable in label"] },
+        { id: "funcs", title: "Functions: data made during the test", emoji: "", group: "Lesson", keywords: ["functions", "__Random", "__UUID", "__time", "__timeShift", "__threadNum", "__counter", "__RandomString", "__CSVRead", "function helper"] },
+        { id: "more", title: "Counter, Random Variable and other data tools", emoji: "", group: "Lesson", keywords: ["Counter", "Random Variable", "Function Helper Dialog", "prepare data in advance"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-extract", title: "Extractors: catch values from responses", emoji: "1.2", page: "content/jmeter/jm-extract.html",
+        summary: "Save values from responses into variables with the right extractor.",
+        keywords: ["Regular Expression Extractor", "JSON Extractor", "Boundary Extractor", "Match No.", "ForEach"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why catch values from responses", emoji: "", group: "Lesson", keywords: ["extractor", "post-processor", "variable", "dynamic value", "token"] },
+        { id: "regex", title: "Regular Expression Extractor, field by field", emoji: "", group: "Lesson", keywords: ["Regular Expression Extractor", "template $1$", "Match No.", "matchNr", "default value", "field to check", "lazy regex"] },
+        { id: "json", title: "JSON, CSS and Boundary extractors", emoji: "", group: "Lesson", keywords: ["JSON Extractor", "JSON path", "CSS Selector Extractor", "Boundary Extractor", "filter expression", "concatenation"] },
+        { id: "real", title: "A real run: six extractors and a ForEach", emoji: "", group: "Lesson", keywords: ["real run", "ForEach Controller", "JSR223 log variables", "csrf", "NOT_FOUND"] },
+        { id: "debug", title: "See your variables while you build", emoji: "", group: "Lesson", keywords: ["RegExp Tester", "JSON Path Tester", "Debug Sampler", "Debug PostProcessor", "extractor scope", "overwrite default"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-correlation", title: "Correlation: carry fresh values", emoji: "1.3", page: "content/jmeter/jm-correlation.html",
+        summary: "Catch fresh values from answers and send them back so a recorded journey works again.",
+        keywords: ["correlation", "csrf", "bearer token", "Cookie Manager", "dynamic value"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What correlation means", emoji: "", group: "Lesson", keywords: ["correlation", "dynamic value", "csrf", "session", "bearer token", "replay"] },
+        { id: "spot", title: "Find what needs correlation", emoji: "", group: "Lesson", keywords: ["find dynamic values", "compare recordings", "search response", "View Results Tree search"] },
+        { id: "fail", title: "Real run: the recorded script fails", emoji: "", group: "Lesson", keywords: ["replay failure", "403", "401", "hard coded value"] },
+        { id: "fix", title: "Real run: the correlated script passes", emoji: "", group: "Lesson", keywords: ["regex csrf", "JSON token", "Bearer header", "Cookie Manager", "cartId", "orderId"] },
+        { id: "cfg", title: "The config pieces in detail", emoji: "", group: "Lesson", keywords: ["HTTP Cookie Manager", "clear each iteration", "HTTP Header Manager", "Authorization Bearer", "token expiry"] },
+        { id: "pro", title: "Harder cases", emoji: "", group: "Lesson", keywords: ["header extraction", "urldecode", "JSR223 PreProcessor", "ViewState", "OAuth", "setUp thread group"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-d2", title: "Scripting and other protocols", emoji: "2", step: 2, part: "data", level: "Data and scripting", blurb: "Script with Groovy, test REST APIs with JSON and auth, and test a database with JDBC.", topics: [
+      { id: "jm-groovy", title: "Groovy scripting with JSR223", emoji: "2.1", page: "content/jmeter/jm-groovy.html",
+        summary: "Add small, fast Groovy scripts where built in elements are not enough.",
+        keywords: ["Groovy", "JSR223", "vars", "props", "JsonSlurper"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why JMeter needs a little code", emoji: "", group: "Lesson", keywords: ["JSR223", "Groovy", "BeanShell", "script", "compiled"] },
+        { id: "objects", title: "The ready made objects in every script", emoji: "", group: "Lesson", keywords: ["vars", "props", "log", "ctx", "prev", "sampler", "args", "SampleResult", "AssertionResult"] },
+        { id: "real", title: "A real run: Groovy in every place", emoji: "", group: "Lesson", keywords: ["JsonSlurper", "setUp thread group", "setIgnore", "__groovy", "JSR223 Assertion", "Parameters"] },
+        { id: "cache", title: "Fast scripts: cache and no ${} inside", emoji: "", group: "Lesson", keywords: ["Cache compiled script", "inline variables", "compile cost", "jsr223.compiled_scripts_cache_size", "groovy.use.classvalue"] },
+        { id: "recipes", title: "Handy Groovy recipes", emoji: "", group: "Lesson", keywords: ["recipes", "JsonOutput", "Base64", "setStopThread", "closure", "Elvis operator"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-api", title: "REST API testing with JSON", emoji: "2.2", page: "content/jmeter/jm-api.html",
+        summary: "Test REST APIs with every method, login type and JSON check, then put them under load.",
+        keywords: ["REST API", "JSON Assertion", "bearer token", "Basic auth", "negative test"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What a REST API is", emoji: "", group: "Lesson", keywords: ["REST", "API", "GET", "POST", "PUT", "PATCH", "DELETE", "status code", "idempotent"] },
+        { id: "build", title: "Build an API request in JMeter", emoji: "", group: "Lesson", keywords: ["Body Data", "Content-Type", "HTTP Header Manager", "Import from cURL", "query parameters"] },
+        { id: "auth", title: "Logins for APIs: bearer, Basic and API keys", emoji: "", group: "Lesson", keywords: ["bearer token", "Basic auth", "HTTP Authorization Manager", "pre-emptive", "API key", "OAuth"] },
+        { id: "real", title: "A real run: a full API test", emoji: "", group: "Lesson", keywords: ["negative test", "Ignore Status", "JSON Assertion", "end to end API test"] },
+        { id: "assert", title: "Checking JSON answers well", emoji: "", group: "Lesson", keywords: ["JSON Assertion", "expected value", "Ignore Status", "indefinite path", "negative test"] },
+        { id: "load", title: "From one call to load: an API mix", emoji: "", group: "Lesson", keywords: ["API load", "Once Only Controller", "__threadNum", "__Random", "rate limit", "429"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-jdbc", title: "Database testing with JDBC", emoji: "2.3", page: "content/jmeter/jm-jdbc.html",
+        summary: "Load and check a database directly with JDBC, from driver install to pool tuning.",
+        keywords: ["JDBC", "database", "Prepared Statement", "connection pool", "H2"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why test a database directly", emoji: "", group: "Lesson", keywords: ["JDBC", "database testing", "slow query", "index", "test data"] },
+        { id: "setup", title: "Set up the driver and the connection", emoji: "", group: "Lesson", keywords: ["JDBC driver", "lib folder", "JDBC Connection Configuration", "pool name", "Max Number of Connections", "H2", "driver class", "database URL"] },
+        { id: "request", title: "The JDBC Request in detail", emoji: "", group: "Lesson", keywords: ["JDBC Request", "Prepared Statement", "Parameter values", "Parameter types", "Variable Names", "Result Variable Name", "Commit", "Rollback"] },
+        { id: "real", title: "A real run: a database test in JMeter", emoji: "", group: "Lesson", keywords: ["real run", "H2 in memory", "setUp data", "rollback", "tearDown check"] },
+        { id: "pool", title: "Connection pools and what the numbers mean", emoji: "", group: "Lesson", keywords: ["connection pool", "pool exhausted", "latency", "Preinit Pool", "index", "query plan"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-data-build ===== */
+
+/* ===== jm-run-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmRunModules() {
+  return [
+    { id: "jm-r1", title: "Run from the command line", emoji: "1", step: 1, part: "run", level: "Running at scale", blurb: "Run tests without the GUI, read the live summary, and turn results into the HTML dashboard.", topics: [
+      { id: "jm-cli", title: "Command line runs (CLI mode)", emoji: "1.1", page: "content/jmeter/jm-cli.html",
+        summary: "Run every load test from the command line with properties, live summaries and a clean stop.",
+        keywords: ["CLI mode", "non GUI", "command line flags", "summariser", "HEAP"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why real tests run without the GUI", emoji: "", group: "Lesson", keywords: ["CLI mode", "non GUI", "-n", "best practices", "jmeter.bat", "jmeter.sh"] },
+        { id: "flags", title: "Every flag you will use", emoji: "", group: "Lesson", keywords: ["-t", "-l", "-j", "-J", "-G", "-D", "-q", "-f", "-e", "-o", "-g", "properties"] },
+        { id: "real", title: "A real run: watch the summary lines", emoji: "", group: "Lesson", keywords: ["summariser", "summary +", "summary =", "Active Started Finished", "summariser.interval"] },
+        { id: "stop", title: "Stop a running test, and exit codes", emoji: "", group: "Lesson", keywords: ["shutdown.sh", "stoptest.sh", "port 4445", "exit code", "graceful stop"] },
+        { id: "jvm", title: "Memory and Java settings for big runs", emoji: "", group: "Lesson", keywords: ["HEAP", "Xmx", "JVM_ARGS", "setenv.sh", "setenv.bat", "OutOfMemoryError"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-report", title: "The HTML dashboard report", emoji: "1.2", page: "content/jmeter/jm-report.html",
+        summary: "Turn a results file into the shareable HTML dashboard and read it like a pro.",
+        keywords: ["HTML dashboard", "APDEX", "percentile", "statistics", "granularity"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "One command, a full report", emoji: "", group: "Lesson", keywords: ["HTML dashboard", "report", "-e -o", "-g", "Generate HTML report"] },
+        { id: "apdex", title: "APDEX and the summary", emoji: "", group: "Lesson", keywords: ["APDEX", "satisfied", "tolerating", "frustrated", "T threshold", "F threshold"] },
+        { id: "stats", title: "The statistics table, column by column", emoji: "", group: "Lesson", keywords: ["statistics table", "percentile", "90th", "95th", "99th", "median", "error percent", "throughput"] },
+        { id: "charts", title: "Charts over time", emoji: "", group: "Lesson", keywords: ["Response Times Over Time", "Active Threads Over Time", "Transactions per second", "granularity", "Response Codes per second"] },
+        { id: "custom", title: "Shape the report for your team", emoji: "", group: "Lesson", keywords: ["reportgenerator.properties", "user.properties", "report_title", "series_filter", "start_date", "-g"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-r2", title: "Scale and automate", emoji: "2", step: 2, part: "run", level: "Running at scale", blurb: "Spread load over many machines, watch tests live, and run them in pipelines.", topics: [
+      { id: "jm-distributed", title: "Distributed testing", emoji: "2.1", page: "content/jmeter/jm-distributed.html",
+        summary: "Run one plan on many load machines and get one set of results.",
+        keywords: ["distributed testing", "jmeter-server", "remote_hosts", "RMI", "StrippedBatch"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "When one machine is not enough", emoji: "", group: "Lesson", keywords: ["distributed testing", "remote testing", "controller", "jmeter-server", "load generator", "total users"] },
+        { id: "setup", title: "Set up the servers, step by step", emoji: "", group: "Lesson", keywords: ["jmeter-server", "remote_hosts", "server_port", "server.rmi.localport", "client.rmi.localport", "RMI SSL", "create-rmi-keystore", "firewall"] },
+        { id: "real", title: "A real run: two servers on one machine", emoji: "", group: "Lesson", keywords: ["real distributed run", "-R", "-G", "-X", "SERVER_PORT", "thread names"] },
+        { id: "modes", title: "How results come back: sender modes", emoji: "", group: "Lesson", keywords: ["mode", "StrippedBatch", "Standard", "Statistical", "Asynch", "num_sample_threshold", "time_threshold"] },
+        { id: "alt", title: "Pitfalls, and the simpler alternative", emoji: "", group: "Lesson", keywords: ["independent CLI runs", "merge results", "java.rmi.server.hostname", "pitfalls", "connection refused"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-monitor", title: "Live monitoring with InfluxDB and Grafana", emoji: "2.2", page: "content/jmeter/jm-monitor.html",
+        summary: "Watch a test live on a Grafana dashboard fed by the Backend Listener.",
+        keywords: ["Backend Listener", "InfluxDB", "Grafana", "live monitoring", "line protocol"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why watch a test while it runs", emoji: "", group: "Lesson", keywords: ["live monitoring", "Backend Listener", "InfluxDB", "Grafana", "time series"] },
+        { id: "setup", title: "Set up InfluxDB and Grafana, step by step", emoji: "", group: "Lesson", keywords: ["Docker", "InfluxDB 1.8", "CREATE DATABASE jmeter", "Grafana", "dashboard 5496", "data source", "InfluxDB 2 token", "Backend Listener parameters"] },
+        { id: "real", title: "A real run: what JMeter sends", emoji: "", group: "Lesson", keywords: ["line protocol", "statut", "events annotation", "influx_catch.py", "send_interval"] },
+        { id: "server", title: "Watch the servers too", emoji: "", group: "Lesson", keywords: ["server monitoring", "CPU", "garbage collection", "Prometheus", "node exporter", "load generator health", "InfluxDBRawBackendListenerClient"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-ci", title: "JMeter in CI/CD pipelines", emoji: "2.3", page: "content/jmeter/jm-ci.html",
+        summary: "Run JMeter on every change and fail the build when performance goals break.",
+        keywords: ["CI/CD", "GitHub Actions", "Jenkins", "Docker", "performance gate"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why run load tests in a pipeline", emoji: "", group: "Lesson", keywords: ["CI/CD", "pipeline", "shift left", "performance gate", "exit code"] },
+        { id: "gate", title: "The performance gate", emoji: "", group: "Lesson", keywords: ["perf_gate.py", "statistics.json", "errorPct", "pct2ResTime", "goals", "exit code 1"] },
+        { id: "github", title: "GitHub Actions, step by step", emoji: "", group: "Lesson", keywords: ["GitHub Actions", "workflow", "setup-java", "sha512", "upload-artifact", "if always"] },
+        { id: "jenkins", title: "Jenkins, Docker and Maven", emoji: "", group: "Lesson", keywords: ["Jenkins", "Jenkinsfile", "HTML Publisher", "Docker", "Dockerfile", "jmeter-maven-plugin", "GitLab CI"] },
+        { id: "trend", title: "Track the trend, not one run", emoji: "", group: "Lesson", keywords: ["trend", "regression", "baseline", "nightly", "compare runs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-run-build ===== */
+
+/* ===== jm-pro-build: Performance Testing with JMeter chapters. Generated by tools/jmeter-build/build.py, edit the topic files instead. ===== */
+function jmProModules() {
+  return [
+    { id: "jm-p1", title: "Analyse results and find bottlenecks", emoji: "1", step: 1, part: "pro", level: "Analysis and pro skills", blurb: "Read results like an expert, find the knee, check numbers with queueing laws, and hunt the bottleneck.", topics: [
+      { id: "jm-analysis", title: "Analysing results and finding bottlenecks", emoji: "1.1", page: "content/jmeter/jm-analysis.html",
+        summary: "Turn raw results into a verdict, a knee, a bottleneck and clear advice.",
+        keywords: ["knee", "Little's Law", "bottleneck", "baseline", "percentiles"],
+        minutes: 40, counts: {"lessons": 9, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "numbers", title: "The four numbers that tell the story", emoji: "", group: "Lesson", keywords: ["throughput", "response time", "percentile", "error rate", "active threads"] },
+        { id: "knee", title: "Find the knee: when more users stop helping", emoji: "", group: "Lesson", keywords: ["knee", "saturation point", "capacity", "queue"] },
+        { id: "real", title: "A real knee on Brainy Shop", emoji: "", group: "Lesson", keywords: ["knee", "real run", "--workers", "--work-ms", "capacity"] },
+        { id: "laws", title: "Two laws that check your results", emoji: "", group: "Lesson", keywords: ["Little's Law", "Utilization Law", "think time", "service time"] },
+        { id: "bottleneck", title: "Where is the bottleneck", emoji: "", group: "Lesson", keywords: ["bottleneck", "CPU", "garbage collection", "connection pool", "Ticketmaster", "APM"] },
+        { id: "compare", title: "Compare a run with the baseline", emoji: "", group: "Lesson", keywords: ["baseline", "comparison", "regression", "noise"] },
+        { id: "report", title: "Write the findings so people act", emoji: "", group: "Lesson", keywords: ["report", "verdict", "findings", "stakeholders"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-p2", title: "Model a realistic workload", emoji: "2", step: 2, part: "pro", level: "Analysis and pro skills", blurb: "Turn business numbers and logs into users, pacing, mix and load shape, in closed and open models.", topics: [
+      { id: "jm-workload", title: "Workload models: users, mix, pacing and arrivals", emoji: "2.1", page: "content/jmeter/jm-workload.html",
+        summary: "Build a workload model from real usage and drive it with the right kind of thread group.",
+        keywords: ["workload model", "pacing", "open model", "coordinated omission", "mix"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "A test is only as good as its workload", emoji: "", group: "Lesson", keywords: ["workload model", "access log", "analytics", "transaction mix", "peak hour"] },
+        { id: "calc", title: "From business numbers to threads", emoji: "", group: "Lesson", keywords: ["Little's Law", "pacing", "think time", "threads", "orders per hour"] },
+        { id: "closed", title: "Closed model: users wait for answers", emoji: "", group: "Lesson", keywords: ["closed model", "coordinated omission", "thread group", "fixed users"] },
+        { id: "open", title: "Open model: arrivals do not wait", emoji: "", group: "Lesson", keywords: ["open model", "Open Model Thread Group", "arrival rate", "rate()", "random_arrivals"] },
+        { id: "mix", title: "Make the mix: who does what", emoji: "", group: "Lesson", keywords: ["Throughput Controller", "percent executions", "mix", "journey"] },
+        { id: "shapes", title: "Shapes of load over time", emoji: "", group: "Lesson", keywords: ["load test", "stress test", "spike test", "soak test", "schedule"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-p3", title: "Tune the load generator", emoji: "3", step: 3, part: "pro", level: "Analysis and pro skills", blurb: "Keep JMeter itself fast and honest: lean plans, results, Java memory, the operating system and threads per machine.", topics: [
+      { id: "jm-tuning", title: "Tuning JMeter: lean plans, memory, OS limits", emoji: "3.1", page: "content/jmeter/jm-tuning.html",
+        summary: "Make one JMeter machine produce honest load, and know how many threads it can drive.",
+        keywords: ["tuning", "best practices", "HEAP", "user.properties", "threads per machine"],
+        minutes: 35, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "The load generator can be the bottleneck", emoji: "", group: "Lesson", keywords: ["load generator", "bottleneck", "75 percent", "OutOfMemoryError", "engine health"] },
+        { id: "measured", title: "Real measurements: what costs what", emoji: "", group: "Lesson", keywords: ["CSV", "XML", "response data", "memory per thread", "measurement"] },
+        { id: "lean", title: "A lean plan and lean results", emoji: "", group: "Lesson", keywords: ["best practices", "listeners", "CSV output", "user.properties", "Groovy", "BeanShell", "assertions"] },
+        { id: "jvm", title: "Java memory and garbage collection", emoji: "", group: "Lesson", keywords: ["HEAP", "G1GC", "MaxGCPauseMillis", "heap dump", "VERBOSE_GC", "JVM_ARGS"] },
+        { id: "os", title: "The operating system and the network", emoji: "", group: "Lesson", keywords: ["ulimit", "file handles", "ephemeral ports", "TIME_WAIT", "tcp_tw_reuse", "KeepAlive"] },
+        { id: "scale", title: "How many threads per machine", emoji: "", group: "Lesson", keywords: ["threads per machine", "calibration", "scale out"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-p4", title: "Run JMeter in the cloud", emoji: "4", step: 4, part: "pro", level: "Analysis and pro skills", blurb: "Scale out with engines: your own containers on Kubernetes, Azure Load Testing and Distributed Load Testing on AWS.", topics: [
+      { id: "jm-cloud", title: "JMeter in the cloud: engines, Kubernetes, Azure and AWS", emoji: "4.1", page: "content/jmeter/jm-cloud.html",
+        summary: "Scale a JMeter plan to thousands of users with independent engines in containers or managed services.",
+        keywords: ["cloud", "engines", "Kubernetes", "Azure Load Testing", "AWS"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why run JMeter in the cloud", emoji: "", group: "Lesson", keywords: ["cloud", "Kubernetes", "Azure Load Testing", "AWS", "BlazeMeter", "OctoPerf"] },
+        { id: "engines", title: "Engines: every copy runs the whole plan", emoji: "", group: "Lesson", keywords: ["engine", "engine instances", "threads per engine", "splitAllCSVs", "virtual users"] },
+        { id: "local", title: "Try the engine pattern on your own machine", emoji: "", group: "Lesson", keywords: ["merge results", "jmeter -g", "parallel engines", "one report"] },
+        { id: "k8s", title: "Your own engines on Kubernetes", emoji: "", group: "Lesson", keywords: ["Kubernetes", "Indexed Job", "JOB_COMPLETION_INDEX", "ConfigMap", "PersistentVolumeClaim"] },
+        { id: "azure", title: "Azure Load Testing step by step", emoji: "", group: "Lesson", keywords: ["Azure Load Testing", "engineInstances", "failureCriteria", "autoStop", "AzureLoadTest@1", "config.yaml"] },
+        { id: "aws", title: "Distributed Load Testing on AWS", emoji: "", group: "Lesson", keywords: ["AWS", "Fargate", "ECS", "Taurus", "Step Functions", "task count", "concurrency"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "jm-p5", title: "Grow as a performance engineer", emoji: "5", step: 5, part: "pro", level: "Analysis and pro skills", blurb: "Choose tools wisely, run a full project, review plans like a senior, build a portfolio and prepare for interviews.", topics: [
+      { id: "jm-careers", title: "Tools, projects and careers in performance testing", emoji: "5.1", page: "content/jmeter/jm-careers.html",
+        summary: "Pick the right tool, run a full project, review plans like a senior, and grow your career.",
+        keywords: ["tools comparison", "project", "plan review", "career", "interview"],
+        minutes: 30, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where JMeter came from and where it stands", emoji: "", group: "Lesson", keywords: ["history", "Stefano Mazzocchi", "Apache License", "k6", "Gatling", "Locust", "LoadRunner"] },
+        { id: "project", title: "A whole project, phase by phase", emoji: "", group: "Lesson", keywords: ["project", "phases", "deliverables", "goals", "environment"] },
+        { id: "review", title: "Review a plan like a senior engineer", emoji: "", group: "Lesson", keywords: ["review", "lint", "jmx XML", "Git", "best practices"] },
+        { id: "roles", title: "Jobs and how to grow", emoji: "", group: "Lesson", keywords: ["career", "performance engineer", "SRE", "portfolio", "roles"] },
+        { id: "interview", title: "Get ready for interviews", emoji: "", group: "Lesson", keywords: ["interview", "questions", "answers", "story"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of jm-pro-build ===== */
 
 /* ===== rs-found-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
 function rsFoundModules() {

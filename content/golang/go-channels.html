@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channels · Go Programming</title>
+<meta name="description" content="Go channels, chan, send, receive, unbuffered, buffered channel, close, range over channel, comma ok, directional channels, deadlock, nil channel, send on closed channel, pipeline, share memory by communicating">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=conc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=conc" target="_top">Go Programming</a><span>›</span><span>Concurrency</span><span>›</span><span>Step 1: Goroutines and channels</span><span>›</span><span>Channels</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 3 · Intermediate</div>
+    <h1>Channels</h1>
+    <p class="lead">Pass values safely between goroutines: unbuffered and buffered channels, close and range, directions, deadlocks, and building a pipeline.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-channels" data-topic="cheatsheet" data-h="go-channels">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Channels: pipes between goroutines</span></a></li><li><a href="#buffer" data-l="buffer"><span class="n">2</span><span class="t">Buffered channels, close and range</span></a></li><li><a href="#deadlock" data-l="deadlock"><span class="n">3</span><span class="t">Blocking and deadlock</span></a></li><li><a href="#pipe" data-l="pipe"><span class="n">4</span><span class="t">A small pipeline</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Channels: pipes between goroutines</h2>
+<div class="vt-talk" hidden>A channel is a pipe that carries values of one type from one goroutine to another. One side sends with an arrow pointing into the channel, the other receives with an arrow pointing out. An unbuffered channel is like handing a parcel to a person in front of you: the sender waits until someone takes it. Go has a famous saying for this: do not communicate by sharing memory, share memory by communicating.</div>
+<div class="go-run" data-k="pingpong"><div class="pl-h"><span>pingpong.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func greet(names chan string, done chan bool) {</span>
+<span class="ln">	for i := 0; i &lt; 2; i++ {</span>
+<span class="ln">		name := &lt;-names</span>
+<span class="ln">		fmt.Println(&quot;Hello,&quot;, name)</span>
+<span class="ln">	}</span>
+<span class="ln">	done &lt;- true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	names := make(chan string)</span>
+<span class="ln">	done := make(chan bool)</span>
+<span class="ln">	go greet(names, done)</span>
+<span class="ln">	names &lt;- &quot;Asha&quot;</span>
+<span class="ln">	names &lt;- &quot;Ravi&quot;</span>
+<span class="ln">	&lt;-done</span>
+<span class="ln">	fmt.Println(&quot;greeter finished&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 7</b> Receive: wait until a name arrives.</li><li><b>Line 10</b> Send true to say the work is finished.</li><li><b>Line 14</b> make(chan string) makes an unbuffered channel.</li><li><b>Line 17</b> This send waits until greet is ready to receive.</li><li><b>Line 19</b> Receive and throw the value away. main waits here for greet.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Hello, Asha
+Hello, Ravi
+greeter finished</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;done&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;names&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;done&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:12,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:5,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;greet&quot;,&quot;line&quot;:5,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:41,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;done&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;names&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;Hello, Asha\nHello, Ravi\ngreeter finished\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-channels/pingpong.go" download>Download pingpong.go</a><span>Run it with <code>go run pingpong.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ch := make(chan int)</code></td><td>Unbuffered channel</td></tr><tr><td><code>ch := make(chan int, 10)</code></td><td>Buffered, holds up to 10 values</td></tr><tr><td><code>ch &lt;- v</code></td><td>Send v</td></tr><tr><td><code>v := &lt;-ch</code></td><td>Receive</td></tr><tr><td><code>v, ok := &lt;-ch</code></td><td>ok is false when the channel is closed and empty</td></tr><tr><td><code>close(ch)</code></td><td>No more values will be sent</td></tr><tr><td><code>len(ch)</code>, <code>cap(ch)</code></td><td>Values waiting, buffer size</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="buffer" data-l="buffer" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Buffered channels, close and range</h2>
+<div class="vt-talk" hidden>A buffered channel has a small waiting area, like a tray of plates between a cook and a waiter. The cook can put plates on the tray without waiting, until the tray is full. The waiter takes from the front. When the sender has nothing more to send, it closes the channel, and a for range loop over the channel ends by itself once it has taken every value. Type your own sends and receives in the animation to see who waits.</div>
+<div class="cvz" data-viz="gochan"></div>
+<div class="go-run" data-k="produce"><div class="pl-h"><span>produce.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func produce(n int, out chan&lt;- int) {</span>
+<span class="ln">	for i := 1; i &lt;= n; i++ {</span>
+<span class="ln">		out &lt;- i * 10</span>
+<span class="ln">	}</span>
+<span class="ln">	close(out)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	plates := make(chan int, 3)</span>
+<span class="ln">	go produce(5, plates)</span>
+<span class="ln">	total := 0</span>
+<span class="ln">	for p := range plates {</span>
+<span class="ln">		total += p</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;total:&quot;, total)</span>
+<span class="ln"></span>
+<span class="ln">	v, ok := &lt;-plates</span>
+<span class="ln">	fmt.Println(v, ok)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> chan<- int is a send only channel: produce cannot receive from it.</li><li><b>Line 7</b> Sends do not wait while the buffer of 3 has room.</li><li><b>Line 9</b> The sender closes. Never close from the receiving side.</li><li><b>Line 16</b> range keeps receiving until the channel is closed and empty.</li><li><b>Line 21</b> A closed, empty channel gives the zero value and ok = false at once.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>total: 150
+0 false</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;plates&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;0&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (1/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (1/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (1/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (2/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (2/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (2/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (3/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (3/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (3/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;10&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (3/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;10&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (3/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;10&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;20&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (3/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;10&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;20&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (3/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;30&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;30&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (2/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;30&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;30&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (2/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;60&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;40&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (1/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;60&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;40&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (1/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;100&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;100&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:5,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;produce&quot;,&quot;line&quot;:5,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/3)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:19,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:19,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;p&quot;,&quot;50&quot;,&quot;&quot;],[&quot;plates&quot;,&quot;chan (0/3)&quot;,&quot;&quot;],[&quot;total&quot;,&quot;150&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;total: 150\n0 false\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-channels/produce.go" download>Download produce.go</a><span>Run it with <code>go run produce.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Only the sender should close a channel, and only once. Sending on a closed channel or closing it twice panics. You do not have to close a channel at all unless a receiver needs to know there is no more data.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="deadlock" data-l="deadlock" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Blocking and deadlock</h2>
+<div class="vt-talk" hidden>Channels block. That is their power, because it lets goroutines wait for each other without busy loops. But if every goroutine is waiting and nobody can move, Go notices and stops the program with all goroutines are asleep, deadlock. The classic beginner case is sending on an unbuffered channel in main with no other goroutine to receive. The program below shows exactly what Go prints.</div>
+<div class="go-run" data-k="deadlock"><div class="pl-h"><span>deadlock.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ch := make(chan int)</span>
+<span class="ln">	fmt.Println(&quot;about to send&quot;)</span>
+<span class="ln">	ch &lt;- 1</span>
+<span class="ln">	fmt.Println(&quot;never printed&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 6</b> Unbuffered: a send needs a receiver at the same moment.</li><li><b>Line 8</b> No other goroutine exists to receive, so main blocks forever.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>about to send
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [chan send]:
+main.main()
+	main.go:8 +0x76
+exit status 2</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner ends it differently. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-channels/deadlock.go" download>Download deadlock.go</a><span>Run it with <code>go run deadlock.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Operation</th><th>nil channel</th><th>closed channel</th><th>open channel</th></tr></thead><tbody><tr><td>send</td><td>blocks forever</td><td>panics</td><td>blocks until room or a receiver</td></tr><tr><td>receive</td><td>blocks forever</td><td>zero value, ok false (after the buffer is empty)</td><td>blocks until a value</td></tr><tr><td>close</td><td>panics</td><td>panics</td><td>works</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: the deadlock detector only sees total deadlock</summary><div class="deep-b"><p>Go reports deadlock only when every goroutine is blocked. If one goroutine is stuck but others (say an HTTP server) keep running, nothing is reported. That is a goroutine leak, and you find it with tests, profiles (the goroutine and goroutineleak profiles), or a timeout with select.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pipe" data-l="pipe" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>A small pipeline</h2>
+<div class="vt-talk" hidden>Channels let you build a pipeline, like an assembly line in a factory. One goroutine makes numbers, the next squares them, the last adds them up. Each stage only knows its input channel and its output channel. Stages run at the same time, so while one number is being squared, the next is already being made. Directional channel types in the function signatures make the flow clear and stop mistakes at compile time.</div>
+<div class="go-run" data-k="pipeline"><div class="pl-h"><span>pipeline.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func gen(nums ...int) &lt;-chan int {</span>
+<span class="ln">	out := make(chan int)</span>
+<span class="ln">	go func(out chan&lt;- int) {</span>
+<span class="ln">		for _, n := range nums {</span>
+<span class="ln">			out &lt;- n</span>
+<span class="ln">		}</span>
+<span class="ln">		close(out)</span>
+<span class="ln">	}(out)</span>
+<span class="ln">	return out</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func square(in &lt;-chan int) &lt;-chan int {</span>
+<span class="ln">	out := make(chan int)</span>
+<span class="ln">	go func(out chan&lt;- int) {</span>
+<span class="ln">		for n := range in {</span>
+<span class="ln">			out &lt;- n * n</span>
+<span class="ln">		}</span>
+<span class="ln">		close(out)</span>
+<span class="ln">	}(out)</span>
+<span class="ln">	return out</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	sum := 0</span>
+<span class="ln">	for v := range square(gen(1, 2, 3, 4)) {</span>
+<span class="ln">		sum += v</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;sum of squares:&quot;, sum)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> Each stage returns a receive only channel.</li><li><b>Line 7</b> The stage runs in its own goroutine and closes its output when done.</li><li><b>Line 16</b> square reads from in until it is closed.</li><li><b>Line 28</b> Stages connected like pipes: gen, then square, then the sum loop.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>sum of squares: 30</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;nums&quot;,&quot;[1 2 3 4]&quot;,&quot;&quot;],[&quot;out&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;nums&quot;,&quot;[1 2 3 4]&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;nums&quot;,&quot;[1 2 3 4]&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;in&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;out&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;in&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;in&quot;,&quot;chan (0/0)&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;1&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;sum&quot;,&quot;1&quot;,&quot;&quot;],[&quot;v&quot;,&quot;4&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;5&quot;,&quot;&quot;],[&quot;v&quot;,&quot;4&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;sum&quot;,&quot;5&quot;,&quot;&quot;],[&quot;v&quot;,&quot;9&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;14&quot;,&quot;&quot;],[&quot;v&quot;,&quot;9&quot;,&quot;&quot;]]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;gen&quot;,&quot;line&quot;:13,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;square&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;sum&quot;,&quot;14&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:19,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:19,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;sum of squares: 30\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-channels/pipeline.go" download>Download pipeline.go</a><span>Run it with <code>go run pipeline.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Send and receive on a channel between two goroutines.</p></div><div class="ld-p" data-ld="college" hidden><p>Buffered channels, close and range, directional types, comma ok.</p></div><div class="ld-p" data-ld="masters" hidden><p>Deadlocks, nil channel tricks, pipelines, who owns closing, avoiding leaks.</p></div><div class="ld-p" data-ld="research" hidden><p>Inside runtime/chan.go: the ring buffer, sendq and recvq, direct hand off, and the cost of a channel against a mutex.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Pass values between goroutines.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build pipelines.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design channel ownership.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Send the even numbers</b></div><div class="go-task-t"><p>Start a goroutine that sends the even numbers from 2 to 10 on a channel and closes it. main ranges over the channel and prints the sum, <code>30</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>30</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ch := make(chan int)</span>
+<span class="ln">	sum := 0</span>
+<span class="ln">	_ = ch</span>
+<span class="ln">	fmt.Println(sum)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> A sender goroutine that closes, and a range loop in main.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func evens(out chan&lt;- int) {</span>
+<span class="ln">	for i := 2; i &lt;= 10; i += 2 {</span>
+<span class="ln">		out &lt;- i</span>
+<span class="ln">	}</span>
+<span class="ln">	close(out)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ch := make(chan int)</span>
+<span class="ln">	go evens(ch)</span>
+<span class="ln">	sum := 0</span>
+<span class="ln">	for v := range ch {</span>
+<span class="ln">		sum += v</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(sum)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Channels</b> carry values between goroutines: ch &lt;- v to send, v := &lt;-ch to receive.</li><li><b>Unbuffered</b> channels hand over directly. <b>Buffered</b> ones hold up to cap values.</li><li><b>close</b> is done by the sender. range stops when the channel is closed and empty.</li><li><b>Blocking</b> is normal. If every goroutine blocks, Go reports a deadlock.</li><li><b>Pipelines</b> chain stages with directional channels.</li></ol><p class="rc-next"><b>Next:</b> Concurrency 1.3: select and timeouts.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-goroutines.html" data-topic="go-goroutines"><small>Previous topic</small><b>Goroutines</b></a><a class="next" href="./go-select.html" data-topic="go-select"><small>Next topic</small><b>select</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-channels", "topic": "go-channels", "subject": "golang", "title": "Channels", "codes": {}, "quiz": [{"lv": "e", "q": "How do you send 5 on ch?", "o": ["ch -> 5", "ch <- 5", "send(ch, 5)", "5 <- ch"], "a": 1, "hint": "Arrow into the channel.", "why": "ch <- 5."}, {"lv": "e", "q": "What does make(chan int, 3) make?", "o": ["3 channels", "A channel that buffers up to 3 ints", "A slice", "A map"], "a": 1, "hint": "Buffer.", "why": "Capacity 3."}, {"lv": "e", "q": "Who should close a channel?", "o": ["The receiver", "The sender", "Anyone", "The runtime"], "a": 1, "hint": "Sender.", "why": "Only the side that knows no more values will come."}, {"lv": "e", "q": "When does for v := range ch stop?", "o": ["Never", "When ch is closed and empty", "After 10 values", "When ch is nil"], "a": 1, "hint": "Closed.", "why": "Range ends after the last value of a closed channel."}, {"lv": "m", "q": "Sending on an unbuffered channel with no receiver in a program with only main?", "o": ["Works", "fatal error: all goroutines are asleep - deadlock!", "Value is lost", "Compile error"], "a": 1, "hint": "Nobody to take it.", "why": "The runtime detects total deadlock."}, {"lv": "m", "q": "What does v, ok := <-ch give on a closed, empty channel?", "o": ["panic", "0 and false", "blocks", "last value and true"], "a": 1, "hint": "Zero and false.", "why": "Closed channels never block receivers."}, {"lv": "m", "q": "What does chan<- int mean?", "o": ["Receive only", "Send only", "Buffered", "Closed"], "a": 1, "hint": "Arrow into chan.", "why": "The function can only send."}, {"lv": "m", "q": "What happens on send to a closed channel?", "o": ["Nothing", "panic: send on closed channel", "Blocks", "Reopens it"], "a": 1, "hint": "Panic.", "why": "Never send after close."}, {"lv": "h", "q": "What does a receive on a nil channel do?", "o": ["Returns zero", "Blocks forever", "Panics", "Returns false"], "a": 1, "hint": "nil blocks.", "why": "Useful in select to switch a case off."}, {"lv": "h", "q": "A goroutine waits forever on a channel but other goroutines run. Does Go report deadlock?", "o": ["Yes", "No, it is a leak that only tests or profiles show", "Only with -race", "Only on Linux"], "a": 1, "hint": "Partial deadlock.", "why": "Detection needs every goroutine blocked."}, {"lv": "x", "q": "Interview: what does \"share memory by communicating\" mean?", "o": ["Use global variables", "Pass ownership of data through channels instead of letting goroutines touch shared data under locks", "Use shared memory segments", "Never use mutexes"], "a": 1, "hint": "Ownership.", "why": "Channels move data, so only one goroutine owns it at a time."}], "calc": [{"lv": "e", "q": "produce(5) sends 10, 20, 30, 40, 50. What total does main print?", "ans": "150", "hint": "Add.", "steps": ["10 + 20 + 30 = 60.", "+ 40 + 50.", "<span class=\"eq\">150<\/span>"]}, {"lv": "e", "q": "Sum of squares of 1 to 4 from the pipeline?", "ans": "30", "hint": "1 + 4 + 9 + 16.", "steps": ["1 + 4 = 5.", "5 + 9 = 14.", "<span class=\"eq\">14 + 16 = 30<\/span>"]}, {"lv": "m", "q": "Capacity 3. A sender sends 5 values while nobody receives. How many sends finish before it blocks?", "ans": "3", "hint": "Buffer size.", "steps": ["3 fit in the buffer.", "The 4th waits.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "Unbuffered channel, same 5 sends, nobody receives. How many finish?", "ans": "0", "hint": "No buffer.", "steps": ["Each send needs a receiver.", "None is there.", "<span class=\"eq\">0<\/span>"]}, {"lv": "h", "q": "Capacity 2, operations s1 s2 s3 r r. How many goroutines are still blocked at the end?", "ans": "0", "hint": "Walk it.", "steps": ["s1, s2 fill the buffer. s3 waits.", "r takes 1, s3 moves in. r takes 2.", "<span class=\"eq\">nobody waits<\/span>"]}, {"lv": "h", "q": "A pipeline of 3 stages each takes 1 ms per item. About how long for 100 items when stages overlap?", "ans": "102", "hint": "Fill time plus one per item.", "steps": ["First item needs 3 ms to pass all stages.", "Then one item leaves every 1 ms.", "<span class=\"eq\">3 + 99 = 102 ms<\/span>"]}], "assign": [], "must": [["Basics", "make(chan T) or make(chan T, n). ch <- v, v := <-ch, v, ok := <-ch."], ["Close and range", "Only the sender closes, once. range ends when closed and empty. Closing is optional."], ["Blocking rules", "Unbuffered hands over directly. nil channels block forever. Send on closed panics."], ["Direction", "chan<- T send only, <-chan T receive only. Use them in function signatures."], ["Deadlock", "All goroutines asleep is fatal. A partial deadlock is a leak, found with tests and profiles."]], "summary": "<p>Channels pass values and ownership between goroutines. Close from the sender, range on the receiver, and design every flow so nobody waits forever.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

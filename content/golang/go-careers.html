@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interviews, careers and what next · Go Programming</title>
+<meta name="description" content="Go careers jobs, companies using Go, Docker Kubernetes Terraform written in Go, Go interview questions defer order slice aliasing nil map nil interface, rate limiter token bucket, system design, portfolio projects, learning path">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 2: Writing great Go</span><span>›</span><span>Careers</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Expert</div>
+    <h1>Interviews, careers and what next</h1>
+    <p class="lead">See where Go is used and which roles need it, practise the classic predict the output interview questions, write a rate limiter like in coding rounds, and plan your next steps.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-careers" data-topic="cheatsheet" data-h="go-careers">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#where" data-l="where"><span class="n">1</span><span class="t">Where Go is used</span></a></li><li><a href="#gotchas" data-l="gotchas"><span class="n">2</span><span class="t">Classic interview questions with code</span></a></li><li><a href="#coding" data-l="coding"><span class="n">3</span><span class="t">Coding rounds and system design</span></a></li><li><a href="#path" data-l="path"><span class="n">4</span><span class="t">Your learning path from here</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Where Go is used</h2>
+<div class="vt-talk" hidden>Go was created at Google to build large, reliable network services with big teams. Today the software that runs the cloud is full of it. When you deploy an app with Docker, schedule it on Kubernetes, describe servers with Terraform and watch them with Prometheus and Grafana, you are using Go programs. Companies such as Google, Uber, Cloudflare, PayPal, American Express and Dropbox have published how they use Go on the official Go website. That is why Go skills show up in backend, cloud, platform and reliability job listings.</div>
+<div class="cvz" data-viz="gocareer"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Famous project in Go</th><th>What it does</th></tr></thead><tbody><tr><td>Docker</td><td>Builds and runs containers</td></tr><tr><td>Kubernetes</td><td>Runs containers across many machines</td></tr><tr><td>Terraform</td><td>Creates cloud infrastructure from code</td></tr><tr><td>Prometheus</td><td>Collects metrics and alerts</td></tr><tr><td>Grafana (backend)</td><td>Dashboards for metrics and logs</td></tr><tr><td>etcd</td><td>Reliable key value store used by Kubernetes</td></tr><tr><td>Hugo</td><td>Very fast static website generator</td></tr><tr><td>CockroachDB</td><td>Distributed SQL database</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gotchas" data-l="gotchas" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Classic interview questions with code</h2>
+<div class="vt-talk" hidden>Go interviews often include short programs where you predict the output. They test whether you really understand slices, maps, defer and interfaces. Read each program, guess the output, then step through it line by line to check. Each one maps to a chapter of this subject, so you know where to revise.</div>
+<div class="go-run" data-k="gotchas"><div class="pl-h"><span>Predict the output, then step through it</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type MyErr struct{}</span>
+<span class="ln"></span>
+<span class="ln">func (*MyErr) Error() string { return &quot;my error&quot; }</span>
+<span class="ln"></span>
+<span class="ln">func find(fail bool) error {</span>
+<span class="ln">	var p *MyErr</span>
+<span class="ln">	if fail {</span>
+<span class="ln">		p = &amp;MyErr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return p</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for i := 0; i &lt; 3; i++ {</span>
+<span class="ln">		defer fmt.Print(i, &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	a := []int{1, 2, 3, 4}</span>
+<span class="ln">	b := a[:2]</span>
+<span class="ln">	b = append(b, 99)</span>
+<span class="ln">	fmt.Println(&quot;a:&quot;, a)</span>
+<span class="ln"></span>
+<span class="ln">	var m map[string]int</span>
+<span class="ln">	fmt.Println(&quot;read nil map:&quot;, m[&quot;x&quot;])</span>
+<span class="ln">	func() {</span>
+<span class="ln">		defer func() { fmt.Println(&quot;recovered:&quot;, recover()) }()</span>
+<span class="ln">		m[&quot;x&quot;] = 1</span>
+<span class="ln">	}()</span>
+<span class="ln"></span>
+<span class="ln">	err := find(false)</span>
+<span class="ln">	fmt.Println(&quot;err == nil:&quot;, err == nil)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> A typed nil pointer.</li><li><b>Line 14</b> Returned as an error interface, it carries a type, so it is not nil.</li><li><b>Line 19</b> Defers run last in, first out, at the end of main.</li><li><b>Line 23</b> b shares the backing array of a.</li><li><b>Line 24</b> Capacity remains, so append writes into a[2].</li><li><b>Line 28</b> Reading a nil map is fine and gives zero.</li><li><b>Line 31</b> Writing to a nil map panics.</li><li><b>Line 35</b> The famous nil interface trap: false.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>a: [1 2 99 4]
+read nil map: 0
+recovered: assignment to entry in nil map
+err == nil: false
+2 1 0 </pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-careers/gotchas.go" download>Download gotchas.go</a><span>Run it with <code>go run gotchas.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Answer</th><th>Revise</th></tr></thead><tbody><tr><td>Order of three defers</td><td>Reverse order: 2 1 0</td><td>Functions</td></tr><tr><td>append to a sub slice</td><td>Can overwrite the original array</td><td>Slices</td></tr><tr><td>Write to a nil map</td><td>Panic: assignment to entry in nil map</td><td>Maps</td></tr><tr><td>Typed nil in an interface</td><td>Not equal to nil</td><td>Interfaces and errors</td></tr><tr><td>Loop variable in goroutines</td><td>Since Go 1.22 each iteration has its own variable</td><td>Goroutines</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="coding" data-l="coding" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Coding rounds and system design</h2>
+<div class="vt-talk" hidden>Coding rounds for Go roles usually mix classic problems with concurrency. Be ready to write a worker pool, a rate limiter, a thread safe cache, or code that fans work out and collects results with a timeout. In system design rounds, explain how a Go service would handle load: goroutines per request, connection pools, timeouts and context, graceful shutdown, metrics and profiling. Practise by building small real projects, not only by solving puzzles.</div>
+<div class="go-run" data-k="limiter"><div class="pl-h"><span>A classic interview task: a token bucket rate limiter</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Limiter struct {</span>
+<span class="ln">	tokens chan struct{}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func NewLimiter(burst int, every time.Duration) *Limiter {</span>
+<span class="ln">	l := &amp;Limiter{tokens: make(chan struct{}, burst)}</span>
+<span class="ln">	for range burst {</span>
+<span class="ln">		l.tokens &lt;- struct{}{}</span>
+<span class="ln">	}</span>
+<span class="ln">	go func() {</span>
+<span class="ln">		t := time.NewTicker(every)</span>
+<span class="ln">		defer t.Stop()</span>
+<span class="ln">		for range t.C {</span>
+<span class="ln">			select {</span>
+<span class="ln">			case l.tokens &lt;- struct{}{}:</span>
+<span class="ln">			default:</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}()</span>
+<span class="ln">	return l</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (l *Limiter) Allow() bool {</span>
+<span class="ln">	select {</span>
+<span class="ln">	case &lt;-l.tokens:</span>
+<span class="ln">		return true</span>
+<span class="ln">	default:</span>
+<span class="ln">		return false</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	l := NewLimiter(3, 50*time.Millisecond)</span>
+<span class="ln">	for i := 1; i &lt;= 5; i++ {</span>
+<span class="ln">		fmt.Println(&quot;request&quot;, i, &quot;allowed:&quot;, l.Allow())</span>
+<span class="ln">	}</span>
+<span class="ln">	time.Sleep(60 * time.Millisecond)</span>
+<span class="ln">	fmt.Println(&quot;after a pause:&quot;, l.Allow())</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> A token bucket built from a buffered channel.</li><li><b>Line 13</b> Room for burst tokens.</li><li><b>Line 14</b> Start full.</li><li><b>Line 20</b> Add one token every period.</li><li><b>Line 23</b> If the bucket is full, drop the token.</li><li><b>Line 32</b> Take a token without waiting.</li><li><b>Line 42</b> Three requests fit in the burst, the rest are refused.</li><li><b>Line 45</b> One token came back after 50 ms.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>request 1 allowed: true
+request 2 allowed: true
+request 3 allowed: true
+request 4 allowed: false
+request 5 allowed: false
+after a pause: true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;l&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;burst&quot;,&quot;3&quot;,&quot;&quot;],[&quot;every&quot;,&quot;50ms&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;l&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;t&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;t&quot;,&quot;&amp;{C:0xc0003b4000 initTicker:true}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;t&quot;,&quot;&amp;{C:0xc0003b4000 initTicker:true}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;3&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:72,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;4&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:97,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:42,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:42,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;i&quot;,&quot;5&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;t&quot;,&quot;&amp;{C:0xc0003b4000 initTicker:true}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;t&quot;,&quot;&amp;{C:0xc0003b4000 initTicker:true}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;t&quot;,&quot;&amp;{C:0xc0003b4000 initTicker:true}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;NewLimiter&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Allow&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:122,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:142,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;i&quot;,&quot;6&quot;,&quot;&quot;],[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:142,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:142,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;l&quot;,&quot;&amp;{Xtokens:0xc000026d20}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;request 1 allowed: true\nrequest 2 allowed: true\nrequest 3 allowed: true\nrequest 4 allowed: false\nrequest 5 allowed: false\nafter a pause: true\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-careers/limiter.go" download>Download limiter.go</a><span>Run it with <code>go run limiter.go</code></span></div></div>
+<div class="walk"><div class="walk-h"><span>Projects that impress</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>A REST or gRPC service with a database, tests, Docker and CI.</li><li>A CLI tool released with GoReleaser.</li><li>A concurrent web crawler with limits and context.</li><li>A Kubernetes operator or a Terraform provider.</li><li>A small key value store with a write ahead log.</li><li>A contribution to an open source Go project.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="path" data-l="path" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Your learning path from here</h2>
+<div class="vt-talk" hidden>You now have the whole map, from installing Go to running services in the cloud. Keep the habit of reading real code: the standard library itself is clear and well commented. Follow the Go blog and the release notes twice a year, since a new version arrives every February and August. Join the community through the Go Forum, the Gophers Slack and meetups such as GopherCon. And build things people use, because nothing teaches faster.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Resource</th><th>Why</th></tr></thead><tbody><tr><td>go.dev/doc and Effective Go</td><td>Official guides and style</td></tr><tr><td>go.dev/blog and the release notes</td><td>New features every February and August</td></tr><tr><td>pkg.go.dev</td><td>Docs for every public module</td></tr><tr><td>The standard library source</td><td>Real, readable production code</td></tr><tr><td>Go Forum, Gophers Slack, GopherCon</td><td>Ask questions and meet people</td></tr><tr><td>The Go Code Playground on this site</td><td>Try ideas in seconds</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Finish the Foundations and Data sections, write small programs.</p></div><div class="ld-p" data-ld="college" hidden><p>Build a tested REST service and a CLI, learn goroutines and context well.</p></div><div class="ld-p" data-ld="masters" hidden><p>Ship services with Docker and Kubernetes, profile them, answer design questions.</p></div><div class="ld-p" data-ld="research" hidden><p>Lead Go teams, design platforms, contribute to Go or major Go projects.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Learn the language.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build real services.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead and contribute.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Fix the countdown</b></div><div class="go-task-t"><p>The program should print <code>3 2 1 go</code> on one line using three defers. Change the loop so the defers print in the right order.</p></div><div class="go-want"><b>When it works, it prints</b><pre>3 2 1 go</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	defer fmt.Println(&quot;go&quot;)</span>
+<span class="ln">	for i := 3; i &gt;= 1; i-- {</span>
+<span class="ln">		defer fmt.Print(i, &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Defers run in reverse, so register 1, 2, 3 to get 3, 2, 1. The first defer runs last.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	defer fmt.Println(&quot;go&quot;)</span>
+<span class="ln">	for i := 1; i &lt;= 3; i++ {</span>
+<span class="ln">		defer fmt.Print(i, &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Go runs the cloud</b>: Docker, Kubernetes, Terraform, Prometheus, etcd and more.</li><li><b>Roles</b>: backend, cloud and platform, SRE, developer tools, data streaming.</li><li><b>Interview traps</b>: defer order, slice aliasing, nil maps, typed nil interfaces.</li><li><b>Coding rounds</b>: worker pools, rate limiters, caches, fan out with timeouts.</li><li><b>Keep growing</b>: release notes each February and August, real projects, open source.</li></ol><p class="rc-next"><b>Next:</b> You have finished the Go subject. Try the interview questions page next.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-security.html" data-topic="go-security"><small>Previous topic</small><b>Security</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-careers", "topic": "go-careers", "subject": "golang", "title": "Interviews, careers and what next", "codes": {}, "quiz": [{"lv": "e", "q": "Which of these is written in Go?", "o": ["Linux kernel", "Kubernetes", "Photoshop", "Excel"], "a": 1, "hint": "Kubernetes.", "why": "Also Docker and Terraform."}, {"lv": "e", "q": "Where was Go created?", "o": ["Microsoft", "Google", "Apple", "Meta"], "a": 1, "hint": "Google.", "why": "Announced in 2009."}, {"lv": "e", "q": "How often is a new Go version released?", "o": ["Every month", "Every six months (February and August)", "Every 5 years", "Never"], "a": 1, "hint": "Twice a year.", "why": "Read the release notes."}, {"lv": "e", "q": "Three defers print 0, 1, 2 when registered. Output order?", "o": ["0 1 2", "2 1 0", "Random", "1 2 0"], "a": 1, "hint": "LIFO.", "why": "Last in, first out."}, {"lv": "m", "q": "a := []int{1,2,3,4}, b := a[:2], b = append(b, 99). a?", "o": ["[1 2 3 4]", "[1 2 99 4]", "[1 2 99]", "Panic"], "a": 1, "hint": "Shared array.", "why": "Capacity allowed append in place."}, {"lv": "m", "q": "Reading m[\"x\"] from a nil map?", "o": ["Panic", "0", "Error", "nil"], "a": 1, "hint": "Zero value.", "why": "Writing panics."}, {"lv": "m", "q": "A nil *MyErr returned as error. err == nil?", "o": ["true", "false", "Compile error", "Panic"], "a": 1, "hint": "Typed nil.", "why": "Return a plain nil instead."}, {"lv": "m", "q": "A token bucket limiter with burst 3. Five instant requests allowed?", "o": ["5", "3", "0", "1"], "a": 1, "hint": "Burst.", "why": "The rest are refused."}, {"lv": "h", "q": "Go 1.22 changed for loops how?", "o": ["Removed them", "Each iteration gets a new loop variable", "Added while", "Made them parallel"], "a": 1, "hint": "Per iteration.", "why": "Closures capture the right value."}, {"lv": "h", "q": "Best way to stand out for a Go backend role?", "o": ["Only certificates", "Real projects with tests, Docker, CI and clear READMEs", "Long CV", "Many languages"], "a": 1, "hint": "Proof of work.", "why": "Show running code."}, {"lv": "x", "q": "Interview: design a URL shortener in Go. What do you mention?", "o": ["Only the handler", "net/http handlers, a store with a pool, caching, rate limits, timeouts, graceful shutdown, metrics", "A single global map", "Nothing about load"], "a": 1, "hint": "Whole system.", "why": "Talk about failure modes too."}], "calc": [{"lv": "e", "q": "Defers registered for i = 0, 1, 2. First printed value?", "ans": "2", "hint": "Last in, first out.", "steps": ["Registered 0, then 1, then 2.", "2 runs first.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "Go releases twice a year. Releases in 5 years?", "ans": "10", "hint": "2 &times; 5.", "steps": ["February and August.", "5 years.", "<span class=\"eq\">10<\/span>"]}, {"lv": "m", "q": "In the gotcha program, a = [1 2 3 4], b = a[:2], append 99. Value of a[2] after?", "ans": "99", "hint": "Shared array.", "steps": ["len(b) = 2, cap(b) = 4.", "append writes index 2.", "<span class=\"eq\">99<\/span>"]}, {"lv": "m", "q": "Limiter burst 3, refill one every 50 ms. Tokens available 160 ms after using all 3 (bucket max 3)?", "ans": "3", "hint": "Refills then cap.", "steps": ["Refills at 50, 100, 150 ms.", "3 tokens, which is the max.", "<span class=\"eq\">3<\/span>"]}, {"lv": "h", "q": "A crawler fetches 600 pages, 200 ms each, with 20 workers. Seconds?", "ans": "6", "hint": "Waves.", "steps": ["600 / 20 = 30 waves.", "30 &times; 0.2 s.", "<span class=\"eq\">6 s<\/span>"]}, {"lv": "h", "q": "Same crawl with a limit of 50 requests per second. Seconds at least?", "ans": "12", "hint": "Rate bound.", "steps": ["600 / 50.", "The limit is slower than the workers.", "<span class=\"eq\">12 s<\/span>"]}], "assign": [], "must": [["Where Go runs", "Docker, Kubernetes, Terraform, Prometheus, Grafana, etcd, Hugo, CockroachDB. Cloud, backend, SRE, tools."], ["Interview traps", "Defer LIFO, slice aliasing with append, nil map write panics, typed nil interface is not nil, Go 1.22 loop variables."], ["Coding rounds", "Worker pool, token bucket limiter, thread safe cache, fan out with context timeout, graceful shutdown."], ["Portfolio", "A tested service with DB, Docker and CI. A released CLI. An open source contribution."], ["Keep learning", "go.dev docs and blog, release notes each February and August, pkg.go.dev, the standard library source."]], "summary": "<p>Go powers the cloud. Know the classic traps, practise concurrency tasks, and build real projects.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

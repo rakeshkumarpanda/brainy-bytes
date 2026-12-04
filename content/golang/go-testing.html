@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing, tables and benchmarks · Go Programming</title>
+<meta name="description" content="Go testing package, go test, _test.go, testing.T, Errorf Fatalf, table driven tests t.Run subtests, t.Helper t.Cleanup t.TempDir t.Parallel t.Context, httptest, coverage, benchmarks b.Loop benchmem, Example tests">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=std">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=std" target="_top">Go Programming</a><span>›</span><span>Standard library and tools</span><span>›</span><span>Step 2: Testing</span><span>›</span><span>Testing</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Intermediate</div>
+    <h1>Testing, tables and benchmarks</h1>
+    <p class="lead">Write tests with the built in testing package, organise many cases as table driven subtests, use helpers, temp folders and httptest, and measure speed with benchmarks and b.Loop.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-testing" data-topic="cheatsheet" data-h="go-testing">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#first" data-l="first"><span class="n">1</span><span class="t">Your first test</span></a></li><li><a href="#table" data-l="table"><span class="n">2</span><span class="t">Table driven tests and subtests</span></a></li><li><a href="#helpers" data-l="helpers"><span class="n">3</span><span class="t">Helpers, cleanup and test tools</span></a></li><li><a href="#bench" data-l="bench"><span class="n">4</span><span class="t">Benchmarks and examples</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Your first test</h2>
+<div class="vt-talk" hidden>A test is a small program that checks your real program, the same way a shop checks a calculator before selling it: press 2 plus 2 and expect 4. In Go, testing is built in. Put tests in a file whose name ends with underscore test dot go, next to the code. Each test is a function whose name starts with Test and takes a pointer to testing dot T. Run go test, and Go finds and runs them all. No extra library is needed.</div>
+<div class="go-run go-proj" data-k="first"><div class="pl-h"><span>A package with its tests: go test -v</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>calc.go
+calc_test.go
+go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>calc.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">func Add(a, b int) int {</span>
+<span class="ln">	return a + b</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Abs(n int) int {</span>
+<span class="ln">	if n &lt; 0 {</span>
+<span class="ln">		return -n</span>
+<span class="ln">	}</span>
+<span class="ln">	return n</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>calc_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import &quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">func TestAdd(t *testing.T) {</span>
+<span class="ln">	got := Add(2, 2)</span>
+<span class="ln">	if got != 4 {</span>
+<span class="ln">		t.Errorf(&quot;Add(2, 2) = %d, want 4&quot;, got)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestAbs(t *testing.T) {</span>
+<span class="ln">	if got := Abs(-3); got != 3 {</span>
+<span class="ln">		t.Fatalf(&quot;Abs(-3) = %d, want 3&quot;, got)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> Same package, so tests can see unexported names too.</li><li><b>Line 5</b> Name starts with Test, takes *testing.T.</li><li><b>Line 8</b> Errorf records a failure and keeps going.</li><li><b>Line 14</b> Fatalf records a failure and stops this test at once.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -v .
+=== RUN   TestAdd
+--- PASS: TestAdd (0.00s)
+=== RUN   TestAbs
+--- PASS: TestAbs (0.00s)
+PASS
+ok  	example.com/calc	0.003s</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>go test ./...</code></td><td>Test every package in the module</td></tr><tr><td><code>go test -v</code></td><td>Show each test name and result</td></tr><tr><td><code>go test -run Abs</code></td><td>Only tests whose name matches the pattern</td></tr><tr><td><code>go test -count=1</code></td><td>Ignore the cached result and run again</td></tr><tr><td><code>go test -cover</code></td><td>Show how much code the tests touched</td></tr><tr><td><code>go test -race</code></td><td>Run with the data race detector</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="table" data-l="table" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Table driven tests and subtests</h2>
+<div class="vt-talk" hidden>Real code needs many checks: positive numbers, zero, negative numbers, very big numbers. Instead of copying the same test again and again, Go programmers write a table: a slice of small structs, one row per case, and a single loop that checks each row. t dot Run gives each row its own name, so a failure tells you exactly which case broke. Try the animation: pick a buggy Abs and see which rows go red.</div>
+<div class="cvz" data-viz="gotable"></div>
+<div class="go-run go-proj" data-k="table"><div class="pl-h"><span>A table driven test catches the bug (real go test output)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>calc.go
+calc_test.go
+go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>calc.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">func Abs(n int) int {</span>
+<span class="ln">	if n &lt; 0 {</span>
+<span class="ln">		return -n - 1</span>
+<span class="ln">	}</span>
+<span class="ln">	return n</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> A planted off by one bug for negative numbers.</li></ol></div><div class="go-mf"><div class="pl-h"><span>calc_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import &quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">func TestAbs(t *testing.T) {</span>
+<span class="ln">	tests := []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		in   int</span>
+<span class="ln">		want int</span>
+<span class="ln">	}{</span>
+<span class="ln">		{&quot;positive&quot;, 5, 5},</span>
+<span class="ln">		{&quot;zero&quot;, 0, 0},</span>
+<span class="ln">		{&quot;negative&quot;, -3, 3},</span>
+<span class="ln">		{&quot;big&quot;, -1000, 1000},</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, tt := range tests {</span>
+<span class="ln">		t.Run(tt.name, func(t *testing.T) {</span>
+<span class="ln">			if got := Abs(tt.in); got != tt.want {</span>
+<span class="ln">				t.Errorf(&quot;Abs(%d) = %d, want %d&quot;, tt.in, got, tt.want)</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 6</b> An anonymous struct type: one row per case.</li><li><b>Line 11</b> Each row is name, input, expected output.</li><li><b>Line 16</b> One loop checks every row.</li><li><b>Line 17</b> t.Run makes a named subtest, TestAbs/negative.</li><li><b>Line 19</b> The message says input, got and want. Very easy to debug.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -v .
+=== RUN   TestAbs
+=== RUN   TestAbs/positive
+=== RUN   TestAbs/zero
+=== RUN   TestAbs/negative
+    calc_test.go:19: Abs(-3) = 2, want 3
+=== RUN   TestAbs/big
+    calc_test.go:19: Abs(-1000) = 999, want 1000
+--- FAIL: TestAbs (0.00s)
+    --- PASS: TestAbs/positive (0.00s)
+    --- PASS: TestAbs/zero (0.00s)
+    --- FAIL: TestAbs/negative (0.00s)
+    --- FAIL: TestAbs/big (0.00s)
+FAIL
+FAIL	example.com/calc	0.002s
+FAIL</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>Run one row with <code>go test -run TestAbs/negative</code>. The part after the slash matches the subtest name.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="helpers" data-l="helpers" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Helpers, cleanup and test tools</h2>
+<div class="vt-talk" hidden>As tests grow, a few tools keep them tidy. t dot Helper marks a function as a helper, so a failure points to the line in the test, not inside the helper. t dot Cleanup registers work to run after the test, like closing a database. t dot TempDir gives a fresh folder that is removed afterwards. t dot Context, added in Go 1.24, gives a context that is cancelled when the test ends. t dot Parallel lets slow independent tests run at the same time. And net slash http slash httptest lets you test web handlers with no real network.</div>
+<div class="go-run go-proj" data-k="helpers"><div class="pl-h"><span>httptest, Helper, TempDir, Cleanup and Context</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+greet.go
+greet_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>greet.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Hello(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	name := r.URL.Query().Get(&quot;name&quot;)</span>
+<span class="ln">	if name == &quot;&quot; {</span>
+<span class="ln">		name = &quot;Gopher&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Fprintf(w, &quot;Hello, %s!&quot;, name)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Save(path, text string) error {</span>
+<span class="ln">	return os.WriteFile(path, []byte(text), 0o644)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>greet_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;path/filepath&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func checkBody(t *testing.T, url, want string) {</span>
+<span class="ln">	t.Helper()</span>
+<span class="ln">	rec := httptest.NewRecorder()</span>
+<span class="ln">	Hello(rec, httptest.NewRequest(&quot;GET&quot;, url, nil))</span>
+<span class="ln">	if got := rec.Body.String(); got != want {</span>
+<span class="ln">		t.Errorf(&quot;GET %s = %q, want %q&quot;, url, got, want)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestHello(t *testing.T) {</span>
+<span class="ln">	t.Parallel()</span>
+<span class="ln">	checkBody(t, &quot;/&quot;, &quot;Hello, Gopher!&quot;)</span>
+<span class="ln">	checkBody(t, &quot;/?name=Asha&quot;, &quot;Hello, Asha!&quot;)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestSave(t *testing.T) {</span>
+<span class="ln">	dir := t.TempDir()</span>
+<span class="ln">	path := filepath.Join(dir, &quot;note.txt&quot;)</span>
+<span class="ln">	t.Cleanup(func() { t.Log(&quot;cleanup runs after the test&quot;) })</span>
+<span class="ln">	if err := Save(path, &quot;hi&quot;); err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	data, _ := os.ReadFile(path)</span>
+<span class="ln">	if string(data) != &quot;hi&quot; {</span>
+<span class="ln">		t.Errorf(&quot;file has %q&quot;, data)</span>
+<span class="ln">	}</span>
+<span class="ln">	if t.Context().Err() != nil {</span>
+<span class="ln">		t.Error(&quot;context should still be live&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Failures are reported at the caller line.</li><li><b>Line 12</b> A fake ResponseWriter that records the reply.</li><li><b>Line 13</b> Call the handler directly, no network.</li><li><b>Line 20</b> This test may run alongside other parallel tests.</li><li><b>Line 26</b> A fresh folder, deleted after the test.</li><li><b>Line 28</b> Runs after the test finishes.</li><li><b>Line 36</b> Go 1.24: a context tied to the life of the test.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -v -cover .
+=== RUN   TestHello
+=== PAUSE TestHello
+=== RUN   TestSave
+    greet_test.go:28: cleanup runs after the test
+--- PASS: TestSave (0.00s)
+=== CONT  TestHello
+--- PASS: TestHello (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	example.com/calc	0.005s	coverage: 100.0% of statements</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bench" data-l="bench" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Benchmarks and examples</h2>
+<div class="vt-talk" hidden>A benchmark answers the question of how fast something is. Its name starts with Benchmark and it takes testing dot B. Since Go 1.24, you write the loop as for b dot Loop, and Go runs the body enough times to get a steady number. Run them with go test minus bench. Adding minus benchmem also counts memory allocations, which are often the hidden cost. Example functions are a third kind: they show how to use your code, appear in the documentation, and are checked by go test against an Output comment.</div>
+<div class="go-run go-proj" data-k="bench"><div class="pl-h"><span>Benchmarks with b.Loop and -benchmem (real numbers from one run)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+join.go
+join_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/calc</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>join.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import &quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">func JoinPlus(words []string) string {</span>
+<span class="ln">	s := &quot;&quot;</span>
+<span class="ln">	for _, w := range words {</span>
+<span class="ln">		s += w</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func JoinBuilder(words []string) string {</span>
+<span class="ln">	var sb strings.Builder</span>
+<span class="ln">	for _, w := range words {</span>
+<span class="ln">		sb.WriteString(w)</span>
+<span class="ln">	}</span>
+<span class="ln">	return sb.String()</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>join_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package calc</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var words = []string{&quot;go&quot;, &quot;is&quot;, &quot;fast&quot;, &quot;and&quot;, &quot;simple&quot;, &quot;to&quot;, &quot;learn&quot;, &quot;for&quot;, &quot;everyone&quot;, &quot;today&quot;}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinPlus(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinPlus(words)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinBuilder(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinBuilder(words)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func ExampleJoinBuilder() {</span>
+<span class="ln">	fmt.Println(JoinBuilder([]string{&quot;Go&quot;, &quot;pher&quot;}))</span>
+<span class="ln">	// Output: Gopher</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Name starts with Benchmark and takes *testing.B.</li><li><b>Line 11</b> Go 1.24: b.Loop runs the body as many times as needed.</li><li><b>Line 22</b> An example is also a test.</li><li><b>Line 24</b> go test compares what was printed with this comment.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -run Example -bench . -benchmem -benchtime 20000x .
+goos: linux
+goarch: amd64
+pkg: example.com/calc
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkJoinPlus-4      	   20000	       293.1 ns/op	     232 B/op	       9 allocs/op
+BenchmarkJoinBuilder-4   	   20000	       126.8 ns/op	     120 B/op	       4 allocs/op
+PASS
+ok  	example.com/calc	0.013s</pre></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Benchmark numbers depend on the machine and on what else is running. Compare two versions on the same machine, run several times with <code>-count=10</code>, and use the benchstat tool to see if a change is real.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write TestXxx functions, run go test, read failures.</p></div><div class="ld-p" data-ld="college" hidden><p>Table driven tests with t.Run, helpers, TempDir, httptest, coverage.</p></div><div class="ld-p" data-ld="masters" hidden><p>Benchmarks with b.Loop and -benchmem, examples, parallel tests, the race detector in CI.</p></div><div class="ld-p" data-ld="research" hidden><p>Fuzzing, testing/synctest for time and concurrency, golden files, integration tests with containers, coverage of whole programs with go build -cover.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Check one case.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Check a whole table.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Measure and harden code.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Table check by hand</b></div><div class="go-task-t"><p>Run the table through <code>FizzBuzz</code> and print how many rows pass, as <code>passed 4 of 4</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>passed 4 of 4</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func FizzBuzz(n int) string {</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case n%15 == 0:</span>
+<span class="ln">		return &quot;FizzBuzz&quot;</span>
+<span class="ln">	case n%3 == 0:</span>
+<span class="ln">		return &quot;Fizz&quot;</span>
+<span class="ln">	case n%5 == 0:</span>
+<span class="ln">		return &quot;Buzz&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return strconv.Itoa(n)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	tests := []struct {</span>
+<span class="ln">		in   int</span>
+<span class="ln">		want string</span>
+<span class="ln">	}{{3, &quot;Fizz&quot;}, {5, &quot;Buzz&quot;}, {15, &quot;FizzBuzz&quot;}, {7, &quot;7&quot;}}</span>
+<span class="ln">	_ = tests</span>
+<span class="ln">	fmt.Println(&quot;passed 0 of 0&quot;)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Loop over the rows, compare FizzBuzz(tt.in) with tt.want, count the matches.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func FizzBuzz(n int) string {</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case n%15 == 0:</span>
+<span class="ln">		return &quot;FizzBuzz&quot;</span>
+<span class="ln">	case n%3 == 0:</span>
+<span class="ln">		return &quot;Fizz&quot;</span>
+<span class="ln">	case n%5 == 0:</span>
+<span class="ln">		return &quot;Buzz&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return strconv.Itoa(n)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	tests := []struct {</span>
+<span class="ln">		in   int</span>
+<span class="ln">		want string</span>
+<span class="ln">	}{{3, &quot;Fizz&quot;}, {5, &quot;Buzz&quot;}, {15, &quot;FizzBuzz&quot;}, {7, &quot;7&quot;}}</span>
+<span class="ln">	passed := 0</span>
+<span class="ln">	for _, tt := range tests {</span>
+<span class="ln">		if FizzBuzz(tt.in) == tt.want {</span>
+<span class="ln">			passed++</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Printf(&quot;passed %d of %d\n&quot;, passed, len(tests))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Tests</b> live in _test.go files. func TestXxx(t *testing.T). go test ./... runs them.</li><li><b>Errorf</b> keeps going, <b>Fatalf</b> stops the test.</li><li><b>Tables</b> plus t.Run give named subtests. Run one with -run TestAbs/negative.</li><li><b>Helpers</b>: t.Helper, t.Cleanup, t.TempDir, t.Parallel, t.Context (Go 1.24), httptest.</li><li><b>Benchmarks</b> use for b.Loop() (Go 1.24) with -bench and -benchmem. Examples check an Output comment.</li></ol><p class="rc-next"><b>Next:</b> Standard library 2.2: fuzzing.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-time.html" data-topic="go-time"><small>Previous topic</small><b>time</b></a><a class="next" href="./go-fuzz.html" data-topic="go-fuzz"><small>Next topic</small><b>Fuzzing</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-testing", "topic": "go-testing", "subject": "golang", "title": "Testing, tables and benchmarks", "codes": {}, "quiz": [{"lv": "e", "q": "Test files must end with?", "o": [".test", "_test.go", "Test.go", ".spec.go"], "a": 1, "hint": "Naming rule.", "why": "go build ignores them."}, {"lv": "e", "q": "A test function signature is?", "o": ["func Test()", "func TestXxx(t *testing.T)", "func test(t testing.T)", "func Check(t *T)"], "a": 1, "hint": "Test prefix.", "why": "Capital letter after Test."}, {"lv": "e", "q": "Which command runs every test in the module?", "o": ["go run test", "go test ./...", "go check", "go vet"], "a": 1, "hint": "Dot dot dot.", "why": "All packages below."}, {"lv": "e", "q": "Difference between t.Errorf and t.Fatalf?", "o": ["None", "Fatalf stops the test, Errorf continues", "Errorf stops", "Fatalf exits all tests"], "a": 1, "hint": "Fatal stops.", "why": "Use Fatal when later lines cannot run."}, {"lv": "m", "q": "What does t.Run give you?", "o": ["Speed", "A named subtest you can run alone", "Parallel always", "A benchmark"], "a": 1, "hint": "Subtests.", "why": "TestAbs/negative."}, {"lv": "m", "q": "Why call t.Helper() in a helper?", "o": ["Speed", "So failures point at the calling test line", "Required", "To skip it"], "a": 1, "hint": "Line numbers.", "why": "Better messages."}, {"lv": "m", "q": "Which flag shows allocations in benchmarks?", "o": ["-cover", "-benchmem", "-race", "-v"], "a": 1, "hint": "Memory.", "why": "allocs/op and B/op."}, {"lv": "m", "q": "Which Go 1.24 method is the new benchmark loop?", "o": ["b.N only", "b.Loop()", "b.Run()", "b.Repeat()"], "a": 1, "hint": "Loop.", "why": "for b.Loop() { ... }"}, {"lv": "h", "q": "How does go test check an Example function?", "o": ["It does not", "It compares printed output with the // Output: comment", "By return value", "By panic"], "a": 1, "hint": "Output comment.", "why": "No comment means compile only."}, {"lv": "h", "q": "Why did go test say (cached) and finish at once?", "o": ["Bug", "Nothing changed since the last pass, so the result was reused", "Tests skipped", "Race"], "a": 1, "hint": "Test cache.", "why": "-count=1 forces a run."}, {"lv": "x", "q": "Interview: how do you test an HTTP handler without starting a server?", "o": ["You cannot", "httptest.NewRecorder plus httptest.NewRequest, then call the handler", "Use curl", "Mock net"], "a": 1, "hint": "httptest.", "why": "Fast and needs no port."}], "calc": [{"lv": "e", "q": "A table has 4 rows and the bug breaks only negative numbers. Rows negative and big are negative. How many subtests fail?", "ans": "2", "hint": "Count the negatives.", "steps": ["-3 and -1000.", "positive and zero pass.", "<span class=\"eq\">2 fail<\/span>"]}, {"lv": "e", "q": "Fizz cases in the task: 3, 5, 15, 7. How many rows print a number?", "ans": "1", "hint": "Not divisible by 3 or 5.", "steps": ["3 Fizz, 5 Buzz, 15 FizzBuzz.", "7 prints 7.", "<span class=\"eq\">1<\/span>"]}, {"lv": "m", "q": "Tests cover 45 of 60 statements. Coverage percent?", "ans": "75", "hint": "45 / 60.", "steps": ["45 / 60 = 0.75.", "&times; 100.", "<span class=\"eq\">75%<\/span>"]}, {"lv": "m", "q": "JoinPlus with 10 words makes a new string each step. How many concatenations?", "ans": "10", "hint": "One per word.", "steps": ["s += w runs 10 times.", "Each may copy the whole string.", "<span class=\"eq\">10<\/span>"]}, {"lv": "h", "q": "A benchmark says 250 ns/op. How many ops fit in one second?", "ans": "4000000", "hint": "1e9 / 250.", "steps": ["1 s = 1,000,000,000 ns.", "/ 250.", "<span class=\"eq\">4,000,000 ops<\/span>"]}, {"lv": "h", "q": "200 tests take 2 s each in series. With t.Parallel and 8 CPUs, ideal time in seconds?", "ans": "50", "hint": "Divide by 8.", "steps": ["200 &times; 2 = 400 s of work.", "400 / 8.", "<span class=\"eq\">50 s<\/span>"]}], "assign": [], "must": [["Basics", "x_test.go, func TestXxx(t *testing.T), go test ./..., -v, -run, -count=1, -cover, -race."], ["Failing", "t.Errorf continue, t.Fatalf stop, t.Log for notes, t.Skip to skip."], ["Tables", "Slice of structs {name, in, want}, loop, t.Run(tt.name, ...). -run TestX/name."], ["Tools", "t.Helper, t.Cleanup, t.TempDir, t.Parallel, t.Context (1.24), httptest.NewRecorder."], ["Speed", "func BenchmarkX(b *testing.B) { for b.Loop() { ... } }, -bench . -benchmem. ExampleX with // Output:."]], "summary": "<p>go test runs TestXxx functions. Tables and t.Run cover many cases, helpers keep tests tidy, and b.Loop measures speed.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

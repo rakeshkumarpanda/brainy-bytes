@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workload modelling and Little’s law · Performance Testing with k6</title>
+<meta name="description" content="workload model, Little&#x27;s law, concurrent users, think time, traffic mix, analytics, sessions, VUs, pacing">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=found">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=found" target="_top">Performance Testing with k6</a><span>›</span><span>Performance testing foundations</span><span>›</span><span>Step 2: Numbers and models</span><span>›</span><span>Workload model</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Beginner</div>
+    <h1>Workload modelling and Little’s law</h1>
+    <p class="lead">How to copy real traffic: journeys, mix, rate and think time, Little’s law to size a test, concurrent users from analytics, and a weighted mix in one script.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">3 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-model" data-topic="cheatsheet" data-h="k6-model">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why a workload model</span></a></li><li><a href="#little" data-l="little"><span class="n">2</span><span class="t">Little’s law</span></a></li><li><a href="#analytics" data-l="analytics"><span class="n">3</span><span class="t">From analytics to concurrent users</span></a></li><li><a href="#mix" data-l="mix"><span class="n">4</span><span class="t">The traffic mix in a script</span></a></li><li><a href="#think" data-l="think"><span class="n">5</span><span class="t">Think time and pacing</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why a workload model</h2>
+<div class="vt-talk" hidden>A load test is only as good as the traffic it copies. If real customers mostly browse the menu and only a few order, but your test only places orders, you test the wrong thing. A workload model answers three questions before you write the script: what do users do (the journeys), how often (the mix and the rate), and how long they pause (think time). The answers come from production analytics, logs and the business, never from a guess.</div>
+<div class="walk"><div class="walk-h"><span>Building a workload model</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>List the main user journeys, for example browse the menu, search, log in and order.</li><li>From analytics or logs, find how many times each journey happens in the busiest hour.</li><li>Work out the mix in percent, for example 70 percent browse, 20 percent search, 10 percent order.</li><li>Measure think time: how long people stay on a page before the next click.</li><li>Turn it into k6 numbers: VUs with Little’s law, or an arrival rate per journey.</li></ol></div>
+<div class="scene"><div class="scene-h">Real world scenario: a restaurant planning a festival night</div><p>A restaurant owner does not plan for the average Tuesday. She looks at last Diwali: how many tables, how long each family stayed, what they ordered. Then she staffs the kitchen for that night plus a little extra. A workload model is the same planning, written down for a load test.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="little" data-l="little" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Little’s law</h2>
+<div class="vt-talk" hidden>Little’s law is a simple and very powerful rule. The average number of things inside a system equals the rate they arrive multiplied by how long each one stays. In a shop: if 2 customers arrive every minute and each stays 15 minutes, about 30 customers are inside at any time. For a load test it tells you how many virtual users you need for a target throughput: VUs equal throughput times the time one loop takes, including think time.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Little’s law</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">L = λ × W</span></div><div class="fx-n">L is how many are in the system, λ (lambda) the arrival rate, W the time each one stays.</div></div>
+<div class="fx"><div class="fx-h"><span>VUs for a closed model test</span></div><div class="fx-b"><span class="eq">VUs = throughput × (response time + think time)</span></div><div class="fx-n">50 journeys per second × (1.2 s + 3 s) = 210 VUs.</div></div>
+<div class="cvz" data-viz="k6little"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="analytics" data-l="analytics" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>From analytics to concurrent users</h2>
+<div class="vt-talk" hidden>The k6 guide shows how to get the number from analytics. Take the busiest hour, not the monthly average. Concurrent users equal the sessions in that hour times the average session length in seconds, divided by 3,600 seconds in an hour. In the k6 example a site had 990 sessions of 92 seconds in its peak hour, which gives about 25 users at once, while its monthly average was far below one. Then add a safety margin for growth and surprises.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Concurrent users from analytics</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">users = hourly sessions × session seconds ÷ 3600</span></div><div class="fx-n">990 × 92 ÷ 3600 = 25.3 concurrent users in the peak hour.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Source</th><th>What it gives you</th></tr></thead><tbody><tr><td>Web analytics (Google Analytics 4, Matomo)</td><td>Sessions per hour, session length, top pages</td></tr><tr><td>Server or CDN logs</td><td>Requests per second per endpoint, peaks, status codes</td></tr><tr><td>APM and tracing (Grafana, Datadog, New Relic)</td><td>Which endpoints are slow and how often they are called</td></tr><tr><td>The business</td><td>Expected growth, marketing campaigns, big days</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mix" data-l="mix" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The traffic mix in a script</h2>
+<div class="vt-talk" hidden>Real users do different things. A simple way to copy the mix in one script is to pick a journey at random with the right weights. Below, 70 percent of iterations browse, 20 percent search and 10 percent open one dish. Later, in Load modelling, you will learn the cleaner way: one scenario per journey, each with its own rate. The output shows the counter for each journey, and it matches the mix closely.</div>
+<div class="se-tri se-solo k6-ex" data-k="mix"><div class="cc-bar se-bar"><span class="lbl">Pick a journey with weights 70, 20 and 10</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="mix">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/mix.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { Counter } from &#x27;k6/metrics&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">const browse = new Counter(&#x27;journey_browse&#x27;);</span><span class="ln">const search = new Counter(&#x27;journey_search&#x27;);</span><span class="ln">const dish = new Counter(&#x27;journey_dish&#x27;);</span><span class="ln"> </span><span class="ln">export const options = { vus: 5, iterations: 400 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="11">  const roll = Math.random() * 100;</span><span class="ln" data-n="12">  if (roll &lt; 70) {</span><span class="ln">    http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">    browse.add(1);</span><span class="ln" data-n="15">  } else if (roll &lt; 90) {</span><span class="ln">    http.get(&#x27;http://localhost:3333/api/search?q=dosa&#x27;);</span><span class="ln">    search.add(1);</span><span class="ln" data-n="18">  } else {</span><span class="ln">    http.get(&#x27;http://localhost:3333/api/menu/4&#x27;);</span><span class="ln">    dish.add(1);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">one counter per journey, made in the init code</li><li data-n="11">a number from 0 up to 100</li><li data-n="12">70 percent of the time</li><li data-n="15">the next 20 percent</li><li data-n="18">the last 10 percent</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    CUSTOM
+    journey_browse.................: 285    381.693806/s
+    journey_dish...................: 36     48.213954/s
+    journey_search.................: 79     105.802844/s
+
+    HTTP
+    http_req_duration..............: avg=9.19ms min=5.59ms med=8.72ms max=13.6ms  p(90)=12.59ms p(95)=12.96ms
+      { expected_response:true }...: avg=9.19ms min=5.59ms med=8.72ms max=13.6ms  p(90)=12.59ms p(95)=12.96ms
+    http_req_failed................: 0.00%  0 out of 400
+    http_reqs......................: 400    535.710605/s
+
+    EXECUTION
+    iteration_duration.............: avg=9.27ms min=5.65ms med=8.8ms  max=13.67ms p(90)=12.68ms p(95)=13.04ms
+    iterations.....................: 400    535.710605/s
+
+    NETWORK
+    data_received..................: 160 kB 214 kB/s
+    data_sent......................: 32 kB  43 kB/s</pre></div><pre class="k6-src" hidden data-k="mix" data-args="">import http from &#x27;k6/http&#x27;;
+import { Counter } from &#x27;k6/metrics&#x27;;
+
+const browse = new Counter(&#x27;journey_browse&#x27;);
+const search = new Counter(&#x27;journey_search&#x27;);
+const dish = new Counter(&#x27;journey_dish&#x27;);
+
+export const options = { vus: 5, iterations: 400 };
+
+export default function () {
+  const roll = Math.random() * 100;
+  if (roll &lt; 70) {
+    http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+    browse.add(1);
+  } else if (roll &lt; 90) {
+    http.get(&#x27;http://localhost:3333/api/search?q=dosa&#x27;);
+    search.add(1);
+  } else {
+    http.get(&#x27;http://localhost:3333/api/menu/4&#x27;);
+    dish.add(1);
+  }
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="think" data-l="think" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Think time and pacing</h2>
+<div class="vt-talk" hidden>Real people pause. They read, type and decide. In k6 the sleep function adds this think time. Without it, each VU fires requests as fast as the server answers, so 10 VUs can behave like hundreds of real people, and the test no longer matches the model. A little randomness helps too, so users do not move in step like soldiers. Pacing is the related idea of keeping each loop to a fixed length, which arrival rate executors do for you.</div>
+<div class="se-tri se-solo k6-ex" data-k="think"><div class="cc-bar se-bar"><span class="lbl">Random think time between 1 and 3 seconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="think">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/think.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 3, duration: &#x27;6s&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="8">  sleep(1 + Math.random() * 2);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">pause between 1 and 3 seconds, like a person reading</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=9.01ms min=8.12ms med=9.08ms max=9.34ms p(90)=9.29ms p(95)=9.32ms
+      { expected_response:true }...: avg=9.01ms min=8.12ms med=9.08ms max=9.34ms p(90)=9.29ms p(95)=9.32ms
+    http_req_failed................: 0.00%  0 out of 10
+    http_reqs......................: 10     1.337713/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.12s  min=1.01s  med=2.02s  max=2.93s  p(90)=2.83s  p(95)=2.88s
+    iterations.....................: 10     1.337713/s
+    vus............................: 2      min=2       max=3
+    vus_max........................: 3      min=3       max=3
+
+    NETWORK
+    data_received..................: 4.8 kB 639 B/s
+    data_sent......................: 780 B  104 B/s</pre></div><pre class="k6-src" hidden data-k="think" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = { vus: 3, duration: &#x27;6s&#x27; };
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  sleep(1 + Math.random() * 2);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Compare iteration_duration with http_req_duration in the result. Almost all of each loop is think time, exactly like a real visitor.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Workload modelling is where performance testing meets the business. Experts spend more time here than writing scripts, because a wrong model makes every later number wrong.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Copy what real people do, how many do it and how long they pause.</p></div><div class="ld-p" data-ld="college" hidden><p>Use Little’s law and analytics to work out VUs, and add think time.</p></div><div class="ld-p" data-ld="masters" hidden><p>Build a mix of journeys from logs, use one scenario per journey, and add margins for growth.</p></div><div class="ld-p" data-ld="research" hidden><p>Model seasonality, bots and caches, and keep the model updated from production data after every big event.</p></div></div>
+<div class="k6-challenge" data-id="model-vus"><b>Challenge: Size a test with Little’s law</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Size a test with Little’s law&quot;, &quot;task&quot;: &quot;The goal is about 10 journeys per second. One journey takes about 0.01 s and the think time is 1 s. Set vus with Little’s law (round up) and keep the duration at 10s.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { sleep } from &#x27;k6&#x27;;\n\nexport const options = { vus: 1, duration: &#x27;10s&#x27; };\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n  sleep(1);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;vus is between 10 and 11&quot;, &quot;test&quot;: &quot;r.options.vus &gt;= 10 &amp;&amp; r.options.vus &lt;= 11&quot;}, {&quot;t&quot;: &quot;Throughput reached about 10 iterations per second&quot;, &quot;test&quot;: &quot;r.M.iterations.samples.length / r.end &gt; 9&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">// VUs = 10 per second × (0.01 s + 1 s) = 10.1, so 10 or 11 VUs
+export const options = { vus: 11, duration: &#x27;10s&#x27; };</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Copy real behaviour.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Size a test with Little’s law.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Own the workload model.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Workload model</b>: journeys, mix, rate and think time, taken from real data.</li><li><b>Little’s law</b>: L = λ × W, so VUs = throughput × (response time + think time).</li><li><b>From analytics</b>: users = peak hourly sessions × session seconds ÷ 3600, plus a margin.</li><li><b>Mix</b>: weighted random journeys in one script, or one scenario per journey.</li><li><b>Think time</b>: sleep, with a little randomness, keeps VUs human.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.3: the tools and how k6 works inside.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-numbers.html" data-topic="k6-numbers"><small>Previous topic</small><b>Percentiles and SLOs</b></a><a class="next" href="./k6-tools.html" data-topic="k6-tools"><small>Next topic</small><b>Tools and k6 inside</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-model", "topic": "k6-model", "subject": "k6", "title": "Workload modelling and Little’s law", "codes": {}, "quiz": [{"lv": "e", "q": "Little’s law says L equals", "o": ["λ + W", "λ × W", "λ ÷ W", "W − λ"], "a": 1, "hint": "Rate times time.", "why": "Things inside = arrival rate × time each stays."}, {"lv": "e", "q": "Think time is", "o": ["Time the server thinks", "The pause a real user makes between actions", "Time to write the script", "Time k6 takes to start"], "a": 1, "hint": "People pause.", "why": "In k6 it is sleep()."}, {"lv": "e", "q": "Which hour should a load model be based on?", "o": ["A quiet night hour", "The busiest hour", "Any random hour", "The monthly average"], "a": 1, "hint": "The hard case.", "why": "Averages hide peaks."}, {"lv": "m", "q": "Without sleep, 10 VUs usually", "o": ["Act like 10 calm people", "Send far more requests than 10 real people would", "Send no requests", "Crash k6"], "a": 1, "hint": "No pauses.", "why": "Each VU loops as fast as the server answers."}, {"lv": "m", "q": "Where do the numbers for a workload model come from?", "o": ["A guess", "Analytics, logs, APM data and the business", "The k6 defaults", "Random numbers"], "a": 1, "hint": "Real data.", "why": "A wrong model makes every result wrong."}, {"lv": "m", "q": "A shop has 2 customers arriving per minute, each staying 15 minutes. How many are inside on average?", "o": ["17", "30", "7.5", "2"], "a": 1, "hint": "Multiply.", "why": "Little’s law: 2 × 15."}, {"lv": "m", "q": "Why add randomness to think time?", "o": ["To make the script longer", "So VUs do not move in lockstep like soldiers", "k6 needs it", "To use more memory"], "a": 1, "hint": "Real people differ.", "why": "It spreads the requests more naturally."}, {"lv": "h", "q": "In the k6 guide, 990 peak hour sessions of 92 s give about how many concurrent users?", "o": ["2.5", "25", "250", "2,500"], "a": 1, "hint": "990 × 92 ÷ 3600.", "why": "About 25.3."}, {"lv": "h", "q": "If the server gets slower in a closed model test, what happens to throughput?", "o": ["It rises", "It falls, because each loop takes longer", "It stays the same", "It doubles"], "a": 1, "hint": "Little’s law with W growing.", "why": "Same VUs, longer loops, fewer per second."}, {"lv": "h", "q": "Which k6 metric type counts how many times each journey ran?", "o": ["Trend", "Counter", "Gauge", "Rate"], "a": 1, "hint": "Adds up.", "why": "A Counter sums values."}, {"lv": "x", "q": "Interview: how do you decide the number of VUs for a load test?", "o": ["Pick 100", "From the target throughput and loop time with Little’s law, using peak hour data, plus a margin, then verify the achieved throughput in the results", "Ask the developer", "As many as the laptop allows"], "a": 1, "hint": "Use the law and the data.", "why": "Then check the result matches the target."}], "calc": [{"lv": "e", "q": "Arrival rate 2 per minute, each stays 15 minutes. How many are in the system?", "ans": "30", "hint": "L = λ × W.", "steps": ["λ = 2 per minute.", "W = 15 minutes.", "<span class=\"eq\">2 × 15 = 30<\/span>"]}, {"lv": "e", "q": "Target 50 journeys per second, journey 1.2 s, think 3 s. How many VUs?", "ans": "210", "hint": "Throughput × loop time.", "steps": ["Loop = 1.2 + 3 = 4.2 s.", "50 × 4.2.", "<span class=\"eq\">210 VUs<\/span>"]}, {"lv": "m", "q": "990 sessions in the peak hour, 92 s each. How many concurrent users? Give 1 decimal.", "ans": "25.3", "hint": "Sessions × seconds ÷ 3600.", "steps": ["990 × 92 = 91,080.", "÷ 3600.", "<span class=\"eq\">25.3 users<\/span>"], "tol": 0.05}, {"lv": "m", "q": "A model has 25.3 users. Add a 50 percent margin and round up. How many VUs?", "ans": "38", "hint": "Multiply by 1.5, round up.", "steps": ["25.3 × 1.5 = 37.95.", "Round up.", "<span class=\"eq\">38 VUs<\/span>"]}, {"lv": "h", "q": "100 VUs each loop in 4 s (1 s request + 3 s think). What throughput in loops per second?", "ans": "25", "hint": "VUs ÷ loop time.", "steps": ["λ = L ÷ W.", "100 ÷ 4.", "<span class=\"eq\">25 loops per second<\/span>"]}, {"lv": "h", "q": "The same 100 VUs, but the request now takes 5 s. What is the new throughput? Give 1 decimal.", "ans": "12.5", "hint": "Loop grows to 8 s.", "steps": ["Loop = 5 + 3 = 8 s.", "100 ÷ 8.", "<span class=\"eq\">12.5 loops per second, half the target<\/span>"]}], "assign": [], "must": [["Workload model", "Journeys, mix, rate and think time, all from real data such as analytics, logs and APM."], ["Little’s law", "L = λ × W. VUs = throughput × (response time + think time)."], ["Concurrent users", "Peak hourly sessions × average session seconds ÷ 3600, then add a safety margin."], ["Think time", "sleep() with some randomness keeps VUs human. Without it a few VUs act like many people."], ["Closed model effect", "With fixed VUs, a slower server means longer loops and lower throughput."]], "summary": "<p>Model real traffic from real data, size the test with Little’s law and keep virtual users human with think time.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

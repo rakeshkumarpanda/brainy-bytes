@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The runtime and garbage collector · Go Programming</title>
+<meta name="description" content="Go runtime, scheduler GMP, goroutine stacks, garbage collector tri colour mark sweep, write barrier, Green Tea GC Go 1.26, GOGC GOMEMLIMIT heap target, ReadMemStats, escape analysis gcflags -m, Swiss table maps">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 1: Under the hood</span><span>›</span><span>Runtime and GC</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Expert</div>
+    <h1>The runtime and garbage collector</h1>
+    <p class="lead">Look inside the Go runtime: cheap goroutines, growing stacks, the tri colour garbage collector and its Green Tea upgrade, the GOGC and GOMEMLIMIT knobs, and escape analysis that keeps values on the stack.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-runtime" data-topic="cheatsheet" data-h="go-runtime">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#runtime" data-l="runtime"><span class="n">1</span><span class="t">What the Go runtime does for you</span></a></li><li><a href="#gc" data-l="gc"><span class="n">2</span><span class="t">How the garbage collector works</span></a></li><li><a href="#heap" data-l="heap"><span class="n">3</span><span class="t">Measuring the heap and the GC target</span></a></li><li><a href="#escape" data-l="escape"><span class="n">4</span><span class="t">Escape analysis: stack or heap</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="runtime" data-l="runtime" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What the Go runtime does for you</h2>
+<div class="vt-talk" hidden>When you run a Go program, a small helper called the runtime is built into it. It is like the staff in a busy hotel that you never see: it gives each goroutine a room (its stack), schedules goroutines onto real CPU threads, grows stacks when they get full, and cleans up memory nobody uses any more. That cleaner is the garbage collector, or GC. Knowing how these work helps you write programs that are fast and calm under heavy load.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>Job</th><th>Fact</th></tr></thead><tbody><tr><td>Scheduler</td><td>Runs many goroutines on a few OS threads</td><td>G, M and P model. GOMAXPROCS Ps, one per usable CPU by default</td></tr><tr><td>Stacks</td><td>Memory for local variables of each goroutine</td><td>Start at a few KB and grow by copying when needed</td></tr><tr><td>Allocator</td><td>Hands out heap memory</td><td>Size classes and per P caches keep it fast</td></tr><tr><td>Garbage collector</td><td>Frees heap memory that is no longer reachable</td><td>Concurrent mark and sweep, Green Tea by default since Go 1.26</td></tr><tr><td>Maps</td><td>Hash tables</td><td>Swiss table design since Go 1.24</td></tr></tbody></table></div>
+<div class="go-run" data-k="goroutines"><div class="pl-h"><span>Ten thousand goroutines are cheap</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;runtime&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;start:&quot;, runtime.NumGoroutine())</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	stop := make(chan struct{})</span>
+<span class="ln">	for i := 0; i &lt; 10000; i++ {</span>
+<span class="ln">		wg.Add(1)</span>
+<span class="ln">		go func() {</span>
+<span class="ln">			defer wg.Done()</span>
+<span class="ln">			&lt;-stop</span>
+<span class="ln">		}()</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;parked:&quot;, runtime.NumGoroutine())</span>
+<span class="ln">	close(stop)</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	fmt.Println(&quot;end:&quot;, runtime.NumGoroutine() &lt;= 2)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Only main is running.</li><li><b>Line 13</b> Ten thousand goroutines. Each starts with a tiny stack.</li><li><b>Line 17</b> Each one waits on a channel, costing no CPU.</li><li><b>Line 20</b> All parked, plus main.</li><li><b>Line 21</b> Closing the channel wakes every waiting goroutine.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>start: 1
+parked: 10001
+end: true</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-runtime/goroutines.go" download>Download goroutines.go</a><span>Run it with <code>go run goroutines.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gc" data-l="gc" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>How the garbage collector works</h2>
+<div class="vt-talk" hidden>Imagine a school after an event, with chairs everywhere. The cleaner starts from the doors and follows every path people still use, putting a sticker on each chair someone is sitting in. Chairs without a sticker are taken away. The Go GC does the same with memory. It starts from roots, such as global variables and the stacks of goroutines, follows every pointer, and marks what it reaches. Everything not marked is garbage. It works alongside your program, pausing it only for very short moments.</div>
+<div class="cvz" data-viz="gogc"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Knob</th><th>Default</th><th>Effect</th></tr></thead><tbody><tr><td><code>GOGC</code></td><td>100</td><td>Collect again when the heap grows by this percent over the live heap. 200 means less GC and more memory.</td></tr><tr><td><code>GOMEMLIMIT</code></td><td>off</td><td>A soft memory cap (Go 1.19). The GC works harder near it.</td></tr><tr><td><code>GODEBUG=gctrace=1</code></td><td>off</td><td>Print one line per GC cycle with times and heap sizes.</td></tr><tr><td><code>GOEXPERIMENT=nogreenteagc</code></td><td>not set</td><td>Build without Green Tea in Go 1.26. Expected to be removed in Go 1.27.</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Green Tea, the default GC since Go 1.26, scans memory in groups that sit close together instead of jumping from object to object. The Go team reports 10 to 40 percent less GC overhead in programs that use the GC heavily.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="heap" data-l="heap" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Measuring the heap and the GC target</h2>
+<div class="vt-talk" hidden>The GC decides when to run with a simple rule. After a cycle, if the live heap is L megabytes, the next cycle starts when the heap reaches L times one plus GOGC over 100. With GOGC at 100 and 50 MB live, the next GC starts at about 100 MB. Fewer allocations mean fewer cycles, which is why reducing garbage is the most powerful way to make Go programs faster. runtime dot ReadMemStats lets a program look at its own memory.</div>
+<span class="eq">heap target = live heap &times; (1 + GOGC / 100)</span>
+<div class="go-run" data-k="memstats"><div class="pl-h"><span>Watching allocations and GC cycles</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;runtime&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var keep [][]byte</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var before, after runtime.MemStats</span>
+<span class="ln">	runtime.ReadMemStats(&amp;before)</span>
+<span class="ln"></span>
+<span class="ln">	for i := 0; i &lt; 200; i++ {</span>
+<span class="ln">		b := make([]byte, 1&lt;&lt;20)</span>
+<span class="ln">		if i%50 == 0 {</span>
+<span class="ln">			keep = append(keep, b)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	runtime.ReadMemStats(&amp;after)</span>
+<span class="ln"></span>
+<span class="ln">	allocated := (after.TotalAlloc - before.TotalAlloc) &gt;&gt; 20</span>
+<span class="ln">	fmt.Println(&quot;allocated about&quot;, allocated, &quot;MB&quot;)</span>
+<span class="ln">	fmt.Println(&quot;GC cycles ran:&quot;, after.NumGC &gt; before.NumGC)</span>
+<span class="ln">	fmt.Println(&quot;kept slices:&quot;, len(keep))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> Take a snapshot of memory counters.</li><li><b>Line 14</b> 200 slices of 1 MiB each.</li><li><b>Line 16</b> Keep only 4 of them alive. The rest become garbage at once.</li><li><b>Line 22</b> TotalAlloc counts every byte ever allocated.</li><li><b>Line 24</b> The GC ran during the loop to clean the garbage.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>allocated about 200 MB
+GC cycles ran: true
+kept slices: 4</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-runtime/memstats.go" download>Download memstats.go</a><span>Run it with <code>go run memstats.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="escape" data-l="escape" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Escape analysis: stack or heap</h2>
+<div class="vt-talk" hidden>Not every value lands on the heap. The compiler checks each variable: if it can never be used after its function returns, it lives on the stack, which is free to clean. If a pointer to it leaves the function, or it goes into an interface that may be kept, it escapes to the heap. You can ask the compiler to explain its choices with go build minus gcflags equals minus m.</div>
+<div class="go-run go-proj" data-k="escape"><div class="pl-h"><span>go build -gcflags=-m explains each decision (real output)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/esc</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Point struct{ X, Y int }</span>
+<span class="ln"></span>
+<span class="ln">func copyOut() Point {</span>
+<span class="ln">	p := Point{1, 2}</span>
+<span class="ln">	return p</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func pointerOut() *Point {</span>
+<span class="ln">	p := Point{3, 4}</span>
+<span class="ln">	return &amp;p</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func sum(n int) int {</span>
+<span class="ln">	s := make([]int, n)</span>
+<span class="ln">	t := 0</span>
+<span class="ln">	for i := range s {</span>
+<span class="ln">		t += i</span>
+<span class="ln">	}</span>
+<span class="ln">	return t</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := copyOut()</span>
+<span class="ln">	b := pointerOut()</span>
+<span class="ln">	fmt.Println(a.X, b.X, sum(10))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> Returned as a copy, so p can stay on the stack.</li><li><b>Line 13</b> A pointer leaves the function, so p moves to the heap.</li><li><b>Line 18</b> It does not escape: it never leaves sum, and since Go 1.25 the compiler can keep small slices of variable size on the stack.</li><li><b>Line 29</b> Values passed to fmt.Println go into interfaces and escape.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go build -gcflags=-m .
+# example.com/esc
+./main.go:7:6: can inline copyOut
+./main.go:12:6: can inline pointerOut
+./main.go:17:6: can inline sum
+./main.go:27:14: inlining call to copyOut
+./main.go:28:17: inlining call to pointerOut
+./main.go:29:27: inlining call to sum
+./main.go:29:13: inlining call to fmt.Println
+./main.go:13:2: moved to heap: p
+./main.go:18:11: make([]int, n) does not escape
+./main.go:29:13: ... argument does not escape
+./main.go:29:15: a.X escapes to heap
+./main.go:29:20: b.X escapes to heap
+./main.go:29:27: ~r0 escapes to heap
+./main.go:29:27: make([]int, 10) does not escape</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know that Go has a GC and goroutines are cheap.</p></div><div class="ld-p" data-ld="college" hidden><p>Read GOGC and GOMEMLIMIT, use ReadMemStats, understand stack versus heap.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use -gcflags=-m and heap profiles to cut allocations, tune GOMEMLIMIT in containers.</p></div><div class="ld-p" data-ld="research" hidden><p>Read gctrace and execution traces, understand the scheduler and write barriers, follow runtime proposals.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Trust the runtime.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Measure memory.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Shape allocations on purpose.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Compute the GC target</b></div><div class="go-task-t"><p>Complete <code>target</code> using the formula <code>live * (1 + gogc/100)</code> so the program prints <code>100 150 75</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>100 150 75</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func target(live, gogc int) int {</span>
+<span class="ln">	return live</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(target(50, 100), target(50, 200), target(50, 50))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> live + live*gogc/100 keeps everything in whole numbers.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func target(live, gogc int) int {</span>
+<span class="ln">	return live + live*gogc/100</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(target(50, 100), target(50, 200), target(50, 50))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Runtime</b>: scheduler (G, M, P), growable goroutine stacks, allocator, GC, Swiss table maps.</li><li><b>GC</b>: concurrent tri colour mark and sweep from roots. Cycles are fine. Green Tea by default in Go 1.26.</li><li><b>Target</b>: live &times; (1 + GOGC/100). GOGC=100 by default, GOMEMLIMIT for a soft cap.</li><li><b>Escape analysis</b> keeps values on the stack when it can. -gcflags=-m shows why.</li><li><b>Faster programs</b> make less garbage.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 1.2: performance.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./go-perf.html" data-topic="go-perf"><small>Next topic</small><b>Performance</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-runtime", "topic": "go-runtime", "subject": "golang", "title": "The runtime and garbage collector", "codes": {}, "quiz": [{"lv": "e", "q": "What does the garbage collector free?", "o": ["All memory", "Heap memory that is no longer reachable", "Stacks only", "Files"], "a": 1, "hint": "Unreachable.", "why": "Found by marking from roots."}, {"lv": "e", "q": "Default GOGC?", "o": ["50", "100", "200", "0"], "a": 1, "hint": "100.", "why": "Heap may double before the next cycle."}, {"lv": "e", "q": "Which GC became default in Go 1.26?", "o": ["Boehm", "Green Tea", "ZGC", "Reference counting"], "a": 1, "hint": "Green Tea.", "why": "10 to 40 percent less GC overhead in GC heavy programs."}, {"lv": "e", "q": "Where do local values that never leave a function usually live?", "o": ["Heap", "Stack", "Disk", "Registers only"], "a": 1, "hint": "Stack.", "why": "Free to clean."}, {"lv": "m", "q": "Two objects point only to each other and nothing else points to them. Freed?", "o": ["Never", "Yes, cycles are not a problem for tracing GC", "Only with GOGC=off", "Only at exit"], "a": 1, "hint": "Unreachable.", "why": "Unlike reference counting."}, {"lv": "m", "q": "Which flag shows escape analysis?", "o": ["-race", "-gcflags=-m", "-v", "-cover"], "a": 1, "hint": "Compiler flag.", "why": "Prints moved to heap."}, {"lv": "m", "q": "What does GOMEMLIMIT set?", "o": ["Max goroutines", "A soft limit on total Go memory", "Stack size", "CPU count"], "a": 1, "hint": "Go 1.19.", "why": "Useful in containers."}, {"lv": "m", "q": "Returning &p from a function makes p?", "o": ["Stay on the stack", "Escape to the heap", "A compile error", "A global"], "a": 1, "hint": "Escapes.", "why": "It must outlive the call."}, {"lv": "h", "q": "Live heap 80 MB, GOGC=50. Next GC at about?", "o": ["80 MB", "120 MB", "160 MB", "40 MB"], "a": 1, "hint": "80 &times; 1.5.", "why": "Lower GOGC means more frequent GC."}, {"lv": "h", "q": "Why does the GC need a write barrier?", "o": ["Speed", "The program changes pointers while marking runs, and the barrier keeps marking correct", "For files", "For maps"], "a": 1, "hint": "Concurrent marking.", "why": "Prevents a black object hiding a white one."}, {"lv": "x", "q": "Interview: how would you reduce GC pressure in a hot service?", "o": ["Turn GC off", "Profile allocations, preallocate, reuse buffers, avoid needless pointers and interfaces, tune GOGC or GOMEMLIMIT", "Add more goroutines", "Use more maps"], "a": 1, "hint": "Less garbage.", "why": "Measure with pprof first."}], "calc": [{"lv": "e", "q": "Live heap 50 MB, GOGC 100. Next GC target in MB?", "ans": "100", "hint": "50 &times; 2.", "steps": ["1 + 100/100 = 2.", "50 &times; 2.", "<span class=\"eq\">100 MB<\/span>"]}, {"lv": "e", "q": "Same live heap, GOGC 200. Target?", "ans": "150", "hint": "50 &times; 3.", "steps": ["1 + 2 = 3.", "50 &times; 3.", "<span class=\"eq\">150 MB<\/span>"]}, {"lv": "m", "q": "The memstats loop allocates 200 slices of 1 MiB. MiB allocated?", "ans": "200", "hint": "Count times size.", "steps": ["200 &times; 1 MiB.", "Only 4 are kept.", "<span class=\"eq\">200 MiB<\/span>"]}, {"lv": "m", "q": "How many slices does the loop keep (i % 50 == 0 for i from 0 to 199)?", "ans": "4", "hint": "0, 50, 100, 150.", "steps": ["Multiples of 50 below 200.", "Four of them.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "In the gogc demo, 8 objects, roots A and H, and E and G only point to each other. How many are freed?", "ans": "2", "hint": "Unreachable ones.", "steps": ["From A: B, C, D, F.", "H alone.", "E and G are unreachable.", "<span class=\"eq\">2 freed<\/span>"]}, {"lv": "h", "q": "GC overhead is 30 percent of CPU. Green Tea cuts GC overhead by 20 percent of that. New GC share in percent?", "ans": "24", "hint": "30 &times; 0.8.", "steps": ["20 percent of 30 is 6.", "30 &minus; 6.", "<span class=\"eq\">24%<\/span>"]}], "assign": [], "must": [["Runtime parts", "Scheduler G M P, growable stacks, allocator, concurrent GC, Swiss table maps (1.24)."], ["GC", "Tri colour mark from roots, then sweep. Write barrier during marking. Green Tea default in 1.26."], ["Tuning", "GOGC=100 default, target = live &times; (1 + GOGC/100). GOMEMLIMIT soft cap. GODEBUG=gctrace=1."], ["Memory views", "runtime.ReadMemStats (TotalAlloc, HeapAlloc, NumGC), runtime.NumGoroutine, heap profiles."], ["Escape", "go build -gcflags=-m. Returned pointers, values put in interfaces and variables captured by goroutines escape."]], "summary": "<p>The runtime schedules goroutines and cleans memory. Less garbage means fewer GC cycles and faster programs.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package greet;
+
+option go_package = "example.com/greeter/greet";
+
+service Greeter {
+  rpc SayHello(HelloRequest) returns (HelloReply);
+  rpc Countdown(CountRequest) returns (stream CountReply);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
+
+message CountRequest {
+  int32 from = 1;
+}
+
+message CountReply {
+  int32 n = 1;
+}

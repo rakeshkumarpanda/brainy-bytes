@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages, modules and go.mod · Go Programming</title>
+<meta name="description" content="Go packages, exported names, internal packages, init order, modules, go.mod, go.sum, go get, go mod tidy, minimal version selection, semantic versioning, major version suffix, go work workspaces, replace, GOPROXY, GOPRIVATE, tool directive, ignore directive">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=found">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=found" target="_top">Go Programming</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: The building blocks</span><span>›</span><span>Packages and modules</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 4 of 4 · Beginner</div>
+    <h1>Packages, modules and go.mod</h1>
+    <p class="lead">Split code into packages, decide what is exported, understand how a program starts, and manage dependencies with go.mod, go get, go mod tidy and workspaces.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-modules" data-topic="cheatsheet" data-h="go-modules">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#pkgs" data-l="pkgs"><span class="n">1</span><span class="t">Packages: folders of code</span></a></li><li><a href="#init" data-l="init"><span class="n">2</span><span class="t">How a program starts: init order</span></a></li><li><a href="#mods" data-l="mods"><span class="n">3</span><span class="t">Modules, go.mod and go.sum</span></a></li><li><a href="#mvs" data-l="mvs"><span class="n">4</span><span class="t">Choosing versions: semver and MVS</span></a></li><li><a href="#work" data-l="work"><span class="n">5</span><span class="t">Workspaces and replace</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="pkgs" data-l="pkgs" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Packages: folders of code</h2>
+<div class="vt-talk" hidden>A package is a folder of Go files that belong together, like one drawer in a cupboard for spoons and another for plates. Every file starts with the package name. The package called main is special: it becomes a program. Any other package is a library that main or other packages can import. Inside a package, a name that starts with a capital letter is exported, which means other packages can use it. A small first letter keeps it private to the package.</div>
+<div class="go-run go-proj" data-k="shop"><div class="pl-h"><span>A small shop module: three packages</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>cart/cart.go
+go.mod
+internal/tax/tax.go
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shop</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/shop/cart&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	c := cart.New()</span>
+<span class="ln">	c.Add(&quot;pen&quot;, 20)</span>
+<span class="ln">	c.Add(&quot;notebook&quot;, 55)</span>
+<span class="ln">	fmt.Println(&quot;items:&quot;, c.Count(), &quot;total:&quot;, c.Total())</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 7</b> Import path = module path + folder.</li><li><b>Line 11</b> cart.New: package name, dot, exported name.</li></ol></div><div class="go-mf"><div class="pl-h"><span>cart/cart.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package cart</span>
+<span class="ln"></span>
+<span class="ln">import &quot;example.com/shop/internal/tax&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Cart struct {</span>
+<span class="ln">	items map[string]int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func New() *Cart {</span>
+<span class="ln">	return &amp;Cart{items: map[string]int{}}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (c *Cart) Add(name string, price int) {</span>
+<span class="ln">	c.items[name] += price</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (c *Cart) Count() int {</span>
+<span class="ln">	return len(c.items)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (c *Cart) Total() int {</span>
+<span class="ln">	sum := 0</span>
+<span class="ln">	for _, p := range c.items {</span>
+<span class="ln">		sum += p</span>
+<span class="ln">	}</span>
+<span class="ln">	return sum + tax.On(sum)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 3</b> cart may import internal/tax because both live under example.com/shop.</li><li><b>Line 6</b> items starts with a small letter, so code outside the cart package cannot touch it.</li></ol></div><div class="go-mf"><div class="pl-h"><span>internal/tax/tax.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package tax</span>
+<span class="ln"></span>
+<span class="ln">const ratePercent = 18</span>
+<span class="ln"></span>
+<span class="ln">func On(amount int) int {</span>
+<span class="ln">	return amount * ratePercent / 100</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 3</b> ratePercent is private to the tax package.</li><li><b>Line 5</b> On is exported, but only packages inside this module may import an internal package.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+items: 2 total: 88</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rule</th><th>Example</th></tr></thead><tbody><tr><td>One folder is one package</td><td>cart/cart.go and cart/item.go both say package cart</td></tr><tr><td>Capital first letter is exported</td><td>cart.New works, cart.items does not compile</td></tr><tr><td>Import path is module path plus folder</td><td>example.com/shop/cart</td></tr><tr><td>internal folders are private to their parent tree</td><td>Only example.com/shop/... may import example.com/shop/internal/tax</td></tr><tr><td>No import cycles</td><td>If cart imports tax, tax may not import cart</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>An import you do not use is a compile error, and so is a local variable you never use. goimports (and gopls in your editor) adds and removes imports for you.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="init" data-l="init" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>How a program starts: init order</h2>
+<div class="vt-talk" hidden>Before main runs, Go sets up every package. It starts with the packages that are imported, so the deepest ones are ready first. Inside a package, package level variables get their values first, in the order they depend on each other, and then any func init runs. A file may have several init functions. You cannot call init yourself. Most programs need none, and too much work in init makes programs slow to start and hard to test.</div>
+<div class="go-run" data-k="initorder"><div class="pl-h"><span>initorder.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var total = price * qty</span>
+<span class="ln"></span>
+<span class="ln">var price = load(&quot;price&quot;, 40)</span>
+<span class="ln">var qty = load(&quot;qty&quot;, 3)</span>
+<span class="ln"></span>
+<span class="ln">func load(name string, v int) int {</span>
+<span class="ln">	fmt.Println(&quot;set&quot;, name, &quot;=&quot;, v)</span>
+<span class="ln">	return v</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func init() {</span>
+<span class="ln">	fmt.Println(&quot;init runs, total is&quot;, total)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;main runs&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> total needs price and qty, so Go sets those first even though they come later in the file.</li><li><b>Line 7</b> Package level variables are initialised before any init function.</li><li><b>Line 15</b> init runs after all package variables, before main. It has no arguments and no results.</li><li><b>Line 19</b> main runs last.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>set price = 40
+set qty = 3
+init runs, total is 120
+main runs</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;price\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;40&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;price\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;40&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;price\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;40&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;qty\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;qty\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;qty\&quot;&quot;,&quot;&quot;],[&quot;v&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;init&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:51,&quot;stack&quot;:[{&quot;fn&quot;:&quot;init&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:51,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:61,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:61,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;set price = 40\nset qty = 3\ninit runs, total is 120\nmain runs\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-modules/initorder.go" download>Download initorder.go</a><span>Run it with <code>go run initorder.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mods" data-l="mods" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Modules, go.mod and go.sum</h2>
+<div class="vt-talk" hidden>A module is a set of packages that are versioned and released together. Its root folder holds go.mod. Think of go.mod as the ingredients list on a food packet: it names the module, the Go version, and every other module it needs with a version. go.sum is the seal on the packet. It stores a checksum of every downloaded module, so if anybody changes a released version, the build stops instead of using the changed code.</div>
+<div class="go-run go-file"><div class="pl-h"><span>go.mod</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module github.com/asha/weather</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/fatih/color v1.18.0</span>
+<span class="ln">	golang.org/x/text v0.21.0 // indirect</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">tool golang.org/x/tools/cmd/stringer</span>
+<span class="ln"></span>
+<span class="ln">ignore ./node_modules</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> The module path. Others import github.com/asha/weather/... from here.</li><li><b>Line 3</b> The Go language version. With GOTOOLCHAIN=auto, an older go command downloads a newer one if needed.</li><li><b>Line 6</b> A direct dependency at its minimum version.</li><li><b>Line 7</b> indirect: needed by a dependency, not imported by your own code.</li><li><b>Line 10</b> Go 1.24 and newer: a tool the project uses, run with go tool stringer.</li><li><b>Line 12</b> Go 1.25 and newer: folders the go command should skip when matching ./... patterns.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-modules/go.mod" download>Download go.mod</a></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>go mod init path</code></td><td>Creates go.mod</td></tr><tr><td><code>go get pkg@v1.2.3</code></td><td>Adds or changes a requirement in go.mod</td></tr><tr><td><code>go get pkg@latest</code></td><td>Moves to the newest release</td></tr><tr><td><code>go get pkg@none</code></td><td>Removes a requirement</td></tr><tr><td><code>go mod tidy</code></td><td>Adds what your imports need and drops what they do not</td></tr><tr><td><code>go list -m all</code></td><td>Shows every module in the build and its chosen version</td></tr><tr><td><code>go mod why -m pkg</code></td><td>Explains why a module is needed</td></tr><tr><td><code>go mod download</code></td><td>Fills the module cache, handy in Docker builds</td></tr><tr><td><code>go mod vendor</code></td><td>Copies dependencies into ./vendor for offline builds</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Adding a dependency</span><small>shell</small></div><pre class="pl-b">$ go get github.com/fatih/color@v1.18.0
+go: added github.com/fatih/color v1.18.0
+$ go mod tidy
+$ go list -m all
+github.com/asha/weather
+github.com/fatih/color v1.18.0
+...</pre></div>
+<details class="deep"><summary>Going deeper: where modules come from</summary><div class="deep-b"><p>By default the go command downloads modules from the module mirror proxy.golang.org (GOPROXY) and checks each one against the public checksum database sum.golang.org (GOSUMDB). For private company code, set GOPRIVATE=github.com/yourcompany/* so those modules are fetched straight from your git server and never sent to the public services.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mvs" data-l="mvs" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Choosing versions: semver and MVS</h2>
+<div class="vt-talk" hidden>Go module versions follow semantic versioning: v major dot minor dot patch, such as v1.4.2. A patch fixes bugs, a minor adds features without breaking anyone, and a major may break things. When several modules need the same dependency, Go uses minimal version selection. Each one says the lowest version it works with, and Go picks the highest of those lowest versions. It never jumps to a newer release on its own, so the same go.mod always builds the same way.</div>
+<div class="cvz" data-viz="gomvs"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Version</th><th>Meaning</th><th>Import path</th></tr></thead><tbody><tr><td>v0.x.y</td><td>Still unstable, anything may change</td><td>github.com/a/lib</td></tr><tr><td>v1.x.y</td><td>Stable, no breaking changes inside v1</td><td>github.com/a/lib</td></tr><tr><td>v2.0.0 and up</td><td>Breaking changes</td><td>github.com/a/lib/v2 (the major version is part of the path)</td></tr><tr><td>v0.0.0-20261201...-abc123</td><td>Pseudo version: a commit with no tag</td><td>github.com/a/lib</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Because v2 has a different import path, one program can use v1 and v2 of the same module at the same time while it moves over.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="work" data-l="work" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Workspaces and replace</h2>
+<div class="vt-talk" hidden>Sometimes you change two modules at once, for example your app and a library it uses. A workspace lets the go command treat both folders as one build, without editing go.mod. You make one with go work init and add folders with go work use. The older way is a replace line in go.mod that points a module at a local folder. replace is fine for a quick test, but remember to remove it before you publish.</div>
+<div class="pl pl-t"><div class="pl-h"><span>A workspace with two modules</span><small>shell</small></div><pre class="pl-b">$ go work init ./app ./mylib
+$ cat go.work
+go 1.27
+
+use (
+	./app
+	./mylib
+)
+$ cd app &amp;&amp; go run .      # uses ../mylib from disk, not the downloaded version</pre></div>
+<div class="go-run go-file"><div class="pl-h"><span>go.mod (replace)</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/app</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require example.com/mylib v1.3.0</span>
+<span class="ln"></span>
+<span class="ln">replace example.com/mylib =&gt; ../mylib</span>
+</pre><ol class="pl-notes"><li><b>Line 7</b> replace points the module at a local folder. Only the replace lines of the main module are used.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-modules/go.mod (replace)" download>Download go.mod (replace)</a></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Do not commit go.work for a library. It is meant for your own machine. Many teams list it in .gitignore.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A package is a folder, capitals are exported, go mod init starts a project.</p></div><div class="ld-p" data-ld="college" hidden><p>go get, go mod tidy, go.sum, internal packages, init order.</p></div><div class="ld-p" data-ld="masters" hidden><p>Minimal version selection, major version paths, workspaces, GOPRIVATE for company code, tool and ignore directives.</p></div><div class="ld-p" data-ld="research" hidden><p>Designing package boundaries that avoid cycles, publishing a module with tags, retract directives for bad releases, and reproducible builds with -trimpath and vendoring.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Split code into packages.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Manage dependencies with go get and tidy.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Publish and version your own modules.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Fix the start order</b></div><div class="go-task-t"><p>This program prints the greeting before the name is ready. Move the work into <code>func init</code> so it prints <code>name is Asha</code> then <code>Hello, Asha</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>name is Asha
+Hello, Asha</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var name string</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;Hello,&quot;, name)</span>
+<span class="ln">	name = &quot;Asha&quot;</span>
+<span class="ln">	fmt.Println(&quot;name is&quot;, name)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> init runs before main.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var name string</span>
+<span class="ln"></span>
+<span class="ln">func init() {</span>
+<span class="ln">	name = &quot;Asha&quot;</span>
+<span class="ln">	fmt.Println(&quot;name is&quot;, name)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;Hello,&quot;, name)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Packages</b>: one folder, one package. Capital names are exported. internal folders are private to their tree.</li><li><b>Start order</b>: imported packages first, then package variables by dependency, then init, then main.</li><li><b>Modules</b>: go.mod names the module, the Go version and the requirements. go.sum holds checksums.</li><li><b>Versions</b>: semver, v2 and up in the import path, minimal version selection picks the highest minimum.</li><li><b>Workspaces</b>: go work init and use for editing several modules together. replace for a quick local test.</li></ol><p class="rc-next"><b>Next:</b> Data section: slices, maps and strings.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-funcs.html" data-topic="go-funcs"><small>Previous topic</small><b>Functions</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-modules", "topic": "go-modules", "subject": "golang", "title": "Packages, modules and go.mod", "codes": {}, "quiz": [{"lv": "e", "q": "Which name can another package use?", "o": ["total", "Total", "_total", "tOTAL"], "a": 1, "hint": "Capital first letter.", "why": "Exported names start with an upper case letter."}, {"lv": "e", "q": "Which file names a module and lists its dependencies?", "o": ["go.sum", "go.mod", "main.go", "go.work"], "a": 1, "hint": "mod for module.", "why": "go.mod is the module file."}, {"lv": "e", "q": "Which command adds missing and removes unused requirements?", "o": ["go fix", "go mod tidy", "go clean", "go vet"], "a": 1, "hint": "Tidy up.", "why": "go mod tidy matches go.mod to your imports."}, {"lv": "e", "q": "What does go.sum protect against?", "o": ["Slow builds", "A released module version being changed", "Syntax errors", "Missing tests"], "a": 1, "hint": "Checksums.", "why": "A changed module no longer matches its checksum."}, {"lv": "m", "q": "Who may import example.com/shop/internal/tax?", "o": ["Anyone", "Only packages under example.com/shop", "Only main", "Nobody"], "a": 1, "hint": "The parent tree.", "why": "internal packages are visible only inside the tree rooted at their parent."}, {"lv": "m", "q": "In which order does Go start a package?", "o": ["main, init, variables", "variables, init, main", "init, variables, main", "random"], "a": 1, "hint": "Values first.", "why": "Package variables, then init functions, then main."}, {"lv": "m", "q": "Your module needs lib v1.2, A needs v1.5, B needs v1.3, newest is v1.9. Which is used?", "o": ["v1.2", "v1.5", "v1.9", "v1.3"], "a": 1, "hint": "Highest minimum.", "why": "Minimal version selection picks v1.5."}, {"lv": "m", "q": "How is version 2 of github.com/a/lib imported?", "o": ["github.com/a/lib", "github.com/a/lib/v2", "github.com/a/lib@2", "lib2"], "a": 1, "hint": "Major version suffix.", "why": "v2 and up add /vN to the path."}, {"lv": "h", "q": "Which Go release added the tool directive to go.mod?", "o": ["Go 1.18", "Go 1.24", "Go 1.21", "Go 1.11"], "a": 1, "hint": "go get -tool.", "why": "Go 1.24 added tool lines and go tool for them."}, {"lv": "h", "q": "What does GOPRIVATE do?", "o": ["Hides your code from git", "Fetches matching modules directly and skips the public proxy and checksum database", "Encrypts go.sum", "Makes names unexported"], "a": 1, "hint": "Company code.", "why": "Private modules are not sent to proxy.golang.org or sum.golang.org."}, {"lv": "x", "q": "Interview: why does Go use minimal version selection instead of always taking the newest version?", "o": ["It is faster to download", "Builds stay reproducible: the same go.mod files always give the same versions", "Newest versions are forbidden", "It saves disk space"], "a": 1, "hint": "No surprises.", "why": "Upgrades happen only when someone edits a go.mod, never because a new release appeared."}], "calc": [{"lv": "e", "q": "An import path for folder cart/items in module example.com/shop has how many slash separated parts?", "ans": "4", "hint": "example.com, shop, cart, items.", "steps": ["Module path: example.com/shop is 2 parts.", "Folder: cart/items is 2 more.", "<span class=\"eq\">2 + 2 = 4<\/span>"]}, {"lv": "e", "q": "Requirements for log: v1.2, v1.7, v1.4. Which minor number does MVS choose?", "ans": "7", "hint": "The highest minimum.", "steps": ["Minimums are 2, 7 and 4.", "All are satisfied by the largest.", "<span class=\"eq\">max(2, 7, 4) = 7<\/span>"]}, {"lv": "m", "q": "The cart holds pen 20 and notebook 55 with 18 percent tax in whole numbers. What is the total?", "ans": "88", "hint": "Tax uses integer division.", "steps": ["Sum = 75.", "75 &times; 18 / 100 = 1350 / 100 = 13 (ints).", "<span class=\"eq\">75 + 13 = 88<\/span>"]}, {"lv": "m", "q": "In the init order program, price = 40 and qty = 3. What does init print for total?", "ans": "120", "hint": "total is set after its inputs.", "steps": ["price is set to 40.", "qty is set to 3.", "<span class=\"eq\">total = 40 &times; 3 = 120<\/span>"]}, {"lv": "h", "q": "A module moves from v1.9.3 to a release with a breaking change. What major number must the new import path end with?", "ans": "2", "hint": "Breaking means a new major.", "steps": ["v1 to v2.", "The path gains /v2.", "<span class=\"eq\">major = 2<\/span>"]}, {"lv": "h", "q": "go.mod requires 3 direct modules, which together need 5 other modules, 2 of them shared. How many modules does go list -m all show including your own?", "ans": "7", "hint": "Count unique modules plus the main one.", "steps": ["Direct: 3.", "Indirect unique: 5 - 2 = 3.", "<span class=\"eq\">1 + 3 + 3 = 7<\/span>"]}], "assign": [], "must": [["Packages", "One folder is one package. Capital names are exported. internal/ limits who can import."], ["Start order", "Imports first, then package variables by dependency, then init, then main."], ["go.mod", "module, go, require, replace, exclude, retract, tool (1.24), ignore (1.25). go.sum holds checksums."], ["Commands", "go mod init, go get pkg@version, go mod tidy, go list -m all, go mod why, go work init and use."], ["Versions", "Semver. v2 and up change the import path. Minimal version selection picks the highest minimum, never the newest by itself."]], "summary": "<p>Packages split code into folders, modules version them, and minimal version selection keeps every build the same until you choose to upgrade.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

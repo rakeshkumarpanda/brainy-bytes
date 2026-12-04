@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The test lifecycle: init, setup, VU code and teardown · Performance Testing with k6</title>
+<meta name="description" content="k6 test lifecycle, init context, setup function, teardown function, setup data, setupTimeout, open(), exit code 107, VU loop, cookies reset">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=start">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=start" target="_top">Performance Testing with k6</a><span>›</span><span>Getting started</span><span>›</span><span>Step 3: Install and first run</span><span>›</span><span>Test lifecycle</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 3 of 3 · Beginner</div>
+    <h1>The test lifecycle: init, setup, VU code and teardown</h1>
+    <p class="lead">The four stages every k6 test goes through, what belongs in each one, why init cannot make requests, how setup passes data such as a login token to every VU, and what resets between iterations.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-lifecycle" data-topic="cheatsheet" data-h="k6-lifecycle">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#four" data-l="four"><span class="n">1</span><span class="t">The four stages of every test</span></a></li><li><a href="#init" data-l="init"><span class="n">2</span><span class="t">Init code: getting ready</span></a></li><li><a href="#setup" data-l="setup"><span class="n">3</span><span class="t">setup() and teardown(): once before, once after</span></a></li><li><a href="#order" data-l="order"><span class="n">4</span><span class="t">Watching the order of the stages</span></a></li><li><a href="#loop" data-l="loop"><span class="n">5</span><span class="t">The VU loop: what resets between iterations</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="four" data-l="four" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>The four stages of every test</h2>
+<div class="vt-talk" hidden>Think of a school sports day. Before the day, the teachers print the timetable and lay out the cones. That is init. In the morning, one teacher unlocks the shed and hands out the bibs. That is setup. Then the races run again and again all day. That is the VU code. In the evening, one teacher collects the bibs and locks up. That is teardown. Every k6 test follows the same four stages in the same order.</div>
+<div class="cvz" data-viz="k6life"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Stage</th><th>How you write it</th><th>Runs</th><th>Use it for</th></tr></thead><tbody><tr><td>1. init</td><td>Code outside any function</td><td>Once to read options, once per VU, and again for the helper that runs setup and teardown</td><td>Imports, options, open() files, SharedArray, custom metrics</td></tr><tr><td>2. setup</td><td><code>export function setup()</code></td><td>Once, before the load</td><td>Log in, create test data, check the system is up</td></tr><tr><td>3. VU code</td><td><code>export default function (data)</code></td><td>Once per iteration, again and again</td><td>Requests, checks, sleep</td></tr><tr><td>4. teardown</td><td><code>export function teardown(data)</code></td><td>Once, after the load</td><td>Delete test data, send a message that the test ended</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Only init and the default function are required. setup and teardown are optional.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="init" data-l="init" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Init code: getting ready</h2>
+<div class="vt-talk" hidden>Init code is everything at the top level of the file. It runs before the load starts, and it runs many times, because every VU gets its own fresh copy of your script. That is why init is the place to read files and build data, but not to call the system you are testing. If init code could make requests, a test with a thousand VUs would send a thousand surprise requests before it even started. k6 forbids it and stops with exit code 107.</div>
+<div class="se-tri se-solo k6-ex" data-k="life-init-req"><div class="cc-bar se-bar"><span class="lbl">A request at the top level: not allowed</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="life-init-req">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/life-init-req.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln" data-n="3">const menu = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  console.log(menu.status);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="3">init context: requests are not allowed here</li></ol></div><div class="cc-cap">Real result, exit code 107 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:30:45Z&quot; level=error msg=&quot;GoError: Making http requests in the init context is not supported\n\tat go.k6.io/k6/v2/js/modules/k6/http.(*RootModule).NewModuleInstance.func2 (native)\n\tat script.js:3:22(14)\n&quot; hint=&quot;script exception&quot; source=stacktrace</pre></div><pre class="k6-src" hidden data-k="life-init-req" data-args="">import http from &#x27;k6/http&#x27;;
+
+const menu = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+
+export default function () {
+  console.log(menu.status);
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="life-open"><div class="cc-bar se-bar"><span class="lbl">Reading a file in init is the right way</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="life-open">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/life-open.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">dishes.json</div><pre class="cc-src se-src"><span class="ln">[&quot;Masala Dosa&quot;, &quot;Paneer Wrap&quot;, &quot;Filter Coffee&quot;]</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln" data-n="1">const dishes = JSON.parse(open(&#x27;./dishes.json&#x27;));</span><span class="ln"> </span><span class="ln">export const options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  console.log(`${dishes.length} dishes to test, first is ${dishes[0]}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="1">open() only works in init, the path is relative to the script</li><li data-n="6">the data is ready for VU code</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;3 dishes to test, first is Masala Dosa&quot; source=console</pre></div><pre class="k6-src" hidden data-k="life-open" data-args="">const dishes = JSON.parse(open(&#x27;./dishes.json&#x27;));
+
+export const options = { iterations: 1 };
+
+export default function () {
+  console.log(`${dishes.length} dishes to test, first is ${dishes[0]}`);
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Because init runs once per VU, a big file opened with open() is copied into every VU. For large data use SharedArray, which keeps one copy for all VUs. The Scripting section shows how.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="setup" data-l="setup" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>setup() and teardown(): once before, once after</h2>
+<div class="vt-talk" hidden>Imagine every VU had to log in before ordering. A thousand VUs would mean a thousand log ins, and you would be load testing the login page instead of ordering. setup() fixes this. It runs once, can make real requests, and whatever it returns is handed to every VU and to teardown(). Here setup logs in as asha, every VU places orders with her token, and teardown reports how busy the kitchen was at the end.</div>
+<div class="se-tri se-solo k6-ex" data-k="life-setup"><div class="cc-bar se-bar"><span class="lbl">Log in once in setup, use the token in every iteration</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="life-setup">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/life-setup.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln">const BASE = &#x27;http://localhost:3333&#x27;;</span><span class="ln">const JSON_HEADERS = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };</span><span class="ln"> </span><span class="ln" data-n="8">export function setup() {</span><span class="ln">  const res = http.post(`${BASE}/api/login`, JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }), { headers: JSON_HEADERS });</span><span class="ln">  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln" data-n="11">  return { token: res.json(&#x27;token&#x27;) };</span><span class="ln">}</span><span class="ln"> </span><span class="ln" data-n="14">export default function (data) {</span><span class="ln">  const res = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 5, qty: 1 }),</span><span class="ln" data-n="16">    { headers: { ...JSON_HEADERS, Authorization: `Bearer ${data.token}` } });</span><span class="ln">  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === 201 });</span><span class="ln">  console.log(`VU ${__VU} ordered ${res.json(&#x27;item&#x27;)}, order ${res.json(&#x27;id&#x27;)}`);</span><span class="ln">}</span><span class="ln"> </span><span class="ln" data-n="21">export function teardown(data) {</span><span class="ln">  const res = http.get(`${BASE}/api/health`);</span><span class="ln">  console.log(`teardown: kitchen now ${res.body}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">runs once, before any VU starts</li><li data-n="11">this object is given to every VU and to teardown</li><li data-n="14">data is what setup returned</li><li data-n="16">use the shared token</li><li data-n="21">runs once, after all iterations</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 2 ordered Filter Coffee, order 1001&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 1 ordered Filter Coffee, order 1002&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 1 ordered Filter Coffee, order 1004&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 2 ordered Filter Coffee, order 1003&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;teardown: kitchen now {\&quot;status\&quot;:\&quot;up\&quot;,\&quot;cooks\&quot;:6,\&quot;busy\&quot;:0,\&quot;queued\&quot;:0}&quot; source=console</pre></div><pre class="k6-src" hidden data-k="life-setup" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { vus: 2, iterations: 4 };
+const BASE = &#x27;http://localhost:3333&#x27;;
+const JSON_HEADERS = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };
+
+export function setup() {
+  const res = http.post(`${BASE}/api/login`, JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }), { headers: JSON_HEADERS });
+  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });
+  return { token: res.json(&#x27;token&#x27;) };
+}
+
+export default function (data) {
+  const res = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId: 5, qty: 1 }),
+    { headers: { ...JSON_HEADERS, Authorization: `Bearer ${data.token}` } });
+  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === 201 });
+  console.log(`VU ${__VU} ordered ${res.json(&#x27;item&#x27;)}, order ${res.json(&#x27;id&#x27;)}`);
+}
+
+export function teardown(data) {
+  const res = http.get(`${BASE}/api/health`);
+  console.log(`teardown: kitchen now ${res.body}`);
+}</pre></div>
+<div class="walk"><div class="walk-h"><span>Rules that catch people out</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>setup() must finish within <b>setupTimeout</b>, 60 seconds by default, or the test fails before any VU starts. teardown() has <b>teardownTimeout</b>, also 60 seconds.</li><li>What setup returns is copied as JSON. Numbers, strings, arrays and plain objects work. Functions and class objects do not survive the trip.</li><li>Each VU gets its own copy. If one VU changes data.token, only that VU sees the change.</li><li>If setup() throws an error, teardown() is not called. Clean up carefully inside setup.</li><li>Skip them with <code>k6 run --no-setup --no-teardown</code>, useful when you rerun against data that already exists.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="order" data-l="order" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Watching the order of the stages</h2>
+<div class="vt-talk" hidden>Let us prove the order instead of trusting a diagram. This script prints a line from every stage. Read the output from top to bottom. The init line appears several times. __VU is 0 when k6 runs init for reading options, setup, teardown and the summary, and 1 or 2 for the real VUs. Then setup runs once, the iterations run, and teardown runs once at the end.</div>
+<div class="se-tri se-solo k6-ex" data-k="life-order"><div class="cc-bar se-bar"><span class="lbl">Print a line from every stage</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="life-order">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/life-order.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln" data-n="1">console.log(`init code (__VU=${__VU})`);</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export function setup() {</span><span class="ln">  console.log(&#x27;setup, once&#x27;);</span><span class="ln">  return { started: Date.now() };</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export default function (data) {</span><span class="ln" data-n="11">  console.log(`VU ${__VU}, iteration ${__ITER}`);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function teardown(data) {</span><span class="ln">  console.log(`teardown, once, ${Date.now() - data.started} ms after setup`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="1">top level: runs several times</li><li data-n="11">the VU code loop</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=0)&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=2)&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=1)&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=0)&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;setup, once&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 1, iteration 0&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 2, iteration 0&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 1, iteration 1&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;VU 2, iteration 1&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=0)&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;teardown, once, 1 ms after setup&quot; source=console
+time=&quot;2026-12-03T10:30:45Z&quot; level=info msg=&quot;init code (__VU=0)&quot; source=console</pre></div><pre class="k6-src" hidden data-k="life-order" data-args="">console.log(`init code (__VU=${__VU})`);
+
+export const options = { vus: 2, iterations: 4 };
+
+export function setup() {
+  console.log(&#x27;setup, once&#x27;);
+  return { started: Date.now() };
+}
+
+export default function (data) {
+  console.log(`VU ${__VU}, iteration ${__ITER}`);
+}
+
+export function teardown(data) {
+  console.log(`teardown, once, ${Date.now() - data.started} ms after setup`);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Which VU runs which iteration is up to k6. With shared iterations a fast VU can take more than its half. Never write a script that depends on a fixed order between VUs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="loop" data-l="loop" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>The VU loop: what resets between iterations</h2>
+<div class="vt-talk" hidden>When a VU reaches the end of the default function, it starts again from the top, like a runner finishing a lap and starting the next one. Between laps k6 tidies up. Cookies are cleared, so each iteration starts like a new visitor, unless you set noCookiesReset. Keep alive connections are kept by default, which is what a real browser does. Variables you declared at the top level keep their value inside that VU, but other VUs never see them.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Thing</th><th>Between iterations of one VU</th><th>Between different VUs</th></tr></thead><tbody><tr><td>Cookies</td><td>Cleared (keep them with noCookiesReset: true)</td><td>Never shared</td></tr><tr><td>TCP connections</td><td>Reused (drop with noVUConnectionReuse: true)</td><td>Never shared</td></tr><tr><td>Top level variables</td><td>Keep their value</td><td>Each VU has its own copy</td></tr><tr><td>Data from setup()</td><td>Same copy, any change stays in that VU</td><td>Each VU has its own copy</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: async functions and the event loop</summary><div class="deep-b"><p>The default function, setup and teardown may be async functions. k6 waits until every promise they start has finished. If a promise can never finish, k6 v2 reports that the function did not finish because it is still awaiting an operation that never completed. Use async for the browser module, WebSockets and http.asyncRequest. Plain synchronous http.get is still the simplest choice for most protocol tests.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Putting work in the right stage keeps a test fast and honest.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know the four stages: init, setup, VU code, teardown.</p></div><div class="ld-p" data-ld="college" hidden><p>Read files in init, log in once in setup, pass the token through data, clean up in teardown.</p></div><div class="ld-p" data-ld="masters" hidden><p>Avoid measuring the wrong thing, for example logging in every iteration by mistake, and know the timeouts.</p></div><div class="ld-p" data-ld="research" hidden><p>Design setup for huge tests: pre created users, tokens per VU from a SharedArray, and teardown that is safe to rerun.</p></div></div>
+<div class="k6-challenge" data-id="life-setup-ch"><b>Challenge: Move the login to setup</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Move the login to setup&quot;, &quot;task&quot;: &quot;This script logs in on every iteration, so most of the load hits the login page. Move the login into setup() and pass the token to the default function, so that only one login request is made in the whole test.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { vus: 3, iterations: 9 };\nconst H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };\n\nexport default function () {\n  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; }), { headers: H });\n  const token = login.json(&#x27;token&#x27;);\n  const res = http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ itemId: 1, qty: 2 }), { headers: { ...H, Authorization: `Bearer ${token}` } });\n  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === 201 });\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Only one login request in the whole test&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.url.includes(&#x27;/api/login&#x27;)).length === 1&quot;}, {&quot;t&quot;: &quot;9 orders placed&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; x.url.includes(&#x27;/api/orders&#x27;) &amp;&amp; x.status === 201).length === 9&quot;}, {&quot;t&quot;: &quot;A setup function is used&quot;, &quot;test&quot;: &quot;src.includes(&#x27;export function setup&#x27;)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export function setup() {
+  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;ravi&#x27;, password: &#x27;pass123&#x27; }), { headers: H });
+  return { token: login.json(&#x27;token&#x27;) };
+}
+
+export default function (data) {
+  const res = http.post(&#x27;http://localhost:3333/api/orders&#x27;, JSON.stringify({ itemId: 1, qty: 2 }), { headers: { ...H, Authorization: `Bearer ${data.token}` } });
+  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === 201 });
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Name the four stages.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Use setup and teardown well.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design data flow for very large tests.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>init</b>: top level code, runs once per VU and a few extra times, no requests (exit code 107), open() files here.</li><li><b>setup()</b>: once before the load, can make requests, returns data for every VU. 60 second setupTimeout.</li><li><b>default(data)</b>: the VU loop, cookies cleared each iteration, connections kept.</li><li><b>teardown(data)</b>: once after the load, not called if setup threw.</li><li><b>Flags</b>: --no-setup and --no-teardown skip them.</li></ol><p class="rc-next"><b>Next:</b> Requests and options 4.1: every kind of HTTP request and what the response gives you.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-first.html" data-topic="k6-first"><small>Previous topic</small><b>First test and summary</b></a><a class="next" href="./k6-http.html" data-topic="k6-http"><small>Next topic</small><b>HTTP requests</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-lifecycle", "topic": "k6-lifecycle", "subject": "k6", "title": "The test lifecycle: init, setup, VU code and teardown", "codes": {}, "quiz": [{"lv": "e", "q": "Which stage runs once before the load starts and may make requests?", "o": ["init", "setup", "default", "teardown"], "a": 1, "hint": "Before the load.", "why": "Its return value goes to every VU."}, {"lv": "e", "q": "Which two stages are required?", "o": ["setup and teardown", "init and the default function", "only teardown", "all four"], "a": 1, "hint": "The minimum script.", "why": "setup and teardown are optional."}, {"lv": "e", "q": "Where should open() be called?", "o": ["In the default function", "In init code", "In teardown", "Anywhere"], "a": 1, "hint": "Files load before the test.", "why": "open() fails in VU code."}, {"lv": "m", "q": "What happens if init code calls http.get?", "o": ["It works", "k6 stops with exit code 107: requests are not supported in the init context", "It is retried", "Only VU 1 runs it"], "a": 1, "hint": "Not allowed.", "why": "Use setup for requests before the load."}, {"lv": "m", "q": "What does default(data) receive?", "o": ["The options", "A copy of what setup returned", "The response", "Nothing"], "a": 1, "hint": "From setup.", "why": "Copied as JSON."}, {"lv": "m", "q": "Between two iterations of the same VU, cookies are", "o": ["kept", "cleared, unless noCookiesReset is true", "shared with other VUs", "sent to teardown"], "a": 1, "hint": "New visitor each time.", "why": "Connections are kept."}, {"lv": "m", "q": "Why log in once in setup instead of every iteration?", "o": ["It is required", "Otherwise most of the load hits the login page and you measure the wrong thing", "Tokens expire", "setup is faster"], "a": 1, "hint": "Measure what you mean.", "why": "Unless login itself is what you test."}, {"lv": "h", "q": "setup() takes 90 seconds with default options. What happens?", "o": ["Nothing", "The test fails before any VU starts, setupTimeout is 60s", "Teardown runs", "VUs start anyway"], "a": 1, "hint": "60 seconds.", "why": "Raise setupTimeout if needed."}, {"lv": "h", "q": "setup returns { fn: () => 1 }. What does the VU get?", "o": ["The function", "No working function, data is copied as JSON", "An error at init", "A promise"], "a": 1, "hint": "JSON copy.", "why": "Only plain data survives."}, {"lv": "h", "q": "setup() throws an error. Is teardown() called?", "o": ["Yes", "No", "Only in the cloud", "Twice"], "a": 1, "hint": "Docs warning.", "why": "Clean up inside setup."}, {"lv": "x", "q": "Interview: why does k6 run init code once per VU?", "o": ["A bug", "Each VU is its own JavaScript runtime, so each one needs its own copy of the script, imports and options", "To warm the cache", "To count VUs"], "a": 1, "hint": "Separate runtimes.", "why": "That is also why large data needs SharedArray."}], "calc": [{"lv": "e", "q": "A test has 50 VUs. At least how many times does init code run (once per VU plus once to read options)?", "ans": "51", "hint": "Add one.", "steps": ["50 VUs.", "Plus 1 for the options.", "<span class=\"eq\">50 + 1 = 51<\/span>"]}, {"lv": "e", "q": "With login in every iteration, 3 VUs run 9 iterations. How many login requests?", "ans": "9", "hint": "One per iteration.", "steps": ["9 iterations.", "1 login each.", "<span class=\"eq\">9 logins<\/span>"]}, {"lv": "m", "q": "Moving login to setup leaves 1 login request instead of 9. By what percent did logins drop? Give 1 decimal.", "ans": "88.9", "hint": "(old − new) ÷ old.", "steps": ["9 − 1 = 8.", "8 ÷ 9 = 0.889.", "<span class=\"eq\">88.9%<\/span>"], "tol": 0.05}, {"lv": "m", "q": "A 2 MB JSON file is opened with open() in init and the test has 200 VUs. About how many MB of copies is that?", "ans": "400", "hint": "One copy per VU.", "steps": ["2 MB per VU.", "200 VUs.", "<span class=\"eq\">2 × 200 = 400 MB<\/span>"]}, {"lv": "h", "q": "setup creates 500 users, each in 120 ms, one after another. Is it within the 60 s setupTimeout? Give the seconds.", "ans": "60", "hint": "500 × 0.12.", "steps": ["500 × 120 ms = 60,000 ms.", "= 60 s, right at the limit.", "<span class=\"eq\">60 s, raise setupTimeout to be safe<\/span>"]}, {"lv": "h", "q": "The same 2 MB file in a SharedArray is kept once. How many MB are saved compared with 200 copies?", "ans": "398", "hint": "Copies minus one.", "steps": ["200 copies = 400 MB.", "Shared = 2 MB.", "<span class=\"eq\">400 − 2 = 398 MB<\/span>"]}], "assign": [], "must": [["Four stages", "init (top level), setup() once, default(data) per iteration, teardown(data) once."], ["Init rules", "Runs once per VU and a few extra times. Imports, options and open() go here. No requests (exit code 107)."], ["setup data", "Returned value is copied as JSON to every VU and to teardown. Each VU has its own copy."], ["Timeouts", "setupTimeout and teardownTimeout are 60s by default."], ["Iteration reset", "Cookies cleared each iteration, keep alive connections kept, top level variables stay per VU."]], "summary": "<p>Init prepares, setup runs once before the load, the default function is the loop every VU repeats, and teardown runs once at the end.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

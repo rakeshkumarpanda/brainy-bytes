@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timers: think time, pacing and target rates · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter timers, think time, Constant Timer, Uniform Random Timer, Gaussian Random Timer, Poisson Random Timer, JSR223 Timer, Constant Throughput Timer, samples per minute, calculation mode, Precise Throughput Timer, Synchronizing Timer, timer scope, pacing, Little&#x27;s law">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=build">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=build" target="_top">Performance Testing with JMeter</a><span>›</span><span>Building test plans</span><span>›</span><span>Step 2: Logic, timing and checks</span><span>›</span><span>Timers and think time</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 4 · Building test plans</div>
+    <h1>Timers: think time, pacing and target rates</h1>
+    <p class="lead">Why think time matters, the scope rules, the random timers, the Constant and Precise Throughput Timers with real runs, and the Synchronizing Timer for spikes.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-timers" data-topic="cheatsheet" data-h="jm-timers">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why real users need think time</span></a></li><li><a href="#scope" data-l="scope"><span class="n">2</span><span class="t">Where a timer acts: scope rules</span></a></li><li><a href="#kinds" data-l="kinds"><span class="n">3</span><span class="t">The timers you can choose</span></a></li><li><a href="#ctt" data-l="ctt"><span class="n">4</span><span class="t">Constant Throughput Timer: aim for a rate</span></a></li><li><a href="#precise" data-l="precise"><span class="n">5</span><span class="t">Precise Throughput Timer and better choices</span></a></li><li><a href="#sync" data-l="sync"><span class="n">6</span><span class="t">Synchronizing Timer: everybody at once</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Why real users need think time</h2>
+<div class="vt-talk" hidden>A real person reads a page before clicking the next link. That pause is called think time. Without it, a JMeter thread fires the next request the moment the last answer arrives, so fifty threads act like hundreds of very fast robots. Your test then measures something that never happens in real life. Timers add the pauses. Try the animation: with no timer, fifty users send hundreds of requests a second. With a few seconds of think time, the same fifty users send only about ten.</div>
+<div class="cvz" data-viz="jmtimer"></div>
+<div class="cv-code" data-k="rate"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/rate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 rate.py</code>.</span></div>
+<span class="eq">rate = users &times; 1000 / (think time + response time)</span>
+<div class="cv-code" data-k="users"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/users.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 users.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scope" data-l="scope" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Where a timer acts: scope rules</h2>
+<div class="vt-talk" hidden>A timer does nothing on its own. It runs just before each sampler in its scope. Put a timer under a thread group, and it pauses before every sampler of that group. Put it under one sampler as a child, and it pauses only before that sampler. If two timers are in scope, both run and their delays add up. Timers do not run after the last sampler, they only run before samplers.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Where the timer is</th><th>It pauses before</th></tr></thead><tbody><tr><td>Child of the Test Plan</td><td>Every sampler in the plan</td></tr><tr><td>Child of a Thread Group</td><td>Every sampler in that group</td></tr><tr><td>Child of a controller</td><td>Every sampler inside that controller</td></tr><tr><td>Child of one sampler</td><td>Only that sampler</td></tr><tr><td>Two timers in the same scope</td><td>Every sampler, with both delays added</td></tr></tbody></table></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>A timer added under the thread group of a 10 sampler journey pauses 10 times per loop, not once. For one pause per page, put the timer as a child of the first sampler of each page, or use a Flow Control Action sampler with a pause.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="kinds" data-l="kinds" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>The timers you can choose</h2>
+<div class="vt-talk" hidden>The Constant Timer always waits the same time. Real people are not that regular, so random timers are more natural. The Uniform Random Timer waits a fixed offset plus a random part between zero and the range. The Gaussian Random Timer waits around the offset, most often close to it, sometimes more or less, following the bell curve. The Poisson Random Timer works in a similar way with a Poisson curve. The JSR223 Timer lets a script return any delay you can compute.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Timer</th><th>Delay</th><th>Example fields</th></tr></thead><tbody><tr><td>Constant Timer</td><td>Always the same</td><td>Thread Delay 1000</td></tr><tr><td>Uniform Random Timer</td><td>Offset + random between 0 and range</td><td>Random Delay Maximum 2000, Constant Delay Offset 1000</td></tr><tr><td>Gaussian Random Timer</td><td>Offset + bell curve value &times; deviation</td><td>Deviation 300, Constant Delay Offset 2000</td></tr><tr><td>Poisson Random Timer</td><td>Offset + Poisson value with mean lambda</td><td>Lambda 2000, Constant Delay Offset 0</td></tr><tr><td>JSR223 Timer</td><td>Whatever the script returns, in ms</td><td><code>return 1000 + new Random().nextInt(2000)</code></td></tr></tbody></table></div>
+<div class="cv-code" data-k="kinds"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/kinds.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 kinds.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ctt" data-l="ctt" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Constant Throughput Timer: aim for a rate</h2>
+<div class="vt-talk" hidden>Often the business gives you a target rate, like 300 product list calls a minute. The Constant Throughput Timer works backwards: it makes each thread wait just long enough to keep the total near the target. The number is per minute, not per second, which trips up many people. The calculation mode says who shares the target. In the real run below, ten users aimed at 300 per minute, which is 5 per second, sharing the target across all active threads in the group. The run made 69 samples in 12 seconds. When the samples were counted second by second, the first second had 13, because the ten new threads sent their first requests straight away. After that every second had 4 to 6, an average of 5 per second, right on target. Without the timer, ten users against this fast shop would send hundreds per second.</div>
+<div class="jm-cfg"><b>Constant Throughput Timer fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Target throughput (in samples per minute)</td><td>300</td><td>Per MINUTE. 300 per minute is 5 per second</td></tr><tr><td>Calculate Throughput based on</td><td>all active threads in current thread group</td><td>Share the target in this group</td></tr><tr><td></td><td>this thread only</td><td>Each thread aims at the target, total = target &times; threads</td></tr><tr><td></td><td>all active threads</td><td>Share the target across every thread group</td></tr><tr><td></td><td>(shared) variants</td><td>Same targets, but each thread waits based on when any thread last ran</td></tr></tbody></table></div></div>
+<div class="jm-plan"><div class="jm-plan-h">Ten users held at 300 per minute</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Constant Throughput Timer</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>10 users aiming at 300 per minute</b><small>Thread Group</small></span><ul><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Constant Throughput Timer 300 per minute</b><small>Constant Throughput Timer</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product list</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>10 users aiming at 300 per minute</b> Infinite loops for 12 seconds.</li><li><b>Constant Throughput Timer</b> 300 per minute shared by all active threads in this group.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/ctt.jmx" download>Download ctt.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t ctt.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 69 samples in 14.5 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t ctt.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using ctt.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +      1 in 00:00:00 =    5.7/s Avg:    48 Min:    48 Max:    48 Err:     0 (0.00%) Active: 2 Started: 2 Finished: 0
+summary +     68 in 00:00:12 =    5.7/s Avg:    21 Min:    20 Max:    50 Err:     0 (0.00%) Active: 0 Started: 10 Finished: 10
+summary =     69 in 00:00:12 =    5.7/s Avg:    22 Min:    20 Max:    50 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Product list</td><td>69</td><td>22</td><td>22</td><td>22</td><td>23</td><td>48</td><td>20</td><td>50</td><td>0.00%</td><td>5.8/sec</td></tr><tr><td>TOTAL</td><td>69</td><td>22</td><td>22</td><td>22</td><td>23</td><td>48</td><td>20</td><td>50</td><td>0.00%</td><td>5.8/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>A timer can only slow threads down. If the server is slow or there are not enough threads, the rate stays below the target. Check that you have enough users: users needed = rate &times; (response time + other waits).</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="precise" data-l="precise" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Precise Throughput Timer and better choices</h2>
+<div class="vt-talk" hidden>The Precise Throughput Timer also aims for a rate, but it plans the arrival moments in advance like a schedule, so the rate is steadier and does not drift with the number of threads. You give a throughput, a period, for example 120 per 60 seconds, and a test duration. It still cannot create threads, so the thread group must have enough of them. The JMeter manual itself says that in many cases the Open Model Thread Group is a better way to get a target rate, because it creates the users as needed.</div>
+<div class="jm-cfg"><b>Precise Throughput Timer fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Target throughput</td><td>120</td><td>Samples per period</td></tr><tr><td>Throughput period (seconds)</td><td>60</td><td>So 120 per minute, 2 per second</td></tr><tr><td>Test duration (seconds)</td><td>12</td><td>Used to plan the schedule</td></tr><tr><td>Number of threads in the batch</td><td>1</td><td>More to send requests in small bursts</td></tr><tr><td>Random seed</td><td>0</td><td>A fixed seed gives the same schedule every run</td></tr></tbody></table></div></div>
+<div class="jm-plan"><div class="jm-plan-h">Six users held at 120 per minute</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Precise Throughput Timer</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Precise Throughput Timer 120 per minute</b><small>Precise Throughput Timer</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Response Assertion</b><small>Response Assertion</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Shoppers</b> 6 threads, infinite loops for 12 seconds.</li><li><b>Precise Throughput Timer</b> 120 per 60 seconds, so about 24 samples in 12 seconds.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-timers/precise.jmx" download>Download precise.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t precise.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 24 samples in 14.1 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t precise.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using precise.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +     22 in 00:00:11 =    2.0/s Avg:    22 Min:    21 Max:    44 Err:     0 (0.00%) Active: 3 Started: 6 Finished: 3
+summary +      2 in 00:00:01 =    3.0/s Avg:    21 Min:    21 Max:    22 Err:     0 (0.00%) Active: 0 Started: 6 Finished: 6
+summary =     24 in 00:00:12 =    2.0/s Avg:    22 Min:    21 Max:    44 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Home page</td><td>24</td><td>23</td><td>22</td><td>22</td><td>23</td><td>44</td><td>21</td><td>44</td><td>0.00%</td><td>2.1/sec</td></tr><tr><td>TOTAL</td><td>24</td><td>23</td><td>22</td><td>22</td><td>23</td><td>44</td><td>21</td><td>44</td><td>0.00%</td><td>2.1/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Need</th><th>Best tool</th></tr></thead><tbody><tr><td>Natural pauses between pages</td><td>Uniform or Gaussian Random Timer</td></tr><tr><td>A target rate with a fixed set of users</td><td>Constant or Precise Throughput Timer</td></tr><tr><td>A target arrival rate, users created as needed</td><td>Open Model Thread Group (Build 1.1)</td></tr><tr><td>Many users hitting at the same instant</td><td>Synchronizing Timer</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sync" data-l="sync" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Synchronizing Timer: everybody at once</h2>
+<div class="vt-talk" hidden>Sometimes you want a crowd to press the button at the very same moment, like fans when ticket sales open. The Synchronizing Timer holds threads until a set number have arrived, then releases them together. Set a timeout, or a test can wait forever if the number is never reached, for example when fewer threads are running than the group size. It only works inside one JMeter process, so in a distributed test each load machine forms its own groups.</div>
+<div class="jm-cfg"><b>Synchronizing Timer fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Number of Simultaneous Users to Group by</td><td>50</td><td>0 means all threads of the group</td></tr><tr><td>Timeout in milliseconds</td><td>5000</td><td>Release whoever is waiting after 5 s. 0 waits forever</td></tr></tbody></table></div></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>A group size bigger than the threads that can reach the timer, with timeout 0, freezes the test. Always set a timeout.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner adds a Constant Timer. A student uses random timers and understands scope. A professional sizes users from the target rate and think time, and uses throughput timers or the open model on purpose. An expert takes think times from real user data and checks the achieved rate in every report.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A Constant Timer of a second between requests.</p></div><div class="ld-p" data-ld="college" hidden><p>Random timers, scope rules, one pause per page.</p></div><div class="ld-p" data-ld="masters" hidden><p>Users sized with rate &times; (think + response). Throughput timers or open model for target rates.</p></div><div class="ld-p" data-ld="research" hidden><p>Think times taken from analytics, achieved rate checked against the target after every run.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Add a Uniform Random Timer to your plan.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Hit 300 per minute with a Constant Throughput Timer.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Compare with the Open Model Thread Group.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Think time</b> makes threads behave like people. No timer means robots.</li><li><b>Scope</b>: a timer runs before each sampler in its scope. Timers in the same scope add up.</li><li><b>Random timers</b>: Uniform (offset + range), Gaussian (offset + deviation), Poisson.</li><li><b>Constant Throughput Timer</b> target is per minute. It can only slow threads down.</li><li><b>Rate</b> = users &times; 1000 / (think + response).</li><li><b>Synchronizing Timer</b> for spikes, always with a timeout.</li></ol><p class="rc-next"><b>Next:</b> Build 2.3: assertions.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: request rate and users needed.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-timers/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-timers/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-controllers.html" data-topic="jm-controllers"><small>Previous topic</small><b>Logic controllers</b></a><a class="next" href="./jm-assert.html" data-topic="jm-assert"><small>Next topic</small><b>Assertions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-timers", "topic": "jm-timers", "subject": "jmeter", "title": "Timers: think time, pacing and target rates", "codes": {"rate": {"src": "# A closed workload: rate = users x 1000 / (think time + response time)\nusers = 50\nfor think in [0, 1000, 3000, 5000]:\n    for resp in [200, 1000]:\n        rate = users * 1000 / (think + resp)\n        print(f\"think {think:4d} ms, response {resp:4d} ms -> {rate:6.1f} requests per second\")", "stdin": "", "out": "think    0 ms, response  200 ms ->  250.0 requests per second\nthink    0 ms, response 1000 ms ->   50.0 requests per second\nthink 1000 ms, response  200 ms ->   41.7 requests per second\nthink 1000 ms, response 1000 ms ->   25.0 requests per second\nthink 3000 ms, response  200 ms ->   15.6 requests per second\nthink 3000 ms, response 1000 ms ->   12.5 requests per second\nthink 5000 ms, response  200 ms ->    9.6 requests per second\nthink 5000 ms, response 1000 ms ->    8.3 requests per second"}, "users": {"src": "# How many users do you need for a target rate with realistic think time? (Little's law)\ntarget_rps = 20          # requests per second you must reach\nthink_s, resp_s = 3.0, 0.5\nusers = target_rps * (think_s + resp_s)\nprint(\"users needed:\", users)", "stdin": "", "out": "users needed: 70.0"}, "kinds": {"src": "# What the random timers give, 50 draws each (offset 1000 ms)\nimport random, statistics as st\nrandom.seed(1)\nuniform = [1000 + random.random() * 1000 for _ in range(50)]   # Uniform: offset + random 0..range\ngauss = [max(0, 1000 + random.gauss(0, 300)) for _ in range(50)]  # Gaussian: offset + N(0,1) x deviation\nfor name, d in [(\"uniform\", uniform), (\"gaussian\", gauss)]:\n    print(f\"{name:8s} mean {st.mean(d):6.0f}  min {min(d):6.0f}  max {max(d):6.0f}\")", "stdin": "", "out": "uniform  mean   1476  min   1002  max   1993\ngaussian mean    935  min    149  max   1450"}}, "quiz": [{"lv": "e", "q": "Why add think time?", "o": ["To slow JMeter down for fun", "Real users pause to read, so the load is realistic", "It is required", "To save memory"], "a": 1, "hint": "People pause.", "why": "Without it, threads act like robots."}, {"lv": "e", "q": "A timer runs", "o": ["After each sampler", "Before each sampler in its scope", "Only once per test", "Only at the end"], "a": 1, "hint": "Before.", "why": "Scope decides which samplers."}, {"lv": "e", "q": "Constant Throughput Timer target is given per", "o": ["Second", "Minute", "Hour", "Thread"], "a": 1, "hint": "Per minute.", "why": "300 per minute is 5 per second."}, {"lv": "m", "q": "Two Constant Timers of 500 ms in the same scope. Pause before each sampler?", "o": ["500 ms", "1,000 ms", "250 ms", "0 ms"], "a": 1, "hint": "They add up.", "why": "Both are processed."}, {"lv": "m", "q": "Uniform Random Timer: range 2000, offset 1000. Pause between", "o": ["0 and 2000", "1000 and 3000", "1000 and 2000", "2000 and 3000"], "a": 1, "hint": "Offset + 0..range.", "why": "Mean 2000."}, {"lv": "m", "q": "A timer as a child of one sampler pauses", "o": ["Every sampler", "Only that sampler", "Nothing", "After the sampler"], "a": 1, "hint": "Its own scope.", "why": "Good for one pause per page."}, {"lv": "m", "q": "The Constant Throughput Timer cannot reach the target. A likely reason", "o": ["Too many threads", "Too few threads or a slow server, since a timer can only slow threads down", "Wrong color", "CSV file"], "a": 1, "hint": "Only slows down.", "why": "Add users or use the open model."}, {"lv": "h", "q": "Synchronizing Timer with group size 100, only 60 threads, timeout 0. What happens?", "o": ["It releases 60", "The test waits forever", "It fails at once", "It doubles threads"], "a": 1, "hint": "Never reaches 100.", "why": "Always set a timeout."}, {"lv": "h", "q": "According to the JMeter manual, what is often better than the Precise Throughput Timer for a target load?", "o": ["Constant Timer", "Open Model Thread Group", "Gaussian Timer", "Debug Sampler"], "a": 1, "hint": "Arrivals.", "why": "It creates users as needed."}, {"lv": "h", "q": "Constant Throughput Timer mode \"this thread only\" with 10 threads and target 60 gives", "o": ["60 per minute total", "About 600 per minute total", "6 per minute", "1 per second per thread exactly always"], "a": 1, "hint": "Each thread aims at 60.", "why": "Total = target &times; threads."}, {"lv": "x", "q": "Interview: you must reach 20 requests per second with 3 s think time and 0.5 s response. How many users?", "o": ["20", "70", "3", "200"], "a": 1, "hint": "Little's law.", "why": "20 &times; (3 + 0.5) = 70."}], "calc": [{"lv": "e", "q": "300 samples per minute. Per second?", "ans": "5", "hint": "Divide by 60.", "steps": ["300.", "/ 60.", "<span class=\"eq\">5 per second<\/span>"]}, {"lv": "e", "q": "Uniform Random Timer: offset 1000, range 2000. Average pause in ms?", "ans": "2000", "hint": "Offset + half the range.", "steps": ["1000.", "+ 2000 / 2.", "<span class=\"eq\">2,000 ms<\/span>"]}, {"lv": "m", "q": "100 users, think 4,500 ms, response 500 ms. Requests per second?", "ans": "20", "hint": "Users &times; 1000 / cycle.", "steps": ["Cycle 5,000 ms.", "100 &times; 1000 / 5000.", "<span class=\"eq\">20 per second<\/span>"]}, {"lv": "m", "q": "Target 50 per second, think 2 s, response 0.4 s. Users needed?", "ans": "120", "hint": "Rate &times; cycle.", "steps": ["Cycle 2.4 s.", "50 &times; 2.4.", "<span class=\"eq\">120 users<\/span>"]}, {"lv": "h", "q": "Journey of 8 samplers, timer of 1,500 ms under the thread group. Think time per loop in s?", "ans": "12", "hint": "Before every sampler.", "steps": ["8 timers per loop.", "&times; 1.5 s.", "<span class=\"eq\">12 s<\/span>"]}, {"lv": "h", "q": "Precise Throughput Timer 120 per 60 s for a 12 s test. Expected samples?", "ans": "24", "hint": "Rate &times; time.", "steps": ["2 per second.", "&times; 12 s.", "<span class=\"eq\">24 samples<\/span>"]}], "assign": [{"id": "rate", "lv": "e", "title": "Request rate of a closed workload", "task": "<p>Write <code>rate(users, think_ms, resp_ms)<\/code> that returns requests per second, rounded to 1 decimal.<\/p>", "starter": "def rate(users, think_ms, resp_ms):\n    # your code here\n    pass\n", "tests": [{"call": "rate(50, 0, 200)", "want": 250.0}, {"call": "rate(100, 4500, 500)", "want": 20.0}, {"call": "rate(10, 1000, 1000)", "want": 5.0}], "solution": "def rate(users, think_ms, resp_ms):\n    return round(users * 1000 / (think_ms + resp_ms), 1)\n", "hint": "One cycle is think plus response.", "why": "<p>This is why think time changes the load so much.<\/p>"}, {"id": "need", "lv": "m", "title": "Users needed", "task": "<p>Write <code>users_needed(rps, think_s, resp_s)<\/code> that returns the whole number of users needed, rounding up.<\/p>", "starter": "import math\n\ndef users_needed(rps, think_s, resp_s):\n    # your code here\n    pass\n", "tests": [{"call": "users_needed(20, 3, 0.5)", "want": 70}, {"call": "users_needed(10, 1, 0.25)", "want": 13}, {"call": "users_needed(1, 0, 0.1)", "want": 1}], "solution": "import math\n\ndef users_needed(rps, think_s, resp_s):\n    return math.ceil(rps * (think_s + resp_s) - 1e-9)\n", "hint": "Little's law, then round up.", "why": "<p>Add a margin for slow responses during the test.<\/p>"}], "must": [["Think time", "Timers make threads behave like people. rate = users x 1000 / (think + response)."], ["Scope", "A timer runs before each sampler in its scope. Several timers in scope add up."], ["Random timers", "Uniform: offset + random 0..range. Gaussian: offset + N(0,1) x deviation. Poisson: offset + Poisson(lambda)."], ["Throughput timers", "Constant Throughput Timer per minute with calculation modes. Precise Throughput Timer per period. Both only slow threads down."], ["Spikes", "Synchronizing Timer releases a group at once. Always set a timeout. Works within one JMeter process."]], "summary": "<p>Timers run before samplers in scope and add up. Use random timers for think time, throughput timers or the open model for target rates, and size users with Little's law.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"rate": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.users": "50"}}, {"l": 4, "ev": "line", "d": {"G.think": "0"}}, {"l": 5, "ev": "line", "d": {"G.resp": "200"}}, {"l": 6, "ev": "line", "d": {"G.rate": "250.0"}}, {"l": 4, "ev": "line", "o": "think    0 ms, response  200 ms ->  250.0 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp": "1000"}}, {"l": 6, "ev": "line", "d": {"G.rate": "50.0"}}, {"l": 4, "ev": "line", "o": "think    0 ms, response 1000 ms ->   50.0 requests per second\n"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.think": "1000"}}, {"l": 5, "ev": "line", "d": {"G.resp": "200"}}, {"l": 6, "ev": "line", "d": {"G.rate": "41.666666666666664"}}, {"l": 4, "ev": "line", "o": "think 1000 ms, response  200 ms ->   41.7 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp": "1000"}}, {"l": 6, "ev": "line", "d": {"G.rate": "25.0"}}, {"l": 4, "ev": "line", "o": "think 1000 ms, response 1000 ms ->   25.0 requests per second\n"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.think": "3000"}}, {"l": 5, "ev": "line", "d": {"G.resp": "200"}}, {"l": 6, "ev": "line", "d": {"G.rate": "15.625"}}, {"l": 4, "ev": "line", "o": "think 3000 ms, response  200 ms ->   15.6 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp": "1000"}}, {"l": 6, "ev": "line", "d": {"G.rate": "12.5"}}, {"l": 4, "ev": "line", "o": "think 3000 ms, response 1000 ms ->   12.5 requests per second\n"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.think": "5000"}}, {"l": 5, "ev": "line", "d": {"G.resp": "200"}}, {"l": 6, "ev": "line", "d": {"G.rate": "9.615384615384615"}}, {"l": 4, "ev": "line", "o": "think 5000 ms, response  200 ms ->    9.6 requests per second\n"}, {"l": 5, "ev": "line", "d": {"G.resp": "1000"}}, {"l": 6, "ev": "line", "d": {"G.rate": "8.333333333333334"}}, {"l": 4, "ev": "line", "o": "think 5000 ms, response 1000 ms ->    8.3 requests per second\n"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}, "users": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.target_rps": "20"}}, {"l": 4, "ev": "line", "d": {"G.think_s": "3.0", "G.resp_s": "0.5"}}, {"l": 5, "ev": "line", "d": {"G.users": "70.0"}}, {"l": 5, "ev": "return", "o": "users needed: 70.0\n"}], "tail": "", "err": null, "cut": false}, "kinds": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.uniform": "[1134.3642441124011, 1847.4337369372327, 1763.774618976614, 1255.0690257394217, 1495.43..."}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.gauss": "[868.605099409051, 1377.0464033816083, 1429.3011964157554, 609.2624136584927, 600.15775..."}}, {"l": 7, "ev": "line", "d": {"G.name": "'uniform'", "G.d": "[1134.3642441124011, 1847.4337369372327, 1763.774618976614, 1255.0690257394217, 1495.43..."}}, {"l": 6, "ev": "line", "o": "uniform  mean   1476  min   1002  max   1993\n"}, {"l": 7, "ev": "line", "d": {"G.name": "'gaussian'", "G.d": "[868.605099409051, 1377.0464033816083, 1429.3011964157554, 609.2624136584927, 600.15775..."}}, {"l": 6, "ev": "line", "o": "gaussian mean    935  min    149  max   1450\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

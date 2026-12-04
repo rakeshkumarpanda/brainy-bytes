@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The memory model, leaks and testing concurrency · Go Programming</title>
+<meta name="description" content="Go memory model, happens before, synchronized before, data race free, publishing data, close channel, goroutine leak, pprof goroutine profile, goroutineleak profile Go 1.27, race detector, testing/synctest Go 1.25, fake clock">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=conc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=conc" target="_top">Go Programming</a><span>›</span><span>Concurrency</span><span>›</span><span>Step 3: Patterns and the memory model</span><span>›</span><span>Memory model</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Advanced</div>
+    <h1>The memory model, leaks and testing concurrency</h1>
+    <p class="lead">Know when one goroutine is guaranteed to see what another wrote, publish data safely, find and fix goroutine leaks, and test timing with synctest.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-memmodel" data-topic="cheatsheet" data-h="go-memmodel">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#hb" data-l="hb"><span class="n">1</span><span class="t">Happens before</span></a></li><li><a href="#publish" data-l="publish"><span class="n">2</span><span class="t">Publishing data safely</span></a></li><li><a href="#leaks" data-l="leaks"><span class="n">3</span><span class="t">Goroutine leaks</span></a></li><li><a href="#test" data-l="test"><span class="n">4</span><span class="t">Testing concurrent code with synctest</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="hb" data-l="hb" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Happens before</h2>
+<div class="vt-talk" hidden>Inside one goroutine, things happen in the order you wrote them. Between goroutines there is no such promise, unless you connect them with a synchronising event. The Go memory model calls this happens before. A send on a channel happens before the matching receive finishes. An Unlock happens before the next Lock. If a write happens before a read, the read is guaranteed to see it. Without such a link, the compiler and the CPU are free to reorder and cache, and the other goroutine might see old data. Try the four options in the animation.</div>
+<div class="cvz" data-viz="gohb"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Event in goroutine A</th><th>is synchronized before</th><th>event in goroutine B</th></tr></thead><tbody><tr><td><code>ch &lt;- v</code></td><td></td><td>the matching <code>&lt;-ch</code> completes</td></tr><tr><td><code>close(ch)</code></td><td></td><td>a receive that returns because ch is closed</td></tr><tr><td><code>mu.Unlock()</code></td><td></td><td>the next <code>mu.Lock()</code> returns</td></tr><tr><td><code>once.Do(f)</code> finishing f</td><td></td><td>any <code>once.Do</code> returning</td></tr><tr><td>an atomic write</td><td></td><td>an atomic read that sees it</td></tr><tr><td><code>go f()</code> statement</td><td></td><td>the start of f</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>The memory model has a simple promise: if your program has no data races, it behaves as if the goroutines took turns, one statement at a time. So the practical rule is not to be clever: synchronise every shared access.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="publish" data-l="publish" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Publishing data safely</h2>
+<div class="vt-talk" hidden>A very common job is for one goroutine to prepare some data and another to use it. The safe ways all create a happens before link: send the data on a channel, close a done channel after writing, guard both with a mutex, or use an atomic for the ready flag. The program below uses close of a channel, which is the simplest. Notice there is no sleep and no polling: the receive simply waits until the data is ready.</div>
+<div class="go-run" data-k="publish"><div class="pl-h"><span>publish.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Config struct {</span>
+<span class="ln">	Port  int</span>
+<span class="ln">	Debug bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func load(cfg *Config, ready chan&lt;- struct{}) {</span>
+<span class="ln">	cfg.Port = 8080</span>
+<span class="ln">	cfg.Debug = true</span>
+<span class="ln">	close(ready)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var cfg Config</span>
+<span class="ln">	ready := make(chan struct{})</span>
+<span class="ln">	go load(&amp;cfg, ready)</span>
+<span class="ln">	&lt;-ready</span>
+<span class="ln">	fmt.Println(cfg.Port, cfg.Debug)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Write the data first.</li><li><b>Line 13</b> close happens before the receive in main returns.</li><li><b>Line 20</b> After this receive main is guaranteed to see both fields.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>8080 true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:0 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:0 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:0 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:0 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;&amp;{Port:0 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;&amp;{Port:8080 Debug:false}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;&amp;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;load&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;&amp;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;cfg&quot;,&quot;{Port:8080 Debug:true}&quot;,&quot;&quot;],[&quot;ready&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;8080 true\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-memmodel/publish.go" download>Download publish.go</a><span>Run it with <code>go run publish.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="leaks" data-l="leaks" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Goroutine leaks</h2>
+<div class="vt-talk" hidden>A goroutine leak is a goroutine that waits forever, usually on a channel that nobody will ever send to or receive from. Each one holds its stack and anything it points to. One leak per request can slowly fill the memory of a server over days. The fix is always to give the goroutine a way out: a buffered channel so its send can finish, a select with ctx dot Done, or closing the channel it waits on.</div>
+<div class="go-run" data-k="leak"><div class="pl-h"><span>leak.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;runtime&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func fetchLeaky(out chan int) {</span>
+<span class="ln">	time.Sleep(5 * time.Millisecond)</span>
+<span class="ln">	out &lt;- 42</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func fetchSafe(out chan int) {</span>
+<span class="ln">	time.Sleep(5 * time.Millisecond)</span>
+<span class="ln">	out &lt;- 42</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	before := runtime.NumGoroutine()</span>
+<span class="ln">	for range 5 {</span>
+<span class="ln">		go fetchLeaky(make(chan int))</span>
+<span class="ln">	}</span>
+<span class="ln">	for range 5 {</span>
+<span class="ln">		go fetchSafe(make(chan int, 1))</span>
+<span class="ln">	}</span>
+<span class="ln">	time.Sleep(30 * time.Millisecond)</span>
+<span class="ln">	fmt.Println(&quot;goroutines left over:&quot;, runtime.NumGoroutine()-before)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Nobody ever reads out, so this send blocks forever.</li><li><b>Line 14</b> The same code, but the caller gives a buffer of 1.</li><li><b>Line 22</b> Unbuffered and never read: 5 goroutines leak.</li><li><b>Line 25</b> Buffered: each send finishes and the goroutine exits.</li><li><b>Line 28</b> 5 leaked goroutines remain.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>goroutines left over: 5</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;before&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:7},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:9},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:10},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:11},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:3},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:4},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:2},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:11},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:11},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (1/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:11},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:9},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:9},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:5},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:6},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchLeaky&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/0)&quot;,&quot;&quot;]]}],&quot;g&quot;:6},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (1/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:9},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:7},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:7},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (1/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:7},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:10},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:10},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (1/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:10},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:8},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (0/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:8},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;fetchSafe&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;out&quot;,&quot;chan (1/1)&quot;,&quot;&quot;]]}],&quot;g&quot;:8},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:24,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;before&quot;,&quot;3&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;goroutines left over: 5\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-memmodel/leak.go" download>Download leak.go</a><span>Run it with <code>go run leak.go</code></span></div></div>
+<div class="pl pl-t"><div class="pl-h"><span>Finding races and leaks</span><small>shell</small></div><pre class="pl-b">$ go test -race ./...            # find data races while tests run
+$ curl localhost:6060/debug/pprof/goroutine?debug=1   # see where goroutines are stuck
+$ curl localhost:6060/debug/pprof/goroutineleak       # Go 1.27: goroutines the GC proved can never wake</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="test" data-l="test" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Testing concurrent code with synctest</h2>
+<div class="vt-talk" hidden>Tests for code with timeouts used to need real sleeps, which made them slow and flaky. Since Go 1.25 the testing synctest package runs a test inside a bubble with a fake clock. Time only moves forward when every goroutine in the bubble is blocked, so a test of a 5 second timeout finishes instantly and gives the same result every time. synctest dot Wait waits until all goroutines in the bubble are blocked, which is a clean way to say: let everything settle.</div>
+<div class="go-run go-file"><div class="pl-h"><span>cache_test.go (run with go test)</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package cache</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;testing/synctest&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func TestTimeout(t *testing.T) {</span>
+<span class="ln">	synctest.Test(t, func(t *testing.T) {</span>
+<span class="ln">		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)</span>
+<span class="ln">		defer cancel()</span>
+<span class="ln"></span>
+<span class="ln">		time.Sleep(4 * time.Second)</span>
+<span class="ln">		synctest.Wait()</span>
+<span class="ln">		if ctx.Err() != nil {</span>
+<span class="ln">			t.Fatal(&quot;expired too early&quot;)</span>
+<span class="ln">		}</span>
+<span class="ln"></span>
+<span class="ln">		time.Sleep(time.Second)</span>
+<span class="ln">		synctest.Wait()</span>
+<span class="ln">		if ctx.Err() != context.DeadlineExceeded {</span>
+<span class="ln">			t.Fatal(&quot;did not expire&quot;)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Go 1.25: everything inside runs in a bubble with a fake clock.</li><li><b>Line 15</b> This sleep takes no real time. The fake clock jumps 4 seconds.</li><li><b>Line 16</b> Wait until every goroutine in the bubble is blocked.</li><li><b>Line 21</b> One more second: exactly at the deadline.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-memmodel/cache_test.go" download>Download cache_test.go</a></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Never share a variable between goroutines without a channel, mutex or atomic.</p></div><div class="ld-p" data-ld="college" hidden><p>Run go test -race, publish data with close or channels, give every goroutine an exit.</p></div><div class="ld-p" data-ld="masters" hidden><p>The happens before rules, finding leaks with pprof and the goroutineleak profile, synctest for timing tests.</p></div><div class="ld-p" data-ld="research" hidden><p>How the memory model maps to CPU memory ordering, why benign races do not exist in Go, and how the race detector (ThreadSanitizer) works.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Avoid races.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Prove code is safe.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Test and debug concurrency.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Publish safely</b></div><div class="go-task-t"><p>The program reads <code>msg</code> before it is ready. Use a channel so main waits for <code>prepare</code> and prints <code>hello</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>hello</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var msg string</span>
+<span class="ln"></span>
+<span class="ln">func prepare() {</span>
+<span class="ln">	msg = &quot;hello&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	go prepare()</span>
+<span class="ln">	fmt.Println(msg)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Close a done channel after writing, receive from it before reading.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">var msg string</span>
+<span class="ln"></span>
+<span class="ln">func prepare(done chan&lt;- struct{}) {</span>
+<span class="ln">	msg = &quot;hello&quot;</span>
+<span class="ln">	close(done)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	done := make(chan struct{})</span>
+<span class="ln">	go prepare(done)</span>
+<span class="ln">	&lt;-done</span>
+<span class="ln">	fmt.Println(msg)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Happens before</b>: channel sends, closes, Unlock, Once and atomics order events between goroutines.</li><li><b>No races, no surprises</b>: race free programs behave as if goroutines took turns.</li><li><b>Publish</b> data with a channel, close(done), a mutex or an atomic, never a plain flag.</li><li><b>Leaks</b>: every goroutine needs a way out. Find them with pprof and, since Go 1.27, the goroutineleak profile.</li><li><b>Testing</b>: go test -race, and testing/synctest (Go 1.25) for timing without sleeps.</li></ol><p class="rc-next"><b>Next:</b> Standard library: fmt, io and files.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-patterns.html" data-topic="go-patterns"><small>Previous topic</small><b>Patterns</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-memmodel", "topic": "go-memmodel", "subject": "golang", "title": "The memory model, leaks and testing concurrency", "codes": {}, "quiz": [{"lv": "e", "q": "What does the race detector need you to do?", "o": ["Nothing", "Run with -race, usually go test -race", "Install a plug in", "Use C"], "a": 1, "hint": "A flag.", "why": "It is built into the go tool."}, {"lv": "e", "q": "Is a plain bool flag enough to tell another goroutine that data is ready?", "o": ["Yes", "No, it is a data race", "Only on x86", "Only with GOMAXPROCS=1"], "a": 1, "hint": "No ordering.", "why": "Use a channel, mutex or atomic."}, {"lv": "e", "q": "What is a goroutine leak?", "o": ["A memory bug in C", "A goroutine blocked forever that never exits", "A fast goroutine", "A closed channel"], "a": 1, "hint": "Stuck forever.", "why": "It holds memory until the program ends."}, {"lv": "e", "q": "A send on a channel happens before what?", "o": ["Nothing", "The matching receive completes", "The next send", "main returns"], "a": 1, "hint": "Channel rule.", "why": "That is why channels publish data safely."}, {"lv": "m", "q": "Which gives a happens before edge?", "o": ["time.Sleep", "mu.Unlock() then mu.Lock()", "A for loop", "fmt.Println"], "a": 1, "hint": "Sync primitives.", "why": "Sleep orders nothing."}, {"lv": "m", "q": "Why can a loop on a plain flag never end?", "o": ["It always ends", "The compiler may keep the flag in a register and never reload it", "The GC stops it", "Channels block it"], "a": 1, "hint": "No sync, no reload.", "why": "Only synchronised reads must see new writes."}, {"lv": "m", "q": "How do you stop the leaky fetch from leaking?", "o": ["Bigger stack", "Give it a buffered channel of 1 or a select on ctx.Done()", "Call runtime.GC", "Use a mutex"], "a": 1, "hint": "A way out.", "why": "Then the send can always finish."}, {"lv": "m", "q": "What does synctest.Test give a test (Go 1.25)?", "o": ["More CPUs", "A bubble with a fake clock that jumps when all goroutines block", "Real sleeps", "Race detection"], "a": 1, "hint": "Fake time.", "why": "Timeout tests run instantly and deterministically."}, {"lv": "h", "q": "Which Go release made the goroutineleak profile generally available?", "o": ["Go 1.21", "Go 1.27", "Go 1.18", "Go 1.14"], "a": 1, "hint": "Newest.", "why": "Go 1.27."}, {"lv": "h", "q": "What does the memory model promise for race free programs?", "o": ["Nothing", "Sequentially consistent behaviour", "Faster code", "No deadlocks"], "a": 1, "hint": "DRF-SC.", "why": "They behave as if executed one step at a time in some order."}, {"lv": "x", "q": "Interview: is a \"benign\" data race on a counter acceptable in Go?", "o": ["Yes if rare", "No, any race makes behaviour undefined in practice and -race fails the tests", "Only for ints", "Only on 64 bit"], "a": 1, "hint": "No benign races.", "why": "Use atomic.Int64 instead."}], "calc": [{"lv": "e", "q": "5 leaky and 5 safe goroutines start. How many remain after they all had time to run?", "ans": "5", "hint": "Only the leaky ones.", "steps": ["Safe ones finish their buffered send.", "Leaky ones block forever.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "Each leaked goroutine holds at least a 2 KB stack. 5 leaks hold at least how many KB?", "ans": "10", "hint": "Multiply.", "steps": ["5 &times; 2 KB.", "More if they point at data.", "<span class=\"eq\">10 KB<\/span>"]}, {"lv": "m", "q": "One leak per request, 100 requests per second, for one hour. How many leaked goroutines?", "ans": "360000", "hint": "Rate times time.", "steps": ["100 &times; 3600 s.", "Never cleaned up.", "<span class=\"eq\">360000<\/span>"]}, {"lv": "m", "q": "Those leaks at 2 KB each. About how many MB?", "ans": "720", "hint": "Multiply and convert.", "steps": ["360000 &times; 2 KB = 720000 KB.", "/ 1000.", "<span class=\"eq\">about 720 MB<\/span>"], "tol": 10}, {"lv": "h", "q": "A synctest test sleeps 4 s, then 1 s, with a fake clock. Real seconds taken (to the nearest whole second)?", "ans": "0", "hint": "Fake time.", "steps": ["The bubble clock jumps.", "No real waiting.", "<span class=\"eq\">about 0 s<\/span>"]}, {"lv": "h", "q": "The same test with real sleeps. Seconds?", "ans": "5", "hint": "Add.", "steps": ["4 + 1.", "Real clock.", "<span class=\"eq\">5 s<\/span>"]}], "assign": [], "must": [["Memory model", "Use channels, mutexes, Once or atomics to order shared access. Race free means sequentially consistent."], ["Rules", "send before receive completes, close before zero receive, Unlock before next Lock, go before f starts."], ["Publish", "Write data, then close(done) or send. Reader receives first, then reads."], ["Leaks", "Buffer of 1 for one answer, select on ctx.Done(), close what others range over. pprof goroutine and goroutineleak (1.27)."], ["Testing", "go test -race in CI. testing/synctest (1.25) for timeouts without real sleeps."]], "summary": "<p>A goroutine only sees what another wrote through synchronisation. Synchronise every shared access, give every goroutine an exit, and test with -race and synctest.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

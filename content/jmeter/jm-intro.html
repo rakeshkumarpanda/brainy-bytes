@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What performance testing is and why it matters · Performance Testing with JMeter</title>
+<meta name="description" content="performance testing, load testing, virtual users, response time, throughput, capacity, Ticketmaster Eras Tour, Pokemon GO, HealthCare.gov, Apache JMeter, k6, Gatling, LoadRunner, Locust">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=found">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=found" target="_top">Performance Testing with JMeter</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why performance matters</span><span>›</span><span>Why performance matters</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Foundations</div>
+    <h1>What performance testing is and why it matters</h1>
+    <p class="lead">What performance testing is in plain words, the real launch days that went wrong, the basic words every tester uses, where Apache JMeter fits among load tools, and the one rule about permission.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-intro" data-topic="cheatsheet" data-h="jm-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What performance testing is</span></a></li><li><a href="#why" data-l="why"><span class="n">2</span><span class="t">Why it matters: real launch day stories</span></a></li><li><a href="#words" data-l="words"><span class="n">3</span><span class="t">The basic words: load, virtual user, request, response</span></a></li><li><a href="#jmeter" data-l="jmeter"><span class="n">4</span><span class="t">Where JMeter fits</span></a></li><li><a href="#roles" data-l="roles"><span class="n">5</span><span class="t">Who does performance testing, and the practice rule</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What performance testing is</h2>
+<div class="vt-talk" hidden>Think about the day exam results come out, or the minute a big sale opens. Thousands of people press the same button at the same time. Some websites answer in a blink. Others spin for a minute and then show an error. Performance testing is how teams find out, before that day, how their system behaves when many people use it at once. Instead of real people, a tool like Apache JMeter creates virtual users. Each one is a small program that clicks through the site like a person would. The tool measures how fast each answer comes back, how many answers per second the system can give, and how many fail.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Performance testing checks how fast, how stable and how big a load a system can handle, by sending it traffic from many virtual users and measuring the answers.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Slow or crashing systems lose customers, money and trust, and the busiest days are exactly the days they fail. Testing finds the limit before real users do.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>A tool such as JMeter runs many virtual users at once. Each sends requests like a real user. The tool records response times, throughput and errors, and you compare them with targets.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school canteen at lunch</div><p>At 1 PM the whole school arrives at the canteen at once. With two counters, the line grows, food gets cold and some children give up and leave. The canteen manager could test this before the first day: send 300 children at once in a practice run, time how long each one waits, and count how many leave. That practice run is a performance test. Adding a third counter and timing again is tuning.</p></div>
+<div class="note note-tip"><b>Remember</b><div>Functional testing asks: does the button work? Performance testing asks: does it still work, and how fast, when 10,000 people press it in the same minute?</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Why it matters: real launch day stories</h2>
+<div class="vt-talk" hidden>Real stories show why this matters. On 15 November 2022 Ticketmaster opened the presale for Taylor Swift’s Eras Tour. Its own statement says the system saw 3.5 billion total system requests, four times its previous peak, and the sale became front page news for the wrong reasons. In July 2016 Pokemon GO launched and, as Google Cloud later wrote, player traffic reached 50 times the target and ten times the worst case the team had planned for. On 1 October 2013 the US HealthCare.gov site opened, and news reports later said only six people managed to enrol on the first day. Speed also matters on normal days. Google’s research says that as a mobile page takes 3 seconds instead of 1, the chance a visitor leaves goes up by 32 percent.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>When</th><th>What happened</th><th>What a performance test would have shown</th></tr></thead><tbody><tr><td>15 Nov 2022</td><td>Ticketmaster Eras Tour presale: 3.5 billion system requests, 4 times its previous peak (Ticketmaster statement, 19 Nov 2022).</td><td>How the queue and sale systems behave far above the old peak, and where they break.</td></tr><tr><td>July 2016</td><td>Pokemon GO launch: traffic reached 50 times the target and 10 times the worst case estimate (Google Cloud blog, Sep 2016).</td><td>A breakpoint test shows the real limit, so scaling plans are not based on hope.</td></tr><tr><td>1 Oct 2013</td><td>HealthCare.gov launch: six people enrolled on the first day (NPR, Dec 2013).</td><td>End to end load tests of the full sign up journey before launch day.</td></tr><tr><td>Every day</td><td>Going from 1 s to 3 s page load raises the chance of a bounce by 32 percent (Think with Google).</td><td>Response time targets at normal load, checked in every release.</td></tr></tbody></table></div>
+<div class="cvz" data-viz="jmsale"></div>
+<div class="cv-code" data-k="wait"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-intro/wait.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 wait.py</code>.</span></div>
+<div class="cv-code" data-k="lost"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-intro/lost.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lost.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="words" data-l="words" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The basic words: load, virtual user, request, response</h2>
+<div class="vt-talk" hidden>A few words come up again and again. A request is one message to the server, such as open the home page. A response is the answer. Response time is the time from sending the request to getting the whole answer back. A virtual user, also called a thread in JMeter, is one simulated person who sends requests one after another. Load is how much work you put on the system, usually measured in virtual users or in requests per second. Throughput is how many requests the system finishes per second. Capacity is the most throughput it can give while still meeting its targets.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Plain meaning</th><th>Example</th></tr></thead><tbody><tr><td>Request</td><td>One message to the server</td><td>GET /api/products</td></tr><tr><td>Response time</td><td>Time until the full answer arrives</td><td>230 ms</td></tr><tr><td>Virtual user (thread)</td><td>A simulated person running a script</td><td>100 threads in JMeter</td></tr><tr><td>Load</td><td>How much work is put on the system</td><td>100 users or 50 requests per second</td></tr><tr><td>Throughput</td><td>Requests finished per second</td><td>48.5 per second</td></tr><tr><td>Error rate</td><td>Share of requests that failed</td><td>0.4 percent</td></tr><tr><td>Capacity</td><td>Most throughput while targets are still met</td><td>200 requests per second</td></tr></tbody></table></div>
+<div class="cv-code" data-k="cap"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-intro/cap.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cap.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>A virtual user is not a real browser. JMeter sends the same HTTP requests a browser would, but it does not draw the page or run its JavaScript. That is why one computer can run hundreds of them.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jmeter" data-l="jmeter" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Where JMeter fits</h2>
+<div class="vt-talk" hidden>Apache JMeter is a free, open source load testing tool written in Java and run by the Apache Software Foundation. Stefano Mazzocchi first wrote it to test the performance of the Apache JServ web server, and it became a top level Apache project in November 2011. It can test websites and APIs over HTTP and HTTPS, databases through JDBC, FTP, LDAP, mail servers, message queues through JMS and plain TCP. The current release is 5.6.3. You build a test plan in its window, then run the real load from the command line. Other tools exist. Gatling and k6 write tests as code, LoadRunner is a paid enterprise tool, and Locust uses Python. Brainy Bytes has a separate k6 subject in the same Performance Testing group.</div>
+<div class="vs"><div class="vs-h">JMeter and other load tools</div><div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>How you write tests</th><th>Cost</th><th>Good at</th></tr></thead><tbody><tr><td>Apache JMeter</td><td>GUI tree saved as a .jmx file, Groovy for scripts</td><td>Free, open source (Apache 2.0)</td><td>Many protocols, big community, plugins</td></tr><tr><td>Grafana k6</td><td>JavaScript files</td><td>Free tool, paid cloud</td><td>Developer friendly tests as code</td></tr><tr><td>Gatling</td><td>Java, Kotlin or Scala code</td><td>Free tool, paid enterprise</td><td>Very efficient load from one machine</td></tr><tr><td>Locust</td><td>Python code</td><td>Free, open source</td><td>Python teams, custom behaviour</td></tr><tr><td>OpenText LoadRunner</td><td>Scripts in C and other languages</td><td>Paid</td><td>Large enterprises and many protocols</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> JMeter is a safe first tool because it needs no coding to start, covers many protocols and is used in a very large number of companies.</p></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>Apache JMeter 5.6.3</td><td>Builds and runs load tests, writes results and HTML reports</td><td>The main tool of this subject</td></tr><tr><td>Java (JDK 17 or 21)</td><td>JMeter is a Java program, so it needs Java to run</td><td>Always, installed first</td></tr><tr><td>JMeter Plugins Manager</td><td>Adds extra thread groups, graphs and samplers</td><td>When the built in elements are not enough</td></tr><tr><td>InfluxDB and Grafana</td><td>Show live graphs while a test runs</td><td>Long or shared test runs</td></tr><tr><td>Jenkins or GitHub Actions</td><td>Run the test automatically on every release</td><td>When performance is part of CI/CD</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Install Java and JMeter</b><span>The Setup section installs everything step by step on Windows, macOS and Linux.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-install" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Who does performance testing, and the practice rule</h2>
+<div class="vt-talk" hidden>In a company, performance testers and performance engineers plan and run these tests, but developers, QA engineers, site reliability engineers and DevOps engineers all take part. Testers design the workload and scripts. Developers fix slow code. Database and infrastructure people tune servers. One rule matters more than any other. Only load test systems you own, or that you have written permission to test. A load test sends a lot of traffic, and against someone else’s site it looks exactly like an attack and can break the law. In this subject every test runs against Brainy Shop, a tiny practice shop you download and run on your own computer.</div>
+<div class="note note-warn"><b>Common mistake</b><div>Never point a load test at a website you do not own or have written permission to test. Heavy traffic to someone else’s server can take it down and may be illegal. Use the Brainy Shop practice server on your own computer.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Role</th><th>What they do in performance work</th></tr></thead><tbody><tr><td>Performance tester</td><td>Writes scripts, prepares data, runs tests, reports numbers</td></tr><tr><td>Performance engineer</td><td>Finds bottlenecks, tunes code, databases and servers, plans capacity</td></tr><tr><td>Developer</td><td>Fixes slow queries and code, adds caching</td></tr><tr><td>SRE or DevOps engineer</td><td>Monitors servers, scales them, puts tests in CI/CD pipelines</td></tr><tr><td>Product owner</td><td>Agrees the targets, for example 95 percent of pages under 2 seconds</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows what a load test is and why slow systems lose users. A student can run JMeter, read response times and spot when errors start. A professional plans tests from real traffic, writes targets as percentiles, and finds the bottleneck. An expert designs capacity plans, builds performance checks into every release, and explains results to managers in money and risk.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Many people at once can make a website slow. A load test tries it first with pretend users.</p></div><div class="ld-p" data-ld="college" hidden><p>Run JMeter with threads, read response time, throughput and errors, and compare them with targets.</p></div><div class="ld-p" data-ld="masters" hidden><p>Workload models from production logs, percentile targets, correlation, distributed runs and bottleneck analysis.</p></div><div class="ld-p" data-ld="research" hidden><p>Capacity planning, queueing theory, coordinated omission, performance gates in CI/CD and continuous performance engineering.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain load, response time and throughput.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Run and read a JMeter test.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Find bottlenecks and plan capacity.</div></div></div>
+<details class="deep"><summary>Going deeper: why averages hide pain</summary><div class="deep-b"><p>If 99 requests take 100 ms and one takes 10 seconds, the average is 199 ms, which sounds fine. But on a page that makes 50 requests, the chance that at least one is in the slowest 1 percent is 1 minus 0.99 to the power 50, about 39 percent. So far more users feel the slow tail than the average suggests. This is why the next chapters write targets with percentiles.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Performance testing</b> measures speed, stability and capacity under load from many virtual users.</li><li><b>Real stories</b>: the Eras Tour presale (3.5 billion requests), Pokemon GO (50 times the target), HealthCare.gov (6 sign ups on day one).</li><li><b>Words</b>: request, response time, virtual user (thread), load, throughput, error rate, capacity.</li><li><b>JMeter</b>: free Apache tool in Java, current release 5.6.3, GUI to build, CLI to run.</li><li><b>Rule</b>: only test systems you own or have written permission to test.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: the kinds of performance tests.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: work out server capacity and spot when the waiting line grows.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-intro/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-intro/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./jm-types.html" data-topic="jm-types"><small>Next topic</small><b>Kinds of tests</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-intro", "topic": "jm-intro", "subject": "jmeter", "title": "What performance testing is and why it matters", "codes": {"wait": {"src": "# How long does a shopper wait when a server is busy? A tiny model of one checkout counter.\nwork_ms = 40                      # time to serve one request when nobody else is waiting\nfor waiting in [0, 5, 20, 100]:   # requests already in the line\n    wait = work_ms * (waiting + 1)\n    print(f\"{waiting:3d} in line -> this request takes {wait:5d} ms\")", "stdin": "", "out": "  0 in line -> this request takes    40 ms\n  5 in line -> this request takes   240 ms\n 20 in line -> this request takes   840 ms\n100 in line -> this request takes  4040 ms"}, "lost": {"src": "# A shop gets 10,000 visitors an hour. If a page gets slower, more people leave.\nvisitors = 10000\nfor load_s, leave_pct in [(1, 10), (3, 13.2), (5, 18)]:   # made up bounce rates for practice\n    stay = visitors * (100 - leave_pct) / 100\n    print(f\"page loads in {load_s} s: {leave_pct:4.1f}% leave, {stay:7.0f} visitors stay\")", "stdin": "", "out": "page loads in 1 s: 10.0% leave,    9000 visitors stay\npage loads in 3 s: 13.2% leave,    8680 visitors stay\npage loads in 5 s: 18.0% leave,    8200 visitors stay"}, "cap": {"src": "# Capacity of a server: workers x (1000 / work time in ms) requests per second\ndef capacity(workers, work_ms):\n    return workers * 1000 / work_ms\n\nprint(\"8 workers, 40 ms each :\", capacity(8, 40), \"requests per second\")\nprint(\"16 workers, 40 ms each:\", capacity(16, 40), \"requests per second\")\nneed = 300\nprint(\"Enough for 300 per second with 8 workers?\", capacity(8, 40) >= need)", "stdin": "", "out": "8 workers, 40 ms each : 200.0 requests per second\n16 workers, 40 ms each: 400.0 requests per second\nEnough for 300 per second with 8 workers? False"}}, "quiz": [{"lv": "e", "q": "Performance testing mainly checks", "o": ["Whether a button has the right colour", "How fast and stable a system is under load", "Spelling on pages", "Which browser is used"], "a": 1, "hint": "Speed under many users.", "why": "Functional tests check behaviour, performance tests check speed and stability under load."}, {"lv": "e", "q": "In JMeter a virtual user is called a", "o": ["Sampler", "Thread", "Listener", "Timer"], "a": 1, "hint": "Thread Group.", "why": "Each thread runs the plan like one person."}, {"lv": "e", "q": "Throughput means", "o": ["Size of a page", "Requests finished per second", "Number of servers", "Time to log in"], "a": 1, "hint": "Per second.", "why": "JMeter reports it as requests per second."}, {"lv": "e", "q": "Which is the current Apache JMeter release in this subject?", "o": ["3.0", "5.6.3", "7.2", "2.13"], "a": 1, "hint": "Five point six.", "why": "Released in January 2024. Version 6.0 is in development."}, {"lv": "m", "q": "Ticketmaster said the Eras Tour presale system saw how many total system requests?", "o": ["3.5 million", "3.5 billion", "35 thousand", "350"], "a": 1, "hint": "Billion.", "why": "Four times its previous peak, per its 19 Nov 2022 statement."}, {"lv": "m", "q": "Pokemon GO launch traffic reached what, compared with its target?", "o": ["2 times", "50 times", "The same", "Half"], "a": 1, "hint": "Google Cloud blog.", "why": "Ten times even the worst case estimate."}, {"lv": "m", "q": "Why does JMeter not need a browser for each virtual user?", "o": ["It uses screenshots", "It sends the same HTTP requests without drawing pages or running JavaScript", "It only tests databases", "It uses real people"], "a": 1, "hint": "Protocol level.", "why": "That is why one machine can run many threads."}, {"lv": "m", "q": "Which tool writes load tests in JavaScript and has its own Brainy Bytes subject?", "o": ["Locust", "k6", "LoadRunner", "Selenium"], "a": 1, "hint": "Grafana.", "why": "k6 sits next to JMeter in the Performance Testing group."}, {"lv": "h", "q": "Before load testing a website you must", "o": ["Tell nobody", "Own it or have written permission", "Use a VPN", "Turn off logging"], "a": 1, "hint": "Legal and ethical.", "why": "Unplanned load looks like an attack."}, {"lv": "h", "q": "A page makes 50 requests and each has a 1 percent chance of being slow. Roughly how many page views hit at least one slow request?", "o": ["1 percent", "About 39 percent", "50 percent", "100 percent"], "a": 1, "hint": "1 minus 0.99 to the 50.", "why": "Tail latency adds up across many requests."}, {"lv": "x", "q": "Interview: why can a system look fine on average but users still complain?", "o": ["Users are wrong", "The average hides a slow tail, so percentiles like p95 and p99 show what many users feel", "Averages are always too high", "Throughput is low"], "a": 1, "hint": "Tails.", "why": "Report percentiles and error rates, not only the average."}], "calc": [{"lv": "e", "q": "A server has 8 workers and each request takes 40 ms. How many requests per second can it serve?", "ans": "200", "hint": "Workers times 1000 over the work time.", "steps": ["One worker: 1000 / 40 = 25 per second.", "8 workers: 8 &times; 25.", "<span class=\"eq\">200 requests per second<\/span>"]}, {"lv": "e", "q": "A test sends 1,200 requests in 60 seconds. What is the throughput per second?", "ans": "20", "hint": "Requests over seconds.", "steps": ["1,200 requests.", "Divided by 60 s.", "<span class=\"eq\">20 per second<\/span>"]}, {"lv": "m", "q": "1,000 requests were sent and 15 failed. What is the error rate in percent?", "ans": "1.5", "hint": "Failed over total.", "steps": ["15 / 1,000 = 0.015.", "&times; 100.", "<span class=\"eq\">1.5 percent<\/span>"]}, {"lv": "m", "q": "A server can do 200 requests per second but 300 arrive each second. By how many does the waiting line grow each second?", "ans": "100", "hint": "Arrivals minus capacity.", "steps": ["300 arrive.", "200 served.", "<span class=\"eq\">100 more wait each second<\/span>"]}, {"lv": "h", "q": "Each request needs 40 ms and 5 requests are ahead in one line. How long does a new request take in ms?", "ans": "240", "hint": "Its own work plus the ones ahead.", "steps": ["Ahead: 5 &times; 40 = 200 ms.", "Its own: 40 ms.", "<span class=\"eq\">240 ms<\/span>"]}, {"lv": "h", "q": "A page makes 20 requests, each slow with chance 0.05. What is the chance at least one is slow? Give 2 decimals.", "ans": "0.64", "hint": "1 minus the chance none is slow.", "steps": ["None slow: 0.95 to the power 20 = 0.358.", "1 - 0.358 = 0.642.", "<span class=\"eq\">0.64<\/span>"], "tol": 0.005}], "assign": [{"id": "capacity", "lv": "e", "title": "Server capacity", "task": "<p>Write <code>capacity(workers, work_ms)<\/code> that returns how many requests per second a server can serve: workers times 1000 divided by work_ms.<\/p>", "starter": "def capacity(workers, work_ms):\n    # your code here\n    pass\n", "tests": [{"call": "capacity(8, 40)", "want": 200.0}, {"call": "capacity(1, 1000)", "want": 1.0}, {"call": "capacity(16, 20)", "want": 800.0}], "solution": "def capacity(workers, work_ms):\n    return workers * 1000 / work_ms\n", "hint": "One worker does 1000 / work_ms per second.", "why": "<p>Capacity tells you the load at which a waiting line starts to build.<\/p>"}, {"id": "backlog", "lv": "m", "title": "Watch the waiting line grow", "task": "<p>Write <code>backlog(arrivals, cap)<\/code>. arrivals is a list of how many requests arrive each second and cap is how many the server finishes per second. Start with an empty line. Each second add the arrivals, then take away up to cap. Return the list of line lengths after each second.<\/p>", "starter": "def backlog(arrivals, cap):\n    # your code here\n    pass\n", "tests": [{"call": "backlog([300, 300, 100], 200)", "want": [100, 200, 100]}, {"call": "backlog([50, 50], 200)", "want": [0, 0]}, {"call": "backlog([], 10)", "want": []}, {"call": "backlog([10, 30, 0, 0], 10)", "want": [0, 20, 10, 0]}], "solution": "def backlog(arrivals, cap):\n    line, out = 0, []\n    for a in arrivals:\n        line = max(0, line + a - cap)\n        out.append(line)\n    return out\n", "hint": "Never let the line go below zero.", "why": "<p>A growing line means growing response times, which is the first sign of overload.<\/p>"}], "must": [["What it is", "Performance testing measures speed, stability and capacity by sending traffic from many virtual users (threads in JMeter)."], ["Why", "Busy days fail first: Eras Tour presale 3.5 billion requests (4 times the old peak), Pokemon GO 50 times its target, HealthCare.gov 6 sign ups on day one."], ["Words", "Request, response time, throughput (requests per second), error rate, load, capacity. Capacity = workers times 1000 / work ms."], ["JMeter", "Free Apache tool in Java. Current release 5.6.3. Build plans in the GUI, run load in CLI mode."], ["Rule", "Only load test systems you own or have written permission to test."]], "summary": "<p>Performance testing sends traffic from many virtual users and measures how fast, how stable and how big a load a system can take, before real users find out on the busiest day.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"wait": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.work_ms": "40"}}, {"l": 4, "ev": "line", "d": {"G.waiting": "0"}}, {"l": 5, "ev": "line", "d": {"G.wait": "40"}}, {"l": 3, "ev": "line", "o": "  0 in line -> this request takes    40 ms\n"}, {"l": 4, "ev": "line", "d": {"G.waiting": "5"}}, {"l": 5, "ev": "line", "d": {"G.wait": "240"}}, {"l": 3, "ev": "line", "o": "  5 in line -> this request takes   240 ms\n"}, {"l": 4, "ev": "line", "d": {"G.waiting": "20"}}, {"l": 5, "ev": "line", "d": {"G.wait": "840"}}, {"l": 3, "ev": "line", "o": " 20 in line -> this request takes   840 ms\n"}, {"l": 4, "ev": "line", "d": {"G.waiting": "100"}}, {"l": 5, "ev": "line", "d": {"G.wait": "4040"}}, {"l": 3, "ev": "line", "o": "100 in line -> this request takes  4040 ms\n"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}, "lost": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.visitors": "10000"}}, {"l": 4, "ev": "line", "d": {"G.load_s": "1", "G.leave_pct": "10"}}, {"l": 5, "ev": "line", "d": {"G.stay": "9000.0"}}, {"l": 3, "ev": "line", "o": "page loads in 1 s: 10.0% leave,    9000 visitors stay\n"}, {"l": 4, "ev": "line", "d": {"G.load_s": "3", "G.leave_pct": "13.2"}}, {"l": 5, "ev": "line", "d": {"G.stay": "8680.0"}}, {"l": 3, "ev": "line", "o": "page loads in 3 s: 13.2% leave,    8680 visitors stay\n"}, {"l": 4, "ev": "line", "d": {"G.load_s": "5", "G.leave_pct": "18"}}, {"l": 5, "ev": "line", "d": {"G.stay": "8200.0"}}, {"l": 3, "ev": "line", "o": "page loads in 5 s: 18.0% leave,    8200 visitors stay\n"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}, "cap": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.capacity": "<function capacity>"}}, {"l": 2, "ev": "call", "s": ["module", "capacity()"], "d": {"L.workers": "8", "L.work_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.workers": null, "L.work_ms": null}, "o": "8 workers, 40 ms each : 200.0 requests per second\n"}, {"l": 2, "ev": "call", "s": ["module", "capacity()"], "d": {"L.workers": "16", "L.work_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.workers": null, "L.work_ms": null}, "o": "16 workers, 40 ms each: 400.0 requests per second\n"}, {"l": 8, "ev": "line", "d": {"G.need": "300"}}, {"l": 2, "ev": "call", "s": ["module", "capacity()"], "d": {"L.workers": "8", "L.work_ms": "40"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 8, "ev": "return", "s": ["module"], "d": {"L.workers": null, "L.work_ms": null}, "o": "Enough for 300 per second with 8 workers? False\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

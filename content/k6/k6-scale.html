@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale out: Grafana Cloud k6 and the k6 Operator · Performance Testing with k6</title>
+<meta name="description" content="Grafana Cloud k6, k6 cloud run, --local-execution, load zones, options.cloud, k6 Operator, TestRun, Kubernetes, execution segment, distributed load test, ulimit">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=results">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=results" target="_top">Performance Testing with k6</a><span>›</span><span>Results and observability</span><span>›</span><span>Step 12: Observability and scale</span><span>›</span><span>Cloud and Operator</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 12 · Topic 2 of 2 · Advanced</div>
+    <h1>Scale out: Grafana Cloud k6 and the k6 Operator</h1>
+    <p class="lead">Run tests bigger than one machine: Grafana Cloud k6 commands, local execution and load zones, the k6 Operator on Kubernetes with TestRun, execution segments by hand, and tuning a single load generator first.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-scale" data-topic="cheatsheet" data-h="k6-scale">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#when" data-l="when"><span class="n">1</span><span class="t">When one laptop is not enough</span></a></li><li><a href="#cloud" data-l="cloud"><span class="n">2</span><span class="t">Grafana Cloud k6 from the command line</span></a></li><li><a href="#operator" data-l="operator"><span class="n">3</span><span class="t">Distributed tests on Kubernetes with the k6 Operator</span></a></li><li><a href="#segments" data-l="segments"><span class="n">4</span><span class="t">Execution segments by hand</span></a></li><li><a href="#os" data-l="os"><span class="n">5</span><span class="t">Getting the most from one machine</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="when" data-l="when" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>When one laptop is not enough</h2>
+<div class="vt-talk" hidden>The k6 guide for large tests says one k6 process on a strong machine can run 30,000 to 40,000 simple protocol VUs, using about 1 to 5 MB each. A national exam results day or a big cricket final needs far more, from many cities at once. There are two ways to scale k6. Grafana Cloud k6 runs your script on Grafana’s servers in the load zones you choose and keeps every result. The k6 Operator runs the same script spread over pods in your own Kubernetes cluster, inside your own network.</div>
+<div class="vs"><div class="vs-h">Ways to scale</div><div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>Runs on</th><th>Best when</th></tr></thead><tbody><tr><td>One machine</td><td>your laptop, a CI runner or a big VM</td><td>up to tens of thousands of simple VUs, tune the OS first</td></tr><tr><td>Grafana Cloud k6</td><td>Grafana managed load zones around the world</td><td>big tests, many regions, history and sharing without hosting anything</td></tr><tr><td>Local execution to the cloud</td><td>your machine, results in Grafana Cloud k6</td><td>testing private systems while keeping cloud reports</td></tr><tr><td>k6 Operator</td><td>pods in your Kubernetes cluster</td><td>private networks, existing Kubernetes, data that must stay inside</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> All four run the same k6 script.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cloud" data-l="cloud" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Grafana Cloud k6 from the command line</h2>
+<div class="vt-talk" hidden>You log in once with an API token and your stack, then choose where the test runs. k6 cloud run uploads the script and runs it on cloud servers, printing status updates. Adding --local-execution runs it on your own machine and streams the results to the cloud. In k6 v2 the old k6 login command and the short k6 cloud script.js form are gone, and a stack is always required.</div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Windows</button><button type="button" class="k6-os" data-i="1">macOS and Linux</button><button type="button" class="k6-os" data-i="2">CI without login</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell</span></div><pre class="cc-src"><span class="ln">k6 cloud login --token $env:K6_CLOUD_TOKEN --stack my-stack</span><span class="ln">k6 cloud run script.js</span><span class="ln">k6 cloud run --local-execution script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">k6 cloud login --token &quot;$K6_CLOUD_TOKEN&quot; --stack my-stack</span><span class="ln">k6 cloud run script.js</span><span class="ln">k6 cloud run --local-execution script.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: token and stack id from CI secrets</span></div><pre class="cc-src"><span class="ln">K6_CLOUD_TOKEN=*** K6_CLOUD_STACK_ID=12345 k6 cloud run script.js</span></pre></div></div></div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">options.cloud: name the test, pick the project and the load zones</div><pre class="cc-src se-hl" data-hl="javascript">export const options = {
+  cloud: {
+    name: &#x27;Checkout before festival sale&#x27;,
+    projectID: 12345,
+    distribution: {
+      ashburn: { loadZone: &#x27;amazon:us:ashburn&#x27;, percent: 50 },
+      capeTown: { loadZone: &#x27;amazon:sa:cape town&#x27;, percent: 50 },
+    },
+  },
+  stages: [{ duration: &#x27;5m&#x27;, target: 500 }, { duration: &#x27;20m&#x27;, target: 500 }, { duration: &#x27;5m&#x27;, target: 0 }],
+};</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>k6 cloud login --token T --stack S</code></td><td>saves your credentials</td></tr><tr><td><code>k6 cloud run script.js</code></td><td>runs on cloud servers</td></tr><tr><td><code>k6 cloud run --local-execution script.js</code></td><td>runs here, streams results to the cloud</td></tr><tr><td><code>k6 cloud upload script.js</code></td><td>stores the test in the cloud without running it</td></tr><tr><td><code>k6 cloud project list</code>, <code>test list</code>, <code>load-zone list</code></td><td>look things up, add --json for scripts</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Cloud tests use your subscription, including runs with --local-execution and the preAllocatedVUs of arrival rate scenarios. Check the plan and run a small test first. Cloud thresholds are checked every 60 seconds.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="operator" data-l="operator" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Distributed tests on Kubernetes with the k6 Operator</h2>
+<div class="vt-talk" hidden>The k6 Operator teaches Kubernetes a new kind of object called TestRun. You put the script in a ConfigMap, write a TestRun that says how many pods to use, and apply it. The operator starts the pods, gives each one a slice of the test, starts them together and cleans up after.</div>
+<div class="cvz" data-viz="k6dist"></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Install with Helm</button><button type="button" class="k6-os" data-i="1">Install with the bundle</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">helm repo add grafana https://grafana.github.io/helm-charts</span><span class="ln">helm repo update</span><span class="ln">helm install k6-operator grafana/k6-operator</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">curl https://raw.githubusercontent.com/grafana/k6-operator/main/bundle.yaml | kubectl apply -f -</span></pre></div></div></div>
+<div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">testrun.yml: 4 pods share one test</div><pre class="cc-src se-hl" data-hl="yaml">apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: festival-checkout
+spec:
+  parallelism: 4
+  script:
+    configMap:
+      name: checkout-test
+      file: test.js
+  arguments: --out experimental-prometheus-rw --tag testid=festival-1
+  runner:
+    env:
+      - name: K6_PROMETHEUS_RW_SERVER_URL
+        value: http://prometheus.monitoring:9090/api/v1/write</pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: put the script in a ConfigMap and start the run</span></div><pre class="cc-src"><span class="ln">kubectl create configmap checkout-test --from-file test.js</span><span class="ln">kubectl apply -f testrun.yml</span><span class="ln">kubectl get testruns</span><span class="ln">kubectl delete -f testrun.yml</span></pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="segments" data-l="segments" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Execution segments by hand</h2>
+<div class="vt-talk" hidden>Under the hood, the operator uses execution segments, which you can also use yourself on plain machines. Each machine runs the same script with its own slice, such as the first quarter. The segment sequence lists all the cut points so no two machines overlap. Below, one machine runs its quarter of a 8 VU test for real, which gives it 2 VUs.</div>
+<div class="se-tri se-solo k6-ex" data-k="seg-quarter"><div class="cc-bar se-bar"><span class="lbl">This machine runs the first quarter of the test</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/seg-quarter.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 8, duration: &#x27;2s&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  sleep(0.5);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">the whole test across all machines</li></ol></div><div class="cc-cap">Real result of <code>k6 run --execution-segment 0:1/4 --execution-segment-sequence 0,1/4,1/2,3/4,1 script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.86ms   min=8.69ms   med=8.89ms   max=9.02ms   p(90)=8.95ms   p(95)=8.98ms
+      { expected_response:true }...: avg=8.86ms   min=8.69ms   med=8.89ms   max=9.02ms   p(90)=8.95ms   p(95)=8.98ms
+    http_req_failed................: 0.00%  0 out of 8
+    http_reqs......................: 8      3.921429/s
+
+    EXECUTION
+    iteration_duration.............: avg=509.93ms min=509.18ms med=509.78ms max=510.92ms p(90)=510.85ms p(95)=510.89ms
+    iterations.....................: 8      3.921429/s
+    vus............................: 2      min=2      max=2
+    vus_max........................: 2      min=2      max=2
+
+    NETWORK
+    data_received..................: 3.8 kB 1.9 kB/s
+    data_sent......................: 624 B  306 B/s</pre></div></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: the four machines, one line each</span></div><pre class="cc-src"><span class="ln">k6 run --execution-segment 0:1/4   --execution-segment-sequence 0,1/4,1/2,3/4,1 script.js</span><span class="ln">k6 run --execution-segment 1/4:1/2 --execution-segment-sequence 0,1/4,1/2,3/4,1 script.js</span><span class="ln">k6 run --execution-segment 1/2:3/4 --execution-segment-sequence 0,1/4,1/2,3/4,1 script.js</span><span class="ln">k6 run --execution-segment 3/4:1   --execution-segment-sequence 0,1/4,1/2,3/4,1 script.js</span></pre></div>
+<div class="note note-tip"><b>Remember</b><div>Each machine prints its own summary and checks its own thresholds. Stream all of them to one Prometheus or to Grafana Cloud k6 to see the whole test.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="os" data-l="os" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Getting the most from one machine</h2>
+<div class="vt-talk" hidden>Before buying more machines, make sure one machine is not holding itself back. A load generator that runs out of CPU, memory or network ports makes the system under test look slower than it is. The k6 docs have pages on tuning the operating system and on running large tests.</div>
+<div class="walk"><div class="walk-h"><span>Load generator checklist</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Watch the load generator’s CPU. The k6 guide for large tests says to keep it within 80 percent, with at least 20 percent idle.</li><li>Raise the open file limit on Linux and macOS, for example ulimit -n 5000 or higher, because every connection uses a file handle.</li><li>Widen the local port range on Linux, for example sysctl -w net.ipv4.ip_local_port_range="16384 65000", so many short connections do not run out of ports.</li><li>Use discardResponseBodies: true when you do not read bodies, to save memory.</li><li>Prefer protocol VUs. Keep browser VUs few.</li><li>Put the load generator close to the system, or in the region your users are in, on purpose.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run a test on one machine and know its limits.</p></div><div class="ld-p" data-ld="college" hidden><p>Log in to Grafana Cloud k6 and run with --local-execution or on cloud servers.</p></div><div class="ld-p" data-ld="masters" hidden><p>Spread a test across load zones, or across pods with the k6 Operator and a TestRun.</p></div><div class="ld-p" data-ld="research" hidden><p>Run scheduled, distributed tests from CI, with results in one place and costs planned.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Cloud</b>: k6 cloud login --token --stack, then k6 cloud run (cloud servers) or --local-execution (your machine).</li><li><b>options.cloud</b>: name, projectID and distribution over load zones such as amazon:us:ashburn.</li><li><b>k6 Operator</b>: Helm or bundle install, script in a ConfigMap, TestRun with parallelism.</li><li><b>Segments</b>: --execution-segment 0:1/4 with --execution-segment-sequence 0,1/4,1/2,3/4,1.</li><li><b>One machine first</b>: watch its CPU, raise file limits, discard bodies you do not read.</li></ol><p class="rc-next"><b>Next:</b> Automation 13.1: k6 in CI pipelines.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-grafana.html" data-topic="k6-grafana"><small>Previous topic</small><b>Grafana stack</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-scale", "topic": "k6-scale", "subject": "k6", "title": "Scale out: Grafana Cloud k6 and the k6 Operator", "codes": {}, "quiz": [{"lv": "e", "q": "Which command runs a test on Grafana’s cloud servers?", "o": ["k6 run --cloud", "k6 cloud run script.js", "k6 login", "k6 upload"], "a": 1, "hint": "cloud run.", "why": "k6 cloud script.js was removed in v2."}, {"lv": "e", "q": "What does --local-execution do?", "o": ["Runs on cloud servers", "Runs on your machine and streams results to the cloud", "Disables the cloud", "Runs offline"], "a": 1, "hint": "Local plus cloud.", "why": "It still uses the subscription."}, {"lv": "e", "q": "What does the k6 Operator run on?", "o": ["Windows only", "Kubernetes", "A single VM", "Grafana Cloud"], "a": 1, "hint": "Kubernetes.", "why": "It adds the TestRun resource."}, {"lv": "m", "q": "Which TestRun field sets how many pods share the test?", "o": ["replicas", "parallelism", "vus", "pods"], "a": 1, "hint": "Parallel.", "why": "Each pod gets one segment."}, {"lv": "m", "q": "Where does the TestRun usually find the script?", "o": ["In the image only", "In a ConfigMap", "On GitHub", "In Prometheus"], "a": 1, "hint": "ConfigMap.", "why": "kubectl create configmap ... --from-file test.js"}, {"lv": "m", "q": "What is required for every k6 cloud command in v2?", "o": ["A credit card", "A stack", "Docker", "A browser"], "a": 1, "hint": "Stack.", "why": "The fallback to the first stack was removed."}, {"lv": "m", "q": "With --execution-segment 0:1/4 and vus 8, how many VUs run here?", "o": ["8", "4", "2", "1"], "a": 2, "hint": "A quarter.", "why": "8 ÷ 4."}, {"lv": "h", "q": "Why stream all runner results to one place in a distributed test?", "o": ["Faster runners", "Each runner only sees its own slice, so totals and percentiles need all the data together", "It is required by Kubernetes", "To save disk"], "a": 1, "hint": "The whole picture.", "why": "Prometheus or Grafana Cloud k6."}, {"lv": "h", "q": "The load generator CPU is at 98 percent during a test. What does that mean for results?", "o": ["Nothing", "k6 timings and throughput may be unreliable, so scale out or reduce load per machine", "The server is slow", "The test passed"], "a": 1, "hint": "Generator bottleneck.", "why": "Keep it under about 80 percent."}, {"lv": "x", "q": "Interview: you must test 50,000 concurrent users from India and Europe on a private staging system. How?", "o": ["One laptop", "Use the k6 Operator in clusters inside each region or Grafana Cloud private load zones, split VUs with parallelism, stream to one Prometheus or Grafana Cloud, and tune nodes first", "Run 50,000 browser VUs", "Skip Europe"], "a": 1, "hint": "Distributed and private.", "why": "Results in one place."}], "calc": [{"lv": "e", "q": "A test needs 12,000 VUs and one pod handles 3,000. How many pods?", "ans": "4", "hint": "Divide.", "steps": ["12,000 VUs.", "÷ 3,000.", "<span class=\"eq\">4 pods, parallelism 4<\/span>"]}, {"lv": "e", "q": "Two load zones at 50 percent each share 800 VUs. VUs per zone?", "ans": "400", "hint": "Half.", "steps": ["800 VUs.", "× 0.5.", "<span class=\"eq\">400<\/span>"]}, {"lv": "m", "q": "Execution segment 1/4:1/2 of a 1,000 VU test. How many VUs?", "ans": "250", "hint": "Width of the segment.", "steps": ["1/2 − 1/4 = 1/4.", "× 1000.", "<span class=\"eq\">250<\/span>"]}, {"lv": "m", "q": "A load generator is at 60 percent CPU with 1,500 VUs. About how many VUs keep it under 80 percent?", "ans": "2000", "hint": "Scale.", "steps": ["1500 VUs per 60%.", "80 ÷ 60 × 1500.", "<span class=\"eq\">2000 VUs<\/span>"]}, {"lv": "h", "q": "Each VU opens 4 connections. How many file handles for 60,000 VUs on one machine?", "ans": "240000", "hint": "Multiply.", "steps": ["4 per VU.", "× 60,000.", "<span class=\"eq\">240,000, so raise ulimit -n above that<\/span>"]}, {"lv": "h", "q": "A cloud test runs 500 VUs for 30 minutes. How many VU hours?", "ans": "250", "hint": "VUs × hours.", "steps": ["30 min = 0.5 h.", "500 × 0.5.", "<span class=\"eq\">250 VU hours<\/span>"]}], "assign": [], "must": [["Cloud login", "k6 cloud login --token T --stack S (or K6_CLOUD_TOKEN and K6_CLOUD_STACK_ID in CI)."], ["Cloud run", "k6 cloud run script.js on cloud servers. k6 cloud run --local-execution script.js streams from here."], ["options.cloud", "{ name, projectID, distribution: { zone: { loadZone: 'amazon:us:ashburn', percent: 50 } } }"], ["k6 Operator", "helm install k6-operator grafana/k6-operator. ConfigMap with the script, TestRun with parallelism."], ["Segments", "--execution-segment 0:1/4 --execution-segment-sequence 0,1/4,1/2,3/4,1. Results per machine."]], "summary": "<p>Grafana Cloud k6 and the k6 Operator both split one script across many machines. Keep results in one place, and make sure each load generator is not the bottleneck.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

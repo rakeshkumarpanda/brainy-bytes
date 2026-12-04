@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outputs: JSON, CSV and the web dashboard · Performance Testing with k6</title>
+<meta name="description" content="k6 --out json, --out csv, web dashboard, K6_WEB_DASHBOARD, HTML report, K6_WEB_DASHBOARD_EXPORT, --tag testid, real time results">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=results">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=results" target="_top">Performance Testing with k6</a><span>›</span><span>Results and observability</span><span>›</span><span>Step 11: Reading results</span><span>›</span><span>Outputs and dashboard</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 11 · Topic 2 of 2 · Advanced</div>
+    <h1>Outputs: JSON, CSV and the web dashboard</h1>
+    <p class="lead">Keep every sample, not just totals: write JSON and CSV files, watch the built in web dashboard live, save an HTML report in CI, and tag every run so results can be compared later.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-outputs" data-topic="cheatsheet" data-h="k6-outputs">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">From totals to every single sample</span></a></li><li><a href="#files" data-l="files"><span class="n">2</span><span class="t">JSON and CSV files</span></a></li><li><a href="#dash" data-l="dash"><span class="n">3</span><span class="t">The built in web dashboard</span></a></li><li><a href="#tags" data-l="tags"><span class="n">4</span><span class="t">Tag every run so you can find it later</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>From totals to every single sample</h2>
+<div class="vt-talk" hidden>The summary tells you the final score. It cannot tell you that the slowdown started at minute 7, exactly when a backup job began. For that you need every sample with its time and tags. k6 can write every sample to a file, stream it to a database while the test runs, or show it live in its own web dashboard. You can use several outputs at once by repeating --out.</div>
+<div class="cvz" data-viz="k6pipe"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="files" data-l="files" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>JSON and CSV files</h2>
+<div class="vt-talk" hidden>The JSON output writes one line for every sample, plus one line describing each metric the first time it appears. The CSV output writes one row per sample with the tags as columns. Both are easy to load into Python, Excel or a database later. The examples below write to - which means the terminal, so you can see the lines. Normally you give a file name.</div>
+<div class="se-tri se-solo k6-ex" data-k="out-json"><div class="cc-bar se-bar"><span class="lbl">One iteration, every sample as a JSON line</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/out-json.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">one request makes about a dozen samples</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled --out json=- script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: json(stdout)
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_reqs&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_reqs&quot;}
+{&quot;metric&quot;:&quot;http_reqs&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:1,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_duration&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:[{&quot;name&quot;:&quot;http_req_duration{expected_response:true}&quot;,&quot;suffix&quot;:&quot;expected_response:true&quot;,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;}}]},&quot;metric&quot;:&quot;http_req_duration&quot;}
+{&quot;metric&quot;:&quot;http_req_duration&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:8.893663,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_blocked&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_blocked&quot;}
+{&quot;metric&quot;:&quot;http_req_blocked&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0.537095,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_connecting&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_connecting&quot;}
+{&quot;metric&quot;:&quot;http_req_connecting&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0.124247,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_tls_handshaking&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_tls_handshaking&quot;}
+{&quot;metric&quot;:&quot;http_req_tls_handshaking&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_sending&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_sending&quot;}
+{&quot;metric&quot;:&quot;http_req_sending&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0.039777,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_waiting&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_waiting&quot;}
+{&quot;metric&quot;:&quot;http_req_waiting&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:8.720157,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_receiving&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_receiving&quot;}
+{&quot;metric&quot;:&quot;http_req_receiving&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0.133729,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_failed&quot;,&quot;type&quot;:&quot;rate&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_failed&quot;}
+{&quot;metric&quot;:&quot;http_req_failed&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107103818Z&quot;,&quot;value&quot;:0,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/menu&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/menu&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;data_sent&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;data&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;data_sent&quot;}
+{&quot;metric&quot;:&quot;data_sent&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107289439Z&quot;,&quot;value&quot;:78,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;data_received&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;data&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;data_received&quot;}
+{&quot;metric&quot;:&quot;data_received&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107289439Z&quot;,&quot;value&quot;:478,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;iteration_duration&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;iteration_duration&quot;}
+{&quot;metric&quot;:&quot;iteration_duration&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107289439Z&quot;,&quot;value&quot;:9.75059,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;iterations&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;iterations&quot;}
+{&quot;metric&quot;:&quot;iterations&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.107289439Z&quot;,&quot;value&quot;:1,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;}}}</pre></div></div>
+<div class="se-tri se-solo k6-ex" data-k="out-csv"><div class="cc-bar se-bar"><span class="lbl">The same run as CSV rows</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/out-csv.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">each row: metric, time, value, then the tags</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled --out csv=- script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">metric_name,timestamp,metric_value,check,error,error_code,expected_response,group,method,name,proto,scenario,service,status,subproto,tls_version,url,extra_tags,metadata
+
+     execution: local
+        script: script.js
+        output: csv (stdout)
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+http_reqs,1796329827,1.000000,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_duration,1796329827,8.562716,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_blocked,1796329827,0.394626,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_connecting,1796329827,0.107018,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_tls_handshaking,1796329827,0.000000,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_sending,1796329827,0.045331,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_waiting,1796329827,8.425921,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_receiving,1796329827,0.091464,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+http_req_failed,1796329827,0.000000,,,,true,,GET,http://localhost:3333/api/menu,HTTP/1.1,default,,200,,,http://localhost:3333/api/menu,,
+data_sent,1796329827,78.000000,,,,,,,,,default,,,,,,,
+data_received,1796329827,478.000000,,,,,,,,,default,,,,,,,
+iteration_duration,1796329827,9.146236,,,,,,,,,default,,,,,,,
+iterations,1796329827,1.000000,,,,,,,,,default,,,,,,,</pre></div></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Save to files</button><button type="button" class="k6-os" data-i="1">Read with jq</button><button type="button" class="k6-os" data-i="2">Read with Python</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: two outputs at once, gzip for a big JSON file</span></div><pre class="cc-src"><span class="ln">k6 run --out json=results.json.gz --out csv=results.csv script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: average http_req_duration from the JSON file</span></div><pre class="cc-src"><span class="ln">jq -s &#x27;map(select(.type==&quot;Point&quot; and .metric==&quot;http_req_duration&quot;) | .data.value) | add/length&#x27; results.json</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: p(95) from the CSV file with pandas</span></div><pre class="cc-src"><span class="ln">python -c &quot;import pandas as p; d=p.read_csv(&#x27;results.csv&#x27;); print(d[d.metric_name==&#x27;http_req_duration&#x27;].metric_value.quantile(0.95))&quot;</span></pre></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>A long test makes very large files, because every request writes many samples. Give the JSON file a .gz ending and k6 compresses it. For long tests a time series database is usually the better place.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dash" data-l="dash" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>The built in web dashboard</h2>
+<div class="vt-talk" hidden>k6 has a dashboard built in. Set K6_WEB_DASHBOARD=true and open http://127.0.0.1:5665 while the test runs to see live charts of requests, response times and VUs. At the end it can save a single HTML report you can email or attach to a ticket. Nothing extra needs to be installed.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>K6_WEB_DASHBOARD</code></td><td>false</td><td>turn the dashboard on</td></tr><tr><td><code>K6_WEB_DASHBOARD_HOST</code></td><td>localhost</td><td>address to listen on</td></tr><tr><td><code>K6_WEB_DASHBOARD_PORT</code></td><td>5665</td><td>port, or -1 for no web server, as in CI</td></tr><tr><td><code>K6_WEB_DASHBOARD_PERIOD</code></td><td>10s</td><td>how often charts update</td></tr><tr><td><code>K6_WEB_DASHBOARD_OPEN</code></td><td>false</td><td>open the browser on start</td></tr><tr><td><code>K6_WEB_DASHBOARD_EXPORT</code></td><td>empty</td><td>file name for the HTML report at the end</td></tr></tbody></table></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Windows</button><button type="button" class="k6-os" data-i="1">macOS and Linux</button><button type="button" class="k6-os" data-i="2">CI</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell: live dashboard plus an HTML report</span></div><pre class="cc-src"><span class="ln">$env:K6_WEB_DASHBOARD=&quot;true&quot;; $env:K6_WEB_DASHBOARD_EXPORT=&quot;report.html&quot;; k6 run script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: live dashboard plus an HTML report</span></div><pre class="cc-src"><span class="ln">K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=report.html k6 run script.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: no web server, just the report file</span></div><pre class="cc-src"><span class="ln">K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PORT=-1 K6_WEB_DASHBOARD_EXPORT=report.html k6 run script.js</span></pre></div></div></div>
+<div class="ml-link ga-see"><div><b>Open a real report made for this chapter</b><span>A 25 second ramp to 20 VUs against the Bytes Cafe kitchen, with the /api/flaky endpoint failing about 1 in 10 calls. The error threshold fails, and you can see it in the charts.</span></div><a class="ck-nb-a" href="./files/k6-dashboard-report.html" target="_blank" rel="noopener">Open the HTML report</a></div>
+<div class="note note-tip"><b>Remember</b><div>k6 skips the report when a run is too short to have data. A run of a few seconds with K6_WEB_DASHBOARD_PERIOD=1s is enough for a demo.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tags" data-l="tags" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Tag every run so you can find it later</h2>
+<div class="vt-talk" hidden>When results from many runs land in one database, you need a way to tell them apart. --tag adds a tag to every sample of the run, for example the build number or the environment. Grafana can then filter by that tag, and you can compare build 812 with build 813 side by side.</div>
+<div class="se-tri se-solo k6-ex" data-k="out-tag"><div class="cc-bar se-bar"><span class="lbl">Every sample carries testid and env</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/out-tag.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 1,</span><span class="ln">  iterations: 1,</span><span class="ln" data-n="6">  tags: { env: &#x27;staging&#x27; },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">a test wide tag in the script</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled --tag testid=build-812 --out json=- script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: json(stdout)
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_reqs&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_reqs&quot;}
+{&quot;metric&quot;:&quot;http_reqs&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:1,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_duration&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:[{&quot;name&quot;:&quot;http_req_duration{expected_response:true}&quot;,&quot;suffix&quot;:&quot;expected_response:true&quot;,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;}}]},&quot;metric&quot;:&quot;http_req_duration&quot;}
+{&quot;metric&quot;:&quot;http_req_duration&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.366201,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_blocked&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_blocked&quot;}
+{&quot;metric&quot;:&quot;http_req_blocked&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.786647,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_connecting&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_connecting&quot;}
+{&quot;metric&quot;:&quot;http_req_connecting&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.166257,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_tls_handshaking&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_tls_handshaking&quot;}
+{&quot;metric&quot;:&quot;http_req_tls_handshaking&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_sending&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_sending&quot;}
+{&quot;metric&quot;:&quot;http_req_sending&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.053472,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_waiting&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_waiting&quot;}
+{&quot;metric&quot;:&quot;http_req_waiting&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.261936,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_receiving&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_receiving&quot;}
+{&quot;metric&quot;:&quot;http_req_receiving&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0.050793,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;http_req_failed&quot;,&quot;type&quot;:&quot;rate&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;http_req_failed&quot;}
+{&quot;metric&quot;:&quot;http_req_failed&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160069342Z&quot;,&quot;value&quot;:0,&quot;tags&quot;:{&quot;expected_response&quot;:&quot;true&quot;,&quot;group&quot;:&quot;&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;name&quot;:&quot;http://localhost:3333/api/health&quot;,&quot;proto&quot;:&quot;HTTP/1.1&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;status&quot;:&quot;200&quot;,&quot;testid&quot;:&quot;build-812&quot;,&quot;url&quot;:&quot;http://localhost:3333/api/health&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;data_sent&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;data&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;data_sent&quot;}
+{&quot;metric&quot;:&quot;data_sent&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160173099Z&quot;,&quot;value&quot;:80,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;testid&quot;:&quot;build-812&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;data_received&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;data&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;data_received&quot;}
+{&quot;metric&quot;:&quot;data_received&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160173099Z&quot;,&quot;value&quot;:200,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;testid&quot;:&quot;build-812&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;iteration_duration&quot;,&quot;type&quot;:&quot;trend&quot;,&quot;contains&quot;:&quot;time&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;iteration_duration&quot;}
+{&quot;metric&quot;:&quot;iteration_duration&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160173099Z&quot;,&quot;value&quot;:1.447104,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;testid&quot;:&quot;build-812&quot;}}}
+{&quot;type&quot;:&quot;Metric&quot;,&quot;data&quot;:{&quot;name&quot;:&quot;iterations&quot;,&quot;type&quot;:&quot;counter&quot;,&quot;contains&quot;:&quot;default&quot;,&quot;thresholds&quot;:[],&quot;submetrics&quot;:null},&quot;metric&quot;:&quot;iterations&quot;}
+{&quot;metric&quot;:&quot;iterations&quot;,&quot;type&quot;:&quot;Point&quot;,&quot;data&quot;:{&quot;time&quot;:&quot;2026-12-03T20:30:27.160173099Z&quot;,&quot;value&quot;:1,&quot;tags&quot;:{&quot;group&quot;:&quot;&quot;,&quot;scenario&quot;:&quot;default&quot;,&quot;testid&quot;:&quot;build-812&quot;}}}</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a JSON or CSV file with --out and open it.</p></div><div class="ld-p" data-ld="college" hidden><p>Use the web dashboard and save an HTML report for every CI run.</p></div><div class="ld-p" data-ld="masters" hidden><p>Tag runs with a test id and stream to a time series database.</p></div><div class="ld-p" data-ld="research" hidden><p>Correlate k6 samples with server metrics and traces in one Grafana dashboard.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>--out</b> sends every sample somewhere. Repeat it for several outputs.</li><li><b>json=file</b> one line per sample (.gz to compress). <b>csv=file</b> one row per sample.</li><li><b>Web dashboard</b>: K6_WEB_DASHBOARD=true, port 5665, K6_WEB_DASHBOARD_EXPORT=report.html, port -1 in CI.</li><li><b>--tag testid=...</b> marks every sample, so runs can be compared later.</li><li><b>Services</b>: Prometheus, InfluxDB, OpenTelemetry, Grafana Cloud k6 and more, next chapter.</li></ol><p class="rc-next"><b>Next:</b> Observability 12.1: Grafana with InfluxDB, Prometheus and OpenTelemetry.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-summary.html" data-topic="k6-summary"><small>Previous topic</small><b>Summary and reports</b></a><a class="next" href="./k6-grafana.html" data-topic="k6-grafana"><small>Next topic</small><b>Grafana stack</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-outputs", "topic": "k6-outputs", "subject": "k6", "title": "Outputs: JSON, CSV and the web dashboard", "codes": {}, "quiz": [{"lv": "e", "q": "Which flag sends results to an output?", "o": ["--report", "--out or -o", "--save", "--export"], "a": 1, "hint": "Out.", "why": "Repeat it for several outputs."}, {"lv": "e", "q": "Which variable turns on the web dashboard?", "o": ["K6_DASHBOARD", "K6_WEB_DASHBOARD=true", "K6_UI", "--dashboard"], "a": 1, "hint": "Web dashboard.", "why": "It listens on port 5665."}, {"lv": "e", "q": "How does the JSON output store results?", "o": ["One file per metric", "One JSON line per sample", "Only totals", "As HTML"], "a": 1, "hint": "Lines.", "why": "Plus metric description lines."}, {"lv": "m", "q": "How do you save an HTML report from the dashboard in CI?", "o": ["Click Report", "K6_WEB_DASHBOARD_EXPORT=report.html, with port -1", "--html", "It is not possible"], "a": 1, "hint": "Export.", "why": "Port -1 means no web server."}, {"lv": "m", "q": "Why gzip a JSON output?", "o": ["It is required", "Long tests make very big files", "For security", "Grafana needs it"], "a": 1, "hint": "Size.", "why": "Name the file with .gz."}, {"lv": "m", "q": "What does --tag testid=build-812 do?", "o": ["Renames the script", "Adds the tag to every sample of the run", "Sets a threshold", "Runs build 812"], "a": 1, "hint": "Every sample.", "why": "Use it to compare runs."}, {"lv": "m", "q": "What does the summary not tell you that a time series does?", "o": ["The average", "When during the test things changed", "The error rate", "The p(95)"], "a": 1, "hint": "Time.", "why": "A slowdown at minute 7 is visible only over time."}, {"lv": "h", "q": "A run of 3 seconds with the dashboard export makes no report. Why?", "o": ["A bug", "k6 skips the report when the run is too short to have enough data", "Wrong port", "It needs internet"], "a": 1, "hint": "Too short.", "why": "Shorten the period or run longer."}, {"lv": "h", "q": "You use --out json and --out csv together. What happens?", "o": ["Error", "Both files are written in the same run", "Only the last one", "Only JSON"], "a": 1, "hint": "Several outputs.", "why": "Repeat --out as needed."}, {"lv": "x", "q": "Interview: how do you investigate a latency spike in the middle of a test?", "o": ["Rerun with more VUs", "Use time series output, find when the spike started, filter by tags such as url and scenario, then line it up with server CPU, GC, database and deploy events in Grafana", "Read the summary again", "Ignore it"], "a": 1, "hint": "Time plus tags.", "why": "Correlate with the system under test."}], "calc": [{"lv": "e", "q": "Each request makes 12 samples. A test makes 50,000 requests. How many samples?", "ans": "600000", "hint": "Multiply.", "steps": ["12 per request.", "× 50,000.", "<span class=\"eq\">600,000<\/span>"]}, {"lv": "e", "q": "Each JSON sample line is about 400 bytes. Size for 600,000 lines in MB? Use 1 MB = 1,000,000 bytes.", "ans": "240", "hint": "Multiply then divide.", "steps": ["600,000 × 400 = 240,000,000 bytes.", "÷ 1,000,000.", "<span class=\"eq\">240 MB<\/span>"]}, {"lv": "m", "q": "gzip shrinks that file to 8 percent. New size in MB?", "ans": "19.2", "hint": "× 0.08.", "steps": ["240 MB.", "× 0.08.", "<span class=\"eq\">19.2 MB<\/span>"]}, {"lv": "m", "q": "The dashboard updates every 10 s. How many updates in a 30 minute test?", "ans": "180", "hint": "Divide.", "steps": ["30 min = 1800 s.", "÷ 10.", "<span class=\"eq\">180<\/span>"]}, {"lv": "h", "q": "A latency spike starts at sample time 1796329700 and the test started at 1796329280. How many minutes in?", "ans": "7", "hint": "Seconds ÷ 60.", "steps": ["1796329700 − 1796329280 = 420 s.", "÷ 60.", "<span class=\"eq\">7 minutes<\/span>"]}, {"lv": "h", "q": "CSV has 19 columns. With 600,000 rows, how many cells?", "ans": "11400000", "hint": "Multiply.", "steps": ["19 per row.", "× 600,000.", "<span class=\"eq\">11,400,000<\/span>"]}], "assign": [], "must": [["Outputs", "k6 run --out json=results.json.gz --out csv=results.csv script.js. Repeat --out for more."], ["JSON and CSV", "JSON: one line per sample plus metric lines. CSV: one row per sample, tags as columns."], ["Web dashboard", "K6_WEB_DASHBOARD=true, http://127.0.0.1:5665, K6_WEB_DASHBOARD_EXPORT=report.html, PORT=-1 in CI."], ["Tag runs", "--tag testid=build-812 or options.tags to tell runs apart in a shared database."], ["When to use what", "Files for small or one off runs, a time series database for long and repeated tests."]], "summary": "<p>Outputs keep every sample with its time and tags. Files suit short runs, the web dashboard shows a run live and saves an HTML report, and tags let you compare runs.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

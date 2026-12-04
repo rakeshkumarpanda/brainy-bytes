@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tour of the JMeter GUI: elements, order and scope · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter GUI, test plan tree, toolbar, elements, thread group, sampler, logic controller, config element, pre processor, post processor, timer, assertion, listener, execution order, scoping rules, HTTP Request Defaults, Header Manager merge, Cookie Manager, templates, keyboard shortcuts">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=setup">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=setup" target="_top">Performance Testing with JMeter</a><span>›</span><span>Setup and first plan</span><span>›</span><span>Step 1: Install and meet JMeter</span><span>›</span><span>The GUI, order and scope</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Setup and first plan</div>
+    <h1>A tour of the JMeter GUI: elements, order and scope</h1>
+    <p class="lead">Every part of the JMeter window with real screenshots, the nine families of test plan elements, the fixed execution order, scoping rules, which config elements merge, templates and keyboard shortcuts.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-gui" data-topic="cheatsheet" data-h="jm-gui">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#window" data-l="window"><span class="n">1</span><span class="t">The JMeter window</span></a></li><li><a href="#elements" data-l="elements"><span class="n">2</span><span class="t">The families of elements</span></a></li><li><a href="#order" data-l="order"><span class="n">3</span><span class="t">Execution order and scope</span></a></li><li><a href="#managers" data-l="managers"><span class="n">4</span><span class="t">Defaults merge, managers do not</span></a></li><li><a href="#tips" data-l="tips"><span class="n">5</span><span class="t">Templates, shortcuts and saving</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="window" data-l="window" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>The JMeter window</h2>
+<div class="vt-talk" hidden>When JMeter opens you see two main parts. On the left is the test plan tree. Every item in it is called an element, and every test starts at the Test Plan at the top. On the right is the settings panel of whichever element you selected. Above them are the menu bar and a toolbar with buttons for new, open, save, start, start with no pauses, stop, shut down, clear and search. At the top right a small timer shows how long the test has been running, a warning triangle counts errors in the log, and a counter such as 0 slash 5 shows active threads out of total threads.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-testplan.png" alt="The Test Plan selected: the tree on the left and its settings on the right." loading="lazy"><figcaption>The Test Plan selected: the tree on the left and its settings on the right. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td>Menu bar</td><td>File (open, save, templates), Edit, Search, Run (start, stop, remote), Options (look and feel, log viewer, plugins), Tools, Help</td></tr><tr><td>Toolbar</td><td>New, templates, open, save, cut, copy, paste, add, remove, start, start no pauses, stop, shutdown, clear, clear all, search, functions helper, help</td></tr><tr><td>Tree (left)</td><td>The test plan. Elements nest under each other</td></tr><tr><td>Panel (right)</td><td>The settings of the selected element</td></tr><tr><td>Top right</td><td>Elapsed time, log errors (warning triangle), active threads out of total</td></tr></tbody></table></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>The toolbar has two stop buttons. Stop (the red octagon) kills threads at once. Shutdown (the grey one) lets each thread finish its current sample first, which gives cleaner results.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="elements" data-l="elements" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The families of elements</h2>
+<div class="vt-talk" hidden>Every element belongs to a family, and you add it by right clicking a node and choosing Add. A Thread Group holds the virtual users. Samplers send requests, for example HTTP Request or JDBC Request. Logic controllers decide the order and how many times samplers run. Config elements hold settings and data, like HTTP Request Defaults, cookie managers or a CSV file. Pre processors run just before a sampler and post processors just after, often to pull values out of a response. Timers add waits. Assertions check that a response is correct. Listeners show or save results. A Test Fragment is a reusable piece that only runs when a Module Controller or Include Controller calls it.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-addmenu.png" alt="Right click a Thread Group, Add, Sampler: every family has its own submenu." loading="lazy"><figcaption>Right click a Thread Group, Add, Sampler: every family has its own submenu. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="tw"><table class="cvt "><thead><tr><th>Family</th><th>Job</th><th>Examples</th></tr></thead><tbody><tr><td>Thread Group</td><td>The virtual users and how they start</td><td>Thread Group, setUp and tearDown Thread Group, Open Model Thread Group</td></tr><tr><td>Sampler</td><td>Sends one request and records the result</td><td>HTTP Request, JDBC Request, JSR223 Sampler, TCP Sampler</td></tr><tr><td>Logic Controller</td><td>Decides order and repetition</td><td>Transaction, If, Loop, While, ForEach, Throughput</td></tr><tr><td>Config Element</td><td>Settings and data</td><td>HTTP Request Defaults, Header Manager, Cookie Manager, CSV Data Set Config</td></tr><tr><td>Pre Processor</td><td>Runs before a sampler</td><td>JSR223 PreProcessor, User Parameters</td></tr><tr><td>Post Processor</td><td>Runs after a sampler</td><td>JSON Extractor, Regular Expression Extractor, Boundary Extractor</td></tr><tr><td>Timer</td><td>Waits before a sampler</td><td>Constant Timer, Uniform Random Timer, Constant Throughput Timer</td></tr><tr><td>Assertion</td><td>Checks the response</td><td>Response Assertion, JSON Assertion, Duration Assertion</td></tr><tr><td>Listener</td><td>Shows or saves results</td><td>View Results Tree, Summary Report, Aggregate Report, Backend Listener</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="order" data-l="order" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Execution order and scope</h2>
+<div class="vt-talk" hidden>This is the most important idea in JMeter. Samplers and logic controllers run in the order they appear in the tree, top to bottom. Every other element runs by type, not by position. For each sampler, JMeter first collects the elements in its scope: elements at the same level and in all its parents, plus its own children. Then it runs them in a fixed order: config elements, pre processors, timers, the sampler, post processors, assertions, and finally listeners. An element placed under a sampler applies only to that sampler. An element placed at the thread group level applies to every sampler in it. Timers add up: two timers in scope means two waits.</div>
+<div class="cvz" data-viz="jmorder"></div>
+<div class="cv-code" data-k="order"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-gui/order.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 order.py</code>.</span></div>
+<div class="cv-code" data-k="timers"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-gui/timers.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 timers.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Put an assertion or extractor as a child of the one sampler it is meant for. Placed at thread group level it runs after every sampler, which is slower and often fails on the wrong responses.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="managers" data-l="managers" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Defaults merge, managers do not</h2>
+<div class="vt-talk" hidden>Config elements also follow scope, with one twist. Default elements, like HTTP Request Defaults, are merged: a sampler takes its own values first and fills the gaps from every Defaults element in scope. Cookie Manager and Authorization Manager are not merged: if two are in scope, only one is used and you cannot choose which, so keep one per thread group. The HTTP Header Manager is the exception: several header managers are merged, and a header with the same name in a closer manager replaces the earlier one.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-http.png" alt="An HTTP Request with an empty server name: it inherits localhost and port 8080 from HTTP Request Defaults." loading="lazy"><figcaption>An HTTP Request with an empty server name: it inherits localhost and port 8080 from HTTP Request Defaults. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="tw"><table class="cvt "><thead><tr><th>Config element</th><th>Several in scope?</th></tr></thead><tbody><tr><td>HTTP Request Defaults</td><td>Merged: the sampler's own value wins, gaps are filled</td></tr><tr><td>HTTP Header Manager</td><td>Merged: closer header with the same name replaces the other</td></tr><tr><td>HTTP Cookie Manager</td><td>Not merged: only one is used, so keep exactly one</td></tr><tr><td>HTTP Authorization Manager</td><td>Not merged: only one is used</td></tr><tr><td>CSV Data Set Config</td><td>Each one reads its own file into its own variables</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tips" data-l="tips" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Templates, shortcuts and saving</h2>
+<div class="vt-talk" hidden>File, Templates gives ready made plans. JMeter 5.6.3 ships templates such as Recording, Recording with Think Time, Building a Web Test Plan, Building an Advanced Web Test Plan, JDBC Load Test, Functional Testing Test Plan, Think Time at a point and Simple HTTP request. Keyboard shortcuts save time: Control and R starts the test, and Control with a digit adds a common element under the selected node, for example Control 0 a Thread Group, Control 1 an HTTP Request and Control 9 a View Results Tree. Save often with Control and S. The plan is saved as a .jmx file, which is plain XML, so keep it in Git with your code.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Shortcut</th><th>Adds or does</th></tr></thead><tbody><tr><td>Ctrl + R</td><td>Start the test</td></tr><tr><td>Ctrl + S</td><td>Save the plan</td></tr><tr><td>Ctrl + T</td><td>Enable or disable the selected element</td></tr><tr><td>Ctrl + 0</td><td>Thread Group</td></tr><tr><td>Ctrl + 1</td><td>HTTP Request</td></tr><tr><td>Ctrl + 2</td><td>Regular Expression Extractor</td></tr><tr><td>Ctrl + 3</td><td>Response Assertion</td></tr><tr><td>Ctrl + 4</td><td>Constant Timer</td></tr><tr><td>Ctrl + 8</td><td>Debug Sampler</td></tr><tr><td>Ctrl + 9</td><td>View Results Tree</td></tr></tbody></table></div>
+<div class="cv-code" data-k="names"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-gui/names.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 names.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Shortcut keys are set by the gui.quick_0 to gui.quick_9 properties in jmeter.properties. On a Mac use the Command key where Windows uses Control for menu shortcuts.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can find the tree, add elements and press start. A student knows every family and the execution order. A professional places every element at the narrowest scope that works. An expert designs plans that are easy for others to read, with test fragments, clear names and no hidden scope surprises.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The tree on the left, settings on the right, green button to start.</p></div><div class="ld-p" data-ld="college" hidden><p>Nine families of elements and the right click Add menu.</p></div><div class="ld-p" data-ld="masters" hidden><p>Execution order, scope, merged defaults and single managers.</p></div><div class="ld-p" data-ld="research" hidden><p>Readable, reusable plans with fragments, naming rules and reviews in Git.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Find every part of the window.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Predict the run order of any tree.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design clean, reusable plans.</div></div></div>
+<details class="deep"><summary>Going deeper: why order by type</summary><div class="deep-b"><p>Ordering by type makes plans predictable: a timer always waits before its sampler and an extractor always runs before the assertions, whatever order someone dragged them into. The price is that the tree does not read top to bottom like a script, which is why scope mistakes are the most common JMeter bug.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Window</b>: tree on the left, settings on the right, toolbar with start, stop and shutdown.</li><li><b>Families</b>: thread groups, samplers, logic controllers, config, pre and post processors, timers, assertions, listeners.</li><li><b>Order</b>: config, pre, timers, sampler, post, assertions, listeners. Samplers and controllers in tree order.</li><li><b>Scope</b>: an element applies to samplers at its level and below. Timers add up.</li><li><b>Merging</b>: defaults and header managers merge, cookie and auth managers do not.</li></ol><p class="rc-next"><b>Next:</b> Setup 2.1: your first test plan.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: predict the run order and the delay from timers.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-gui/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-gui/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-install.html" data-topic="jm-install"><small>Previous topic</small><b>Install Java and JMeter</b></a><a class="next" href="./jm-first.html" data-topic="jm-first"><small>Next topic</small><b>Your first test plan</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-gui", "topic": "jm-gui", "subject": "jmeter", "title": "A tour of the JMeter GUI: elements, order and scope", "codes": {"order": {"src": "# JMeter's fixed order for one sampler, whatever order the elements sit in the tree\nORDER = [\"config\", \"pre processor\", \"timer\", \"SAMPLER\", \"post processor\", \"assertion\", \"listener\"]\nin_scope = {  # elements that apply to the sampler \"Login\"\n    \"assertion\": [\"Status is 200\"], \"timer\": [\"Think 1 s\", \"Random 0 to 500 ms\"],\n    \"post processor\": [\"Extract token\"], \"pre processor\": [\"Set timestamp\"],\n}\nstep = 1\nfor kind in ORDER:\n    for name in ([\"Login\"] if kind == \"SAMPLER\" else in_scope.get(kind, [])):\n        print(step, kind, \"->\", name)\n        step += 1", "stdin": "", "out": "1 pre processor -> Set timestamp\n2 timer -> Think 1 s\n3 timer -> Random 0 to 500 ms\n4 SAMPLER -> Login\n5 post processor -> Extract token\n6 assertion -> Status is 200"}, "timers": {"src": "# Timers are cumulative: every timer in scope adds its delay before the sampler\ntimers_ms = {\"Constant Timer\": 1000, \"Uniform Random Timer (this time)\": 230}\ntotal = sum(timers_ms.values())\nprint(\"delay before the request:\", total, \"ms\")", "stdin": "", "out": "delay before the request: 1230 ms"}, "names": {"src": "# JMeter's thread name format: group name + \" \" + group number + \"-\" + thread number\ngroups = [(\"Shoppers\", 3), (\"Admins\", 2)]\nfor g, (name, threads) in enumerate(groups, start=1):\n    for t in range(1, threads + 1):\n        print(f\"{name} {g}-{t}\")", "stdin": "", "out": "Shoppers 1-1\nShoppers 1-2\nShoppers 1-3\nAdmins 2-1\nAdmins 2-2"}}, "quiz": [{"lv": "e", "q": "Which element sends a request?", "o": ["Listener", "Sampler", "Timer", "Assertion"], "a": 1, "hint": "It samples the server.", "why": "HTTP Request is the most common sampler."}, {"lv": "e", "q": "Which element shows or saves results?", "o": ["Listener", "Config Element", "Pre Processor", "Thread Group"], "a": 0, "hint": "It listens.", "why": "Summary Report and View Results Tree are listeners."}, {"lv": "e", "q": "Which shortcut starts the test?", "o": ["Ctrl + R", "Ctrl + Q", "Ctrl + P", "Ctrl + B"], "a": 0, "hint": "R for run.", "why": "Run, Start in the menu."}, {"lv": "m", "q": "For one sampler, which runs first?", "o": ["Assertion", "Timer", "Post processor", "Listener"], "a": 1, "hint": "Before the sampler.", "why": "Order: config, pre, timers, sampler, post, assertions, listeners."}, {"lv": "m", "q": "An assertion placed as a child of one HTTP Request applies to", "o": ["Every sampler", "Only that request", "The next request", "None"], "a": 1, "hint": "Scope.", "why": "Children apply to their parent sampler."}, {"lv": "m", "q": "Two Constant Timers of 500 ms are in scope of a sampler. The wait is", "o": ["500 ms", "1000 ms", "0 ms", "250 ms"], "a": 1, "hint": "They add up.", "why": "Timers are cumulative."}, {"lv": "m", "q": "What is the difference between Stop and Shutdown?", "o": ["None", "Stop kills threads now, Shutdown lets them finish the current sample", "Shutdown deletes the plan", "Stop saves the plan"], "a": 1, "hint": "Gentle or hard.", "why": "Shutdown gives cleaner results."}, {"lv": "h", "q": "Two Cookie Managers are in scope. What happens?", "o": ["Both are used", "Only one is used and you cannot choose which", "JMeter merges them", "The test fails"], "a": 1, "hint": "Managers are not merged.", "why": "Keep exactly one per thread group."}, {"lv": "h", "q": "Two Header Managers set Content-Type differently. What happens?", "o": ["Both headers are sent", "They are merged, and the closer one replaces the earlier value", "The first wins always", "Error"], "a": 1, "hint": "Header Manager is the exception.", "why": "The component reference says the entries are merged."}, {"lv": "h", "q": "The second thread of the first group named \"Shoppers\" is called", "o": ["Shoppers-2", "Shoppers 1-2", "Thread 2", "1-2 Shoppers"], "a": 1, "hint": "name group-thread.", "why": "Format: group name, space, group number, dash, thread number."}, {"lv": "x", "q": "Interview: an extractor at thread group level breaks a test with NOT_FOUND values. Why?", "o": ["JMeter bug", "It runs after every sampler, so later responses without the value overwrite the variable with the default", "Too many threads", "The timer is wrong"], "a": 1, "hint": "Scope.", "why": "Move it under the one sampler whose response holds the value."}], "calc": [{"lv": "e", "q": "Timers of 1,000 ms and 300 ms are in scope. Delay before the sampler in ms?", "ans": "1300", "hint": "Add them.", "steps": ["1,000.", "+ 300.", "<span class=\"eq\">1,300 ms<\/span>"]}, {"lv": "e", "q": "A tree has 3 samplers and one assertion at thread group level. How many times does the assertion run per loop?", "ans": "3", "hint": "Once per sampler in scope.", "steps": ["3 samplers.", "Each gets the assertion.", "<span class=\"eq\">3 times<\/span>"]}, {"lv": "m", "q": "5 threads, 2 loops, 3 samplers each with its own child assertion. How many assertion runs in total?", "ans": "30", "hint": "Threads times loops times samplers.", "steps": ["5 &times; 2 = 10 iterations.", "&times; 3 samplers.", "<span class=\"eq\">30 runs<\/span>"]}, {"lv": "m", "q": "Two groups of 3 and 2 threads. How many thread names exist?", "ans": "5", "hint": "Add.", "steps": ["3 in group 1.", "+ 2 in group 2.", "<span class=\"eq\">5 names<\/span>"]}, {"lv": "h", "q": "A plan has a 500 ms timer at group level and a 200 ms timer under one of 4 samplers. Total timer delay per iteration in ms?", "ans": "2200", "hint": "Group timer applies to all 4.", "steps": ["4 &times; 500 = 2,000.", "+ 200 for one sampler.", "<span class=\"eq\">2,200 ms<\/span>"]}, {"lv": "h", "q": "With 2,200 ms of timers and 4 samplers of 100 ms each, how long is one iteration in ms?", "ans": "2600", "hint": "Timers plus sampler times.", "steps": ["Samplers: 4 &times; 100 = 400.", "2,200 + 400.", "<span class=\"eq\">2,600 ms<\/span>"]}], "assign": [{"id": "runorder", "lv": "m", "title": "Predict the run order", "task": "<p>Write <code>run_order(elements)<\/code>. elements is a list of (name, kind) pairs in scope of one sampler, in tree order. kind is one of \"config\", \"pre\", \"timer\", \"sampler\", \"post\", \"assert\", \"listener\". Return the names in the order JMeter runs them. Within a kind keep tree order.<\/p>", "starter": "def run_order(elements):\n    # your code here\n    pass\n", "tests": [{"call": "run_order([(\"A\", \"assert\"), (\"S\", \"sampler\"), (\"T\", \"timer\")])", "want": ["T", "S", "A"]}, {"call": "run_order([(\"L\", \"listener\"), (\"P2\", \"post\"), (\"P1\", \"pre\"), (\"S\", \"sampler\"), (\"P3\", \"post\")])", "want": ["P1", "S", "P2", "P3", "L"]}, {"call": "run_order([])", "want": []}], "solution": "def run_order(elements):\n    order = [\"config\", \"pre\", \"timer\", \"sampler\", \"post\", \"assert\", \"listener\"]\n    out = []\n    for kind in order:\n        for name, k in elements:\n            if k == kind:\n                out.append(name)\n    return out\n", "hint": "Loop over the kinds in JMeter order, then over the elements.", "why": "<p>This is exactly the rule from the JMeter manual, written as code.<\/p>"}, {"id": "delay", "lv": "e", "title": "Total timer delay", "task": "<p>Write <code>delay(timers)<\/code> that returns the total wait in ms. timers is a list of delays in ms of every timer in scope.<\/p>", "starter": "def delay(timers):\n    # your code here\n    pass\n", "tests": [{"call": "delay([1000, 300])", "want": 1300}, {"call": "delay([])", "want": 0}, {"call": "delay([5])", "want": 5}], "solution": "def delay(timers):\n    return sum(timers)\n", "hint": "Timers add up.", "why": "<p>Forgetting a timer at group level is a common reason a test runs slower than planned.<\/p>"}], "must": [["Window", "Tree on the left, settings on the right. Start Ctrl+R. Stop kills threads, Shutdown lets them finish the current sample."], ["Families", "Thread groups, samplers, logic controllers, config elements, pre processors, post processors, timers, assertions, listeners, test fragments."], ["Order", "Config, pre processors, timers, sampler, post processors, assertions, listeners. Samplers and controllers run in tree order."], ["Scope", "Elements apply to samplers at their level and below. Children apply only to their parent sampler. Timers add up."], ["Merging", "HTTP Request Defaults and Header Managers merge. Cookie and Authorization managers do not, keep one."]], "summary": "<p>Samplers and controllers run in tree order. Every other element runs by type around each sampler in its scope: config, pre processors, timers, sampler, post processors, assertions, listeners.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"order": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.ORDER": "['config', 'pre processor', 'timer', 'SAMPLER', 'post processor', 'assertion', 'listener']"}}, {"l": 5, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.in_scope": "{'assertion': ['Status is 200'], 'timer': ['Think 1 s', 'Random 0 to 500 ms'], 'post pr..."}}, {"l": 8, "ev": "line", "d": {"G.step": "1"}}, {"l": 9, "ev": "line", "d": {"G.kind": "'config'"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'pre processor'"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Set timestamp'"}}, {"l": 11, "ev": "line", "o": "1 pre processor -> Set timestamp\n"}, {"l": 9, "ev": "line", "d": {"G.step": "2"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'timer'"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Think 1 s'"}}, {"l": 11, "ev": "line", "o": "2 timer -> Think 1 s\n"}, {"l": 9, "ev": "line", "d": {"G.step": "3"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Random 0 to 500 ms'"}}, {"l": 11, "ev": "line", "o": "3 timer -> Random 0 to 500 ms\n"}, {"l": 9, "ev": "line", "d": {"G.step": "4"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'SAMPLER'"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Login'"}}, {"l": 11, "ev": "line", "o": "4 SAMPLER -> Login\n"}, {"l": 9, "ev": "line", "d": {"G.step": "5"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'post processor'"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Extract token'"}}, {"l": 11, "ev": "line", "o": "5 post processor -> Extract token\n"}, {"l": 9, "ev": "line", "d": {"G.step": "6"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'assertion'"}}, {"l": 10, "ev": "line", "d": {"G.name": "'Status is 200'"}}, {"l": 11, "ev": "line", "o": "6 assertion -> Status is 200\n"}, {"l": 9, "ev": "line", "d": {"G.step": "7"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.kind": "'listener'"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}, "timers": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.timers_ms": "{'Constant Timer': 1000, 'Uniform Random Timer (this time)': 230}"}}, {"l": 4, "ev": "line", "d": {"G.total": "1230"}}, {"l": 4, "ev": "return", "o": "delay before the request: 1230 ms\n"}], "tail": "", "err": null, "cut": false}, "names": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.groups": "[('Shoppers', 3), ('Admins', 2)]"}}, {"l": 4, "ev": "line", "d": {"G.g": "1", "G.name": "'Shoppers'", "G.threads": "3"}}, {"l": 5, "ev": "line", "d": {"G.t": "1"}}, {"l": 4, "ev": "line", "o": "Shoppers 1-1\n"}, {"l": 5, "ev": "line", "d": {"G.t": "2"}}, {"l": 4, "ev": "line", "o": "Shoppers 1-2\n"}, {"l": 5, "ev": "line", "d": {"G.t": "3"}}, {"l": 4, "ev": "line", "o": "Shoppers 1-3\n"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.g": "2", "G.name": "'Admins'", "G.threads": "2"}}, {"l": 5, "ev": "line", "d": {"G.t": "1"}}, {"l": 4, "ev": "line", "o": "Admins 2-1\n"}, {"l": 5, "ev": "line", "d": {"G.t": "2"}}, {"l": 4, "ev": "line", "o": "Admins 2-2\n"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

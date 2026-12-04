@@ -28,9 +28,10 @@
     cpp: { name: 'C++', mon: 'cpp', file: 'main.cpp', note: '<b>C++</b> runs on the playground’s own teaching runner, inside your browser. It understands cout and cin, classes and inheritance, references, templates, lambdas, vector, map, set, string and the common algorithms. Output and error messages follow g++.' },
     js: { name: 'JavaScript', mon: 'javascript', file: 'main.js', note: '<b>JavaScript</b> runs in your browser’s own JavaScript engine. <code>console.log</code> prints to Output, and <code>prompt()</code> reads the next line of the Input box.' },
     ts: { name: 'TypeScript', mon: 'typescript', file: 'main.ts', note: '<b>TypeScript</b> is checked by the real TypeScript compiler, the same one inside VS Code. If the types are right, the compiled JavaScript runs in your browser. <code>prompt()</code> reads the next line of the Input box.' },
+    go: { name: 'Go', mon: 'go', file: 'main.go', note: '<b>Go</b> runs on yaegi, a real Go interpreter, inside your browser. The first run downloads it once (about 3 MB). It understands the Go language with structs, methods, interfaces, closures, goroutines, channels, select, defer, panic and recover, and the standard library packages fmt, strings, strconv, sort, slices, maps, math, time, errors, bufio, os, sync, regexp and encoding/json. Generics work for everyday code. Output and error messages follow <code>go run</code>.' },
     cs: { name: 'C#', mon: 'csharp', file: 'Program.cs', note: '<b>C#</b> runs on the playground’s own teaching runner, inside your browser. It understands classes, structs, records, properties, List and Dictionary, LINQ, string interpolation, ref and out, exceptions and Console input. Output and error messages follow .NET.' }
   };
-  const ORDER = ['java', 'python', 'c', 'cpp', 'js', 'ts', 'cs'];
+  const ORDER = ['java', 'python', 'c', 'cpp', 'js', 'ts', 'cs', 'go'];
 
   /* ---------- page parts ---------- */
   const el = {
@@ -367,6 +368,7 @@
       case 'cpp': return `main.cpp:${c.line}: error: ${c.msg}`;
       case 'cs': { const m = /^(CS\d{4}): ([\s\S]*)$/.exec(c.msg); return m ? `Program.cs(${c.line}): error ${m[1]}: ${m[2]}` : `Program.cs(${c.line}): error: ${c.msg}`; }
       case 'js': return `${c.msg}\n    at line ${c.line}`;
+      case 'go': return `./main.go:${c.line}: ${c.msg}`;
       default: return `Line ${c.line}: ${c.msg}`;
     }
   }
@@ -376,7 +378,10 @@
   }
   function friendlyError(L, e) {
     const m = e.msg || '';
-    if (/IndexOutOfRange|ArrayIndexOutOfBounds|IndexError|out_of_range|outside the (vector|array)/.test(m)) return `Line ${e.line} asked for an item that is not there. Lists and arrays count from 0, so a list of 3 items has positions 0, 1 and 2 only.`;
+    if (/nil map/.test(m)) return `Line ${e.line} writes into a map that was never made. Create it first with make(map[...]...) or a map literal, then add keys.`;
+    if (/nil pointer/.test(m)) return `Line ${e.line} used a pointer that points at nothing (nil). Give it a real value first, or check for nil before you use it.`;
+    if (/all goroutines are asleep|deadlock/.test(m)) return `Every goroutine is waiting and none can move, so Go stops the program. Check that each channel receive has a matching send, and that channels are closed when a range loop reads them.`;
+    if (/IndexOutOfRange|ArrayIndexOutOfBounds|IndexError|out_of_range|outside the (vector|array)|index out of range|slice bounds/.test(m)) return `Line ${e.line} asked for an item that is not there. Lists and arrays count from 0, so a list of 3 items has positions 0, 1 and 2 only.`;
     if (/ZeroDivision|by zero|divided .* by zero/i.test(m)) return `Line ${e.line} divides by zero. No number times zero gives a non zero number, so the computer cannot answer it.`;
     if (/NullPointer|NullReference|null|undefined/.test(m) && /read|invoke|Cannot|reference/i.test(m)) return `Line ${e.line} used something that is empty (null). Give it a real value first, or check for null before you use it.`;
     if (/StackOverflow|recursion|call stack/i.test(m)) return `A function kept calling itself and never stopped. Every recursive function needs a base case that returns without calling itself again.`;

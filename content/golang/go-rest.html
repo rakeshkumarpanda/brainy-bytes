@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST APIs with JSON · Go Programming</title>
+<meta name="description" content="Go REST API JSON, HTTP methods status codes 201 204 400 404 422, decode validate store reply, writeJSON helper, MaxBytesReader, Location header, sync.RWMutex store, pagination versioning idempotency key, OpenAPI, Gin Echo chi">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 1: Web services</span><span>›</span><span>REST APIs</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 3 · Intermediate</div>
+    <h1>REST APIs with JSON</h1>
+    <p class="lead">Build a JSON REST API: resources and methods, the right status codes, the decode, validate, store and reply steps, consistent helpers, and design habits that keep APIs easy to use.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-rest" data-topic="cheatsheet" data-h="go-rest">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#rest" data-l="rest"><span class="n">1</span><span class="t">What a REST API is</span></a></li><li><a href="#flow" data-l="flow"><span class="n">2</span><span class="t">Decode, validate, store, reply</span></a></li><li><a href="#api" data-l="api"><span class="n">3</span><span class="t">The full API with net/http</span></a></li><li><a href="#design" data-l="design"><span class="n">4</span><span class="t">Designing APIs people enjoy</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="rest" data-l="rest" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What a REST API is</h2>
+<div class="vt-talk" hidden>A food delivery app on your phone does not show HTML pages from the server. It asks an API for data, like the list of restaurants, and draws the screen itself. A REST API organises that data as resources with addresses, such as slash books and slash books slash 1, and uses the HTTP methods as verbs: GET reads, POST creates, PUT replaces, PATCH changes a part, DELETE removes. The status code in the reply tells the app what happened, so it does not have to guess from the text.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Method and path</th><th>Meaning</th><th>Good reply</th></tr></thead><tbody><tr><td><code>GET /books</code></td><td>List books</td><td>200 with a JSON array</td></tr><tr><td><code>GET /books/1</code></td><td>Read one book</td><td>200, or 404 if missing</td></tr><tr><td><code>POST /books</code></td><td>Create a book</td><td>201 Created plus a Location header</td></tr><tr><td><code>PUT /books/1</code></td><td>Replace book 1</td><td>200 or 204</td></tr><tr><td><code>PATCH /books/1</code></td><td>Change some fields</td><td>200</td></tr><tr><td><code>DELETE /books/1</code></td><td>Remove book 1</td><td>204 No Content</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Name</th><th>When</th></tr></thead><tbody><tr><td>400</td><td>Bad Request</td><td>The body is not valid JSON</td></tr><tr><td>401 and 403</td><td>Unauthorized, Forbidden</td><td>Not logged in, or not allowed</td></tr><tr><td>404</td><td>Not Found</td><td>No such resource</td></tr><tr><td>409</td><td>Conflict</td><td>Duplicate or version clash</td></tr><tr><td>422</td><td>Unprocessable Content</td><td>JSON is fine but the values break a rule</td></tr><tr><td>500</td><td>Internal Server Error</td><td>A bug on the server</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>GET, PUT and DELETE are idempotent: sending the same request twice leaves the same result as once. POST is not, so a retried POST can create two orders. Payment APIs add an idempotency key header for that reason.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="flow" data-l="flow" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Decode, validate, store, reply</h2>
+<div class="vt-talk" hidden>Every write request goes through the same four steps. Decode the JSON body into a struct. Validate the values, because the client may be buggy or hostile. Store the result, protected by a mutex since many requests run at the same time. Reply with the right status code and JSON. The core logic below has no HTTP in it at all, so you can step through it line by line and test it on its own. That separation keeps handlers small.</div>
+<div class="cvz" data-viz="gorest"></div>
+<div class="go-run" data-k="store"><div class="pl-h"><span>The core of an API, no HTTP needed</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Book struct {</span>
+<span class="ln">	ID    int    `json:&quot;id&quot;`</span>
+<span class="ln">	Title string `json:&quot;title&quot;`</span>
+<span class="ln">	Year  int    `json:&quot;year&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">var ErrInvalid = errors.New(&quot;invalid book&quot;)</span>
+<span class="ln"></span>
+<span class="ln">func (b Book) Validate() error {</span>
+<span class="ln">	if b.Title == &quot;&quot; {</span>
+<span class="ln">		return fmt.Errorf(&quot;%w: title is required&quot;, ErrInvalid)</span>
+<span class="ln">	}</span>
+<span class="ln">	if b.Year &lt; 1450 || b.Year &gt; 2026 {</span>
+<span class="ln">		return fmt.Errorf(&quot;%w: year %d is out of range&quot;, ErrInvalid, b.Year)</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Store struct {</span>
+<span class="ln">	mu     sync.RWMutex</span>
+<span class="ln">	books  map[int]Book</span>
+<span class="ln">	nextID int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *Store) Create(b Book) Book {</span>
+<span class="ln">	s.mu.Lock()</span>
+<span class="ln">	defer s.mu.Unlock()</span>
+<span class="ln">	s.nextID++</span>
+<span class="ln">	b.ID = s.nextID</span>
+<span class="ln">	s.books[b.ID] = b</span>
+<span class="ln">	return b</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	st := &amp;Store{books: map[int]Book{}}</span>
+<span class="ln">	for _, body := range []string{</span>
+<span class="ln">		`{&quot;title&quot;: &quot;Go in Action&quot;, &quot;year&quot;: 2015}`,</span>
+<span class="ln">		`{&quot;title&quot;: &quot;&quot;, &quot;year&quot;: 2020}`,</span>
+<span class="ln">		`{&quot;title&quot;: &quot;Future&quot;, &quot;year&quot;: 3000}`,</span>
+<span class="ln">		`{&quot;title&quot;: &quot;Go&quot;, &quot;year&quot;: }`,</span>
+<span class="ln">	} {</span>
+<span class="ln">		var b Book</span>
+<span class="ln">		if err := json.Unmarshal([]byte(body), &amp;b); err != nil {</span>
+<span class="ln">			fmt.Println(&quot;400 bad JSON&quot;)</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		if err := b.Validate(); err != nil {</span>
+<span class="ln">			fmt.Println(&quot;422&quot;, err, errors.Is(err, ErrInvalid))</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		saved := st.Create(b)</span>
+<span class="ln">		out, _ := json.Marshal(saved)</span>
+<span class="ln">		fmt.Println(&quot;201&quot;, string(out))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> A sentinel error so callers can test with errors.Is.</li><li><b>Line 18</b> Validation lives on the type, not in the handler.</li><li><b>Line 20</b> Wrap with %w so the cause stays visible.</li><li><b>Line 29</b> RWMutex: many readers or one writer.</li><li><b>Line 35</b> Writers take the full lock.</li><li><b>Line 52</b> Step 1: decode. Broken JSON means 400.</li><li><b>Line 56</b> Step 2: validate. Rule breaks mean 422.</li><li><b>Line 60</b> Step 3: store. Step 4: reply 201 with the saved JSON.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>201 {&quot;id&quot;:1,&quot;title&quot;:&quot;Go in Action&quot;,&quot;year&quot;:2015}
+422 invalid book: title is required true
+422 invalid book: year 3000 is out of range true
+400 bad JSON</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:44,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:44,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:45,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:45,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:50,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:50,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:51,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:51,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:52,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:52,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:53,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:53,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:56,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:57,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:57,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:56,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:37,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:37,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:38,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:38,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Create&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:1 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:-1073741...&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[]}]},{&quot;line&quot;:56,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:61,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:61,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:62,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:62,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;out&quot;,&quot;[123 34 105 100 34 58 49 44 34 116 105 116 108 101 34 58 34 71 111 32 105 110 32 65 99 ...&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:62,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:62,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;out&quot;,&quot;[123 34 105 100 34 58 49 44 34 116 105 116 108 101 34 58 34 71 111 32 105 110 32 65 99 ...&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:50,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:50,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go in Action\\\&quot;, \\\&quot;year\\\&quot;: 2015}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:50,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:50,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:51,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:51,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:52,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:52,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:53,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:53,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:56,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:57,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:48,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:57,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:57,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:57,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:58,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:58,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;\\\&quot;, \\\&quot;year\\\&quot;: 2020}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:50,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:50,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:51,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:51,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:2020}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:52,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:52,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:53,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:53,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Validate&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[]}]},{&quot;line&quot;:60,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:60,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;saved&quot;,&quot;{ID:1 Title:Go in Action Year:2015}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:56,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:56,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:57,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:89,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:57,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:57,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:57,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:58,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:58,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Future\\\&quot;, \\\&quot;year\\\&quot;: 3000}\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:50,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:50,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:51,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:51,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title:Future Year:3000}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:52,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:52,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:53,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:138,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:53,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{msg:invalid character &#x27;}&#x27; looking for beginning of value Offset:25}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:53,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:53,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{msg:invalid character &#x27;}&#x27; looking for beginning of value Offset:25}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:54,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:54,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;body&quot;,&quot;\&quot;{\\\&quot;title\\\&quot;: \\\&quot;Go\\\&quot;, \\\&quot;year\\\&quot;: }\&quot;&quot;,&quot;&quot;],[&quot;err&quot;,&quot;&amp;{msg:invalid character &#x27;}&#x27; looking for beginning of value Offset:25}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:44,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:44,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;],[&quot;st&quot;,&quot;&amp;{Xmu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} reade...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:43,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:43,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:43,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:43,&quot;vars&quot;:[[&quot;b&quot;,&quot;{ID:0 Title: Year:0}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;201 {\&quot;id\&quot;:1,\&quot;title\&quot;:\&quot;Go in Action\&quot;,\&quot;year\&quot;:2015}\n422 invalid book: title is required true\n422 invalid book: year 3000 is out of range true\n400 bad JSON\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-rest/store.go" download>Download store.go</a><span>Run it with <code>go run store.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="api" data-l="api" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>The full API with net/http</h2>
+<div class="vt-talk" hidden>Now the same logic sits behind real routes. Small helpers write JSON replies and errors in one consistent shape, so every endpoint answers the same way. http dot MaxBytesReader stops a client from sending a gigantic body. The test at the bottom drives the whole API with httptest, the way you would in a real project test file.</div>
+<div class="go-run" data-k="api"><div class="pl-h"><span>A small books API, driven by httptest (real run)</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Book struct {</span>
+<span class="ln">	ID    int    `json:&quot;id&quot;`</span>
+<span class="ln">	Title string `json:&quot;title&quot;`</span>
+<span class="ln">	Year  int    `json:&quot;year&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type API struct {</span>
+<span class="ln">	mu    sync.RWMutex</span>
+<span class="ln">	books map[int]Book</span>
+<span class="ln">	next  int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func writeJSON(w http.ResponseWriter, code int, v any) {</span>
+<span class="ln">	w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="ln">	w.WriteHeader(code)</span>
+<span class="ln">	json.NewEncoder(w).Encode(v)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func writeErr(w http.ResponseWriter, code int, msg string) {</span>
+<span class="ln">	writeJSON(w, code, map[string]string{&quot;error&quot;: msg})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a *API) create(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20)</span>
+<span class="ln">	var b Book</span>
+<span class="ln">	if err := json.NewDecoder(r.Body).Decode(&amp;b); err != nil {</span>
+<span class="ln">		writeErr(w, http.StatusBadRequest, &quot;bad JSON&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	if strings.TrimSpace(b.Title) == &quot;&quot; {</span>
+<span class="ln">		writeErr(w, http.StatusUnprocessableEntity, &quot;title is required&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	a.mu.Lock()</span>
+<span class="ln">	a.next++</span>
+<span class="ln">	b.ID = a.next</span>
+<span class="ln">	a.books[b.ID] = b</span>
+<span class="ln">	a.mu.Unlock()</span>
+<span class="ln">	w.Header().Set(&quot;Location&quot;, &quot;/books/&quot;+strconv.Itoa(b.ID))</span>
+<span class="ln">	writeJSON(w, http.StatusCreated, b)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a *API) get(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	id, err := strconv.Atoi(r.PathValue(&quot;id&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		writeErr(w, http.StatusBadRequest, &quot;id must be a number&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	a.mu.RLock()</span>
+<span class="ln">	b, ok := a.books[id]</span>
+<span class="ln">	a.mu.RUnlock()</span>
+<span class="ln">	if !ok {</span>
+<span class="ln">		writeErr(w, http.StatusNotFound, &quot;not found&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	writeJSON(w, http.StatusOK, b)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a *API) remove(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	id, _ := strconv.Atoi(r.PathValue(&quot;id&quot;))</span>
+<span class="ln">	a.mu.Lock()</span>
+<span class="ln">	delete(a.books, id)</span>
+<span class="ln">	a.mu.Unlock()</span>
+<span class="ln">	w.WriteHeader(http.StatusNoContent)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := &amp;API{books: map[int]Book{}}</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;POST /books&quot;, a.create)</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /books/{id}&quot;, a.get)</span>
+<span class="ln">	mux.HandleFunc(&quot;DELETE /books/{id}&quot;, a.remove)</span>
+<span class="ln"></span>
+<span class="ln">	do := func(method, path, body string) {</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		mux.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))</span>
+<span class="ln">		out, _ := io.ReadAll(rec.Body)</span>
+<span class="ln">		fmt.Printf(&quot;%-6s %-9s %d %s %s\n&quot;, method, path, rec.Code, rec.Header().Get(&quot;Location&quot;), strings.TrimSpace(string(out)))</span>
+<span class="ln">	}</span>
+<span class="ln">	do(&quot;POST&quot;, &quot;/books&quot;, `{&quot;title&quot;: &quot;Go in Action&quot;, &quot;year&quot;: 2015}`)</span>
+<span class="ln">	do(&quot;POST&quot;, &quot;/books&quot;, `{&quot;title&quot;: &quot; &quot;}`)</span>
+<span class="ln">	do(&quot;POST&quot;, &quot;/books&quot;, `not json`)</span>
+<span class="ln">	do(&quot;GET&quot;, &quot;/books/1&quot;, &quot;&quot;)</span>
+<span class="ln">	do(&quot;GET&quot;, &quot;/books/x&quot;, &quot;&quot;)</span>
+<span class="ln">	do(&quot;DELETE&quot;, &quot;/books/1&quot;, &quot;&quot;)</span>
+<span class="ln">	do(&quot;GET&quot;, &quot;/books/1&quot;, &quot;&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 26</b> One helper for every JSON reply.</li><li><b>Line 27</b> Headers first, then the status, then the body.</li><li><b>Line 32</b> Errors always have the same JSON shape.</li><li><b>Line 37</b> Refuse bodies bigger than 1 MiB.</li><li><b>Line 44</b> 422: valid JSON, broken rule.</li><li><b>Line 47</b> Short critical section under the lock.</li><li><b>Line 52</b> Tell the client where the new resource lives.</li><li><b>Line 57</b> Path values are strings. Convert and check.</li><li><b>Line 62</b> Reads share a read lock.</li><li><b>Line 83</b> Method values like a.create are handlers too.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>POST   /books    201 /books/1 {&quot;id&quot;:1,&quot;title&quot;:&quot;Go in Action&quot;,&quot;year&quot;:2015}
+POST   /books    422  {&quot;error&quot;:&quot;title is required&quot;}
+POST   /books    400  {&quot;error&quot;:&quot;bad JSON&quot;}
+GET    /books/1  200  {&quot;id&quot;:1,&quot;title&quot;:&quot;Go in Action&quot;,&quot;year&quot;:2015}
+GET    /books/x  400  {&quot;error&quot;:&quot;id must be a number&quot;}
+DELETE /books/1  204  
+GET    /books/1  404  {&quot;error&quot;:&quot;not found&quot;}</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "net/http" error: unable to find source related to: "net/http". Either th). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-rest/api.go" download>Download api.go</a><span>Run it with <code>go run api.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="design" data-l="design" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Designing APIs people enjoy</h2>
+<div class="vt-talk" hidden>A good API is predictable. Use plural nouns for collections, keep the same error shape everywhere, return lists in pages so a million rows never go out at once, and put a version in the path or a header so you can change things without breaking old apps. Many Go teams stay with the standard library since Go 1.22. Others pick a small router like chi, or a framework like Gin or Echo for extras such as binding and validation tags. Whatever you choose, describe the API with OpenAPI so other teams can generate clients.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Practice</th><th>Example</th></tr></thead><tbody><tr><td>Plural nouns, no verbs in paths</td><td><code>POST /orders</code>, not <code>/createOrder</code></td></tr><tr><td>Pagination</td><td><code>GET /books?limit=20&amp;cursor=abc</code></td></tr><tr><td>Filtering and sorting</td><td><code>GET /books?year=2015&amp;sort=title</code></td></tr><tr><td>Versioning</td><td><code>/v1/books</code> or a header</td></tr><tr><td>One error shape</td><td><code>{{"error": "title is required"}}</code>, or RFC 9457 problem details</td></tr><tr><td>Idempotency keys for payments</td><td><code>Idempotency-Key: 7f3a...</code> header on POST</td></tr></tbody></table></div>
+<div class="vs"><div class="vs-h">Standard library (Go 1.22+)</div><div class="tw"><table class="cvt "><thead><tr><th>No dependencies</th><th>Methods and {id} in patterns</th><th>You write JSON helpers yourself</th><th>Most stable choice</th></tr></thead><tbody><tr><td>G</td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td>,</td></tr><tr><td> </td></tr><tr><td>E</td></tr><tr><td>c</td></tr><tr><td>h</td></tr><tr><td>o</td></tr><tr><td>,</td></tr><tr><td> </td></tr><tr><td>c</td></tr><tr><td>h</td></tr><tr><td>i</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> ['Extra packages to manage', 'Binding, validation, groups of routes', 'Large middleware collections', 'chi stays close to net/http']</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know GET, POST, PUT, DELETE and the main status codes.</p></div><div class="ld-p" data-ld="college" hidden><p>Build CRUD handlers with JSON helpers, validation and a mutex protected store.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pagination, versioning, consistent errors, body limits, idempotency, OpenAPI.</p></div><div class="ld-p" data-ld="research" hidden><p>Rate limits, caching with ETags, auth with OAuth 2 and JWT, API gateways, contract tests between teams.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Call an API.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build CRUD.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design APIs for many teams.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Pick the status code</b></div><div class="go-task-t"><p>Complete <code>statusFor</code> so the program prints <code>201 400 422 404</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>201 400 422 404</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func statusFor(event string) int {</span>
+<span class="ln">	return 200</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(statusFor(&quot;created&quot;), statusFor(&quot;bad json&quot;), statusFor(&quot;rule broken&quot;), statusFor(&quot;missing&quot;))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> A switch with one case per event.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func statusFor(event string) int {</span>
+<span class="ln">	switch event {</span>
+<span class="ln">	case &quot;created&quot;:</span>
+<span class="ln">		return 201</span>
+<span class="ln">	case &quot;bad json&quot;:</span>
+<span class="ln">		return 400</span>
+<span class="ln">	case &quot;rule broken&quot;:</span>
+<span class="ln">		return 422</span>
+<span class="ln">	case &quot;missing&quot;:</span>
+<span class="ln">		return 404</span>
+<span class="ln">	}</span>
+<span class="ln">	return 200</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(statusFor(&quot;created&quot;), statusFor(&quot;bad json&quot;), statusFor(&quot;rule broken&quot;), statusFor(&quot;missing&quot;))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>REST</b>: resources with addresses, methods as verbs, status codes as answers.</li><li><b>Write path</b>: decode (400), validate (422), store under a mutex, reply 201 with Location.</li><li><b>Helpers</b>: writeJSON and writeErr keep every reply consistent. MaxBytesReader limits bodies.</li><li><b>Design</b>: plural nouns, pagination, versioning, one error shape, idempotency keys.</li><li><b>Choice</b>: the standard library is enough since Go 1.22. chi, Gin and Echo add extras.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 1.3: databases.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-http.html" data-topic="go-http"><small>Previous topic</small><b>HTTP servers</b></a><a class="next" href="./go-db.html" data-topic="go-db"><small>Next topic</small><b>Databases</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-rest", "topic": "go-rest", "subject": "golang", "title": "REST APIs with JSON", "codes": {}, "quiz": [{"lv": "e", "q": "Which method creates a resource?", "o": ["GET", "POST", "DELETE", "HEAD"], "a": 1, "hint": "Create.", "why": "Reply 201."}, {"lv": "e", "q": "Status code for \"not found\"?", "o": ["400", "404", "500", "201"], "a": 1, "hint": "404.", "why": "No such resource."}, {"lv": "e", "q": "Status code after a successful create?", "o": ["200", "201 Created", "204", "302"], "a": 1, "hint": "201.", "why": "With a Location header."}, {"lv": "e", "q": "Which status means the body was not valid JSON?", "o": ["400", "404", "201", "204"], "a": 0, "hint": "Bad request.", "why": "The client sent broken data."}, {"lv": "m", "q": "Valid JSON, but the title is empty. Best status?", "o": ["200", "422 Unprocessable Content", "500", "404"], "a": 1, "hint": "Rule broken.", "why": "Some APIs use 400 for both."}, {"lv": "m", "q": "Which is NOT idempotent?", "o": ["GET", "PUT", "DELETE", "POST"], "a": 3, "hint": "POST.", "why": "Twice can create two."}, {"lv": "m", "q": "Why a mutex around the map in the API?", "o": ["Speed", "Handlers run in many goroutines at once", "JSON needs it", "Style"], "a": 1, "hint": "Concurrency.", "why": "Maps are not safe for concurrent writes."}, {"lv": "m", "q": "What does http.MaxBytesReader do?", "o": ["Compress", "Stops reading after a size limit", "Caches", "Logs"], "a": 1, "hint": "Limit.", "why": "Protects memory."}, {"lv": "h", "q": "Why return lists in pages?", "o": ["Fashion", "So one request never sends or loads huge data", "Required by HTTP", "JSON limit"], "a": 1, "hint": "Scale.", "why": "limit and cursor."}, {"lv": "h", "q": "What is an idempotency key?", "o": ["A password", "A client chosen ID so a retried POST is applied once", "An API version", "A cache key"], "a": 1, "hint": "Safe retries.", "why": "Payments use it."}, {"lv": "x", "q": "Interview: how would you structure a Go REST service?", "o": ["One big handler", "Thin handlers, a service layer with validation, a store interface, JSON helpers, middleware", "Globals", "Only a framework"], "a": 1, "hint": "Layers.", "why": "Easy to test."}], "calc": [{"lv": "e", "q": "The store program sends 4 bodies. How many get 201?", "ans": "1", "hint": "Only the valid one.", "steps": ["One empty title, 422.", "One year 3000, 422.", "One broken JSON, 400.", "<span class=\"eq\">1<\/span>"]}, {"lv": "e", "q": "After 3 successful POSTs, what id does the next book get?", "ans": "4", "hint": "nextID increases.", "steps": ["Ids 1, 2, 3 used.", "nextID++ gives 4.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "1,000 books, page size 20. How many pages?", "ans": "50", "hint": "1000 / 20.", "steps": ["Each page has 20.", "No remainder.", "<span class=\"eq\">50 pages<\/span>"]}, {"lv": "m", "q": "1,005 books, page size 20. Pages?", "ans": "51", "hint": "Round up.", "steps": ["1005 / 20 = 50.25.", "A last partial page.", "<span class=\"eq\">51<\/span>"]}, {"lv": "h", "q": "A body limit is 1 &lt;&lt; 20 bytes. How many bytes?", "ans": "1048576", "hint": "Two to the 20.", "steps": ["1 &lt;&lt; 10 = 1024.", "1024 &times; 1024.", "<span class=\"eq\">1,048,576 bytes = 1 MiB<\/span>"]}, {"lv": "h", "q": "A client retries a POST 3 times after timeouts, no idempotency key, and every try reached the server. Orders created?", "ans": "4", "hint": "First plus retries.", "steps": ["1 first try.", "3 retries.", "<span class=\"eq\">4 orders<\/span>"]}], "assign": [], "must": [["Methods and codes", "GET 200, POST 201 plus Location, PUT 200 or 204, DELETE 204. 400 bad JSON, 404 missing, 422 rule broken, 500 bug."], ["Handler steps", "MaxBytesReader, json.NewDecoder(r.Body).Decode(&v), validate, lock and store, writeJSON."], ["Helpers", "writeJSON sets Content-Type, WriteHeader(code), Encode. writeErr uses one error shape."], ["Safety", "sync.RWMutex around shared maps. strconv.Atoi(r.PathValue(\"id\")) with error check."], ["Design", "Plural nouns, pagination, versions, idempotency keys, OpenAPI. stdlib, chi, Gin or Echo."]], "summary": "<p>Decode, validate, store and reply with the right code. Keep handlers thin and every response consistent.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
