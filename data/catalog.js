@@ -14466,6 +14466,27 @@ function jmProModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-p4", title: "Run JMeter in the cloud", emoji: "4", step: 4, part: "pro", level: "Analysis and pro skills", blurb: "Scale out with engines: your own containers on Kubernetes, Azure Load Testing and Distributed Load Testing on AWS.", topics: [
+      { id: "jm-cloud", title: "JMeter in the cloud: engines, Kubernetes, Azure and AWS", emoji: "4.1", page: "content/jmeter/jm-cloud.html",
+        summary: "Scale a JMeter plan to thousands of users with independent engines in containers or managed services.",
+        keywords: ["cloud", "engines", "Kubernetes", "Azure Load Testing", "AWS"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why run JMeter in the cloud", emoji: "", group: "Lesson", keywords: ["cloud", "Kubernetes", "Azure Load Testing", "AWS", "BlazeMeter", "OctoPerf"] },
+        { id: "engines", title: "Engines: every copy runs the whole plan", emoji: "", group: "Lesson", keywords: ["engine", "engine instances", "threads per engine", "splitAllCSVs", "virtual users"] },
+        { id: "local", title: "Try the engine pattern on your own machine", emoji: "", group: "Lesson", keywords: ["merge results", "jmeter -g", "parallel engines", "one report"] },
+        { id: "k8s", title: "Your own engines on Kubernetes", emoji: "", group: "Lesson", keywords: ["Kubernetes", "Indexed Job", "JOB_COMPLETION_INDEX", "ConfigMap", "PersistentVolumeClaim"] },
+        { id: "azure", title: "Azure Load Testing step by step", emoji: "", group: "Lesson", keywords: ["Azure Load Testing", "engineInstances", "failureCriteria", "autoStop", "AzureLoadTest@1", "config.yaml"] },
+        { id: "aws", title: "Distributed Load Testing on AWS", emoji: "", group: "Lesson", keywords: ["AWS", "Fargate", "ECS", "Taurus", "Step Functions", "task count", "concurrency"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -1601,3 +1601,60 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Pro 4: independent engines in the cloud, each runs the whole plan ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmcloud', {
+    title: 'Plan the engines of a cloud test',
+    sub: 'Cloud services start many copies of JMeter, called engines. Every engine runs the whole plan. Step through how many you need and how the results come back together.',
+    W: 660, H: 330,
+    params: [
+      { k: 'users', label: 'Total users you need', type: 'range', v: 1000, min: 50, max: 20000, step: 50 },
+      { k: 'per', label: 'Threads per engine', type: 'range', v: 250, min: 50, max: 1000, step: 50 },
+      { k: 'rows', label: 'Rows in users.csv', type: 'range', v: 1000, min: 10, max: 20000, step: 10 },
+      { k: 'split', label: 'Split the CSV across engines', type: 'check', v: true }
+    ],
+    tips: [{ t: 'Azure example: 1000 users = 250 threads &times; 4 engines.', set: { users: 1000, per: 250, rows: 1000, split: true }, play: true }, { t: 'Too many threads per engine.', set: { users: 1000, per: 1000 }, play: true }, { t: 'No CSV split: engines share the same logins.', set: { split: false }, play: true }],
+    frames(p) {
+      const n = Math.ceil(p.users / p.per), threads = Math.ceil(p.users / n), each = p.split ? Math.floor(p.rows / n) : p.rows;
+      const s = [
+        { k: 0, say: `${p.users} users &divide; ${p.per} threads per engine = <b>${n} engine${n > 1 ? 's' : ''}</b>. Azure Load Testing suggests staying under 250 threads per engine${p.per > 250 ? ', so this is risky' : ''}.` },
+        { k: 1, say: `Every engine runs the whole plan, so set the threads with a property: <b>${threads}</b> each, and ${n} &times; ${threads} = ${n * threads} users.` },
+        { k: 2, say: p.split ? `With the CSV split, each engine gets its own ${each} rows, so no two engines log in as the same user.` : `Without a split, all ${n} engines read the same ${p.rows} rows from the top, so the same users log in ${n} times at once.` },
+        { k: 3, say: 'Each engine writes its own results. The service (or you) merges them into one file and builds one dashboard from it.' }
+      ];
+      return s.map(x => ({ ...x, n, threads, each, split: p.split, risky: p.per > 250, end: x.k === 3 }));
+    },
+    paint(z, f) {
+      const c = z.col, shown = Math.min(f.n, 6), bw = 84, gap = (z.W - 220 - shown * bw) / Math.max(shown, 1);
+      MLZ.rr(z.g, 16, 120, 120, 64, 10, { fill: CYP.tint(z, 'purple', 0.3), stroke: c.line });
+      D.text(z.g, 'plan.jmx', 30, 148, { s: 13, b: true, mono: true, c: c.ink });
+      D.text(z.g, 'users.csv', 30, 168, { s: 11, mono: true, c: c.ink2 });
+      const xs = [...Array(shown).keys()].map(i => 160 + i * (bw + gap) + bw / 2);
+      if (f.k >= 0) {
+        D.line(z.g, 76, 118, 76, 48, c.line, 1.4);
+        D.line(z.g, 76, 48, xs[xs.length - 1], 48, c.line, 1.4);
+        xs.forEach(x => D.arrow(z.g, x, 48, x, 68, c.line, 1.4));
+      }
+      if (f.k >= 3) {
+        xs.forEach(x => D.line(z.g, x, 182, x, 206, c.line, 1.4));
+        D.line(z.g, xs[0], 206, z.W - 73, 206, c.line, 1.4);
+        D.arrow(z.g, z.W - 73, 206, z.W - 73, 230, c.line, 1.4);
+      }
+      for (let i = 0; i < shown; i++) {
+        const x = 160 + i * (bw + gap), y = 70;
+        MLZ.rr(z.g, x, y, bw, 110, 8, { fill: CYP.tint(z, f.risky ? 'red' : 'blue', 0.22), stroke: c.line });
+        D.text(z.g, i === shown - 1 && f.n > shown ? `+${f.n - shown + 1} more` : `Engine ${i + 1}`, x + bw / 2, y + 20, { s: 11.5, b: true, c: c.ink, a: 'center' });
+        if (f.k >= 1) D.text(z.g, `${f.threads} threads`, x + bw / 2, y + 46, { s: 10.5, mono: true, c: c.ink2, a: 'center' });
+        if (f.k >= 2) D.text(z.g, f.split ? `${f.each} rows` : 'all rows', x + bw / 2, y + 70, { s: 10.5, mono: true, c: f.split ? c.ink2 : CYP.tint(z, 'red', 1), a: 'center' });
+      }
+      if (f.k >= 3) {
+        MLZ.rr(z.g, z.W - 130, 232, 114, 40, 8, { fill: CYP.tint(z, 'green', 0.3), stroke: c.line });
+        D.text(z.g, 'one report', z.W - 73, 257, { s: 12, b: true, c: c.ink, a: 'center' });
+      }
+      if (f.end) banner(z, z.H - 36, `${f.n} engines &times; ${f.threads} threads`.replace('&times;', '×'), !f.risky && f.split);
+    }
+  });
+})();
