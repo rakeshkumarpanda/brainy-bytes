@@ -14379,6 +14379,24 @@ function jmRunModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-ci", title: "JMeter in CI/CD pipelines", emoji: "2.3", page: "content/jmeter/jm-ci.html",
+        summary: "Run JMeter on every change and fail the build when performance goals break.",
+        keywords: ["CI/CD", "GitHub Actions", "Jenkins", "Docker", "performance gate"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why run load tests in a pipeline", emoji: "", group: "Lesson", keywords: ["CI/CD", "pipeline", "shift left", "performance gate", "exit code"] },
+        { id: "gate", title: "The performance gate", emoji: "", group: "Lesson", keywords: ["perf_gate.py", "statistics.json", "errorPct", "pct2ResTime", "goals", "exit code 1"] },
+        { id: "github", title: "GitHub Actions, step by step", emoji: "", group: "Lesson", keywords: ["GitHub Actions", "workflow", "setup-java", "sha512", "upload-artifact", "if always"] },
+        { id: "jenkins", title: "Jenkins, Docker and Maven", emoji: "", group: "Lesson", keywords: ["Jenkins", "Jenkinsfile", "HTML Publisher", "Docker", "Dockerfile", "jmeter-maven-plugin", "GitLab CI"] },
+        { id: "trend", title: "Track the trend, not one run", emoji: "", group: "Lesson", keywords: ["trend", "regression", "baseline", "nightly", "compare runs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

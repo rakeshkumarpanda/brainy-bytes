@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JMeter in CI/CD pipelines · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter CI/CD, pipeline, performance gate, exit code, statistics.json, GitHub Actions workflow, setup-java, sha512, upload-artifact, Jenkins Jenkinsfile, HTML Publisher, Docker, Dockerfile, jmeter-maven-plugin, trend, regression">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=run">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=run" target="_top">Performance Testing with JMeter</a><span>›</span><span>Running at scale</span><span>›</span><span>Step 2: Scale and automate</span><span>›</span><span>CI/CD</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Running at scale</div>
+    <h1>JMeter in CI/CD pipelines</h1>
+    <p class="lead">Why pipelines need a performance gate, a gate script on statistics.json, GitHub Actions, Jenkins, Docker and the Maven plugin step by step, and trend checks, with a real rehearsal of the job.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-ci" data-topic="cheatsheet" data-h="jm-ci">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why run load tests in a pipeline</span></a></li><li><a href="#gate" data-l="gate"><span class="n">2</span><span class="t">The performance gate</span></a></li><li><a href="#github" data-l="github"><span class="n">3</span><span class="t">GitHub Actions, step by step</span></a></li><li><a href="#jenkins" data-l="jenkins"><span class="n">4</span><span class="t">Jenkins, Docker and Maven</span></a></li><li><a href="#trend" data-l="trend"><span class="n">5</span><span class="t">Track the trend, not one run</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why run load tests in a pipeline</h2>
+<div class="vt-talk" hidden>A slow release is a bug, even if every button works. When performance tests run only once before a big launch, a slowdown that came in three months ago is hard to find. When a short load test runs on every pull request or every night, the team sees the slowdown the same day, next to the change that caused it. That is called shift left: test earlier and more often. In the animation, see the stages of a pipeline and how a gate turns slow numbers into a red build.</div>
+<div class="cvz" data-viz="jmci"></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>jmeter -n exits with 0 even when samples fail. A pipeline that only runs JMeter will always look green. You need a gate step that reads the results and exits with 1 when a goal is broken.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind of test in CI</th><th>When</th><th>Length</th></tr></thead><tbody><tr><td>Smoke load: few users, key journeys</td><td>Every pull request</td><td>1 to 5 minutes</td></tr><tr><td>Baseline load: expected traffic</td><td>Every night or every merge to main</td><td>10 to 30 minutes</td></tr><tr><td>Stress and soak</td><td>Before releases, on demand</td><td>Hours</td></tr><tr><td>Always</td><td>Against a test environment like production, never production itself</td><td></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gate" data-l="gate" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The performance gate</h2>
+<div class="vt-talk" hidden>The gate is a small script. It opens statistics dot json from the HTML report, which JMeter writes next to index dot html, and checks each label against your goals: error percent at most 1, and the 95th percentile at most 800 milliseconds, for example. If any label breaks a goal, the script exits with 1 and the pipeline stops. Here is the script, and below it a real rehearsal of the whole job on our machine: start the shop, run JMeter with the report, run the gate. The Slow report and the Product errors broke the goals, so the gate failed the job, which is exactly what it should do.</div>
+<div class="pl"><div class="pl-h"><span>perf_gate.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">&quot;&quot;&quot;Fail the pipeline when a JMeter report breaks the goals.</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">usage: python3 perf_gate.py report/statistics.json --max-error 1 --p95 800</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">&quot;&quot;&quot;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">import argparse</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">import json</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">import sys</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">ap = argparse.ArgumentParser()</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">ap.add_argument(&#x27;stats&#x27;)</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">ap.add_argument(&#x27;--max-error&#x27;, type=float, default=1.0, help=&#x27;highest error percent allowed per label&#x27;)</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">ap.add_argument(&#x27;--p95&#x27;, type=float, default=800, help=&#x27;highest 95th percentile in ms allowed per label&#x27;)</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">a = ap.parse_args()</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">stats = json.load(open(a.stats, encoding=&#x27;utf-8&#x27;))</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">bad = 0</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">for label, s in sorted(stats.items()):</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">    err, p95 = s[&#x27;errorPct&#x27;], s[&#x27;pct2ResTime&#x27;]</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">    ok = err &lt;= a.max_error and p95 &lt;= a.p95</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">    bad += not ok</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    print(f&quot;{&#x27;PASS&#x27; if ok else &#x27;FAIL&#x27;}  {label:12} errors {err:6.2f}%  p95 {p95:7.1f} ms&quot;)</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">print(f&#x27;{bad} label(s) broke the goals&#x27; if bad else &#x27;all labels meet the goals&#x27;)</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">sys.exit(1 if bad else 0)</span></span></pre></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real rehearsal of the CI job</span><small>shell</small></div><pre class="pl-b">$ python3 app/shop.py &amp;
+Brainy Shop is running on http://localhost:8080  (workers=8, work-ms=20). Press Ctrl+C to stop.
+$ jmeter -n -t mix.jmx -l results.jtl -f -e -o report -Jsecs=20
+Creating summariser &lt;summary&gt;
+Created the tree successfully using mix.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +    208 in 00:00:18 =   11.4/s Avg:   135 Min:    20 Max:   916 Err:     9 (4.33%) Active: 10 Started: 10 Finished: 0
+summary +     29 in 00:00:02 =   15.2/s Avg:   146 Min:    21 Max:   782 Err:     1 (3.45%) Active: 0 Started: 10 Finished: 10
+summary =    237 in 00:00:20 =   11.8/s Avg:   136 Min:    20 Max:   916 Err:    10 (4.22%)
+Tidying up ...    @ &lt;time&gt;
+... end of run
+$ python3 perf_gate.py report/statistics.json --max-error 1 --p95 800
+PASS  Home         errors   0.00%  p95    22.0 ms
+FAIL  Product      errors  17.24%  p95    22.0 ms
+PASS  Search       errors   0.00%  p95    22.0 ms
+FAIL  Slow report  errors   0.00%  p95   861.4 ms
+FAIL  Total        errors   4.22%  p95   745.3 ms
+3 label(s) broke the goals
+$ echo $?
+1</pre></div>
+<div class="cv-code" data-k="gate"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-ci/gate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 gate.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>statistics.json field</th><th>Means</th></tr></thead><tbody><tr><td><code>errorPct</code></td><td>Error percent of the label</td></tr><tr><td><code>pct1ResTime</code>, <code>pct2ResTime</code>, <code>pct3ResTime</code></td><td>90th, 95th and 99th percentiles by default</td></tr><tr><td><code>meanResTime</code>, <code>medianResTime</code>, <code>maxResTime</code></td><td>Average, median, max in ms</td></tr><tr><td><code>throughput</code></td><td>Samples per second</td></tr><tr><td><code>sampleCount</code>, <code>errorCount</code></td><td>How many ran and failed</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Agree the goals with the product team before you build the gate, and write them down, for example: checkout 95th under 800 ms, errors under 1 percent, at 200 orders per minute. A gate without agreed goals only creates arguments.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="github" data-l="github" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>GitHub Actions, step by step</h2>
+<div class="vt-talk" hidden>GitHub Actions runs a workflow file from the folder dot github slash workflows. Our workflow installs Java 21 with setup java, downloads JMeter 5.6.3 from the Apache archive and checks its sha512 sum, which we tested while building this chapter, puts the bin folder on the path, starts the app, runs the test, runs the gate, and always uploads the report so you can open it from the run page, even when the gate failed.</div>
+<div class="walk"><div class="walk-h"><span>Add the workflow</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Put the plan in your repository, for example <code>tests/mix.jmx</code>, with users and duration as properties.</li><li>Put <code>perf_gate.py</code> in <code>tools/</code>.</li><li>Create <code>.github/workflows/performance.yml</code> with the file below and push it.</li><li>Open the <b>Actions</b> tab. Run it by hand with <b>Run workflow</b>, or open a pull request.</li><li>At the bottom of the run page, download <b>jmeter-report</b> and open index.html.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>.github/workflows/performance.yml</span><small>yaml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">name: performance</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">on:</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  pull_request:</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  workflow_dispatch:</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">jobs:</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">  load-test:</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    runs-on: ubuntu-latest</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    steps:</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">      - uses: actions/checkout@v4</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">      - uses: actions/setup-java@v4</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        with:</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">          distribution: temurin</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">          java-version: &#x27;21&#x27;</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">      - name: Install JMeter 5.6.3</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">        run: |</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">          curl -sSfLO https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">          curl -sSfLO https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz.sha512</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">          sha512sum -c apache-jmeter-5.6.3.tgz.sha512</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">          tar -xzf apache-jmeter-5.6.3.tgz</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">          echo &quot;$PWD/apache-jmeter-5.6.3/bin&quot; &gt;&gt; &quot;$GITHUB_PATH&quot;</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">      - name: Start the app under test</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">        run: python3 app/shop.py &amp;</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c">      - name: Run the load test</span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">        run: jmeter -n -t tests/mix.jmx -l results.jtl -f -e -o report -Jsecs=60</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c">      - name: Performance gate</span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c">        run: python3 tools/perf_gate.py report/statistics.json --max-error 1 --p95 800</span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">      - name: Keep the report</span></span><span class="pl-r"><span class="pl-n">28</span><span class="pl-c">        if: always()</span></span><span class="pl-r"><span class="pl-n">29</span><span class="pl-c">        uses: actions/upload-artifact@v4</span></span><span class="pl-r"><span class="pl-n">30</span><span class="pl-c">        with:</span></span><span class="pl-r"><span class="pl-n">31</span><span class="pl-c">          name: jmeter-report</span></span><span class="pl-r"><span class="pl-n">32</span><span class="pl-c">          path: report/</span></span></pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>A cloud runner is a small shared machine. Keep CI tests short and modest, and compare numbers only between runs on the same kind of runner. For heavy tests use your own runners or a load testing service.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jenkins" data-l="jenkins" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Jenkins, Docker and Maven</h2>
+<div class="vt-talk" hidden>Jenkins runs the same steps from a Jenkinsfile. Install JMeter and Python on the agent, run the two shell steps, and in post always keep the results and publish the HTML report with the HTML Publisher plugin. Docker gives every pipeline the same JMeter: build one image with Java and JMeter, then run it with your tests folder mounted. Java teams can use the jmeter maven plugin, a third party plugin that runs every plan in src slash test slash jmeter during mvn verify.</div>
+<div class="pl"><div class="pl-h"><span>Jenkinsfile</span><small>groovy</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">pipeline {</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  agent any</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  stages {</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    stage(&#x27;Load test&#x27;) {</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">      steps {</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">        sh &#x27;jmeter -n -t tests/mix.jmx -l results.jtl -f -e -o report -Jsecs=60&#x27;</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">      }</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    stage(&#x27;Gate&#x27;) {</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">      steps {</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        sh &#x27;python3 tools/perf_gate.py report/statistics.json --max-error 1 --p95 800&#x27;</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">      }</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">  }</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">  post {</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">    always {</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">      archiveArtifacts artifacts: &#x27;results.jtl, report/**&#x27;</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">      publishHTML(target: [reportDir: &#x27;report&#x27;, reportFiles: &#x27;index.html&#x27;, reportName: &#x27;JMeter report&#x27;,</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">                           keepAll: true, alwaysLinkToLastBuild: true, allowMissing: false])</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">  }</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">}</span></span></pre></div>
+<div class="pl"><div class="pl-h"><span>Dockerfile</span><small>docker</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">FROM eclipse-temurin:21-jre</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">ARG JMETER_VERSION=5.6.3</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl &amp;&amp; rm -rf /var/lib/apt/lists/* \</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> &amp;&amp; curl -sSfLO https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz \</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"> &amp;&amp; curl -sSfLO https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz.sha512 \</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c"> &amp;&amp; sha512sum -c apache-jmeter-${JMETER_VERSION}.tgz.sha512 \</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> &amp;&amp; tar -xzf apache-jmeter-${JMETER_VERSION}.tgz -C /opt &amp;&amp; rm apache-jmeter-${JMETER_VERSION}.tgz*</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">ENV PATH=&quot;/opt/apache-jmeter-${JMETER_VERSION}/bin:${PATH}&quot;</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">WORKDIR /tests</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">ENTRYPOINT [&quot;jmeter&quot;]</span></span></pre></div>
+<div class="pl pl-t"><div class="pl-h"><span>Build and run the image (Linux and macOS, PowerShell uses ${PWD})</span><small>shell</small></div><pre class="pl-b">docker build -t my-jmeter:5.6.3 .
+docker run --rm -v &quot;$PWD&quot;:/tests my-jmeter:5.6.3 -n -t mix.jmx -l results.jtl -f -e -o report</pre></div>
+<div class="pl"><div class="pl-h"><span>pom.xml, inside build plugins</span><small>xml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">&lt;plugin&gt;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  &lt;groupId&gt;com.lazerycode.jmeter&lt;/groupId&gt;</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  &lt;artifactId&gt;jmeter-maven-plugin&lt;/artifactId&gt;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  &lt;version&gt;3.8.0&lt;/version&gt;</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">  &lt;executions&gt;</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    &lt;execution&gt;</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">      &lt;id&gt;configuration&lt;/id&gt;</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">      &lt;goals&gt;&lt;goal&gt;configure&lt;/goal&gt;&lt;/goals&gt;</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    &lt;/execution&gt;</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    &lt;execution&gt;</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">      &lt;id&gt;jmeter-tests&lt;/id&gt;</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">      &lt;goals&gt;&lt;goal&gt;jmeter&lt;/goal&gt;&lt;/goals&gt;</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    &lt;/execution&gt;</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    &lt;execution&gt;</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">      &lt;id&gt;jmeter-check-results&lt;/id&gt;</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">      &lt;goals&gt;&lt;goal&gt;results&lt;/goal&gt;&lt;/goals&gt;</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">    &lt;/execution&gt;</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">  &lt;/executions&gt;</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">&lt;/plugin&gt;</span></span></pre></div>
+<div class="pl pl-t"><div class="pl-h"><span>Runs every jmx in src/test/jmeter</span><small>shell</small></div><pre class="pl-b">mvn clean verify</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Report</th><th>Gate</th></tr></thead><tbody><tr><td>GitHub Actions</td><td>upload-artifact of report/</td><td>perf_gate.py step</td></tr><tr><td>Jenkins</td><td>archiveArtifacts and publishHTML</td><td>perf_gate.py stage, or the Performance plugin</td></tr><tr><td>GitLab CI</td><td>artifacts: paths: report/</td><td>perf_gate.py job</td></tr><tr><td>Maven</td><td>target/jmeter/results</td><td>results goal fails the build on errors</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trend" data-l="trend" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Track the trend, not one run</h2>
+<div class="vt-talk" hidden>Fixed goals catch big problems. Small slowdowns sneak in a few percent at a time. So also compare each run with the last good one, and flag any label that got more than about 10 percent slower. Keep the statistics dot json of every main branch run, or send results live to InfluxDB with a tag per build, and draw the trend in Grafana.</div>
+<div class="cv-code" data-k="trend"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-ci/trend.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 trend.py</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>A healthy CI routine</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Short smoke load on every pull request with fixed goals.</li><li>Longer baseline every night, compared with the last good night.</li><li>Reports kept for every run, linked from the build page.</li><li>Goals reviewed every quarter with the product team.</li><li>A failed gate is treated like a failed unit test: someone owns it the same day.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Send every run to InfluxDB</b><span>Run 2.2: tags per build and a Grafana trend.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-monitor" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs JMeter in a pipeline step. A student adds the report as an artifact. A professional adds a gate with agreed goals and runs short tests on every pull request. An expert keeps trends, compares builds, runs heavy tests on dedicated machines, and makes performance part of the definition of done.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>jmeter -n in a pipeline step.</p></div><div class="ld-p" data-ld="college" hidden><p>Report as an artifact, JMeter installed with a checksum, properties for users and time.</p></div><div class="ld-p" data-ld="masters" hidden><p>Gate on agreed goals, smoke loads on pull requests, Docker image for repeatable runs.</p></div><div class="ld-p" data-ld="research" hidden><p>Trends and build to build comparison, dedicated runners, performance in the definition of done.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run JMeter in GitHub Actions.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Fail the build with a gate.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Flag a 10 percent slowdown against the last good run.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Exit code 0</b> even with failures, so add a gate step.</li><li><b>Gate</b>: read report/statistics.json, check errorPct and pct2ResTime per label, exit 1 when broken.</li><li><b>GitHub Actions</b>: setup-java, download and sha512 check, run, gate, upload-artifact with if: always().</li><li><b>Jenkins, Docker, Maven</b>: Jenkinsfile with publishHTML, one image for all, jmeter-maven-plugin.</li><li><b>Trend</b>: compare with the last good run, flag 10 percent slowdowns.</li></ol><p class="rc-next"><b>Next:</b> Pro 1: analysis and bottlenecks.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a gate and a trend check.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-ci/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-ci/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-monitor.html" data-topic="jm-monitor"><small>Previous topic</small><b>Live monitoring</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-ci", "topic": "jm-ci", "subject": "jmeter", "title": "JMeter in CI/CD pipelines", "codes": {"gate": {"src": "# The gate in a few lines: read statistics.json and decide pass or fail\nstats = {\n    \"Home\": {\"errorPct\": 0.0, \"pct2ResTime\": 22.0},\n    \"Product\": {\"errorPct\": 17.24, \"pct2ResTime\": 22.0},\n    \"Slow report\": {\"errorPct\": 0.0, \"pct2ResTime\": 861.4},\n}\nmax_error, p95_goal = 1.0, 800\nbad = [n for n, s in stats.items() if s[\"errorPct\"] > max_error or s[\"pct2ResTime\"] > p95_goal]\nprint(\"failed labels:\", bad)\nprint(\"exit code:\", 1 if bad else 0)", "stdin": "", "out": "failed labels: ['Product', 'Slow report']\nexit code: 1"}, "trend": {"src": "# Compare this build with the last good one: flag a slowdown above 10 percent\nlast = {\"Home\": 22.0, \"Search\": 22.0, \"Slow report\": 740.0}\nnow = {\"Home\": 22.8, \"Search\": 22.0, \"Slow report\": 861.4}\nfor label in now:\n    change = (now[label] - last[label]) / last[label] * 100\n    print(f\"{label:12} {last[label]:7.1f} -> {now[label]:7.1f} ms  {change:+6.1f}%  {'SLOWER' if change > 10 else 'ok'}\")", "stdin": "", "out": "Home            22.0 ->    22.8 ms    +3.6%  ok\nSearch          22.0 ->    22.0 ms    +0.0%  ok\nSlow report    740.0 ->   861.4 ms   +16.4%  SLOWER"}}, "quiz": [{"lv": "e", "q": "Why does a pipeline need a gate step?", "o": ["JMeter cannot run in CI", "jmeter -n exits with 0 even when samples fail", "Gates make tests faster", "For the report"], "a": 1, "hint": "Exit 0.", "why": "The gate exits 1."}, {"lv": "e", "q": "Which file of the report does the gate read?", "o": ["index.html", "statistics.json", "jmeter.log", "content/js"], "a": 1, "hint": "JSON.", "why": "errorPct and pct2ResTime."}, {"lv": "e", "q": "Which tests fit every pull request?", "o": ["4 hour soak", "Short smoke load of key journeys", "Production stress", "None"], "a": 1, "hint": "Short.", "why": "Longer ones nightly."}, {"lv": "m", "q": "In statistics.json, pct2ResTime is by default the", "o": ["90th", "95th", "99th", "median"], "a": 1, "hint": "95th.", "why": "pct1 90th, pct3 99th."}, {"lv": "m", "q": "Why if: always() on upload-artifact?", "o": ["Faster", "So the report is kept even when the gate failed", "Required by GitHub", "To skip the gate"], "a": 1, "hint": "Keep evidence.", "why": "A failed run needs its report most."}, {"lv": "m", "q": "Why check the sha512 of the JMeter download?", "o": ["Speed", "To be sure the file is the real, unbroken release", "GitHub needs it", "To unzip it"], "a": 1, "hint": "Integrity.", "why": "sha512sum -c."}, {"lv": "m", "q": "Jenkins plugin to show the HTML report on the build page", "o": ["Git plugin", "HTML Publisher", "Docker plugin", "Mailer"], "a": 1, "hint": "publishHTML.", "why": "keepAll keeps each build."}, {"lv": "h", "q": "Where does the jmeter-maven-plugin look for plans?", "o": ["src/main/java", "src/test/jmeter", "bin", "target"], "a": 1, "hint": "Test folder.", "why": "mvn verify runs them."}, {"lv": "h", "q": "A label went from 740 to 861 ms. Change percent?", "o": ["5", "about 16", "50", "121"], "a": 1, "hint": "(861 - 740) / 740.", "why": "Above 10 percent: flag it."}, {"lv": "h", "q": "Compare numbers from a shared cloud runner with your laptop?", "o": ["Yes, always", "No, compare only runs on the same kind of machine", "Only averages", "Only errors"], "a": 1, "hint": "Same machine kind.", "why": "Hardware changes times."}, {"lv": "x", "q": "Interview: how do you add performance testing to CI/CD?", "o": ["Run a long test before each release only", "Short JMeter smoke loads on pull requests and longer baselines nightly against a test environment, a gate on agreed goals, reports kept, trends compared", "Run in production", "Use only unit tests"], "a": 1, "hint": "Shift left with gates.", "why": "Plus trends."}], "calc": [{"lv": "e", "q": "Labels: Home 0%, Product 17.24%, Search 0%. Max error 1%. Failing labels?", "ans": "1", "hint": "Count.", "steps": ["Only Product is above 1.", "1 label.", "<span class=\"eq\">1<\/span>"]}, {"lv": "e", "q": "p95 goal 800 ms. Slow report 861.4 ms. Over by how many ms?", "ans": "61.4", "hint": "Subtract.", "steps": ["861.4 - 800.", "= 61.4.", "<span class=\"eq\">61.4 ms over<\/span>"]}, {"lv": "m", "q": "Last good 740 ms, now 861.4 ms. Change percent to one place?", "ans": "16.4", "hint": "Difference over old.", "steps": ["121.4 / 740 = 0.164.", "&times; 100.", "<span class=\"eq\">+16.4%<\/span>"]}, {"lv": "m", "q": "20 pull requests a day, each runs a 3 minute test. Runner minutes per day?", "ans": "60", "hint": "Multiply.", "steps": ["20 &times; 3.", "= 60.", "<span class=\"eq\">60 minutes<\/span>"]}, {"lv": "h", "q": "237 samples, 10 failed in the rehearsal. Error percent to two places?", "ans": "4.22", "hint": "Divide.", "steps": ["10 / 237.", "= 0.0422.", "<span class=\"eq\">4.22%, as the summary said<\/span>"]}, {"lv": "h", "q": "Nightly 30 minute test, 22 working nights a month. Hours per month?", "ans": "11", "hint": "Multiply.", "steps": ["22 &times; 30 = 660 minutes.", "/ 60.", "<span class=\"eq\">11 hours<\/span>"]}], "assign": [{"id": "gate", "lv": "e", "title": "Write a gate", "task": "<p>Write <code>gate(stats, max_error, p95)<\/code>. stats maps a label to a dictionary with <code>errorPct<\/code> and <code>pct2ResTime<\/code>. Return the sorted list of labels that break a goal.<\/p>", "starter": "def gate(stats, max_error, p95):\n    # your code here\n    pass\n", "tests": [{"call": "gate({\"A\": {\"errorPct\": 0, \"pct2ResTime\": 900}, \"B\": {\"errorPct\": 0.5, \"pct2ResTime\": 100}}, 1, 800)", "want": ["A"]}, {"call": "gate({}, 1, 800)", "want": []}], "solution": "def gate(stats, max_error, p95):\n    return sorted(n for n, s in stats.items() if s[\"errorPct\"] > max_error or s[\"pct2ResTime\"] > p95)\n", "hint": "Check both goals per label.", "why": "<p>Exit with 1 when the list is not empty.<\/p>"}, {"id": "slower", "lv": "m", "title": "Find slowdowns", "task": "<p>Write <code>slower(last, now, limit)<\/code>. Both map a label to a time in ms. Return the sorted labels whose time grew by more than limit percent. Skip labels missing from last.<\/p>", "starter": "def slower(last, now, limit):\n    # your code here\n    pass\n", "tests": [{"call": "slower({\"A\": 100, \"B\": 100}, {\"A\": 115, \"B\": 105, \"C\": 50}, 10)", "want": ["A"]}], "solution": "def slower(last, now, limit):\n    return sorted(n for n, t in now.items() if n in last and (t - last[n]) / last[n] * 100 > limit)\n", "hint": "Percent change per label.", "why": "<p>New labels have no history yet.<\/p>"}], "must": [["Exit code", "jmeter -n exits 0 even with failed samples. Add a gate that exits 1."], ["Gate", "Read report/statistics.json: errorPct, pct2ResTime (95th) per label, agreed goals."], ["GitHub Actions", "checkout, setup-java 21, download and sha512sum -c, PATH, run, gate, upload-artifact with if: always()."], ["Jenkins, Docker, Maven", "Jenkinsfile with archiveArtifacts and publishHTML, Dockerfile from eclipse-temurin, jmeter-maven-plugin 3.8.0 with src/test/jmeter."], ["Routine", "Smoke loads per pull request, nightly baselines, trend checks of 10 percent, test environments only."]], "summary": "<p>Install JMeter the same way every time, run short tests often, gate on agreed goals because JMeter exits with 0, keep the report, and watch the trend.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"gate": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.stats": "{'Home': {'errorPct': 0.0, 'pct2ResTime': 22.0}, 'Product': {'errorPct': 17.24, 'pct2Re..."}}, {"l": 8, "ev": "line", "d": {"G.max_error": "1.0", "G.p95_goal": "800"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.bad": "['Product', 'Slow report']"}}, {"l": 10, "ev": "line", "o": "failed labels: ['Product', 'Slow report']\n"}, {"l": 10, "ev": "return", "o": "exit code: 1\n"}], "tail": "", "err": null, "cut": false}, "trend": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.last": "{'Home': 22.0, 'Search': 22.0, 'Slow report': 740.0}"}}, {"l": 4, "ev": "line", "d": {"G.now": "{'Home': 22.8, 'Search': 22.0, 'Slow report': 861.4}"}}, {"l": 5, "ev": "line", "d": {"G.label": "'Home'"}}, {"l": 6, "ev": "line", "d": {"G.change": "3.63636363636364"}}, {"l": 4, "ev": "line", "o": "Home            22.0 ->    22.8 ms    +3.6%  ok\n"}, {"l": 5, "ev": "line", "d": {"G.label": "'Search'"}}, {"l": 6, "ev": "line", "d": {"G.change": "0.0"}}, {"l": 4, "ev": "line", "o": "Search          22.0 ->    22.0 ms    +0.0%  ok\n"}, {"l": 5, "ev": "line", "d": {"G.label": "'Slow report'"}}, {"l": 6, "ev": "line", "d": {"G.change": "16.4054054054054"}}, {"l": 4, "ev": "line", "o": "Slow report    740.0 ->   861.4 ms   +16.4%  SLOWER\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

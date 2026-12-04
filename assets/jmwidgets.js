@@ -1410,3 +1410,45 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Run 2.3: a performance gate in a pipeline ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmci', {
+    title: 'A pipeline with a performance gate',
+    sub: 'Every push runs the same stages. JMeter itself exits with 0 even when samples fail, so a gate step reads the report and decides.',
+    W: 660, H: 330,
+    params: [
+      { k: 'err', label: 'Measured error percent', type: 'range', v: 0.4, min: 0, max: 10, step: 0.1 },
+      { k: 'p95', label: 'Measured 95th percentile (ms)', type: 'range', v: 620, min: 100, max: 2000, step: 10 },
+      { k: 'maxErr', label: 'Goal: error percent at most', type: 'range', v: 1, min: 0, max: 5, step: 0.5 },
+      { k: 'goal', label: 'Goal: 95th percentile at most (ms)', type: 'range', v: 800, min: 200, max: 2000, step: 50 }
+    ],
+    tips: [{ t: 'A healthy build passes.', set: { err: 0.4, p95: 620 }, play: true }, { t: 'A slow release fails the gate.', set: { p95: 950 }, play: true }, { t: 'Too many errors fail it too.', set: { err: 3, p95: 600 }, play: true }],
+    frames(p) {
+      const errOk = p.err <= p.maxErr, pOk = p.p95 <= p.goal, ok = errOk && pOk;
+      const st = [
+        { n: 'Checkout', s: 'ok', say: 'The pipeline gets the code and the test plan from git, including the jmx and its CSV files.' },
+        { n: 'Start app', s: 'ok', say: 'The app starts in a test environment. Never point a pipeline load test at production.' },
+        { n: 'Run JMeter', s: 'ok', say: 'jmeter -n -t plan.jmx -l results.jtl -f -e -o report. It exits with 0 even if samples failed.' },
+        { n: 'Report', s: 'ok', say: 'The HTML dashboard and statistics.json are written into report.' },
+        { n: 'Gate', s: ok ? 'ok' : 'bad', say: `The gate reads statistics.json: errors ${p.err}% ${errOk ? '&le;' : '&gt;'} ${p.maxErr}%, 95th ${p.p95} ms ${pOk ? '&le;' : '&gt;'} ${p.goal} ms. ${ok ? 'It exits with 0.' : 'It exits with 1, so the build turns red.'}` },
+        { n: 'Upload', s: 'ok', say: 'The report folder is kept as a build artifact, pass or fail, so anyone can open it later.' }
+      ];
+      return st.map((x, i) => ({ k: i, st, ok, end: i === st.length - 1, say: x.say }));
+    },
+    paint(z, f) {
+      const c = z.col, w = (z.W - 32 - 5 * 10) / 6;
+      f.st.forEach((x, i) => {
+        if (i > f.k) return;
+        const X = 16 + i * (w + 10);
+        MLZ.rr(z.g, X, 60, w, 80, 10, { fill: CYP.tint(z, x.s === 'ok' ? 'green' : 'red', 0.3), stroke: c.line });
+        D.text(z.g, x.n, X + 10, 96, { s: 12.5, b: true, c: c.ink });
+        D.text(z.g, x.s === 'ok' ? 'passed' : 'failed', X + 10, 120, { s: 11.5, c: c.ink2 });
+        if (i < f.st.length - 1 && i < f.k) D.arrow(z.g, X + w + 1, 100, X + w + 9, 100, c.line, 1.5);
+      });
+      if (f.end) banner(z, z.H - 36, f.ok ? 'Build green: goals met' : 'Build red: performance goal broken', f.ok);
+    }
+  });
+})();
