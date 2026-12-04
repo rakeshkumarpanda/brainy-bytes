@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open model executors: arrival rate load · Performance Testing with k6</title>
+<meta name="description" content="k6 open model, constant-arrival-rate, ramping-arrival-rate, rate, timeUnit, preAllocatedVUs, maxVUs, dropped_iterations, coordinated omission, breakpoint, capacity">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=load">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=load" target="_top">Performance Testing with k6</a><span>›</span><span>Load modelling</span><span>›</span><span>Step 7: Scenarios and executors</span><span>›</span><span>Open executors</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 7 · Topic 3 of 3 · Intermediate</div>
+    <h1>Open model executors: arrival rate load</h1>
+    <p class="lead">Start iterations on a timetable with constant-arrival-rate and ramping-arrival-rate: rate and timeUnit, sizing preAllocatedVUs and maxVUs, reading dropped_iterations, finding the real capacity of a system, and choosing between the open and closed model.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-open" data-topic="cheatsheet" data-h="k6-open">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#idea" data-l="idea"><span class="n">1</span><span class="t">Open model: arrivals on a timetable</span></a></li><li><a href="#const" data-l="const"><span class="n">2</span><span class="t">constant-arrival-rate: a steady flow</span></a></li><li><a href="#size" data-l="size"><span class="n">3</span><span class="t">How many VUs does an arrival rate need</span></a></li><li><a href="#ramp" data-l="ramp"><span class="n">4</span><span class="t">ramping-arrival-rate: raise the rate step by step</span></a></li><li><a href="#pick" data-l="pick"><span class="n">5</span><span class="t">Open or closed: choosing</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="idea" data-l="idea" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Open model: arrivals on a timetable</h2>
+<div class="vt-talk" hidden>A metro station does not wait for the last train to empty before people walk in. People keep arriving at their own rate, and if the trains are slow, the platform fills up. Websites work the same way. New visitors do not care that the server is slow for everyone else. An open model test copies this. You set how many iterations start per second, and k6 starts them on time whatever the server does. If every VU is busy, the iteration cannot start and k6 counts it as a dropped iteration.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An arrival rate executor starts a fixed number of iterations per timeUnit, using any free VU from a pool you size.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>In a closed model a slow server makes the test send less load, which hides the problem. Testing literature calls this coordinated omission. The open model keeps the pressure steady.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use constant-arrival-rate or ramping-arrival-rate, set rate and timeUnit, and give enough preAllocatedVUs and maxVUs.</div></div></div>
+<div class="cvz" data-viz="k6openclosed"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="const" data-l="const" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>constant-arrival-rate: a steady flow</h2>
+<div class="vt-talk" hidden>constant-arrival-rate starts rate iterations every timeUnit for the whole duration. rate 10 with timeUnit 1s means a new iteration every 100 milliseconds. rate 10 with timeUnit 1m means one every 6 seconds. k6 creates preAllocatedVUs before the start, and can add more up to maxVUs if they are all busy. If you do not set maxVUs it equals preAllocatedVUs.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Option</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>rate</code></td><td>Iterations to start in each timeUnit. Required.</td><td>none</td></tr><tr><td><code>timeUnit</code></td><td>The period for rate.</td><td><code>1s</code></td></tr><tr><td><code>duration</code></td><td>How long to keep starting iterations. Required.</td><td>none</td></tr><tr><td><code>preAllocatedVUs</code></td><td>VUs created before the start. Required.</td><td>none</td></tr><tr><td><code>maxVUs</code></td><td>Most VUs allowed if more are needed.</td><td>same as preAllocatedVUs</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="ex-car"><div class="cc-bar se-bar"><span class="lbl">Exactly 10 orders a second for 3 seconds</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-car">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-car.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    steady_orders: {</span><span class="ln">      executor: &#x27;constant-arrival-rate&#x27;,</span><span class="ln" data-n="7">      rate: 10,</span><span class="ln" data-n="8">      timeUnit: &#x27;1s&#x27;,</span><span class="ln">      duration: &#x27;3s&#x27;,</span><span class="ln" data-n="10">      preAllocatedVUs: 2,</span><span class="ln" data-n="11">      maxVUs: 5,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="17">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">10 iterations ...</li><li data-n="8">... every second</li><li data-n="10">created before the start</li><li data-n="11">k6 may add up to 3 more</li><li data-n="17">no sleep: the executor already paces the starts</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.76ms min=7.69ms med=8.77ms max=9.63ms p(90)=9.04ms p(95)=9.22ms
+      { expected_response:true }...: avg=8.76ms min=7.69ms med=8.77ms max=9.63ms p(90)=9.04ms p(95)=9.22ms
+    http_req_failed................: 0.00%  0 out of 31
+    http_reqs......................: 31     10.30184/s
+
+    EXECUTION
+    iteration_duration.............: avg=8.94ms min=7.84ms med=8.93ms max=9.81ms p(90)=9.37ms p(95)=9.47ms
+    iterations.....................: 31     10.30184/s
+    vus............................: 0      min=0       max=0
+    vus_max........................: 2      min=2       max=2
+
+    NETWORK
+    data_received..................: 15 kB  4.9 kB/s
+    data_sent......................: 2.4 kB 804 B/s</pre></div><pre class="k6-src" hidden data-k="ex-car" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  scenarios: {
+    steady_orders: {
+      executor: &#x27;constant-arrival-rate&#x27;,
+      rate: 10,
+      timeUnit: &#x27;1s&#x27;,
+      duration: &#x27;3s&#x27;,
+      preAllocatedVUs: 2,
+      maxVUs: 5,
+    },
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+}</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>Do not put sleep at the end of an iteration in an arrival rate test. The executor already decides when the next one starts, so a sleep only keeps a VU busy and makes k6 need more VUs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="size" data-l="size" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How many VUs does an arrival rate need</h2>
+<div class="vt-talk" hidden>Each VU can run one iteration at a time. If 20 iterations start every second and each takes half a second, about 10 are running at any moment, so you need about 10 VUs. That is Little’s Law again, from Foundations 2.2. The docs give the same idea: pre allocate the median iteration time multiplied by the rate, plus some spare for the slow ones. In Grafana Cloud k6, preAllocatedVUs count against your subscription, so a quick local trial run to size them is worth it.</div>
+<div class="fx fx-key"><div class="fx-h"><span>VUs for an arrival rate</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">preAllocatedVUs ≈ median iteration time × rate + spare</span></div><div class="fx-n">With rate 20 per second and a 0.5 s iteration: 0.5 × 20 = 10 VUs, plus a few spare.</div></div>
+<div class="cvz" data-viz="k6exec" data-cfg="{&quot;ex&quot;: &quot;constant-arrival-rate&quot;, &quot;rate&quot;: 20, &quot;it&quot;: 0.6, &quot;vus&quot;: 10}"></div>
+<div class="se-tri se-solo k6-ex" data-k="ex-drop"><div class="cc-bar se-bar"><span class="lbl">Too few VUs: k6 drops iterations and says so</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-drop">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-drop.js" download>Download</a></div><div class="se-why">Read the warning near the top: "Insufficient VUs, reached 5 active VUs and cannot initialize more". Then read dropped_iterations in the summary.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    rush: {</span><span class="ln">      executor: &#x27;constant-arrival-rate&#x27;,</span><span class="ln">      rate: 20, timeUnit: &#x27;1s&#x27;, duration: &#x27;3s&#x27;,</span><span class="ln">      preAllocatedVUs: 3,</span><span class="ln" data-n="9">      maxVUs: 5,</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln" data-n="13">    dropped_iterations: [&#x27;count&lt;1&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="18">  http.get(&#x27;http://localhost:3333/api/slow?ms=500&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">needs about 10, only 5 allowed</li><li data-n="13">fail the test if any iteration was dropped</li><li data-n="18">every iteration takes about 0.5 s</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 33s max duration (incl. graceful stop):
+              * rush: 20.00 iterations/s for 3s (maxVUs: 3-5, gracefulStop: 30s)
+
+  █ THRESHOLDS
+
+    dropped_iterations
+    ✗ &#x27;count&lt;1&#x27; count=32
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=500.7ms  min=499.92ms med=500.63ms max=501.94ms p(90)=501.56ms p(95)=501.7ms
+      { expected_response:true }...: avg=500.7ms  min=499.92ms med=500.63ms max=501.94ms p(90)=501.56ms p(95)=501.7ms
+    http_req_failed................: 0.00%  0 out of 29
+    http_reqs......................: 29     8.398095/s
+
+    EXECUTION
+    dropped_iterations.............: 32     9.266864/s
+    iteration_duration.............: avg=500.94ms min=500.05ms med=500.93ms max=502.07ms p(90)=501.87ms p(95)=501.99ms
+    iterations.....................: 29     8.398095/s
+    vus............................: 5      min=5       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 4.9 kB 1.4 kB/s
+    data_sent......................: 2.5 kB 714 B/s
+
+time=&quot;2026-12-03T15:36:18Z&quot; level=warning msg=&quot;Insufficient VUs, reached 5 active VUs and cannot initialize more&quot; executor=constant-arrival-rate scenario=rush
+time=&quot;2026-12-03T15:36:21Z&quot; level=error msg=&quot;thresholds on metrics &#x27;dropped_iterations&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="ex-drop" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  scenarios: {
+    rush: {
+      executor: &#x27;constant-arrival-rate&#x27;,
+      rate: 20, timeUnit: &#x27;1s&#x27;, duration: &#x27;3s&#x27;,
+      preAllocatedVUs: 3,
+      maxVUs: 5,
+    },
+  },
+  thresholds: {
+    dropped_iterations: [&#x27;count&lt;1&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/slow?ms=500&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ramp" data-l="ramp" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>ramping-arrival-rate: raise the rate step by step</h2>
+<div class="vt-talk" hidden>ramping-arrival-rate is the open model version of stages. Each stage moves the iteration rate to a target over a duration. It starts from startRate, which is 0 by default. This is the best executor for a breakpoint test, where you keep raising requests per second until the system breaks. The Bytes Cafe kitchen has 6 cooks and each heavy dish takes 60 ms, so it can serve at most 6 ÷ 0.06 = 100 dishes a second. Let us ask for 160 a second and watch.</div>
+<div class="se-tri se-solo k6-ex" data-k="ex-rar"><div class="cc-bar se-bar"><span class="lbl">Push the kitchen past its limit of 100 a second</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ex-rar">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ex-rar.js" download>Download</a></div><div class="se-why">Three signals tell the same story. iterations per second stays below 100, the real limit. p(95) grows far above 60 ms because orders wait in the queue. And dropped_iterations counts the arrivals k6 could not even start.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    climb: {</span><span class="ln">      executor: &#x27;ramping-arrival-rate&#x27;,</span><span class="ln" data-n="7">      startRate: 20,</span><span class="ln">      timeUnit: &#x27;1s&#x27;,</span><span class="ln">      preAllocatedVUs: 10,</span><span class="ln">      maxVUs: 40,</span><span class="ln">      stages: [</span><span class="ln" data-n="12">        { duration: &#x27;3s&#x27;, target: 160 },</span><span class="ln" data-n="13">        { duration: &#x27;2s&#x27;, target: 160 },</span><span class="ln">      ],</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln">    http_req_duration: [&#x27;p(95)&lt;200&#x27;],</span><span class="ln">    dropped_iterations: [&#x27;count&lt;1&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="24">  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">begin at 20 iterations per second</li><li data-n="12">raise the rate to 160 per second</li><li data-n="13">and hold it</li><li data-n="24">6 cooks, 60 ms each: at most 100 per second</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    dropped_iterations
+    ✗ &#x27;count&lt;1&#x27; count=125
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;200&#x27; p(95)=404.22ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=233.44ms min=59.68ms med=226.35ms max=409.96ms p(90)=401.26ms p(95)=404.22ms
+      { expected_response:true }...: avg=233.44ms min=59.68ms med=226.35ms max=409.96ms p(90)=401.26ms p(95)=404.22ms
+    http_req_failed................: 0.00% 0 out of 464
+    http_reqs......................: 464   85.931946/s
+
+    EXECUTION
+    dropped_iterations.............: 125   23.14977/s
+    iteration_duration.............: avg=233.57ms min=59.8ms  med=226.63ms max=410.07ms p(90)=401.44ms p(95)=404.38ms
+    iterations.....................: 464   85.931946/s
+    vus............................: 40    min=4        max=40
+    vus_max........................: 40    min=10       max=40
+
+    NETWORK
+    data_received..................: 83 kB 15 kB/s
+    data_sent......................: 37 kB 6.8 kB/s
+
+time=&quot;2026-12-03T15:36:24Z&quot; level=warning msg=&quot;Insufficient VUs, reached 40 active VUs and cannot initialize more&quot; executor=ramping-arrival-rate scenario=climb
+time=&quot;2026-12-03T15:36:26Z&quot; level=error msg=&quot;thresholds on metrics &#x27;dropped_iterations, http_req_duration&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="ex-rar" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  scenarios: {
+    climb: {
+      executor: &#x27;ramping-arrival-rate&#x27;,
+      startRate: 20,
+      timeUnit: &#x27;1s&#x27;,
+      preAllocatedVUs: 10,
+      maxVUs: 40,
+      stages: [
+        { duration: &#x27;3s&#x27;, target: 160 },
+        { duration: &#x27;2s&#x27;, target: 160 },
+      ],
+    },
+  },
+  thresholds: {
+    http_req_duration: [&#x27;p(95)&lt;200&#x27;],
+    dropped_iterations: [&#x27;count&lt;1&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/heavy&#x27;);
+}</pre></div>
+<details class="deep"><summary>Going deeper: why both signals matter</summary><div class="deep-b"><p>Response time grows first, because requests queue up inside the server. Dropped iterations come next, when so many requests are waiting that every VU is stuck holding one. If you only raise maxVUs, the drops go away but the response time keeps growing, which is exactly what real users would feel. So a dropped iteration is not always a k6 problem. Early in a test it usually means too few VUs. Later in a test it usually means the system under test has slowed down.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pick" data-l="pick" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Open or closed: choosing</h2>
+<div class="vs"><div class="vs-h">Open model or closed model</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Closed model (VUs)</th><th>Open model (arrival rate)</th></tr></thead><tbody><tr><td>What you set</td><td>number of users</td><td>iterations per second</td></tr><tr><td>When the server slows</td><td>less load is sent</td><td>the same load is sent, VUs grow, drops appear</td></tr><tr><td>Matches</td><td>a fixed group, for example 200 call centre staff</td><td>a public site or API where new users keep arriving</td></tr><tr><td>Production numbers you have</td><td>concurrent users</td><td>requests or transactions per second</td></tr><tr><td>Executors</td><td>shared-iterations, per-vu-iterations, constant-vus, ramping-vus</td><td>constant-arrival-rate, ramping-arrival-rate</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> For most public APIs, SLOs are written in requests per second, so the open model fits better. For a fixed internal team, a closed model is honest.</p></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write constant-arrival-rate with rate, timeUnit, duration and preAllocatedVUs.</p></div><div class="ld-p" data-ld="college" hidden><p>Size VUs from rate × iteration time, read dropped_iterations and the Insufficient VUs warning.</p></div><div class="ld-p" data-ld="masters" hidden><p>Run a breakpoint test with ramping-arrival-rate and explain coordinated omission.</p></div><div class="ld-p" data-ld="research" hidden><p>Translate production traffic into arrival rates per endpoint, combine open and closed scenarios, and set a dropped_iterations error budget.</p></div></div>
+<div class="k6-challenge" data-id="open-ch"><b>Challenge: A steady 8 orders a second</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;A steady 8 orders a second&quot;, &quot;task&quot;: &quot;Write a constant-arrival-rate scenario named orders with rate 8 per second for 3s. Each iteration takes about 0.5 s, so give it enough VUs that nothing is dropped, and add a threshold that fails if any iteration is dropped.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  scenarios: {\n    // orders: ...\n  },\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/slow?ms=500&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;orders uses constant-arrival-rate&quot;, &quot;test&quot;: &quot;(r.options.scenarios.orders || {}).executor === &#x27;constant-arrival-rate&#x27;&quot;}, {&quot;t&quot;: &quot;rate 8 per second&quot;, &quot;test&quot;: &quot;r.options.scenarios.orders.rate === 8 &amp;&amp; (r.options.scenarios.orders.timeUnit || &#x27;1s&#x27;) === &#x27;1s&#x27;&quot;}, {&quot;t&quot;: &quot;A dropped_iterations threshold&quot;, &quot;test&quot;: &quot;!!(r.options.thresholds &amp;&amp; r.options.thresholds.dropped_iterations)&quot;}, {&quot;t&quot;: &quot;Nothing was dropped&quot;, &quot;test&quot;: &quot;!(r.M.dropped_iterations &amp;&amp; r.M.dropped_iterations.samples.length)&quot;}, {&quot;t&quot;: &quot;All thresholds passed&quot;, &quot;test&quot;: &quot;r.results.length &gt;= 1 &amp;&amp; r.results.every(x =&gt; x.ok)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  scenarios: {
+    orders: {
+      executor: &#x27;constant-arrival-rate&#x27;,
+      rate: 8, timeUnit: &#x27;1s&#x27;, duration: &#x27;3s&#x27;,
+      preAllocatedVUs: 5,
+      maxVUs: 10,
+    },
+  },
+  thresholds: { dropped_iterations: [&#x27;count&lt;1&#x27;] },
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Start iterations at a rate.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Size VUs and read drops.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Model real arrivals per endpoint.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Open model</b>: iterations start on a timetable whatever the server does. It avoids coordinated omission.</li><li><b>constant-arrival-rate</b>: rate, timeUnit 1s, duration, preAllocatedVUs required, maxVUs defaults to preAllocatedVUs.</li><li><b>ramping-arrival-rate</b>: stages of rate targets from startRate 0. Best for breakpoint tests.</li><li><b>Sizing</b>: VUs ≈ median iteration time × rate, plus spare. No sleep at the end of an iteration.</li><li><b>dropped_iterations</b>: arrivals with no free VU. Early means too few VUs, later means the system slowed down.</li></ol><p class="rc-next"><b>Next:</b> Load modelling 8.1: turn each test type into a real k6 load profile.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-closed.html" data-topic="k6-closed"><small>Previous topic</small><b>Closed executors</b></a><a class="next" href="./k6-profiles.html" data-topic="k6-profiles"><small>Next topic</small><b>Load profiles</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-open", "topic": "k6-open", "subject": "k6", "title": "Open model executors: arrival rate load", "codes": {}, "quiz": [{"lv": "e", "q": "In an open model, what do you set?", "o": ["The number of VUs only", "How many iterations start per time unit", "Response time", "Think time"], "a": 1, "hint": "Arrivals.", "why": "k6 uses VUs from a pool to run them."}, {"lv": "e", "q": "What is the default timeUnit?", "o": ["1ms", "1s", "1m", "1h"], "a": 1, "hint": "One second.", "why": "rate 10 means 10 per second."}, {"lv": "e", "q": "Which metric counts iterations that could not start?", "o": ["iterations", "dropped_iterations", "http_req_failed", "vus_max"], "a": 1, "hint": "Dropped.", "why": "It is a Counter."}, {"lv": "m", "q": "If maxVUs is not set, what is it?", "o": ["Unlimited", "Equal to preAllocatedVUs", "100", "1"], "a": 1, "hint": "Same as the pool.", "why": "So k6 cannot add VUs."}, {"lv": "m", "q": "rate 30, timeUnit &#39;1m&#39;. How often does an iteration start?", "o": ["Every 30 s", "Every 2 s", "Every 0.5 s", "30 times a second"], "a": 1, "hint": "60 ÷ 30.", "why": "Starts are spread evenly."}, {"lv": "m", "q": "Why should you not sleep at the end of an arrival rate iteration?", "o": ["sleep is not allowed", "The executor already paces starts, so sleep only keeps VUs busy and needs more of them", "It slows the server", "It breaks thresholds"], "a": 1, "hint": "Pacing.", "why": "Think time inside a journey is still fine."}, {"lv": "m", "q": "What is the default startRate of ramping-arrival-rate?", "o": ["0", "1", "10", "Same as preAllocatedVUs"], "a": 0, "hint": "Zero.", "why": "Set it to start higher."}, {"lv": "h", "q": "What is coordinated omission?", "o": ["A k6 bug", "A closed model test sending less load when the server slows, hiding the true impact", "Dropping requests on purpose", "Running two tests together"], "a": 1, "hint": "Closed model weakness.", "why": "Arrival rate executors avoid it."}, {"lv": "h", "q": "Many dropped iterations appear only in the last minute of a ramp. What is the likely cause?", "o": ["Too few preAllocatedVUs from the start", "The system under test slowed down, so each iteration took longer and every VU was busy", "A typo", "Thresholds"], "a": 1, "hint": "Late drops.", "why": "Early drops usually mean the pool is too small."}, {"lv": "x", "q": "Interview: production peaks at 1,200 requests per second on checkout. How would you test it in k6?", "o": ["constant-vus with 1,200 VUs", "ramping-arrival-rate to 1,200 per second on the checkout journey, VUs sized from iteration time, thresholds on p(95), errors and dropped_iterations", "shared-iterations with 1,200 iterations", "A single VU in a loop"], "a": 1, "hint": "Rates mean open model.", "why": "Iteration time sets the VU count."}], "calc": [{"lv": "e", "q": "rate 10, timeUnit 1s, duration 30s. How many iterations start?", "ans": "300", "hint": "Rate × time.", "steps": ["10 per second.", "30 seconds.", "<span class=\"eq\">10 × 30 = 300<\/span>"]}, {"lv": "e", "q": "rate 120, timeUnit 1m. How many per second?", "ans": "2", "hint": "Divide by 60.", "steps": ["120 per minute.", "÷ 60.", "<span class=\"eq\">2 per second<\/span>"]}, {"lv": "m", "q": "rate 20 per second, median iteration 0.5 s. About how many VUs are busy?", "ans": "10", "hint": "Rate × time.", "steps": ["20 per second.", "× 0.5 s.", "<span class=\"eq\">10 VUs<\/span>"]}, {"lv": "m", "q": "Kitchen: 6 cooks, each dish takes 60 ms. Most dishes per second?", "ans": "100", "hint": "Cooks ÷ time.", "steps": ["One cook does 1 ÷ 0.06 ≈ 16.7 per second.", "× 6 cooks.", "<span class=\"eq\">6 ÷ 0.06 = 100<\/span>"]}, {"lv": "h", "q": "rate 50 per second, iteration 0.8 s, add 20 percent spare. How many preAllocatedVUs?", "ans": "48", "hint": "Busy VUs × 1.2.", "steps": ["50 × 0.8 = 40 busy.", "20 percent spare.", "<span class=\"eq\">40 × 1.2 = 48<\/span>"]}, {"lv": "h", "q": "rate 20 per second, iteration 0.5 s, maxVUs 5. Roughly how many iterations per second are dropped?", "ans": "10", "hint": "What 5 VUs can do.", "steps": ["5 VUs ÷ 0.5 s = 10 per second can start.", "20 are asked.", "<span class=\"eq\">20 − 10 = 10 dropped per second<\/span>"]}], "assign": [], "must": [["Open model", "Iterations start at a rate whatever the server does. Avoids coordinated omission."], ["constant-arrival-rate", "rate, timeUnit (1s), duration, preAllocatedVUs required. maxVUs defaults to preAllocatedVUs."], ["ramping-arrival-rate", "stages of rate targets, startRate 0, preAllocatedVUs required. Best for breakpoint tests."], ["Sizing VUs", "VUs ≈ median iteration time × rate, plus spare. No sleep at the end of the iteration."], ["dropped_iterations", "Arrivals with no free VU. Threshold it, for example count<1 or rate<0.01."]], "summary": "<p>Arrival rate executors start iterations at a set rate whatever the server does. Size the VU pool from rate times iteration time and watch dropped_iterations.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

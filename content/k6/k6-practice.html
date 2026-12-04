@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best practices, project layout and careers · Performance Testing with k6</title>
+<meta name="description" content="k6 best practices, project structure, modules, workloads, SharedArray, k6/secrets, secret source, environment variables, test data, performance engineer career, SDET, SRE">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=pro">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=pro" target="_top">Performance Testing with k6</a><span>›</span><span>Automation and pro</span><span>›</span><span>Step 14: Becoming a pro</span><span>›</span><span>Best practices</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 14 · Topic 2 of 2 · Expert</div>
+    <h1>Best practices, project layout and careers</h1>
+    <p class="lead">Grow from one script to a test suite: a modular project layout, workloads chosen at run time, shared data and secrets, the habits that keep results honest, and where these skills take your career.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-practice" data-topic="cheatsheet" data-h="k6-practice">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">From one script to a test suite</span></a></li><li><a href="#run" data-l="run"><span class="n">2</span><span class="t">The layout in action</span></a></li><li><a href="#rules" data-l="rules"><span class="n">3</span><span class="t">Best practices that save you later</span></a></li><li><a href="#career" data-l="career"><span class="n">4</span><span class="t">Careers in performance engineering</span></a></li><li><a href="#ch" data-l="ch"><span class="n">5</span><span class="t">Hands on: split workload from journey</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>From one script to a test suite</h2>
+<div class="vt-talk" hidden>Your first k6 test is one file. A year later a team may have fifty tests, three environments and a pipeline that runs them every night. If every file copies the same login code and the same URLs, one small API change means fifty edits. A good layout keeps each idea in one place: what the user does, how much load, which goals, and which data. Then a new test is mostly a new combination of parts you already trust.</div>
+<div class="cvz" data-viz="k6proj"></div>
+<div class="se-snip k6-conf" data-lang="text"><div class="se-fname">A project layout that grows well</div><pre class="cc-src se-hl" data-hl="text">perf/
+  lib/
+    cafe.js            what a user can do, one function per API call
+    workloads.js       smoke, average, stress and spike shapes, plus the SLO thresholds
+  data/
+    users.json         test data, loaded once with SharedArray
+  tests/
+    smoke-order.js     a test = one journey + one workload
+    load-order.js
+    stress-order.js
+  .github/workflows/k6.yml
+  README.md            how to run, which environment, who to tell</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="run" data-l="run" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The layout in action</h2>
+<div class="vt-talk" hidden>Here is a real, small version of that layout. The test file only chooses a journey and a workload. The workload comes from an environment variable, so the same file runs as a smoke test in CI and as a load test at night. The password comes from a secret source, so it never appears in the code or the logs.</div>
+<div class="se-tri se-solo k6-ex" data-k="proj-run"><div class="cc-bar se-bar"><span class="lbl">tests/order.js: a journey plus a workload chosen at run time</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/proj-run.js" download>Download</a></div><div class="se-why">Three iterations ran with three different users. All checks and all three SLO thresholds pass. Run the same file with -e PROFILE=average and only the load changes.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">lib/cafe.js</div><pre class="cc-src se-src"><span class="ln">// lib/cafe.js: one place for every call to the Bytes Cafe API</span><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">const BASE = __ENV.BASE_URL || &#x27;http://localhost:3333&#x27;;</span><span class="ln">const JSON_HDR = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } };</span><span class="ln"> </span><span class="ln">export function login(username, password) {</span><span class="ln">  const res = http.post(`${BASE}/api/login`, JSON.stringify({ username, password }), JSON_HDR);</span><span class="ln">  check(res, { &#x27;login 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  return res.status === 200 ? res.json().token : null;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function browseMenu() {</span><span class="ln">  const res = http.get(`${BASE}/api/menu`, { tags: { name: &#x27;menu&#x27; } });</span><span class="ln">  check(res, { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function whoAmI(token) {</span><span class="ln">  const res = http.get(`${BASE}/api/me`, { headers: { Authorization: `Bearer ${token}` } });</span><span class="ln">  check(res, { &#x27;me 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="text"><div class="se-fname">lib/workloads.js</div><pre class="cc-src se-src"><span class="ln">// lib/workloads.js: how much load, kept apart from what the user does</span><span class="ln">export const workloads = {</span><span class="ln">  smoke: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 3 },</span><span class="ln">  average: { executor: &#x27;ramping-vus&#x27;, stages: [</span><span class="ln">    { duration: &#x27;2s&#x27;, target: 5 }, { duration: &#x27;4s&#x27;, target: 5 }, { duration: &#x27;2s&#x27;, target: 0 }] },</span><span class="ln">  stress: { executor: &#x27;ramping-vus&#x27;, stages: [</span><span class="ln">    { duration: &#x27;2s&#x27;, target: 20 }, { duration: &#x27;4s&#x27;, target: 20 }, { duration: &#x27;2s&#x27;, target: 0 }] },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export const slo = {                       // the same goals for every workload</span><span class="ln">  http_req_failed: [&#x27;rate&lt;0.01&#x27;],</span><span class="ln">  http_req_duration: [&#x27;p(95)&lt;300&#x27;],</span><span class="ln">  checks: [&#x27;rate&gt;0.99&#x27;],</span><span class="ln">};</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="text"><div class="se-fname">data/users.json</div><pre class="cc-src se-src"><span class="ln">[</span><span class="ln">  { &quot;username&quot;: &quot;asha&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;ravi&quot; },</span><span class="ln">  { &quot;username&quot;: &quot;meera&quot; }</span><span class="ln">]</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">tests/order.js</div><pre class="cc-src se-src"><span class="ln">import { SharedArray } from &#x27;k6/data&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln">import secrets from &#x27;k6/secrets&#x27;;</span><span class="ln">import { login, browseMenu, whoAmI } from &#x27;../lib/cafe.js&#x27;;</span><span class="ln">import { workloads, slo } from &#x27;../lib/workloads.js&#x27;;</span><span class="ln"> </span><span class="ln" data-n="7">const users = new SharedArray(&#x27;users&#x27;, () =&gt; JSON.parse(open(&#x27;../data/users.json&#x27;)));</span><span class="ln" data-n="8">const profile = __ENV.PROFILE || &#x27;smoke&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln" data-n="11">  scenarios: { order: workloads[profile] },</span><span class="ln" data-n="12">  thresholds: slo,</span><span class="ln" data-n="13">  tags: { profile },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default async function () {</span><span class="ln" data-n="17">  const user = users[exec.scenario.iterationInTest % users.length];</span><span class="ln" data-n="18">  const token = login(user.username, await secrets.get(&#x27;password&#x27;));</span><span class="ln">  browseMenu();</span><span class="ln">  whoAmI(token);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">loaded once, shared by all VUs</li><li data-n="8">smoke, average or stress</li><li data-n="11">how much load</li><li data-n="12">the same goals every time</li><li data-n="13">every sample says which profile made it</li><li data-n="17">a different user each iteration</li><li data-n="18">never hard code a password</li></ol></div><div class="cc-cap">Real result of <code>k6 run -e PROFILE=smoke --secret-source=mock=password=pass123 tests/order.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    checks
+    ✓ &#x27;rate&gt;0.99&#x27; rate=100.00%
+
+    http_req_duration
+    ✓ &#x27;p(95)&lt;300&#x27; p(95)=25.85ms
+
+    http_req_failed
+    ✓ &#x27;rate&lt;0.01&#x27; rate=0.00%
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 9       74.855234/s
+    checks_succeeded...: 100.00% 9 out of 9
+    checks_failed......: 0.00%   0 out of 9
+
+    ✓ login 200
+    ✓ menu 200
+    ✓ me 200
+
+    HTTP
+    http_req_duration..............: avg=13.09ms min=5.33ms med=8.43ms  max=25.9ms  p(90)=25.8ms  p(95)=25.85ms
+      { expected_response:true }...: avg=13.09ms min=5.33ms med=8.43ms  max=25.9ms  p(90)=25.8ms  p(95)=25.85ms
+    http_req_failed................: 0.00%  0 out of 9
+    http_reqs......................: 9      74.855234/s
+
+    EXECUTION
+    iteration_duration.............: avg=39.99ms min=39.8ms med=39.83ms max=40.33ms p(90)=40.23ms p(95)=40.28ms
+    iterations.....................: 3      24.951745/s
+
+    NETWORK
+    data_received..................: 2.6 kB 21 kB/s
+    data_sent......................: 1.1 kB 9.3 kB/s</pre></div></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">lib/cafe.js</button><button type="button" class="k6-os" data-i="1">lib/workloads.js</button><button type="button" class="k6-os" data-i="2">data/users.json</button></div><div class="k6-osp" data-i="0"><div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">lib/cafe.js</div><pre class="cc-src se-hl" data-hl="javascript">// lib/cafe.js: one place for every call to the Bytes Cafe API
+import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+const BASE = __ENV.BASE_URL || &#x27;http://localhost:3333&#x27;;
+const JSON_HDR = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } };
+
+export function login(username, password) {
+  const res = http.post(`${BASE}/api/login`, JSON.stringify({ username, password }), JSON_HDR);
+  check(res, { &#x27;login 200&#x27;: (r) =&gt; r.status === 200 });
+  return res.status === 200 ? res.json().token : null;
+}
+
+export function browseMenu() {
+  const res = http.get(`${BASE}/api/menu`, { tags: { name: &#x27;menu&#x27; } });
+  check(res, { &#x27;menu 200&#x27;: (r) =&gt; r.status === 200 });
+}
+
+export function whoAmI(token) {
+  const res = http.get(`${BASE}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+  check(res, { &#x27;me 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></div></div><div class="k6-osp" data-i="1" hidden><div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">lib/workloads.js</div><pre class="cc-src se-hl" data-hl="javascript">// lib/workloads.js: how much load, kept apart from what the user does
+export const workloads = {
+  smoke: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 3 },
+  average: { executor: &#x27;ramping-vus&#x27;, stages: [
+    { duration: &#x27;2s&#x27;, target: 5 }, { duration: &#x27;4s&#x27;, target: 5 }, { duration: &#x27;2s&#x27;, target: 0 }] },
+  stress: { executor: &#x27;ramping-vus&#x27;, stages: [
+    { duration: &#x27;2s&#x27;, target: 20 }, { duration: &#x27;4s&#x27;, target: 20 }, { duration: &#x27;2s&#x27;, target: 0 }] },
+};
+
+export const slo = {                       // the same goals for every workload
+  http_req_failed: [&#x27;rate&lt;0.01&#x27;],
+  http_req_duration: [&#x27;p(95)&lt;300&#x27;],
+  checks: [&#x27;rate&gt;0.99&#x27;],
+};</pre></div></div><div class="k6-osp" data-i="2" hidden><div class="se-snip k6-conf" data-lang="json"><div class="se-fname">data/users.json</div><pre class="cc-src se-hl" data-hl="json">[
+  { &quot;username&quot;: &quot;asha&quot; },
+  { &quot;username&quot;: &quot;ravi&quot; },
+  { &quot;username&quot;: &quot;meera&quot; }
+]</pre></div></div></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Smoke in CI</button><button type="button" class="k6-os" data-i="1">Average at night</button><button type="button" class="k6-os" data-i="2">Stress before release</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">k6 run -e PROFILE=smoke --secret-source=file=secrets.txt tests/order.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">k6 run -e PROFILE=average -e BASE_URL=https://staging.example.com --secret-source=file=secrets.txt tests/order.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">k6 run -e PROFILE=stress --secret-source=file=secrets.txt tests/order.js</span></pre></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>The mock secret source is only for trying things out. In real projects use the file or url source, or the cloud source with Grafana Cloud k6, and keep the secrets file out of git.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rules" data-l="rules" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Best practices that save you later</h2>
+<div class="tw"><table class="cvt "><thead><tr><th>Area</th><th>Do</th><th>Why</th></tr></thead><tbody><tr><td>Goals</td><td>write SLOs as thresholds before you write the test</td><td>a test without a goal cannot pass or fail</td></tr><tr><td>Start small</td><td>run a smoke test before every bigger test</td><td>catches script errors in seconds, not after 30 minutes</td></tr><tr><td>Realism</td><td>use think time, real data and the real mix of journeys</td><td>ten users with no pauses are not ten real users</td></tr><tr><td>Model</td><td>pick open or closed on purpose</td><td>arrivals per second and users on screen behave differently under stress</td></tr><tr><td>Checks</td><td>check status and a key part of the body</td><td>a fast 500 error page is not a fast success</td></tr><tr><td>Names</td><td>group dynamic URLs with the name tag</td><td>one line per endpoint instead of thousands</td></tr><tr><td>Config</td><td>URLs and profiles in environment variables, secrets in a secret source</td><td>the same file runs anywhere, nothing leaks</td></tr><tr><td>Generator</td><td>watch k6 CPU and memory, keep CPU under about 80 percent</td><td>an overloaded generator gives false results</td></tr><tr><td>Baselines</td><td>save results of every run with a test id and compare</td><td>a number alone means little, a trend tells a story</td></tr><tr><td>People</td><td>agree a test window, tell the owners, never load test systems you have no permission for</td><td>a load test looks exactly like an attack to the people on call</td></tr></tbody></table></div>
+<div class="vs"><div class="vs-h">Habits that hurt and habits that help</div><div class="tw"><table class="cvt "><thead><tr><th>Topic</th><th>Weak habit</th><th>Strong habit</th></tr></thead><tbody><tr><td>Data</td><td>every VU logs in as the same user</td><td>a pool of test users in SharedArray</td></tr><tr><td>Results</td><td>reading only the average</td><td>p(95), p(99), errors and throughput together</td></tr><tr><td>Reports</td><td>one big test the day before launch</td><td>small tests every day, big tests on a plan</td></tr><tr><td>Environment</td><td>testing a tiny QA box and promising production numbers</td><td>a production like environment, or scaled goals</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Most performance surprises come from habits, not from the tool.</p></div>
+<div class="ml-link ga-see"><div><b>Browser automation in depth</b><span>If your k6 browser tests grow, the Playwright subject explains locators and waiting in more depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=playwright&amp;t=pw-locators" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="career" data-l="career" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Careers in performance engineering</h2>
+<div class="vt-talk" hidden>Performance testing is a skill many teams need and few people have in depth. It sits between testing, development and operations. People start from many directions: a manual tester who learns scripting, a developer who gets curious about why things are slow, or an SRE who wants to test before incidents happen.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Role</th><th>Day to day</th><th>Where k6 fits</th></tr></thead><tbody><tr><td>QA or SDET</td><td>automated tests for features and releases</td><td>smoke and load gates in CI next to functional tests</td></tr><tr><td>Performance engineer</td><td>plans load models, runs tests, finds bottlenecks</td><td>the main tool, plus Grafana and APM for analysis</td></tr><tr><td>SRE</td><td>reliability, SLOs, incidents and capacity</td><td>capacity tests and checks that SLOs hold before peak days</td></tr><tr><td>Backend developer</td><td>builds services and APIs</td><td>quick tests on a branch before code review</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>A learning plan from here</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Foundations.</b> Test types, percentiles, Little&#39;s Law, open and closed models.</li><li><b>Tool depth.</b> k6 scripting, scenarios, thresholds, outputs and the browser module.</li><li><b>Systems.</b> How web servers, databases, caches, queues and networks behave under load.</li><li><b>Observability.</b> Grafana, Prometheus, traces and logs, and how to read them together.</li><li><b>Automation.</b> CI pipelines, test environments, containers and Kubernetes.</li><li><b>Communication.</b> Turn numbers into a clear story for developers and business owners.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>A small public project helps a lot in interviews: a repository with a k6 suite like the one above, a GitHub Actions workflow and a short write up of one bottleneck you found and fixed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ch" data-l="ch" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Hands on: split workload from journey</h2>
+<div class="k6-challenge" data-id="proj-ch"><b>Challenge: Choose the load at run time</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Choose the load at run time&quot;, &quot;task&quot;: &quot;Write one test with an object named workloads that holds smoke (shared-iterations, 1 VU, 2 iterations) and average (constant-vus, 3 VUs, 2s). Choose the scenario from __ENV.PROFILE, defaulting to smoke. Add a threshold on http_req_failed. Each iteration gets the menu.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nconst workloads = {\n  // smoke: ..., average: ...\n};\n\nexport const options = {\n  // scenarios and thresholds here\n};\n\nexport default function () {\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A scenario was chosen from workloads&quot;, &quot;test&quot;: &quot;Object.keys(r.options.scenarios || {}).length === 1&quot;}, {&quot;t&quot;: &quot;It defaults to the smoke shape&quot;, &quot;test&quot;: &quot;Object.values(r.options.scenarios)[0].executor === &#x27;shared-iterations&#x27;&quot;}, {&quot;t&quot;: &quot;PROFILE is read&quot;, &quot;test&quot;: &quot;/__ENV\\.PROFILE/.test(src)&quot;}, {&quot;t&quot;: &quot;An error rate threshold&quot;, &quot;test&quot;: &quot;Object.keys(r.options.thresholds || {}).includes(&#x27;http_req_failed&#x27;)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">const workloads = {
+  smoke: { executor: &#x27;shared-iterations&#x27;, vus: 1, iterations: 2 },
+  average: { executor: &#x27;constant-vus&#x27;, vus: 3, duration: &#x27;2s&#x27; },
+};
+
+export const options = {
+  scenarios: { menu: workloads[__ENV.PROFILE || &#x27;smoke&#x27;] },
+  thresholds: { http_req_failed: [&#x27;rate&lt;0.01&#x27;] },
+};</pre></details></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Keep tests in git with clear names such as smoke-order.js and load-order.js.</p></div><div class="ld-p" data-ld="college" hidden><p>Split journeys, workloads, data and thresholds into modules, and read settings from environment variables.</p></div><div class="ld-p" data-ld="masters" hidden><p>Run a suite from CI with secrets, baselines and tagged results.</p></div><div class="ld-p" data-ld="research" hidden><p>Own the performance strategy of a product: goals, environments, schedules, reviews and training.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One good script.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>A tidy suite.</div></div><div class="pg-c pg-x"><b>Expert</b><div>A performance practice.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Layout</b>: lib for journeys and workloads, data for test data, tests that combine them.</li><li><b>One file, many loads</b>: choose the workload with -e PROFILE, keep the same SLO thresholds.</li><li><b>Secrets</b>: k6/secrets with --secret-source, values are redacted from logs.</li><li><b>Habits</b>: smoke first, realistic data and pauses, percentiles, baselines, permission before testing.</li><li><b>Careers</b>: QA, SDET, performance engineer, SRE and developers all use these skills.</li></ol><p class="rc-next"><b>Next:</b> You have finished the k6 path. Try the interview questions and the cheatsheet next.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-bottleneck.html" data-topic="k6-bottleneck"><small>Previous topic</small><b>Bottlenecks</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-practice", "topic": "k6-practice", "subject": "k6", "title": "Best practices, project layout and careers", "codes": {}, "quiz": [{"lv": "e", "q": "Why put API calls in lib/cafe.js?", "o": ["k6 requires it", "So a change to the API is fixed in one place for every test", "It runs faster", "For the cloud"], "a": 1, "hint": "One place.", "why": "Tests import it."}, {"lv": "e", "q": "What should run before every big test?", "o": ["A spike test", "A smoke test", "Nothing", "A soak test"], "a": 1, "hint": "Smoke first.", "why": "Script errors show in seconds."}, {"lv": "e", "q": "Where should a password live?", "o": ["In the script", "In a secret source used through k6/secrets", "In the file name", "In a tag"], "a": 1, "hint": "Secret source.", "why": "Values are redacted from logs."}, {"lv": "m", "q": "Why keep workload apart from the journey?", "o": ["It is faster", "The same journey can run as smoke, average or stress without copying code", "k6 needs two files", "For logging"], "a": 1, "hint": "Reuse.", "why": "The Grafana guide recommends it."}, {"lv": "m", "q": "What does SharedArray give you?", "o": ["Faster HTTP", "Test data loaded once and shared by all VUs, saving memory", "Shared cookies", "Thresholds"], "a": 1, "hint": "Load once.", "why": "Use it for users and products."}, {"lv": "m", "q": "Why add a profile tag in options.tags?", "o": ["Required", "Every sample shows which profile made it, so runs can be compared", "For speed", "To hide data"], "a": 1, "hint": "Compare runs.", "why": "Filter by tag in Grafana."}, {"lv": "m", "q": "Which secret source is only for trying things out?", "o": ["file", "mock", "url", "cloud"], "a": 1, "hint": "Mock.", "why": "Do not use it in production."}, {"lv": "h", "q": "A test runs 50 VUs as the same user and looks great. What is wrong?", "o": ["Nothing", "Caches and sessions make one user much faster than many different users", "Too few VUs", "Wrong executor"], "a": 1, "hint": "Unreal data.", "why": "Use a pool of users."}, {"lv": "h", "q": "Before load testing a partner API, what must you do?", "o": ["Nothing", "Get permission and agree a time window with its owners", "Use more VUs", "Hide the user agent"], "a": 1, "hint": "Permission.", "why": "A load test looks like an attack."}, {"lv": "x", "q": "Interview: how would you organise k6 tests for a team of 20 developers?", "o": ["One big shared script", "A repository with lib modules for journeys, shared workloads and SLO thresholds, data files with SharedArray, env based config, secrets from a secret source, smoke gates in CI, scheduled larger runs, tagged results and a README", "Each developer writes their own", "Only a performance team runs tests"], "a": 1, "hint": "Structure and automation.", "why": "Make the right way the easy way."}], "calc": [{"lv": "e", "q": "50 test files each copy the same login. The API changes. How many edits without a shared lib?", "ans": "50", "hint": "One per file.", "steps": ["50 files.", "1 edit each.", "<span class=\"eq\">50 edits<\/span>"]}, {"lv": "e", "q": "With a shared lib, how many edits for the same change?", "ans": "1", "hint": "One place.", "steps": ["lib/cafe.js.", "Every test imports it.", "<span class=\"eq\">1 edit<\/span>"]}, {"lv": "m", "q": "3 users in SharedArray. Iteration number 7 picks users[7 % 3]. Which index?", "ans": "1", "hint": "7 mod 3.", "steps": ["7 ÷ 3 = 2 remainder 1.", "Index 1.", "<span class=\"eq\">index 1, ravi<\/span>"]}, {"lv": "m", "q": "The average workload ramps 2s, holds 4s, ramps down 2s. Total seconds, before gracefulStop?", "ans": "8", "hint": "Add.", "steps": ["2 + 4 + 2.", "No pauses between stages.", "<span class=\"eq\">8 s<\/span>"]}, {"lv": "h", "q": "A users file is 2 MB. 500 VUs each load their own copy. Memory in MB?", "ans": "1000", "hint": "Multiply.", "steps": ["2 MB.", "× 500.", "<span class=\"eq\">1000 MB<\/span>"]}, {"lv": "h", "q": "With SharedArray the same file is held once. Memory saved in MB compared with 500 copies?", "ans": "998", "hint": "1000 − 2.", "steps": ["500 copies = 1000 MB.", "One shared copy = 2 MB.", "<span class=\"eq\">998 MB saved<\/span>"]}], "assign": [], "must": [["Layout", "lib for journeys and workloads, data for test data, tests that combine them, a README."], ["One file many loads", "Pick the workload with -e PROFILE and keep the same SLO thresholds for all."], ["Secrets", "import secrets from 'k6/secrets', await secrets.get('name'), run with --secret-source=file=secrets.txt."], ["Habits", "Smoke first, real data with SharedArray, think time, percentiles, baselines, tagged results."], ["People", "Agree a window and get permission before any load test. Never test systems you do not own."]], "summary": "<p>Keep each idea in one place, choose the load at run time, keep secrets out of code, and build habits that make results trustworthy.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
