@@ -413,6 +413,69 @@
   ],
   "when": "2026-12-03"
  },
+ "jm-cli/steady": {
+  "cmd": "jmeter -n -t steady.jmx -l results.jtl -Jusers=5 -Jsecs=10 -Jsummariser.interval=5",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using steady.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +      1 in 00:00:00 =    2.3/s Avg:    43 Min:    43 Max:    43 Err:     0 (0.00%) Active: 2 Started: 2 Finished: 0",
+   "summary +     77 in 00:00:06 =   13.6/s Avg:    21 Min:    21 Max:    23 Err:     0 (0.00%) Active: 5 Started: 5 Finished: 0",
+   "summary =     78 in 00:00:06 =   12.8/s Avg:    21 Min:    21 Max:    43 Err:     0 (0.00%)",
+   "summary +     61 in 00:00:04 =   15.8/s Avg:    21 Min:    21 Max:    22 Err:     0 (0.00%) Active: 0 Started: 5 Finished: 5",
+   "summary =    139 in 00:00:10 =   14.0/s Avg:    21 Min:    21 Max:    43 Err:     0 (0.00%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [],
+  "log": [],
+  "samples": 139,
+  "seconds": 12.4,
+  "sig": "44922b3cc58ea13b",
+  "table": [
+   [
+    "Home",
+    70,
+    22,
+    21,
+    22,
+    22,
+    23,
+    21,
+    43,
+    "0.00%",
+    "7.4/sec"
+   ],
+   [
+    "Search",
+    69,
+    22,
+    22,
+    22,
+    22,
+    23,
+    21,
+    23,
+    "0.00%",
+    "7.5/sec"
+   ],
+   [
+    "TOTAL",
+    139,
+    22,
+    22,
+    22,
+    22,
+    23,
+    21,
+    43,
+    "0.00%",
+    "14.5/sec"
+   ]
+  ],
+  "when": "2026-12-03"
+ },
  "jm-config/config": {
   "cmd": "jmeter -n -t config.jmx -l results.jtl -q env-test.properties -Jusers=4 -Jloops=3",
   "console": [

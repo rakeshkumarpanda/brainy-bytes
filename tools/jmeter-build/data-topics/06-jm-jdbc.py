@@ -90,9 +90,7 @@ K.lesson('setup', 'Set up the driver and the connection', f'''
     'Variable Name for created pool: <b>shopdb</b>. Max Number of Connections: <b>0</b>.',
     'Database URL: <code>jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1</code>. JDBC Driver class: <code>org.h2.Driver</code>. Username and Password empty for H2 in memory.',
     'Add a <b>JDBC Request</b> sampler, Variable Name of Pool <b>shopdb</b>, and a query. Run it with View Results Tree.'])}
-{term('''$ cp ~/Downloads/h2-2.2.224.jar ~/apache-jmeter-5.6.3/lib/
-$ ls ~/apache-jmeter-5.6.3/lib | grep h2
-h2-2.2.224.jar''', 'Linux and macOS')}
+{term(['$ cp ~/Downloads/h2-2.2.224.jar ~/apache-jmeter-5.6.3/lib/', '$ ls ~/apache-jmeter-5.6.3/lib | grep h2', 'h2-2.2.224.jar'], 'Linux and macOS')}
 {table(['Database', 'Driver class', 'Database URL example'], [
     ['MySQL (Connector/J 8 and later)', '<code>com.mysql.cj.jdbc.Driver</code>', '<code>jdbc:mysql://localhost:3306/shop</code>'],
     ['PostgreSQL', '<code>org.postgresql.Driver</code>', '<code>jdbc:postgresql://localhost:5432/shop</code>'],

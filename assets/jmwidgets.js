@@ -1224,3 +1224,57 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Run 1.1: build the CLI command flag by flag ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmcli', {
+    title: 'Build a command line run, flag by flag',
+    sub: 'Choose what the run should do. Each step adds one flag to the command and shows the file it makes.',
+    W: 660, H: 340,
+    params: [
+      { k: 'users', label: 'Users (-Jusers)', type: 'range', v: 50, min: 1, max: 500, step: 1 },
+      { k: 'report', label: 'Make the HTML report (-e -o)', type: 'check', v: true },
+      { k: 'force', label: 'Delete old results first (-f)', type: 'check', v: true },
+      { k: 'old', label: 'The report folder already has files', type: 'check', v: true }
+    ],
+    tips: [{ t: 'The usual CI command.', set: { report: true, force: true, old: true }, play: true }, { t: 'Old report folder and no -f: the run stops.', set: { report: true, force: false, old: true }, play: true }, { t: 'No report, only results.', set: { report: false }, play: true }],
+    frames(p) {
+      const parts = [
+        { f: 'jmeter', file: '', say: 'Start with jmeter (jmeter.bat on Windows). Its folder bin must be on the PATH, or type the full path.' },
+        { f: '-n', file: '', say: '-n means non GUI. No windows open, so all memory and CPU go to the test. Use it for every real load test.' },
+        { f: '-t shop.jmx', file: '', say: '-t names the test plan you saved from the GUI.' },
+        { f: '-l results.jtl', file: 'results.jtl', say: '-l writes one line per sample to results.jtl. Without -f, an existing file is added to, not replaced.' },
+        { f: `-Jusers=${p.users}`, file: '', say: `-J sets a property. The plan reads it with \${__P(users,1)}, so the same plan runs ${p.users} users here and 1 user in the GUI.` }
+      ];
+      if (p.force) parts.push({ f: '-f', file: '', say: '-f deletes results.jtl and the report folder before the start, so each run begins clean.' });
+      if (p.report) parts.push({ f: '-e -o report', file: 'report/index.html', say: '-e makes the HTML dashboard at the end and -o names its folder. The folder must be missing or empty.' });
+      parts.push({ f: '', file: 'jmeter.log', say: 'jmeter.log is always written in the current folder (change it with -j). Read it when something goes wrong.' });
+      const fail = p.report && p.old && !p.force;
+      const fr = [];
+      parts.forEach((x, i) => fr.push({ k: i, parts, fail: false, say: x.say }));
+      fr.push({ k: parts.length - 1, parts, end: true, fail, say: fail ? "JMeter stops before the test: An error occurred: Cannot write to 'report' as folder is not empty. The exit code is 1. Add -f or use a new folder name." : 'The command is ready. While it runs, JMeter prints a summary line every 30 seconds, and exits with code 0 at the end.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const cmd = f.parts.slice(0, f.k + 1).map(x => x.f).filter(Boolean).join(' ');
+      MLZ.rr(z.g, 16, 14, z.W - 32, 56, 10, { fill: CYP.tint(z, 'purple', 0.18), stroke: c.line });
+      D.text(z.g, '$ ' + cmd.slice(0, 78), 28, 48, { s: 12.5, mono: true, b: true, c: c.ink });
+      D.text(z.g, 'Files after the run', 16, 98, { s: 12.5, b: true, c: c.ink2 });
+      const files = f.parts.slice(0, f.k + 1).map(x => x.file).filter(Boolean);
+      files.forEach((n, i) => {
+        const bad = f.end && f.fail && n !== 'jmeter.log';
+        MLZ.rr(z.g, 16 + i * 210, 110, 196, 46, 8, { fill: CYP.tint(z, bad ? 'red' : 'green', 0.28), stroke: c.line });
+        D.text(z.g, n, 28 + i * 210, 138, { s: 12.5, mono: true, c: c.ink });
+      });
+      const last = f.parts[f.k];
+      if (last && last.f) {
+        MLZ.rr(z.g, 16, 176, z.W - 32, 40, 8, { fill: CYP.tint(z, 'yellow', 0.25), stroke: c.line });
+        D.text(z.g, 'New flag: ' + last.f, 28, 201, { s: 12.5, b: true, c: c.ink });
+      }
+      if (f.end) banner(z, z.H - 36, f.fail ? 'Stopped: report folder is not empty' : 'Ready to run', !f.fail);
+    }
+  });
+})();
