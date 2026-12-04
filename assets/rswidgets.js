@@ -2476,3 +2476,67 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Pro 5.5  A learning path to a Rust job: the shared core, the chapters a role needs, and a portfolio project.
+   Hours are a rough plan (3 hours per foundation chapter, 4 per later chapter with its labs, 20 for the project).
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const CORE = [['Foundations', 6, 3], ['Ownership', 6, 4], ['Abstractions', 8, 4]];
+  const ROLES = {
+    'Backend web': [['Smart pointers', 'Threads', 'Shared state', 'Async', 'serde', 'Web', 'Databases', 'Cargo'], 'A REST API with axum and SQLite, deployed in a container'],
+    'Command line tools': [['Smart pointers', 'Threads', 'CLI tools', 'serde', 'Cargo', 'Performance'], 'A grep like search tool published on crates.io'],
+    'Embedded devices': [['Smart pointers', 'Unsafe', 'Macros', 'Design', 'Performance', 'Embedded'], 'A temperature logger on a Raspberry Pi Pico with Embassy'],
+    'WebAssembly': [['Smart pointers', 'serde', 'WebAssembly', 'Cargo', 'Performance'], 'An image filter that runs in the browser'],
+    'Systems and infrastructure': [['Smart pointers', 'Threads', 'Shared state', 'Async', 'Unsafe', 'Macros', 'Design', 'Performance'], 'A small key value store that speaks over TCP']
+  };
+  trace('rspath', {
+    title: 'Your path to a Rust job',
+    sub: 'Pick the kind of Rust work you want and how many hours a week you can study. The path shows the shared core every Rust developer needs, the chapters that role adds, and a project to show employers.',
+    W: 660, H: 380,
+    params: [
+      { k: 'role', label: 'I want to work on', type: 'select', v: 'Backend web', opts: Object.keys(ROLES).map(k => [k, k]) },
+      { k: 'hours', label: 'Hours per week', type: 'range', v: 8, min: 2, max: 30 }
+    ],
+    tips: [
+      { t: 'Backend web, 8 hours a week.', set: { role: 'Backend web', hours: 8 }, play: true },
+      { t: 'Embedded, weekends only.', set: { role: 'Embedded devices', hours: 4 }, play: true },
+      { t: 'Full time study for command line tools.', set: { role: 'Command line tools', hours: 30 }, play: true }
+    ],
+    frames(p) {
+      const role = ROLES[p.role] ? p.role : 'Backend web', [extra, project] = ROLES[role], hw = Math.max(1, +p.hours || 8);
+      const nodes = [], fr = [];
+      let hrs = 0;
+      CORE.forEach(([n, k, h], i) => {
+        hrs += k * h; nodes.push({ n: `${n} (${k})`, kind: 'core' });
+        fr.push({ nodes: nodes.slice(), hrs, say: [`Everyone starts with the ${k} Foundations chapters: install, variables, types, functions and control flow. About ${k * h} hours.`, `Then the ${k} Ownership chapters: ownership, borrowing, structs, enums, collections and errors. This is the part that makes Rust Rust. About ${k * h} hours.`, `Then the ${k} Abstractions chapters: modules, generics, traits, lifetimes, closures, iterators, testing and patterns. About ${k * h} hours.`][i] });
+      });
+      extra.forEach(n => nodes.push({ n, kind: 'role' }));
+      hrs += extra.length * 4;
+      fr.push({ nodes: nodes.slice(), hrs, say: `${role} adds ${extra.length} chapters: ${extra.join(', ')}. About ${extra.length * 4} hours with their labs.` });
+      nodes.push({ n: 'Project', kind: 'proj' }); hrs += 20;
+      fr.push({ nodes: nodes.slice(), hrs, project, say: `Finish with a portfolio project: ${project}. Put it on GitHub with tests, a README and CI. About 20 hours.` });
+      const weeks = Math.ceil(hrs / hw);
+      fr.push({ nodes: nodes.slice(), hrs, project, weeks, end: true, say: `About ${hrs} hours in all. At ${hw} hours a week that is roughly ${weeks} weeks, about ${(weeks / 4.35).toFixed(1)} months. A rough plan: some people go faster, and that is fine too.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.nodes.length, per = 7;
+      const at = i => { const row = Math.floor(i / per), col = row % 2 === 0 ? i % per : per - 1 - (i % per); return [60 + col * 90, 70 + row * 110]; };
+      for (let i = 1; i < n; i++) { const [a, b] = at(i - 1), [x, y] = at(i); D.line(z.g, a, b, x, y, c.line, 2.5); }
+      f.nodes.forEach((nd, i) => {
+        const [x, y] = at(i);
+        z.g.save(); z.g.beginPath(); z.g.arc(x, y, 16, 0, Math.PI * 2);
+        z.g.fillStyle = CYP.tint(z, nd.kind === 'core' ? 'blue' : nd.kind === 'role' ? 'purple' : 'green', i === n - 1 ? 0.7 : 0.35);
+        z.g.fill(); z.g.strokeStyle = c.ink2; z.g.lineWidth = 1.2; z.g.stroke(); z.g.restore();
+        D.text(z.g, String(i + 1), x, y + 5, { a: 'center', s: 12, b: true, c: c.ink });
+        D.text(z.g, nd.n, x, y < 100 ? y - 24 : y + 34, { a: 'center', s: MLZ.fit(z.g, nd.n, 86, 11), c: c.ink });
+      });
+      if (f.project) D.text(z.g, 'Project: ' + f.project, 24, 290, { s: MLZ.fit(z.g, 'Project: ' + f.project, 610, 12.5), b: true, c: c.ink });
+      D.text(z.g, `${f.hrs} hours so far`, 24, 314, { s: 12, b: true, mono: true, c: c.ink2 });
+      if (f.end) { banner(z, z.H - 44, `About ${f.weeks} weeks to job ready`, true); face(z, z.W - 40, 300, 12, 'happy'); }
+    }
+  });
+})();

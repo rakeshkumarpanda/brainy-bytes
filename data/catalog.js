@@ -14562,6 +14562,23 @@ function rsProModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-careers", title: "Rust careers and the road ahead", emoji: "5.5", page: "content/rust/rs-careers.html",
+        summary: "Where Rust is used, roles, plans, portfolio and interviews.",
+        keywords: ["career", "jobs", "portfolio", "interview", "open source", "roles"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where Rust is used today", emoji: "", group: "Lesson", keywords: ["Rust jobs", "Android", "Linux kernel", "Firecracker", "Cloudflare Pingora", "Discord", "memory safety", "ONCD"] },
+        { id: "roles", title: "Kinds of Rust jobs and what they ask for", emoji: "", group: "Lesson", keywords: ["Rust developer", "backend", "embedded engineer", "systems engineer", "job post", "skills", "Stack Overflow survey"] },
+        { id: "plan", title: "A study plan that fits your week", emoji: "", group: "Lesson", keywords: ["study plan", "div_ceil", "learning log", "practice", "hours per week"] },
+        { id: "portfolio", title: "A portfolio that gets interviews", emoji: "", group: "Lesson", keywords: ["portfolio", "open source", "good first issue", "pull request", "crates.io", "This Week in Rust", "GitHub"] },
+        { id: "interview", title: "Getting ready for Rust interviews", emoji: "", group: "Lesson", keywords: ["interview", "Send and Sync", "ownership questions", "coding task", "trade offs"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap", "career"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

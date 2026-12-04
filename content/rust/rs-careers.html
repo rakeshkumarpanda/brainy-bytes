@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust careers and the road ahead · Rust</title>
+<meta name="description" content="Rust careers, Rust jobs, Rust developer roles, Stack Overflow survey 2025, most admired language, Android memory safety, Linux kernel Rust, Firecracker, Pingora, Discord, portfolio projects, open source, good first issue, Rust interview preparation, study plan">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=pro">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=pro" target="_top">Rust</a><span>›</span><span>Pro level and careers</span><span>›</span><span>Step 1: Expert Rust</span><span>›</span><span>Careers</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 5 of 5 · Pro</div>
+    <h1>Rust careers and the road ahead</h1>
+    <p class="lead">Where Rust runs today and why companies choose it, the kinds of Rust jobs and the skills each asks for, a study plan that fits your week, portfolio projects, open source contributions and interview preparation.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-careers" data-topic="cheatsheet" data-h="rs-careers">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#where" data-l="where"><span class="n">1</span><span class="t">Where Rust is used today</span></a></li><li><a href="#roles" data-l="roles"><span class="n">2</span><span class="t">Kinds of Rust jobs and what they ask for</span></a></li><li><a href="#plan" data-l="plan"><span class="n">3</span><span class="t">A study plan that fits your week</span></a></li><li><a href="#portfolio" data-l="portfolio"><span class="n">4</span><span class="t">A portfolio that gets interviews</span></a></li><li><a href="#interview" data-l="interview"><span class="n">5</span><span class="t">Getting ready for Rust interviews</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Where Rust is used today</h2>
+<div class="vt-talk" hidden>Rust started at Mozilla as a way to write a safer web browser. Today it runs inside phones, cloud servers, operating systems and even cars. Companies choose it for the same two reasons again and again: it is as fast as C and C plus plus, and whole families of memory bugs simply cannot happen in safe Rust. Those bugs are the ones attackers love most.</div>
+<div class="scene"><div class="scene-h">Real world scenario: Real results from real teams</div><p>On 13 November 2025 Google reported that memory safety bugs had fallen below 20 percent of all Android vulnerabilities for the first time, as new code moved to Rust. Their Rust code had about 1000 times fewer memory safety bugs per million lines than their C and C plus plus code, changes were rolled back about 4 times less often, and Rust changes spent about 25 percent less time in code review. On 10 December 2025 the Linux kernel maintainers agreed that Rust in the kernel is no longer an experiment but a core part of the kernel that is here to stay.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Where</th><th>What runs on Rust</th><th>Why they chose it</th></tr></thead><tbody><tr><td>Amazon Web Services</td><td>Firecracker, the tiny virtual machines behind Lambda and Fargate</td><td>Start in milliseconds with strong isolation</td></tr><tr><td>Cloudflare</td><td>Pingora, the proxy that serves a large share of their traffic</td><td>Speed and fewer crashes than the old C proxy</td></tr><tr><td>Discord</td><td>The Read States service, moved from Go in 2020</td><td>No garbage collector pauses, steady fast replies</td></tr><tr><td>Google Android</td><td>New system code: Bluetooth, keystore, firmware parts</td><td>Far fewer memory safety bugs</td></tr><tr><td>Linux kernel</td><td>Drivers, including GPU drivers</td><td>Safer drivers, now a permanent part of the kernel</td></tr><tr><td>Microsoft</td><td>Parts of Windows and Azure</td><td>Memory safety in core components</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>In February 2024 the White House Office of the National Cyber Director published a report asking software makers to move to memory safe languages, and named Rust among them. Governments and big buyers now ask about memory safety when they choose software.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Kinds of Rust jobs and what they ask for</h2>
+<div class="vt-talk" hidden>There is no single Rust job. A backend developer writes web services, an embedded engineer writes code for chips, an infrastructure engineer builds databases and proxies, and a tools developer builds the command line programs other developers use. All of them share the same core: ownership, borrowing, traits and error handling. On top of that each role adds its own crates.</div>
+<div class="cv-code" data-k="match"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-careers/match.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Role</th><th>Daily work</th><th>Extra skills and crates</th><th>Chapters here</th></tr></thead><tbody><tr><td>Backend developer</td><td>APIs, services, queues</td><td>tokio, axum, serde, sqlx, tracing</td><td>Async, Web, Databases</td></tr><tr><td>Systems and infrastructure</td><td>Databases, proxies, storage, networking</td><td>tokio, unsafe, atomics, profiling</td><td>Shared state, Unsafe, Performance</td></tr><tr><td>Embedded engineer</td><td>Firmware for devices and cars</td><td>no_std, embedded-hal, Embassy, probe-rs</td><td>Embedded, Unsafe</td></tr><tr><td>Tools developer</td><td>Command line tools, build tools, linters</td><td>clap, serde, rayon</td><td>CLI tools, Cargo</td></tr><tr><td>WebAssembly developer</td><td>Fast code in the browser and at the edge</td><td>wasm-bindgen, wasm-pack</td><td>WebAssembly</td></tr><tr><td>Security engineer</td><td>Rewriting risky C parts, reviewing unsafe code</td><td>FFI, fuzzing, Miri</td><td>Unsafe, Testing</td></tr></tbody></table></div>
+<div class="cvz" data-viz="rspath"></div>
+<div class="note note-tip"><b>Remember</b><div>Developer surveys show how far Rust has come. In the Stack Overflow Developer Survey 2025 Rust was the most admired language for yet another year, at 72 percent, and 14.8 percent of all respondents had done extensive work with it in the past year. In JetBrains’ Rust survey for 2025, 26 percent of Rust developers already used it in professional projects.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="plan" data-l="plan" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>A study plan that fits your week</h2>
+<div class="vt-talk" hidden>The biggest reason people stop learning is a plan that does not fit their life. Work out how many hours you really have each week, then plan the course in parts. A small steady pace beats a big burst followed by nothing. The program below works out in which week each part ends.</div>
+<div class="cv-code" data-k="plan"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-careers/plan.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>div_ceil rounds a division up: 74 hours at 8 hours a week is 9.25 weeks, which means the part ends in week 10. Integer division alone would round down and promise a week too early.</div></div>
+<div class="walk"><div class="walk-h"><span>Make the plan stick</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Pick fixed study slots, for example three evenings of 2 hours and 2 hours at the weekend.</li><li>Finish each chapter with its practice file: run <code>cargo test</code> until every test passes.</li><li>Keep a learning log in a GitHub repository, one short note per chapter.</li><li>Every two weeks build something tiny with what you learned, even a 50 line program.</li><li>When you get stuck for more than 30 minutes, ask on users.rust-lang.org or the Rust community Discord, with the full compiler error.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="portfolio" data-l="portfolio" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>A portfolio that gets interviews</h2>
+<div class="vt-talk" hidden>Employers want proof that you can finish real work. Two or three solid projects say more than ten half done ones. A solid project has a clear README, tests, continuous integration that runs clippy and the tests on every push, and a release people can install. Writing one useful library or tool that other people actually use is even better.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Project</th><th>Shows that you can</th><th>Built from these chapters</th></tr></thead><tbody><tr><td>A grep like tool published on crates.io</td><td>Handle files, errors and arguments, publish a crate</td><td>CLI tools, Errors, Cargo</td></tr><tr><td>A REST API with axum and SQLite</td><td>Write async services with a database</td><td>Async, Web, Databases</td></tr><tr><td>A multi threaded web crawler</td><td>Use channels, Arc and Mutex safely</td><td>Threads, Shared state</td></tr><tr><td>A key value store over TCP</td><td>Design a protocol and persist data</td><td>Async, Design, Performance</td></tr><tr><td>A sensor logger on a Raspberry Pi Pico</td><td>Write no_std firmware</td><td>Embedded</td></tr><tr><td>An image filter in WebAssembly</td><td>Share Rust between server and browser</td><td>WebAssembly, Performance</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>Contribute to open source</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Pick a crate you already use. Read its CONTRIBUTING file.</li><li>Look for issues labelled good first issue or E-easy. This Week in Rust lists them every week under Call for Participation.</li><li>Comment that you would like to work on it, so nobody does the same work twice.</li><li>Fork, make a branch, write the change with a test, and run <code>cargo fmt</code>, <code>cargo clippy</code> and <code>cargo test</code>.</li><li>Open a pull request that explains what and why. Reply kindly to review comments, they are how you learn fastest.</li></ol></div>
+<div class="cv-code" data-k="issues"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-careers/issues.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="interview" data-l="interview" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Getting ready for Rust interviews</h2>
+<div class="vt-talk" hidden>Rust interviews usually mix three things: questions about how the language works, a coding task, and a talk about a project you built. The language questions nearly always circle back to ownership. If you can explain clearly why a borrow is rejected and how to fix it, you will do well. This subject has its own page of interview questions with answers, built from the same chapters.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>They ask about</th><th>A typical question</th><th>Where it is in this course</th></tr></thead><tbody><tr><td>Ownership</td><td>What happens to a String when it is moved into a function</td><td>Ownership</td></tr><tr><td>Borrowing</td><td>Why can there be one mutable reference or many shared ones, never both</td><td>Borrowing</td></tr><tr><td>Lifetimes</td><td>What does the a in a lifetime annotation tell the compiler</td><td>Lifetimes</td></tr><tr><td>Traits</td><td>When do you use generics and when a dyn Trait object</td><td>Traits, Generics</td></tr><tr><td>Concurrency</td><td>What do Send and Sync mean, why is Rc not Send</td><td>Threads, Shared state</td></tr><tr><td>Async</td><td>What is a Future and why does nothing happen until it is awaited</td><td>Async</td></tr><tr><td>Errors</td><td>Result or panic, and what does the question mark operator do</td><td>Errors</td></tr><tr><td>Unsafe</td><td>What may an unsafe block do, and what must you promise</td><td>Unsafe</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Rust is used by Google, Amazon, Microsoft, Cloudflare, Discord and the Linux kernel. It is loved for speed with safety.</p></div><div class="ld-p" data-ld="college" hidden><p>Every Rust role shares the same core: ownership, borrowing, traits and errors. Each role adds its own crates.</p></div><div class="ld-p" data-ld="masters" hidden><p>A realistic study plan, two or three finished projects with tests and CI, and some open source pull requests make a strong application.</p></div><div class="ld-p" data-ld="research" hidden><p>In interviews, explain ownership clearly, write clean idiomatic code with good errors, and talk through the trade offs in a project you built.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li>Rust runs in <b>Android</b>, the <b>Linux kernel</b>, <b>AWS</b>, <b>Cloudflare</b> and more.</li><li>The Stack Overflow survey 2025: <b>most admired</b> language at <b>72 percent</b>.</li><li>Every role shares the <b>core</b>: ownership, borrowing, traits, errors.</li><li>Show your skill with <b>projects</b>, <b>tests and CI</b>, and <b>open source</b>.</li><li>In interviews, <b>explain ownership</b> clearly and talk about trade offs.</li></ol><p class="rc-next"><b>Next:</b> Congratulations, you have reached the end of the Rust course. Try the cheatsheet and the interview questions next.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: a match score, the weeks a plan needs, and the week each chapter ends.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-careers/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-careers/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-new.html" data-topic="rs-new"><small>Previous topic</small><b>What is new</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-careers", "topic": "rs-careers", "subject": "rust", "title": "Rust careers and the road ahead", "codes": {"match": {"src": "use std::collections::{BTreeSet, HashMap};\n\nfn main() {\n    // skills asked for in three typical job posts\n    let roles: HashMap<&str, Vec<&str>> = HashMap::from([\n        (\"Backend\", vec![\"ownership\", \"traits\", \"async\", \"tokio\", \"axum\", \"sql\", \"testing\"]),\n        (\"Embedded\", vec![\"ownership\", \"traits\", \"no_std\", \"unsafe\", \"embassy\", \"testing\"]),\n        (\"CLI tools\", vec![\"ownership\", \"traits\", \"clap\", \"serde\", \"testing\"]),\n    ]);\n    let mine: BTreeSet<&str> = [\"ownership\", \"traits\", \"testing\", \"serde\", \"clap\", \"async\"].into();\n\n    let mut names: Vec<&&str> = roles.keys().collect();\n    names.sort();\n    for name in names {\n        let need = &roles[*name];\n        let have = need.iter().filter(|s| mine.contains(*s)).count();\n        let missing: Vec<&str> = need.iter().copied().filter(|s| !mine.contains(s)).collect();\n        println!(\"{name:<10} {:>3}% ready, still to learn: {missing:?}\", have * 100 / need.len());\n    }\n}", "stdin": "", "out": "Backend     57% ready, still to learn: [\"tokio\", \"axum\", \"sql\"]\nCLI tools  100% ready, still to learn: []\nEmbedded    50% ready, still to learn: [\"no_std\", \"unsafe\", \"embassy\"]"}, "plan": {"src": "fn main() {\n    // (part of the course, hours with labs)\n    let parts = [(\"Foundations\", 18), (\"Ownership\", 24), (\"Abstractions\", 32), (\"Backend chapters\", 32), (\"Project\", 20)];\n    let per_week: u32 = 8;\n\n    let mut total: u32 = 0;\n    for (name, hours) in parts {\n        total += hours;\n        let week = total.div_ceil(per_week);   // round up: a part ends in the week its last hour falls\n        println!(\"{name:<17} {hours:>3} h, finished in week {week}\");\n    }\n    println!(\"total {total} hours, {} weeks at {per_week} hours a week\", total.div_ceil(per_week));\n}", "stdin": "", "out": "Foundations        18 h, finished in week 3\nOwnership          24 h, finished in week 6\nAbstractions       32 h, finished in week 10\nBackend chapters   32 h, finished in week 14\nProject            20 h, finished in week 16\ntotal 126 hours, 16 weeks at 8 hours a week"}, "issues": {"src": "#[derive(Debug)]\nstruct Issue {\n    number: u32,\n    title: &'static str,\n    labels: Vec<&'static str>,\n    comments: u32,\n}\n\nfn main() {\n    let issues = vec![\n        Issue { number: 4121, title: \"Typo in the README\", labels: vec![\"good first issue\", \"docs\"], comments: 0 },\n        Issue { number: 4130, title: \"Rewrite the parser\", labels: vec![\"hard\"], comments: 12 },\n        Issue { number: 4152, title: \"Better error for an empty file\", labels: vec![\"good first issue\", \"E-easy\"], comments: 1 },\n        Issue { number: 4160, title: \"Add a --json flag\", labels: vec![\"good first issue\"], comments: 9 },\n    ];\n\n    // a good first contribution: labelled for newcomers, and not already crowded\n    let mut picks: Vec<&Issue> = issues\n        .iter()\n        .filter(|i| i.labels.contains(&\"good first issue\") && i.comments < 5)\n        .collect();\n    picks.sort_by_key(|i| i.comments);\n    for i in picks {\n        let word = if i.comments == 1 { \"comment\" } else { \"comments\" };\n        println!(\"#{} {} ({} {word})\", i.number, i.title, i.comments);\n    }\n}", "stdin": "", "out": "#4121 Typo in the README (0 comments)\n#4152 Better error for an empty file (1 comment)"}}, "quiz": [{"lv": "e", "q": "In the Stack Overflow survey 2025, what was Rust?", "o": ["The most used language", "The most admired language", "The newest language", "The slowest language"], "a": 1, "hint": "Most admired.", "why": "72 percent of its users want to keep using it."}, {"lv": "e", "q": "What did Linux kernel maintainers decide in December 2025?", "o": ["To remove Rust", "That Rust is no longer experimental and is here to stay", "To rewrite the kernel in Rust", "To ban unsafe"], "a": 1, "hint": "Here to stay.", "why": "LWN reported it on 10 December 2025."}, {"lv": "e", "q": "Which skill does every Rust role need?", "o": ["Embassy", "Ownership and borrowing", "axum", "wasm-pack"], "a": 1, "hint": "The core.", "why": "The rest depends on the role."}, {"lv": "m", "q": "Which AWS project powers Lambda and Fargate?", "o": ["Pingora", "Firecracker", "Tokio", "Servo"], "a": 1, "hint": "Firecracker.", "why": "Tiny virtual machines that start fast."}, {"lv": "m", "q": "Why did Discord move a service from Go to Rust?", "o": ["Smaller binaries", "To avoid garbage collector pauses", "Licensing", "Better HTML"], "a": 1, "hint": "No GC pauses.", "why": "Steady latency."}, {"lv": "m", "q": "What did Google report about Android in November 2025?", "o": ["Rust made Android slower", "Memory safety bugs fell below 20 percent of vulnerabilities", "Android dropped Java", "C++ was banned"], "a": 1, "hint": "Below 20 percent.", "why": "For the first time."}, {"lv": "m", "q": "Which label marks issues for newcomers?", "o": ["wontfix", "good first issue", "duplicate", "blocked"], "a": 1, "hint": "good first issue.", "why": "Also E-easy in many Rust projects."}, {"lv": "h", "q": "What makes a portfolio project solid?", "o": ["Many unfinished features", "A README, tests, CI and a release", "No tests so it is quick", "Only screenshots"], "a": 1, "hint": "Finished and checked.", "why": "Employers want proof you finish."}, {"lv": "h", "q": "What does u32::div_ceil(74, 8) return?", "o": ["9", "10", "8", "74"], "a": 1, "hint": "10.", "why": "9.25 rounded up."}, {"lv": "h", "q": "Why is Rc not Send, a common interview question?", "o": ["It is too big", "Its reference count is not atomic, so two threads could corrupt it", "It uses unsafe", "It has no Drop"], "a": 1, "hint": "Non atomic count.", "why": "Use Arc across threads."}, {"lv": "x", "q": "Which 2024 report asked software makers to move to memory safe languages?", "o": ["A GDPR ruling", "The White House ONCD report Back to the Building Blocks", "An ISO standard", "The Rust Book"], "a": 1, "hint": "ONCD, February 2024.", "why": "It named Rust among memory safe languages."}], "calc": [{"lv": "e", "q": "You know 5 of the 7 skills a job asks for. Percent ready, rounded down?", "ans": "71", "hint": "5 × 100 / 7.", "steps": ["500 / 7 = 71.4.", "Integer division rounds down.", "<span class=\"eq\">71<\/span>"]}, {"lv": "e", "q": "18 hours of chapters at 8 hours a week. In which week do you finish?", "ans": "3", "hint": "Round up.", "steps": ["18 / 8 = 2.25.", "The last hour falls in week 3.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "Core 74 hours, 8 backend chapters of 4 hours, project 20 hours. Total hours?", "ans": "126", "hint": "Add.", "steps": ["8 × 4 = 32.", "74 + 32 + 20.", "<span class=\"eq\">126<\/span>"]}, {"lv": "m", "q": "126 hours at 8 hours a week. How many weeks, rounded up?", "ans": "16", "hint": "div_ceil.", "steps": ["126 / 8 = 15.75.", "Round up to 16.", "<span class=\"eq\">16<\/span>"]}, {"lv": "h", "q": "C and C++ near 1000 memory bugs per million lines, Rust near 1. How many times fewer?", "ans": "1000", "hint": "Divide.", "steps": ["1000 / 1.", "Google reported about 1000 times lower density.", "<span class=\"eq\">1000<\/span>"]}, {"lv": "h", "q": "A 2 hour review drops by 25 percent. How many minutes does it take now?", "ans": "90", "hint": "75 percent of 120.", "steps": ["120 × 0.75.", "Google saw about 25 percent less review time for Rust.", "<span class=\"eq\">90<\/span>"]}], "assign": [{"id": "percent", "lv": "e", "title": "How ready am I", "task": "<p>Write <code>match_percent(have: &amp;[&amp;str], need: &amp;[&amp;str]) -&gt; u32<\/code> that returns the percent of needed skills you have, rounded down. If nothing is needed, return 100.<\/p>", "starter": "fn match_percent(have: &[&str], need: &[&str]) -> u32 {\n    todo!()\n}\n", "tests": [{"call": "match_percent(&[\"traits\", \"async\"], &[\"traits\", \"async\", \"sql\", \"axum\"])", "want": "50"}, {"call": "match_percent(&[\"a\"], &[\"a\", \"b\", \"c\"])", "want": "33"}, {"call": "match_percent(&[], &[])", "want": "100"}], "solution": "fn match_percent(have: &[&str], need: &[&str]) -> u32 {\n    if need.is_empty() {\n        return 100;\n    }\n    let got = need.iter().filter(|s| have.contains(s)).count();\n    (got * 100 / need.len()) as u32\n}\n", "hint": "Count the needed skills you have, multiply by 100 before dividing.", "why": "<p>Multiplying first keeps the integer maths exact: 1 × 100 / 3 is 33, while 1 / 3 × 100 would be 0.<\/p>"}, {"id": "weeks", "lv": "m", "title": "Weeks for a plan", "task": "<p>Write <code>weeks_needed(hours: &amp;[u32], per_week: u32) -&gt; Option&lt;u32&gt;<\/code>: the total hours divided by the hours per week, rounded up. Return None when per_week is 0.<\/p>", "starter": "fn weeks_needed(hours: &[u32], per_week: u32) -> Option<u32> {\n    todo!()\n}\n", "tests": [{"call": "weeks_needed(&[18, 24, 32, 32, 20], 8)", "want": "Some(16)"}, {"call": "weeks_needed(&[10], 5)", "want": "Some(2)"}, {"call": "weeks_needed(&[10], 0)", "want": "None"}], "solution": "fn weeks_needed(hours: &[u32], per_week: u32) -> Option<u32> {\n    let total: u32 = hours.iter().sum();\n    if per_week == 0 {\n        return None;\n    }\n    Some(total.div_ceil(per_week))\n}\n", "hint": "Sum the hours, then divide rounding up, and handle 0 first.", "why": "<p>Checking for 0 first matters: div_ceil by 0 would panic, just like a normal division.<\/p>"}, {"id": "finish", "lv": "h", "title": "The week each chapter ends", "task": "<p>Write <code>finish_weeks(chapters: &amp;[u32], per_week: u32) -&gt; Vec&lt;u32&gt;<\/code>. Chapters are studied in order. For each chapter return the week its last hour falls in, counting weeks from 1. per_week is never 0.<\/p>", "starter": "fn finish_weeks(chapters: &[u32], per_week: u32) -> Vec<u32> {\n    todo!()\n}\n", "tests": [{"call": "finish_weeks(&[3, 3, 4, 6], 5)", "want": "[1, 2, 2, 4]"}, {"call": "finish_weeks(&[8, 8], 8)", "want": "[1, 2]"}, {"call": "finish_weeks(&[], 4)", "want": "[]"}], "solution": "fn finish_weeks(chapters: &[u32], per_week: u32) -> Vec<u32> {\n    chapters\n        .iter()\n        .scan(0, |total, &h| {\n            *total += h;\n            Some(total.div_ceil(per_week))\n        })\n        .collect()\n}\n", "hint": "Keep a running total with scan, and round each total up with div_ceil.", "why": "<p>scan is like fold, but it hands out every running value instead of only the last one.<\/p>"}], "must": [["Where", "Android, the Linux kernel, AWS Firecracker, Cloudflare, Discord and Windows all run Rust in production."], ["Why", "C speed without memory bugs: Google measured about 1000 times fewer memory safety bugs per line."], ["Roles", "Backend, systems, embedded, tools, WebAssembly and security. All share ownership, borrowing, traits and errors."], ["Proof", "Two or three finished projects with README, tests, CI and a release, plus open source pull requests."], ["Interviews", "Explain ownership, borrowing, lifetimes, Send and Sync, async and error handling with small examples."]], "summary": "<p>Rust is used in phones, clouds and operating systems for speed with memory safety. Learn the shared core, add the chapters your role needs, prove it with finished projects, and explain ownership clearly in interviews.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"match": {"steps": [], "tail": "", "err": null, "cut": false}, "plan": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "line", "d": {"L.parts": "[(\"Foundations\", 18), (\"Ownership\", 24), (\"Abstractions\", 32), (\"Backend chapters\", 32)..."}}, {"l": 6, "ev": "line", "d": {"L.per_week": "8"}}, {"l": 7, "ev": "line", "d": {"L.total": "0"}}, {"l": 8, "ev": "line", "d": {"L.name": "\"Foundations\"", "L.hours": "18"}}, {"l": 9, "ev": "line", "d": {"L.total": "18"}}, {"l": 10, "ev": "line", "d": {"L.week": "3"}}, {"l": 7, "ev": "line", "d": {"L.week": null, "L.name": null, "L.hours": null}, "o": "Foundations        18 h, finished in week 3\n"}, {"l": 8, "ev": "line", "d": {"L.name": "\"Ownership\"", "L.hours": "24"}}, {"l": 9, "ev": "line", "d": {"L.total": "42"}}, {"l": 10, "ev": "line", "d": {"L.week": "6"}}, {"l": 7, "ev": "line", "d": {"L.week": null, "L.name": null, "L.hours": null}, "o": "Ownership          24 h, finished in week 6\n"}, {"l": 8, "ev": "line", "d": {"L.name": "\"Abstractions\"", "L.hours": "32"}}, {"l": 9, "ev": "line", "d": {"L.total": "74"}}, {"l": 10, "ev": "line", "d": {"L.week": "10"}}, {"l": 7, "ev": "line", "d": {"L.week": null, "L.name": null, "L.hours": null}, "o": "Abstractions       32 h, finished in week 10\n"}, {"l": 8, "ev": "line", "d": {"L.name": "\"Backend chapters\"", "L.hours": "32"}}, {"l": 9, "ev": "line", "d": {"L.total": "106"}}, {"l": 10, "ev": "line", "d": {"L.week": "14"}}, {"l": 7, "ev": "line", "d": {"L.week": null, "L.name": null, "L.hours": null}, "o": "Backend chapters   32 h, finished in week 14\n"}, {"l": 8, "ev": "line", "d": {"L.name": "\"Project\"", "L.hours": "20"}}, {"l": 9, "ev": "line", "d": {"L.total": "126"}}, {"l": 10, "ev": "line", "d": {"L.week": "16"}}, {"l": 7, "ev": "line", "d": {"L.week": null, "L.name": null, "L.hours": null}, "o": "Project            20 h, finished in week 16\n"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.total": null, "L.per_week": null, "L.parts": null}, "o": "total 126 hours, 16 weeks at 8 hours a week\n"}], "tail": "", "err": null, "cut": false}, "issues": {"steps": [{"l": 10, "ev": "line", "s": ["main()"]}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.issues": "[Issue { number: 4121, title: \"Typo in the README\", labels: Vec(size=2) = {\"good first ..."}}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line"}, {"l": 22, "ev": "line", "d": {"L.picks": "[&Issue { number: 4121, title: \"Typo in the README\", labels: Vec(size=2) = {\"good first..."}}, {"l": 23, "ev": "line"}, {"l": 24, "ev": "line", "d": {"L.i": "&Issue { number: 4121, title: \"Typo in the README\", labels: Vec(size=2) = {\"good first ..."}}, {"l": 25, "ev": "line", "d": {"L.word": "\"comments\""}}, {"l": 23, "ev": "line", "d": {"L.word": null, "L.i": null}, "o": "#4121 Typo in the README (0 comments)\n"}, {"l": 24, "ev": "line", "d": {"L.i": "&Issue { number: 4152, title: \"Better error for an empty file\", labels: Vec(size=2) = {..."}}, {"l": 25, "ev": "line", "d": {"L.word": "\"comment\""}}, {"l": 23, "ev": "line", "d": {"L.word": null, "L.i": null}, "o": "#4152 Better error for an empty file (1 comment)\n"}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.picks": null}}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
