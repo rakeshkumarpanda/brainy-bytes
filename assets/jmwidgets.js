@@ -1329,3 +1329,50 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Run 2.1: distributed testing, one controller and many servers ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmdist', {
+    title: 'Distributed test: one controller, many load servers',
+    sub: 'The controller sends the same plan to every server. Each server runs ALL the threads of the plan. Step through one run.',
+    W: 660, H: 340,
+    params: [
+      { k: 'servers', label: 'Load servers (-R)', type: 'range', v: 3, min: 1, max: 5, step: 1 },
+      { k: 'threads', label: 'Threads in the plan', type: 'range', v: 200, min: 10, max: 1000, step: 10 },
+      { k: 'goal', label: 'Total users you want', type: 'range', v: 600, min: 10, max: 5000, step: 10 },
+      { k: 'mode', label: 'Results sent back (mode)', type: 'select', v: 'StrippedBatch', opts: [['StrippedBatch', 'StrippedBatch (default)'], ['Standard', 'Standard (one by one)']] }
+    ],
+    tips: [{ t: '3 servers of 200 threads = 600 users.', set: { servers: 3, threads: 200, goal: 600 }, play: true }, { t: 'Classic mistake: 1000 threads on 5 servers.', set: { servers: 5, threads: 1000, goal: 1000 }, play: true }, { t: 'Standard mode sends every sample at once.', set: { mode: 'Standard' }, play: true }],
+    frames(p) {
+      const n = p.servers, total = n * p.threads, per = Math.ceil(p.goal / n);
+      const s = [
+        { k: 0, say: `The controller (your machine, jmeter -n -t plan.jmx -R ...) sends the plan to ${n} server${n > 1 ? 's' : ''}. Data files like CSV are NOT sent: copy them to every server.` },
+        { k: 1, say: `Each server starts ${p.threads} threads. JMeter does not split the load. ${n} &times; ${p.threads} = <b>${total}</b> users in total.` },
+        { k: 2, say: p.mode === 'StrippedBatch' ? 'Servers drop the response body of good samples and send results back in batches of 100 samples or every 60 seconds, which keeps the controller and the network light.' : 'Standard mode sends every sample with its data at once. Easy to follow, but the controller and the network can become the bottleneck.' },
+        { k: 3, say: total === p.goal ? `You wanted ${p.goal} users and got exactly ${total}.` : `You wanted ${p.goal} users but got ${total}. Set threads to ${per} per server, for example with -Gusers=${per} and \${__P(users)} in the plan.` }
+      ];
+      return s.map(x => ({ ...x, n, total, ok: total === p.goal, mode: p.mode, threads: p.threads, end: x.k === 3 }));
+    },
+    paint(z, f) {
+      const c = z.col, n = f.n;
+      MLZ.rr(z.g, 16, 110, 130, 70, 10, { fill: CYP.tint(z, 'purple', 0.3), stroke: c.line });
+      D.text(z.g, 'Controller', 30, 140, { s: 13, b: true, c: c.ink });
+      D.text(z.g, 'jmeter -n -R', 30, 162, { s: 11, mono: true, c: c.ink2 });
+      const gap = Math.min(56, 250 / n);
+      for (let i = 0; i < n; i++) {
+        const y = 14 + i * gap, x = 250;
+        if (f.k >= 0) D.arrow(z.g, 148, 145, x - 4, y + 22, c.line, 1.5);
+        MLZ.rr(z.g, x, y, 170, gap - 10, 8, { fill: CYP.tint(z, 'blue', 0.22), stroke: c.line });
+        D.text(z.g, `Server ${i + 1}`, x + 10, y + (gap - 10) / 2 + 4, { s: 12, b: true, c: c.ink });
+        if (f.k >= 1) D.text(z.g, `${f.threads} threads`, x + 85, y + (gap - 10) / 2 + 4, { s: 11.5, c: c.ink2 });
+        if (f.k >= 2) D.text(z.g, f.mode === 'StrippedBatch' ? 'batch of 100' : 'each sample', x + 182, y + (gap - 10) / 2 + 4, { s: 11, c: c.ink2 });
+      }
+      MLZ.rr(z.g, 522, 110, 124, 70, 10, { fill: CYP.tint(z, 'orange', 0.25), stroke: c.line });
+      D.text(z.g, 'Brainy Shop', 532, 140, { s: 13, b: true, c: c.ink });
+      if (f.k >= 1) D.text(z.g, `${f.total} users`, 532, 162, { s: 12, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, f.ok ? `${f.total} users, as planned` : `${f.total} users, not what you wanted`, f.ok);
+    }
+  });
+})();

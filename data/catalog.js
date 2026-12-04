@@ -14343,6 +14343,26 @@ function jmRunModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-r2", title: "Scale and automate", emoji: "2", step: 2, part: "run", level: "Running at scale", blurb: "Spread load over many machines, watch tests live, and run them in pipelines.", topics: [
+      { id: "jm-distributed", title: "Distributed testing", emoji: "2.1", page: "content/jmeter/jm-distributed.html",
+        summary: "Run one plan on many load machines and get one set of results.",
+        keywords: ["distributed testing", "jmeter-server", "remote_hosts", "RMI", "StrippedBatch"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "When one machine is not enough", emoji: "", group: "Lesson", keywords: ["distributed testing", "remote testing", "controller", "jmeter-server", "load generator", "total users"] },
+        { id: "setup", title: "Set up the servers, step by step", emoji: "", group: "Lesson", keywords: ["jmeter-server", "remote_hosts", "server_port", "server.rmi.localport", "client.rmi.localport", "RMI SSL", "create-rmi-keystore", "firewall"] },
+        { id: "real", title: "A real run: two servers on one machine", emoji: "", group: "Lesson", keywords: ["real distributed run", "-R", "-G", "-X", "SERVER_PORT", "thread names"] },
+        { id: "modes", title: "How results come back: sender modes", emoji: "", group: "Lesson", keywords: ["mode", "StrippedBatch", "Standard", "Statistical", "Asynch", "num_sample_threshold", "time_threshold"] },
+        { id: "alt", title: "Pitfalls, and the simpler alternative", emoji: "", group: "Lesson", keywords: ["independent CLI runs", "merge results", "java.rmi.server.hostname", "pitfalls", "connection refused"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
