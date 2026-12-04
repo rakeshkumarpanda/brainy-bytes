@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web servers with axum · Rust</title>
+<meta name="description" content="Rust web, HTTP, axum, Router, route, handler, extractor, Path, Query, Json, State, StatusCode, 201, 404, 405, 422, TcpListener, axum::serve, tower oneshot, reqwest, actix-web, Pingora">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=apps">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=apps" target="_top">Rust</a><span>›</span><span>Real world Rust</span><span>›</span><span>Step 2: Services</span><span>›</span><span>Web</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Advanced</div>
+    <h1>Web servers with axum</h1>
+    <p class="lead">Understand HTTP, build a JSON API with axum using routes, extractors and shared state, return the right status codes, serve on a real port and call other APIs with reqwest.</p>
+    <div class="cv-chips"><span class="cv-chip">About 60 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-web" data-topic="cheatsheet" data-h="rs-web">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">How the web works, and why Rust</span></a></li><li><a href="#axum" data-l="axum"><span class="n">2</span><span class="t">Your first axum app</span></a></li><li><a href="#json" data-l="json"><span class="n">3</span><span class="t">A JSON API with shared state</span></a></li><li><a href="#serve" data-l="serve"><span class="n">4</span><span class="t">Serving for real, and calling other APIs</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>How the web works, and why Rust</h2>
+<div class="vt-talk" hidden>Every time an app loads your messages or a shop shows its products, a client sends an HTTP request to a server and gets a response back. The request says what it wants with a method like GET (read something) or POST (create something) and a path like /todos. The response carries a status code, like 200 for OK or 404 for not found, and a body, often JSON. A web server is a program that waits for requests and answers them, thousands at once.</div>
+<div class="scene"><div class="scene-h">Real world scenario: Cloudflare’s Pingora</div><p>Cloudflare sits in front of millions of websites. For years its main proxy was NGINX, written in C. In September 2022 the team wrote that they had replaced it with Pingora, their own proxy written in Rust on Tokio. It served over one trillion requests a day while using far less CPU and memory, and Rust’s safety meant whole classes of crash were gone. Discord, Dropbox, Figma and AWS also run Rust services.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Status</th><th>Meaning</th><th>When</th></tr></thead><tbody><tr><td>200 OK</td><td>It worked</td><td>A normal GET</td></tr><tr><td>201 Created</td><td>Something new was made</td><td>A successful POST</td></tr><tr><td>400 Bad Request</td><td>The request is broken</td><td>JSON that is not valid</td></tr><tr><td>404 Not Found</td><td>No such thing</td><td>Unknown path or id</td></tr><tr><td>405 Method Not Allowed</td><td>Right path, wrong method</td><td>POST where only GET exists</td></tr><tr><td>422 Unprocessable Entity</td><td>Valid JSON, wrong shape</td><td>A required field missing</td></tr><tr><td>500 Internal Server Error</td><td>The server failed</td><td>A bug or a crash</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="axum" data-l="axum" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Your first axum app</h2>
+<div class="vt-talk" hidden>axum is the most used Rust web framework, built by the Tokio team. You create a Router and attach routes: a path plus a method plus a handler. A handler is just an async function. Its arguments are extractors, which pull pieces out of the request, like Path for parts of the URL. Whatever it returns becomes the response. The example sends requests straight into the router without a network, the same way you would test it.</div>
+<div class="ga-setup"><b>Set it up: an axum project</b><ol><li><b>Create it</b> <code>cargo new shop-api</code> then <code>cd shop-api</code></li><li><b>Add crates</b> <code>cargo add axum tokio --features tokio/full</code> and <code>cargo add serde --features derive</code></li><li><b>For tests</b> <code>cargo add --dev tower --features util</code> and <code>cargo add --dev http-body-util</code></li><li><b>Run</b> <code>cargo run</code>, then open <code>http://localhost:3000</code> in a browser</li></ol></div>
+<div class="cv-code" data-k="hello"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-web/hello.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsaxum"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="json" data-l="json" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>A JSON API with shared state</h2>
+<div class="vt-talk" hidden>Real APIs read JSON, keep data, and answer with JSON. The Json extractor reads the request body into a struct with serde, and returning Json writes one. State gives every handler the same shared data, here an Arc of Mutex around a Vec, exactly the pattern from the shared state chapter. A handler that can fail returns a Result, and the error side becomes an error response.</div>
+<div class="cv-code" data-k="todos"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-web/todos.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>What happened to each request</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>The two POSTs read JSON into NewTodo, add a Todo with the next id, and answer 201 Created.</li><li>GET /todos returns the whole list as JSON with 200 OK.</li><li>GET /todos/9 finds nothing, so the handler returns Err and the client sees 404 with our message.</li><li>GET /todos/abc cannot turn abc into a u32, so axum answers 400 before our handler even runs.</li><li>A body without a title is valid JSON with the wrong shape: 422. A cut off body is not JSON at all: 400.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>In a real service the Vec would be a database, which is the next chapter. Hold a std Mutex only briefly and never across an .await.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="serve" data-l="serve" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Serving for real, and calling other APIs</h2>
+<div class="vt-talk" hidden>To serve real traffic, bind a TcpListener to an address and port, and hand it to axum serve. This example uses port 0 so the operating system picks any free port, then connects to itself with a tiny raw client so you can see the actual bytes of HTTP. In your own project you would bind to 0.0.0.0 port 3000 and open the browser.</div>
+<div class="cv-code" data-k="server" data-local="1"></div><div class="py-local"><b>Run this one on your own computer.</b> It opens a network socket on your machine. It finishes by itself after one request. The output above comes from a real run with rustc when this page was built.</div><div class="py-dlrow"><a class="py-dl" href="./files/rs-web/server.rs" download>Download this program (.rs)</a><span>Put it in <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>Calling another API with reqwest</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">use serde::Deserialize;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">#[derive(Deserialize, Debug)]</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">struct Ip {</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    origin: String,</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">#[tokio::main]</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">async fn main() -&gt; Result&lt;(), reqwest::Error&gt; {</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    let ip: Ip = reqwest::get(&quot;https://httpbin.org/ip&quot;).await?.json().await?;</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">    println!(&quot;my public address is {}&quot;, ip.origin);</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    Ok(())</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> serde reads the reply into a struct.</li><li><b>Line 9</b> reqwest::get sends a GET request. .json() parses the body with serde.</li><li><b>Line 10</b> This needs the internet, so run it on your own computer with cargo add reqwest --features json.</li></ol></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>axum</td><td>Web framework from the Tokio team</td><td>Most new projects</td></tr><tr><td>actix-web</td><td>Very fast, mature framework</td><td>High throughput services</td></tr><tr><td>reqwest</td><td>HTTP client</td><td>Calling other APIs</td></tr><tr><td>tower-http</td><td>Ready made middleware: CORS, compression, tracing, timeouts</td><td>Any axum app</td></tr><tr><td>tonic</td><td>gRPC services</td><td>Service to service calls</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A client sends a request with a method and path, the server answers with a status and a body.</p></div><div class="ld-p" data-ld="college" hidden><p>axum Router maps paths and methods to async handlers. Extractors (Path, Query, Json, State) read the request.</p></div><div class="ld-p" data-ld="masters" hidden><p>Return Result to send error codes. axum rejects bad input with 400 or 422 for you. Test with oneshot, no network needed.</p></div><div class="ld-p" data-ld="research" hidden><p>Add middleware with tower layers (timeouts, tracing, auth), graceful shutdown with serve(...).with_graceful_shutdown, and run it behind a reverse proxy with TLS.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>HTTP</b>: method plus path in, status plus body out.</li><li><b>axum</b>: Router, route, async handlers, extractors.</li><li><b>Json and State</b> read bodies and share data. Return Result for error codes.</li><li>axum answers <b>400, 404, 405 and 422</b> for bad requests before your code runs.</li><li>Serve with <b>TcpListener and axum::serve</b>. Call other APIs with <b>reqwest</b>.</li></ol><p class="rc-next"><b>Next:</b> Real world Rust 4.4: databases.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks without crates: match a route pattern, parse a query string, and pick the right status code.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-web/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-web/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-serde.html" data-topic="rs-serde"><small>Previous topic</small><b>serde</b></a><a class="next" href="./rs-db.html" data-topic="rs-db"><small>Next topic</small><b>Databases</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-web", "topic": "rs-web", "subject": "rust", "title": "Web servers with axum", "codes": {"hello": {"src": "use axum::{body::Body, extract::Path, http::Request, routing::get, Router};\nuse http_body_util::BodyExt;\nuse tower::ServiceExt;\n\nasync fn home() -> &'static str {\n    \"Welcome to the brainy shop\"\n}\n\nasync fn hello(Path(name): Path<String>) -> String {   // {name} from the URL\n    format!(\"Hello, {name}!\")\n}\n\nfn app() -> Router {\n    Router::new()\n        .route(\"/\", get(home))\n        .route(\"/hello/{name}\", get(hello))\n}\n\n// a helper that sends one request to the app without any network, the way axum's own tests do\nasync fn send(app: &Router, method: &str, uri: &str, body: &str) {\n    let req = Request::builder()\n        .method(method)\n        .uri(uri)\n        .header(\"content-type\", \"application/json\")\n        .body(Body::from(body.to_string()))\n        .unwrap();\n    let res = app.clone().oneshot(req).await.unwrap();\n    let status = res.status();\n    let bytes = res.into_body().collect().await.unwrap().to_bytes();\n    println!(\"{method} {uri} -> {status} {}\", String::from_utf8_lossy(&bytes));\n}\n\n#[tokio::main]\nasync fn main() {\n    let app = app();\n    send(&app, \"GET\", \"/\", \"\").await;\n    send(&app, \"GET\", \"/hello/Asha\", \"\").await;\n    send(&app, \"GET\", \"/nothing-here\", \"\").await;\n    send(&app, \"POST\", \"/\", \"\").await;\n}", "stdin": "", "out": "GET / -> 200 OK Welcome to the brainy shop\nGET /hello/Asha -> 200 OK Hello, Asha!\nGET /nothing-here -> 404 Not Found \nPOST / -> 405 Method Not Allowed "}, "todos": {"src": "use std::sync::{Arc, Mutex};\nuse axum::{body::Body, extract::{Path, State}, http::{Request, StatusCode}, routing::get, Json, Router};\nuse http_body_util::BodyExt;\nuse serde::{Deserialize, Serialize};\nuse tower::ServiceExt;\n\n#[derive(Serialize, Clone)]\nstruct Todo { id: u32, title: String, done: bool }\n\n#[derive(Deserialize)]\nstruct NewTodo { title: String }\n\ntype Db = Arc<Mutex<Vec<Todo>>>;                  // shared by every request\n\nasync fn list(State(db): State<Db>) -> Json<Vec<Todo>> {\n    Json(db.lock().unwrap().clone())\n}\n\nasync fn create(State(db): State<Db>, Json(new): Json<NewTodo>) -> (StatusCode, Json<Todo>) {\n    let mut todos = db.lock().unwrap();\n    let todo = Todo { id: todos.len() as u32 + 1, title: new.title, done: false };\n    todos.push(todo.clone());\n    (StatusCode::CREATED, Json(todo))\n}\n\nasync fn one(State(db): State<Db>, Path(id): Path<u32>) -> Result<Json<Todo>, (StatusCode, String)> {\n    db.lock().unwrap().iter().find(|t| t.id == id).cloned().map(Json)\n        .ok_or((StatusCode::NOT_FOUND, format!(\"no todo with id {id}\")))\n}\n\nfn app() -> Router {\n    let db: Db = Arc::new(Mutex::new(Vec::new()));\n    Router::new()\n        .route(\"/todos\", get(list).post(create))\n        .route(\"/todos/{id}\", get(one))\n        .with_state(db)\n}\n\n// a helper that sends one request to the app without any network, the way axum's own tests do\nasync fn send(app: &Router, method: &str, uri: &str, body: &str) {\n    let req = Request::builder()\n        .method(method)\n        .uri(uri)\n        .header(\"content-type\", \"application/json\")\n        .body(Body::from(body.to_string()))\n        .unwrap();\n    let res = app.clone().oneshot(req).await.unwrap();\n    let status = res.status();\n    let bytes = res.into_body().collect().await.unwrap().to_bytes();\n    println!(\"{method} {uri} -> {status} {}\", String::from_utf8_lossy(&bytes));\n}\n\n#[tokio::main]\nasync fn main() {\n    let app = app();\n    send(&app, \"POST\", \"/todos\", r#\"{\"title\": \"learn axum\"}\"#).await;\n    send(&app, \"POST\", \"/todos\", r#\"{\"title\": \"drink water\"}\"#).await;\n    send(&app, \"GET\", \"/todos\", \"\").await;\n    send(&app, \"GET\", \"/todos/2\", \"\").await;\n    send(&app, \"GET\", \"/todos/9\", \"\").await;\n    send(&app, \"GET\", \"/todos/abc\", \"\").await;\n    send(&app, \"POST\", \"/todos\", r#\"{\"name\": \"oops\"}\"#).await;\n    send(&app, \"POST\", \"/todos\", r#\"{\"title\": \"#).await;\n}", "stdin": "", "out": "POST /todos -> 201 Created {\"id\":1,\"title\":\"learn axum\",\"done\":false}\nPOST /todos -> 201 Created {\"id\":2,\"title\":\"drink water\",\"done\":false}\nGET /todos -> 200 OK [{\"id\":1,\"title\":\"learn axum\",\"done\":false},{\"id\":2,\"title\":\"drink water\",\"done\":false}]\nGET /todos/2 -> 200 OK {\"id\":2,\"title\":\"drink water\",\"done\":false}\nGET /todos/9 -> 404 Not Found no todo with id 9\nGET /todos/abc -> 400 Bad Request Invalid URL: Cannot parse `abc` to a `u32`\nPOST /todos -> 422 Unprocessable Entity Failed to deserialize the JSON body into the target type: missing field `title` at line 1 column 16\nPOST /todos -> 400 Bad Request Failed to parse the request body as JSON: title: EOF while parsing a value at line 1 column 10"}, "server": {"src": "use axum::{routing::get, Router};\nuse tokio::io::{AsyncReadExt, AsyncWriteExt};\nuse tokio::net::{TcpListener, TcpStream};\n\n#[tokio::main]\nasync fn main() {\n    let app = Router::new().route(\"/\", get(|| async { \"Hello from a real socket\" }));\n    let listener = TcpListener::bind(\"127.0.0.1:0\").await.unwrap();   // port 0: any free port\n    let addr = listener.local_addr().unwrap();\n    println!(\"listening on 127.0.0.1 (a free port was picked)\");\n    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });\n\n    // a tiny client: write a raw HTTP request and read the answer\n    let mut stream = TcpStream::connect(addr).await.unwrap();\n    stream.write_all(b\"GET / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\").await.unwrap();\n    let mut reply = String::new();\n    stream.read_to_string(&mut reply).await.unwrap();\n    println!(\"status line: {}\", reply.lines().next().unwrap());\n    println!(\"body: {}\", reply.split(\"\\r\\n\\r\\n\").nth(1).unwrap());\n}", "stdin": "", "out": "listening on 127.0.0.1 (a free port was picked)\nstatus line: HTTP/1.1 200 OK\nbody: Hello from a real socket"}}, "quiz": [{"lv": "e", "q": "Which HTTP method is used to read data?", "o": ["POST", "GET", "DELETE", "PUT"], "a": 1, "hint": "GET.", "why": "POST creates."}, {"lv": "e", "q": "What does status 404 mean?", "o": ["OK", "Not found", "Server error", "Created"], "a": 1, "hint": "Not found.", "why": "Unknown path or id."}, {"lv": "e", "q": "What is a handler in axum?", "o": ["A database", "An async function that answers a request", "A port", "A crate"], "a": 1, "hint": "Async fn.", "why": "Attached with route."}, {"lv": "m", "q": "Which extractor reads {id} from /todos/{id}?", "o": ["Json", "Path", "State", "Query"], "a": 1, "hint": "Path.", "why": "Query reads ?a=1."}, {"lv": "m", "q": "What status should a successful POST that creates something return?", "o": ["200", "201", "204", "302"], "a": 1, "hint": "201 Created.", "why": "Return (StatusCode::CREATED, Json(x))."}, {"lv": "m", "q": "POST to a path that only has GET. What does axum answer?", "o": ["404", "405", "500", "200"], "a": 1, "hint": "Method not allowed.", "why": "The path exists, the method does not."}, {"lv": "m", "q": "How do handlers share one list of todos?", "o": ["Global variables", "State with an Arc<Mutex<...>>", "Cookies", "They cannot"], "a": 1, "hint": "State.", "why": "with_state(db)."}, {"lv": "h", "q": "Valid JSON but a required field is missing. Which status does axum’s Json extractor give?", "o": ["400", "404", "422", "500"], "a": 2, "hint": "Unprocessable.", "why": "400 is for JSON that does not parse."}, {"lv": "h", "q": "How can you test routes without opening a port?", "o": ["You cannot", "Call the Router with tower::ServiceExt::oneshot", "Use println!", "Use curl"], "a": 1, "hint": "oneshot.", "why": "Fast and reliable tests."}, {"lv": "h", "q": "Which crate is the usual HTTP client?", "o": ["axum", "reqwest", "serde", "clap"], "a": 1, "hint": "reqwest.", "why": "With the json feature."}, {"lv": "x", "q": "Which server did Cloudflare replace with its Rust proxy Pingora?", "o": ["Apache", "NGINX", "IIS", "Caddy"], "a": 1, "hint": "NGINX.", "why": "Written up in September 2022."}], "calc": [{"lv": "e", "q": "Two todos were created. What id does the next one get?", "ans": "3", "hint": "len + 1.", "steps": ["There are 2.", "2 + 1.", "<span class=\"eq\">3<\/span>"]}, {"lv": "e", "q": "In the todos example, how many requests got a 4xx status?", "ans": "4", "hint": "Count 400, 404 and 422.", "steps": ["/todos/9 is 404.", "/todos/abc 400, missing title 422, cut off body 400.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "A server answers each request in 2 ms on one core and has 8 cores. Best case requests per second?", "ans": "4000", "hint": "500 per core.", "steps": ["1000 ms / 2 ms = 500.", "500 × 8.", "<span class=\"eq\">4000<\/span>"]}, {"lv": "m", "q": "Ports go from 0 to 65535. How many port numbers is that?", "ans": "65536", "hint": "16 bits.", "steps": ["2 to the power 16.", "Port 0 means pick any.", "<span class=\"eq\">65536<\/span>"]}, {"lv": "h", "q": "One trillion requests a day is about how many per second? Round to the nearest million. (86400 seconds a day)", "ans": "12", "hint": "Divide.", "steps": ["10 to the 12 / 86400.", "About 11.57 million, rounds to 12.", "<span class=\"eq\">about 12 million per second<\/span>"]}, {"lv": "h", "q": "A page makes 3 API calls of 120, 80 and 200 ms. How many ms if they run with join instead of one by one?", "ans": "200", "hint": "The longest.", "steps": ["One by one is 400.", "Together, the slowest decides.", "<span class=\"eq\">200 ms<\/span>"]}], "assign": [{"id": "route", "lv": "e", "title": "Match a route", "task": "<p>Write <code>matches(pattern: &amp;str, path: &amp;str) -&gt; Option&lt;Vec&lt;String&gt;&gt;<\/code>. Split both on <code>/<\/code>. Parts like <code>{id}<\/code> match any one part and are captured. Other parts must be equal. Return the captured values, or None if it does not match.<\/p>", "starter": "fn matches(pattern: &str, path: &str) -> Option<Vec<String>> {\n    todo!()\n}\n", "tests": [{"call": "matches(\"/todos/{id}\", \"/todos/42\")", "want": "Some([\"42\"])"}, {"call": "matches(\"/todos/{id}\", \"/users/42\")", "want": "None"}, {"call": "matches(\"/a/{x}/b/{y}\", \"/a/1/b/2\")", "want": "Some([\"1\", \"2\"])"}, {"call": "matches(\"/todos\", \"/todos/1\")", "want": "None"}], "solution": "fn matches(pattern: &str, path: &str) -> Option<Vec<String>> {\n    let p: Vec<&str> = pattern.split('/').collect();\n    let q: Vec<&str> = path.split('/').collect();\n    if p.len() != q.len() {\n        return None;\n    }\n    let mut caps = Vec::new();\n    for (a, b) in p.iter().zip(&q) {\n        if a.starts_with('{') && a.ends_with('}') {\n            caps.push(b.to_string());\n        } else if a != b {\n            return None;\n        }\n    }\n    Some(caps)\n}\n", "hint": "Split both, compare lengths, then zip the parts.", "why": "<p>Real routers like axum’s matchit build a tree of routes so finding a match stays fast with thousands of routes.<\/p>"}, {"id": "query", "lv": "m", "title": "Parse a query string", "task": "<p>Write <code>parse_query(q: &amp;str) -&gt; Vec&lt;(String, String)&gt;<\/code> for text like <code>page=2&amp;sort=new<\/code>. Split on &amp; then on the first =. A key with no = gets an empty value. Replace + with a space in values. Skip empty pieces.<\/p>", "starter": "fn parse_query(q: &str) -> Vec<(String, String)> {\n    todo!()\n}\n", "tests": [{"call": "parse_query(\"page=2&sort=new\")", "want": "[(\"page\", \"2\"), (\"sort\", \"new\")]"}, {"call": "parse_query(\"q=rust+web&debug\")", "want": "[(\"q\", \"rust web\"), (\"debug\", \"\")]"}, {"call": "parse_query(\"\")", "want": "[]"}], "solution": "fn parse_query(q: &str) -> Vec<(String, String)> {\n    q.split('&')\n        .filter(|p| !p.is_empty())\n        .map(|p| match p.split_once('=') {\n            Some((k, v)) => (k.to_string(), v.replace('+', \" \")),\n            None => (p.to_string(), String::new()),\n        })\n        .collect()\n}\n", "hint": "split on &amp;, filter empty, split_once on =, and replace + in the value.", "why": "<p>In axum the Query extractor does this with serde, including percent decoding like %20.<\/p>"}, {"id": "status", "lv": "h", "title": "Pick the status code", "task": "<p>Write <code>status(method: &amp;str, path_known: bool, method_allowed: bool, body_ok: Option&lt;bool&gt;, created: bool) -&gt; u16<\/code>. Rules in order: unknown path gives 404, wrong method gives 405, body_ok Some(false) gives 422, otherwise a POST that created something gives 201, everything else 200.<\/p>", "starter": "fn status(method: &str, path_known: bool, method_allowed: bool, body_ok: Option<bool>, created: bool) -> u16 {\n    todo!()\n}\n", "tests": [{"call": "status(\"GET\", false, true, None, false)", "want": "404"}, {"call": "status(\"POST\", true, false, None, false)", "want": "405"}, {"call": "status(\"POST\", true, true, Some(false), false)", "want": "422"}, {"call": "status(\"POST\", true, true, Some(true), true)", "want": "201"}, {"call": "status(\"GET\", true, true, None, false)", "want": "200"}], "solution": "fn status(method: &str, path_known: bool, method_allowed: bool, body_ok: Option<bool>, created: bool) -> u16 {\n    match (path_known, method_allowed, body_ok) {\n        (false, _, _) => 404,\n        (_, false, _) => 405,\n        (_, _, Some(false)) => 422,\n        _ if method == \"POST\" && created => 201,\n        _ => 200,\n    }\n}\n", "hint": "One match on a tuple, with the rules in order and a guard for 201.", "why": "<p>The order matters: a match arm list reads exactly like the rules, top to bottom.<\/p>"}], "must": [["HTTP", "Method and path in, status and body out. GET reads, POST creates."], ["axum", "Router::new().route(path, get(handler)). Handlers are async functions."], ["Extractors", "Path, Query, Json and State pull data out of the request."], ["Errors", "Return Result with (StatusCode, String). axum gives 400, 404, 405 and 422 automatically."], ["Serve and test", "TcpListener plus axum::serve for real, oneshot for tests. reqwest for calling APIs."]], "summary": "<p>An axum app is a Router of async handlers. Extractors read the request, return values become responses, and bad input gets the right error code automatically.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"hello": {"steps": [], "tail": "", "err": null, "cut": false}, "todos": {"steps": [], "tail": "", "err": null, "cut": false}, "server": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

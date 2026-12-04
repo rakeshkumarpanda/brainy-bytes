@@ -78,7 +78,7 @@ window.CATALOG = {
       categories: [
         { id: 'languages', title: 'Programming Languages', icon: 'code', color: '#3b5bdb',
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
-          subjects: ['python', 'java', 'javascript', 'golang'] },
+          subjects: ['python', 'java', 'javascript', 'golang', 'rust'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
           blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG, security testing, and performance testing with JMeter and k6.',
           subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing', 'k6'],
@@ -539,6 +539,31 @@ window.CATALOG = {
           intro: 'Understand how Go really runs your code, make it fast, design it the Go way, keep it secure, and prepare for Go interviews.' }
       ],
       modules: goFoundModules().concat(goDataModules(), goConcModules(), goStdModules(), goWebModules(), goProModules(), sheetModule('golang'), iqModule('golang'))
+    },
+    {
+      id: 'rust',
+      title: 'Rust',
+      emoji: '🦀',
+      color: '#ce422b',
+      layout: 'path',
+      blurb: 'Complete Rust in six sections: install and first programs, ownership and borrowing, traits, generics and lifetimes, smart pointers, threads and async with Tokio, real projects (command line tools, serde, web APIs with Axum, databases, WebAssembly) and pro level performance, design and careers.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real events (from the 2015 release of Rust 1.0 to Rust in the Linux kernel, Android and the cloud), and then goes all the way to the level a professional Rust engineer needs. Every program was compiled and run with rustc 1.100.1 (edition 2024) when the page was built, and the real output, or the real compiler error for programs that fail on purpose, is shown under it. Press Run line by line to replay a real debugger recording of the program, step by step, with every variable. Press Edit and run to change any program and run it on the official Rust Playground. Step by step animations start empty, take your own input and can be read aloud. Each chapter has worked problems, quizzes from easy to expert, assignments checked by real tests and a summary. The syllabus follows The Rust Programming Language book, Rust by Example, the Async book, Comprehensive Rust and what Rust job posts ask for.',
+      tags: ['rustup and Cargo', 'Ownership', 'Borrowing', 'Lifetimes', 'Traits', 'Generics', 'Iterators', 'Error handling', 'Smart pointers', 'Concurrency', 'Async and Tokio', 'Unsafe and FFI', 'Macros', 'serde', 'Axum', 'WebAssembly', 'Performance'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What Rust is and why companies use it, installing rustup and Cargo on Windows, macOS and Linux, variables and mutability, types, functions and control flow.',
+          intro: 'Start here. Install Rust on your own computer, write and run your first Cargo project, and learn the building blocks every Rust program uses.' },
+        { id: 'own', title: 'Ownership and data', blurb: 'Ownership and moves, borrowing, references and slices, structs and methods, enums, Option and match, Vec, String and HashMap, and error handling with Result and the ? operator.',
+          intro: 'The heart of Rust. Learn the three ownership rules and the borrowing rules that let Rust be memory safe without a garbage collector, then model real data with structs and enums and handle errors the Rust way.' },
+        { id: 'abs', title: 'Building abstractions', blurb: 'Packages, crates and modules, generics, traits, lifetimes, closures, iterators, testing and pattern matching.',
+          intro: 'Write code that scales. Organise a project into modules and crates, write generic code with traits, understand lifetimes, use closures and iterators like a pro and test everything with cargo test.' },
+        { id: 'sys', title: 'Memory and concurrency', blurb: 'Box, Rc, RefCell and Weak, threads and channels, Arc, Mutex and atomics, async and await with Tokio, unsafe Rust and FFI, and macros.',
+          intro: 'Go low level and parallel. Choose the right smart pointer, share data between threads without data races, write async code with Tokio, and learn when and how to use unsafe and macros.' },
+        { id: 'apps', title: 'Real world Rust', blurb: 'Command line tools with clap, files and serde, web APIs with Axum and reqwest, databases with SQLx, WebAssembly and the Cargo toolchain (clippy, rustfmt, workspaces, features, publishing).',
+          intro: 'Build what companies build. Each chapter makes a small real project and shows the crates and tools Rust teams use every day.' },
+        { id: 'pro', title: 'Pro level and careers', blurb: 'Performance and profiling, idiomatic design patterns, no_std and embedded Rust, what is new up to Rust 1.100, and careers with revision.',
+          intro: 'Polish your Rust. Measure and speed up code, design APIs the Rust way, run Rust without an operating system, catch up with the newest releases and prepare for interviews.' }
+      ],
+      modules: rsFoundModules().concat(rsOwnModules(), rsAbsModules(), rsSysModules(), rsAppsModules(), rsProModules(), sheetModule('rust'), iqModule('rust'))
     },
     {
       id: 'ml-maths',
@@ -1649,6 +1674,7 @@ function sheetModule(sid) {
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
+    'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
@@ -1726,6 +1752,7 @@ function iqModule(sid) {
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
+    'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
@@ -15934,3 +15961,718 @@ function jmProModules() {
   ];
 }
 /* ===== end of jm-pro-build ===== */
+
+/* ===== rs-found-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsFoundModules() {
+  return [
+    { id: "rs-f1", title: "Meet Rust", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What Rust is, why it exists, and installing it.", topics: [
+      { id: "rs-intro", title: "What Rust is and why people love it", emoji: "1.1", page: "content/rust/rs-intro.html",
+        summary: "What Rust is, the memory bugs it prevents, and who uses it.",
+        keywords: ["Rust", "memory safety", "ownership", "Option", "zero cost"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What Rust is", emoji: "", group: "Lesson", keywords: ["what is Rust", "history", "Mozilla", "Rust Foundation", "Rust 1.0"] },
+        { id: "why", title: "Why memory safety matters", emoji: "", group: "Lesson", keywords: ["memory safety", "use after free", "buffer overflow", "data race", "Android", "CVE"] },
+        { id: "nonull", title: "No null, no garbage collector", emoji: "", group: "Lesson", keywords: ["Option", "null", "garbage collector", "Discord", "drop"] },
+        { id: "who", title: "Who uses Rust", emoji: "", group: "Lesson", keywords: ["AWS Firecracker", "Cloudflare Pingora", "Linux kernel", "Android", "Stack Overflow survey"] },
+        { id: "fast", title: "Fast like C, friendly like a modern language", emoji: "", group: "Lesson", keywords: ["zero cost abstractions", "Cargo", "crates.io", "iterators", "fearless concurrency"] },
+        { id: "howto", title: "How to learn Rust well", emoji: "", group: "Lesson", keywords: ["learning path", "Rust book", "compiler errors", "borrow checker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-setup", title: "Install Rust and your first Cargo project", emoji: "1.2", page: "content/rust/rs-setup.html",
+        summary: "Install Rust on any computer, set up an editor and learn the Cargo commands.",
+        keywords: ["rustup", "cargo", "install", "Cargo.toml", "editor"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "tools", title: "The three tools: rustup, rustc and cargo", emoji: "", group: "Lesson", keywords: ["rustup", "rustc", "cargo", "toolchain"] },
+        { id: "install", title: "Install Rust on your computer", emoji: "", group: "Lesson", keywords: ["install", "rustup", "Windows", "macOS", "Linux", "MSVC", "build-essential", "PATH"] },
+        { id: "editor", title: "An editor that understands Rust", emoji: "", group: "Lesson", keywords: ["VS Code", "rust-analyzer", "RustRover", "Zed", "Playground"] },
+        { id: "cargo", title: "Your first Cargo project", emoji: "", group: "Lesson", keywords: ["cargo new", "cargo run", "Cargo.toml", "Cargo.lock", "edition 2024", "target"] },
+        { id: "commands", title: "Cargo commands you use every day", emoji: "", group: "Lesson", keywords: ["cargo check", "cargo build", "release", "cargo test", "cargo fmt", "cargo clippy", "cargo add"] },
+        { id: "game", title: "A first real program: a guessing game", emoji: "", group: "Lesson", keywords: ["guessing game", "read_line", "parse", "match", "loop", "stdin"] },
+        { id: "channels", title: "Toolchains, editions and the Playground", emoji: "", group: "Lesson", keywords: ["stable", "beta", "nightly", "edition", "rust-toolchain.toml", "rustup doc"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-f2", title: "Values and types", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Variables, mutability, shadowing, and every basic data type.", topics: [
+      { id: "rs-vars", title: "Variables, mutability and shadowing", emoji: "2.1", page: "content/rust/rs-vars.html",
+        summary: "let, mut, shadowing, const and static, with the real compiler errors.",
+        keywords: ["let", "mut", "shadowing", "const", "static"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "let", title: "let makes a variable", emoji: "", group: "Lesson", keywords: ["let", "immutable", "E0384", "variable"] },
+        { id: "mut", title: "mut lets a value change", emoji: "", group: "Lesson", keywords: ["mut", "mutable", "compound assignment", "+="] },
+        { id: "shadow", title: "Shadowing: reuse a name for a new value", emoji: "", group: "Lesson", keywords: ["shadowing", "scope", "block", "type change"] },
+        { id: "const", title: "Constants and statics", emoji: "", group: "Lesson", keywords: ["const", "static", "naming", "snake_case", "compile time"] },
+        { id: "more", title: "Unpacking, unused names and inference", emoji: "", group: "Lesson", keywords: ["tuple unpacking", "underscore", "unused variable", "type inference", "i32 default"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-types", title: "Data types: numbers, chars, tuples and arrays", emoji: "2.2", page: "content/rust/rs-types.html",
+        summary: "Integers and overflow, floats, chars, tuples, arrays and conversions.",
+        keywords: ["integer", "overflow", "float", "char", "tuple", "array", "cast"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "scalar", title: "Every value has a type", emoji: "", group: "Lesson", keywords: ["types", "scalar", "static typing", "compound"] },
+        { id: "ints", title: "Integers", emoji: "", group: "Lesson", keywords: ["integer", "i32", "u8", "usize", "isize", "literal", "hex", "binary"] },
+        { id: "overflow", title: "When a number does not fit: overflow", emoji: "", group: "Lesson", keywords: ["overflow", "checked_add", "wrapping_add", "saturating_add", "panic", "Ariane 5"] },
+        { id: "floats", title: "Floating point numbers and maths", emoji: "", group: "Lesson", keywords: ["f64", "f32", "float", "division", "remainder", "precision"] },
+        { id: "chars", title: "bool and char", emoji: "", group: "Lesson", keywords: ["bool", "char", "Unicode", "emoji", "4 bytes"] },
+        { id: "compound", title: "Tuples and arrays", emoji: "", group: "Lesson", keywords: ["tuple", "array", "unit", "index", "destructuring"] },
+        { id: "cast", title: "Converting between types", emoji: "", group: "Lesson", keywords: ["as", "try_from", "From", "into", "cast", "conversion"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-f3", title: "Functions and flow", emoji: "3", step: 3, part: "found", level: "Beginner", blurb: "Functions, expressions, decisions and loops.", topics: [
+      { id: "rs-funcs", title: "Functions, statements and expressions", emoji: "3.1", page: "content/rust/rs-funcs.html",
+        summary: "Functions, the expression rule, return, formatting and comments.",
+        keywords: ["fn", "expression", "statement", "return", "println", "format"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "fn", title: "Writing functions", emoji: "", group: "Lesson", keywords: ["fn", "function", "parameter", "return type", "snake_case"] },
+        { id: "expr", title: "Statements and expressions", emoji: "", group: "Lesson", keywords: ["statement", "expression", "semicolon", "block", "E0308", "unit"] },
+        { id: "return", title: "return, early exits and returning several values", emoji: "", group: "Lesson", keywords: ["return", "early return", "tuple return", "never type"] },
+        { id: "print", title: "Printing and formatting", emoji: "", group: "Lesson", keywords: ["println!", "format!", "eprintln!", "Debug", "Display", "formatting"] },
+        { id: "comments", title: "Comments and documentation", emoji: "", group: "Lesson", keywords: ["comments", "doc comments", "cargo doc", "recursion", "stack frame"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-control", title: "Control flow: if, match and loops", emoji: "3.2", page: "content/rust/rs-control.html",
+        summary: "if, match, loop, while, for, labels, let else and if let chains.",
+        keywords: ["if", "match", "loop", "while", "for", "range"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "if", title: "if, else if and else", emoji: "", group: "Lesson", keywords: ["if", "else if", "condition", "bool", "E0308"] },
+        { id: "match", title: "match: choose by pattern", emoji: "", group: "Lesson", keywords: ["match", "pattern", "range pattern", "guard", "exhaustive", "E0004"] },
+        { id: "loop", title: "loop, break with a value, and labels", emoji: "", group: "Lesson", keywords: ["loop", "break", "continue", "loop label", "break value"] },
+        { id: "while", title: "while and for", emoji: "", group: "Lesson", keywords: ["while", "for", "range", "rev", "step_by", "enumerate"] },
+        { id: "letelse", title: "let else and if let chains", emoji: "", group: "Lesson", keywords: ["let else", "if let", "if let chains", "Rust 2024"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-found-build ===== */
+
+/* ===== rs-own-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsOwnModules() {
+  return [
+    { id: "rs-o1", title: "Ownership and borrowing", emoji: "1", step: 1, part: "own", level: "Beginner", blurb: "The rules that make Rust memory safe without a garbage collector.", topics: [
+      { id: "rs-ownership", title: "Ownership: the heart of Rust", emoji: "1.1", page: "content/rust/rs-ownership.html",
+        summary: "The three ownership rules, moves, clone, Copy and Drop.",
+        keywords: ["ownership", "move", "clone", "Copy", "drop", "heap"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Stack, heap and why ownership exists", emoji: "", group: "Lesson", keywords: ["stack", "heap", "pointer", "String", "capacity", "memory"] },
+        { id: "rules", title: "The three ownership rules", emoji: "", group: "Lesson", keywords: ["ownership rules", "owner", "scope", "drop", "RAII"] },
+        { id: "move", title: "Move: one owner at a time", emoji: "", group: "Lesson", keywords: ["move", "E0382", "double free", "shallow copy", "for loop move"] },
+        { id: "clone", title: "clone and Copy", emoji: "", group: "Lesson", keywords: ["clone", "deep copy", "Copy trait", "stack only data"] },
+        { id: "funcs", title: "Ownership and functions", emoji: "", group: "Lesson", keywords: ["ownership and functions", "return value", "move into function"] },
+        { id: "drop", title: "drop and the order of cleanup", emoji: "", group: "Lesson", keywords: ["Drop trait", "drop order", "RAII", "mem::drop", "destructor"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-borrow", title: "References, borrowing and slices", emoji: "1.2", page: "content/rust/rs-borrow.html",
+        summary: "References, the borrowing rule, dangling references and slices.",
+        keywords: ["borrow", "reference", "&mut", "slice", "&str", "NLL"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "refs", title: "References: borrowing instead of owning", emoji: "", group: "Lesson", keywords: ["reference", "borrowing", "&", "pointer", "calculate_length"] },
+        { id: "mutref", title: "Mutable references", emoji: "", group: "Lesson", keywords: ["mutable reference", "&mut", "E0596"] },
+        { id: "rule", title: "One writer or many readers", emoji: "", group: "Lesson", keywords: ["borrow rules", "E0499", "E0502", "data race", "NLL", "non lexical lifetimes"] },
+        { id: "dangle", title: "No dangling references", emoji: "", group: "Lesson", keywords: ["dangling reference", "E0106", "missing lifetime specifier"] },
+        { id: "slices", title: "String slices: &str", emoji: "", group: "Lesson", keywords: ["slice", "&str", "string slice", "range", "first_word", "string literal"] },
+        { id: "utf8", title: "Slices and UTF-8", emoji: "", group: "Lesson", keywords: ["UTF-8", "char boundary", "bytes", "chars", "panic", "is_char_boundary"] },
+        { id: "arr", title: "Array and Vec slices", emoji: "", group: "Lesson", keywords: ["array slice", "&[T]", "Vec slice", "fat pointer", "deref coercion"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-o2", title: "Data types of your own", emoji: "2", step: 2, part: "own", level: "Beginner", blurb: "Structs, enums and pattern matching to model real data.", topics: [
+      { id: "rs-structs", title: "Structs and methods", emoji: "1.3", page: "content/rust/rs-structs.html",
+        summary: "Structs, tuple structs, Debug, methods and associated functions.",
+        keywords: ["struct", "impl", "method", "Self", "Debug", "newtype"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "define", title: "Defining and making a struct", emoji: "", group: "Lesson", keywords: ["struct", "field", "field init shorthand", "struct update syntax", "instance"] },
+        { id: "kinds", title: "Tuple structs and unit structs", emoji: "", group: "Lesson", keywords: ["tuple struct", "unit struct", "newtype", "destructure"] },
+        { id: "debug", title: "Printing structs: Debug and dbg!", emoji: "", group: "Lesson", keywords: ["derive Debug", "{:?}", "{:#?}", "dbg!", "Display"] },
+        { id: "methods", title: "Methods with impl", emoji: "", group: "Lesson", keywords: ["method", "impl", "&self", "&mut self", "self", "automatic referencing"] },
+        { id: "assoc", title: "Associated functions and Self", emoji: "", group: "Lesson", keywords: ["associated function", "Self", "new", "constructor", "::"] },
+        { id: "layout", title: "How a struct is laid out in memory", emoji: "", group: "Lesson", keywords: ["memory layout", "alignment", "padding", "repr(C)", "size_of"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-enums", title: "Enums, Option and match", emoji: "1.4", page: "content/rust/rs-enums.html",
+        summary: "Enums, Option, match, patterns, if let and let else.",
+        keywords: ["enum", "Option", "match", "pattern", "if let", "let else"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "enum", title: "Enums: one of several kinds", emoji: "", group: "Lesson", keywords: ["enum", "variant", "IpAddr", "Message", "sum type", "algebraic data type"] },
+        { id: "option", title: "Option: no more null", emoji: "", group: "Lesson", keywords: ["Option", "Some", "None", "null", "billion dollar mistake", "E0277"] },
+        { id: "match", title: "match: the control flow for enums", emoji: "", group: "Lesson", keywords: ["match", "pattern", "arm", "exhaustive", "E0004", "binding"] },
+        { id: "patterns", title: "More patterns: |, ranges, guards and _", emoji: "", group: "Lesson", keywords: ["or pattern", "range pattern", "match guard", "wildcard", "_", "catch all"] },
+        { id: "iflet", title: "if let, let else and matches!", emoji: "", group: "Lesson", keywords: ["if let", "let else", "matches!", "early return"] },
+        { id: "mem", title: "How enums sit in memory", emoji: "", group: "Lesson", keywords: ["enum size", "tag", "discriminant", "niche optimisation", "size_of"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-o3", title: "Collections and errors", emoji: "3", step: 3, part: "own", level: "Beginner", blurb: "Lists, text, maps, and handling things that go wrong.", topics: [
+      { id: "rs-collections", title: "Collections: Vec, String and HashMap", emoji: "1.5", page: "content/rust/rs-collections.html",
+        summary: "Vec, String, HashMap and the other standard collections.",
+        keywords: ["Vec", "String", "HashMap", "capacity", "entry", "collections"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "vec", title: "Vec: a growable list", emoji: "", group: "Lesson", keywords: ["Vec", "vec!", "push", "pop", "get", "index out of bounds"] },
+        { id: "grow", title: "len, capacity and growth", emoji: "", group: "Lesson", keywords: ["capacity", "len", "with_capacity", "reserve", "amortized", "reallocation"] },
+        { id: "enumvec", title: "Different kinds of item in one Vec", emoji: "", group: "Lesson", keywords: ["Vec of enum", "heterogeneous", "spreadsheet"] },
+        { id: "string", title: "String: growable UTF-8 text", emoji: "", group: "Lesson", keywords: ["String", "push_str", "+ operator", "format!", "UTF-8", "chars", "bytes", "grapheme"] },
+        { id: "map", title: "HashMap: keys and values", emoji: "", group: "Lesson", keywords: ["HashMap", "insert", "get", "entry", "or_insert", "word count", "SipHash", "HashDoS"] },
+        { id: "others", title: "Other collections", emoji: "", group: "Lesson", keywords: ["VecDeque", "HashSet", "BTreeMap", "BinaryHeap", "collections"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-errors", title: "Error handling: panic and Result", emoji: "1.6", page: "content/rust/rs-errors.html",
+        summary: "panic, Result, unwrap, the ? operator and custom errors.",
+        keywords: ["Result", "panic", "?", "unwrap", "thiserror", "anyhow"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "kinds", title: "Two kinds of error", emoji: "", group: "Lesson", keywords: ["panic!", "unrecoverable", "recoverable", "RUST_BACKTRACE", "unwinding", "abort"] },
+        { id: "result", title: "Result: Ok or Err", emoji: "", group: "Lesson", keywords: ["Result", "Ok", "Err", "ErrorKind", "File::open", "parse"] },
+        { id: "unwrap", title: "unwrap, expect and safe defaults", emoji: "", group: "Lesson", keywords: ["unwrap", "expect", "unwrap_or", "unwrap_or_else", "Cloudflare outage"] },
+        { id: "question", title: "The ? operator", emoji: "", group: "Lesson", keywords: ["? operator", "question mark", "propagate errors", "early return", "From"] },
+        { id: "mainres", title: "main can return Result", emoji: "", group: "Lesson", keywords: ["main Result", "Box<dyn Error>", "exit code", "Termination"] },
+        { id: "custom", title: "Your own error types", emoji: "", group: "Lesson", keywords: ["custom error", "Display", "Error trait", "thiserror", "anyhow", "context"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-own-build ===== */
+
+/* ===== rs-abs-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsAbsModules() {
+  return [
+    { id: "rs-a1", title: "Organising code", emoji: "1", step: 1, part: "abs", level: "Intermediate", blurb: "Modules, generics and traits: write code once and reuse it.", topics: [
+      { id: "rs-modules", title: "Packages, crates and modules", emoji: "2.1", page: "content/rust/rs-modules.html",
+        summary: "Packages, crates, modules, paths, pub, use and module files.",
+        keywords: ["module", "crate", "pub", "use", "Cargo", "path"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "crates", title: "Packages, crates and Cargo", emoji: "", group: "Lesson", keywords: ["package", "crate", "binary crate", "library crate", "crate root", "Cargo.toml", "cargo add", "Cargo.lock"] },
+        { id: "mods", title: "Modules and paths", emoji: "", group: "Lesson", keywords: ["module", "mod", "path", "crate::", "super", "self", "module tree"] },
+        { id: "privacy", title: "Private by default, pub to share", emoji: "", group: "Lesson", keywords: ["pub", "privacy", "E0603", "private by default", "pub struct", "pub enum", "E0616"] },
+        { id: "use", title: "Bringing names in with use", emoji: "", group: "Lesson", keywords: ["use", "as", "pub use", "re-export", "nested paths", "glob import", "idiomatic use"] },
+        { id: "files", title: "Modules in separate files", emoji: "", group: "Lesson", keywords: ["module files", "mod.rs", "src/lib.rs", "src/main.rs", "file layout"] },
+        { id: "vis", title: "Finer visibility", emoji: "", group: "Lesson", keywords: ["pub(crate)", "pub(super)", "pub(in path)", "visibility", "public API"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-generics", title: "Generics: code for many types", emoji: "2.2", page: "content/rust/rs-generics.html",
+        summary: "Generic functions, structs, enums, monomorphization and const generics.",
+        keywords: ["generics", "T", "trait bound", "monomorphization", "const generics"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why generics", emoji: "", group: "Lesson", keywords: ["generics", "duplication", "type parameter", "T"] },
+        { id: "bounds", title: "Generic functions and trait bounds", emoji: "", group: "Lesson", keywords: ["trait bound", "PartialOrd", "E0369", "generic function"] },
+        { id: "structs", title: "Generic structs, enums and methods", emoji: "", group: "Lesson", keywords: ["generic struct", "generic enum", "generic method", "impl<T>", "Point<T>"] },
+        { id: "mono", title: "Monomorphization: zero cost generics", emoji: "", group: "Lesson", keywords: ["monomorphization", "zero cost abstraction", "binary size", "compile time"] },
+        { id: "const", title: "Const generics", emoji: "", group: "Lesson", keywords: ["const generics", "array length", "const N: usize", "Rust 1.51"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-traits", title: "Traits: shared behaviour", emoji: "2.3", page: "content/rust/rs-traits.html",
+        summary: "Traits, bounds, derive, Display, dyn Trait and the orphan rule.",
+        keywords: ["trait", "impl", "dyn", "derive", "Display", "vtable"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "define", title: "Defining and implementing a trait", emoji: "", group: "Lesson", keywords: ["trait", "impl Trait for Type", "default implementation", "interface", "Summary"] },
+        { id: "bounds", title: "Traits as parameters and bounds", emoji: "", group: "Lesson", keywords: ["impl Trait", "trait bound", "where clause", "+", "return impl Trait"] },
+        { id: "derive", title: "Derivable traits and Display", emoji: "", group: "Lesson", keywords: ["derive", "Debug", "Clone", "Copy", "PartialEq", "Eq", "PartialOrd", "Ord", "Hash", "Default", "Display"] },
+        { id: "dyn", title: "Trait objects: dyn Trait", emoji: "", group: "Lesson", keywords: ["trait object", "dyn", "Box<dyn Trait>", "vtable", "dynamic dispatch", "dyn compatible", "object safe"] },
+        { id: "advanced", title: "Associated types, operators and supertraits", emoji: "", group: "Lesson", keywords: ["associated type", "Item", "operator overloading", "Add", "supertrait", "orphan rule", "E0117", "newtype", "blanket impl"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-a2", title: "Lifetimes and closures", emoji: "2", step: 2, part: "abs", level: "Intermediate", blurb: "How long references live, and functions that capture their surroundings.", topics: [
+      { id: "rs-lifetimes", title: "Lifetimes: how long references live", emoji: "2.4", page: "content/rust/rs-lifetimes.html",
+        summary: "Lifetimes, annotations, structs with references, elision and static.",
+        keywords: ["lifetime", "'a", "elision", "'static", "borrow checker"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why lifetimes exist", emoji: "", group: "Lesson", keywords: ["lifetime", "borrow checker", "E0597", "dangling reference", "scope"] },
+        { id: "annot", title: "Lifetime annotations in functions", emoji: "", group: "Lesson", keywords: ["'a", "lifetime annotation", "longest", "E0106", "generic lifetime parameter"] },
+        { id: "structs", title: "Lifetimes in structs and methods", emoji: "", group: "Lesson", keywords: ["struct lifetime", "ImportantExcerpt", "impl<'a>", "method lifetime"] },
+        { id: "elision", title: "Lifetime elision: when you can leave them out", emoji: "", group: "Lesson", keywords: ["lifetime elision", "elision rules", "&self", "anonymous lifetime"] },
+        { id: "static", title: "The 'static lifetime", emoji: "", group: "Lesson", keywords: ["'static", "string literal", "T: 'static", "Box::leak"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-closures", title: "Closures: functions that capture", emoji: "2.5", page: "content/rust/rs-closures.html",
+        summary: "Closures, capture modes, Fn traits, passing and returning closures.",
+        keywords: ["closure", "move", "Fn", "FnMut", "FnOnce", "capture"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Closures: functions that remember", emoji: "", group: "Lesson", keywords: ["closure", "anonymous function", "capture", "unwrap_or_else"] },
+        { id: "syntax", title: "Closure syntax and type inference", emoji: "", group: "Lesson", keywords: ["closure syntax", "|x|", "type inference", "E0308"] },
+        { id: "capture", title: "Three ways to capture", emoji: "", group: "Lesson", keywords: ["capture", "borrow", "mutable borrow", "move", "move closure", "thread::spawn", "E0373"] },
+        { id: "fntraits", title: "Fn, FnMut and FnOnce", emoji: "", group: "Lesson", keywords: ["Fn", "FnMut", "FnOnce", "sort_by_key", "E0507"] },
+        { id: "pass", title: "Passing and returning closures", emoji: "", group: "Lesson", keywords: ["impl Fn", "Box<dyn Fn>", "fn pointer", "return closure", "make_adder"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-a3", title: "Iterators, tests and patterns", emoji: "3", step: 3, part: "abs", level: "Intermediate", blurb: "Process data with iterator chains, prove code works with tests, and master patterns.", topics: [
+      { id: "rs-iterators", title: "Iterators: lazy chains of work", emoji: "2.6", page: "content/rust/rs-iterators.html",
+        summary: "Iterator trait, lazy adapters, consumers, custom iterators and performance.",
+        keywords: ["iterator", "map", "filter", "collect", "lazy", "next"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "trait", title: "The Iterator trait", emoji: "", group: "Lesson", keywords: ["Iterator", "next", "Some", "None", "Item"] },
+        { id: "three", title: "iter, iter_mut and into_iter", emoji: "", group: "Lesson", keywords: ["iter", "iter_mut", "into_iter", "for loop"] },
+        { id: "lazy", title: "Adapters are lazy", emoji: "", group: "Lesson", keywords: ["lazy", "adapter", "map", "filter", "take", "collect", "must_use"] },
+        { id: "capture", title: "Closures that capture their environment", emoji: "", group: "Lesson", keywords: ["filter", "closure capture", "shoes_in_size", "into_iter collect"] },
+        { id: "toolkit", title: "The adapter toolkit", emoji: "", group: "Lesson", keywords: ["zip", "enumerate", "chain", "rev", "flat_map", "fold", "any", "all", "find", "position", "partition", "windows", "chunks"] },
+        { id: "custom", title: "Your own iterator", emoji: "", group: "Lesson", keywords: ["impl Iterator", "custom iterator", "Fibonacci", "take_while", "peekable", "infinite iterator"] },
+        { id: "speed", title: "Zero cost: iterators are as fast as loops", emoji: "", group: "Lesson", keywords: ["zero cost abstraction", "performance", "inlining", "bounds check", "release build"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-testing", title: "Testing with cargo test", emoji: "2.7", page: "content/rust/rs-testing.html",
+        summary: "Test functions, asserts, unit, integration and doc tests, cargo test options.",
+        keywords: ["test", "cargo test", "assert_eq", "should_panic", "integration test", "doc test"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why write tests", emoji: "", group: "Lesson", keywords: ["testing", "why test", "#[test]", "Knight Capital"] },
+        { id: "asserts", title: "assert!, assert_eq! and assert_ne!", emoji: "", group: "Lesson", keywords: ["assert!", "assert_eq!", "assert_ne!", "custom message", "left right"] },
+        { id: "unit", title: "Unit tests with cargo test", emoji: "", group: "Lesson", keywords: ["unit test", "#[cfg(test)]", "mod tests", "use super::*", "should_panic", "Result test", "cargo test"] },
+        { id: "control", title: "Choosing which tests run", emoji: "", group: "Lesson", keywords: ["cargo test filter", "#[ignore]", "--ignored", "--show-output", "--test-threads", "parallel tests"] },
+        { id: "integ", title: "Integration tests and doc tests", emoji: "", group: "Lesson", keywords: ["integration test", "tests folder", "doc test", "rustdoc", "///", "criterion", "proptest", "nextest"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-patterns", title: "Patterns in depth", emoji: "2.8", page: "content/rust/rs-patterns.html",
+        summary: "Pattern places, refutability, destructuring, ignoring, guards, @ and slice patterns.",
+        keywords: ["pattern", "destructure", "guard", "@", "slice pattern", "while let"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "places", title: "Everywhere patterns appear", emoji: "", group: "Lesson", keywords: ["pattern", "while let", "if let", "for pattern", "let pattern", "parameter pattern"] },
+        { id: "refutable", title: "Refutable and irrefutable patterns", emoji: "", group: "Lesson", keywords: ["refutable", "irrefutable", "E0005", "let else"] },
+        { id: "destruct", title: "Destructuring structs, enums and tuples", emoji: "", group: "Lesson", keywords: ["destructuring", "struct pattern", "enum pattern", "nested pattern", "tuple pattern"] },
+        { id: "ignore", title: "Ignoring parts: _, _name and ..", emoji: "", group: "Lesson", keywords: ["_", "underscore", "_name", "..", "ignore pattern", "rest pattern"] },
+        { id: "guards", title: "Match guards and @ bindings", emoji: "", group: "Lesson", keywords: ["match guard", "if guard", "@ binding", "id_variable", "or pattern with guard"] },
+        { id: "slices", title: "Slice patterns and binding modes", emoji: "", group: "Lesson", keywords: ["slice pattern", "[first, .., last]", "tail @ ..", "ref", "ref mut", "binding mode", "match ergonomics"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-abs-build ===== */
+
+/* ===== rs-sys-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsSysModules() {
+  return [
+    { id: "rs-s1", title: "Smart pointers and threads", emoji: "1", step: 1, part: "sys", level: "Advanced", blurb: "Heap pointers, shared ownership and running code on many cores.", topics: [
+      { id: "rs-smart", title: "Smart pointers: Box, Rc and RefCell", emoji: "3.1", page: "content/rust/rs-smart.html",
+        summary: "Box, Deref, Drop, Rc, RefCell, Weak, Cow and Cell.",
+        keywords: ["Box", "Rc", "RefCell", "Weak", "Deref", "Drop"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "box", title: "Box: a value on the heap", emoji: "", group: "Lesson", keywords: ["smart pointer", "Box", "heap", "recursive type", "E0072", "cons list"] },
+        { id: "deref", title: "Deref and Drop: what makes a pointer smart", emoji: "", group: "Lesson", keywords: ["Deref", "deref coercion", "Drop", "drop", "E0040", "MyBox"] },
+        { id: "rc", title: "Rc: many owners", emoji: "", group: "Lesson", keywords: ["Rc", "reference counting", "Rc::clone", "strong_count", "shared ownership"] },
+        { id: "refcell", title: "RefCell: changing what is shared", emoji: "", group: "Lesson", keywords: ["RefCell", "interior mutability", "borrow_mut", "BorrowMutError", "Rc<RefCell<T>>", "mock"] },
+        { id: "weak", title: "Cycles and Weak", emoji: "", group: "Lesson", keywords: ["reference cycle", "memory leak", "Weak", "upgrade", "downgrade", "tree", "parent pointer"] },
+        { id: "cow", title: "Cow and Cell", emoji: "", group: "Lesson", keywords: ["Cow", "clone on write", "Cell", "interior mutability"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-threads", title: "Threads and message passing", emoji: "3.2", page: "content/rust/rs-threads.html",
+        summary: "spawn, join, move, scoped threads and channels.",
+        keywords: ["thread", "spawn", "join", "channel", "mpsc", "scope"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Threads: doing several things at once", emoji: "", group: "Lesson", keywords: ["thread", "thread::spawn", "JoinHandle", "join", "concurrency", "race condition", "deadlock"] },
+        { id: "move", title: "move closures and returning values", emoji: "", group: "Lesson", keywords: ["move", "E0373", "thread return value", "join Result"] },
+        { id: "scope", title: "Scoped threads", emoji: "", group: "Lesson", keywords: ["thread::scope", "scoped threads", "Rust 1.63", "available_parallelism", "Rayon"] },
+        { id: "chan", title: "Message passing with channels", emoji: "", group: "Lesson", keywords: ["channel", "mpsc", "tx", "rx", "send", "recv", "multiple producers", "message passing"] },
+        { id: "bounded", title: "Bounded channels and timeouts", emoji: "", group: "Lesson", keywords: ["sync_channel", "back pressure", "recv_timeout", "try_recv", "bounded channel", "crossbeam"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-s2", title: "Shared state and async", emoji: "2", step: 2, part: "sys", level: "Advanced", blurb: "Locks, atomics, async tasks and the tools behind them.", topics: [
+      { id: "rs-sync", title: "Shared state: Mutex, Arc and atomics", emoji: "3.3", page: "content/rust/rs-sync.html",
+        summary: "Mutex, Arc, RwLock, atomics, Send and Sync, deadlocks.",
+        keywords: ["Mutex", "Arc", "RwLock", "atomic", "Send", "Sync", "deadlock"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Shared state and why it is hard", emoji: "", group: "Lesson", keywords: ["data race", "race condition", "shared state", "blackout", "deadlock"] },
+        { id: "mutex", title: "Mutex: one thread at a time", emoji: "", group: "Lesson", keywords: ["Mutex", "lock", "MutexGuard", "mutual exclusion", "poisoning", "into_inner"] },
+        { id: "arc", title: "Arc: sharing ownership across threads", emoji: "", group: "Lesson", keywords: ["Arc", "Arc<Mutex>", "Rc", "Send", "E0277", "atomic reference count"] },
+        { id: "rw", title: "RwLock and atomics", emoji: "", group: "Lesson", keywords: ["RwLock", "read", "write", "atomics", "AtomicUsize", "fetch_add", "Ordering", "Relaxed", "SeqCst"] },
+        { id: "send", title: "Send and Sync", emoji: "", group: "Lesson", keywords: ["Send", "Sync", "marker trait", "OnceLock", "LazyLock", "static", "global"] },
+        { id: "deadlock", title: "Deadlocks and how to avoid them", emoji: "", group: "Lesson", keywords: ["deadlock", "lock order", "try_lock", "WouldBlock", "parking_lot", "loom"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-async", title: "Async and await with Tokio", emoji: "3.4", page: "content/rust/rs-async.html",
+        summary: "Futures, await, Tokio, tasks, select and timeouts.",
+        keywords: ["async", "await", "future", "tokio", "spawn", "select"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why async: waiting without wasting", emoji: "", group: "Lesson", keywords: ["async", "await", "concurrency", "non blocking", "Discord", "threads vs async"] },
+        { id: "future", title: "Futures are lazy", emoji: "", group: "Lesson", keywords: ["Future", "poll", "Poll::Ready", "Pending", "executor", "Pin", "Waker", "lazy"] },
+        { id: "tokio", title: "Tokio: running async code", emoji: "", group: "Lesson", keywords: ["tokio", "#[tokio::main]", "runtime", "join!", "sleep", "cargo add tokio"] },
+        { id: "tasks", title: "Tasks: spawn thousands", emoji: "", group: "Lesson", keywords: ["tokio::spawn", "task", "JoinHandle", "spawn_blocking", "blocking", "work stealing"] },
+        { id: "select", title: "Timeouts, select and channels", emoji: "", group: "Lesson", keywords: ["select!", "timeout", "cancellation", "tokio::sync::mpsc", "async channel", "async fn in traits"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-s3", title: "Unsafe and macros", emoji: "3", step: 3, part: "sys", level: "Advanced", blurb: "The escape hatch below safe Rust and code that writes code.", topics: [
+      { id: "rs-unsafe", title: "Unsafe Rust and FFI", emoji: "3.5", page: "content/rust/rs-unsafe.html",
+        summary: "Raw pointers, safe wrappers, FFI, statics and Miri.",
+        keywords: ["unsafe", "raw pointer", "FFI", "extern", "Miri", "static mut"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What unsafe means", emoji: "", group: "Lesson", keywords: ["unsafe", "undefined behaviour", "superpowers", "memory safety", "Android"] },
+        { id: "raw", title: "Raw pointers", emoji: "", group: "Lesson", keywords: ["raw pointer", "*const", "*mut", "&raw", "E0133", "null", "dereference"] },
+        { id: "safe", title: "Safe wrappers around unsafe code", emoji: "", group: "Lesson", keywords: ["safe abstraction", "split_at_mut", "from_raw_parts_mut", "SAFETY comment", "Miri", "assert"] },
+        { id: "ffi", title: "Calling C and other languages", emoji: "", group: "Lesson", keywords: ["FFI", "extern \"C\"", "unsafe extern", "CString", "CStr", "c_int", "bindgen", "PyO3"] },
+        { id: "more", title: "Mutable statics and unsafe traits", emoji: "", group: "Lesson", keywords: ["static mut", "static", "unsafe trait", "unsafe impl Send", "Sync", "union"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-macros", title: "Macros: code that writes code", emoji: "3.6", page: "content/rust/rs-macros.html",
+        summary: "macro_rules!, fragments, repetition, hygiene, derive.",
+        keywords: ["macro", "macro_rules", "derive", "procedural", "hygiene"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Code that writes code", emoji: "", group: "Lesson", keywords: ["macro", "macros", "println!", "vec!", "compile time", "sqlx", "serde derive"] },
+        { id: "rules", title: "macro_rules!: matching patterns", emoji: "", group: "Lesson", keywords: ["macro_rules!", "fragment specifier", "expr", "ident", "ty", "tt", "stringify!", "no rules expected"] },
+        { id: "repeat", title: "Repetition and recursion", emoji: "", group: "Lesson", keywords: ["repetition", "$( ),*", "recursion", "vec!", "my_vec", "count", "trailing comma"] },
+        { id: "hygiene", title: "Hygiene and common traps", emoji: "", group: "Lesson", keywords: ["hygiene", "side effects", "cargo expand", "macro_export", "double evaluation"] },
+        { id: "proc", title: "Derive and procedural macros", emoji: "", group: "Lesson", keywords: ["procedural macro", "derive", "attribute macro", "proc-macro", "syn", "quote", "TokenStream", "dbg!"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-sys-build ===== */
+
+/* ===== rs-apps-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsAppsModules() {
+  return [
+    { id: "rs-r1", title: "Tools and data", emoji: "1", step: 1, part: "apps", level: "Advanced", blurb: "Command line programs, files and data formats.", topics: [
+      { id: "rs-cli", title: "Command line tools", emoji: "4.1", page: "content/rust/rs-cli.html",
+        summary: "Arguments, clap, files, pipes and exit codes.",
+        keywords: ["CLI", "clap", "args", "stdin", "ExitCode", "files"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why Rust is great for command line tools", emoji: "", group: "Lesson", keywords: ["command line", "CLI", "env::args", "ripgrep", "terminal", "arguments"] },
+        { id: "clap", title: "Parsing arguments with clap", emoji: "", group: "Lesson", keywords: ["clap", "Parser", "derive", "#[arg]", "--help", "default_value_t", "cargo install"] },
+        { id: "io", title: "Files, stdin and pipes", emoji: "", group: "Lesson", keywords: ["fs::read_to_string", "BufReader", "lines", "stdin", "stdout", "stderr", "eprintln!", "pipe", "minigrep"] },
+        { id: "exit", title: "Exit codes and good manners", emoji: "", group: "Lesson", keywords: ["ExitCode", "exit code", "stderr", "NO_COLOR", "wc", "assert_cmd", "indicatif"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-serde", title: "serde: JSON, TOML and CSV", emoji: "4.2", page: "content/rust/rs-serde.html",
+        summary: "serde derive, JSON, attributes, errors, TOML and CSV.",
+        keywords: ["serde", "JSON", "TOML", "CSV", "Serialize", "Deserialize"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Turning data into text and back", emoji: "", group: "Lesson", keywords: ["serde", "serialization", "deserialization", "JSON", "serde_json", "Serialize", "Deserialize", "Mars Climate Orbiter"] },
+        { id: "attrs", title: "Shaping the data with attributes", emoji: "", group: "Lesson", keywords: ["rename_all", "camelCase", "rename", "default", "skip_serializing_if", "deny_unknown_fields", "Option"] },
+        { id: "errors", title: "When the data is wrong", emoji: "", group: "Lesson", keywords: ["serde error", "missing field", "invalid type", "unknown field", "Value", "json!", "untyped JSON"] },
+        { id: "formats", title: "Enums, TOML and CSV", emoji: "", group: "Lesson", keywords: ["tagged enum", "TOML", "toml", "CSV", "csv", "bincode", "YAML", "formats"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-r2", title: "Services", emoji: "2", step: 2, part: "apps", level: "Advanced", blurb: "Web servers, databases and Rust in the browser.", topics: [
+      { id: "rs-web", title: "Web servers with axum", emoji: "4.3", page: "content/rust/rs-web.html",
+        summary: "HTTP, axum routes, JSON, state and status codes.",
+        keywords: ["axum", "HTTP", "web", "Router", "Json", "reqwest"],
+        minutes: 60, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "How the web works, and why Rust", emoji: "", group: "Lesson", keywords: ["HTTP", "request", "response", "GET", "POST", "status code", "Pingora", "web server"] },
+        { id: "axum", title: "Your first axum app", emoji: "", group: "Lesson", keywords: ["axum", "Router", "route", "handler", "extractor", "Path", "get", "post", "oneshot"] },
+        { id: "json", title: "A JSON API with shared state", emoji: "", group: "Lesson", keywords: ["Json", "State", "Arc<Mutex>", "REST API", "StatusCode", "201 Created", "404", "422", "with_state"] },
+        { id: "serve", title: "Serving for real, and calling other APIs", emoji: "", group: "Lesson", keywords: ["TcpListener", "axum::serve", "port", "reqwest", "HTTP client", "actix-web", "tower-http", "middleware"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-db", title: "Databases: SQLite and sqlx", emoji: "4.4", page: "content/rust/rs-db.html",
+        summary: "rusqlite, parameters, transactions and sqlx.",
+        keywords: ["database", "SQLite", "rusqlite", "sqlx", "transaction", "SQL injection"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why programs use databases", emoji: "", group: "Lesson", keywords: ["database", "SQL", "SQLite", "rusqlite", "Connection", "execute", "query_map", "prepare"] },
+        { id: "params", title: "Parameters, never string gluing", emoji: "", group: "Lesson", keywords: ["SQL injection", "parameters", "params!", "?1", "optional", "Heartland", "OWASP"] },
+        { id: "tx", title: "Transactions: all or nothing", emoji: "", group: "Lesson", keywords: ["transaction", "commit", "rollback", "ACID", "atomic", "Drop"] },
+        { id: "async", title: "Async databases with sqlx", emoji: "", group: "Lesson", keywords: ["sqlx", "Postgres", "async database", "pool", "query!", "migrations", "DATABASE_URL", "Diesel"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-wasm", title: "WebAssembly: Rust in the browser", emoji: "4.5", page: "content/rust/rs-wasm.html",
+        summary: "wasm32 builds, linear memory, wasm-bindgen and wasm-pack.",
+        keywords: ["WebAssembly", "wasm", "wasm-bindgen", "wasm-pack", "browser"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Rust in the browser", emoji: "", group: "Lesson", keywords: ["WebAssembly", "wasm", "browser", "Figma", "W3C", "near native speed"] },
+        { id: "first", title: "Your first wasm module", emoji: "", group: "Lesson", keywords: ["wasm32-unknown-unknown", "no_mangle", "extern \"C\"", "cdylib", "WebAssembly.instantiate", "BigInt", "size"] },
+        { id: "memory", title: "Linear memory and strings", emoji: "", group: "Lesson", keywords: ["linear memory", "pointer", "length", "copying", "Game of Life", "memory.buffer", "UTF-8"] },
+        { id: "bindgen", title: "wasm-bindgen and wasm-pack", emoji: "", group: "Lesson", keywords: ["wasm-bindgen", "wasm-pack", "web-sys", "Leptos", "Yew", "Dioxus", "Trunk", "WASI"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rs-r3", title: "Shipping it", emoji: "3", step: 3, part: "apps", level: "Advanced", blurb: "The tooling that keeps real projects healthy.", topics: [
+      { id: "rs-cargo", title: "Cargo like a pro", emoji: "4.6", page: "content/rust/rs-cargo.html",
+        summary: "Profiles, SemVer, clippy, doc tests, workspaces.",
+        keywords: ["cargo", "SemVer", "clippy", "rustfmt", "workspace", "features"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Cargo is more than a build button", emoji: "", group: "Lesson", keywords: ["cargo", "cargo build", "cargo check", "cargo clippy", "cargo fmt", "cargo doc", "cargo tree"] },
+        { id: "profiles", title: "Debug and release profiles", emoji: "", group: "Lesson", keywords: ["profile", "release", "debug", "opt-level", "lto", "overflow-checks", "checked_add", "wrapping_add", "debug_assertions"] },
+        { id: "versions", title: "Versions, SemVer and Cargo.lock", emoji: "", group: "Lesson", keywords: ["SemVer", "semantic versioning", "caret", "tilde", "Cargo.lock", "cargo update", "major minor patch"] },
+        { id: "quality", title: "Clippy, rustfmt and doc tests", emoji: "", group: "Lesson", keywords: ["clippy", "rustfmt", "cargo fmt", "doc comments", "doc tests", "rustdoc", "lint", "CI"] },
+        { id: "scale", title: "Features, workspaces and the supply chain", emoji: "", group: "Lesson", keywords: ["features", "optional dependency", "workspace", "cargo audit", "cargo deny", "supply chain", "xz", "RustSec", "cargo publish"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-apps-build ===== */
+
+/* ===== rs-pro-build: Rust chapters. Generated by tools/rust-build/build.py, edit the topic files instead. ===== */
+function rsProModules() {
+  return [
+    { id: "rs-x1", title: "Expert Rust", emoji: "1", step: 1, part: "pro", level: "Pro", blurb: "Speed, design, small devices and the newest features.", topics: [
+      { id: "rs-perf", title: "Performance", emoji: "5.1", page: "content/rust/rs-perf.html",
+        summary: "Measure, allocate less, cache friendly, criterion, rayon.",
+        keywords: ["performance", "benchmark", "cache", "rayon", "allocation", "profiling"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why speed still matters", emoji: "", group: "Lesson", keywords: ["performance", "speed", "release build", "profiling", "flamegraph", "energy efficiency"] },
+        { id: "alloc", title: "Allocations and memory", emoji: "", group: "Lesson", keywords: ["allocation", "with_capacity", "clone", "Vec growth", "iterators", "bounds checks", "heap"] },
+        { id: "cache", title: "The memory cache", emoji: "", group: "Lesson", keywords: ["cache", "cache line", "memory layout", "row major", "locality", "struct of arrays"] },
+        { id: "parallel", title: "Benchmarks and parallel work", emoji: "", group: "Lesson", keywords: ["benchmark", "criterion", "black_box", "rayon", "par_iter", "parallel", "cargo bench", "mimalloc"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-design", title: "Idiomatic design patterns", emoji: "5.2", page: "content/rust/rs-design.html",
+        summary: "Newtype, builder, typestate, conversions, RAII.",
+        keywords: ["newtype", "builder", "typestate", "From", "TryFrom", "RAII"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Design with types", emoji: "", group: "Lesson", keywords: ["newtype", "type safety", "units", "Gimli Glider", "E0308", "zero cost"] },
+        { id: "builder", title: "Builders and good defaults", emoji: "", group: "Lesson", keywords: ["builder pattern", "Default", "API guidelines", "naming", "derive", "constructor"] },
+        { id: "typestate", title: "Typestate: states the compiler checks", emoji: "", group: "Lesson", keywords: ["typestate", "PhantomData", "state machine", "E0599", "invalid states", "zero sized types"] },
+        { id: "convert", title: "Conversions and clean up", emoji: "", group: "Lesson", keywords: ["From", "Into", "TryFrom", "FromStr", "Drop", "RAII", "guard", "non_exhaustive"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-embedded", title: "no_std and embedded Rust", emoji: "5.3", page: "content/rust/rs-embedded.html",
+        summary: "no_std, fixed size data, registers, HAL and Embassy.",
+        keywords: ["embedded", "no_std", "microcontroller", "Embassy", "probe-rs", "register"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Rust on tiny computers", emoji: "", group: "Lesson", keywords: ["embedded", "microcontroller", "no_std", "core", "alloc", "Ferrocene", "safety critical", "ESP32"] },
+        { id: "core", title: "Programming without a heap", emoji: "", group: "Lesson", keywords: ["heapless", "const generics", "fixed size", "ring buffer", "const fn", "no heap", "state machine"] },
+        { id: "registers", title: "Talking to hardware: registers and bits", emoji: "", group: "Lesson", keywords: ["register", "memory mapped", "volatile", "bit mask", "GPIO", "no_main", "panic_handler", "cross compile", "thumbv7em"] },
+        { id: "tools", title: "Real boards: HAL, probe-rs and Embassy", emoji: "", group: "Lesson", keywords: ["embedded-hal", "HAL", "PAC", "probe-rs", "Embassy", "RTIC", "defmt", "Raspberry Pi Pico", "Wokwi"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-new", title: "What is new in Rust", emoji: "5.4", page: "content/rust/rs-new.html",
+        summary: "Release train, editions, new syntax and Rust 1.100.",
+        keywords: ["release", "edition", "let chains", "never type", "allocator", "Rust 1.100"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "train", title: "How Rust grows: the release train", emoji: "", group: "Lesson", keywords: ["release train", "nightly", "beta", "stable", "six weeks", "crater", "rustup update", "feature gate"] },
+        { id: "editions", title: "Editions: big changes without breaking anyone", emoji: "", group: "Lesson", keywords: ["edition", "2015", "2018", "2021", "2024", "cargo fix --edition", "Edition Guide", "gen keyword", "unsafe extern"] },
+        { id: "syntax", title: "Smaller, clearer code: let chains and if let guards", emoji: "", group: "Lesson", keywords: ["let chains", "if let guard", "match guard", "inferred const", "array length underscore", "Rust 1.88", "Rust 1.95"] },
+        { id: "types", title: "The never type and trait upcasting", emoji: "", group: "Lesson", keywords: ["never type", "!", "Infallible", "Result never", "trait upcasting", "dyn", "supertrait", "Rust 1.100", "Rust 1.86"] },
+        { id: "alloc", title: "Custom allocators", emoji: "", group: "Lesson", keywords: ["Allocator", "custom allocator", "Vec::new_in", "Box::new_in", "Global", "System", "arena", "with_capacity_in"] },
+        { id: "apis", title: "Handy new library functions", emoji: "", group: "Lesson", keywords: ["standard library", "array_windows", "assert_matches", "bit_width", "toggle", "trim_prefix", "Vec::from_fn", "map_or_default", "extract_if"] },
+        { id: "cargo", title: "New in Cargo and staying up to date", emoji: "", group: "Lesson", keywords: ["Cargo lints", "dependency cooldown", "minimum publish age", "supply chain", "rust-toolchain.toml", "rustup update", "This Week in Rust"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-careers", title: "Rust careers and the road ahead", emoji: "5.5", page: "content/rust/rs-careers.html",
+        summary: "Where Rust is used, roles, plans, portfolio and interviews.",
+        keywords: ["career", "jobs", "portfolio", "interview", "open source", "roles"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where Rust is used today", emoji: "", group: "Lesson", keywords: ["Rust jobs", "Android", "Linux kernel", "Firecracker", "Cloudflare Pingora", "Discord", "memory safety", "ONCD"] },
+        { id: "roles", title: "Kinds of Rust jobs and what they ask for", emoji: "", group: "Lesson", keywords: ["Rust developer", "backend", "embedded engineer", "systems engineer", "job post", "skills", "Stack Overflow survey"] },
+        { id: "plan", title: "A study plan that fits your week", emoji: "", group: "Lesson", keywords: ["study plan", "div_ceil", "learning log", "practice", "hours per week"] },
+        { id: "portfolio", title: "A portfolio that gets interviews", emoji: "", group: "Lesson", keywords: ["portfolio", "open source", "good first issue", "pull request", "crates.io", "This Week in Rust", "GitHub"] },
+        { id: "interview", title: "Getting ready for Rust interviews", emoji: "", group: "Lesson", keywords: ["interview", "Send and Sync", "ownership questions", "coding task", "trade offs"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap", "career"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rs-pro-build ===== */

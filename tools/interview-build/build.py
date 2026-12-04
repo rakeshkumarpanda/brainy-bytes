@@ -9,7 +9,7 @@ It also checks the house style: no em dashes, en dashes or semicolons in prose f
 Code fields are not checked, since code needs its semicolons.
 
 Usage:  python3 tools/interview-build/build.py [--run] [name ...]   (no name builds every set)
-        --run also runs every Output question (Java with the JDK, Python, JavaScript with Node.js, Go)
+        --run also runs every Output question (Java with the JDK, Python, JavaScript with Node.js, Go, Rust with rustc)
         and fails if the program does not print exactly the expected answer.
 """
 import html
@@ -137,7 +137,7 @@ if (!FUN.inFrame) document.querySelector('.home-link').removeAttribute('target')
 
 
 def run_outputs(name, items, default_lang='java'):
-    """Run every Output question that has a full Java program, Python script or JS file and compare with acode."""
+    """Run every Output question that has a full Java program, Python script, JS file or Rust program and compare with acode."""
     bad = []
     for it in items:
         if it.get('kind') != 'Output' or not it.get('code') or 'acode' not in it:
@@ -158,6 +158,15 @@ def run_outputs(name, items, default_lang='java'):
                 with open(os.path.join(d, 'go.mod'), 'w') as fh:
                     fh.write('module example.com/iq\n\ngo 1.27\n')
                 cmd = ['go', 'run', '.']
+            elif lang == 'rs' and shutil.which('rustc'):
+                f = os.path.join(d, 'main.rs')
+                with open(f, 'w', encoding='utf-8') as fh:
+                    fh.write(it['code'])
+                c = subprocess.run(['rustc', '--edition', '2024', '-A', 'warnings', '-o', os.path.join(d, 'main'), f], capture_output=True, text=True, timeout=120)
+                if c.returncode:
+                    bad.append(f'{name}:{it["id"]}: does not compile {c.stderr[-400:]}')
+                    continue
+                cmd = [os.path.join(d, 'main')]
             else:
                 continue
             with open(f, 'w', encoding='utf-8') as fh:

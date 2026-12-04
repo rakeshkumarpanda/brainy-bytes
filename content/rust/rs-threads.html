@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads and message passing · Rust</title>
+<meta name="description" content="Rust threads, thread::spawn, JoinHandle, join, move closure, E0373, thread::scope, scoped threads, mpsc channel, send, recv, multiple producers, tx clone, sync_channel, back pressure, recv_timeout, try_recv, fearless concurrency">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=sys">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=sys" target="_top">Rust</a><span>›</span><span>Memory and concurrency</span><span>›</span><span>Step 1: Smart pointers and threads</span><span>›</span><span>Threads</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Advanced</div>
+    <h1>Threads and message passing</h1>
+    <p class="lead">Start threads with spawn and wait with join, give them data with move, borrow safely with scoped threads, and pass messages through mpsc channels with one or many producers.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-threads" data-topic="cheatsheet" data-h="rs-threads">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Threads: doing several things at once</span></a></li><li><a href="#move" data-l="move"><span class="n">2</span><span class="t">move closures and returning values</span></a></li><li><a href="#scope" data-l="scope"><span class="n">3</span><span class="t">Scoped threads</span></a></li><li><a href="#chan" data-l="chan"><span class="n">4</span><span class="t">Message passing with channels</span></a></li><li><a href="#bounded" data-l="bounded"><span class="n">5</span><span class="t">Bounded channels and timeouts</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Threads: doing several things at once</h2>
+<div class="vt-talk" hidden>A thread is a path of execution inside your program. Your main function runs on the main thread. Spawning another thread lets two things happen at the same time, on different processor cores, like two cooks in one kitchen. This makes programs faster, but it brings new bugs: race conditions where the result depends on timing, deadlocks where two threads wait for each other forever, and bugs that only appear sometimes. Rust’s ownership rules catch many of these when you compile, which the Rust team calls fearless concurrency.</div>
+<div class="cv-code" data-k="spawn"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/spawn.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>The output above is one real run. Run it again and the lines interleave differently, because the operating system decides which thread runs when. Without join, main could finish first and the spawned thread would be stopped halfway.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="move" data-l="move" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>move closures and returning values</h2>
+<div class="vt-talk" hidden>A spawned thread might keep running after the function that started it has returned. So the compiler will not let it borrow local variables, they could be gone by then. Writing move before the closure gives the thread ownership of what it uses. The thread can also return a value, and join hands that value back, wrapped in a Result in case the thread panicked.</div>
+<div class="cv-code" data-k="nomove"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/nomove.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0373: closure may outlive the current function, but it borrows v, which is owned by the current function. The help line suggests: to force the closure to take ownership of v, use the move keyword.</div></div>
+<div class="cv-code" data-k="move"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/move.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scope" data-l="scope" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Scoped threads</h2>
+<div class="vt-talk" hidden>Sometimes you want threads that only borrow data, like two helpers each adding up half of a list. thread scope, stable since Rust 1 point 63 in August 2022, makes this safe. Every thread spawned inside the scope is joined automatically before the scope ends, so the compiler knows the borrowed data outlives them. No move and no cloning needed.</div>
+<div class="cv-code" data-k="scope"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/scope.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="vs"><div class="vs-h">spawn or scope</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>thread::spawn</th><th>thread::scope</th></tr></thead><tbody><tr><td>Can borrow local data</td><td>No, needs move or Arc</td><td>Yes</td></tr><tr><td>Joined</td><td>When you call join (or never)</td><td>Automatically at the end of the scope</td></tr><tr><td>Closure needs</td><td>A static lifetime: owns everything</td><td>Only lives as long as the scope</td></tr><tr><td>Good for</td><td>Background work, servers</td><td>Splitting one job across cores</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> For big data parallel jobs the Rayon crate builds on the same idea: <code>v.par_iter().sum()</code>.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="chan" data-l="chan" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Message passing with channels</h2>
+<div class="vt-talk" hidden>One safe way for threads to cooperate is to send each other messages instead of sharing memory, like passing notes. A channel has two ends: a sender, tx, and a receiver, rx. mpsc means multiple producer, single consumer, so you can clone the sender for many threads, but only one place receives. Sending moves the value into the channel, so the sending thread cannot touch it any more.</div>
+<div class="cv-code" data-k="channel"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/channel.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="sendmove"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/sendmove.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0382: borrow of moved value: val. send took ownership of val, so it cannot be printed afterwards. This rule stops one thread changing data that another thread is already reading.</div></div>
+<div class="cvz" data-viz="rschan"></div>
+<div class="cv-code" data-k="multi"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/multi.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bounded" data-l="bounded" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Bounded channels and timeouts</h2>
+<div class="vt-talk" hidden>An ordinary channel can grow without limit. If the producer is much faster than the consumer, memory fills up. sync channel with a number sets a limit, and send waits while the queue is full. This is called back pressure, and it keeps a fast producer in step with a slow consumer. recv timeout stops waiting after a while, and try recv checks without waiting at all.</div>
+<div class="cv-code" data-k="bounded"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-threads/bounded.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Call</th><th>When the queue is empty</th><th>When the queue is full</th></tr></thead><tbody><tr><td><code>rx.recv()</code></td><td>Waits</td><td>Not applicable</td></tr><tr><td><code>rx.try_recv()</code></td><td>Returns Err(Empty) at once</td><td>Not applicable</td></tr><tr><td><code>rx.recv_timeout(d)</code></td><td>Waits up to d, then Err(Timeout)</td><td>Not applicable</td></tr><tr><td><code>tx.send(v)</code> on channel()</td><td>Not applicable</td><td>Never full</td></tr><tr><td><code>tx.send(v)</code> on sync_channel(n)</td><td>Not applicable</td><td>Waits for space</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A thread runs code at the same time as main. spawn starts one, join waits for it.</p></div><div class="ld-p" data-ld="college" hidden><p>move gives the thread ownership. join returns its result. thread::scope lets threads borrow safely. Channels pass owned messages between threads.</p></div><div class="ld-p" data-ld="masters" hidden><p>Clone tx for many producers and drop the last one to end the receiver loop. sync_channel adds back pressure. recv_timeout and try_recv avoid waiting forever.</p></div><div class="ld-p" data-ld="research" hidden><p>The std mpsc channel is built on the crossbeam design since Rust 1.67. For many consumers use crossbeam-channel or flume, and in async code tokio::sync::mpsc.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>thread::spawn</b> runs a closure on a new thread. <b>join</b> waits and returns its value.</li><li><b>move</b> closures give threads ownership. Borrowing locals in spawn is E0373.</li><li><b>thread::scope</b> joins every thread at the end, so threads can borrow local data.</li><li><b>Channels</b>: mpsc::channel gives (tx, rx). send moves the value. Clone tx for many producers.</li><li><b>sync_channel(n)</b> limits the queue. The receiver loop ends when every tx is dropped.</li></ol><p class="rc-next"><b>Next:</b> Memory and concurrency 3.3: shared state with Mutex, Arc and atomics.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: sum with two scoped threads, collect results from a channel, and count words in parallel.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-threads/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-threads/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-smart.html" data-topic="rs-smart"><small>Previous topic</small><b>Smart pointers</b></a><a class="next" href="./rs-sync.html" data-topic="rs-sync"><small>Next topic</small><b>Shared state</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-threads", "topic": "rs-threads", "subject": "rust", "title": "Threads and message passing", "codes": {"spawn": {"src": "use std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let handle = thread::spawn(|| {\n        for i in 1..6 {\n            println!(\"hi number {i} from the spawned thread!\");\n            thread::sleep(Duration::from_millis(1));\n        }\n    });\n\n    for i in 1..4 {\n        println!(\"hi number {i} from the main thread!\");\n        thread::sleep(Duration::from_millis(1));\n    }\n    handle.join().unwrap();               // wait for the spawned thread to finish\n    println!(\"both threads are done\");\n}", "stdin": "", "out": "hi number 1 from the main thread!\nhi number 1 from the spawned thread!\nhi number 2 from the main thread!\nhi number 2 from the spawned thread!\nhi number 3 from the main thread!\nhi number 3 from the spawned thread!\nhi number 4 from the spawned thread!\nhi number 5 from the spawned thread!\nboth threads are done"}, "nomove": {"src": "use std::thread;\n\nfn main() {\n    let v = vec![1, 2, 3];\n    let handle = thread::spawn(|| {\n        println!(\"Here's a vector: {v:?}\");\n    });\n    handle.join().unwrap();\n}", "stdin": "", "out": "error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function\n --> main.rs:5:32\n  |\n5 |     let handle = thread::spawn(|| {\n  |                                ^^ may outlive borrowed value `v`\n6 |         println!(\"Here's a vector: {v:?}\");\n  |                                     - `v` is borrowed here\n  |\nnote: function requires argument type to outlive `'static`\n --> main.rs:5:18\n  |\n5 |       let handle = thread::spawn(|| {\n  |  __________________^\n6 | |         println!(\"Here's a vector: {v:?}\");\n7 | |     });\n  | |______^\nhelp: to force the closure to take ownership of `v` (and any other referenced variables), use the `move` keyword\n  |\n5 |     let handle = thread::spawn(move || {\n  |                                ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`.", "fail": true}, "move": {"src": "use std::thread;\n\nfn main() {\n    let v = vec![1, 2, 3];\n    let handle = thread::spawn(move || {\n        let total: i32 = v.iter().sum();\n        println!(\"Here's a vector: {v:?}, total {total}\");\n        total * 10                        // a thread can return a value\n    });\n    let result = handle.join().unwrap();  // join gives it back\n    println!(\"the thread returned {result}\");\n}", "stdin": "", "out": "Here's a vector: [1, 2, 3], total 6\nthe thread returned 60"}, "scope": {"src": "use std::thread;\n\nfn main() {\n    let marks = vec![91, 78, 85, 62, 99, 70];\n    let (left, right) = marks.split_at(marks.len() / 2);\n\n    let (a, b) = thread::scope(|s| {\n        let h1 = s.spawn(|| left.iter().sum::<i32>());     // borrows, no move needed\n        let h2 = s.spawn(|| right.iter().sum::<i32>());\n        (h1.join().unwrap(), h2.join().unwrap())\n    });                                                     // every scoped thread is joined here\n    println!(\"left half {a}, right half {b}, total {}\", a + b);\n    println!(\"marks is still ours: {marks:?}\");\n    let cores = thread::available_parallelism().map(|n| n.get()).unwrap_or(1);\n    println!(\"at least one core found: {}\", cores >= 1);\n}", "stdin": "", "out": "left half 254, right half 231, total 485\nmarks is still ours: [91, 78, 85, 62, 99, 70]\nat least one core found: true"}, "channel": {"src": "use std::sync::mpsc;\nuse std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n\n    thread::spawn(move || {\n        let vals = vec![\n            String::from(\"hi\"),\n            String::from(\"from\"),\n            String::from(\"the\"),\n            String::from(\"thread\"),\n        ];\n        for val in vals {\n            tx.send(val).unwrap();\n            thread::sleep(Duration::from_millis(5));\n        }\n    });\n\n    for received in rx {                   // ends when tx is dropped\n        println!(\"Got: {received}\");\n    }\n}", "stdin": "", "out": "Got: hi\nGot: from\nGot: the\nGot: thread"}, "sendmove": {"src": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    thread::spawn(move || {\n        let val = String::from(\"hi\");\n        tx.send(val).unwrap();\n        println!(\"val is {val}\");\n    });\n    let received = rx.recv().unwrap();\n    println!(\"Got: {received}\");\n}", "stdin": "", "out": "error[E0382]: borrow of moved value: `val`\n --> main.rs:9:27\n  |\n7 |         let val = String::from(\"hi\");\n  |             --- move occurs because `val` has type `String`, which does not implement the `Copy` trait\n8 |         tx.send(val).unwrap();\n  |                 --- value moved here\n9 |         println!(\"val is {val}\");\n  |                           ^^^ value borrowed here after move\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.", "fail": true}, "multi": {"src": "use std::sync::mpsc;\nuse std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    let mut handles = vec![];\n    for (name, delay) in [(\"A\", 3), (\"B\", 5)] {\n        let tx = tx.clone();               // each producer gets its own sender\n        handles.push(thread::spawn(move || {\n            for i in 1..=3 {\n                tx.send(format!(\"{name}{i}\")).unwrap();\n                thread::sleep(Duration::from_millis(delay));\n            }\n        }));\n    }\n    drop(tx);                              // drop main's sender, or the loop never ends\n\n    let all: Vec<String> = rx.iter().collect();\n    println!(\"{} messages: {all:?}\", all.len());\n    for h in handles {\n        h.join().unwrap();\n    }\n}", "stdin": "", "out": "6 messages: [\"A1\", \"B1\", \"A2\", \"B2\", \"A3\", \"B3\"]"}, "bounded": {"src": "use std::sync::mpsc;\nuse std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let (tx, rx) = mpsc::sync_channel(2);  // at most 2 waiting messages\n    let producer = thread::spawn(move || {\n        for job in 1..=5 {\n            tx.send(job).unwrap();         // blocks while the queue is full\n            println!(\"queued job {job}\");\n        }\n    });\n    thread::sleep(Duration::from_millis(50));\n    while let Ok(job) = rx.recv_timeout(Duration::from_millis(100)) {\n        println!(\"  working on job {job}\");\n    }\n    producer.join().unwrap();\n    println!(\"all jobs done\");\n}", "stdin": "", "out": "queued job 1\nqueued job 2\n  working on job 1\n  working on job 2\nqueued job 3\n  working on job 3\nqueued job 4\n  working on job 4\nqueued job 5\n  working on job 5\nall jobs done"}}, "quiz": [{"lv": "e", "q": "Which function starts a new thread?", "o": ["thread::run", "thread::spawn", "thread::new", "thread::go"], "a": 1, "hint": "Spawn.", "why": "It returns a JoinHandle."}, {"lv": "e", "q": "What does handle.join() do?", "o": ["Starts the thread", "Waits for the thread to finish", "Merges two threads", "Kills the thread"], "a": 1, "hint": "Wait.", "why": "It returns the thread’s result."}, {"lv": "e", "q": "What does mpsc stand for?", "o": ["Many processes, single core", "Multiple producer, single consumer", "Message passing, safe channel", "Main process sync"], "a": 1, "hint": "Producers and consumer.", "why": "Clone tx for more producers."}, {"lv": "m", "q": "Why does spawning a closure that borrows a local Vec fail?", "o": ["Vec is not Send", "The thread may outlive the function, so the borrow could dangle (E0373)", "Threads cannot read", "It does not fail"], "a": 1, "hint": "Lifetimes.", "why": "Use move or thread::scope."}, {"lv": "m", "q": "After <code>tx.send(val)<\/code>, can the thread still use val?", "o": ["Yes", "No, send moved it", "Only to read", "Only after recv"], "a": 1, "hint": "Ownership moves.", "why": "E0382 if you try."}, {"lv": "m", "q": "When does <code>for msg in rx<\/code> stop?", "o": ["After 10 messages", "When every sender has been dropped and the queue is empty", "Never", "When main returns"], "a": 1, "hint": "All tx gone.", "why": "Remember to drop main’s tx."}, {"lv": "m", "q": "What does thread::scope guarantee?", "o": ["Faster threads", "All threads spawned in it are joined before it returns", "One thread only", "No panics"], "a": 1, "hint": "Joined.", "why": "So they may borrow locals."}, {"lv": "h", "q": "Why might program output differ on every run?", "o": ["A bug in Rust", "The OS schedules threads in a different order each time", "Random numbers", "Caching"], "a": 1, "hint": "Scheduling.", "why": "Never rely on timing for correctness."}, {"lv": "h", "q": "What does sync_channel(2) do when 2 messages are already waiting?", "o": ["Drops the new one", "send waits until there is space", "Panics", "Grows the queue"], "a": 1, "hint": "Back pressure.", "why": "Keeps producers in step."}, {"lv": "h", "q": "What happens if main forgets to drop its own tx in the multi producer example?", "o": ["Nothing", "The receiver loop waits forever, because one sender is still alive", "Compile error", "Messages are lost"], "a": 1, "hint": "One sender left.", "why": "Drop it after cloning."}, {"lv": "x", "q": "Since which version are scoped threads stable in std?", "o": ["1.0", "1.39", "1.63", "1.85"], "a": 2, "hint": "August 2022.", "why": "They were in crossbeam first."}], "calc": [{"lv": "e", "q": "In the spawn example, how many lines does the spawned thread print?", "ans": "5", "hint": "The range 1..6.", "steps": ["1, 2, 3, 4, 5.", "6 is excluded.", "<span class=\"eq\">5 lines<\/span>"]}, {"lv": "e", "q": "The move example returns total × 10 for v = [1, 2, 3]. What does join return?", "ans": "60", "hint": "Sum then multiply.", "steps": ["1 + 2 + 3 = 6.", "6 × 10.", "<span class=\"eq\">60<\/span>"]}, {"lv": "m", "q": "marks = [91, 78, 85, 62, 99, 70] split in half. What is the right half sum?", "ans": "231", "hint": "Last three.", "steps": ["62 + 99 + 70.", "split_at(3).", "<span class=\"eq\">231<\/span>"]}, {"lv": "m", "q": "Two producers send 3 messages each. How many does the receiver collect?", "ans": "6", "hint": "Nothing is lost.", "steps": ["3 + 3.", "Order may vary.", "<span class=\"eq\">6<\/span>"]}, {"lv": "h", "q": "A job takes 8 seconds on one core and splits evenly with no overhead. How many seconds on 4 cores?", "ans": "2", "hint": "Divide.", "steps": ["8 / 4.", "Real programs have some overhead.", "<span class=\"eq\">2 seconds<\/span>"]}, {"lv": "h", "q": "Amdahl’s law: 90% of a job can run in parallel. What is the best speed up on 4 cores? Round to 2 decimals.", "ans": "3.08", "hint": "1 / (0.1 + 0.9/4).", "steps": ["0.9 / 4 = 0.225.", "1 / (0.1 + 0.225) = 1 / 0.325.", "<span class=\"eq\">about 3.08 times<\/span>"]}], "assign": [{"id": "halves", "lv": "e", "title": "Sum with two scoped threads", "task": "<p>Write <code>par_sum(v: &amp;[i64]) -&gt; i64<\/code> that splits v in half, sums each half in its own thread inside <code>thread::scope<\/code>, and adds the two results.<\/p>", "starter": "use std::thread;\n\nfn par_sum(v: &[i64]) -> i64 {\n    todo!()\n}\n", "tests": [{"call": "par_sum(&[1, 2, 3, 4, 5])", "want": "15"}, {"call": "par_sum(&[])", "want": "0"}, {"call": "par_sum(&[7])", "want": "7"}], "solution": "use std::thread;\n\nfn par_sum(v: &[i64]) -> i64 {\n    let (a, b) = v.split_at(v.len() / 2);\n    thread::scope(|s| {\n        let h1 = s.spawn(|| a.iter().sum::<i64>());\n        let h2 = s.spawn(|| b.iter().sum::<i64>());\n        h1.join().unwrap() + h2.join().unwrap()\n    })\n}\n", "hint": "split_at, then two s.spawn calls, then join both.", "why": "<p>The scope returns the value of its closure, so the sum comes straight out.<\/p>"}, {"id": "collect", "lv": "m", "title": "Results through a channel", "task": "<p>Write <code>squares(n: u32) -&gt; Vec&lt;u32&gt;<\/code>: spawn one thread per number 1 to n, each sending (i, i × i) through a channel. Collect everything, sort by i, and return the squares in order.<\/p>", "starter": "use std::sync::mpsc;\nuse std::thread;\n\nfn squares(n: u32) -> Vec<u32> {\n    todo!()\n}\n", "tests": [{"call": "squares(4)", "want": "[1, 4, 9, 16]"}, {"call": "squares(0)", "want": "[]"}], "solution": "use std::sync::mpsc;\nuse std::thread;\n\nfn squares(n: u32) -> Vec<u32> {\n    let (tx, rx) = mpsc::channel();\n    for i in 1..=n {\n        let tx = tx.clone();\n        thread::spawn(move || {\n            tx.send((i, i * i)).unwrap();\n        });\n    }\n    drop(tx);\n    let mut got: Vec<(u32, u32)> = rx.iter().collect();\n    got.sort();\n    got.into_iter().map(|(_, sq)| sq).collect()\n}\n", "hint": "Clone tx inside the loop, drop the original, then collect from rx and sort.", "why": "<p>Results arrive in any order, so sending the index with each result lets you put them back in order.<\/p>"}, {"id": "words", "lv": "h", "title": "Count words in parallel", "task": "<p>Write <code>total_words(lines: &amp;[&amp;str]) -&gt; usize<\/code> that counts whitespace separated words, giving each line its own scoped thread and adding up the counts.<\/p>", "starter": "use std::thread;\n\nfn total_words(lines: &[&str]) -> usize {\n    todo!()\n}\n", "tests": [{"call": "total_words(&[\"a b c\", \"d e\", \"\"])", "want": "5"}, {"call": "total_words(&[])", "want": "0"}], "solution": "use std::thread;\n\nfn total_words(lines: &[&str]) -> usize {\n    thread::scope(|s| {\n        let handles: Vec<_> = lines\n            .iter()\n            .map(|line| s.spawn(move || line.split_whitespace().count()))\n            .collect();\n        handles.into_iter().map(|h| h.join().unwrap()).sum()\n    })\n}\n", "hint": "Spawn all threads first (collect the handles), then join them all. Joining inside the same map would run them one by one.", "why": "<p>The move copies the &amp;&amp;str reference into each closure, which is fine because the scope outlives the threads.<\/p>"}], "must": [["spawn and join", "thread::spawn runs a closure on a new thread. join waits and returns its value as a Result."], ["move", "Threads that may outlive the caller must own their data: move closures. Otherwise E0373."], ["scope", "thread::scope joins every inner thread at the end, so they can borrow locals. Stable since 1.63."], ["Channels", "mpsc::channel gives tx and rx. send moves the value. Clone tx for many producers. Drop every tx to end the loop."], ["Bounded", "sync_channel(n) blocks send when full (back pressure). recv_timeout and try_recv avoid waiting forever."]], "summary": "<p>Threads run code at the same time. move gives them their data, thread::scope lets them borrow, and channels pass owned messages safely between them.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"spawn": {"steps": [], "tail": "", "err": null, "cut": false}, "nomove": {"steps": [], "tail": "", "err": null, "cut": false}, "move": {"steps": [], "tail": "", "err": null, "cut": false}, "scope": {"steps": [], "tail": "", "err": null, "cut": false}, "channel": {"steps": [], "tail": "", "err": null, "cut": false}, "sendmove": {"steps": [], "tail": "", "err": null, "cut": false}, "multi": {"steps": [], "tail": "", "err": null, "cut": false}, "bounded": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

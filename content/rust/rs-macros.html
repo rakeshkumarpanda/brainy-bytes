@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macros: code that writes code · Rust</title>
+<meta name="description" content="Rust macros, macro_rules!, declarative macro, fragment specifiers, expr, ident, ty, tt, repetition, recursion, hygiene, stringify!, concat!, dbg!, derive, procedural macro, attribute macro, syn, quote, cargo expand">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=sys">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=sys" target="_top">Rust</a><span>›</span><span>Memory and concurrency</span><span>›</span><span>Step 3: Unsafe and macros</span><span>›</span><span>Macros</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Advanced</div>
+    <h1>Macros: code that writes code</h1>
+    <p class="lead">Write declarative macros with macro_rules!, match fragments, repeat and recurse, avoid the classic traps, and see how derive and procedural macros power serde, tokio and sqlx.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-macros" data-topic="cheatsheet" data-h="rs-macros">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Code that writes code</span></a></li><li><a href="#rules" data-l="rules"><span class="n">2</span><span class="t">macro_rules!: matching patterns</span></a></li><li><a href="#repeat" data-l="repeat"><span class="n">3</span><span class="t">Repetition and recursion</span></a></li><li><a href="#hygiene" data-l="hygiene"><span class="n">4</span><span class="t">Hygiene and common traps</span></a></li><li><a href="#proc" data-l="proc"><span class="n">5</span><span class="t">Derive and procedural macros</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Code that writes code</h2>
+<div class="vt-talk" hidden>You have used macros since your first program: println, vec, format, assert. The exclamation mark gives them away. A macro runs while the program is being compiled and writes Rust code for you, a bit like a rubber stamp that prints a whole block of text in one press. Functions cannot take a different number of arguments each time or create new functions and structs. Macros can.</div>
+<div class="vs"><div class="vs-h">Functions or macros</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Function</th><th>Macro</th></tr></thead><tbody><tr><td>Runs</td><td>When the program runs</td><td>When the program compiles</td></tr><tr><td>Number of arguments</td><td>Fixed</td><td>Any, it matches patterns</td></tr><tr><td>Can create new items</td><td>No</td><td>Yes: functions, structs, impls</td></tr><tr><td>Error messages</td><td>Clear</td><td>Can be harder to read</td></tr><tr><td>Rule of thumb</td><td>Use first</td><td>Use when a function cannot do the job</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> println! is a macro because it checks the format string against the arguments while compiling.</p></div>
+<div class="scene"><div class="scene-h">Real world scenario: Checked SQL and JSON without hand written code</div><p>The sqlx library has a query! macro that connects to your development database while compiling and checks that the SQL is valid and that the column types match your Rust variables, so a typo in a column name is a compile error, not a crash at night. serde’s derive macro writes all the code to turn a struct into JSON and back. Both save thousands of lines that people used to write by hand.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rules" data-l="rules" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>macro_rules!: matching patterns</h2>
+<div class="vt-talk" hidden>A declarative macro is a list of rules, a bit like match arms. Each rule has a pattern on the left and a template on the right. The compiler tries the rules from top to bottom and uses the first pattern that matches the code you wrote. Pieces of the input are captured into variables that start with a dollar sign, like $name.</div>
+<div class="cv-code" data-k="hello"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/hello.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="frags"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/frags.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Fragment</th><th>Matches</th><th>Example</th></tr></thead><tbody><tr><td><code>expr</code></td><td>An expression</td><td><code>2 + 3</code>, <code>f(x)</code></td></tr><tr><td><code>ident</code></td><td>A name</td><td><code>max_players</code></td></tr><tr><td><code>ty</code></td><td>A type</td><td><code>Vec&lt;u8&gt;</code></td></tr><tr><td><code>literal</code></td><td>A literal value</td><td><code>4</code>, <code>"hi"</code></td></tr><tr><td><code>pat</code></td><td>A pattern</td><td><code>Some(x)</code></td></tr><tr><td><code>block</code></td><td>A block in braces</td><td><code>{ a + b }</code></td></tr><tr><td><code>tt</code></td><td>Any single token tree</td><td><code>a</code>, <code>(1, 2)</code></td></tr></tbody></table></div>
+<div class="cv-code" data-k="norule"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/norule.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error: no rules expected <code>;</code> The pattern expects a comma between the two expressions, and the input has a semicolon, so no rule matches. The compiler shows which rule came closest.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="repeat" data-l="repeat" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Repetition and recursion</h2>
+<div class="vt-talk" hidden>The real power is repetition. $( ... ),* means: this part, any number of times, separated by commas. Use + for one or more, and ? for zero or one. In the template, $( ... )* writes the inside once for each captured item. This is exactly how vec! works. Macros can also call themselves, peeling off one item at a time, like counting sweets by taking one out of the bag each turn.</div>
+<div class="cv-code" data-k="myvec"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/myvec.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsmacro"></div>
+<div class="cv-code" data-k="recursive"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/recursive.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>How max_of!(4, 9, 2) expands</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>The first rule needs exactly one expression, so it does not match. The second rule takes $x = 4 and $rest = 9, 2.</li><li>It writes: let a = 4, let b = max_of!(9, 2), then pick the bigger.</li><li>max_of!(9, 2) expands the same way, with b = max_of!(2).</li><li>max_of!(2) matches the first rule and becomes just 2.</li><li>The finished code compares 2, 9 and 4, and the answer is 9. All of this happened during compiling.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="hygiene" data-l="hygiene" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Hygiene and common traps</h2>
+<div class="vt-talk" hidden>Rust macros are hygienic: a variable made inside the macro cannot clash with a variable of the same name in your code. That avoids a classic C bug. But a macro still pastes code, so an argument used twice is run twice. If the argument has a side effect, like reading the next line of input, it happens twice.</div>
+<div class="cv-code" data-k="hygiene"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/hygiene.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Trap</th><th>Fix</th></tr></thead><tbody><tr><td>Argument used twice runs twice</td><td>Bind it once: <code>let v = $e</code></td></tr><tr><td>Template has several statements</td><td>Wrap the template in double braces so it is one block</td></tr><tr><td>Macro used before it is defined</td><td>macro_rules! must appear above its use, or use #[macro_export]</td></tr><tr><td>Hard to see what was generated</td><td>Install <code>cargo install cargo-expand</code> and run <code>cargo expand</code></td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="proc" data-l="proc" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Derive and procedural macros</h2>
+<div class="vt-talk" hidden>The second family is procedural macros. They are ordinary Rust functions that receive your code as a stream of tokens and return new tokens. They live in their own crate marked proc macro true and usually use the syn crate to read code and the quote crate to write it. There are three kinds: derive macros, attribute macros and function like macros.</div>
+<div class="cv-code" data-k="builtin"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-macros/builtin.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>Looks like</th><th>Famous examples</th></tr></thead><tbody><tr><td>Derive</td><td><code>#[derive(Serialize)]</code> on a struct or enum</td><td>serde, thiserror, clap::Parser</td></tr><tr><td>Attribute</td><td><code>#[tokio::main]</code>, <code>#[get("/")]</code></td><td>tokio, axum and actix routes, tracing instrument</td></tr><tr><td>Function like</td><td><code>sqlx::query!("...")</code></td><td>sqlx, html! in Yew</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: What a derive macro writes</summary><div class="deep-b"><p>For <code>#[derive(PartialEq)]</code> on Settings the compiler writes <code>impl PartialEq for Settings</code> with an eq method that compares volume, then dark_mode, then name. A custom derive receives the struct as tokens, syn turns them into a tree, your code walks the fields, and quote builds the impl. Running cargo expand shows the generated code. Procedural macros run inside the compiler, so a slow one makes every build slow, which is one reason serde_derive and syn are among the most optimised crates.</p></div></details>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Macros end with !, run while compiling and write code for you. println! and vec! are macros.</p></div><div class="ld-p" data-ld="college" hidden><p>macro_rules! matches patterns with fragments like expr, ident and ty, and repeats with $( ),*.</p></div><div class="ld-p" data-ld="masters" hidden><p>Macros can recurse. They are hygienic, but an argument used twice runs twice. cargo expand shows the output.</p></div><div class="ld-p" data-ld="research" hidden><p>Procedural macros (derive, attribute, function like) live in a proc-macro crate and use syn and quote. Prefer functions and generics first, macros when they truly remove repetition.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li>Macros run at <b>compile time</b> and write code. They end with !.</li><li><b>macro_rules!</b> rules match patterns with fragments: expr, ident, ty, tt.</li><li><b>$( ),*</b> repeats, and macros can call themselves.</li><li>Macros are <b>hygienic</b>, but each use of an argument runs it again.</li><li><b>Derive, attribute and function like</b> procedural macros power serde, tokio and sqlx.</li></ol><p class="rc-next"><b>Next:</b> Real world Rust 4.1: command line tools.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: a square! macro, a recursive max_of!, and a hashmap! literal macro.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-macros/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-macros/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-unsafe.html" data-topic="rs-unsafe"><small>Previous topic</small><b>Unsafe</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-macros", "topic": "rs-macros", "subject": "rust", "title": "Macros: code that writes code", "codes": {"hello": {"src": "macro_rules! greet {\n    () => {\n        println!(\"Hello from a macro!\")\n    };\n    ($name:expr) => {\n        println!(\"Hello, {}!\", $name)\n    };\n}\n\nfn main() {\n    greet!();             // matches the first rule\n    greet!(\"Asha\");       // matches the second rule\n    greet!(String::from(\"Ravi\") + \" and Meera\");   // any expression works\n}", "stdin": "", "out": "Hello from a macro!\nHello, Asha!\nHello, Ravi and Meera!"}, "myvec": {"src": "macro_rules! my_vec {\n    ( $( $x:expr ),* $(,)? ) => {      // zero or more expressions, an optional trailing comma\n        {\n            let mut v = Vec::new();\n            $(\n                v.push($x);            // this line repeats once for every $x\n            )*\n            v\n        }\n    };\n}\n\nfn main() {\n    let a: Vec<i32> = my_vec![];\n    let b = my_vec![1, 2, 3];\n    let c = my_vec![\"red\", \"green\",];\n    println!(\"{a:?} {b:?} {c:?}\");\n}", "stdin": "", "out": "[] [1, 2, 3] [\"red\", \"green\"]"}, "frags": {"src": "macro_rules! getter {\n    ($name:ident, $t:ty, $value:expr) => {\n        fn $name() -> $t {      // the macro writes a whole function for us\n            $value\n        }\n    };\n}\n\ngetter!(max_players, u8, 4);\ngetter!(game_title, &'static str, \"Space Race\");\n\nmacro_rules! show {\n    ($e:expr) => {\n        println!(\"{} = {:?}\", stringify!($e), $e)   // stringify! turns code into text\n    };\n}\n\nfn main() {\n    show!(max_players());\n    show!(game_title());\n    show!(2 + 3 * 4);\n}", "stdin": "", "out": "max_players() = 4\ngame_title() = \"Space Race\"\n2 + 3 * 4 = 14"}, "recursive": {"src": "macro_rules! max_of {\n    ($x:expr) => { $x };\n    ($x:expr, $($rest:expr),+) => {\n        { let a = $x; let b = max_of!($($rest),+); if a > b { a } else { b } }\n    };\n}\n\nmacro_rules! count {\n    () => { 0usize };\n    ($head:tt $($tail:tt)*) => { 1usize + count!($($tail)*) };\n}\n\nfn main() {\n    println!(\"max_of!(3) = {}\", max_of!(3));\n    println!(\"max_of!(4, 9, 2, 7) = {}\", max_of!(4, 9, 2, 7));\n    println!(\"count!(a b c d e) = {}\", count!(a b c d e));\n}", "stdin": "", "out": "max_of!(3) = 3\nmax_of!(4, 9, 2, 7) = 9\ncount!(a b c d e) = 5"}, "hygiene": {"src": "macro_rules! double_it {\n    ($e:expr) => {{\n        let x = 2;          // this x belongs to the macro\n        $e * x\n    }};\n}\n\nmacro_rules! bad_square {\n    ($e:expr) => { $e * $e };\n}\n\nfn main() {\n    let x = 10;\n    println!(\"double_it!(x) = {}\", double_it!(x));    // our x, not the macro's\n    let mut calls = 0;\n    let mut next = || { calls += 1; 3 };\n    println!(\"bad_square!(next()) = {}\", bad_square!(next()));\n    println!(\"next() was called {calls} times\");     // the expression ran twice\n}", "stdin": "", "out": "double_it!(x) = 20\nbad_square!(next()) = 9\nnext() was called 2 times"}, "norule": {"src": "macro_rules! pair {\n    ($a:expr, $b:expr) => { ($a, $b) };\n}\n\nfn main() {\n    let p = pair!(1; 2);\n    println!(\"{p:?}\");\n}", "stdin": "", "out": "error: no rules expected `;`\n --> main.rs:6:20\n  |\n1 | macro_rules! pair {\n  | ----------------- when calling this macro\n...\n6 |     let p = pair!(1; 2);\n  |                    ^ no rules expected this token in macro call\n  |\nnote: while trying to match `,`\n --> main.rs:2:13\n  |\n2 |     ($a:expr, $b:expr) => { ($a, $b) };\n  |             ^\n\nerror: aborting due to 1 previous error", "fail": true}, "builtin": {"src": "#[derive(Debug, Clone, PartialEq, Default)]\nstruct Settings {\n    volume: u8,\n    dark_mode: bool,\n    name: String,\n}\n\nfn main() {\n    let a = Settings::default();               // from derive(Default)\n    let mut b = a.clone();                     // from derive(Clone)\n    b.volume = 7;\n    println!(\"{a:?}\");                         // from derive(Debug)\n    println!(\"a == b: {}\", a == b);            // from derive(PartialEq)\n    println!(\"{}\", concat!(\"built from \", \"three \", \"pieces\"));\n    println!(\"this is line {} of {}\", line!(), file!());\n    let total = dbg!(b.volume * 2) + 1;        // dbg! prints to stderr and gives the value back\n    println!(\"total {total}\");\n}", "stdin": "", "out": "Settings { volume: 0, dark_mode: false, name: \"\" }\na == b: false\nbuilt from three pieces\nthis is line 15 of main.rs\ntotal 15\n\n[standard error]\n[main.rs:16:17] b.volume * 2 = 14"}}, "quiz": [{"lv": "e", "q": "How can you tell a macro call from a function call?", "o": ["It is in capitals", "It ends with an exclamation mark", "It has no brackets", "It starts with $"], "a": 1, "hint": "!", "why": "println!, vec!, format!."}, {"lv": "e", "q": "When does a macro do its work?", "o": ["At run time", "While the program compiles", "When you install Rust", "Never"], "a": 1, "hint": "Compile time.", "why": "It writes code."}, {"lv": "e", "q": "Which keyword defines a declarative macro?", "o": ["fn", "macro", "macro_rules!", "define"], "a": 2, "hint": "macro_rules!.", "why": "With rules like match arms."}, {"lv": "m", "q": "What does $( $x:expr ),* match?", "o": ["Exactly one expression", "Zero or more expressions separated by commas", "Only numbers", "A block"], "a": 1, "hint": "Repetition.", "why": "+ means one or more."}, {"lv": "m", "q": "Which fragment matches a name like max_players?", "o": ["expr", "ty", "ident", "block"], "a": 2, "hint": "Identifier.", "why": "Used to create functions."}, {"lv": "m", "q": "Why can println! not be an ordinary function?", "o": ["It is too slow", "It takes any number of arguments and checks the format string while compiling", "It prints colours", "It can"], "a": 1, "hint": "Variadic and checked.", "why": "Functions have a fixed list of parameters."}, {"lv": "m", "q": "What does stringify!(2 + 3) give?", "o": ["5", "The text \"2 + 3\"", "An error", "23"], "a": 1, "hint": "Text.", "why": "It does not evaluate."}, {"lv": "h", "q": "A macro writes $e * $e and you pass next(). How many times does next() run?", "o": ["Once", "Twice", "Never", "Depends on the compiler"], "a": 1, "hint": "Pasted twice.", "why": "Bind it once with let."}, {"lv": "h", "q": "Which crates are most often used to write procedural macros?", "o": ["serde and tokio", "syn and quote", "rand and regex", "clap and anyhow"], "a": 1, "hint": "Parse and build tokens.", "why": "syn reads, quote writes."}, {"lv": "h", "q": "What does macro hygiene prevent?", "o": ["Slow builds", "Names inside the macro clashing with names at the call site", "Panics", "Unsafe code"], "a": 1, "hint": "Name clashes.", "why": "The macro’s x is a different x."}, {"lv": "x", "q": "Which tool shows the code a macro generated?", "o": ["cargo fmt", "cargo expand", "cargo tree", "cargo doc"], "a": 1, "hint": "Expand.", "why": "cargo install cargo-expand."}], "calc": [{"lv": "e", "q": "my_vec![1, 2, 3] repeats v.push($x) how many times?", "ans": "3", "hint": "Once per item.", "steps": ["Three expressions.", "One push each.", "<span class=\"eq\">3<\/span>"]}, {"lv": "e", "q": "count!(a b c d e) gives what number?", "ans": "5", "hint": "One per token.", "steps": ["a, b, c, d, e.", "1 + 1 + 1 + 1 + 1 + 0.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "With bad_square!(e) = e * e, what is bad_square!(1 + 2)? (The expr fragment keeps it grouped.)", "ans": "9", "hint": "expr is one unit.", "steps": ["$e is (1 + 2) as one expression.", "3 × 3.", "<span class=\"eq\">9<\/span>"]}, {"lv": "m", "q": "max_of!(4, 9, 2, 7) is expanded how many times in total, counting the first call?", "ans": "4", "hint": "One per number.", "steps": ["4 items, each step removes one.", "max_of!(7) is the last.", "<span class=\"eq\">4 expansions<\/span>"]}, {"lv": "h", "q": "In a C style macro without grouping, SQUARE(1 + 2) expands to 1 + 2 * 1 + 2. What is the value?", "ans": "5", "hint": "Multiplication first.", "steps": ["2 × 1 = 2.", "1 + 2 + 2.", "<span class=\"eq\">5, the C bug Rust avoids<\/span>"]}, {"lv": "h", "q": "getter! is called twice and each call writes one function with one line of body. How many functions exist after expansion?", "ans": "2", "hint": "One per call.", "steps": ["max_players and game_title.", "Both are normal functions after expansion.", "<span class=\"eq\">2<\/span>"]}], "assign": [{"id": "square", "lv": "e", "title": "A square! macro", "task": "<p>Finish <code>square!<\/code> so that <code>square!(x)<\/code> gives x times x for any expression, including <code>square!(1 + 2)<\/code> and expressions with side effects (evaluate the argument once).<\/p>", "starter": "macro_rules! square {\n    ($e:expr) => {\n        0 // replace this\n    };\n}\n", "tests": [{"call": "square!(4)", "want": "16"}, {"call": "square!(1 + 2)", "want": "9"}, {"call": "square!(-3)", "want": "9"}], "solution": "macro_rules! square {\n    ($e:expr) => {{\n        let v = $e;\n        v * v\n    }};\n}\n", "hint": "Use double braces and bind the expression once with let.", "why": "<p>Binding once means square!(next()) calls next only one time.<\/p>"}, {"id": "maxof", "lv": "m", "title": "A recursive max_of!", "task": "<p>Finish <code>max_of!<\/code> so it accepts one or more expressions separated by commas and gives the largest. Use two rules and recursion.<\/p>", "starter": "macro_rules! max_of {\n    ($x:expr $(, $rest:expr)*) => {\n        $x // replace this with two rules\n    };\n}\n", "tests": [{"call": "max_of!(5)", "want": "5"}, {"call": "max_of!(1, 9, 4)", "want": "9"}, {"call": "max_of!(-2, -8)", "want": "-2"}], "solution": "macro_rules! max_of {\n    ($x:expr) => { $x };\n    ($x:expr, $($rest:expr),+) => {{\n        let a = $x;\n        let b = max_of!($($rest),+);\n        if a > b { a } else { b }\n    }};\n}\n", "hint": "Rule one: a single $x. Rule two: $x then $($rest:expr),+ and call max_of! on the rest.", "why": "<p>The single item rule must come first, or the compiler would try the longer rule and fail.<\/p>"}, {"id": "hashmap", "lv": "h", "title": "A hashmap! literal", "task": "<p>Finish <code>hashmap!<\/code> so that <code>hashmap!{ \"a\" =&gt; 1, \"b\" =&gt; 2 }<\/code> builds a <code>HashMap&lt;&amp;str, i32&gt;<\/code>, allowing an optional trailing comma and the empty form <code>hashmap!{}<\/code>.<\/p>", "starter": "macro_rules! hashmap {\n    ($($k:expr => $v:expr),* $(,)?) => {\n        std::collections::HashMap::<&str, i32>::new() // fill it in\n    };\n}\n\nfn sorted(m: std::collections::HashMap<&'static str, i32>) -> Vec<(&'static str, i32)> {\n    let mut v: Vec<_> = m.into_iter().collect();\n    v.sort();\n    v\n}\n", "tests": [{"call": "sorted(hashmap!{\"a\" => 1, \"b\" => 2})", "want": "[(\"a\", 1), (\"b\", 2)]"}, {"call": "sorted(hashmap!{\"x\" => 5,})", "want": "[(\"x\", 5)]"}, {"call": "sorted(hashmap!{}).len()", "want": "0"}], "solution": "macro_rules! hashmap {\n    ($($k:expr => $v:expr),* $(,)?) => {{\n        let mut m = std::collections::HashMap::<&str, i32>::new();\n        $(\n            m.insert($k, $v);\n        )*\n        m\n    }};\n}\n\nfn sorted(m: std::collections::HashMap<&'static str, i32>) -> Vec<(&'static str, i32)> {\n    let mut v: Vec<_> = m.into_iter().collect();\n    v.sort();\n    v\n}\n", "hint": "Make a mutable map, repeat <code>m.insert($k, $v)<\/code> with $( )*, then return m, all inside double braces.", "why": "<p>The maplit crate offers exactly this macro. Since Rust 1.56 you can also write <code>HashMap::from([(\"a\", 1)])<\/code> without a macro.<\/p>"}], "must": [["What macros are", "Code that writes code while compiling. Calls end with !."], ["macro_rules!", "Rules with patterns and templates. Fragments: expr, ident, ty, tt, literal, pat, block."], ["Repetition", "$( ),* zero or more, + one or more, ? optional. Recursion peels one item at a time."], ["Traps", "Hygiene stops name clashes, but each use of an argument runs it again. Bind it once."], ["Procedural macros", "derive, attribute and function like, in a proc-macro crate with syn and quote. cargo expand shows output."]], "summary": "<p>Macros run while compiling and write Rust for you. macro_rules! matches patterns and repeats, and procedural macros like derive generate whole impls.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"hello": {"steps": [{"l": 3, "ev": "line", "s": ["main()"]}, {"l": 6, "ev": "line", "o": "Hello from a macro!\n"}, {"l": 13, "ev": "line", "o": "Hello, Asha!\n"}, {"l": 6, "ev": "line"}, {"l": 14, "ev": "line", "o": "Hello, Ravi and Meera!\n"}], "tail": "", "err": null, "cut": false}, "myvec": {"steps": [{"l": 4, "ev": "line", "s": ["main()"]}, {"l": 8, "ev": "line", "d": {"L.v": "[]"}}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 6, "ev": "line", "d": {"L.v": "[]"}}, {"l": 8, "ev": "line", "d": {"L.v": "[1, 2, 3]"}}, {"l": 4, "ev": "line", "d": {"L.v": null}}, {"l": 6, "ev": "line", "d": {"L.v": "[]"}}, {"l": 8, "ev": "line", "d": {"L.v": "[\"red\", \"green\"]"}}, {"l": 17, "ev": "line", "d": {"L.c": "[\"red\", \"green\"]", "L.b": "[1, 2, 3]", "L.a": "[]", "L.v": null}}, {"l": 18, "ev": "line", "d": {"L.c": null}, "o": "[] [1, 2, 3] [\"red\", \"green\"]\n"}], "tail": "", "err": null, "cut": false}, "frags": {"steps": [{"l": 19, "ev": "line", "s": ["main()"]}, {"l": 5, "ev": "call", "s": ["main()", "max_players()"]}, {"l": 14, "ev": "line", "s": ["main()"]}, {"l": 20, "ev": "line", "o": "max_players() = 4\n"}, {"l": 5, "ev": "call", "s": ["main()", "game_title()"]}, {"l": 14, "ev": "line", "s": ["main()"]}, {"l": 21, "ev": "line", "o": "game_title() = \"Space Race\"\n"}, {"l": 14, "ev": "line"}, {"l": 22, "ev": "line", "o": "2 + 3 * 4 = 14\n"}], "tail": "", "err": null, "cut": false}, "recursive": {"steps": [{"l": 14, "ev": "line", "s": ["main()"]}, {"l": 15, "ev": "line", "o": "max_of!(3) = 3\n"}, {"l": 4, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "o": "max_of!(4, 9, 2, 7) = 9\n"}, {"l": 17, "ev": "line", "o": "count!(a b c d e) = 5\n"}], "tail": "", "err": null, "cut": false}, "hygiene": {"steps": [{"l": 13, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.x": "2"}}, {"l": 14, "ev": "line", "d": {"L.x": "10"}}, {"l": 15, "ev": "line", "o": "double_it!(x) = 20\n"}, {"l": 16, "ev": "line", "d": {"L.calls": "0"}}, {"l": 17, "ev": "line", "d": {"L.next": "{closure_env#0} {_ref__calls: }"}}, {"l": 16, "ev": "call", "s": ["main()", "main::{closure#0}()"], "d": {"L.next": null, "L.x": null}}, {"l": 9, "ev": "line", "s": ["main()"], "d": {"L.calls": null}}, {"l": 17, "ev": "line", "d": {"L.next": "{closure_env#0} {_ref__calls: }", "L.calls": "2", "L.x": "10"}}, {"l": 18, "ev": "line", "o": "bad_square!(next()) = 9\n"}, {"l": 19, "ev": "line", "d": {"L.next": null, "L.calls": null, "L.x": null}, "o": "next() was called 2 times\n"}], "tail": "", "err": null, "cut": false}, "norule": {"steps": [], "tail": "", "err": null, "cut": false}, "builtin": {"steps": [{"l": 9, "ev": "line", "s": ["main()"]}, {"l": 5, "ev": "call", "s": ["main()", "{impl#4}::default()"]}, {"l": 1, "ev": "line"}, {"l": 10, "ev": "line", "s": ["main()"], "d": {"L.a": "Settings { volume: 0, dark_mode: false, name: \"\"}"}}, {"l": 3, "ev": "call", "s": ["main()", "{impl#1}::clone()"], "d": {"L.self": "&Settings { volume: 0, dark_mode: false, name: \"\"}", "L.a": null}}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 1, "ev": "line"}, {"l": 11, "ev": "line", "s": ["main()"], "d": {"L.b": "Settings { volume: 0, dark_mode: false, name: \"\"}", "L.a": "Settings { volume: 0, dark_mode: false, name: \"\"}", "L.self": null}}, {"l": 12, "ev": "line", "d": {"L.b": "Settings { volume: 7, dark_mode: false, name: \"\"}"}}, {"l": 13, "ev": "line", "o": "Settings { volume: 0, dark_mode: false, name: \"\" }\n"}, {"l": 3, "ev": "call", "s": ["main()", "{impl#3}::eq()"], "d": {"L.self": "&Settings { volume: 0, dark_mode: false, name: \"\"}", "L.other": "&Settings { volume: 7, dark_mode: false, name: \"\"}", "L.b": null, "L.a": null}}, {"l": 5, "ev": "line"}, {"l": 1, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.b": "Settings { volume: 7, dark_mode: false, name: \"\"}", "L.a": "Settings { volume: 0, dark_mode: false, name: \"\"}", "L.self": null, "L.other": null}}, {"l": 14, "ev": "line", "o": "a == b: false\n"}, {"l": 15, "ev": "line", "o": "built from three pieces\n"}, {"l": 16, "ev": "line", "o": "this is line 15 of main.rs\n"}, {"l": 17, "ev": "line", "d": {"L.total": "15"}, "o": "[main.rs:16:17] b.volume * 2 = 14\n"}, {"l": 18, "ev": "line", "d": {"L.total": null, "L.b": null}, "o": "total 15\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

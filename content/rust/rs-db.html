@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases: SQLite and sqlx · Rust</title>
+<meta name="description" content="Rust database, SQLite, rusqlite, bundled, execute, query_map, query_row, optional, params!, SQL injection, transaction, commit, rollback, ACID, sqlx, Postgres, pool, migrations, Diesel, SeaORM, Heartland">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=apps">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=apps" target="_top">Rust</a><span>›</span><span>Real world Rust</span><span>›</span><span>Step 2: Services</span><span>›</span><span>Databases</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Advanced</div>
+    <h1>Databases: SQLite and sqlx</h1>
+    <p class="lead">Store data with SQLite through rusqlite, read rows into structs, keep SQL injection out with parameters, make changes all or nothing with transactions, and meet async databases with sqlx.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-db" data-topic="cheatsheet" data-h="rs-db">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why programs use databases</span></a></li><li><a href="#params" data-l="params"><span class="n">2</span><span class="t">Parameters, never string gluing</span></a></li><li><a href="#tx" data-l="tx"><span class="n">3</span><span class="t">Transactions: all or nothing</span></a></li><li><a href="#async" data-l="async"><span class="n">4</span><span class="t">Async databases with sqlx</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why programs use databases</h2>
+<div class="vt-talk" hidden>A Vec lives in memory and disappears when the program stops. A database keeps data safely on disk, lets many programs read it at once, finds things fast with indexes, and makes sure a half finished change never leaves a mess. You talk to most databases in SQL, a language of commands like SELECT and INSERT. Rust has excellent libraries for all the popular ones.</div>
+<div class="ml-link ga-see"><div><b>New to SQL</b><span>The SQL and Databases subject teaches SELECT, joins, indexes and transactions from the start.</span></div><a class="ck-nb-a" href="../../subject.html?s=sql&amp;t=sql-select" target="_top">Open that chapter</a></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>rusqlite</td><td>SQLite, a database in one file, no server</td><td>Apps, tools, tests, learning</td></tr><tr><td>sqlx</td><td>Async Postgres, MySQL and SQLite, queries checked while compiling</td><td>Web services with Tokio</td></tr><tr><td>Diesel</td><td>A typed query builder and ORM</td><td>When you want no hand written SQL</td></tr><tr><td>SeaORM</td><td>An async ORM built on sqlx</td><td>Async apps that like ORMs</td></tr></tbody></table></div>
+<div class="ga-setup"><b>Set it up: a rusqlite project</b><ol><li><b>Create it</b> <code>cargo new school-db</code> then <code>cd school-db</code></li><li><b>Add rusqlite</b> <code>cargo add rusqlite --features bundled</code>. bundled compiles SQLite into your program, so nothing else is needed on Windows, macOS or Linux</li><li><b>Open a file</b> <code>Connection::open("school.db")</code> creates the file if it is missing</li></ol></div>
+<div class="cv-code" data-k="basics"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-db/basics.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="params" data-l="params" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Parameters, never string gluing</h2>
+<div class="vt-talk" hidden>The most important database rule: never build SQL by gluing user text into it with format. If the text contains a quote, it can change the meaning of your query. This is called SQL injection and it is one of the most common security holes on the web. Instead, write ?1 in the SQL and pass the value separately. The database then treats it purely as data, whatever characters it contains.</div>
+<div class="scene"><div class="scene-h">Real world scenario: Heartland Payment Systems</div><p>In 2008 attackers used SQL injection on a web form to get into the network of Heartland Payment Systems, a card payment processor. About 130 million card numbers were stolen, one of the largest breaches of its time, according to the US Department of Justice. A parameterised query on that form would have kept the typed text as plain data.</p></div>
+<div class="cv-code" data-k="params"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-db/params.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Always use parameters for values. Table and column names cannot be parameters, so if those come from users, check them against a fixed list you wrote yourself.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tx" data-l="tx" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Transactions: all or nothing</h2>
+<div class="vt-talk" hidden>Moving money takes two steps: take it from one account, add it to another. If the program crashes in the middle, money vanishes. A transaction groups steps so they happen completely or not at all. In rusqlite, transaction starts one, commit saves it, and if the transaction value is dropped without commit, everything rolls back automatically. That is Rust’s ownership working for you again.</div>
+<div class="cv-code" data-k="tx"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-db/tx.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsdb"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Letter</th><th>ACID promise</th><th>Meaning</th></tr></thead><tbody><tr><td>A</td><td>Atomic</td><td>All steps or none</td></tr><tr><td>C</td><td>Consistent</td><td>Rules like NOT NULL always hold</td></tr><tr><td>I</td><td>Isolated</td><td>Other users do not see half done work</td></tr><tr><td>D</td><td>Durable</td><td>After commit it survives a crash</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="async" data-l="async" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Async databases with sqlx</h2>
+<div class="vt-talk" hidden>A web server should not block a thread while it waits for the database. sqlx is async, works with Tokio, and talks to Postgres, MySQL and SQLite. Its query macro is special: while compiling, it connects to your development database and checks the SQL and the types. A misspelled column becomes a compile error. A pool keeps a few connections open and shares them between requests.</div>
+<div class="pl"><div class="pl-h"><span>A Postgres query with sqlx</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">use sqlx::postgres::PgPoolOptions;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">#[derive(Debug, sqlx::FromRow)]</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">struct Student {</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    id: i64,</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    name: String,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">#[tokio::main]</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">async fn main() -&gt; Result&lt;(), sqlx::Error&gt; {</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">    let pool = PgPoolOptions::new()</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">        .max_connections(5)</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">        .connect(&amp;std::env::var(&quot;DATABASE_URL&quot;).unwrap())</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">        .await?;</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    let top: Vec&lt;Student&gt; = sqlx::query_as(&quot;SELECT id, name FROM student WHERE marks &gt; $1&quot;)</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">        .bind(80)</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">        .fetch_all(&amp;pool)</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">        .await?;</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">    println!(&quot;{top:?}&quot;);</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    Ok(())</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 3</b> FromRow maps columns to fields by name.</li><li><b>Line 11</b> A pool of up to 5 connections, shared by every request.</li><li><b>Line 13</b> The address comes from an environment variable, never from the code.</li><li><b>Line 15</b> Postgres writes parameters as $1, $2.</li><li><b>Line 16</b> bind passes the value safely, like params!.</li></ol></div>
+<div class="walk"><div class="walk-h"><span>Set up sqlx with Postgres</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install Postgres, or run it with Docker: <code>docker run -e POSTGRES_PASSWORD=pw -p 5432:5432 postgres</code>.</li><li><code>cargo add sqlx --features runtime-tokio,postgres</code> and <code>cargo add tokio --features full</code>.</li><li>Set <code>DATABASE_URL=postgres://postgres:pw@localhost/postgres</code> in a .env file or your shell.</li><li><code>cargo install sqlx-cli</code>, then <code>sqlx migrate add create_students</code> and <code>sqlx migrate run</code> to manage table changes.</li><li>Use <code>sqlx::query!</code> for compile time checked queries. Run <code>cargo sqlx prepare</code> so CI can build without a database.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A database keeps data safely on disk. rusqlite runs SQLite inside your program.</p></div><div class="ld-p" data-ld="college" hidden><p>execute changes data, query_map and query_row read it. Always pass values with params, never format!.</p></div><div class="ld-p" data-ld="masters" hidden><p>Transactions make several steps all or nothing, and rusqlite rolls back on drop. sqlx is async and checks queries at compile time.</p></div><div class="ld-p" data-ld="research" hidden><p>Use a connection pool, migrations in version control, indexes for frequent WHERE columns, and EXPLAIN QUERY PLAN to see if an index is used.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>rusqlite</b> with the bundled feature: SQLite in your program.</li><li><b>execute</b> for changes, <b>query_map</b> and <b>query_row</b> for reading, <b>optional</b> for maybe one row.</li><li><b>Parameters</b> (?1, params!) always. Gluing text causes SQL injection.</li><li><b>Transactions</b>: commit saves, drop rolls back. ACID.</li><li><b>sqlx</b> for async services: pools, migrations, compile time checks.</li></ol><p class="rc-next"><b>Next:</b> Real world Rust 4.5: Rust in the browser with WebAssembly.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks without crates: escape a quote, an in memory SELECT, and an all or nothing transfer.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-db/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-db/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-web.html" data-topic="rs-web"><small>Previous topic</small><b>Web</b></a><a class="next" href="./rs-wasm.html" data-topic="rs-wasm"><small>Next topic</small><b>WebAssembly</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-db", "topic": "rs-db", "subject": "rust", "title": "Databases: SQLite and sqlx", "codes": {"basics": {"src": "use rusqlite::{params, Connection, Result};\n\n#[derive(Debug)]\nstruct Student {\n    id: i64,\n    name: String,\n    marks: u32,\n}\n\nfn main() -> Result<()> {\n    let db = Connection::open_in_memory()?;        // a file path works the same way\n    db.execute(\"CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL, marks INTEGER)\", [])?;\n    for (name, marks) in [(\"Asha\", 91), (\"Ravi\", 78), (\"Meera\", 85)] {\n        db.execute(\"INSERT INTO student (name, marks) VALUES (?1, ?2)\", params![name, marks])?;\n    }\n    let mut stmt = db.prepare(\"SELECT id, name, marks FROM student WHERE marks >= ?1 ORDER BY marks DESC\")?;\n    let rows = stmt.query_map([80], |r| Ok(Student { id: r.get(0)?, name: r.get(1)?, marks: r.get(2)? }))?;\n    for s in rows {\n        println!(\"{:?}\", s?);\n    }\n    let avg: f64 = db.query_row(\"SELECT AVG(marks) FROM student\", [], |r| r.get(0))?;\n    println!(\"class average: {avg:.1}\");\n    Ok(())\n}", "stdin": "", "out": "Student { id: 1, name: \"Asha\", marks: 91 }\nStudent { id: 3, name: \"Meera\", marks: 85 }\nclass average: 84.7"}, "params": {"src": "use rusqlite::{params, Connection, OptionalExtension, Result};\n\nfn main() -> Result<()> {\n    let db = Connection::open_in_memory()?;\n    db.execute(\"CREATE TABLE user (name TEXT, role TEXT)\", [])?;\n    db.execute(\"INSERT INTO user VALUES ('asha', 'admin'), ('ravi', 'reader')\", [])?;\n\n    let typed = \"nobody' OR '1'='1\";                     // what an attacker might type\n    let unsafe_sql = format!(\"SELECT COUNT(*) FROM user WHERE name = '{typed}'\");\n    let n: i64 = db.query_row(&unsafe_sql, [], |r| r.get(0))?;\n    println!(\"glued into the SQL text: {n} rows match (wrong, the quote changed the query)\");\n\n    let n: i64 = db.query_row(\"SELECT COUNT(*) FROM user WHERE name = ?1\", params![typed], |r| r.get(0))?;\n    println!(\"passed as a parameter:   {n} rows match (right, it is only a name)\");\n\n    let role: Option<String> = db\n        .query_row(\"SELECT role FROM user WHERE name = ?1\", [\"ravi\"], |r| r.get(0))\n        .optional()?;                                     // no row gives None, not an error\n    println!(\"ravi is {role:?}\");\n    let role: Option<String> = db.query_row(\"SELECT role FROM user WHERE name = ?1\", [\"zoya\"], |r| r.get(0)).optional()?;\n    println!(\"zoya is {role:?}\");\n    Ok(())\n}", "stdin": "", "out": "glued into the SQL text: 2 rows match (wrong, the quote changed the query)\npassed as a parameter:   0 rows match (right, it is only a name)\nravi is Some(\"reader\")\nzoya is None"}, "tx": {"src": "use rusqlite::{params, Connection, Result};\n\nfn transfer(db: &mut Connection, from: &str, to: &str, amount: i64) -> Result<bool> {\n    let tx = db.transaction()?;                           // BEGIN\n    tx.execute(\"UPDATE account SET balance = balance - ?1 WHERE name = ?2\", params![amount, from])?;\n    let left: i64 = tx.query_row(\"SELECT balance FROM account WHERE name = ?1\", [from], |r| r.get(0))?;\n    if left < 0 {\n        return Ok(false);                                 // tx dropped here: ROLLBACK\n    }\n    tx.execute(\"UPDATE account SET balance = balance + ?1 WHERE name = ?2\", params![amount, to])?;\n    tx.commit()?;                                         // COMMIT: both changes or neither\n    Ok(true)\n}\n\nfn show(db: &Connection) -> Result<String> {\n    let mut stmt = db.prepare(\"SELECT name, balance FROM account ORDER BY name\")?;\n    let all: Vec<String> = stmt.query_map([], |r| Ok(format!(\"{}={}\", r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?\n        .collect::<Result<_>>()?;\n    Ok(all.join(\", \"))\n}\n\nfn main() -> Result<()> {\n    let mut db = Connection::open_in_memory()?;\n    db.execute_batch(\"CREATE TABLE account (name TEXT PRIMARY KEY, balance INTEGER);\n                      INSERT INTO account VALUES ('asha', 100), ('ravi', 20);\")?;\n    println!(\"start:            {}\", show(&db)?);\n    println!(\"asha sends 30:    {} -> {}\", transfer(&mut db, \"asha\", \"ravi\", 30)?, show(&db)?);\n    println!(\"ravi sends 500:   {} -> {}\", transfer(&mut db, \"ravi\", \"asha\", 500)?, show(&db)?);\n    Ok(())\n}", "stdin": "", "out": "start:            asha=100, ravi=20\nasha sends 30:    true -> asha=70, ravi=50\nravi sends 500:   false -> asha=70, ravi=50"}}, "quiz": [{"lv": "e", "q": "Why use a database instead of a Vec?", "o": ["It is shorter", "Data stays on disk and survives restarts", "Vec is slow", "No reason"], "a": 1, "hint": "Persistence.", "why": "And many readers, indexes, transactions."}, {"lv": "e", "q": "Which SQL command reads rows?", "o": ["INSERT", "SELECT", "UPDATE", "DELETE"], "a": 1, "hint": "SELECT.", "why": "INSERT adds rows."}, {"lv": "e", "q": "What does the bundled feature of rusqlite do?", "o": ["Adds a GUI", "Compiles SQLite into your program", "Makes it async", "Encrypts data"], "a": 1, "hint": "No install needed.", "why": "Works the same on every OS."}, {"lv": "m", "q": "What is the safe way to put user input into SQL?", "o": ["format!", "A parameter like ?1 with params!", "String concatenation", "Escaping by hand"], "a": 1, "hint": "Parameters.", "why": "The value is never read as SQL."}, {"lv": "m", "q": "What does .optional() turn \"no row found\" into?", "o": ["A panic", "None", "An empty string", "0"], "a": 1, "hint": "None.", "why": "Other errors stay errors."}, {"lv": "m", "q": "What happens to a rusqlite Transaction dropped without commit?", "o": ["It commits", "It rolls back", "It panics", "It stays open"], "a": 1, "hint": "Rollback.", "why": "Ownership makes it safe."}, {"lv": "m", "q": "What does the A in ACID stand for?", "o": ["Async", "Atomic", "Available", "Accurate"], "a": 1, "hint": "All or nothing.", "why": "Then Consistent, Isolated, Durable."}, {"lv": "h", "q": "What is special about sqlx::query!?", "o": ["It is faster", "It checks the SQL and types against a real database while compiling", "It needs no database ever", "It writes SQL for you"], "a": 1, "hint": "Compile time checks.", "why": "cargo sqlx prepare for offline builds."}, {"lv": "h", "q": "Why use a connection pool in a web server?", "o": ["To save disk", "To reuse a few open connections across many requests", "To encrypt", "To avoid SQL"], "a": 1, "hint": "Reuse.", "why": "Opening connections is slow."}, {"lv": "h", "q": "A user may choose the column to sort by. How do you keep it safe?", "o": ["Use ?1 for the column", "Check the name against a fixed list of allowed columns", "Use format! with quotes", "It is always safe"], "a": 1, "hint": "Allow list.", "why": "Names cannot be parameters."}, {"lv": "x", "q": "Roughly how many card numbers were stolen in the 2008 Heartland SQL injection breach?", "o": ["1 million", "13 million", "130 million", "1.3 billion"], "a": 2, "hint": "130 million.", "why": "Reported by the US Department of Justice."}], "calc": [{"lv": "e", "q": "Marks are 91, 78 and 85. How many students have marks of at least 80?", "ans": "2", "hint": "Count.", "steps": ["91 yes, 78 no, 85 yes.", "Two rows.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "What class average is printed? (one decimal)", "ans": "84.7", "hint": "Sum / 3.", "steps": ["91 + 78 + 85 = 254.", "254 / 3 = 84.67.", "<span class=\"eq\">84.7<\/span>"]}, {"lv": "m", "q": "asha 100 and ravi 20. asha sends 30. What is ravi’s balance?", "ans": "50", "hint": "Add.", "steps": ["20 + 30.", "The transaction commits.", "<span class=\"eq\">50<\/span>"]}, {"lv": "m", "q": "Then ravi tries to send 500. What is asha’s balance afterwards?", "ans": "70", "hint": "Rolled back.", "steps": ["ravi would be at minus 450.", "Rollback, so asha keeps 70.", "<span class=\"eq\">70<\/span>"]}, {"lv": "h", "q": "A pool has 5 connections and each query takes 20 ms. Best case queries per second?", "ans": "250", "hint": "50 per connection.", "steps": ["1000 / 20 = 50.", "50 × 5.", "<span class=\"eq\">250<\/span>"]}, {"lv": "h", "q": "A table has 1,000,000 rows. A full scan checks every row. An index lookup takes about log2 of the rows. Roughly how many steps? (Round up.)", "ans": "20", "hint": "log2.", "steps": ["2 to the 20 = 1,048,576.", "That covers a million.", "<span class=\"eq\">about 20<\/span>"]}], "assign": [{"id": "escape", "lv": "e", "title": "Escape a quote", "task": "<p>Write <code>sql_text(s: &amp;str) -&gt; String<\/code> that wraps s in single quotes and doubles any single quote inside, which is how SQL writes a quote in text. (In real code, use parameters instead. This shows why they exist.)<\/p>", "starter": "fn sql_text(s: &str) -> String {\n    todo!()\n}\n", "tests": [{"call": "sql_text(\"Asha\")", "want": "\"'Asha'\""}, {"call": "sql_text(\"O'Neil\")", "want": "\"'O''Neil'\""}, {"call": "sql_text(\"\")", "want": "\"''\""}], "solution": "fn sql_text(s: &str) -> String {\n    format!(\"'{}'\", s.replace('\\'', \"''\"))\n}\n", "hint": "replace each quote with two quotes, then wrap the result in quotes with format!.", "why": "<p>Getting escaping exactly right for every database and every encoding is hard, which is why parameters are the rule.<\/p>"}, {"id": "select", "lv": "m", "title": "An in memory SELECT", "task": "<p>Rows are (id, name, marks). Write <code>top(rows: &amp;[(u32, &amp;str, u32)], min: u32) -&gt; Vec&lt;String&gt;<\/code> that works like <code>SELECT name WHERE marks &gt;= min ORDER BY marks DESC, name<\/code>.<\/p>", "starter": "fn top(rows: &[(u32, &str, u32)], min: u32) -> Vec<String> {\n    todo!()\n}\n", "tests": [{"call": "top(&[(1, \"Asha\", 91), (2, \"Ravi\", 78), (3, \"Meera\", 85)], 80)", "want": "[\"Asha\", \"Meera\"]"}, {"call": "top(&[(1, \"B\", 70), (2, \"A\", 70)], 70)", "want": "[\"A\", \"B\"]"}, {"call": "top(&[], 0)", "want": "[]"}], "solution": "fn top(rows: &[(u32, &str, u32)], min: u32) -> Vec<String> {\n    let mut hits: Vec<&(u32, &str, u32)> = rows.iter().filter(|r| r.2 >= min).collect();\n    hits.sort_by(|a, b| b.2.cmp(&a.2).then(a.1.cmp(b.1)));\n    hits.iter().map(|r| r.1.to_string()).collect()\n}\n", "hint": "filter, then sort_by marks descending and then name, then map to names.", "why": "<p>A database does the same steps, but with indexes it can skip rows instead of checking every one.<\/p>"}, {"id": "transfer", "lv": "h", "title": "All or nothing", "task": "<p>Write <code>transfer(bal: &amp;mut Vec&lt;i64&gt;, from: usize, to: usize, amount: i64) -&gt; Result&lt;(), String&gt;<\/code>. Return Err(\"no such account\") for a bad index, Err(\"not enough money\") if from would go below 0, Err(\"bad amount\") if amount is not positive. On any error, nothing may change. <code>run<\/code> is given.<\/p>", "starter": "fn transfer(bal: &mut Vec<i64>, from: usize, to: usize, amount: i64) -> Result<(), String> {\n    todo!()\n}\n\nfn run(mut bal: Vec<i64>, from: usize, to: usize, amount: i64) -> (Result<(), String>, Vec<i64>) {\n    let r = transfer(&mut bal, from, to, amount);\n    (r, bal)\n}\n", "tests": [{"call": "run(vec![100, 20], 0, 1, 30)", "want": "(Ok(()), [70, 50])"}, {"call": "run(vec![100, 20], 1, 0, 500)", "want": "(Err(\"not enough money\"), [100, 20])"}, {"call": "run(vec![100, 20], 0, 5, 1)", "want": "(Err(\"no such account\"), [100, 20])"}, {"call": "run(vec![100, 20], 0, 1, 0)", "want": "(Err(\"bad amount\"), [100, 20])"}], "solution": "fn transfer(bal: &mut Vec<i64>, from: usize, to: usize, amount: i64) -> Result<(), String> {\n    if from >= bal.len() || to >= bal.len() {\n        return Err(\"no such account\".to_string());\n    }\n    if amount <= 0 {\n        return Err(\"bad amount\".to_string());\n    }\n    if bal[from] < amount {\n        return Err(\"not enough money\".to_string());\n    }\n    bal[from] -= amount;\n    bal[to] += amount;\n    Ok(())\n}\n\nfn run(mut bal: Vec<i64>, from: usize, to: usize, amount: i64) -> (Result<(), String>, Vec<i64>) {\n    let r = transfer(&mut bal, from, to, amount);\n    (r, bal)\n}\n", "hint": "Check everything first, change only at the end.", "why": "<p>Checking before changing gives atomicity here. A database also protects you from crashes and other users in between, which plain code cannot.<\/p>"}], "must": [["rusqlite", "Connection::open, execute, prepare, query_map, query_row. bundled needs no install."], ["Parameters", "Values go in as ?1 with params!. Never glue user text into SQL (SQL injection)."], ["optional", "query_row(...).optional() turns no row into None."], ["Transactions", "transaction, then commit. Dropping without commit rolls back. ACID."], ["sqlx", "Async, pools, migrations with sqlx-cli, query! checked at compile time."]], "summary": "<p>rusqlite keeps data in SQLite with typed reads, parameters stop SQL injection, transactions make changes all or nothing, and sqlx brings the same ideas to async services.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"basics": {"steps": [], "tail": "", "err": null, "cut": false}, "params": {"steps": [], "tail": "", "err": null, "cut": false}, "tx": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

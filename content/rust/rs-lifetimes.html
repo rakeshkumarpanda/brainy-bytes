@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifetimes: how long references live · Rust</title>
+<meta name="description" content="Rust lifetimes, borrow checker, E0597 does not live long enough, E0106 missing lifetime specifier, lifetime annotation &#x27;a, longest, struct with lifetime, ImportantExcerpt, lifetime elision rules, &amp;self, &#x27;static, T: &#x27;static, subtyping">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=abs">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=abs" target="_top">Rust</a><span>›</span><span>Building abstractions</span><span>›</span><span>Step 2: Lifetimes and closures</span><span>›</span><span>Lifetimes</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Intermediate</div>
+    <h1>Lifetimes: how long references live</h1>
+    <p class="lead">Why the borrow checker compares lifetimes, how to annotate functions like longest, structs that hold references, the three elision rules, and what static really means.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-lifetimes" data-topic="cheatsheet" data-h="rs-lifetimes">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why lifetimes exist</span></a></li><li><a href="#annot" data-l="annot"><span class="n">2</span><span class="t">Lifetime annotations in functions</span></a></li><li><a href="#structs" data-l="structs"><span class="n">3</span><span class="t">Lifetimes in structs and methods</span></a></li><li><a href="#elision" data-l="elision"><span class="n">4</span><span class="t">Lifetime elision: when you can leave them out</span></a></li><li><a href="#static" data-l="static"><span class="n">5</span><span class="t">The &#x27;static lifetime</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why lifetimes exist</h2>
+<div class="vt-talk" hidden>Every reference in Rust has a lifetime: the stretch of code where it is valid. Most of the time the compiler works these out on its own, just like it works out types. Its job is simple to say: a reference must never outlive the value it points to. Here r tries to keep pointing at x after x has been dropped at the end of the block. The compiler draws the two lifetimes and sees that the borrow outlives the owner.</div>
+<div class="cv-code" data-k="dangle"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/dangle.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0597: x does not live long enough. Read the three labels: x is borrowed here, x dropped here while still borrowed, and the borrow later used here. This is the borrow checker comparing lifetimes.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: The library card</div><p>A library book can be borrowed only while the library holds it. If the library sells the book, every borrow slip for it must already be returned. Lifetimes are the dates on those slips, and the compiler checks that no slip is dated after the sale.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="annot" data-l="annot" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Lifetime annotations in functions</h2>
+<div class="vt-talk" hidden>Sometimes the compiler cannot work the lifetime out alone. longest takes two string slices and returns one of them, but which one depends on the values at run time. So the compiler asks you to say how the output relates to the inputs. You name a lifetime with an apostrophe and a short name, usually a. Writing a on both inputs and the output says: the result is valid only as long as both inputs are valid. Annotations never change how long anything lives. They only describe the relationships so the compiler can check them.</div>
+<div class="cv-code" data-k="noanno"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/noanno.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0106: missing lifetime specifier. The help explains why: this function’s return type contains a borrowed value, but the signature does not say whether it is borrowed from x or y. It suggests adding a named lifetime parameter.</div></div>
+<div class="cv-code" data-k="longest"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/longest.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rslife"></div>
+<div class="cv-code" data-k="tooshort"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/tooshort.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="only_x"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/only_x.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Only tie the output to the inputs it really borrows from. first borrows only from x, so y gets no <code>'a</code>, and the result may outlive y.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="structs" data-l="structs" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Lifetimes in structs and methods</h2>
+<div class="vt-talk" hidden>A struct can hold references too, but then it needs a lifetime parameter, so the compiler can make sure the struct never outlives the data it points to. ImportantExcerpt holds a slice of a novel. While the excerpt exists, the novel text must stay alive. Methods on such a struct name the lifetime after impl, the same way generic types do.</div>
+<div class="cv-code" data-k="excerpt"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/excerpt.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div><code>struct ImportantExcerpt&lt;'a&gt; { part: &amp;'a str }</code> means an ImportantExcerpt cannot outlive the str that part points to.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>A struct of references is a cheap view into data owned elsewhere, with no copying.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>The compiler checks every place the struct is used against the owner’s lifetime. Owning the data (String) avoids lifetimes, at the cost of a copy.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="elision" data-l="elision" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Lifetime elision: when you can leave them out</h2>
+<div class="vt-talk" hidden>Early versions of Rust made people write lifetimes everywhere. The team noticed the same patterns again and again, so the compiler now fills them in using three rules, called the lifetime elision rules. If the rules give an answer, you write nothing. If not, the compiler asks you, like with longest.</div>
+<div class="walk"><div class="walk-h"><span>The three elision rules</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Rule 1</b>: each reference parameter gets its own lifetime. <code>fn f(x: &amp;str, y: &amp;str)</code> becomes <code>fn f&lt;'a, 'b&gt;(x: &amp;'a str, y: &amp;'b str)</code>.</li><li><b>Rule 2</b>: if there is exactly one input lifetime, it is given to every output reference. That covers first_word.</li><li><b>Rule 3</b>: if one of the inputs is <code>&amp;self</code> or <code>&amp;mut self</code>, the lifetime of self is given to every output reference. That covers most methods.</li></ol></div>
+<div class="cv-code" data-k="elision"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/elision.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Signature</th><th>Rules used</th><th>Needs annotation?</th></tr></thead><tbody><tr><td><code>fn first_word(s: &amp;str) -&gt; &amp;str</code></td><td>1 and 2</td><td>No</td></tr><tr><td><code>fn head(&amp;self, x: &amp;str) -&gt; &amp;str</code></td><td>1 and 3</td><td>No</td></tr><tr><td><code>fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str</code></td><td>1 only, two inputs, no self</td><td>Yes</td></tr><tr><td><code>fn make() -&gt; &amp;str</code></td><td>None, no input at all</td><td>Yes, usually <code>'static</code> or return a String</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="static" data-l="static" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>The &#x27;static lifetime</h2>
+<div class="vt-talk" hidden>The special lifetime static means the reference can live for the whole run of the program. Every string literal has it, because the text is stored inside the program file itself. When the compiler suggests adding static to fix an error, think twice. Usually the real fix is to return an owned String or to change who owns the data, not to make something live forever.</div>
+<div class="cv-code" data-k="static"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/static.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-exam"><b>In the exam</b><div>A bound <code>T: 'static</code> is different from a reference <code>&amp;'static T</code>. It means T holds no short lived borrows, so an owned String satisfies it. thread::spawn needs this, because the new thread may outlive the caller.</div></div>
+<div class="cv-code" data-k="together"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-lifetimes/together.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A lifetime is how long a reference is valid. A reference can never outlive what it points to.</p></div><div class="ld-p" data-ld="college" hidden><p>Annotations like <code>'a</code> connect output lifetimes to inputs. Structs that hold references need a lifetime parameter. Elision fills in the common cases.</p></div><div class="ld-p" data-ld="masters" hidden><p><code>'static</code> lives for the whole program. T: 'static means no borrowed data inside. Annotations describe, they never extend.</p></div><div class="ld-p" data-ld="research" hidden><p>Lifetimes are a kind of generic parameter, with subtyping: a longer lifetime can be used where a shorter one is wanted. Variance decides how this flows through types like &amp;mut T. Higher ranked bounds, <code>for&lt;'a&gt; Fn(&amp;'a str)</code>, appear with closures over references.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Lifetimes</b> are how long references stay valid. The borrow checker rejects borrows that outlive the owner (E0597).</li><li><b>Annotations</b> like <code>fn f&lt;'a&gt;(x: &amp;'a str) -&gt; &amp;'a str</code> relate outputs to inputs. They never extend a life.</li><li><b>Structs</b> holding references need <code>&lt;'a&gt;</code> and cannot outlive the data.</li><li><b>Elision</b>: one input or a &amp;self method needs no annotations.</li><li><b>'static</b> lives the whole program. String literals have it.</li></ol><p class="rc-next"><b>Next:</b> Building abstractions 2.5: closures, functions that capture their surroundings.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: the longer of two words, a struct that views a slice, and a method returning part of self.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-lifetimes/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-lifetimes/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-traits.html" data-topic="rs-traits"><small>Previous topic</small><b>Traits</b></a><a class="next" href="./rs-closures.html" data-topic="rs-closures"><small>Next topic</small><b>Closures</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-lifetimes", "topic": "rs-lifetimes", "subject": "rust", "title": "Lifetimes: how long references live", "codes": {"dangle": {"src": "fn main() {\n    let r;\n    {\n        let x = 5;\n        r = &x;\n    }\n    println!(\"r: {r}\");\n}", "stdin": "", "out": "error[E0597]: `x` does not live long enough\n --> main.rs:5:13\n  |\n4 |         let x = 5;\n  |             - binding `x` declared here\n5 |         r = &x;\n  |             ^^ borrowed value does not live long enough\n6 |     }\n  |     - `x` dropped here while still borrowed\n7 |     println!(\"r: {r}\");\n  |                   - borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.", "fail": true}, "noanno": {"src": "fn longest(x: &str, y: &str) -> &str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"abcd\", \"xyz\"));\n}", "stdin": "", "out": "error[E0106]: missing lifetime specifier\n --> main.rs:1:33\n  |\n1 | fn longest(x: &str, y: &str) -> &str {\n  |               ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `x` or `y`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n  |           ++++     ++          ++          ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`.", "fail": true}, "longest": {"src": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    let string1 = String::from(\"long string is long\");\n    {\n        let string2 = String::from(\"xyz\");\n        let result = longest(string1.as_str(), string2.as_str());\n        println!(\"The longest string is {result}\");\n    }\n}", "stdin": "", "out": "The longest string is long string is long"}, "tooshort": {"src": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    let string1 = String::from(\"long string is long\");\n    let result;\n    {\n        let string2 = String::from(\"xyz\");\n        result = longest(string1.as_str(), string2.as_str());\n    }\n    println!(\"The longest string is {result}\");\n}", "stdin": "", "out": "error[E0597]: `string2` does not live long enough\n  --> main.rs:10:44\n   |\n 9 |         let string2 = String::from(\"xyz\");\n   |             ------- binding `string2` declared here\n10 |         result = longest(string1.as_str(), string2.as_str());\n   |                                            ^^^^^^^ borrowed value does not live long enough\n11 |     }\n   |     - `string2` dropped here while still borrowed\n12 |     println!(\"The longest string is {result}\");\n   |                                      ------ borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.", "fail": true}, "only_x": {"src": "fn first<'a>(x: &'a str, _y: &str) -> &'a str {   // the result only borrows from x\n    x\n}\n\nfn main() {\n    let a = String::from(\"kept\");\n    let out;\n    {\n        let b = String::from(\"short lived\");\n        out = first(&a, &b);\n    }\n    println!(\"{out}\");                             // fine: out depends only on a\n}", "stdin": "", "out": "kept"}, "excerpt": {"src": "struct ImportantExcerpt<'a> {\n    part: &'a str,\n}\n\nimpl<'a> ImportantExcerpt<'a> {\n    fn level(&self) -> i32 {\n        3\n    }\n    fn announce_and_return_part(&self, announcement: &str) -> &str {\n        println!(\"Attention please: {announcement}\");\n        self.part\n    }\n}\n\nfn main() {\n    let novel = String::from(\"Call me Ishmael. Some years ago...\");\n    let first_sentence = novel.split('.').next().unwrap();\n    let i = ImportantExcerpt { part: first_sentence };\n    println!(\"excerpt: {}, level {}\", i.part, i.level());\n    println!(\"{}\", i.announce_and_return_part(\"story time\"));\n}", "stdin": "", "out": "excerpt: Call me Ishmael, level 3\nAttention please: story time\nCall me Ishmael"}, "elision": {"src": "fn first_word(s: &str) -> &str {                  // rule 1 + rule 2: output borrows from s\n    s.split(' ').next().unwrap_or(\"\")\n}\n\nstruct Parser {\n    text: String,\n}\n\nimpl Parser {\n    fn head(&self, _limit: &str) -> &str {         // rule 3: output borrows from self\n        &self.text[..4]\n    }\n}\n\nfn main() {\n    println!(\"{}\", first_word(\"hello world\"));\n    let p = Parser { text: String::from(\"rustacean\") };\n    println!(\"{}\", p.head(\"ignored\"));\n}", "stdin": "", "out": "hello\nrust"}, "static": {"src": "const GREETING: &'static str = \"Namaste\";       // stored in the program file itself\n\nfn pick(n: u8) -> &'static str {\n    match n {\n        0 => \"zero\",\n        1 => \"one\",\n        _ => \"many\",\n    }\n}\n\nfn main() {\n    let leaked: &'static str = Box::leak(String::from(\"made at run time\").into_boxed_str());\n    println!(\"{GREETING} {} {} {}\", pick(0), pick(5), leaked);\n}", "stdin": "", "out": "Namaste zero many made at run time"}, "together": {"src": "use std::fmt::Display;\n\nfn longest_with_an_announcement<'a, T>(x: &'a str, y: &'a str, ann: T) -> &'a str\nwhere\n    T: Display,\n{\n    println!(\"Announcement! {ann}\");\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    let r = longest_with_an_announcement(\"apple\", \"banana\", 42);\n    println!(\"{r}\");\n}", "stdin": "", "out": "Announcement! 42\nbanana"}}, "quiz": [{"lv": "e", "q": "What does a lifetime describe?", "o": ["How long a program runs", "How long a reference stays valid", "How long a loop runs", "The age of a crate"], "a": 1, "hint": "References.", "why": "The compiler checks it."}, {"lv": "e", "q": "How is a lifetime parameter written?", "o": ["<code>&lt;a&gt;<\/code>", "<code>&lt;'a&gt;<\/code>", "<code>&lt;#a&gt;<\/code>", "<code>&lt;@a&gt;<\/code>"], "a": 1, "hint": "An apostrophe.", "why": "Then use it as &amp;'a str."}, {"lv": "e", "q": "Which error means a value was dropped while still borrowed?", "o": ["E0308", "E0597", "E0004", "E0382"], "a": 1, "hint": "Does not live long enough.", "why": "The borrow checker gives it."}, {"lv": "m", "q": "Why does longest need an annotation but first_word does not?", "o": ["longest is longer", "longest has two reference inputs, so elision cannot pick one", "first_word is unsafe", "Both need it"], "a": 1, "hint": "Elision rule 2.", "why": "One input means no question."}, {"lv": "m", "q": "Do lifetime annotations change how long values live?", "o": ["Yes", "No, they only describe relationships for the checker", "Only for String", "Only in release"], "a": 1, "hint": "Descriptive.", "why": "They never extend a life."}, {"lv": "m", "q": "In <code>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str<\/code>, how long is the result valid?", "o": ["As long as x", "As long as the shorter of x and y", "Forever", "As long as y"], "a": 1, "hint": "Overlap.", "why": "'a is the part both share."}, {"lv": "m", "q": "Which elision rule covers methods with &amp;self?", "o": ["Rule 1", "Rule 2", "Rule 3", "None"], "a": 2, "hint": "Self wins.", "why": "The output gets self’s lifetime."}, {"lv": "h", "q": "What is the lifetime of a string literal like \"hi\"?", "o": ["'a", "'static", "'b", "None"], "a": 1, "hint": "In the binary.", "why": "Lives the whole program."}, {"lv": "h", "q": "Why does a struct holding <code>&amp;str<\/code> need a lifetime parameter?", "o": ["For speed", "So the compiler can check the struct never outlives the text", "Structs cannot hold references", "For Debug"], "a": 1, "hint": "Safety.", "why": "Or store a String instead."}, {"lv": "h", "q": "What does the bound <code>T: 'static<\/code> mean?", "o": ["T is a literal", "T holds no non static borrows, so it may live as long as needed", "T lives forever", "T is const"], "a": 1, "hint": "Owned data passes.", "why": "thread::spawn needs it."}, {"lv": "x", "q": "Can a <code>&amp;'static str<\/code> be passed where a <code>&amp;'a str<\/code> is expected?", "o": ["No", "Yes, a longer lifetime is a subtype of a shorter one", "Only with clone", "Only in unsafe"], "a": 1, "hint": "Subtyping.", "why": "Longer works where shorter is wanted."}], "calc": [{"lv": "e", "q": "longest(\"long string is long\", \"xyz\") returns a slice of how many bytes?", "ans": "19", "hint": "The longer one.", "steps": ["\"long string is long\" has 19 characters.", "All ASCII.", "<span class=\"eq\">19<\/span>"]}, {"lv": "e", "q": "How many lifetime elision rules are there for functions?", "ans": "3", "hint": "Count them.", "steps": ["Each input gets one, one input goes to outputs.", "self goes to outputs.", "<span class=\"eq\">3 rules<\/span>"]}, {"lv": "m", "q": "In the rslife picture (inner block version), string2 lives on lines 4 to 7. The result is printed on line 8. How many lines past the end of string2 is that?", "ans": "1", "hint": "Subtract.", "steps": ["string2 ends at line 7.", "Line 8 is one past.", "<span class=\"eq\">1 line, enough for E0597<\/span>"]}, {"lv": "m", "q": "A function has inputs <code>&amp;self<\/code>, <code>&amp;str<\/code> and <code>&amp;str<\/code>. By rule 1, how many input lifetimes are there?", "ans": "3", "hint": "One per reference.", "steps": ["self, x and y.", "Each gets its own.", "<span class=\"eq\">3<\/span>"]}, {"lv": "h", "q": "\"Call me Ishmael. Some years ago...\" split at the first dot. How many bytes is the first part?", "ans": "15", "hint": "Count up to the dot.", "steps": ["\"Call me Ishmael\" is 4 + 1 + 2 + 1 + 7.", "The dot itself is not included.", "<span class=\"eq\">15 bytes<\/span>"]}, {"lv": "h", "q": "p.head(...) returns <code>&amp;self.text[..4]<\/code> with text \"rustacean\". How many letters does it return?", "ans": "4", "hint": "Range up to 4.", "steps": ["Bytes 0 to 3.", "\"rust\".", "<span class=\"eq\">4<\/span>"]}], "assign": [{"id": "longer", "lv": "e", "title": "The longer word", "task": "<p>Write <code>longer&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str<\/code>. Return a if it is at least as long as b, otherwise b.<\/p>", "starter": "fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {\n    todo!()\n}\n", "tests": [{"call": "longer(\"apple\", \"fig\")", "want": "\"apple\""}, {"call": "longer(\"ab\", \"cd\")", "want": "\"ab\""}, {"call": "longer(\"\", \"x\")", "want": "\"x\""}], "solution": "fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n", "hint": "Compare with len() and return one of the two.", "why": "<p>Without <code>'a<\/code> the compiler cannot tell which input the result borrows from.<\/p>"}, {"id": "view", "lv": "m", "title": "A struct that views text", "task": "<p>Finish <code>Highlight&lt;'a&gt;<\/code>: <code>new(text: &amp;'a str) -&gt; Self<\/code> stores the first word of the text (up to the first space), and <code>word(&amp;self) -&gt; &amp;str<\/code> returns it.<\/p>", "starter": "struct Highlight<'a> {\n    word: &'a str,\n}\n\nimpl<'a> Highlight<'a> {\n    fn new(text: &'a str) -> Self {\n        todo!()\n    }\n    fn word(&self) -> &str {\n        todo!()\n    }\n}\n\nfn first(text: &str) -> String {\n    Highlight::new(text).word().to_string()\n}\n", "tests": [{"call": "first(\"hello big world\")", "want": "\"hello\""}, {"call": "first(\"solo\")", "want": "\"solo\""}], "solution": "struct Highlight<'a> {\n    word: &'a str,\n}\n\nimpl<'a> Highlight<'a> {\n    fn new(text: &'a str) -> Self {\n        Highlight { word: text.split(' ').next().unwrap_or(\"\") }\n    }\n    fn word(&self) -> &str {\n        self.word\n    }\n}\n\nfn first(text: &str) -> String {\n    Highlight::new(text).word().to_string()\n}\n", "hint": "<code>text.split(' ').next().unwrap_or(\"\")<\/code> gives the first word as a slice.", "why": "<p>No text is copied. The struct only holds a pointer and a length into the caller’s string.<\/p>"}, {"id": "tail", "lv": "h", "title": "Return part of self", "task": "<p>Add the method <code>tail(&amp;self, n: usize) -&gt; &amp;str<\/code> to Log, returning the last n bytes of its text, or the whole text if n is bigger. No lifetime annotation is needed, thanks to elision rule 3.<\/p>", "starter": "struct Log {\n    text: String,\n}\n\nimpl Log {\n    fn tail(&self, n: usize) -> &str {\n        todo!()\n    }\n}\n\nfn check(t: &str, n: usize) -> String {\n    Log { text: t.to_string() }.tail(n).to_string()\n}\n", "tests": [{"call": "check(\"error at line 42\", 2)", "want": "\"42\""}, {"call": "check(\"ok\", 10)", "want": "\"ok\""}], "solution": "struct Log {\n    text: String,\n}\n\nimpl Log {\n    fn tail(&self, n: usize) -> &str {\n        let start = self.text.len().saturating_sub(n);\n        &self.text[start..]\n    }\n}\n\nfn check(t: &str, n: usize) -> String {\n    Log { text: t.to_string() }.tail(n).to_string()\n}\n", "hint": "<code>saturating_sub<\/code> stops at 0 instead of going below.", "why": "<p>The returned slice borrows from self, so a Log must stay alive while its tail is used.<\/p>"}], "must": [["Lifetimes", "How long a reference is valid. A reference may never outlive its owner (E0597)."], ["Annotations", "fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str ties the output to both inputs. They describe, never extend."], ["Structs", "A struct holding references needs &lt;'a&gt; and cannot outlive the data it views."], ["Elision", "Each input gets a lifetime. One input or &amp;self passes it to outputs. Otherwise annotate."], ["'static", "Lives for the whole program. String literals are &amp;'static str. T: 'static means no short borrows."]], "summary": "<p>Every reference has a lifetime, and the checker makes sure none outlives its owner. Annotations describe how output borrows relate to inputs, and elision covers the common cases.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"dangle": {"steps": [], "tail": "", "err": null, "cut": false}, "noanno": {"steps": [], "tail": "", "err": null, "cut": false}, "longest": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 8, "ev": "line", "d": {"L.string1": "\"long string is long\""}}, {"l": 9, "ev": "line", "d": {"L.string2": "\"xyz\""}}, {"l": 2, "ev": "call", "s": ["main()", "longest()"], "d": {"L.x": "\"long string is long\"", "L.y": "\"xyz\"", "L.string2": null, "L.string1": null}}, {"l": 3, "ev": "line"}, {"l": 10, "ev": "line", "s": ["main()"], "d": {"L.result": "\"long string is long\"", "L.string2": "\"xyz\"", "L.string1": "\"long string is long\"", "L.x": null, "L.y": null}}, {"l": 11, "ev": "line", "d": {"L.result": null, "L.string2": null}, "o": "The longest string is long string is long\n"}, {"l": 12, "ev": "line", "d": {"L.string1": null}}], "tail": "", "err": null, "cut": false}, "tooshort": {"steps": [], "tail": "", "err": null, "cut": false}, "only_x": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 9, "ev": "line", "d": {"L.out": "\"\"", "L.a": "\"kept\""}}, {"l": 10, "ev": "line", "d": {"L.b": "\"short lived\""}}, {"l": 3, "ev": "call", "s": ["main()", "first()"], "d": {"L.x": "\"kept\"", "L._y": "\"short lived\"", "L.b": null, "L.out": null, "L.a": null}}, {"l": 11, "ev": "line", "s": ["main()"], "d": {"L.out": "\"kept\"", "L.a": "\"kept\"", "L.x": null, "L._y": null}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.out": null, "L.a": null}, "o": "kept\n"}], "tail": "", "err": null, "cut": false}, "excerpt": {"steps": [{"l": 16, "ev": "line", "s": ["main()"]}, {"l": 17, "ev": "line", "d": {"L.novel": "\"Call me Ishmael. Some years ag\"..."}}, {"l": 18, "ev": "line", "d": {"L.first_sentence": "\"Call me Ishmael\""}}, {"l": 19, "ev": "line", "d": {"L.i": "ImportantExcerpt { part: \"Call me Ishmael\"}"}}, {"l": 8, "ev": "call", "s": ["main()", "ImportantExcerpt::level()"], "d": {"L.self": "&ImportantExcerpt { part: \"Call me Ishmael\"}", "L.i": null, "L.first_sentence": null, "L.novel": null}}, {"l": 19, "ev": "line", "s": ["main()"], "d": {"L.i": "ImportantExcerpt { part: \"Call me Ishmael\"}", "L.first_sentence": "\"Call me Ishmael\"", "L.novel": "\"Call me Ishmael. Some years ag\"...", "L.self": null}}, {"l": 20, "ev": "line", "o": "excerpt: Call me Ishmael, level 3\n"}, {"l": 10, "ev": "call", "s": ["main()", "ImportantExcerpt::announce_and_return_part()"], "d": {"L.self": "&ImportantExcerpt { part: \"Call me Ishmael\"}", "L.announcement": "\"story time\"", "L.i": null, "L.first_sentence": null, "L.novel": null}}, {"l": 11, "ev": "line", "o": "Attention please: story time\n"}, {"l": 12, "ev": "line"}, {"l": 20, "ev": "line", "s": ["main()"], "d": {"L.i": "ImportantExcerpt { part: \"Call me Ishmael\"}", "L.first_sentence": "\"Call me Ishmael\"", "L.novel": "\"Call me Ishmael. Some years ag\"...", "L.self": null, "L.announcement": null}}, {"l": 21, "ev": "line", "d": {"L.i": null, "L.first_sentence": null, "L.novel": null}, "o": "Call me Ishmael\n"}], "tail": "", "err": null, "cut": false}, "elision": {"steps": [{"l": 16, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "first_word()"], "d": {"L.s": "\"hello world\""}}, {"l": 3, "ev": "line"}, {"l": 16, "ev": "line", "s": ["main()"], "d": {"L.s": null}}, {"l": 17, "ev": "line", "o": "hello\n"}, {"l": 18, "ev": "line", "d": {"L.p": "Parser { text: \"rustacean\"}"}}, {"l": 11, "ev": "call", "s": ["main()", "Parser::head()"], "d": {"L.self": "&Parser { text: \"rustacean\"}", "L._limit": "\"ignored\"", "L.p": null}}, {"l": 12, "ev": "line"}, {"l": 18, "ev": "line", "s": ["main()"], "d": {"L.p": "Parser { text: \"rustacean\"}", "L.self": null, "L._limit": null}}, {"l": 19, "ev": "line", "d": {"L.p": null}, "o": "rust\n"}], "tail": "", "err": null, "cut": false}, "static": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 13, "ev": "line", "d": {"L.leaked": "\"made at run time\""}}, {"l": 4, "ev": "call", "s": ["main()", "pick()"], "d": {"L.n": "0", "L.leaked": null}}, {"l": 5, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.n": "5"}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.leaked": "\"made at run time\"", "L.n": null}}, {"l": 14, "ev": "line", "d": {"L.leaked": null}, "o": "Namaste zero many made at run time\n"}], "tail": "", "err": null, "cut": false}, "together": {"steps": [{"l": 12, "ev": "line", "s": ["main()"]}, {"l": 7, "ev": "call", "s": ["main()", "longest_with_an_announcement<i32>()"], "d": {"L.x": "\"apple\"", "L.y": "\"banana\"", "L.ann": "42"}}, {"l": 8, "ev": "line", "o": "Announcement! 42\n"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.r": "\"banana\"", "L.x": null, "L.y": null, "L.ann": null}}, {"l": 14, "ev": "line", "d": {"L.r": null}, "o": "banana\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
