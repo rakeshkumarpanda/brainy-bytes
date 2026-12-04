@@ -2293,3 +2293,57 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Pro 5.2  Typestate: each method exists only on one state, so a wrong order never compiles
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const STATES = ['Unpaid', 'Paid', 'Shipped'];
+  const METHODS = { pay: ['Unpaid', 'Paid'], ship: ['Paid', 'Shipped'], track: ['Shipped', 'Shipped'], cancel: ['Unpaid', null] };
+  trace('rstypestate', {
+    title: 'The compiler follows the order',
+    sub: 'Type a chain of method calls after Order::new(42), separated by dots or commas. Each method exists only on one state type: pay on Order&lt;Unpaid&gt;, ship on Order&lt;Paid&gt;, track on Order&lt;Shipped&gt;, cancel on Order&lt;Unpaid&gt;. The compiler checks every step before the program ever runs.',
+    W: 660, H: 380,
+    params: [{ k: 'calls', label: 'Order::new(42) then', type: 'text', v: 'pay, ship, track' }],
+    tips: [
+      { t: 'The right order.', set: { calls: 'pay, ship, track' }, play: true },
+      { t: 'Shipping before paying.', set: { calls: 'ship' }, play: true },
+      { t: 'Paying twice.', set: { calls: 'pay, pay' }, play: true },
+      { t: 'Cancel consumes the order: nothing is left to ship.', set: { calls: 'cancel, ship' }, play: true }
+    ],
+    frames(p) {
+      const calls = String(p.calls).split(/[.,\s]+/).map(s => s.replace(/\(\)$/, '')).filter(Boolean).slice(0, 6);
+      let st = 'Unpaid';
+      const done = [];
+      const fr = [{ st, done: [], say: 'Order::new(42) returns an Order<Unpaid>. Only methods in impl Order<Unpaid> can be called on it.' }];
+      for (const m of calls) {
+        const rule = METHODS[m];
+        if (st === null) { fr.push({ st, done: [...done], bad: m, end: true, ok: false, err: `E0599: no method named ${m} found for unit type ()`, say: `cancel returned nothing, the order is gone, so .${m}() has nothing to be called on. Compile error, the program never runs.` }); return fr; }
+        if (!rule) { fr.push({ st, done: [...done], bad: m, end: true, ok: false, err: `E0599: no method named ${m} found`, say: `There is no method called ${m} on any state. Compile error.` }); return fr; }
+        if (rule[0] !== st) { fr.push({ st, done: [...done], bad: m, end: true, ok: false, err: `E0599: no method named ${m} found for Order<${st}>`, say: `.${m}() only exists on Order<${rule[0]}>, but this value is an Order<${st}>. The compiler stops here with E0599, before any customer is affected.` }); return fr; }
+        done.push(m); st = rule[1];
+        fr.push({ st, done: [...done], hot: m, say: m === 'track' ? 'track borrows the Order<Shipped> and returns where it is. The state stays Shipped.' : m === 'cancel' ? 'cancel takes the Order<Unpaid> by value and returns (). The order no longer exists.' : `.${m}() takes self by value and returns an Order<${st}>. The old value is moved, so it cannot be used again.` });
+      }
+      fr.push({ st, done: [...done], end: true, ok: true, say: `Every call matched its state. The program compiles. At run time there are no state checks at all, the type did the work, and PhantomData takes 0 bytes.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      STATES.forEach((s, i) => {
+        const x = 40 + i * 210, on = f.st === s;
+        MLZ.rr(z.g, x, 60, 146, 60, 12, { fill: on ? CYP.tint(z, 'yellow', 0.5) : c.surf, stroke: on ? c.cv : c.ink2, w: on ? 2 : 1 });
+        D.text(z.g, `Order<${s}>`, x + 12, 96, { s: 13, b: true, mono: true, c: c.ink });
+        if (i < 2) { D.arrow(z.g, x + 148, 90, x + 208, 90, c.cv, 1.4); D.text(z.g, i === 0 ? '.pay()' : '.ship()', x + 152, 80, { s: 11, mono: true, c: c.ink2 }); }
+      });
+      D.text(z.g, '.track() stays', 470, 140, { s: 11, mono: true, c: c.ink2 });
+      D.text(z.g, '.cancel() ends it', 40, 140, { s: 11, mono: true, c: c.ink2 });
+      D.text(z.g, 'calls so far', 40, 180, { s: 11.5, b: true, c: c.ink2 });
+      const line = 'Order::new(42)' + f.done.map(m => `.${m}()`).join('') + (f.bad ? `.${f.bad}()` : '');
+      D.text(z.g, line.length > 70 ? '…' + line.slice(-69) : line, 40, 206, { s: 12, mono: true, c: c.ink });
+      if (f.err) D.text(z.g, 'error[' + f.err.split(':')[0] + ']:' + f.err.split(':').slice(1).join(':'), 40, 240, { s: 11.5, b: true, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.ok ? 'Compiles' : 'Does not compile', f.ok); face(z, z.W - 40, 30, 12, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();

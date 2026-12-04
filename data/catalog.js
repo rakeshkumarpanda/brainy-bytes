@@ -14511,6 +14511,22 @@ function rsProModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-design", title: "Idiomatic design patterns", emoji: "5.2", page: "content/rust/rs-design.html",
+        summary: "Newtype, builder, typestate, conversions, RAII.",
+        keywords: ["newtype", "builder", "typestate", "From", "TryFrom", "RAII"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Design with types", emoji: "", group: "Lesson", keywords: ["newtype", "type safety", "units", "Gimli Glider", "E0308", "zero cost"] },
+        { id: "builder", title: "Builders and good defaults", emoji: "", group: "Lesson", keywords: ["builder pattern", "Default", "API guidelines", "naming", "derive", "constructor"] },
+        { id: "typestate", title: "Typestate: states the compiler checks", emoji: "", group: "Lesson", keywords: ["typestate", "PhantomData", "state machine", "E0599", "invalid states", "zero sized types"] },
+        { id: "convert", title: "Conversions and clean up", emoji: "", group: "Lesson", keywords: ["From", "Into", "TryFrom", "FromStr", "Drop", "RAII", "guard", "non_exhaustive"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
