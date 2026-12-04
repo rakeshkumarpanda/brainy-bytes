@@ -14527,6 +14527,22 @@ function rsProModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-embedded", title: "no_std and embedded Rust", emoji: "5.3", page: "content/rust/rs-embedded.html",
+        summary: "no_std, fixed size data, registers, HAL and Embassy.",
+        keywords: ["embedded", "no_std", "microcontroller", "Embassy", "probe-rs", "register"],
+        minutes: 55, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Rust on tiny computers", emoji: "", group: "Lesson", keywords: ["embedded", "microcontroller", "no_std", "core", "alloc", "Ferrocene", "safety critical", "ESP32"] },
+        { id: "core", title: "Programming without a heap", emoji: "", group: "Lesson", keywords: ["heapless", "const generics", "fixed size", "ring buffer", "const fn", "no heap", "state machine"] },
+        { id: "registers", title: "Talking to hardware: registers and bits", emoji: "", group: "Lesson", keywords: ["register", "memory mapped", "volatile", "bit mask", "GPIO", "no_main", "panic_handler", "cross compile", "thumbv7em"] },
+        { id: "tools", title: "Real boards: HAL, probe-rs and Embassy", emoji: "", group: "Lesson", keywords: ["embedded-hal", "HAL", "PAC", "probe-rs", "Embassy", "RTIC", "defmt", "Raspberry Pi Pico", "Wokwi"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

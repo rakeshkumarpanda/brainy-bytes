@@ -2347,3 +2347,64 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Pro 5.3  A GPIO output register: masks set, clear and toggle single bits, and pin 5 drives an LED
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const b8 = v => v.toString(2).padStart(8, '0');
+  trace('rsnostd', {
+    title: 'Flipping bits in a register',
+    sub: 'An 8 bit output register: each bit drives one pin, and an LED hangs on pin 5. Type operations like set 5, clear 2, toggle 5 or test 0. Each one builds a mask with 1 &lt;&lt; n and combines it with the register.',
+    W: 660, H: 380,
+    params: [
+      { k: 'ops', label: 'Operations, comma separated', type: 'text', v: 'set 5, set 0, set 2, clear 2, toggle 5, test 0' },
+      { k: 'start', label: 'Starting value', type: 'range', v: 0, min: 0, max: 255 }
+    ],
+    tips: [
+      { t: 'The steps from the bits example.', set: { ops: 'set 5, set 0, set 2, clear 2, toggle 5, test 0', start: 0 }, play: true },
+      { t: 'Blink: toggle pin 5 four times.', set: { ops: 'toggle 5, toggle 5, toggle 5, toggle 5', start: 0 }, play: true },
+      { t: 'Clearing a bit leaves the others alone.', set: { ops: 'clear 7, clear 0', start: 255 }, play: true }
+    ],
+    frames(p) {
+      let v = +p.start & 255;
+      const ops = String(p.ops).split(',').map(s => s.trim().toLowerCase()).filter(Boolean).slice(0, 8);
+      const fr = [{ v, say: `The register starts at ${b8(v)} (${v}). The LED on pin 5 is ${v & 32 ? 'on' : 'off'}.` }];
+      for (const op of ops) {
+        const m = op.match(/^(set|clear|toggle|test)\s+([0-7])$/);
+        if (!m) { fr.push({ v, bad: true, say: `"${op}" is not understood. Use set, clear, toggle or test with a pin from 0 to 7.` }); continue; }
+        const n = +m[2], mask = 1 << n, old = v;
+        if (m[1] === 'set') v |= mask;
+        if (m[1] === 'clear') v &= ~mask & 255;
+        if (m[1] === 'toggle') v ^= mask;
+        const code = { set: `reg |= 1 << ${n}`, clear: `reg &= !(1 << ${n})`, toggle: `reg ^= 1 << ${n}`, test: `reg & (1 << ${n}) != 0` }[m[1]];
+        const maskShown = m[1] === 'clear' ? b8(~mask & 255) : b8(mask);
+        fr.push({ v, old, n, mask: maskShown, code, hot: n, say: m[1] === 'test' ? `${code} is ${(v & mask) !== 0}. Testing reads the bit and changes nothing.` : `${code}: mask ${maskShown}. ${b8(old)} becomes ${b8(v)}. Only bit ${n} can change.` });
+      }
+      fr.push({ v, end: true, ok: true, say: `Final value ${b8(v)} (${v}). The LED is ${v & 32 ? 'on' : 'off'}. On a real chip this is one write_volatile to the register’s address.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'bit', 16, 46, { s: 11, b: true, c: c.ink2 });
+      for (let i = 0; i < 8; i++) {
+        const bit = 7 - i, x = 60 + i * 62, on = (f.v >> bit) & 1;
+        MLZ.rr(z.g, x, 60, 54, 54, 8, { fill: f.hot === bit ? CYP.tint(z, 'yellow', 0.55) : on ? CYP.tint(z, 'blue', 0.3) : c.surf, stroke: f.hot === bit ? c.cv : c.ink2, w: f.hot === bit ? 2 : 1 });
+        D.text(z.g, String(on), x + 21, 94, { s: 18, b: true, mono: true, c: c.ink });
+        D.text(z.g, String(bit), x + 23, 48, { s: 11, mono: true, c: c.ink2 });
+      }
+      if (f.mask) {
+        D.text(z.g, 'mask', 16, 140, { s: 11, b: true, c: c.ink2 });
+        f.mask.split('').forEach((d, i) => D.text(z.g, d, 60 + i * 62 + 22, 140, { s: 13, b: true, mono: true, c: c.cv }));
+        D.text(z.g, f.code, 60, 180, { s: 13, b: true, mono: true, c: c.ink });
+      }
+      const lit = (f.v >> 5) & 1, lx = 120, ly = 240;
+      z.g.save(); z.g.beginPath(); z.g.arc(lx, ly, 20, 0, Math.PI * 2); z.g.fillStyle = lit ? CYP.tint(z, 'yellow', 0.95) : c.bg; z.g.fill(); z.g.strokeStyle = c.ink2; z.g.lineWidth = 1.2; z.g.stroke(); z.g.restore();
+      D.text(z.g, `LED on pin 5: ${lit ? 'on' : 'off'}`, lx + 32, ly + 5, { s: 12, b: true, c: c.ink });
+      D.text(z.g, `value ${f.v}`, 470, ly + 5, { s: 14, b: true, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, `Register ${b8(f.v)}`, true); face(z, z.W - 40, 30, 12, 'happy'); }
+    }
+  });
+})();
