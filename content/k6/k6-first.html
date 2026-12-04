@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first test and reading the summary · Performance Testing with k6</title>
+<meta name="description" content="k6 new, first load test, k6 run, end of test summary, summary mode full, http_req_duration, http_req_failed, k6 flags, --once, exit codes 99 107 108">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=start">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=start" target="_top">Performance Testing with k6</a><span>›</span><span>Getting started</span><span>›</span><span>Step 3: Install and first run</span><span>›</span><span>First test and summary</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 3 · Beginner</div>
+    <h1>Your first test and reading the summary</h1>
+    <p class="lead">Create a script with k6 new, run a real load test against Bytes Cafe, follow the live progress, read every line of the end of test summary, change runs with flags and understand the exit codes.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-first" data-topic="cheatsheet" data-h="k6-first">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#new" data-l="new"><span class="n">1</span><span class="t">k6 new: a script in one command</span></a></li><li><a href="#run" data-l="run"><span class="n">2</span><span class="t">Your first load test against Bytes Cafe</span></a></li><li><a href="#live" data-l="live"><span class="n">3</span><span class="t">Watching the test while it runs</span></a></li><li><a href="#report" data-l="report"><span class="n">4</span><span class="t">Reading the end of test summary</span></a></li><li><a href="#flags" data-l="flags"><span class="n">5</span><span class="t">Changing the test from the command line</span></a></li><li><a href="#errors" data-l="errors"><span class="n">6</span><span class="t">When things go wrong: errors and exit codes</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="new" data-l="new" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>k6 new: a script in one command</h2>
+<div class="vt-talk" hidden>You do not have to start from an empty page. The command k6 new writes a small, working script for you, the way a recipe card gives you a starting point. By default it creates script.js with the minimal template. There are also a protocol template and a browser template. The minimal template points at quickpizza.grafana.com, a demo pizza shop that Grafana runs for learners. In this subject we change that address to our own Bytes Cafe.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal</span></div><pre class="cc-src"><span class="ln">k6 new</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">New script created: script.js (minimal template).</pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Other ways to call it</span></div><pre class="cc-src"><span class="ln">k6 new menu-test.js            # choose the file name</span><span class="ln">k6 new --template protocol      # the protocol template</span><span class="ln">k6 new --template browser       # a browser test</span><span class="ln">k6 new -f script.js             # overwrite an existing file</span></pre></div>
+<p>This is exactly what k6 v2.4.0 wrote into script.js:</p>
+<pre class="cc-src se-hl" data-hl="js">import http from &#x27;k6/http&#x27;;
+import { sleep, check } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 10,
+  duration: &#x27;30s&#x27;,
+};
+
+export default function() {
+  let res = http.get(&#x27;https://quickpizza.grafana.com&#x27;);
+  check(res, { &quot;status is 200&quot;: (res) =&gt; res.status === 200 });
+  sleep(1);
+}</pre>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it means</th></tr></thead><tbody><tr><td><code>import http from &#39;k6/http&#39;</code></td><td>Bring in the HTTP module, the part of k6 that sends web requests</td></tr><tr><td><code>export const options</code></td><td>Settings for the test: 10 VUs for 30 seconds</td></tr><tr><td><code>export default function</code></td><td>The journey each VU repeats again and again</td></tr><tr><td><code>check(res, ...)</code></td><td>A yes or no question about the response, counted in the summary</td></tr><tr><td><code>sleep(1)</code></td><td>Wait one second, like a real person reading the page</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="run" data-l="run" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Your first load test against Bytes Cafe</h2>
+<div class="vt-talk" hidden>Here is the same idea pointed at the menu of Bytes Cafe. Five pretend customers open the menu, check that it loaded, wait one second, and do it again, for ten seconds. Press Explain line by line to walk through it, then read what k6 printed below the script. This is a real run.</div>
+<div class="se-tri se-solo k6-ex" data-k="first-test"><div class="cc-bar se-bar"><span class="lbl">My first load test: five customers open the menu</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="first-test">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/first-test.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln" data-n="1">import http from &#x27;k6/http&#x27;;</span><span class="ln" data-n="2">import { check, sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln" data-n="5">  vus: 5,</span><span class="ln" data-n="6">  duration: &#x27;10s&#x27;,</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="10">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="11">  check(res, { &#x27;menu loaded&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln" data-n="12">  sleep(1);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="1">the HTTP module</li><li data-n="2">check and sleep come from the main k6 module</li><li data-n="5">five virtual users at the same time</li><li data-n="6">keep going for ten seconds</li><li data-n="10">open the menu</li><li data-n="11">did it work? counted, never stops the test</li><li data-n="12">think for one second like a person</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 40s max duration (incl. graceful stop):
+              * default: 5 looping VUs for 10s (gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 50      4.949167/s
+    checks_succeeded...: 100.00% 50 out of 50
+    checks_failed......: 0.00%   0 out of 50
+
+    ✓ menu loaded
+
+    HTTP
+    http_req_duration..............: avg=9.09ms min=8.22ms med=9.17ms max=9.99ms p(90)=9.84ms p(95)=9.97ms
+      { expected_response:true }...: avg=9.09ms min=8.22ms med=9.17ms max=9.99ms p(90)=9.84ms p(95)=9.97ms
+    http_req_failed................: 0.00%  0 out of 50
+    http_reqs......................: 50     4.949167/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.01s  min=1s     med=1s     max=1.01s  p(90)=1.01s  p(95)=1.01s
+    iterations.....................: 50     4.949167/s
+    vus............................: 5      min=5       max=5
+    vus_max........................: 5      min=5       max=5
+
+    NETWORK
+    data_received..................: 24 kB  2.4 kB/s
+    data_sent......................: 3.9 kB 386 B/s</pre></div><pre class="k6-src" hidden data-k="first-test" data-args="">import http from &#x27;k6/http&#x27;;
+import { check, sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 5,
+  duration: &#x27;10s&#x27;,
+};
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, { &#x27;menu loaded&#x27;: (r) =&gt; r.status === 200 });
+  sleep(1);
+}</pre></div>
+<div class="walk"><div class="walk-h"><span>What the top of the output says</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>execution: local</b>: the test runs on this computer, not in Grafana Cloud.</li><li><b>script: script.js</b> and <b>output: -</b>: which file ran, and that results go nowhere else but the screen.</li><li><b>scenarios: 1 scenario, 5 max VUs, 40s max duration (incl. graceful stop)</b>: the plan. 10 seconds of test plus up to 30 seconds to let running iterations finish.</li><li><b>default: 5 looping VUs for 10s (gracefulStop: 30s)</b>: vus with duration quietly becomes the constant-vus executor, called default.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="live" data-l="live" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Watching the test while it runs</h2>
+<div class="vt-talk" hidden>While the test runs, k6 prints a progress line every second, like the timer and progress bar on a washing machine. It tells you how long the test has run, how many VUs are busy, how many iterations are done and how much of the plan is complete. The pages here hide those lines to keep the output short, but you will see them in your terminal.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">What you see in the terminal during the run (real lines)</span></div><pre class="cc-src"><span class="ln">running (06.0s), 5/5 VUs, 25 complete and 0 interrupted iterations</span><span class="ln">default   [  60% ] 5 VUs  06.0s/10s</span></pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Piece</th><th>Meaning</th></tr></thead><tbody><tr><td><code>running (06.0s)</code></td><td>Six seconds since the test started</td></tr><tr><td><code>5/5 VUs</code></td><td>Five VUs busy out of five created</td></tr><tr><td><code>25 complete</code></td><td>Iterations finished so far, about 5 VUs × 5 seconds ÷ 1 second each</td></tr><tr><td><code>0 interrupted</code></td><td>Iterations cut off at the end because time ran out</td></tr><tr><td><code>[ 60% ]</code></td><td>How much of the planned time is done</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Press Ctrl+C once to stop a test early. k6 still prints the summary for what has run so far. Add -q (quiet) to hide the progress lines, which keeps CI logs short.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Reading the end of test summary</h2>
+<div class="vt-talk" hidden>When the test ends, k6 prints a summary. Think of it as the report card for the test. It is grouped into checks, HTTP, execution and network. Since k6 2.0 the default is the compact summary. Add --summary-mode=full to see every timing metric. The trace below builds a summary from your own numbers, so you can see where each figure comes from.</div>
+<div class="cvz" data-viz="k6summary"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Line</th><th>Plain meaning</th><th>Healthy value</th></tr></thead><tbody><tr><td><code>checks_succeeded</code></td><td>Percent of check() questions answered yes</td><td>Close to 100%</td></tr><tr><td><code>http_req_duration</code></td><td>Time for one request, from sending to the last byte received</td><td>Low, judged by p(95) and p(99)</td></tr><tr><td><code>{ expected_response:true }</code></td><td>The same, counting only successful responses</td><td>Close to the line above</td></tr><tr><td><code>http_req_failed</code></td><td>Percent of requests that failed (status 400 and above, or no answer)</td><td>0.00% or very low</td></tr><tr><td><code>http_reqs</code></td><td>Total requests and requests per second (throughput)</td><td>Matches your plan</td></tr><tr><td><code>iteration_duration</code></td><td>Time for one full run of the default function, sleep included</td><td>Response times plus sleep</td></tr><tr><td><code>iterations</code></td><td>How many journeys were completed</td><td>Matches your plan</td></tr><tr><td><code>vus</code>, <code>vus_max</code></td><td>Active VUs and VUs created</td><td>As configured</td></tr><tr><td><code>data_received</code>, <code>data_sent</code></td><td>Bytes downloaded and uploaded</td><td>No surprise jumps</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="first-full"><div class="cc-bar se-bar"><span class="lbl">The same test with the full summary</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="first-full">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/first-full.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check, sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 3, duration: &#x27;5s&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="8">  check(res, { &#x27;menu loaded&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  sleep(1);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">the same check as before</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode=full script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    checks_total.......: 15      2.964721/s
+    checks_succeeded...: 100.00% 15 out of 15
+    checks_failed......: 0.00%   0 out of 15
+
+    ✓ menu loaded
+
+    HTTP
+    http_req_blocked...............: avg=366.91µs min=2.18µs  med=8.04µs  max=2.04ms   p(90)=1.68ms  p(95)=1.88ms
+    http_req_connecting............: avg=296.99µs min=0s      med=0s      max=1.85ms   p(90)=1.32ms  p(95)=1.53ms
+    http_req_duration..............: avg=10.12ms  min=9ms     med=9.34ms  max=13.77ms  p(90)=13.54ms p(95)=13.62ms
+      { expected_response:true }...: avg=10.12ms  min=9ms     med=9.34ms  max=13.77ms  p(90)=13.54ms p(95)=13.62ms
+    http_req_failed................: 0.00%  0 out of 15
+    http_req_receiving.............: avg=71.77µs  min=45.68µs med=71.21µs max=114.65µs p(90)=95.44µs p(95)=101.53µs
+    http_req_sending...............: avg=25.96µs  min=5.32µs  med=22.7µs  max=77.33µs  p(90)=43.81µs p(95)=57.16µs
+    http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s       p(90)=0s      p(95)=0s
+    http_req_waiting...............: avg=10.03ms  min=8.86ms  med=9.26ms  max=13.69ms  p(90)=13.45ms p(95)=13.53ms
+    http_reqs......................: 15     2.964721/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.01s    min=1s      med=1.01s   max=1.01s    p(90)=1.01s   p(95)=1.01s
+    iterations.....................: 15     2.964721/s
+    vus............................: 3      min=3       max=3
+    vus_max........................: 3      min=3       max=3
+
+    NETWORK
+    data_received..................: 7.2 kB 1.4 kB/s
+    data_sent......................: 1.2 kB 231 B/s</pre></div><pre class="k6-src" hidden data-k="first-full" data-args="--summary-mode=full">import http from &#x27;k6/http&#x27;;
+import { check, sleep } from &#x27;k6&#x27;;
+
+export const options = { vus: 3, duration: &#x27;5s&#x27; };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, { &#x27;menu loaded&#x27;: (r) =&gt; r.status === 200 });
+  sleep(1);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Look first at http_req_failed and checks, then at p(95) of http_req_duration. An average alone can hide a slow tail, as the Foundations section showed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="flags" data-l="flags" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Changing the test from the command line</h2>
+<div class="vt-talk" hidden>You can change the size of a test without touching the script. Flags typed after k6 run win over the options inside the script. This is handy for a quick try: run the same file with one VU first, then with more.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Flag</th><th>Short</th><th>Example</th><th>What it does</th></tr></thead><tbody><tr><td><code>--vus</code></td><td><code>-u</code></td><td><code>-u 20</code></td><td>Number of VUs</td></tr><tr><td><code>--duration</code></td><td><code>-d</code></td><td><code>-d 1m</code></td><td>How long the test runs</td></tr><tr><td><code>--iterations</code></td><td><code>-i</code></td><td><code>-i 100</code></td><td>Total iterations shared by all VUs</td></tr><tr><td><code>--stage</code></td><td><code>-s</code></td><td><code>-s 30s:10 -s 1m:10</code></td><td>Add a ramping stage, duration:target</td></tr><tr><td><code>--once</code></td><td></td><td><code>--once</code></td><td>One VU, one iteration (new in v2.3), great for a quick check</td></tr><tr><td><code>--env</code></td><td><code>-e</code></td><td><code>-e BASE=http://localhost:3333</code></td><td>A variable the script reads from __ENV</td></tr><tr><td><code>--quiet</code></td><td><code>-q</code></td><td><code>-q</code></td><td>Hide the progress lines</td></tr><tr><td><code>--summary-mode</code></td><td></td><td><code>--summary-mode=full</code></td><td>compact (default), full or disabled</td></tr><tr><td><code>--out</code></td><td><code>-o</code></td><td><code>-o json=results.json</code></td><td>Also send results somewhere</td></tr><tr><td><code>--http-debug</code></td><td></td><td><code>--http-debug=full</code></td><td>Print every request and response</td></tr><tr><td><code>--verbose</code></td><td><code>-v</code></td><td><code>-v</code></td><td>More detailed k6 logs</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="first-flags"><div class="cc-bar se-bar"><span class="lbl">The script says 5 VUs for 10 s, the flags say 2 VUs for 4 iterations</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="first-flags">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/first-flags.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln" data-n="4">export const options = { vus: 5, duration: &#x27;10s&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="8">  console.log(`VU ${__VU} finished iteration ${__ITER}`);</span><span class="ln">  sleep(0.5);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="4">what the script asks for</li><li data-n="8">which VU did which iteration</li></ol></div><div class="cc-cap">Real result of <code>k6 run --vus 2 --iterations 4 script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:29:05Z&quot; level=info msg=&quot;VU 2 finished iteration 0&quot; source=console
+time=&quot;2026-12-03T10:29:05Z&quot; level=info msg=&quot;VU 1 finished iteration 0&quot; source=console
+time=&quot;2026-12-03T10:29:05Z&quot; level=info msg=&quot;VU 1 finished iteration 1&quot; source=console
+time=&quot;2026-12-03T10:29:05Z&quot; level=info msg=&quot;VU 2 finished iteration 1&quot; source=console</pre></div><pre class="k6-src" hidden data-k="first-flags" data-args="--vus 2 --iterations 4">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = { vus: 5, duration: &#x27;10s&#x27; };
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  console.log(`VU ${__VU} finished iteration ${__ITER}`);
+  sleep(0.5);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>When things go wrong: errors and exit codes</h2>
+<div class="vt-talk" hidden>A mistake inside the default function does not stop the test. k6 prints the error, ends that one iteration, and the VU starts the next one. That is good, because one bad response should not end a long test, but it means a broken script can run for an hour and still finish with exit code 0. That is why checks and thresholds, which come in the Scripting section, matter so much. Mistakes at the top of the script are different. They stop the test before it starts.</div>
+<div class="se-tri se-solo k6-ex" data-k="first-oops"><div class="cc-bar se-bar"><span class="lbl">A typo inside the default function: the test keeps going</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="first-oops">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/first-oops.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 2 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  const dishes = res.json();</span><span class="ln" data-n="8">  console.log(dishes[0].nmae.toUpperCase());</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">typo: nmae instead of name</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T10:29:06Z&quot; level=error msg=&quot;TypeError: Cannot read property &#x27;toUpperCase&#x27; of undefined or null\n\tat default (script.js:8:25(16))\n&quot; executor=shared-iterations hint=&quot;script exception&quot; scenario=default source=stacktrace
+time=&quot;2026-12-03T10:29:06Z&quot; level=error msg=&quot;TypeError: Cannot read property &#x27;toUpperCase&#x27; of undefined or null\n\tat default (script.js:8:25(16))\n&quot; executor=shared-iterations hint=&quot;script exception&quot; scenario=default source=stacktrace</pre></div><pre class="k6-src" hidden data-k="first-oops" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = { iterations: 2 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  const dishes = res.json();
+  console.log(dishes[0].nmae.toUpperCase());
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Exit code</th><th>When it happens</th></tr></thead><tbody><tr><td><code>0</code></td><td>The test finished and every threshold passed (or there were none)</td></tr><tr><td><code>99</code></td><td>One or more thresholds failed</td></tr><tr><td><code>104</code></td><td>An option has a wrong value, for example vus: &#39;ten&#39;</td></tr><tr><td><code>107</code></td><td>The script threw an error outside the default function, for example at the top</td></tr><tr><td><code>108</code></td><td>The script called exec.test.abort()</td></tr><tr><td><code>110</code></td><td>The script called exec.test.fail(), the run continues but is marked as failed</td></tr><tr><td><code>97</code></td><td>A k6 cloud run was stopped for a reason other than thresholds (since k6 2.0)</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>CI tools such as GitHub Actions and Jenkins treat any exit code other than 0 as a failed step. That one number is how a load test can stop a bad release.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>The first test is small, but the habits you build here stay with you.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Create a script with k6 new, run it with k6 run and find the p(95) in the summary.</p></div><div class="ld-p" data-ld="college" hidden><p>Change size with flags, read every summary line, use --summary-mode=full, know what exit code 99 means.</p></div><div class="ld-p" data-ld="masters" hidden><p>Start every new script with --once, then a smoke test, and add checks so broken iterations show up.</p></div><div class="ld-p" data-ld="research" hidden><p>Wire exit codes into CI gates, export the summary as JSON and send results to Grafana for history.</p></div></div>
+<div class="k6-challenge" data-id="first-small"><b>Challenge: Your own first test</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Your own first test&quot;, &quot;task&quot;: &quot;Write a test where 3 VUs open http://localhost:3333/api/menu/2 for 5 seconds, check that the status is 200, and sleep 1 second between iterations.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check, sleep } from &#x27;k6&#x27;;\n\nexport const options = {\n  // set VUs and duration here\n};\n\nexport default function () {\n  // open dish 2, check it, then sleep\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;3 VUs&quot;, &quot;test&quot;: &quot;r.vusMax === 3&quot;}, {&quot;t&quot;: &quot;About 5 seconds long&quot;, &quot;test&quot;: &quot;r.end &gt;= 4.5 &amp;&amp; r.end &lt;= 6&quot;}, {&quot;t&quot;: &quot;Requests went to /api/menu/2&quot;, &quot;test&quot;: &quot;src.includes(&#x27;/api/menu/2&#x27;)&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.length &gt; 0 &amp;&amp; r.checks.every(c =&gt; c.fail === 0)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = { vus: 3, duration: &#x27;5s&#x27; };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu/2&#x27;);
+  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });
+  sleep(1);
+}</pre></details></div>
+<div class="ml-link ga-see"><div><b>Practise plain JavaScript</b><span>The plain JavaScript in these scripts (variables, functions, arrays, JSON) can be tried in the Code Playground.</span></div><a class="ck-nb-a" href="../code-playground/code-playground.html" target="_top">Open the Code Playground</a></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run a first test.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Read the whole summary.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Use the result to pass or fail a build.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>k6 new</b> writes script.js from the minimal, protocol or browser template.</li><li><b>k6 run script.js</b> runs it. vus and duration become the constant-vus executor called default.</li><li><b>Summary</b>: checks, http_req_duration (read p(95)), http_req_failed, http_reqs, iteration_duration, iterations, vus, data.</li><li><b>Flags</b> such as -u, -d, -i, -s, --once and -e change a run without editing the script.</li><li><b>Exit codes</b>: 0 pass, 99 thresholds failed, 104 bad option, 107 script error, 108 aborted, 110 failed by the script.</li></ol><p class="rc-next"><b>Next:</b> Getting started 3.3: the test lifecycle, init, setup, VU code and teardown.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-install.html" data-topic="k6-install"><small>Previous topic</small><b>Install k6</b></a><a class="next" href="./k6-lifecycle.html" data-topic="k6-lifecycle"><small>Next topic</small><b>Test lifecycle</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-first", "topic": "k6-first", "subject": "k6", "title": "Your first test and reading the summary", "codes": {}, "quiz": [{"lv": "e", "q": "Which command creates a starter script?", "o": ["k6 init", "k6 new", "k6 start", "k6 create"], "a": 1, "hint": "New file.", "why": "It writes script.js by default."}, {"lv": "e", "q": "What does sleep(1) do in a k6 script?", "o": ["Stops the test", "Waits one second, like a person thinking", "Sleeps the server", "Slows k6 down by half"], "a": 1, "hint": "Think time.", "why": "Without it, VUs fire requests back to back."}, {"lv": "e", "q": "Which summary line shows the share of failed requests?", "o": ["http_reqs", "http_req_failed", "vus_max", "data_sent"], "a": 1, "hint": "Failed.", "why": "Status 400 and above or no answer counts as failed."}, {"lv": "m", "q": "vus: 5 with duration: &#39;10s&#39; runs which executor?", "o": ["shared-iterations", "constant-vus", "ramping-vus", "constant-arrival-rate"], "a": 1, "hint": "Constant number of VUs.", "why": "Shown as default: 5 looping VUs for 10s."}, {"lv": "m", "q": "The script has vus: 5, you run k6 run --vus 2 script.js. How many VUs?", "o": ["5", "2", "7", "10"], "a": 1, "hint": "Flags win.", "why": "Command line flags have the highest priority."}, {"lv": "m", "q": "What does the summary mode full add?", "o": ["Colours", "Every timing metric, such as http_req_waiting and http_req_blocked", "A web page", "Nothing"], "a": 1, "hint": "More detail.", "why": "Compact is the default since 2.0."}, {"lv": "m", "q": "A TypeError happens inside the default function. What does k6 do?", "o": ["Stops with exit code 107", "Logs the error, ends that iteration and keeps testing", "Retries the request", "Ignores it silently"], "a": 1, "hint": "One bad iteration.", "why": "Checks and thresholds are needed to catch it."}, {"lv": "h", "q": "Which exit code means thresholds failed?", "o": ["1", "99", "107", "108"], "a": 1, "hint": "Two nines.", "why": "CI marks the step as failed."}, {"lv": "h", "q": "What does --once do (k6 v2.3 and newer)?", "o": ["Runs only one scenario", "Runs one VU for one iteration", "Runs without summary", "Runs once a day"], "a": 1, "hint": "Quick check.", "why": "Handy before a bigger run."}, {"lv": "h", "q": "gracefulStop: 30s in the header means", "o": ["The test lasts 30 s", "Running iterations get up to 30 s to finish after the planned time", "k6 waits 30 s before starting", "VUs sleep 30 s"], "a": 1, "hint": "Polite ending.", "why": "Iterations still running after that are interrupted."}, {"lv": "x", "q": "Interview: a load test finished with exit code 0, but half the responses were errors. How can that happen and how do you prevent it?", "o": ["k6 is broken", "There were no thresholds, so nothing failed the run. Add thresholds such as http_req_failed rate&lt;0.01 and checks.", "Exit code 0 always means success", "Use --verbose"], "a": 1, "hint": "Nothing told k6 what failure means.", "why": "Thresholds turn numbers into pass or fail."}], "calc": [{"lv": "e", "q": "5 VUs each run iterations of about 1 second for 10 seconds. About how many iterations?", "ans": "50", "hint": "VUs × seconds ÷ iteration time.", "steps": ["5 VUs.", "10 s ÷ 1 s = 10 each.", "<span class=\"eq\">5 × 10 = 50<\/span>"]}, {"lv": "e", "q": "50 requests in 10 seconds. What is the throughput in requests per second?", "ans": "5", "hint": "Divide.", "steps": ["50 requests.", "10 seconds.", "<span class=\"eq\">50 ÷ 10 = 5 req/s<\/span>"]}, {"lv": "m", "q": "An iteration takes 10 ms for the request plus sleep(1). What is iteration_duration in seconds?", "ans": "1.01", "hint": "Add.", "steps": ["10 ms = 0.01 s.", "Plus 1 s.", "<span class=\"eq\">1.01 s<\/span>"]}, {"lv": "m", "q": "In 400 requests, 6 failed. What percentage does http_req_failed show?", "ans": "1.5", "hint": "Fail ÷ all × 100.", "steps": ["6 ÷ 400 = 0.015.", "× 100.", "<span class=\"eq\">1.5%<\/span>"]}, {"lv": "h", "q": "A test runs 3 VUs for 20 s. Each iteration is 250 ms of requests and sleep(0.75). How many iterations?", "ans": "60", "hint": "Iteration time first.", "steps": ["0.25 + 0.75 = 1 s.", "Each VU: 20 iterations.", "<span class=\"eq\">3 × 20 = 60<\/span>"]}, {"lv": "h", "q": "With --iterations 4 and --vus 2, how many iterations does each VU run on average?", "ans": "2", "hint": "Shared iterations.", "steps": ["4 total.", "2 VUs share them.", "<span class=\"eq\">4 ÷ 2 = 2<\/span>"]}], "assign": [], "must": [["First script", "k6 new creates script.js. Edit the URL, then k6 run script.js."], ["Read the summary", "Look at http_req_failed and checks first, then p(95) of http_req_duration, then http_reqs per second."], ["Flags win", "Command line flags override options in the script, for example k6 run -u 2 -i 4 script.js."], ["Errors", "An error inside the default function only ends that iteration. Checks and thresholds make failures visible."], ["Exit codes", "0 pass, 99 thresholds failed, 104 bad option, 107 script error, 108 aborted, 110 failed by script, 97 cloud abort."]], "summary": "<p>k6 new gives you a script, k6 run runs it, and the summary tells you how fast and how reliable the system was. Exit codes let tools act on the result.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

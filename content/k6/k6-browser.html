@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The k6 browser module · Performance Testing with k6</title>
+<meta name="description" content="k6 browser module, k6/browser, Chromium, web vitals, LCP, INP, CLS, getByRole, page.goto, K6_BROWSER_HEADLESS, throttleNetwork, front end performance testing">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=proto">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 10: Browser testing</span><span>›</span><span>Browser module</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 10 · Topic 1 of 3 · Advanced</div>
+    <h1>The k6 browser module</h1>
+    <p class="lead">Drive a real Chromium browser from k6: set up the browser on every OS and in Docker, write async page flows with robust locators, read the web vitals LCP, INP, CLS, FCP and TTFB, and see what a slow network does to users.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-browser" data-topic="cheatsheet" data-h="k6-browser">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">A real browser inside k6</span></a></li><li><a href="#setup" data-l="setup"><span class="n">2</span><span class="t">Setting up browser tests</span></a></li><li><a href="#first" data-l="first"><span class="n">3</span><span class="t">Your first browser test</span></a></li><li><a href="#select" data-l="select"><span class="n">4</span><span class="t">Finding elements the robust way</span></a></li><li><a href="#slow" data-l="slow"><span class="n">5</span><span class="t">What a slow network does to users</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>A real browser inside k6</h2>
+<div class="vt-talk" hidden>Protocol tests send requests straight to the server, like ordering food by phone. They never see how the page looks. But users feel the page, not the API. A page can get fast answers from the server and still show a blank white screen for three seconds while JavaScript loads. The k6 browser module starts a real Chromium browser, clicks and types like a person, and reports what the user would feel, such as when the biggest picture appeared and how fast a click got a response.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>k6/browser drives Chromium through the Chrome DevTools Protocol, with an API close to Playwright.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Front end time is often most of what a user waits for. Web vitals catch slow rendering, layout jumps and slow clicks that protocol tests cannot see.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Add a scenario with options.browser.type set to chromium, make the default function async, open a page, act on it, and close it in finally.</div></div></div>
+<div class="cvz" data-viz="k6vitals"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="setup" data-l="setup" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Setting up browser tests</h2>
+<div class="vt-talk" hidden>The browser module is built into k6, but it needs a Chromium based browser on the machine. On a laptop with Google Chrome installed, k6 finds it on its own. On a server or in CI, either install Chromium or use the k6 Docker image tagged with-browser, which already contains one. These environment variables change how the browser starts.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>K6_BROWSER_HEADLESS</code></td><td>true by default, so no window opens. Set false to watch the browser work.</td></tr><tr><td><code>K6_BROWSER_EXECUTABLE_PATH</code></td><td>the path to a Chrome or Chromium binary when k6 cannot find it.</td></tr><tr><td><code>K6_BROWSER_ARGS</code></td><td>extra Chromium flags, for example no-sandbox inside a container that runs as root.</td></tr><tr><td><code>K6_BROWSER_DEBUG</code></td><td>prints the DevTools messages, for hard problems.</td></tr></tbody></table></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Windows</button><button type="button" class="k6-os" data-i="1">macOS and Linux</button><button type="button" class="k6-os" data-i="2">Docker</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">PowerShell: watch the browser while the test runs</span></div><pre class="cc-src"><span class="ln">$env:K6_BROWSER_HEADLESS=&quot;false&quot;; k6 run browser.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: watch the browser while the test runs</span></div><pre class="cc-src"><span class="ln">K6_BROWSER_HEADLESS=false k6 run browser.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: the with-browser image already has Chromium</span></div><pre class="cc-src"><span class="ln">docker run --rm -i grafana/k6:2.4.0-with-browser run - &lt;browser.js</span></pre></div></div></div>
+<div class="note note-tip"><b>Remember</b><div>The with-browser image is about 367 MB compressed against about 36 MB for the plain image, as measured on Docker Hub for v2.4.0. Use it only for jobs that run browser tests.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Your first browser test</h2>
+<div class="vt-talk" hidden>This test opens the Bytes Cafe home page, clicks the Say hello button, checks the greeting, then logs in through the real form. Every browser call returns a promise, so each one is awaited. The page is closed in a finally block, which the docs recommend so the last page can finish reporting its web vitals even when a step fails.</div>
+<div class="se-tri se-solo k6-ex" data-k="br-first"><div class="cc-bar se-bar"><span class="lbl">Open the cafe, click a button, log in</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/br-first.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import { browser } from &#x27;k6/browser&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    ui: {</span><span class="ln">      executor: &#x27;shared-iterations&#x27;,</span><span class="ln" data-n="8">      options: { browser: { type: &#x27;chromium&#x27; } },</span><span class="ln">    },</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln" data-n="13">export default async function () {</span><span class="ln">  const page = await browser.newPage();</span><span class="ln">  try {</span><span class="ln">    await page.goto(&#x27;http://localhost:3333/&#x27;);</span><span class="ln">    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Say hello&#x27; }).click();</span><span class="ln">    const msg = await page.locator(&#x27;#msg&#x27;).textContent();</span><span class="ln">    check(msg, { &#x27;greeting shown&#x27;: (t) =&gt; t === &#x27;Welcome to Bytes Cafe&#x27; });</span><span class="ln"> </span><span class="ln">    await page.goto(&#x27;http://localhost:3333/login&#x27;);</span><span class="ln" data-n="22">    await page.getByLabel(&#x27;Username&#x27;).fill(&#x27;asha&#x27;);</span><span class="ln">    await page.getByLabel(&#x27;Password&#x27;).fill(&#x27;pass123&#x27;);</span><span class="ln">    await Promise.all([page.waitForNavigation(), page.locator(&#x27;#go&#x27;).click()]);</span><span class="ln">    console.log(await page.locator(&#x27;#who&#x27;).textContent());</span><span class="ln">  } finally {</span><span class="ln" data-n="27">    await page.close();</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">required: this scenario uses a browser</li><li data-n="13">async, because every page call is awaited</li><li data-n="22">find inputs by their label, like a person</li><li data-n="27">always close, even after an error</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * ui: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 1       1.023306/s
+    checks_succeeded...: 100.00% 1 out of 1
+    checks_failed......: 0.00%   0 out of 1
+
+    ✓ greeting shown
+
+    EXECUTION
+    iteration_duration..........: avg=790.15ms min=790.15ms med=790.15ms max=790.15ms p(90)=790.15ms p(95)=790.15ms
+    iterations..................: 1      1.023306/s
+
+    NETWORK
+    data_received...............: 0 B    0 B/s
+    data_sent...................: 0 B    0 B/s
+
+    BROWSER
+    browser_data_received.......: 2.8 kB 2.9 kB/s
+    browser_data_sent...........: 2.9 kB 2.9 kB/s
+    browser_http_req_duration...: avg=3.14ms   min=1.85ms   med=2.94ms   max=4.37ms   p(90)=4.26ms   p(95)=4.32ms
+    browser_http_req_failed.....: 20.00% 1 out of 5
+
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0        min=0        med=0        max=0        p(90)=0        p(95)=0
+    browser_web_vital_fcp.......: avg=26.66ms  min=20ms     med=24ms     max=36ms     p(90)=33.6ms   p(95)=34.79ms
+    browser_web_vital_inp.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s
+    browser_web_vital_lcp.......: avg=26.66ms  min=20ms     med=24ms     max=36ms     p(90)=33.6ms   p(95)=34.79ms
+    browser_web_vital_ttfb......: avg=4.56ms   min=1.69ms   med=4.69ms   max=7.3ms    p(90)=6.78ms   p(95)=7.04ms
+
+time=&quot;2026-12-03T20:23:10Z&quot; level=info msg=&quot;Signed in as asha&quot; source=console</pre></div></div>
+<details class="deep"><summary>Going deeper: why browser_http_req_failed is not 0 here</summary><div class="deep-b"><p>Look at browser_http_req_failed in the summary. One request failed, yet the test passed. A real browser asks for /favicon.ico on its own, and the cafe has none, so it gets a 404. Protocol tests never send that request. This is a small taste of what a browser test shows: the requests the page really makes, including ones nobody wrote in a script.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="select" data-l="select" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Finding elements the robust way</h2>
+<div class="vt-talk" hidden>A selector tells the browser which element to use. A selector like div > div:nth-child(3) > button breaks the day a designer adds a banner. The docs recommend user facing attributes such as roles, labels and ARIA names, or a data-test attribute that exists only for tests. These rarely change when the page is restyled.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Way to find</th><th>Example</th><th>Strength</th></tr></thead><tbody><tr><td>getByRole</td><td><code>page.getByRole('button', { name: 'Say hello' })</code></td><td>matches what the user sees and what screen readers use</td></tr><tr><td>getByLabel</td><td><code>page.getByLabel('Username')</code></td><td>form fields by their label text</td></tr><tr><td>getByText</td><td><code>page.getByText('Welcome')</code></td><td>visible text</td></tr><tr><td>getByTestId</td><td><code>page.getByTestId('order-btn')</code></td><td>a data-testid attribute made for tests</td></tr><tr><td>locator with CSS</td><td><code>page.locator('#go')</code></td><td>ids that do not change are fine</td></tr><tr><td>locator with XPath</td><td><code>page.locator('//button[text()="Log in"]')</code></td><td>works, but long XPath paths break easily</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>Waiting the right way</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Locators wait for the element to be ready before click or fill, so you rarely need manual waits.</li><li>Wrap a click that changes the page in Promise.all with page.waitForNavigation().</li><li>Use page.waitForTimeout() for think time. sleep() blocks the whole browser event loop.</li><li>Use page.waitForSelector() or locator.waitFor() when something appears later.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="slow" data-l="slow" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>What a slow network does to users</h2>
+<div class="vt-talk" hidden>Your office Wi-Fi is fast. Many users are on a crowded train with a weak mobile signal. page.throttleNetwork() slows the browser down to a known profile, and page.throttleCPU() copies a cheaper phone. Run the same page with Slow 3G and watch the web vitals move.</div>
+<div class="se-tri se-solo k6-ex" data-k="br-slow"><div class="cc-bar se-bar"><span class="lbl">The cafe home page on Slow 3G</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/br-slow.js" download>Download</a></div><div class="se-why">On the local network the cafe page paints in tens of milliseconds. With Slow 3G, TTFB alone is about 2 seconds, because the profile adds delay to every round trip.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import { browser, networkProfiles } from &#x27;k6/browser&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  scenarios: {</span><span class="ln">    ui: { executor: &#x27;shared-iterations&#x27;, options: { browser: { type: &#x27;chromium&#x27; } } },</span><span class="ln">  },</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    browser_web_vital_lcp: [&#x27;p(75)&lt;2500&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default async function () {</span><span class="ln">  const page = await browser.newPage();</span><span class="ln">  try {</span><span class="ln" data-n="15">    await page.throttleNetwork(networkProfiles[&#x27;Slow 3G&#x27;]);</span><span class="ln">    await page.goto(&#x27;http://localhost:3333/&#x27;);</span><span class="ln">  } finally {</span><span class="ln">    await page.close();</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">the web.dev limit for a good LCP</li><li data-n="15">a weak mobile signal</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    browser_web_vital_lcp
+    ✓ &#x27;p(75)&lt;2500&#x27; p(75)=2.03s
+
+  █ TOTAL RESULTS
+
+    EXECUTION
+    iteration_duration..........: avg=2.17s min=2.17s med=2.17s max=2.17s p(90)=2.17s p(95)=2.17s
+    iterations..................: 1      0.421941/s
+    vus.........................: 1      min=1      max=1
+    vus_max.....................: 1      min=1      max=1
+
+    NETWORK
+    data_received...............: 0 B    0 B/s
+    data_sent...................: 0 B    0 B/s
+
+    BROWSER
+    browser_data_received.......: 1.0 kB 437 B/s
+    browser_data_sent...........: 721 B  304 B/s
+    browser_http_req_duration...: avg=2s    min=2s    med=2s    max=2s    p(90)=2s    p(95)=2s
+    browser_http_req_failed.....: 0.00%  0 out of 1
+
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0     min=0     med=0     max=0     p(90)=0     p(95)=0
+    browser_web_vital_fcp.......: avg=2.03s min=2.03s med=2.03s max=2.03s p(90)=2.03s p(95)=2.03s
+    browser_web_vital_inp.......: avg=0s    min=0s    med=0s    max=0s    p(90)=0s    p(95)=0s
+    browser_web_vital_lcp.......: avg=2.03s min=2.03s med=2.03s max=2.03s p(90)=2.03s p(95)=2.03s
+    browser_web_vital_ttfb......: avg=2s    min=2s    med=2s    max=2s    p(90)=2s    p(95)=2s</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Open a page, click, fill and check text in an async default function.</p></div><div class="ld-p" data-ld="college" hidden><p>Use robust locators, waitForNavigation, finally with page.close, and read the web vitals.</p></div><div class="ld-p" data-ld="masters" hidden><p>Throttle network and CPU, set thresholds on p(75) web vitals per URL, take screenshots on failure.</p></div><div class="ld-p" data-ld="research" hidden><p>Build page objects for a large app, mix browser and protocol scenarios, and run browser checks as synthetic monitoring.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Scenario</b>: options.browser.type: &#39;chromium&#39; is required. The default function is async.</li><li><b>Page</b>: browser.newPage(), goto, getByRole, getByLabel, locator, fill, click, close in finally.</li><li><b>Setup</b>: Chrome or Chromium on the machine, or grafana/k6:*-with-browser. K6_BROWSER_HEADLESS=false to watch.</li><li><b>Web vitals</b>: LCP, INP, CLS, plus FCP and TTFB. Judge p(75). Good: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1.</li><li><b>Waits</b>: locators wait on their own. Use page.waitForTimeout for pauses, not sleep.</li></ol><p class="rc-next"><b>Next:</b> Browser testing 10.2: hybrid tests and browser thresholds.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-protocols.html" data-topic="k6-protocols"><small>Previous topic</small><b>More protocols</b></a><a class="next" href="./k6-hybrid.html" data-topic="k6-hybrid"><small>Next topic</small><b>Hybrid tests</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-browser", "topic": "k6-browser", "subject": "k6", "title": "The k6 browser module", "codes": {}, "quiz": [{"lv": "e", "q": "What does the k6 browser module control?", "o": ["Firefox", "A Chromium based browser", "Safari", "Node.js"], "a": 1, "hint": "Chromium.", "why": "Through the Chrome DevTools Protocol."}, {"lv": "e", "q": "Which option is required in a browser scenario?", "o": ["options.browser.type: 'chromium'", "vus: 1", "headless: true", "exec: browser"], "a": 0, "hint": "Type.", "why": "Without it, browser.newPage fails."}, {"lv": "e", "q": "Why is the default function async in a browser test?", "o": ["For speed", "Browser calls return promises that must be awaited", "k6 requires it everywhere", "To use more VUs"], "a": 1, "hint": "Promises.", "why": "goto, click and fill are awaited."}, {"lv": "m", "q": "Where should page.close() go?", "o": ["At the top", "In a finally block", "In setup()", "Nowhere"], "a": 1, "hint": "Always runs.", "why": "So the last page can report its metrics."}, {"lv": "m", "q": "Which web vital measures how fast the page reacts to a click?", "o": ["LCP", "CLS", "INP", "TTFB"], "a": 2, "hint": "Interaction.", "why": "Interaction to Next Paint."}, {"lv": "m", "q": "Which percentile does Google suggest for web vitals?", "o": ["p(50)", "p(75)", "p(95)", "p(99)"], "a": 1, "hint": "Three quarters.", "why": "So thresholds look like p(75)<2500."}, {"lv": "m", "q": "Which selector is most robust?", "o": ["page.locator('div > div:nth-child(3) > button')", "page.getByRole('button', { name: 'Log in' })", "page.locator('.btn-x7')", "The first button on the page"], "a": 1, "hint": "User facing.", "why": "It survives restyling."}, {"lv": "h", "q": "Why use page.waitForTimeout instead of sleep in browser tests?", "o": ["It is shorter", "sleep blocks the event loop, so rendering and network events stop during the pause", "sleep is removed", "For thresholds"], "a": 1, "hint": "Async pause.", "why": "The docs recommend waitForTimeout."}, {"lv": "h", "q": "A browser test shows browser_http_req_failed above 0, but your script makes no failing request. A likely cause?", "o": ["k6 bug", "The page itself requests something that fails, such as a missing favicon or a third party script", "Wrong threshold", "Headless mode"], "a": 1, "hint": "Real browsers.", "why": "Check which URL failed."}, {"lv": "x", "q": "Interview: when would you use the k6 browser module instead of protocol tests?", "o": ["Always", "To measure what users see and feel, such as web vitals and front end regressions, usually with a few browser VUs alongside protocol load", "Never", "Only for API tests"], "a": 1, "hint": "User experience.", "why": "Browser VUs are expensive, so keep them few."}], "calc": [{"lv": "e", "q": "LCP samples p(75) = 2.1 s. Is it good by the web.dev limit of 2.5 s? Give the margin in ms.", "ans": "400", "hint": "Limit minus value.", "steps": ["2.5 s = 2500 ms.", "2.1 s = 2100 ms.", "<span class=\"eq\">2500 − 2100 = 400 ms to spare<\/span>"]}, {"lv": "e", "q": "TTFB 300 ms, then 400 ms to draw the first text. When is FCP, in ms?", "ans": "700", "hint": "Add.", "steps": ["First byte at 300 ms.", "Plus 400 ms.", "<span class=\"eq\">700 ms<\/span>"]}, {"lv": "m", "q": "A browser VU uses about 300 MB of memory. How many fit in 12 GB? Use 1 GB = 1000 MB.", "ans": "40", "hint": "Divide.", "steps": ["12 GB = 12000 MB.", "÷ 300.", "<span class=\"eq\">40 browser VUs<\/span>"]}, {"lv": "m", "q": "A protocol VU uses about 3 MB. How many protocol VUs use the same 12 GB?", "ans": "4000", "hint": "Divide.", "steps": ["12000 MB.", "÷ 3.", "<span class=\"eq\">4000<\/span>"]}, {"lv": "h", "q": "Slow 3G adds about 2,000 ms to TTFB. A page had LCP 600 ms on fast Wi-Fi. Rough LCP on Slow 3G, assuming only TTFB changes?", "ans": "2600", "hint": "Add the delay.", "steps": ["600 ms.", "+ 2000 ms.", "<span class=\"eq\">≈ 2600 ms, now above 2.5 s<\/span>"]}, {"lv": "h", "q": "20 LCP samples. p(75) by nearest rank is which sample in sorted order?", "ans": "15", "hint": "0.75 × n.", "steps": ["0.75 × 20 = 15.", "Nearest rank takes the 15th.", "<span class=\"eq\">15th value<\/span>"]}], "assign": [], "must": [["Scenario", "options.scenarios.ui.options.browser.type = 'chromium'. The default function is async."], ["Page flow", "browser.newPage(), await goto, getByRole or getByLabel, fill, click, then await page.close() in finally."], ["Setup", "Chrome or Chromium installed, or grafana/k6:2.4.0-with-browser. K6_BROWSER_HEADLESS=false shows the window."], ["Web vitals", "LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 are good (web.dev). FCP and TTFB too. Judge p(75)."], ["Waits", "Locators auto wait. Promise.all with waitForNavigation for page changes. waitForTimeout, not sleep."]], "summary": "<p>The browser module runs Chromium inside k6 and reports what users feel through web vitals. Keep pages closed in finally, use robust locators, and judge vitals at p(75).<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

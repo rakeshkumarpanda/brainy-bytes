@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checks and assertions · Performance Testing with k6</title>
+<meta name="description" content="k6 check, checks metric, checks rate, failed checks exit code, checks threshold, check return value, check tags, expect, k6-testing, expect.soft, exit code 110">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 5: Checks and thresholds</span><span>›</span><span>Checks and assertions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 5 · Topic 1 of 2 · Intermediate</div>
+    <h1>Checks and assertions</h1>
+    <p class="lead">Use check() to ask yes or no questions about every response, see why failed checks alone never fail a run, gate the run with a threshold on checks, use the return value and tags, and meet the expect() assertions of the k6-testing library.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-checks" data-topic="cheatsheet" data-h="k6-checks">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a check is</span></a></li><li><a href="#many" data-l="many"><span class="n">2</span><span class="t">Several questions about one response</span></a></li><li><a href="#flaky" data-l="flaky"><span class="n">3</span><span class="t">Failed checks do not fail the test</span></a></li><li><a href="#result" data-l="result"><span class="n">4</span><span class="t">Using the answer of a check</span></a></li><li><a href="#expect" data-l="expect"><span class="n">5</span><span class="t">Assertions with expect()</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What a check is</h2>
+<div class="vt-talk" hidden>When a delivery arrives at your door, you quickly check it. Is it your parcel? Is the box intact? Is everything inside? You do not send the delivery van away if one thing is wrong, you just note it. A k6 check is the same. It asks a yes or no question about a response, such as is the status 200, and k6 counts the answers. A failed check never stops the test. It is a note in the summary, and later a threshold can turn those notes into pass or fail.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>check(value, { name: function }) runs each function on the value and records true or false under that name.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Fast is not enough. A server that answers quickly with an error page looks great on response time alone. Checks prove the answers are also correct.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Import check from k6, pass the response and an object of named questions. Every answer adds a sample to the built in checks metric, a Rate.</div></div></div>
+<div class="cvz" data-viz="k6check"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="many" data-l="many" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Several questions about one response</h2>
+<div class="vt-talk" hidden>One check call can ask several questions at once. Here every menu response is checked four ways: the status, the content type, the number of dishes, and the time it took. Give each question a short name that reads like a sentence, because that name is what appears in the summary.</div>
+<div class="se-tri se-solo k6-ex" data-k="chk-many"><div class="cc-bar se-bar"><span class="lbl">Four checks on every menu response</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="chk-many">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/chk-many.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, duration: &#x27;3s&#x27; };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  check(res, {</span><span class="ln" data-n="9">    &#x27;status is 200&#x27;: (r) =&gt; r.status === 200,</span><span class="ln" data-n="10">    &#x27;is JSON&#x27;: (r) =&gt; r.headers[&#x27;Content-Type&#x27;] === &#x27;application/json&#x27;,</span><span class="ln" data-n="11">    &#x27;six dishes&#x27;: (r) =&gt; r.json().length === 6,</span><span class="ln" data-n="12">    &#x27;under 200 ms&#x27;: (r) =&gt; r.timings.duration &lt; 200,</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">the most common check</li><li data-n="10">the right kind of answer</li><li data-n="11">the content is complete</li><li data-n="12">a time check per response</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    checks_total.......: 2736    910.050121/s
+    checks_succeeded...: 100.00% 2736 out of 2736
+    checks_failed......: 0.00%   0 out of 2736
+
+    ✓ status is 200
+    ✓ is JSON
+    ✓ six dishes
+    ✓ under 200 ms
+
+    HTTP
+    http_req_duration..............: avg=8.63ms min=7.43ms med=8.57ms max=21.68ms p(90)=9.07ms p(95)=9.18ms
+      { expected_response:true }...: avg=8.63ms min=7.43ms med=8.57ms max=21.68ms p(90)=9.07ms p(95)=9.18ms
+    http_req_failed................: 0.00%  0 out of 684
+    http_reqs......................: 684    227.51253/s
+
+    EXECUTION
+    iteration_duration.............: avg=8.77ms min=7.53ms med=8.68ms max=21.79ms p(90)=9.19ms p(95)=9.32ms
+    iterations.....................: 684    227.51253/s
+    vus............................: 2      min=2        max=2
+    vus_max........................: 2      min=2        max=2
+
+    NETWORK
+    data_received..................: 327 kB 109 kB/s
+    data_sent......................: 53 kB  18 kB/s</pre></div><pre class="k6-src" hidden data-k="chk-many" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { vus: 2, duration: &#x27;3s&#x27; };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, {
+    &#x27;status is 200&#x27;: (r) =&gt; r.status === 200,
+    &#x27;is JSON&#x27;: (r) =&gt; r.headers[&#x27;Content-Type&#x27;] === &#x27;application/json&#x27;,
+    &#x27;six dishes&#x27;: (r) =&gt; r.json().length === 6,
+    &#x27;under 200 ms&#x27;: (r) =&gt; r.timings.duration &lt; 200,
+  });
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>A check on timings.duration judges one response at a time. To judge the whole test, such as 95 percent under 200 ms, use a threshold on http_req_duration instead. The next chapter does exactly that.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="flaky" data-l="flaky" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Failed checks do not fail the test</h2>
+<div class="vt-talk" hidden>The flaky endpoint of Bytes Cafe fails one call in ten with 503 Service Unavailable. Watch what happens. The summary shows a cross next to the check with how many passed and failed, but the test finishes normally with exit code 0. That surprises many beginners. A CI pipeline would call this run green, even though one customer in ten got an error.</div>
+<div class="se-tri se-solo k6-ex" data-k="chk-flaky"><div class="cc-bar se-bar"><span class="lbl">One call in ten fails, and the run still exits 0</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="chk-flaky">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/chk-flaky.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 30 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/flaky&#x27;);</span><span class="ln" data-n="8">  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">fails for every tenth call</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ TOTAL RESULTS
+
+    checks_total.......: 30     169.570828/s
+    checks_succeeded...: 90.00% 27 out of 30
+    checks_failed......: 10.00% 3 out of 30
+
+    ✗ status is 200
+      ↳  90% — ✓ 27 / ✗ 3
+
+    HTTP
+    http_req_duration..............: avg=5.76ms min=5ms   med=5.57ms max=9.22ms p(90)=5.8ms  p(95)=7.06ms
+      { expected_response:true }...: avg=5.77ms min=5ms   med=5.56ms max=9.22ms p(90)=5.81ms p(95)=7.4ms
+    http_req_failed................: 10.00% 3 out of 30
+    http_reqs......................: 30     169.570828/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.87ms min=5.1ms med=5.66ms max=9.34ms p(90)=5.92ms p(95)=7.6ms
+    iterations.....................: 30     169.570828/s
+
+    NETWORK
+    data_received..................: 5.1 kB 29 kB/s
+    data_sent......................: 2.4 kB 13 kB/s</pre></div><pre class="k6-src" hidden data-k="chk-flaky" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { vus: 1, iterations: 30 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/flaky&#x27;);
+  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></div>
+<div class="walk"><div class="walk-h"><span>How to make failures count</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Add a threshold on the checks metric, for example <code>checks: [&#39;rate&gt;0.99&#39;]</code>, so k6 exits with 99 when too many checks fail.</li><li>Or add a threshold on <code>http_req_failed</code>, which counts HTTP errors without any check.</li><li>For one check that must never fail, tag it and put a threshold on that tag only, shown in the next chapter.</li></ol></div>
+<div class="se-tri se-solo k6-ex" data-k="chk-gate"><div class="cc-bar se-bar"><span class="lbl">The same test with a threshold on checks</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="chk-gate">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/chk-gate.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 1,</span><span class="ln">  iterations: 30,</span><span class="ln" data-n="7">  thresholds: { checks: [&#x27;rate&gt;0.99&#x27;] },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/flaky&#x27;);</span><span class="ln">  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">at least 99 percent of checks must pass</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    checks
+    ✗ &#x27;rate&gt;0.99&#x27; rate=90.00%
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 30     177.487584/s
+    checks_succeeded...: 90.00% 27 out of 30
+    checks_failed......: 10.00% 3 out of 30
+
+    ✗ status is 200
+      ↳  90% — ✓ 27 / ✗ 3
+
+    HTTP
+    http_req_duration..............: avg=5.48ms min=4.53ms med=5.49ms max=5.81ms p(90)=5.6ms  p(95)=5.69ms
+      { expected_response:true }...: avg=5.48ms min=4.53ms med=5.51ms max=5.81ms p(90)=5.6ms  p(95)=5.72ms
+    http_req_failed................: 10.00% 3 out of 30
+    http_reqs......................: 30     177.487584/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.61ms min=4.67ms med=5.57ms max=7.51ms p(90)=5.66ms p(95)=5.78ms
+    iterations.....................: 30     177.487584/s
+
+    NETWORK
+    data_received..................: 5.1 kB 30 kB/s
+    data_sent......................: 2.4 kB 14 kB/s
+
+time=&quot;2026-12-03T15:17:29Z&quot; level=error msg=&quot;thresholds on metrics &#x27;checks&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="chk-gate" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 1,
+  iterations: 30,
+  thresholds: { checks: [&#x27;rate&gt;0.99&#x27;] },
+};
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/flaky&#x27;);
+  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="result" data-l="result" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Using the answer of a check</h2>
+<div class="vt-talk" hidden>check returns true when every question passed and false otherwise. You can use that answer to change what the VU does next, like a customer who leaves the shop if the menu does not load. Skipping the rest of the journey after a failure keeps errors from piling up into confusing follow up errors. You can also pass tags as a third argument, to label the check.</div>
+<div class="se-tri se-solo k6-ex" data-k="chk-return"><div class="cc-bar se-bar"><span class="lbl">Stop the journey when the login fails</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="chk-return">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/chk-return.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { iterations: 2 };</span><span class="ln">const H = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="8">  const pass = __ITER === 0 ? &#x27;pass123&#x27; : &#x27;oops&#x27;;</span><span class="ln">  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;ravi&#x27;, password: pass }), H);</span><span class="ln" data-n="10">  const ok = check(login, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 }, { step: &#x27;login&#x27; });</span><span class="ln">  if (!ok) {</span><span class="ln">    console.warn(`iteration ${__ITER}: login failed with ${login.status}, skipping the order`);</span><span class="ln" data-n="13">    return;</span><span class="ln">  }</span><span class="ln">  console.log(`iteration ${__ITER}: logged in, ordering now`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">the second iteration uses a wrong password</li><li data-n="10">third argument: tags</li><li data-n="13">leave this iteration early</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:17:29Z&quot; level=info msg=&quot;iteration 0: logged in, ordering now&quot; source=console
+time=&quot;2026-12-03T15:17:29Z&quot; level=warning msg=&quot;iteration 1: login failed with 401, skipping the order&quot; source=console</pre></div><pre class="k6-src" hidden data-k="chk-return" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = { iterations: 2 };
+const H = { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } };
+
+export default function () {
+  const pass = __ITER === 0 ? &#x27;pass123&#x27; : &#x27;oops&#x27;;
+  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;ravi&#x27;, password: pass }), H);
+  const ok = check(login, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 }, { step: &#x27;login&#x27; });
+  if (!ok) {
+    console.warn(`iteration ${__ITER}: login failed with ${login.status}, skipping the order`);
+    return;
+  }
+  console.log(`iteration ${__ITER}: logged in, ordering now`);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="expect" data-l="expect" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Assertions with expect()</h2>
+<div class="vt-talk" hidden>Since k6 2.0 there is a second way to verify responses: expect(), from the k6-testing library on jslib.k6.io. It reads like the assertions in Playwright and Jest. The big difference from check is what happens on failure. A failed expect stops that iteration straight away, like a strict teacher stopping the exam at the first mistake. expect.soft notes the failure and lets the iteration carry on, and at the end k6 exits with code 110 to say the test failed.</div>
+<div class="se-snip k6-conf" data-lang="js"><div class="se-fname">assert.js (run on your own computer, it downloads the library from jslib.k6.io)</div><pre class="cc-src se-hl" data-hl="js">import http from &#x27;k6/http&#x27;;
+import { expect } from &#x27;https://jslib.k6.io/k6-testing/0.6.1/index.js&#x27;;
+
+export const options = { iterations: 3 };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu/2&#x27;);
+  expect(res.status).toBe(200);                       // stops this iteration if it fails
+  expect(res.json()).toHaveProperty(&#x27;name&#x27;);
+  expect(res.json(&#x27;name&#x27;)).toEqual(&#x27;Paneer Wrap&#x27;);
+  expect.soft(res.timings.duration).toBeLessThan(100); // notes a failure, carries on, exit code 110 at the end
+}</pre></div>
+<div class="vs"><div class="vs-h">check() or expect()?</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>check()</th><th>expect()</th></tr></thead><tbody><tr><td>Where from</td><td>Built in: import { check } from k6</td><td>k6-testing library: https://jslib.k6.io/k6-testing/0.6.1/index.js</td></tr><tr><td>On failure</td><td>Records false, the iteration continues</td><td>Stops the iteration (expect.soft continues)</td></tr><tr><td>In the summary</td><td>checks metric with a tick or cross per name</td><td>Errors in the log, and soft failures mark the run failed</td></tr><tr><td>Exit code</td><td>0, unless a threshold fails (99)</td><td>110 after soft failures</td></tr><tr><td>Best for</td><td>Load tests, where you want rates</td><td>Functional and browser tests, where one wrong answer matters</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> In load tests use check plus thresholds. In browser and functional tests expect() reads well and its auto retrying matchers wait for pages.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Checks are cheap and powerful. Every serious load test has them.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Add a status is 200 check to every request.</p></div><div class="ld-p" data-ld="college" hidden><p>Check content and headers too, read ticks and crosses in the summary, gate the run with a checks threshold.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use the return value to skip broken journeys, tag important checks, choose check or expect for the job.</p></div><div class="ld-p" data-ld="research" hidden><p>Design check names and tags so dashboards show which business step fails, and alert on check rates in Grafana.</p></div></div>
+<div class="k6-challenge" data-id="chk-ch"><b>Challenge: Catch the wrong dish</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Catch the wrong dish&quot;, &quot;task&quot;: &quot;The script fetches dish 3 but checks nothing. Add checks so that the status is 200, the name is Chicken Biryani and veg is false. Then add a threshold so the run fails if fewer than 100 percent of checks pass.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { vus: 2, iterations: 10 };\n\nexport default function () {\n  const res = http.get(&#x27;http://localhost:3333/api/menu/3&#x27;);\n  // add your checks here\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;At least 3 checks named&quot;, &quot;test&quot;: &quot;r.checks.length &gt;= 3&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.every(c =&gt; c.fail === 0)&quot;}, {&quot;t&quot;: &quot;A threshold on checks exists&quot;, &quot;test&quot;: &quot;!!(r.options.thresholds &amp;&amp; r.options.thresholds.checks)&quot;}, {&quot;t&quot;: &quot;Exit code 0&quot;, &quot;test&quot;: &quot;r.exitCode === 0&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = { vus: 2, iterations: 10, thresholds: { checks: [&#x27;rate==1&#x27;] } };
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu/3&#x27;);
+  check(res, {
+    &#x27;status is 200&#x27;: (r) =&gt; r.status === 200,
+    &#x27;is biryani&#x27;: (r) =&gt; r.json(&#x27;name&#x27;) === &#x27;Chicken Biryani&#x27;,
+    &#x27;not veg&#x27;: (r) =&gt; r.json(&#x27;veg&#x27;) === false,
+  });
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Check status codes.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Gate runs on check rates.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design checks for dashboards and alerts.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>check(res, { name: fn })</b> records true or false per name in the checks Rate metric. It never stops the test.</li><li><b>Failed checks alone</b> still give exit code 0. Add <code>thresholds: { checks: [&#39;rate&gt;0.99&#39;] }</code> to fail the run with 99.</li><li><b>Return value</b>: true only if all questions passed, use it to skip the rest of a journey. Third argument adds tags.</li><li><b>expect()</b> from k6-testing 0.6.1 stops the iteration on failure. expect.soft continues and leads to exit code 110.</li><li><b>Use</b> check plus thresholds in load tests, expect in functional and browser tests.</li></ol><p class="rc-next"><b>Next:</b> Scripting 5.2: thresholds, the pass or fail rules of a test.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./k6-thresholds.html" data-topic="k6-thresholds"><small>Next topic</small><b>Thresholds</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-checks", "topic": "k6-checks", "subject": "k6", "title": "Checks and assertions", "codes": {}, "quiz": [{"lv": "e", "q": "What does a failed check do to the test?", "o": ["Stops it", "Nothing except recording a failure in the checks metric", "Restarts the VU", "Retries the request"], "a": 1, "hint": "Just a note.", "why": "Thresholds turn notes into pass or fail."}, {"lv": "e", "q": "Where do you import check from?", "o": ["k6/http", "k6", "k6/checks", "k6/metrics"], "a": 1, "hint": "The main module.", "why": "import { check, sleep } from k6."}, {"lv": "e", "q": "The checks metric is which type?", "o": ["Counter", "Gauge", "Rate", "Trend"], "a": 2, "hint": "A share of true answers.", "why": "Shown as checks_succeeded percent."}, {"lv": "m", "q": "30 calls, 3 checks fail, no thresholds. Exit code?", "o": ["99", "0", "107", "110"], "a": 1, "hint": "No rule broken.", "why": "Add a checks threshold to fail it."}, {"lv": "m", "q": "What does check() return?", "o": ["The response", "true if every question passed, else false", "A number", "Nothing"], "a": 1, "hint": "A boolean.", "why": "Use it to skip the rest of a journey."}, {"lv": "m", "q": "How do you add tags to a check?", "o": ["In the name", "As the third argument: check(res, {...}, { step: &#39;login&#39; })", "With options.tags only", "You cannot"], "a": 1, "hint": "Third argument.", "why": "Thresholds can filter on tags."}, {"lv": "m", "q": "Which threshold fails the run if more than 1 percent of checks fail?", "o": ["checks: ['rate>0.99']", "checks: ['count<1']", "http_reqs: ['rate>0.99']", "checks: ['p(99)>1']"], "a": 0, "hint": "Rate of passes.", "why": "checks is a Rate metric."}, {"lv": "h", "q": "What happens when expect(res.status).toBe(200) fails?", "o": ["Only a log line", "The iteration stops at that line", "The whole test stops at once", "k6 retries"], "a": 1, "hint": "Strict by default.", "why": "expect.soft continues instead."}, {"lv": "h", "q": "Which exit code follows soft assertion failures?", "o": ["0", "99", "108", "110"], "a": 3, "hint": "Marked as failed.", "why": "110 is exec.test.fail territory."}, {"lv": "h", "q": "Why check the body and not only the status?", "o": ["Status is always wrong", "Some servers return 200 with an error page or empty data", "Bodies are faster", "k6 requires it"], "a": 1, "hint": "Fast but wrong.", "why": "Check what the user would see."}, {"lv": "x", "q": "Interview: your load test is green but users saw errors during it. What would you change?", "o": ["Run longer", "Add checks on status and content, and thresholds on checks and http_req_failed so errors fail the run", "Add more VUs", "Remove sleep"], "a": 1, "hint": "Make correctness count.", "why": "Speed without correctness is a false pass."}], "calc": [{"lv": "e", "q": "30 calls to /api/flaky, one in ten fails. How many checks fail?", "ans": "3", "hint": "Divide by ten.", "steps": ["30 calls.", "1 in 10 fail.", "<span class=\"eq\">3 failures<\/span>"]}, {"lv": "e", "q": "27 of 30 checks passed. What is the checks rate in percent?", "ans": "90", "hint": "Pass ÷ all × 100.", "steps": ["27 ÷ 30 = 0.9.", "× 100.", "<span class=\"eq\">90%<\/span>"]}, {"lv": "m", "q": "Each iteration runs 4 checks, the test does 250 iterations. How many check samples?", "ans": "1000", "hint": "Multiply.", "steps": ["4 per iteration.", "250 iterations.", "<span class=\"eq\">1,000 samples<\/span>"]}, {"lv": "m", "q": "With threshold rate>0.99 and 1,000 samples, how many failures make the run fail? Give the smallest number.", "ans": "10", "hint": "Rate must be above 0.99.", "steps": ["990 of 1000 = 0.99, not above 0.99.", "So 10 failures already fail.", "<span class=\"eq\">10 failures<\/span>"]}, {"lv": "h", "q": "5,000 checks, 0.4 percent failed. How many failed?", "ans": "20", "hint": "Percent of total.", "steps": ["0.4 ÷ 100 = 0.004.", "× 5000.", "<span class=\"eq\">20<\/span>"]}, {"lv": "h", "q": "An iteration stops at the first failed expect. Of 200 iterations, 6 fail at step 1 of 3. How many step 3 requests are made?", "ans": "194", "hint": "Only passing iterations go on.", "steps": ["200 − 6 = 194 pass step 1.", "They reach step 3.", "<span class=\"eq\">194 requests<\/span>"]}], "assign": [], "must": [["check()", "check(res, { name: fn }, tags) adds true or false to the checks Rate and returns true only if all passed."], ["Checks never stop a test", "Failed checks alone give exit 0. Add thresholds: { checks: [rate>0.99] } to fail with 99."], ["Good checks", "Check status, content type and body content, not only the status code."], ["expect()", "import { expect } from 'https://jslib.k6.io/k6-testing/0.6.1/index.js'. Failure stops the iteration. expect.soft leads to exit 110."], ["Which to use", "Load tests: check plus thresholds. Functional and browser tests: expect."]], "summary": "<p>Checks record whether responses are correct without stopping the test. A threshold on checks makes failures fail the run. expect() is the strict assertion style.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

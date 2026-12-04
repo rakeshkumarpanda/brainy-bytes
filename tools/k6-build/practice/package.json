@@ -1,0 +1,13 @@
+{
+  "name": "bytes-cafe",
+  "version": "1.0.0",
+  "description": "Bytes Cafe, the practice app for the Brainy Bytes k6 subject. Start it with: node cafe.mjs",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node cafe.mjs" },
+  "dependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
+    "ws": "8.23.1"
+  }
+}

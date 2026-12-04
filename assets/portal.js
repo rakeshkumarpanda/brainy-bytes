@@ -66,6 +66,14 @@ const LH = (() => {
           s.category = c; s.domain = d;
           return s;
         }).filter(Boolean);
+        /* groups: subjects shown together under their own heading on the category page (Performance Testing under
+           Test, QA and SDET). A grouped subject belongs to the category even when it is not in c.subjects, and a group
+           skips ids that are not built yet. */
+        c.groups = (Array.isArray(c.groups) ? c.groups : []).map(gr => {
+          gr.items = (gr.subjects || []).map(id => byId[id]).filter(Boolean);
+          gr.items.forEach(s => { if (!c.items.includes(s)) c.items.push(s); s.category = c; s.domain = d; s.group = gr; });
+          return gr;
+        });
       });
     });
     if (cat.domains.length) cat.subjects.filter(s => !s.category).forEach(s => warnings.push(`Subject "${s.title}" is not in any category, so the home page does not show it.`));

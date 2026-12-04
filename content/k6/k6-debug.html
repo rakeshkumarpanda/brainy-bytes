@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging k6 scripts · Performance Testing with k6</title>
+<meta name="description" content="k6 debugging, --http-debug, --http-debug=full, --http-debug-redact, console.log, error codes 1212 1050, connection refused, k6 inspect, k6 archive, --throw">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=pro">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=pro" target="_top">Performance Testing with k6</a><span>›</span><span>Automation and pro</span><span>›</span><span>Step 13: Automation</span><span>›</span><span>Debugging</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 13 · Topic 2 of 2 · Advanced</div>
+    <h1>Debugging k6 scripts</h1>
+    <p class="lead">A calm routine for broken scripts: shrink the run, read real traffic with --http-debug, print what the script sees, read error codes, and use k6 inspect and k6 archive.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-debug" data-topic="cheatsheet" data-h="k6-debug">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">A calm way to find what went wrong</span></a></li><li><a href="#httpdebug" data-l="httpdebug"><span class="n">2</span><span class="t">See every request and response</span></a></li><li><a href="#console" data-l="console"><span class="n">3</span><span class="t">Print what the script sees</span></a></li><li><a href="#codes" data-l="codes"><span class="n">4</span><span class="t">Read the error codes</span></a></li><li><a href="#tools" data-l="tools"><span class="n">5</span><span class="t">k6 inspect and k6 archive</span></a></li><li><a href="#ch" data-l="ch"><span class="n">6</span><span class="t">Hands on: find the bug</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>A calm way to find what went wrong</h2>
+<div class="vt-talk" hidden>Every tester has seen it: the script worked yesterday, today every check fails and the summary is full of red. Guessing wastes hours. A doctor does not guess either. First they ask where it hurts, then they run one test at a time until the cause is clear. Debugging a k6 script works the same way. Make the run tiny, look at what was really sent and received, and change one thing at a time.</div>
+<div class="cvz" data-viz="k6debug"></div>
+<div class="walk"><div class="walk-h"><span>The debugging routine</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Shrink the run.</b> Use 1 VU and 1 iteration: <code>k6 run --vus 1 --iterations 1 script.js</code>. Problems are much easier to read without noise.</li><li><b>Read the first error, not the last.</b> One early failure, such as a failed login, often causes all the errors after it.</li><li><b>See the real traffic.</b> Add <code>--http-debug</code>, or <code>--http-debug=full</code> to include bodies.</li><li><b>Print what the script sees.</b> Use <code>console.log</code> on status, headers and the parts of the body you use.</li><li><b>Fix one thing and run again.</b> Then grow the load back step by step.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="httpdebug" data-l="httpdebug" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>See every request and response</h2>
+<div class="vt-talk" hidden>--http-debug prints each request k6 sends and each response it gets back, with all the headers. It is the quickest way to answer questions like: did my token go out, which status came back, did the server set a cookie. Add --http-debug-redact so passwords and tokens are hidden, because logs are often shared.</div>
+<div class="se-tri se-solo k6-ex" data-k="dbg-http"><div class="cc-bar se-bar"><span class="lbl">Headers in and out, with secrets masked</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/dbg-http.js" download>Download</a></div><div class="se-why">Read the Request block: the Authorization header went out, but its value shows as Bearer ***REDACTED***. Read the Response block: 401 Unauthorized. So the request was sent fine and the token itself is wrong.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/me&#x27;, {</span><span class="ln" data-n="7">    headers: { Authorization: &#x27;Bearer abc123secret&#x27; },</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">a made up token, so the cafe says 401</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled --http-debug --http-debug-redact script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;Request:\nGET /api/me HTTP/1.1\nHost: localhost:3333\nUser-Agent: Grafana k6/2.4.0\nAuthorization: Bearer ***REDACTED***\nAccept-Encoding: gzip\n\n\n&quot; group= iter=0 request_id=5088b64c-f10f-41a3-a08c-38b7431697f8 scenario=default source=http-debug vu=1
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;Response:\nHTTP/1.1 401 Unauthorized\nContent-Length: 24\nConnection: keep-alive\nContent-Type: application/json\nDate: Fri, 04 Dec 2026 01:19:53 GMT\nKeep-Alive: timeout=5\n\n\n&quot; group= iter=0 request_id=5088b64c-f10f-41a3-a08c-38b7431697f8 scenario=default source=http-debug vu=1</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Flag</th><th>Shows</th><th>Use it when</th></tr></thead><tbody><tr><td><code>--http-debug</code></td><td>method, URL, status and all headers</td><td>checking auth headers, cookies, redirects</td></tr><tr><td><code>--http-debug=full</code></td><td>the same plus request and response bodies</td><td>checking the JSON you post and get back</td></tr><tr><td><code>--http-debug-redact</code></td><td>masks Authorization, Cookie, Set-Cookie, X-Api-Key and similar headers</td><td>any log you will share or keep</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>--http-debug-redact only masks headers. A token in the URL or in a body is still printed with =full. With k6 cloud run, debug output also goes to the cloud logs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="console" data-l="console" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Print what the script sees</h2>
+<div class="vt-talk" hidden>Sometimes the traffic is fine and the script reads it wrongly. console.log prints any value, and in k6 each line also shows which VU and iteration printed it. Print small, useful pieces, not whole pages, or the log becomes too long to read.</div>
+<div class="se-tri se-solo k6-ex" data-k="dbg-console"><div class="cc-bar se-bar"><span class="lbl">Look inside a response before you trust it</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="dbg-console">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/dbg-console.js" download>Download</a></div><div class="se-why">Three short lines tell you the login worked, the answer is JSON, and the field you need is called token. Now you can write res.json().token with confidence.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;,</span><span class="ln">    JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }),</span><span class="ln">    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });</span><span class="ln" data-n="9">  console.log(&#x27;status&#x27;, res.status);</span><span class="ln" data-n="10">  console.log(&#x27;content type&#x27;, res.headers[&#x27;Content-Type&#x27;]);</span><span class="ln" data-n="11">  console.log(&#x27;keys&#x27;, Object.keys(res.json()));</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">first: did it work at all</li><li data-n="10">is it really JSON</li><li data-n="11">which fields can I use</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;status 200&quot; source=console
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;content type application/json&quot; source=console
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;keys [ \&quot;token\&quot;, \&quot;user\&quot; ]&quot; source=console</pre></div><pre class="k6-src" hidden data-k="dbg-console" data-args="--summary-mode disabled">import http from &#x27;k6/http&#x27;;
+
+export const options = { vus: 1, iterations: 1 };
+
+export default function () {
+  const res = http.post(&#x27;http://localhost:3333/api/login&#x27;,
+    JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }),
+    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+  console.log(&#x27;status&#x27;, res.status);
+  console.log(&#x27;content type&#x27;, res.headers[&#x27;Content-Type&#x27;]);
+  console.log(&#x27;keys&#x27;, Object.keys(res.json()));
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="dbg-refused"><div class="cc-bar se-bar"><span class="lbl">A request that never reached the server</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/dbg-refused.js" download>Download</a></div><div class="se-why">Status 0 is the key. The server never answered, so look at the URL, port, DNS or firewall, not at the application. Error code 1212 means the connection was refused.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="6">  const res = http.get(&#x27;http://localhost:3999/api/menu&#x27;);</span><span class="ln" data-n="7">  console.log(res.status, res.error_code, res.error);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="6">wrong port on purpose</li><li data-n="7">status 0 means no response at all</li></ol></div><div class="cc-cap">Real result of <code>k6 run --summary-mode disabled script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+time=&quot;2026-12-04T01:19:53Z&quot; level=warning msg=&quot;Request Failed&quot; error=&quot;Get \&quot;http://localhost:3999/api/menu\&quot;: dial tcp 127.0.0.1:3999: connect: connection refused&quot;
+time=&quot;2026-12-04T01:19:53Z&quot; level=info msg=&quot;0 1212 dial: connection refused&quot; source=console</pre></div></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Save console to a file</button><button type="button" class="k6-os" data-i="1">JSON logs</button><button type="button" class="k6-os" data-i="2">Verbose</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: keep console lines apart from k6 logs</span></div><pre class="cc-src"><span class="ln">k6 run --console-output=console.log script.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: logs as JSON lines, easy to search in CI</span></div><pre class="cc-src"><span class="ln">k6 run --log-format=json script.js</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: extra detail about what k6 itself is doing</span></div><pre class="cc-src"><span class="ln">k6 run -v script.js</span></pre></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="codes" data-l="codes" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Read the error codes</h2>
+<div class="vt-talk" hidden>When a request fails before any HTTP status comes back, k6 gives it a number in res.error_code and in the error_code tag. The number tells you which layer broke, so you know who to call.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>error_code</th><th>Meaning</th><th>Look at</th></tr></thead><tbody><tr><td>1050</td><td>the HTTP request timed out</td><td>a slow server, or a timeout that is too short</td></tr><tr><td>1101</td><td>no IP found for the host name</td><td>DNS and spelling of the host</td></tr><tr><td>1211</td><td>dial timeout</td><td>network path or firewall</td></tr><tr><td>1212</td><td>connection refused</td><td>wrong port, or the service is down</td></tr><tr><td>1220</td><td>connection reset by the other side</td><td>the server or a load balancer closing connections</td></tr><tr><td>1310</td><td>unknown certificate authority</td><td>TLS setup, test certificates</td></tr><tr><td>1400 to 1599</td><td>the HTTP status, for example 1404 for 404</td><td>the application itself</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Message in the log</th><th>Usual cause</th><th>First thing to try</th></tr></thead><tbody><tr><td><code>connect: connection refused</code></td><td>nothing listens on that host and port</td><td>check BASE_URL and that the app is up</td></tr><tr><td><code>context deadline exceeded</code> or <code>i/o timeout</code></td><td>the server is too slow or the network drops packets</td><td>look at server metrics, set the timeout param on purpose</td></tr><tr><td><code>socket: too many open files</code></td><td>the load generator hit its file limit</td><td>raise ulimit, see the OS tuning in 12.2</td></tr><tr><td><code>Insufficient VUs, reached N active VUs</code></td><td>an arrival rate executor ran out of VUs</td><td>raise preAllocatedVUs or maxVUs</td></tr><tr><td><code>the body is null so we can&#39;t transform it to JSON</code></td><td>res.json() on a failed request</td><td>check res.status before reading the body</td></tr><tr><td><code>SyntaxError</code> with hint script exception</td><td>broken code, exit code 107</td><td>read the file and line number in the message</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: Make failed requests stop the iteration</summary><div class="deep-b"><p>By default a failed request only prints a warning and the script carries on. With <code>-w</code> or <code>--throw</code>, warnings such as a failed request become errors that end that iteration. This is handy while writing a script, because the first problem stops the flow right where it happened.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>k6 inspect and k6 archive</h2>
+<div class="vt-talk" hidden>Two helper commands save a lot of trouble in teams. k6 inspect reads a script without running it and prints the final options, which is the fastest way to check that the flags, environment variables and script options combined the way you think. k6 archive packs the script, every imported module and every opened file into one tar file, so a colleague or a CI machine runs exactly the same test.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: check the plan before a long test</span></div><pre class="cc-src"><span class="ln">k6 inspect --execution-requirements ramp.js</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">{
+  &quot;vus&quot;: null,
+  &quot;scenarios&quot;: { &quot;shop&quot;: { &quot;executor&quot;: &quot;ramping-vus&quot;, ... } },
+  ...
+  &quot;totalDuration&quot;: &quot;5m30s&quot;,
+  &quot;maxVUs&quot;: 50
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>The script ramps for 1m, holds for 3m and ramps down for 1m, which is 5 minutes. k6 inspect says 5m30s because it adds the default gracefulStop of 30 seconds. Knowing the real maximum length helps you set a CI job timeout.</div></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Make an archive</button><button type="button" class="k6-os" data-i="1">Run an archive</button><button type="button" class="k6-os" data-i="2">Look inside</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: pack the test and everything it needs</span></div><pre class="cc-src"><span class="ln">k6 archive script.js -O test.tar</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: run it anywhere, the same way</span></div><pre class="cc-src"><span class="ln">k6 run test.tar</span></pre></div></div><div class="k6-osp" data-i="2" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: list what was packed</span></div><pre class="cc-src"><span class="ln">tar tf test.tar</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">metadata.json
+data
+file
+file/home/asha/perf/script.js</pre></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>An archive can contain data files and the values of environment variables used when it was made. Check it before you share it outside the team.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ch" data-l="ch" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Hands on: find the bug</h2>
+<div class="k6-challenge" data-id="debug-ch"><b>Challenge: Fix the login flow</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Fix the login flow&quot;, &quot;task&quot;: &quot;This script logs in and then reads /api/me, but /api/me keeps answering 401. Use what you learned to find out why and fix it, so that both checks pass. Hint: print the login answer and look at how the token must be sent.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { vus: 1, iterations: 1 };\n\nexport default function () {\n  const login = http.post(&#x27;http://localhost:3333/api/login&#x27;,\n    JSON.stringify({ username: &#x27;asha&#x27;, password: &#x27;pass123&#x27; }),\n    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });\n  check(login, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });\n  const me = http.get(&#x27;http://localhost:3333/api/me&#x27;, {\n    headers: { Authorization: login.json().tokn },\n  });\n  check(me, { &#x27;me is 200&#x27;: (r) =&gt; r.status === 200 });\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;Login check passes&quot;, &quot;test&quot;: &quot;r.checks.some(c =&gt; c.name === &#x27;logged in&#x27; &amp;&amp; c.fail === 0 &amp;&amp; c.pass &gt; 0)&quot;}, {&quot;t&quot;: &quot;/api/me answers 200&quot;, &quot;test&quot;: &quot;r.checks.some(c =&gt; c.name === &#x27;me is 200&#x27; &amp;&amp; c.fail === 0 &amp;&amp; c.pass &gt; 0)&quot;}, {&quot;t&quot;: &quot;The token is sent as a Bearer header&quot;, &quot;test&quot;: &quot;/Bearer/.test(src)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">  const me = http.get(&#x27;http://localhost:3333/api/me&#x27;, {
+    headers: { Authorization: `Bearer ${login.json().token}` },
+  });</pre></details></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run with 1 VU and 1 iteration and read the first error.</p></div><div class="ld-p" data-ld="college" hidden><p>Use --http-debug, console.log and res.status to see what really happened.</p></div><div class="ld-p" data-ld="masters" hidden><p>Read error codes, use k6 inspect to check options and k6 archive to share a test.</p></div><div class="ld-p" data-ld="research" hidden><p>Separate script bugs, load generator limits and real server problems quickly, and teach the routine to the team.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Shrink the run.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Look at the real traffic.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Name the broken layer.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Shrink first</b>: 1 VU, 1 iteration, read the first error.</li><li><b>--http-debug</b> shows headers, <b>=full</b> adds bodies, <b>--http-debug-redact</b> hides secrets in headers.</li><li><b>console.log</b> small pieces: status, content type, the keys you need. Status 0 means no response at all.</li><li><b>error_code</b> names the layer: 1212 refused, 1050 timeout, 1101 DNS, 14xx and 15xx are HTTP statuses.</li><li><b>k6 inspect</b> shows final options and total duration, <b>k6 archive</b> packs a test to run anywhere.</li></ol><p class="rc-next"><b>Next:</b> Pro 14.1: finding the real bottleneck in a system under load.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-ci.html" data-topic="k6-ci"><small>Previous topic</small><b>CI pipelines</b></a><a class="next" href="./k6-bottleneck.html" data-topic="k6-bottleneck"><small>Next topic</small><b>Bottlenecks</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-debug", "topic": "k6-debug", "subject": "k6", "title": "Debugging k6 scripts", "codes": {}, "quiz": [{"lv": "e", "q": "What is the first step when a script fails?", "o": ["Add more VUs", "Run it with 1 VU and 1 iteration", "Delete the checks", "Restart the server"], "a": 1, "hint": "Shrink.", "why": "Small runs are easy to read."}, {"lv": "e", "q": "Which flag prints requests and responses?", "o": ["--verbose-http", "--http-debug", "--trace", "--log"], "a": 1, "hint": "HTTP debug.", "why": "Add =full for bodies."}, {"lv": "e", "q": "What does res.status 0 mean?", "o": ["Success", "No response came back at all", "404", "A redirect"], "a": 1, "hint": "No response.", "why": "Look at network, DNS or port."}, {"lv": "m", "q": "What does --http-debug-redact hide?", "o": ["Everything", "Secret parts of credential headers such as Authorization and cookies", "URLs and bodies", "Status codes"], "a": 1, "hint": "Headers only.", "why": "Tokens in URLs or bodies still show."}, {"lv": "m", "q": "error_code 1212 means?", "o": ["Timeout", "Connection refused", "DNS failure", "HTTP 404"], "a": 1, "hint": "Refused.", "why": "Wrong port or service down."}, {"lv": "m", "q": "What does k6 inspect --execution-requirements add?", "o": ["Runs the test", "Total duration and max VUs", "A report", "A Docker image"], "a": 1, "hint": "Requirements.", "why": "It includes gracefulStop."}, {"lv": "m", "q": "Why use k6 archive?", "o": ["To compress results", "To pack the script, modules and files so the same test runs anywhere", "To speed up k6", "To delete old runs"], "a": 1, "hint": "Same test anywhere.", "why": "Run it with k6 run test.tar."}, {"lv": "h", "q": "res.json() throws the body is null. Most likely cause?", "o": ["A bug in k6", "The request failed, so there is no body", "Wrong JSON library", "Too many VUs"], "a": 1, "hint": "Failed request.", "why": "Check res.status first."}, {"lv": "h", "q": "At high load you see socket: too many open files. Where is the problem?", "o": ["The server", "The load generator hit its file descriptor limit", "The script", "DNS"], "a": 1, "hint": "Load generator.", "why": "Raise ulimit."}, {"lv": "x", "q": "Interview: checks fail only above 200 VUs. How do you tell a script bug from a real server limit?", "o": ["Lower the VUs and ship", "Prove the script works at 1 VU, then watch error codes and load generator CPU and file limits as load grows, and line up failures with server metrics. Script bugs fail at any load, limits appear at a load level", "Rewrite the test", "Use more machines"], "a": 1, "hint": "Separate the layers.", "why": "Same failure at low load means the script."}], "calc": [{"lv": "e", "q": "error_code 1404 maps to which HTTP status?", "ans": "404", "hint": "Subtract 1000.", "steps": ["1404.", "− 1000.", "<span class=\"eq\">404<\/span>"]}, {"lv": "e", "q": "Debug logs are 2 lines per request. 1 VU makes 5 requests per iteration for 4 iterations. Lines?", "ans": "40", "hint": "Multiply.", "steps": ["5 × 4 = 20 requests.", "× 2.", "<span class=\"eq\">40 lines<\/span>"]}, {"lv": "m", "q": "Ramp 1m, hold 3m, ramp down 1m, gracefulStop 30s. Total duration in seconds?", "ans": "330", "hint": "Add.", "steps": ["60 + 180 + 60 = 300.", "+ 30.", "<span class=\"eq\">330 s<\/span>"]}, {"lv": "m", "q": "The same debug run at 50 VUs makes how many times more log lines than at 1 VU?", "ans": "50", "hint": "Lines grow with VUs.", "steps": ["1 VU makes L lines.", "50 VUs make 50 L.", "<span class=\"eq\">50 times<\/span>"]}, {"lv": "h", "q": "50 million requests with 100 failures. Error rate in percent?", "ans": "0.0002", "hint": "100 ÷ 50,000,000 × 100.", "steps": ["100 ÷ 50,000,000 = 0.000002.", "× 100.", "<span class=\"eq\">0.0002 percent<\/span>"]}, {"lv": "h", "q": "A load generator allows 1024 open files. Each VU keeps 3 connections. Max VUs before the limit?", "ans": "341", "hint": "Divide and round down.", "steps": ["1024 ÷ 3 = 341.3.", "Round down.", "<span class=\"eq\">341 VUs<\/span>"]}], "assign": [], "must": [["Routine", "Run with 1 VU and 1 iteration, read the first error, fix one thing, then grow the load again."], ["See traffic", "--http-debug for headers, --http-debug=full for bodies, --http-debug-redact to hide credential headers."], ["Print", "console.log res.status, content type and keys. Status 0 means no response, look at network not app."], ["Error codes", "1050 timeout, 1101 DNS, 1211 dial timeout, 1212 refused, 1220 reset, 1310 TLS, 14xx and 15xx HTTP."], ["Helpers", "k6 inspect --execution-requirements for options and duration. k6 archive -O test.tar to share a test."]], "summary": "<p>Make the run tiny, look at the real requests and responses, print only what you need, and let the error code tell you which layer broke.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

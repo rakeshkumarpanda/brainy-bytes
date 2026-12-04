@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k6 in CI/CD pipelines · Performance Testing with k6</title>
+<meta name="description" content="k6 CI/CD, GitHub Actions setup-k6-action run-k6-action, GitLab CI grafana/k6, Jenkinsfile, Azure Pipelines, exit codes 99 107 108 110, quality gates, automated performance testing">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=pro">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=pro" target="_top">Performance Testing with k6</a><span>›</span><span>Automation and pro</span><span>›</span><span>Step 13: Automation</span><span>›</span><span>CI pipelines</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 13 · Topic 1 of 2 · Advanced</div>
+    <h1>k6 in CI/CD pipelines</h1>
+    <p class="lead">Turn a k6 test into a quality gate: thresholds and exit codes, the official GitHub Actions, GitLab, Jenkins and Azure Pipelines setups, reports as artifacts, and a plan for which test runs where.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-ci" data-topic="cheatsheet" data-h="k6-ci">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why run k6 in a pipeline</span></a></li><li><a href="#exit" data-l="exit"><span class="n">2</span><span class="t">Exit codes: how k6 talks to the pipeline</span></a></li><li><a href="#gha" data-l="gha"><span class="n">3</span><span class="t">GitHub Actions step by step</span></a></li><li><a href="#others" data-l="others"><span class="n">4</span><span class="t">GitLab, Jenkins and Azure Pipelines</span></a></li><li><a href="#plan" data-l="plan"><span class="n">5</span><span class="t">Which test runs where, and how often</span></a></li><li><a href="#ch" data-l="ch"><span class="n">6</span><span class="t">Hands on: build a CI gate</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why run k6 in a pipeline</h2>
+<div class="vt-talk" hidden>Imagine a small change goes live on Friday evening. Nobody notices that the search page now takes three seconds instead of three hundred milliseconds, until customers start to complain on Saturday. If a short k6 test had run on every change, the pipeline would have turned red on Friday afternoon and the change would never have shipped. That is the whole idea: a performance check that runs by itself, every time, and stops a slow release before people feel it.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A k6 test that runs automatically from a CI/CD tool such as GitHub Actions, GitLab CI, Jenkins or Azure Pipelines, with thresholds that decide pass or fail.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Slowdowns are found hours after the change that caused them, not weeks later. The test becomes a habit, not a one time event before a big launch.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>k6 returns a non zero exit code when a threshold fails. Every CI tool treats a non zero exit code as a failed step, so the pipeline stops.</div></div></div>
+<div class="cvz" data-viz="k6ci"></div>
+<div class="note note-tip"><b>Remember</b><div>Automation is more than CI. The Grafana k6 guide also lists cron jobs, scheduled runs in Grafana Cloud k6 and a manual step in the release checklist. Pick the trigger that fits the purpose of each test.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="exit" data-l="exit" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Exit codes: how k6 talks to the pipeline</h2>
+<div class="vt-talk" hidden>A pipeline cannot read your summary. It only reads one number when the program ends, the exit code. 0 means success. Anything else means something went wrong, and k6 uses a different number for each kind of problem, so you can tell a slow server from a broken script.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Name in the k6 source</th><th>When it happens</th></tr></thead><tbody><tr><td><b>0</b></td><td>success</td><td>the test ran and every threshold passed</td></tr><tr><td><b>97</b></td><td>CloudTestRunFailed</td><td>a k6 cloud run failed or aborted for a reason other than thresholds (since v2.0)</td></tr><tr><td><b>99</b></td><td>ThresholdsHaveFailed</td><td>one or more thresholds failed</td></tr><tr><td><b>100</b></td><td>SetupTimeout</td><td>setup() took longer than setupTimeout</td></tr><tr><td><b>101</b></td><td>TeardownTimeout</td><td>teardown() took longer than teardownTimeout</td></tr><tr><td><b>104</b></td><td>InvalidConfig</td><td>the options or flags are not valid</td></tr><tr><td><b>105</b></td><td>ExternalAbort</td><td>the run was stopped by a signal, such as Ctrl+C</td></tr><tr><td><b>107</b></td><td>ScriptException</td><td>the script threw an error that nobody caught</td></tr><tr><td><b>108</b></td><td>ScriptAborted</td><td>the script called exec.test.abort()</td></tr><tr><td><b>110</b></td><td>MarkedAsFailed</td><td>the script called exec.test.fail()</td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="ci-pass"><div class="cc-bar se-bar"><span class="lbl">A smoke test that passes: exit code 0</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ci-pass">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ci-pass.js" download>Download</a></div><div class="se-why">All three thresholds show a green tick, so k6 ends with exit code 0 and the CI step is green.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  iterations: 10,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    http_req_failed: [&#x27;rate&lt;0.01&#x27;],</span><span class="ln" data-n="9">    http_req_duration: [&#x27;p(95)&lt;300&#x27;],</span><span class="ln" data-n="10">    checks: [&#x27;rate==1&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  check(res, { &#x27;menu is 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">the gate: fewer than 1 percent errors</li><li data-n="9">and 95 percent of requests under 300 ms</li><li data-n="10">every check must pass</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    checks
+    ✓ &#x27;rate==1&#x27; rate=100.00%
+
+    http_req_duration
+    ✓ &#x27;p(95)&lt;300&#x27; p(95)=9.12ms
+
+    http_req_failed
+    ✓ &#x27;rate&lt;0.01&#x27; rate=0.00%
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 10      206.115063/s
+    checks_succeeded...: 100.00% 10 out of 10
+    checks_failed......: 0.00%   0 out of 10
+
+    ✓ menu is 200
+
+    HTTP
+    http_req_duration..............: avg=8.77ms min=8.08ms med=8.77ms max=9.17ms p(90)=9.08ms  p(95)=9.12ms
+      { expected_response:true }...: avg=8.77ms min=8.08ms med=8.77ms max=9.17ms p(90)=9.08ms  p(95)=9.12ms
+    http_req_failed................: 0.00%  0 out of 10
+    http_reqs......................: 10     206.115063/s
+
+    EXECUTION
+    iteration_duration.............: avg=9.63ms min=8.18ms med=8.92ms max=13.3ms p(90)=12.41ms p(95)=12.85ms
+    iterations.....................: 10     206.115063/s
+
+    NETWORK
+    data_received..................: 4.8 kB 99 kB/s
+    data_sent......................: 780 B  16 kB/s</pre></div><pre class="k6-src" hidden data-k="ci-pass" data-args="">import http from &#x27;k6/http&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 2,
+  iterations: 10,
+  thresholds: {
+    http_req_failed: [&#x27;rate&lt;0.01&#x27;],
+    http_req_duration: [&#x27;p(95)&lt;300&#x27;],
+    checks: [&#x27;rate==1&#x27;],
+  },
+};
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, { &#x27;menu is 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="ci-gate"><div class="cc-bar se-bar"><span class="lbl">The same gate on a slow endpoint: exit code 99</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="ci-gate">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ci-gate.js" download>Download</a></div><div class="se-why">Look for the red cross next to p(95)&lt;300 and the line that says thresholds on metrics have been crossed. The exit code is 99, so the pipeline stops here.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  iterations: 6,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="7">    http_req_duration: [&#x27;p(95)&lt;300&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/slow&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">/api/slow takes far longer than 300 ms</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;300&#x27; p(95)=501.35ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=501.01ms min=500.61ms med=501.04ms max=501.36ms p(90)=501.34ms p(95)=501.35ms
+      { expected_response:true }...: avg=501.01ms min=500.61ms med=501.04ms max=501.36ms p(90)=501.34ms p(95)=501.35ms
+    http_req_failed................: 0.00%  0 out of 6
+    http_reqs......................: 6      3.988398/s
+
+    EXECUTION
+    iteration_duration.............: avg=501.25ms min=500.71ms med=501.42ms max=501.71ms p(90)=501.58ms p(95)=501.65ms
+    iterations.....................: 6      3.988398/s
+    vus............................: 2      min=2      max=2
+    vus_max........................: 2      min=2      max=2
+
+    NETWORK
+    data_received..................: 1.0 kB 674 B/s
+    data_sent......................: 468 B  311 B/s
+
+time=&quot;2026-12-04T01:17:50Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_duration&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="ci-gate" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  vus: 2,
+  iterations: 6,
+  thresholds: {
+    http_req_duration: [&#x27;p(95)&lt;300&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/slow&#x27;);
+}</pre></div>
+<div class="se-tri se-solo k6-ex" data-k="ci-abort"><div class="cc-bar se-bar"><span class="lbl">Stop early on purpose: exec.test.abort() gives 108</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ci-abort.js" download>Download</a></div><div class="se-why">The run stops at once and k6 prints the reason you gave. teardown() would still run. Use this in a smoke test step so a broken environment does not waste a long load test.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 3 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/health&#x27;);</span><span class="ln">  if (res.status !== 200) {</span><span class="ln" data-n="9">    exec.test.abort(&#x27;the cafe is down&#x27;);</span><span class="ln">  }</span><span class="ln">  if (exec.scenario.iterationInTest === 1) {</span><span class="ln" data-n="12">    exec.test.abort(&#x27;demo: abort on the second iteration&#x27;);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">no point in loading a dead server</li><li data-n="12">forced here so you can see code 108</li></ol></div><div class="cc-cap">Real result, exit code 108 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 3 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=495.51µs min=317.07µs med=495.51µs max=673.96µs p(90)=638.27µs p(95)=656.11µs
+      { expected_response:true }...: avg=495.51µs min=317.07µs med=495.51µs max=673.96µs p(90)=638.27µs p(95)=656.11µs
+    http_req_failed................: 0.00% 0 out of 2
+    http_reqs......................: 2     696.325248/s
+
+    EXECUTION
+    iteration_duration.............: avg=996.54µs min=417.42µs med=996.54µs max=1.57ms   p(90)=1.45ms   p(95)=1.51ms
+    iterations.....................: 2     696.325248/s
+
+    NETWORK
+    data_received..................: 400 B 139 kB/s
+    data_sent......................: 160 B 56 kB/s
+
+time=&quot;2026-12-04T01:17:50Z&quot; level=error msg=&quot;test aborted: demo: abort on the second iteration at default (script.js:12:20(28))&quot;</pre></div></div>
+<div class="se-tri se-solo k6-ex" data-k="ci-fail"><div class="cc-bar se-bar"><span class="lbl">Mark the run as failed but keep going: exec.test.fail() gives 110</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ci-fail.js" download>Download</a></div><div class="se-why">Unlike abort, fail lets every iteration finish, then ends with code 110. It is useful when you want the full results and still want the pipeline to turn red.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import exec from &#x27;k6/execution&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 1, iterations: 3 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">  if (!res.body.includes(&#x27;Dosa&#x27;)) {</span><span class="ln" data-n="9">    exec.test.fail(&#x27;menu has no dosa&#x27;);</span><span class="ln">  }</span><span class="ln">  if (exec.scenario.iterationInTest === 0) {</span><span class="ln" data-n="12">    exec.test.fail(&#x27;demo: mark this run as failed&#x27;);</span><span class="ln">  }</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="9">records the failure, the test continues</li><li data-n="12">forced so you can see code 110</li></ol></div><div class="cc-cap">Real result, exit code 110 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">     execution: local
+        script: script.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 3 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.32ms min=7.59ms med=8.64ms max=8.71ms p(90)=8.7ms  p(95)=8.71ms
+      { expected_response:true }...: avg=8.32ms min=7.59ms med=8.64ms max=8.71ms p(90)=8.7ms  p(95)=8.71ms
+    http_req_failed................: 0.00%  0 out of 3
+    http_reqs......................: 3      113.75356/s
+
+    EXECUTION
+    iteration_duration.............: avg=8.62ms min=7.69ms med=8.72ms max=9.47ms p(90)=9.32ms p(95)=9.39ms
+    iterations.....................: 3      113.75356/s
+
+    NETWORK
+    data_received..................: 1.4 kB 54 kB/s
+    data_sent......................: 234 B  8.9 kB/s
+
+time=&quot;2026-12-04T01:17:50Z&quot; level=error msg=&quot;test marked as failed: demo: mark this run as failed&quot;
+time=&quot;2026-12-04T01:17:50Z&quot; level=error msg=&quot;test run was marked as failed&quot;</pre></div></div>
+<div class="se-tri se-solo k6-ex" data-k="ci-throw"><div class="cc-bar se-bar"><span class="lbl">A broken script: an uncaught error gives 107</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/ci-throw.js" download>Download</a></div><div class="se-why">The script never starts any VU. A CI job that only checks for 99 would miss this, so treat every non zero code as a failure and read the log for the reason.</div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln" data-n="3">const config = JSON.parse(&#x27;{ &quot;baseUrl&quot;: &#x27;);</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(config.baseUrl + &#x27;/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="3">broken JSON in the init code</li></ol></div><div class="cc-cap">Real result, exit code 107 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-04T01:17:50Z&quot; level=error msg=&quot;SyntaxError: Unexpected end of JSON input (EOF)\n\tat parse (native)\n\tat script.js:3:26(14)\n&quot; hint=&quot;script exception&quot; source=stacktrace</pre></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>A common mistake is a CI step like <code>k6 run test.js || true</code>. It hides every exit code, so the pipeline stays green even when the thresholds fail.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="gha" data-l="gha" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>GitHub Actions step by step</h2>
+<div class="vt-talk" hidden>Grafana publishes two official actions. setup-k6-action installs k6 on the runner. run-k6-action runs one or many scripts and fails the job when a test fails. Together they need only a few lines of YAML.</div>
+<div class="walk"><div class="walk-h"><span>Add k6 to GitHub Actions</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Put the tests in the repository.</b> For example tests/perf/smoke.js and tests/perf/load.js, next to the application code.</li><li><b>Create the workflow file.</b> Add .github/workflows/k6.yml. GitHub runs every file in that folder.</li><li><b>Choose the trigger.</b> pull_request runs the smoke test on every change. schedule runs the longer test at night.</li><li><b>Install k6.</b> Use grafana/setup-k6-action@v1. Pin a version with k6-version, or leave it out for the latest. Set browser: true for browser tests.</li><li><b>Run the tests.</b> Use grafana/run-k6-action@v1 with path. A glob such as tests/perf/smoke*.js runs every matching file.</li><li><b>Keep the reports.</b> Write an HTML report with the web dashboard and upload it with actions/upload-artifact, so people can open it from the run page.</li></ol></div>
+<div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">.github/workflows/k6.yml</div><pre class="cc-src se-hl" data-hl="yaml">name: performance
+on:
+  pull_request:
+  schedule:
+    - cron: &#x27;0 2 * * *&#x27;          # every night at 02:00 UTC
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    env:
+      K6_WEB_DASHBOARD: &#x27;true&#x27;
+      K6_WEB_DASHBOARD_PORT: &#x27;-1&#x27;
+      K6_WEB_DASHBOARD_EXPORT: k6-report.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: &#x27;2.4.0&#x27;
+      - uses: grafana/run-k6-action@v1
+        with:
+          path: tests/perf/smoke*.js
+          flags: --env BASE_URL=https://staging.example.com
+      - uses: actions/upload-artifact@v4
+        if: always()             # keep the report even when the test fails
+        with:
+          name: k6-report
+          path: k6-report.html</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>run-k6-action input</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>path</code></td><td>required</td><td>glob of scripts to run</td></tr><tr><td><code>flags</code></td><td>empty</td><td>extra flags for every k6 run</td></tr><tr><td><code>parallel</code></td><td>false</td><td>run the matching scripts at the same time</td></tr><tr><td><code>fail-fast</code></td><td>false</td><td>stop the other tests as soon as one fails</td></tr><tr><td><code>cloud-run-locally</code></td><td>true</td><td>with a cloud token, run on the runner and stream results to Grafana Cloud k6</td></tr><tr><td><code>only-verify-scripts</code></td><td>false</td><td>only check the scripts with k6 inspect, run nothing</td></tr><tr><td><code>cloud-comment-on-pr</code></td><td>true</td><td>post a link to the cloud results on the pull request</td></tr><tr><td><code>debug</code></td><td>false</td><td>turn on debug logs of the action itself</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>For Grafana Cloud k6, add K6_CLOUD_TOKEN and K6_CLOUD_PROJECT_ID as repository secrets and pass them in env. k6 v2 also needs K6_CLOUD_STACK_ID. Never write a token into the YAML file.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="others" data-l="others" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>GitLab, Jenkins and Azure Pipelines</h2>
+<div class="vt-talk" hidden>Every CI tool can run a container, and Grafana publishes k6 as the grafana/k6 image. So the same pattern works everywhere: start the image, run the script, keep the report. Only the YAML or Groovy around it changes.</div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">GitLab CI</button><button type="button" class="k6-os" data-i="1">Jenkins</button><button type="button" class="k6-os" data-i="2">Azure Pipelines</button></div><div class="k6-osp" data-i="0"><div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">.gitlab-ci.yml</div><pre class="cc-src se-hl" data-hl="yaml">stages: [perf]
+
+k6-smoke:
+  stage: perf
+  image:
+    name: grafana/k6:2.4.0
+    entrypoint: [&#x27;&#x27;]              # the image starts k6 by itself, so clear it
+  variables:
+    K6_WEB_DASHBOARD: &#x27;true&#x27;
+    K6_WEB_DASHBOARD_PORT: &#x27;-1&#x27;
+    K6_WEB_DASHBOARD_EXPORT: k6-report.html
+  script:
+    - k6 run --env BASE_URL=$BASE_URL tests/perf/smoke.js
+  artifacts:
+    when: always
+    paths: [k6-report.html]</pre></div></div><div class="k6-osp" data-i="1" hidden><div class="se-snip k6-conf" data-lang="groovy"><div class="se-fname">Jenkinsfile</div><pre class="cc-src se-hl" data-hl="groovy">pipeline {
+  agent {
+    docker {
+      image &#x27;grafana/k6:2.4.0&#x27;
+      args &#x27;--entrypoint=&#x27;        // let Jenkins run its own shell in the container
+    }
+  }
+  environment {
+    K6_WEB_DASHBOARD = &#x27;true&#x27;
+    K6_WEB_DASHBOARD_PORT = &#x27;-1&#x27;
+    K6_WEB_DASHBOARD_EXPORT = &#x27;k6-report.html&#x27;
+  }
+  stages {
+    stage(&#x27;Performance&#x27;) {
+      steps {
+        sh &#x27;k6 run tests/perf/smoke.js&#x27;
+      }
+    }
+  }
+  post {
+    always { archiveArtifacts artifacts: &#x27;k6-report.html&#x27; }
+  }
+}</pre></div></div><div class="k6-osp" data-i="2" hidden><div class="se-snip k6-conf" data-lang="yaml"><div class="se-fname">azure-pipelines.yml</div><pre class="cc-src se-hl" data-hl="yaml">trigger: [main]
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - script: |
+      docker run --rm -i -v $(pwd):/work -w /work \
+        -e K6_WEB_DASHBOARD=true -e K6_WEB_DASHBOARD_PORT=-1 \
+        -e K6_WEB_DASHBOARD_EXPORT=k6-report.html \
+        grafana/k6:2.4.0 run tests/perf/smoke.js
+    displayName: Run k6
+  - publish: k6-report.html
+    artifact: k6-report
+    condition: always()</pre></div></div></div>
+<div class="note note-tip"><b>Remember</b><div>The docs list guides for Azure Pipelines, Bamboo, CircleCI, GitHub Actions, GitLab, Jenkins and TeamCity. The container pattern above works in all of them.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="plan" data-l="plan" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Which test runs where, and how often</h2>
+<div class="vt-talk" hidden>Not every test belongs on every commit. A 30 minute soak test on each pull request would make developers wait all day. The Grafana guide suggests matching the test to the environment and its purpose.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Environment</th><th>What to run</th><th>How often</th></tr></thead><tbody><tr><td>Developer machine</td><td>smoke tests while writing scripts</td><td>by hand</td></tr><tr><td>QA</td><td>smoke tests to catch script and functional errors</td><td>on every change, in CI</td></tr><tr><td>Pre-release</td><td>average load, stress and spike tests with thresholds as quality gates, each run at least twice</td><td>for each release, for example every 4 or 8 hours over a day or more</td></tr><tr><td>Staging</td><td>a few key tests to watch trends and regressions</td><td>two or three times a week</td></tr><tr><td>Production</td><td>synthetic monitoring, and load tests only with great care</td><td>scheduled</td></tr></tbody></table></div>
+<div class="vs"><div class="vs-h">Pull request gate or scheduled trend test</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Gate on every pull request</th><th>Scheduled trend tests</th></tr></thead><tbody><tr><td>Load</td><td>small: a smoke test or a short average test</td><td>larger: average, stress or soak</td></tr><tr><td>Time</td><td>one or two minutes</td><td>tens of minutes</td></tr><tr><td>Result</td><td>pass or fail by thresholds</td><td>a trend over days, compared with a baseline</td></tr><tr><td>Main risk</td><td>false alarms from a noisy shared runner</td><td>a slow drift that nobody looks at</td></tr></tbody></table></div></div>
+<details class="deep"><summary>Going deeper: Why run each test twice</summary><div class="deep-b"><p>A single run can be unlucky. Another job on the same server, a cold cache or a network blip can fail one run. The guide recommends running each test at least twice in a row. If both runs fail, it is a real problem. If only one fails, look at what else was happening at that time before you blame the code.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ch" data-l="ch" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Hands on: build a CI gate</h2>
+<div class="k6-challenge" data-id="ci-ch"><b>Challenge: A gate the pipeline can trust</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;A gate the pipeline can trust&quot;, &quot;task&quot;: &quot;Write a smoke test for the menu with 2 VUs and 10 iterations. Add three thresholds: errors under 1 percent, p(95) under 300 ms, and every check passing. Add one check that the status is 200. The run must end with exit code 0.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = {\n  // vus, iterations and three thresholds here\n};\n\nexport default function () {\n  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n  // add a check here\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;2 VUs and 10 iterations&quot;, &quot;test&quot;: &quot;r.options.vus === 2 &amp;&amp; r.options.iterations === 10&quot;}, {&quot;t&quot;: &quot;An error rate threshold&quot;, &quot;test&quot;: &quot;Object.keys(r.options.thresholds || {}).includes(&#x27;http_req_failed&#x27;)&quot;}, {&quot;t&quot;: &quot;A p(95) threshold&quot;, &quot;test&quot;: &quot;JSON.stringify((r.options.thresholds || {}).http_req_duration || []).includes(&#x27;p(95)&#x27;)&quot;}, {&quot;t&quot;: &quot;A checks threshold&quot;, &quot;test&quot;: &quot;Object.keys(r.options.thresholds || {}).includes(&#x27;checks&#x27;)&quot;}, {&quot;t&quot;: &quot;The run passes with exit code 0&quot;, &quot;test&quot;: &quot;r.exitCode === 0&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  vus: 2,
+  iterations: 10,
+  thresholds: {
+    http_req_failed: [&#x27;rate&lt;0.01&#x27;],
+    http_req_duration: [&#x27;p(95)&lt;300&#x27;],
+    checks: [&#x27;rate==1&#x27;],
+  },
+};
+
+export default function () {
+  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+  check(res, { &#x27;menu is 200&#x27;: (r) =&gt; r.status === 200 });
+}</pre></details></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run k6 from a CI job and know that a failed threshold turns the job red.</p></div><div class="ld-p" data-ld="college" hidden><p>Use the official GitHub actions or the grafana/k6 image, pass settings with --env and keep the HTML report as an artifact.</p></div><div class="ld-p" data-ld="masters" hidden><p>Read exit codes 99, 107, 108 and 110 and plan which tests run on each environment.</p></div><div class="ld-p" data-ld="research" hidden><p>Design a whole performance pipeline: smoke gates on pull requests, nightly trend tests, baselines, cloud runs and alerts.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run k6 in CI.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Gate releases with thresholds.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan a full performance pipeline.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Thresholds plus exit codes</b> are the quality gate. 0 passes, 99 means thresholds failed.</li><li><b>Other codes</b>: 107 script error, 108 test.abort(), 110 test.fail(), 104 bad config, 97 cloud failure.</li><li><b>GitHub Actions</b>: grafana/setup-k6-action@v1 then grafana/run-k6-action@v1 with path and flags.</li><li><b>GitLab, Jenkins, Azure</b>: run the grafana/k6 image and keep k6-report.html as an artifact.</li><li><b>Plan</b>: smoke tests on every change, larger tests per release and on a schedule, each run at least twice.</li></ol><p class="rc-next"><b>Next:</b> Automation 13.2: debugging scripts with --http-debug, k6 inspect and k6 archive.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./k6-debug.html" data-topic="k6-debug"><small>Next topic</small><b>Debugging</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-ci", "topic": "k6-ci", "subject": "k6", "title": "k6 in CI/CD pipelines", "codes": {}, "quiz": [{"lv": "e", "q": "Which exit code means thresholds failed?", "o": ["1", "99", "107", "0"], "a": 1, "hint": "Ninety nine.", "why": "Every CI tool treats it as a failed step."}, {"lv": "e", "q": "Which action installs k6 on a GitHub runner?", "o": ["actions/k6", "grafana/setup-k6-action", "k6/install", "grafana/k6-cli"], "a": 1, "hint": "Setup action.", "why": "run-k6-action then runs the scripts."}, {"lv": "e", "q": "Why does a CI tool stop the pipeline when a threshold fails?", "o": ["k6 sends an email", "k6 exits with a non zero code", "The summary is red", "It does not stop"], "a": 1, "hint": "Exit code.", "why": "The pipeline only reads the exit code."}, {"lv": "m", "q": "What does exec.test.abort() do?", "o": ["Nothing", "Stops the test at once with exit code 108, teardown still runs", "Marks failed but continues", "Restarts the test"], "a": 1, "hint": "Abort.", "why": "fail() is the one that continues."}, {"lv": "m", "q": "What does exec.test.fail() do?", "o": ["Stops at once", "Lets the test finish, then exits 110", "Skips teardown", "Fails one check"], "a": 1, "hint": "Fail.", "why": "Useful when you want the full results."}, {"lv": "m", "q": "Why add if: always() to the upload step?", "o": ["It is faster", "To keep the report even when the k6 step failed", "It is required", "To skip it"], "a": 1, "hint": "Always.", "why": "A failed run is the one you most want to read."}, {"lv": "m", "q": "Why set entrypoint to empty for grafana/k6 in GitLab?", "o": ["For speed", "The image starts k6 by itself, and GitLab needs a shell to run the script lines", "To use a newer k6", "It is a bug"], "a": 1, "hint": "Entrypoint.", "why": "Jenkins does the same with --entrypoint=."}, {"lv": "h", "q": "A CI step is k6 run test.js || true. What is wrong?", "o": ["Nothing", "It hides every exit code, so failed thresholds never stop the pipeline", "It runs twice", "It needs sudo"], "a": 1, "hint": "Hidden failures.", "why": "Remove || true."}, {"lv": "h", "q": "Which test is a poor fit for every pull request?", "o": ["A smoke test", "A 30 minute soak test", "A check for 200", "A 1 minute average test"], "a": 1, "hint": "Too long.", "why": "Schedule it instead."}, {"lv": "x", "q": "Interview: how would you add performance testing to an existing CI/CD pipeline?", "o": ["Run a big load test on every commit", "Start with a smoke test gate on pull requests using thresholds and exit codes, keep HTML reports as artifacts, add scheduled average and stress tests per environment with baselines, run each at least twice, and send results to a dashboard", "Only test before a launch", "Ask developers to test by hand"], "a": 1, "hint": "Layered plan.", "why": "Gate small, trend big."}], "calc": [{"lv": "e", "q": "A pipeline runs 40 times a day. Each smoke test takes 90 s. Minutes of k6 per day?", "ans": "60", "hint": "Multiply then divide by 60.", "steps": ["40 × 90 = 3600 s.", "÷ 60.", "<span class=\"eq\">60 minutes<\/span>"]}, {"lv": "e", "q": "Exit code 99 minus exit code 97?", "ans": "2", "hint": "Subtract.", "steps": ["99 is thresholds.", "97 is cloud failure.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "A nightly load test runs every 4 hours over 2 days. How many runs?", "ans": "12", "hint": "Hours ÷ 4.", "steps": ["2 days = 48 hours.", "48 ÷ 4.", "<span class=\"eq\">12 runs<\/span>"]}, {"lv": "m", "q": "Each test is run twice in a row. There are 5 tests. How many runs per release?", "ans": "10", "hint": "Multiply.", "steps": ["5 tests.", "× 2.", "<span class=\"eq\">10 runs<\/span>"]}, {"lv": "h", "q": "A CI runner costs 0.008 dollars per minute. 60 minutes of k6 per day for 30 days costs how much?", "ans": "14.4", "hint": "Multiply.", "steps": ["60 × 30 = 1800 minutes.", "× 0.008.", "<span class=\"eq\">14.4 dollars<\/span>"]}, {"lv": "h", "q": "A slow change ships on Friday at 17:00 and complaints start Saturday at 11:00. A CI gate would have caught it at 16:30. Hours saved before complaints?", "ans": "18.5", "hint": "Count from 16:30 to 11:00 next day.", "steps": ["16:30 to 24:00 = 7.5 h.", "00:00 to 11:00 = 11 h.", "<span class=\"eq\">18.5 hours<\/span>"]}], "assign": [], "must": [["The gate", "Thresholds decide pass or fail. k6 exits 99 when one fails, and CI stops on any non zero code."], ["Exit codes", "0 pass, 99 thresholds, 107 script error, 108 test.abort(), 110 test.fail(), 104 bad config, 97 cloud run failed."], ["GitHub Actions", "grafana/setup-k6-action@v1 to install, grafana/run-k6-action@v1 with path and flags to run."], ["Any CI tool", "Run the grafana/k6 image, pass settings with --env, keep k6-report.html as an artifact even on failure."], ["Plan", "Smoke tests on every change, bigger tests per release or on a schedule, each run at least twice."]], "summary": "<p>Thresholds make the decision and exit codes carry it to the pipeline. Run small gates on every change and larger tests on a schedule, and always keep the report.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

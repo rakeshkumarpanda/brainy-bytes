@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, TypeScript and extensions · Performance Testing with k6</title>
+<meta name="description" content="k6 modules, local modules, jslib, k6-utils, TypeScript, k6 run script.ts, esbuild, npm bundling, extensions, xk6, automatic extension resolution, k6 x">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 6: Metrics, data and auth</span><span>›</span><span>Modules and extensions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 6 · Topic 4 of 4 · Intermediate</div>
+    <h1>Modules, TypeScript and extensions</h1>
+    <p class="lead">Organise tests with your own helper modules, use pinned remote modules from jslib, write tests in TypeScript, bundle npm packages, and extend k6 with Go extensions through automatic resolution or xk6.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-modules" data-topic="cheatsheet" data-h="k6-modules">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#kinds" data-l="kinds"><span class="n">1</span><span class="t">Four places an import can come from</span></a></li><li><a href="#local" data-l="local"><span class="n">2</span><span class="t">Your own helper modules</span></a></li><li><a href="#remote" data-l="remote"><span class="n">3</span><span class="t">Remote modules and jslib</span></a></li><li><a href="#ts" data-l="ts"><span class="n">4</span><span class="t">Writing tests in TypeScript</span></a></li><li><a href="#npm" data-l="npm"><span class="n">5</span><span class="t">npm packages and bundling</span></a></li><li><a href="#ext" data-l="ext"><span class="n">6</span><span class="t">Extensions and xk6</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="kinds" data-l="kinds" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Four places an import can come from</h2>
+<div class="vt-talk" hidden>As a test suite grows, you stop writing every request in every file. Like a kitchen that keeps ready made sauces in jars, you keep shared helpers in modules and import them. In k6 an import can come from four places: modules built into k6, your own files, modules on the internet, and extensions written in Go. Type any import path into the trace to see which kind it is.</div>
+<div class="cvz" data-viz="k6mods"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>Example</th><th>Notes</th></tr></thead><tbody><tr><td>Built in</td><td><code>k6</code>, <code>k6/http</code>, <code>k6/metrics</code>, <code>k6/data</code>, <code>k6/execution</code>, <code>k6/browser</code>, <code>k6/net/grpc</code>, <code>k6/websockets</code>, <code>k6/secrets</code>, <code>k6/crypto</code>, <code>k6/encoding</code>, <code>k6/timers</code></td><td>Always available, no install</td></tr><tr><td>Local file</td><td><code>./lib/cafe.js</code></td><td>Relative to the importing file, read in init</td></tr><tr><td>Remote</td><td><code>https://jslib.k6.io/k6-utils/1.4.0/index.js</code></td><td>Downloaded at start, pin the version in the URL</td></tr><tr><td>Extension</td><td><code>k6/x/faker</code>, <code>k6/x/sql</code></td><td>Go code, fetched automatically (k6 v1.2+) or built with xk6</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="local" data-l="local" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Your own helper modules</h2>
+<div class="vt-talk" hidden>Put repeated steps such as logging in and ordering into a file of their own, and export them. Every test then imports the same helpers, so when the login changes, you fix one file instead of twenty. The test file becomes short and reads like a story of the user journey.</div>
+<div class="se-tri se-solo k6-ex" data-k="mod-local"><div class="cc-bar se-bar"><span class="lbl">A short test that uses lib/cafe.js</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/mod-local.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="text"><div class="se-fname">lib/cafe.js</div><pre class="cc-src se-src"><span class="ln">// lib/cafe.js: helpers shared by every cafe test</span><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const BASE = __ENV.BASE_URL || &#x27;http://localhost:3333&#x27;;</span><span class="ln">const JSON_H = { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; };</span><span class="ln"> </span><span class="ln">export function login(username, password = &#x27;pass123&#x27;) {</span><span class="ln">  const res = http.post(`${BASE}/api/login`, JSON.stringify({ username, password }), { headers: JSON_H, tags: { name: &#x27;login&#x27; } });</span><span class="ln">  check(res, { &#x27;logged in&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  return res.json(&#x27;token&#x27;);</span><span class="ln">}</span><span class="ln"> </span><span class="ln">export function order(token, itemId, qty = 1) {</span><span class="ln">  const res = http.post(`${BASE}/api/orders`, JSON.stringify({ itemId, qty }),</span><span class="ln">    { headers: { ...JSON_H, Authorization: `Bearer ${token}` }, tags: { name: &#x27;order&#x27; } });</span><span class="ln">  check(res, { &#x27;order placed&#x27;: (r) =&gt; r.status === 201 });</span><span class="ln">  return res.json();</span><span class="ln">}</span></pre><ol class="se-notes" hidden></ol></div><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln" data-n="1">import { login, order } from &#x27;./lib/cafe.js&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = { vus: 2, iterations: 4 };</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="7">  const token = login(&#x27;meera&#x27;);</span><span class="ln">  const o = order(token, 4, 2);</span><span class="ln">  console.log(`VU ${__VU} ordered ${o.qty} x ${o.item}`);</span><span class="ln">  sleep(0.2);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="1">our own module, path relative to this file</li><li data-n="7">the helper sends the request and checks it</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:26:05Z&quot; level=info msg=&quot;VU 2 ordered 2 x Veg Thali&quot; source=console
+time=&quot;2026-12-03T15:26:05Z&quot; level=info msg=&quot;VU 1 ordered 2 x Veg Thali&quot; source=console
+time=&quot;2026-12-03T15:26:06Z&quot; level=info msg=&quot;VU 1 ordered 2 x Veg Thali&quot; source=console
+time=&quot;2026-12-03T15:26:06Z&quot; level=info msg=&quot;VU 2 ordered 2 x Veg Thali&quot; source=console</pre></div></div>
+<div class="walk"><div class="walk-h"><span>Good habits for a test repository</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><code>lib/</code> for helpers such as login, order and checks.</li><li><code>data/</code> for users.json and CSV files.</li><li><code>tests/</code> with one file per journey or test type (smoke.js, load.js, stress.js).</li><li><code>config/</code> for options per environment, chosen with __ENV.</li><li>Keep the base URL and credentials in environment variables or secrets, never in lib files.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="remote" data-l="remote" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Remote modules and jslib</h2>
+<div class="vt-talk" hidden>Grafana publishes ready made helper libraries on jslib.k6.io. k6 downloads them over HTTPS when the test starts. They include k6-utils for random values and helpers, k6-testing for expect() assertions, papaparse for CSV, and k6-summary for custom summaries. Always write the exact version in the URL, so the test does not change by itself when a new version comes out. On machines without internet, download the file once and import it locally.</div>
+<div class="se-snip k6-conf" data-lang="js"><div class="se-fname">utils.js (run on your own computer, it downloads the library from jslib.k6.io)</div><pre class="cc-src se-hl" data-hl="js">import http from &#x27;k6/http&#x27;;
+import { randomIntBetween, randomItem, uuidv4 } from &#x27;https://jslib.k6.io/k6-utils/1.4.0/index.js&#x27;;
+
+export default function () {
+  const dish = randomItem([1, 2, 3, 4, 5, 6]);
+  const qty = randomIntBetween(1, 3);
+  console.log(`order ${uuidv4()}: dish ${dish}, qty ${qty}`);
+  http.get(`http://localhost:3333/api/menu/${dish}`);
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>jslib library</th><th>What it gives</th></tr></thead><tbody><tr><td>k6-utils</td><td>randomIntBetween, randomItem, randomString, uuidv4, findBetween, normalDistributionStages</td></tr><tr><td>k6-testing</td><td>expect() assertions (Scripting 5.1)</td></tr><tr><td>papaparse</td><td>CSV parsing in JavaScript (k6/experimental/csv is faster)</td></tr><tr><td>k6-summary</td><td>textSummary and jUnit for handleSummary (Results section)</td></tr><tr><td>aws</td><td>Signed requests to S3, SQS, Secrets Manager and others</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Writing tests in TypeScript</h2>
+<div class="vt-talk" hidden>Since k6 v0.57, k6 runs TypeScript files directly. Name the file script.ts and run k6 run script.ts. k6 uses esbuild to strip the types before running, which is fast, but it does not check them. So a type mistake will not stop the test. Run tsc --noEmit with @types/k6 in your editor or CI if you want real type checking.</div>
+<div class="se-tri se-solo k6-ex" data-k="mod-ts"><div class="cc-bar se-bar"><span class="lbl">A typed test, run directly with k6 run script.ts</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/mod-ts.ts" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.ts</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { check } from &#x27;k6&#x27;;</span><span class="ln" data-n="3">import { Options } from &#x27;k6/options&#x27;;</span><span class="ln"> </span><span class="ln" data-n="5">interface Dish { id: number; name: string; price: number; veg: boolean; }</span><span class="ln"> </span><span class="ln">export const options: Options = { iterations: 1 };</span><span class="ln"> </span><span class="ln">export default function (): void {</span><span class="ln">  const res = http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln" data-n="11">  const dishes = res.json() as unknown as Dish[];</span><span class="ln">  const cheap: Dish[] = dishes.filter((d) =&gt; d.price &lt; 100);</span><span class="ln">  check(res, { &#x27;status is 200&#x27;: (r) =&gt; r.status === 200 });</span><span class="ln">  console.log(`cheap dishes: ${cheap.map((d) =&gt; `${d.name} (${d.price})`).join(&#x27;, &#x27;)}`);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="3">types from k6, they vanish at run time</li><li data-n="5">our own type</li><li data-n="11">tell TypeScript the shape of the data</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.ts</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">time=&quot;2026-12-03T15:26:06Z&quot; level=info msg=&quot;cheap dishes: Filter Coffee (40), Mango Lassi (70)&quot; source=console</pre></div></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Type check in CI (k6 itself does not check types)</span></div><pre class="cc-src"><span class="ln">npm install --save-dev typescript @types/k6</span><span class="ln">npx tsc --noEmit --target es2020 --moduleResolution node script.ts</span></pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="npm" data-l="npm" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>npm packages and bundling</h2>
+<div class="vt-talk" hidden>k6 is not Node.js, so it cannot read node_modules or use Node features such as fs or process. Some plain JavaScript npm packages still work if you bundle them first, which means joining the package and your code into one file. Use esbuild, webpack or Rollup, mark the k6 modules as external, and run the bundle with k6. Packages that need Node APIs or the browser DOM will not work, whatever you do.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Bundle with esbuild</span></div><pre class="cc-src"><span class="ln">npm install --save-dev esbuild</span><span class="ln">npx esbuild src/test.js --bundle --format=esm --outfile=dist/test.js --external:k6 --external:&quot;k6/*&quot;</span><span class="ln">k6 run dist/test.js</span></pre></div>
+<div class="note note-tip"><b>Remember</b><div>Before bundling a package, check whether k6 already has what you need: k6/crypto, k6/encoding, k6/experimental/csv, k6/html, k6/timers and jslib cover most needs without any bundle.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ext" data-l="ext" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Extensions and xk6</h2>
+<div class="vt-talk" hidden>When JavaScript is not enough, for example to talk to a SQL database, Kafka or a special protocol, k6 can be extended with Go code. Since k6 v1.2, official and community extensions are fetched automatically the first time a script imports them, which is called automatic extension resolution. For your own extensions, or ones not in the registry, you build a custom k6 binary with the xk6 tool. Since k6 2.0 there are also subcommand extensions, run with k6 x.</div>
+<div class="se-snip k6-conf" data-lang="js"><div class="se-fname">faker.js: an extension fetched automatically when k6 sees the import (needs internet)</div><pre class="cc-src se-hl" data-hl="js">import faker from &#x27;k6/x/faker&#x27;;
+
+export default function () {
+  console.log(faker.person.firstName());
+}</pre></div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Build a custom k6 with xk6 (Go or Docker)</span></div><pre class="cc-src"><span class="ln"># with Go installed</span><span class="ln">go install go.k6.io/xk6/cmd/xk6@latest</span><span class="ln">xk6 build --with github.com/grafana/xk6-sql@v0.0.1 --with github.com/grafana/xk6-output-influxdb</span><span class="ln">./k6 run test.js</span><span class="ln"> </span><span class="ln"># without Go, using Docker (Linux)</span><span class="ln">docker run --rm -u &quot;$(id -u):$(id -g)&quot; -v &quot;${PWD}:/xk6&quot; grafana/xk6 build --with github.com/grafana/xk6-sql@v0.0.1</span></pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Fact</th><th>Detail</th></tr></thead><tbody><tr><td>Automatic resolution needs</td><td>k6 v1.2 or newer, an official or community extension, a .js, .ts or .tar file (not stdin)</td></tr><tr><td>Not covered by it</td><td>Output extensions, private extensions, scripts piped from stdin</td></tr><tr><td>Turn it off</td><td><code>K6_AUTO_EXTENSION_RESOLUTION=false</code></td></tr><tr><td>Subcommands (k6 2.0)</td><td><code>k6 x &lt;name&gt;</code>, for example <code>k6 x mcp</code> and <code>k6 x agent</code></td></tr><tr><td>Write your own</td><td><code>xk6 new</code> starts a project, <code>xk6 lint</code> and <code>xk6 test</code> check it (k6 2.0 era xk6)</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Modules turn a pile of scripts into a maintainable test suite.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Import from k6 and k6/http.</p></div><div class="ld-p" data-ld="college" hidden><p>Write your own helper modules, use pinned jslib modules, run TypeScript files.</p></div><div class="ld-p" data-ld="masters" hidden><p>Structure a test repository, bundle plain npm packages, type check in CI.</p></div><div class="ld-p" data-ld="research" hidden><p>Use and write Go extensions with xk6, publish shared libraries for many teams.</p></div></div>
+<div class="k6-challenge" data-id="mod-ch"><b>Challenge: Write a helper function</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Write a helper function&quot;, &quot;task&quot;: &quot;Write a function getDish(id) in the script that fetches /api/menu/id, checks the status is 200 and returns the parsed dish. Use it to fetch dishes 1, 2 and 3 and print their total price (120 + 150 + 220 = 490).&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\nimport { check } from &#x27;k6&#x27;;\n\nexport const options = { iterations: 1 };\n\n// write getDish(id) here\n\nexport default function () {\n  // use getDish three times and print the total\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A getDish function exists&quot;, &quot;test&quot;: &quot;/function getDish|getDish\\s*=/.test(src)&quot;}, {&quot;t&quot;: &quot;Three dish requests&quot;, &quot;test&quot;: &quot;r.reqLog.filter(x =&gt; /^\\/api\\/menu\\/[123]$/.test(x.url)).length === 3&quot;}, {&quot;t&quot;: &quot;Printed 490&quot;, &quot;test&quot;: &quot;r.logs.some(l =&gt; l.includes(&#x27;490&#x27;))&quot;}, {&quot;t&quot;: &quot;Every check passed&quot;, &quot;test&quot;: &quot;r.checks.length &gt; 0 &amp;&amp; r.checks.every(c =&gt; c.fail === 0)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">function getDish(id) {
+  const res = http.get(`http://localhost:3333/api/menu/${id}`);
+  check(res, { &#x27;dish 200&#x27;: (r) =&gt; r.status === 200 });
+  return res.json();
+}
+
+export default function () {
+  const total = [1, 2, 3].map(getDish).reduce((sum, d) =&gt; sum + d.price, 0);
+  console.log(`total ${total}`);
+}</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Import modules.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write and share helpers.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Extend k6 itself.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Import kinds</b>: built in (k6/...), local (./lib/x.js), remote (https:// with a pinned version), extensions (k6/x/...).</li><li><b>Local modules</b> keep login and order helpers in one place for every test.</li><li><b>TypeScript</b>: k6 run script.ts works directly, types are stripped by esbuild, not checked.</li><li><b>npm</b>: no node_modules in k6, bundle plain packages with esbuild and mark k6 as external.</li><li><b>Extensions</b>: automatic resolution since v1.2 for registry extensions, xk6 build --with for the rest.</li></ol><p class="rc-next"><b>Next:</b> Load modelling 7.1: scenarios, several workloads in one test.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-auth.html" data-topic="k6-auth"><small>Previous topic</small><b>Correlation and auth</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-modules", "topic": "k6-modules", "subject": "k6", "title": "Modules, TypeScript and extensions", "codes": {}, "quiz": [{"lv": "e", "q": "How do you import your own helper file?", "o": ["import { login } from './lib/cafe.js'", "require('cafe')", "import cafe", "include cafe.js"], "a": 0, "hint": "Relative path.", "why": "Paths are relative to the importing file."}, {"lv": "e", "q": "Can k6 run a .ts file directly?", "o": ["No", "Yes, since v0.57 TypeScript runs directly", "Only in the cloud", "Only with Node.js"], "a": 1, "hint": "Built in.", "why": "Types are stripped, not checked."}, {"lv": "e", "q": "Where is jslib hosted?", "o": ["npmjs.com", "jslib.k6.io", "github.io", "k6.org"], "a": 1, "hint": "k6 domain.", "why": "Pin the version in the URL."}, {"lv": "m", "q": "Why pin the version in a remote module URL?", "o": ["It is faster", "So the test does not change when a new version appears", "URLs need numbers", "jslib requires it"], "a": 1, "hint": "Repeatable.", "why": "Same reason you pin k6."}, {"lv": "m", "q": "Does k6 check TypeScript types?", "o": ["Yes, fully", "No, esbuild strips them, use tsc --noEmit to check", "Only in CI", "Only for k6 modules"], "a": 1, "hint": "Strip only.", "why": "Type check separately."}, {"lv": "m", "q": "Can k6 import packages from node_modules directly?", "o": ["Yes", "No, bundle plain packages first, and Node APIs never work", "Only lodash", "Only in Docker"], "a": 1, "hint": "Not Node.js.", "why": "esbuild with k6 as external."}, {"lv": "m", "q": "What does import faker from &#39;k6/x/faker&#39; need in k6 v1.2+?", "o": ["Nothing, if the extension is official or community, it is fetched automatically", "A Node install", "A cloud account", "It never works"], "a": 0, "hint": "Automatic resolution.", "why": "Needs network on first use."}, {"lv": "h", "q": "Which tool builds a custom k6 binary with extensions?", "o": ["npm", "xk6", "make", "k6 build"], "a": 1, "hint": "x for extensions.", "why": "xk6 build --with module@version."}, {"lv": "h", "q": "Which does automatic extension resolution NOT support?", "o": ["JavaScript extensions", "Scripts piped from stdin and output extensions", ".ts files", "Community extensions"], "a": 1, "hint": "Limits.", "why": "Build those with xk6."}, {"lv": "h", "q": "How do you turn automatic extension resolution off?", "o": ["--no-ext", "K6_AUTO_EXTENSION_RESOLUTION=false", "Delete k6", "options.ext = false"], "a": 1, "hint": "Environment variable.", "why": "Then the import fails unless built in."}, {"lv": "x", "q": "Interview: how would you structure a k6 repository for 10 teams?", "o": ["One huge file", "Shared lib modules for auth and common steps, data and config folders, one test per journey, pinned versions, TypeScript types and CI type checks", "Copy scripts per team", "Only jslib"], "a": 1, "hint": "Shared helpers, clear folders.", "why": "Review changes to lib like product code."}], "calc": [{"lv": "e", "q": "20 test files each repeat a 15 line login. Moved into one helper, how many login lines remain?", "ans": "15", "hint": "One copy.", "steps": ["20 copies before.", "One helper after.", "<span class=\"eq\">15 lines<\/span>"]}, {"lv": "e", "q": "How many lines were removed in total (20 copies of 15 lines, one kept)?", "ans": "285", "hint": "300 minus 15.", "steps": ["20 × 15 = 300.", "Keep 15.", "<span class=\"eq\">285 lines removed<\/span>"]}, {"lv": "m", "q": "Dishes 1, 2 and 3 cost 120, 150 and 220. What is the total?", "ans": "490", "hint": "Add.", "steps": ["120 + 150 = 270.", "+ 220.", "<span class=\"eq\">490<\/span>"]}, {"lv": "m", "q": "Dishes under 100 rupees: Filter Coffee 40 and Mango Lassi 70. What is their average price?", "ans": "55", "hint": "Sum ÷ 2.", "steps": ["40 + 70 = 110.", "÷ 2.", "<span class=\"eq\">55<\/span>"]}, {"lv": "h", "q": "k6 v0.57 enabled TypeScript and v1.2 added automatic extension resolution. How many minor versions apart if 0.57 to 1.0 counts as 1 step and 1.0 to 1.2 as 2?", "ans": "3", "hint": "Add the steps.", "steps": ["0.57 to 1.0: 1.", "1.0 to 1.2: 2.", "<span class=\"eq\">3 steps<\/span>"]}, {"lv": "h", "q": "A remote module is 40 KB and downloads once per test start. 30 CI runs a day for 30 days. How many MB? (1 MB = 1000 KB)", "ans": "36", "hint": "Multiply.", "steps": ["40 × 30 × 30 = 36,000 KB.", "÷ 1000.", "<span class=\"eq\">36 MB<\/span>"]}], "assign": [], "must": [["Import kinds", "Built in k6/..., local ./file.js, remote https://... with a pinned version, extensions k6/x/...."], ["Local modules", "export function login() in lib/cafe.js, then import { login } from ./lib/cafe.js."], ["TypeScript", "k6 run script.ts. esbuild strips types without checking, so run tsc --noEmit with @types/k6 in CI."], ["npm", "No node_modules or Node APIs. Bundle plain packages with esbuild --external:k6 --external:k6/*."], ["Extensions", "Automatic resolution since v1.2 for registry extensions. xk6 build --with github.com/... for custom binaries."]], "summary": "<p>Keep shared steps in your own modules, pin remote modules, run TypeScript directly, and reach for Go extensions when JavaScript is not enough.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
