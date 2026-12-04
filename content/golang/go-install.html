@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Go and set up your editor · Go Programming</title>
+<meta name="description" content="install Go, Windows, macOS, Linux, winget, Homebrew, tarball, PATH, VS Code, Go extension, gopls, Delve, GoLand, go mod init, go.mod, go env, GOPATH, GOROOT, GOPROXY, GOTOOLCHAIN, troubleshooting">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=found">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=found" target="_top">Go Programming</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Meet Go</span><span>›</span><span>Install and setup</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Beginner</div>
+    <h1>Install Go and set up your editor</h1>
+    <p class="lead">Install Go on Windows, macOS or Linux step by step, set up VS Code with gopls and the Delve debugger, create your first module and fix the common setup problems.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-install" data-topic="cheatsheet" data-h="go-install">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#pieces" data-l="pieces"><span class="n">1</span><span class="t">What you are installing</span></a></li><li><a href="#steps" data-l="steps"><span class="n">2</span><span class="t">Install Go on Windows, macOS and Linux</span></a></li><li><a href="#editor" data-l="editor"><span class="n">3</span><span class="t">Set up VS Code (or GoLand)</span></a></li><li><a href="#project" data-l="project"><span class="n">4</span><span class="t">Your first module, from an empty folder</span></a></li><li><a href="#env" data-l="env"><span class="n">5</span><span class="t">go env, GOPATH and GOTOOLCHAIN</span></a></li><li><a href="#trouble" data-l="trouble"><span class="n">6</span><span class="t">When something goes wrong</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="pieces" data-l="pieces" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What you are installing</h2>
+<div class="vt-talk" hidden>Installing Go gives you one folder with three things inside. The go command, which builds, runs, tests and formats code. The compiler and linker that the go command calls for you. And the full standard library with its source code. There is no separate runtime to install on the computers that run your programs, because the runtime is put inside each program you build. Then you add an editor. Most Go developers use VS Code with the Go extension, or GoLand from JetBrains.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>The Go toolchain: the go command, the compiler, the linker and the standard library, in one folder (GOROOT).</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without it your computer cannot turn .go files into programs. The editor extension adds autocomplete, error marks and a debugger.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Download the installer for your system from go.dev/dl, run it, open a new terminal and type go version.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Piece</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>go command</td><td>build, run, test, fmt, vet, mod, get, install, doc</td><td>GOROOT/bin/go</td></tr><tr><td>Compiler and linker</td><td>Turn packages into one executable</td><td>GOROOT/pkg/tool</td></tr><tr><td>Standard library</td><td>fmt, net/http, encoding/json and about 150 more packages</td><td>GOROOT/src</td></tr><tr><td>GOPATH</td><td>Downloaded modules and tools you install</td><td><code>$HOME/go</code> by default</td></tr><tr><td>gopls</td><td>The Go language server for editors</td><td>Installed by the VS Code Go extension</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="steps" data-l="steps" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Install Go on Windows, macOS and Linux</h2>
+<div class="vt-talk" hidden>Pick your operating system in the animation and press Play. On Windows and macOS the installer does almost everything, including adding Go to your PATH. On Linux you unpack a file into /usr/local and add one line to your profile. On every system the last step is the same: open a new terminal and type go version.</div>
+<div class="cvz" data-viz="goinstall"></div>
+<div class="ga-setup"><b>Set it up: Windows 10 or 11</b><ol><li><b>Download</b> Open go.dev/dl and download <code>go1.27.4.windows-amd64.msi</code>. Use the arm64 file on a Windows on ARM laptop.</li><li><b>Install</b> Double click the file and accept the defaults. Go is installed under <code>C:\Program Files\Go</code> and its bin folder is added to PATH.</li><li><b>Or with winget</b> In PowerShell type <code>winget install GoLang.Go</code>.</li><li><b>Check</b> Close every terminal, open a new PowerShell and type <code>go version</code>. It prints <code>go version go1.27.4 windows/amd64</code>.</li></ol></div>
+<div class="ga-setup"><b>Set it up: macOS</b><ol><li><b>Download</b> Open go.dev/dl and pick <code>darwin-arm64.pkg</code> for Apple M1 to M4 Macs or <code>darwin-amd64.pkg</code> for Intel Macs.</li><li><b>Install</b> Double click the .pkg. Go goes to <code>/usr/local/go</code> and <code>/usr/local/go/bin</code> is put on PATH.</li><li><b>Or with Homebrew</b> Type <code>brew install go</code> in Terminal.</li><li><b>Check</b> Open a new Terminal window and type <code>go version</code>.</li></ol></div>
+<div class="ga-setup"><b>Set it up: Linux (Ubuntu, Debian, Fedora, Arch and others)</b><ol><li><b>Download</b> <code>curl -LO https://go.dev/dl/go1.27.4.linux-amd64.tar.gz</code> (use linux-arm64 on a Raspberry Pi 4 or 5).</li><li><b>Remove an old Go first</b> <code>sudo rm -rf /usr/local/go</code>. Unpacking over an old copy breaks the install.</li><li><b>Unpack</b> <code>sudo tar -C /usr/local -xzf go1.27.4.linux-amd64.tar.gz</code></li><li><b>Add to PATH</b> Add <code>export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin</code> to <code>~/.profile</code>, then run <code>source ~/.profile</code>.</li><li><b>Check</b> <code>go version</code></li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>The apt package golang-go on older Ubuntu releases can be several versions behind. Use the go.dev tarball, or the snap (sudo snap install go --classic), when you want the current release.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="editor" data-l="editor" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Set up VS Code (or GoLand)</h2>
+<div class="vt-talk" hidden>An editor that understands Go saves hours. In VS Code, open the Extensions panel and install the extension called Go, published by the Go Team at Google. The first time you open a .go file it offers to install its tools. Say yes. The most important one is gopls, the Go language server. It gives you autocomplete, red underlines for mistakes, rename, go to definition and automatic imports. It also installs dlv, the Delve debugger, so you can set breakpoints and step through code. GoLand from JetBrains has all of this built in.</div>
+<div class="walk"><div class="walk-h"><span>VS Code setup in five steps</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Install VS Code from code.visualstudio.com.</li><li>Extensions panel (Ctrl+Shift+X), search Go, install the one by the Go Team at Google (golang.go).</li><li>Open a folder with a .go file. When asked, click Install All to get gopls, dlv and staticcheck.</li><li>Turn on format on save: gopls formats with gofmt rules and fixes imports each time you save.</li><li>Press F5 on a main package to run it under the Delve debugger with breakpoints.</li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>What it gives you</th></tr></thead><tbody><tr><td>gopls</td><td>Autocomplete, errors as you type, rename, find references, organise imports</td></tr><tr><td>gofmt (inside gopls)</td><td>One standard format for all Go code, applied on save</td></tr><tr><td>dlv (Delve)</td><td>The debugger: breakpoints, step over, step into, watch variables</td></tr><tr><td>staticcheck</td><td>Extra checks for bugs and simpler code</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="project" data-l="project" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Your first module, from an empty folder</h2>
+<div class="vt-talk" hidden>Every Go project today is a module. A module is a folder with a go.mod file that gives the project a name and says which Go version it is written for. You create it with go mod init. The name usually looks like a web address, such as github.com/yourname/hello, because that is where other people will download it from. For a project that will never be shared, any name like example.com/hello works.</div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ mkdir hello &amp;&amp; cd hello
+$ go mod init example.com/hello
+go: creating new go.mod: module example.com/hello
+$ code main.go                 # write the program below and save
+$ go run .
+Hello from my first module!
+$ go build                     # makes hello (hello.exe on Windows)
+$ ./hello</pre></div>
+<div class="go-run go-file"><div class="pl-h"><span>go.mod</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/hello</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> The module path: the name other code uses to import this module.</li><li><b>Line 3</b> The Go version this module is written for. Newer language features need a high enough number here.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-install/go.mod" download>Download go.mod</a></div></div>
+<div class="go-run" data-k="main"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;Hello from my first module!&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> A runnable program is package main.</li><li><b>Line 5</b> go run . builds the package in this folder and calls main.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Hello from my first module!</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:6,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:28,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:6,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:28,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:6,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;Hello from my first module!\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-install/main.go" download>Download main.go</a><span>Run it with <code>go run main.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="env" data-l="env" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>go env, GOPATH and GOTOOLCHAIN</h2>
+<div class="vt-talk" hidden>The go command has settings called environment variables. You can see all of them with go env. GOROOT is where Go itself is installed. GOPATH, which is your home folder plus go by default, holds the module cache and the programs you install with go install. GOPROXY says where modules are downloaded from, proxy.golang.org by default. And GOTOOLCHAIN, since Go 1.21, lets the go command download a newer Go automatically when a go.mod asks for it.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td>GOROOT</td><td>where Go is installed</td><td>The toolchain and standard library</td></tr><tr><td>GOPATH</td><td><code>$HOME/go</code></td><td>Module cache (pkg/mod) and installed tools (bin)</td></tr><tr><td>GOBIN</td><td><code>$GOPATH/bin</code></td><td>Where go install puts programs</td></tr><tr><td>GOPROXY</td><td>https://proxy.golang.org,direct</td><td>Where modules are downloaded from</td></tr><tr><td>GOSUMDB</td><td>sum.golang.org</td><td>Checks downloaded modules against a public log</td></tr><tr><td>GOTOOLCHAIN</td><td>auto</td><td>Download a newer Go when go.mod needs it</td></tr><tr><td>GOOS and GOARCH</td><td>your system</td><td>The target for go build</td></tr><tr><td>CGO_ENABLED</td><td>1 on most systems</td><td>Allow calling C code. Set 0 for a fully static binary</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ go env GOPATH GOOS GOARCH
+/home/asha/go
+linux
+amd64
+$ go install golang.org/x/tools/cmd/goimports@latest   # lands in $HOME/go/bin
+$ go env -w GOPROXY=https://goproxy.io,direct            # change a setting for your user</pre></div>
+<details class="deep"><summary>Going deeper: GOPATH mode against module mode</summary><div class="deep-b"><p>Before Go 1.11 every project had to live inside GOPATH/src. Modules (go.mod) removed that rule, and since Go 1.16 module mode is the default everywhere. You can now keep projects in any folder. GOPATH still exists, but only as the place for the download cache and installed tools.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trouble" data-l="trouble" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>When something goes wrong</h2>
+<div class="vt-talk" hidden>Most setup problems are about PATH. If the terminal says go is not recognised or command not found, the folder with the go program is not on PATH, or the terminal was opened before the install. Close it and open a new one. If go version shows an old version, there are two copies of Go and the old one comes first on PATH. If VS Code shows tools failed to install, run the Go: Install/Update Tools command from the command palette.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>What you see</th><th>Why</th><th>Fix</th></tr></thead><tbody><tr><td>go: command not found or not recognized</td><td>PATH does not include the Go bin folder</td><td>Open a new terminal, or add the bin folder to PATH</td></tr><tr><td>go version shows an old version</td><td>Two installs, the old one first on PATH</td><td>Remove the old one (which go or where go shows it)</td></tr><tr><td>go: go.mod file not found</td><td>You are not inside a module</td><td>Run go mod init, or cd into the project folder</td></tr><tr><td>cannot find module providing package</td><td>An import is not in go.mod</td><td>Run go mod tidy</td></tr><tr><td>VS Code: gopls not found</td><td>Tools not installed</td><td>Command palette: Go: Install/Update Tools</td></tr><tr><td>permission denied on Linux</td><td>Unpacked without sudo or wrong owner</td><td>Unpack with sudo into /usr/local</td></tr></tbody></table></div>
+<div class="ga-lab"><b>Hands on lab: check your setup</b><div><ol><li>Run <code>go version</code> and <code>go env GOPATH</code>.</li><li>Create a module with <code>go mod init example.com/check</code>.</li><li>Write the program below, run it with <code>go run .</code>, then build it with <code>go build</code> and run the file it made.</li><li>Open the folder in VS Code, hover over <code>Println</code> and see its documentation.</li></ol></div></div>
+<div class="go-run" data-k="check"><div class="pl-h"><span>check.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;runtime&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;Go is working&quot;)</span>
+<span class="ln">	fmt.Println(&quot;Go version starts with go1:&quot;, runtime.Version()[:3] == &quot;go1&quot;)</span>
+<span class="ln">	fmt.Println(&quot;CPU cores Go can use:&quot;, runtime.NumCPU() &gt; 0)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> The runtime package tells you about the Go runtime inside your program.</li><li><b>Line 10</b> runtime.Version() returns a text such as go1.27.4. We only check that it starts with go1.</li><li><b>Line 11</b> NumCPU counts the logical processors. We print true so the output is the same on every computer.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Go is working
+Go version starts with go1: true
+CPU cores Go can use: true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:14,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:14,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:47,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:47,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:74,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:74,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]}],&quot;o&quot;:&quot;Go is working\nGo version starts with go1: true\nCPU cores Go can use: true\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-install/check.go" download>Download check.go</a><span>Run it with <code>go run check.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Install Go, open a terminal, type go version.</p></div><div class="ld-p" data-ld="college" hidden><p>Create modules with go mod init, run and build programs, use VS Code with gopls.</p></div><div class="ld-p" data-ld="masters" hidden><p>Use go env, GOPROXY, private modules, GOTOOLCHAIN and the Delve debugger.</p></div><div class="ld-p" data-ld="research" hidden><p>Pin toolchains in CI, run reproducible builds with -trimpath, cross compile release binaries for many platforms.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Get Go running.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Set up a real project.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Make builds reproducible for a team.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Install</b>: MSI on Windows, .pkg on macOS, tarball into /usr/local on Linux. Then open a new terminal and run go version.</li><li><b>Editor</b>: VS Code with the Go extension installs gopls (language server) and dlv (debugger).</li><li><b>Module</b>: go mod init example.com/hello creates go.mod. go run . runs it, go build makes a file.</li><li><b>Settings</b>: go env shows GOROOT, GOPATH, GOPROXY, GOTOOLCHAIN and more.</li><li><b>Most problems</b> are PATH problems. Open a new terminal first.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: variables, types, constants and zero values.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-intro.html" data-topic="go-intro"><small>Previous topic</small><b>What Go is</b></a><a class="next" href="./go-basics.html" data-topic="go-basics"><small>Next topic</small><b>Variables and types</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-install", "topic": "go-install", "subject": "golang", "title": "Install Go and set up your editor", "codes": {}, "quiz": [{"lv": "e", "q": "Which command checks that Go is installed?", "o": ["go check", "go version", "go install", "go hello"], "a": 1, "hint": "It prints a version.", "why": "go version prints something like go1.27.4 with your OS."}, {"lv": "e", "q": "Where does the Linux tarball get unpacked?", "o": ["/etc", "/usr/local", "/tmp", "/home"], "a": 1, "hint": "It creates /usr/local/go.", "why": "tar -C /usr/local -xzf makes /usr/local/go."}, {"lv": "e", "q": "What file makes a folder a Go module?", "o": ["main.go", "go.mod", "package.json", "Makefile"], "a": 1, "hint": "Created by go mod init.", "why": "go.mod names the module and its Go version."}, {"lv": "e", "q": "Which tool gives VS Code autocomplete for Go?", "o": ["gofmt", "gopls", "go vet", "gcc"], "a": 1, "hint": "Language server.", "why": "gopls is the Go language server."}, {"lv": "m", "q": "The terminal says go is not recognized right after installing. What do you try first?", "o": ["Reinstall Windows", "Open a new terminal so it reads the new PATH", "Delete GOPATH", "Buy a new computer"], "a": 1, "hint": "PATH is read when a terminal starts.", "why": "A terminal opened before the install has the old PATH."}, {"lv": "m", "q": "What is the default GOPATH?", "o": ["/usr/local/go", "the go folder in your home directory", "C:/Go", "the project folder"], "a": 1, "hint": "Your home folder.", "why": "GOPATH defaults to $HOME/go."}, {"lv": "m", "q": "Where does go install put programs by default?", "o": ["/usr/bin", "GOPATH/bin", "the current folder", "GOROOT/src"], "a": 1, "hint": "GOBIN.", "why": "Into $GOPATH/bin unless GOBIN is set."}, {"lv": "m", "q": "What does GOPROXY control?", "o": ["The CPU", "Where modules are downloaded from", "The editor theme", "Garbage collection"], "a": 1, "hint": "Downloads.", "why": "By default proxy.golang.org, then direct."}, {"lv": "h", "q": "Why must you remove /usr/local/go before unpacking a new Linux tarball?", "o": ["To save space", "Unpacking over an old copy mixes files from two versions and breaks the install", "Linux needs a reboot", "It is faster"], "a": 1, "hint": "Old files stay.", "why": "go.dev/doc/install says to remove the previous install first."}, {"lv": "h", "q": "What does GOTOOLCHAIN=auto do?", "o": ["Turns off Go", "Lets the go command download and use a newer Go when go.mod requires it", "Updates VS Code", "Deletes old modules"], "a": 1, "hint": "Since Go 1.21.", "why": "It switches toolchains based on the go and toolchain lines."}, {"lv": "x", "q": "Interview: why set CGO_ENABLED=0 when building for a scratch container?", "o": ["It makes code slower", "It forbids calling C, so the binary does not depend on the C library and runs in an empty image", "It is required for Windows", "It turns on generics"], "a": 1, "hint": "Static linking.", "why": "Without cgo, the binary needs no libc."}], "calc": [{"lv": "e", "q": "The Go tarball is about 75 MB. Your connection downloads 5 MB per second. How many seconds?", "ans": "15", "hint": "Size over speed.", "steps": ["75 MB.", "5 MB per second.", "<span class=\"eq\">75 / 5 = 15 seconds<\/span>"]}, {"lv": "e", "q": "You build for 3 operating systems and 2 processors each. How many program files?", "ans": "6", "hint": "Multiply.", "steps": ["3 GOOS values.", "2 GOARCH values each.", "<span class=\"eq\">3 &times; 2 = 6<\/span>"]}, {"lv": "m", "q": "A team of 12 each saves 10 minutes a week thanks to gopls autocomplete. How many hours a week in total?", "ans": "2", "hint": "Minutes over 60.", "steps": ["12 &times; 10 = 120 minutes.", "120 / 60.", "<span class=\"eq\">2 hours<\/span>"]}, {"lv": "m", "q": "Go 1.27.4 is the fourth patch after 1.27.0. If patches come about once a month starting in September 2026, in which month did 1.27.4 come? Give the month number.", "ans": "12", "hint": "Count months.", "steps": ["1.27.1 in September (9).", "1.27.4 is three more months later.", "<span class=\"eq\">9 + 3 = 12, December<\/span>"]}, {"lv": "h", "q": "The module cache holds 40 modules of 3.5 MB on average. How many MB is that?", "ans": "140", "hint": "Multiply.", "steps": ["40 modules.", "3.5 MB each.", "<span class=\"eq\">40 &times; 3.5 = 140 MB<\/span>"]}, {"lv": "h", "q": "A clean build takes 24 seconds. With the build cache only 2 of 12 packages are rebuilt. If each package costs the same, how many seconds does the cached build take?", "ans": "4", "hint": "Fraction of the work.", "steps": ["24 / 12 = 2 seconds per package.", "2 packages rebuilt.", "<span class=\"eq\">2 &times; 2 = 4 seconds<\/span>"]}], "assign": [], "must": [["Install", "Windows MSI or winget GoLang.Go, macOS .pkg or brew install go, Linux tarball into /usr/local plus PATH. Check with go version in a new terminal."], ["Editor", "VS Code Go extension installs gopls (autocomplete, errors, rename) and dlv (Delve debugger). GoLand is the paid alternative."], ["Module", "go mod init example.com/hello creates go.mod with the module path and go version. go run . and go build use it."], ["Environment", "GOROOT is Go itself, GOPATH defaults to $HOME/go (cache and installed tools), GOPROXY, GOSUMDB, GOTOOLCHAIN, CGO_ENABLED."], ["Troubleshooting", "command not found means PATH. Old version means two installs. go.mod not found means run go mod init or cd into the project."]], "summary": "<p>Install the toolchain from go.dev/dl, add an editor with gopls, and start every project with go mod init.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

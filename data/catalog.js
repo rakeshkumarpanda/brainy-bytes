@@ -78,7 +78,7 @@ window.CATALOG = {
       categories: [
         { id: 'languages', title: 'Programming Languages', icon: 'code', color: '#3b5bdb',
           blurb: 'Learn to write real programs, from your first line of code to how the language runs on the machine.',
-          subjects: ['python', 'java', 'javascript'] },
+          subjects: ['python', 'java', 'javascript', 'golang'] },
         { id: 'testing', title: 'Test, QA and SDET', icon: 'bug_report', color: '#c2185b',
           blurb: 'Manual testing, API testing, browser automation with Selenium and Playwright, TestNG, security testing, and performance testing with JMeter and k6.',
           subjects: ['manual-testing', 'api-manual-testing', 'api-automation', 'selenium', 'playwright', 'testng', 'security-testing', 'k6'],
@@ -489,6 +489,31 @@ window.CATALOG = {
       ],
       /* Advanced steps 1 to 6 come from tools/python-build, step 7 (How Python Works) from tools/py-build, step 8 (exam practice) from tools/python-build again */
       modules: pyCoreModules().concat(pyAdvModules().filter(m => m.step < 7), pyModules(), pyAdvModules().filter(m => m.step >= 7), pyWebModules(), sheetModule('python'), iqModule('python'))
+    },
+    {
+      id: 'golang',
+      title: 'Go Programming',
+      emoji: '🐹',
+      color: '#00add8',
+      layout: 'path',
+      blurb: 'Complete Go (Golang) in six sections: install Go on Windows, macOS and Linux and learn the language, slices, maps, structs, interfaces, errors and generics, goroutines, channels and context, the standard library, testing and tools, HTTP servers, REST APIs, databases, gRPC, Docker and the cloud, and the runtime, performance and interview preparation.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to real things around you, and then goes all the way to the level of a professional Go engineer. Step by step animations start empty and fill in as you press Step, and they take your own input. Every Go program was run with the real Go 1.27 toolchain when the page was built, shows its real output, can be stepped through line by line, opened in the Code Playground next to the lesson and downloaded as a .go file. Facts about Go releases are checked against go.dev up to December 2026.',
+      tags: ['Install and setup', 'Types', 'Slices and maps', 'Structs', 'Interfaces', 'Errors', 'Generics', 'Iterators', 'Goroutines', 'Channels', 'Context', 'Testing', 'Fuzzing', 'net/http', 'REST', 'gRPC', 'Docker', 'Runtime and GC', 'Interviews'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What Go is and why it is used, installing Go on Windows, macOS and Linux, variables and types, control flow, functions, packages and modules.',
+          intro: 'Start here, even if you have never written a program. You install Go, write and run your first program, and learn the building blocks every Go file uses.' },
+        { id: 'data', title: 'Data, types and errors', blurb: 'Arrays and slices, maps, strings and runes, structs and methods, pointers, interfaces, errors and panics, generics and iterators.',
+          intro: 'Learn how Go stores and shapes data, how types work together through interfaces, how Go handles errors without exceptions, and how generics and iterators keep code short and safe.' },
+        { id: 'conc', title: 'Concurrency', blurb: 'Goroutines, channels, select, the sync package and atomics, context for cancellation, concurrency patterns, the race detector and the memory model.',
+          intro: 'Concurrency is what made Go famous. Learn to run many things at once safely, with goroutines and channels, and to find and fix races, deadlocks and leaks.' },
+        { id: 'std', title: 'Standard library and tools', blurb: 'fmt, io, bufio and files, JSON, time, testing with table tests and benchmarks, fuzzing, and the Go tools from gofmt to pprof.',
+          intro: 'Go ships with a large standard library and a full set of tools. Learn the packages you use every day and how professionals test, check and profile Go code.' },
+        { id: 'web', title: 'Building real systems', blurb: 'HTTP servers and routing, REST APIs with JSON, databases with database/sql, gRPC and protocol buffers, command line tools and logging, Docker and cloud deployment.',
+          intro: 'Build the kind of software Go is used for at work: web services, APIs, database backed apps, command line tools and containers that run in the cloud.' },
+        { id: 'pro', title: 'Under the hood and career', blurb: 'The scheduler and garbage collector, performance and profiling, idiomatic design and project layout, secure Go, and interview preparation with careers.',
+          intro: 'Understand how Go really runs your code, make it fast, design it the Go way, keep it secure, and prepare for Go interviews.' }
+      ],
+      modules: goFoundModules().concat(goDataModules(), goConcModules(), goStdModules(), goWebModules(), goProModules(), sheetModule('golang'), iqModule('golang'))
     },
     {
       id: 'ml-maths',
@@ -1601,6 +1626,7 @@ function sheetModule(sid) {
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
+    'golang': ['content/golang/cheatsheet.html', 'Every key idea, command, table, memory aid and common mistake from all six Go Programming sections on one page: installing Go, types and zero values, control flow, functions and defer, modules, slices, maps, strings and runes, structs and methods, interfaces, errors, generics, iterators, goroutines, channels, select, mutexes and atomics, context, concurrency patterns, fmt and io, JSON, time, testing, fuzzing, the Go tools, net/http, REST APIs, database/sql, gRPC, command line tools, Docker, the runtime and garbage collector, performance, idiomatic design, security and interview traps. Search it, filter it, print it or download the PDF.', ['go.mod', 'zero values', 'slices', 'maps', 'runes', 'interfaces', 'errors.Is', 'generics', 'goroutines', 'channels', 'select', 'sync.Mutex', 'context', 'go test', 'fuzzing', 'pprof', 'net/http', 'ServeMux', 'database/sql', 'gRPC', 'Docker', 'GOGC', 'escape analysis'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
     'sql': ['content/sql/cheatsheet.html', 'Every syntax card, key idea, table, memory aid and common mistake from the SQL and Databases chapters on one page, from SELECT, WHERE and NULL to GROUP BY, joins, subqueries, CREATE, UPSERT, views, normal forms, window functions, recursive CTEs, indexes, query plans, transactions, triggers, security, scaling and dialects. Search it, filter it, print it or download the PDF.', ['SELECT', 'WHERE', 'NULL', 'GROUP BY', 'HAVING', 'JOIN', 'subquery', 'UPSERT', 'CTE', 'normal forms', 'window functions', 'WITH RECURSIVE', 'index', 'EXPLAIN', 'ACID', 'isolation levels', 'SQL injection'], 'four'],
@@ -1676,6 +1702,7 @@ function iqModule(sid) {
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
+    'golang': ['content/golang/interview-questions.html', 'Go interview questions for backend, cloud, platform and SRE roles: types and zero values, slices and maps internals, strings and runes, structs, interfaces and the nil interface trap, errors, generics, goroutines, channels, select, sync and atomics, context, the race detector and memory model, testing and fuzzing, net/http, REST and gRPC services, databases, the runtime and garbage collector, performance and profiling, idiomatic design and security.', ['Go interview', 'Golang', 'slices', 'maps', 'interfaces', 'nil interface', 'errors', 'generics', 'goroutines', 'channels', 'select', 'context', 'race detector', 'sync.Mutex', 'testing', 'net/http', 'gRPC', 'garbage collector', 'escape analysis', 'pprof']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
     'computer-vision': ['content/computer-vision/interview-questions.html', 'Computer vision interview questions on images and filters, edges, Harris, SIFT and HOG, optical flow, CNN arithmetic, anchors, IoU, NMS, focal loss, precision, recall and mAP, segmentation metrics, U-Net, ViT, CLIP and SAM, with debugging scenarios and system design.', ['convolution output size', 'parameter count', 'receptive field', 'Harris', 'optical flow', 'IoU', 'NMS', 'anchor boxes', 'focal loss', 'mAP50-95', 'mIoU', 'Dice', 'U-Net', 'transposed convolution', 'ViT', 'CLIP', 'SAM', 'domain shift']],
@@ -13881,6 +13908,697 @@ function asOpsModules() {
   ];
 }
 /* ===== end of as-ops-build ===== */
+
+/* ===== go-found-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goFoundModules() {
+  return [
+    { id: "go-f1", title: "Meet Go", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "What Go is, why teams use it, and how to install it on your computer.", topics: [
+      { id: "go-intro", title: "What Go is and why it is used", emoji: "1.1", page: "content/golang/go-intro.html",
+        summary: "What Go is, why teams use it, your first program and how go build works.",
+        keywords: ["Go", "Golang", "go build", "static binary", "Go 1.27"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "What Go is", emoji: "", group: "Lesson", keywords: ["Go", "Golang", "Google", "Rob Pike", "Ken Thompson", "Robert Griesemer", "compiled language"] },
+        { id: "why", title: "Why people choose Go", emoji: "", group: "Lesson", keywords: ["why Go", "fast compile", "static binary", "concurrency", "standard library", "Go vs Python", "Go vs Java"] },
+        { id: "first", title: "Your first Go program, line by line", emoji: "", group: "Lesson", keywords: ["hello world", "package main", "import", "func main", "fmt.Println", "short variable declaration"] },
+        { id: "build", title: "How Go turns code into a program", emoji: "", group: "Lesson", keywords: ["go build", "go run", "compile", "link", "cross compile", "GOOS", "GOARCH", "static binary"] },
+        { id: "where", title: "Where Go is used", emoji: "", group: "Lesson", keywords: ["Docker", "Kubernetes", "Terraform", "Prometheus", "microservices", "cloud native", "CLI tools"] },
+        { id: "versions", title: "Versions and the Go 1 promise", emoji: "", group: "Lesson", keywords: ["Go 1", "compatibility promise", "release cycle", "Go 1.18 generics", "Go 1.26", "Go 1.27", "GOTOOLCHAIN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["learning path", "beginner", "expert", "roadmap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-install", title: "Install Go and set up your editor", emoji: "1.2", page: "content/golang/go-install.html",
+        summary: "Install Go on any computer, set up VS Code and create your first module.",
+        keywords: ["install Go", "VS Code", "gopls", "go mod init", "go env"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pieces", title: "What you are installing", emoji: "", group: "Lesson", keywords: ["GOROOT", "GOPATH", "go command", "toolchain", "standard library", "gopls"] },
+        { id: "steps", title: "Install Go on Windows, macOS and Linux", emoji: "", group: "Lesson", keywords: ["install Go", "Windows", "macOS", "Linux", "winget", "Homebrew", "tarball", "PATH", "go version"] },
+        { id: "editor", title: "Set up VS Code (or GoLand)", emoji: "", group: "Lesson", keywords: ["VS Code", "Go extension", "gopls", "Delve", "dlv", "GoLand", "format on save"] },
+        { id: "project", title: "Your first module, from an empty folder", emoji: "", group: "Lesson", keywords: ["go mod init", "go.mod", "module path", "go run .", "go build", "first project"] },
+        { id: "env", title: "go env, GOPATH and GOTOOLCHAIN", emoji: "", group: "Lesson", keywords: ["go env", "GOPATH", "GOROOT", "GOPROXY", "GOSUMDB", "GOTOOLCHAIN", "CGO_ENABLED", "go install"] },
+        { id: "trouble", title: "When something goes wrong", emoji: "", group: "Lesson", keywords: ["troubleshooting", "command not found", "PATH", "go mod tidy", "runtime.Version", "NumCPU"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-f2", title: "The building blocks", emoji: "2", step: 2, part: "found", level: "Beginner", blurb: "Variables, types, control flow, functions, packages and modules.", topics: [
+      { id: "go-basics", title: "Variables, types, constants and zero values", emoji: "2.1", page: "content/golang/go-basics.html",
+        summary: "var and :=, zero values, basic types, conversions, constants and iota.",
+        keywords: ["variables", "zero value", "types", "iota", "conversion"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "vars", title: "Variables: boxes with a name and a type", emoji: "", group: "Lesson", keywords: ["var", "short variable declaration", ":=", "type inference", "swap", "Printf %T"] },
+        { id: "zero", title: "Zero values: no garbage, ever", emoji: "", group: "Lesson", keywords: ["zero value", "nil", "default value", "empty string", "false"] },
+        { id: "types", title: "The basic types", emoji: "", group: "Lesson", keywords: ["int", "int64", "uint8", "byte", "rune", "float64", "bool", "string", "overflow", "floating point"] },
+        { id: "conv", title: "Conversions: Go never changes a type for you", emoji: "", group: "Lesson", keywords: ["type conversion", "float64()", "int()", "strconv", "Itoa", "Atoi", "string(int)"] },
+        { id: "const", title: "Constants and iota", emoji: "", group: "Lesson", keywords: ["const", "iota", "enum", "untyped constant", "bit shift", "KB MB GB"] },
+        { id: "names", title: "Names, scope and exported identifiers", emoji: "", group: "Lesson", keywords: ["exported", "capital letter", "scope", "shadowing", "block", "package level"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-control", title: "Operators, if, for and switch", emoji: "2.2", page: "content/golang/go-control.html",
+        summary: "Operators, if, the many shapes of for, range, labels and switch.",
+        keywords: ["if", "for", "switch", "range", "break"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "ops", title: "Operators", emoji: "", group: "Lesson", keywords: ["operators", "integer division", "remainder", "modulo", "logical operators", "short circuit", "increment"] },
+        { id: "if", title: "if and else", emoji: "", group: "Lesson", keywords: ["if", "else", "else if", "if with short statement", "early return"] },
+        { id: "for", title: "for: the only loop", emoji: "", group: "Lesson", keywords: ["for loop", "while loop", "infinite loop", "range over int", "Collatz", "Go 1.22"] },
+        { id: "range", title: "range, break, continue and labels", emoji: "", group: "Lesson", keywords: ["range", "break", "continue", "labels", "nested loops", "loop variable", "Go 1.22"] },
+        { id: "switch", title: "switch", emoji: "", group: "Lesson", keywords: ["switch", "case", "default", "fallthrough", "tagless switch", "BMI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-funcs", title: "Functions, closures and defer", emoji: "2.3", page: "content/golang/go-funcs.html",
+        summary: "Functions, many results, variadic, closures, recursion, defer, panic and recover.",
+        keywords: ["function", "closure", "defer", "panic", "variadic"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "basics", title: "Writing a function", emoji: "", group: "Lesson", keywords: ["function", "func", "parameters", "return", "pass by value", "exported names"] },
+        { id: "multi", title: "Many results and errors", emoji: "", group: "Lesson", keywords: ["multiple return values", "error", "nil", "named results", "bare return", "blank identifier"] },
+        { id: "variadic", title: "Variadic functions and function values", emoji: "", group: "Lesson", keywords: ["variadic", "...", "function values", "higher order function", "function literal", "anonymous function"] },
+        { id: "closures", title: "Closures and recursion", emoji: "", group: "Lesson", keywords: ["closure", "captured variable", "recursion", "base case", "call stack", "factorial"] },
+        { id: "defer", title: "defer, panic and recover", emoji: "", group: "Lesson", keywords: ["defer", "panic", "recover", "LIFO", "cleanup", "runtime error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "min max"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-modules", title: "Packages, modules and go.mod", emoji: "2.4", page: "content/golang/go-modules.html",
+        summary: "Packages, exported names, init order, go.mod, go.sum, versions and workspaces.",
+        keywords: ["package", "module", "go.mod", "go get", "workspace"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pkgs", title: "Packages: folders of code", emoji: "", group: "Lesson", keywords: ["package", "import", "exported", "unexported", "internal package", "import path", "import cycle"] },
+        { id: "init", title: "How a program starts: init order", emoji: "", group: "Lesson", keywords: ["init", "package initialization", "initialization order", "package level variables"] },
+        { id: "mods", title: "Modules, go.mod and go.sum", emoji: "", group: "Lesson", keywords: ["module", "go.mod", "go.sum", "require", "indirect", "go get", "go mod tidy", "tool directive", "ignore directive", "GOPROXY", "GOPRIVATE"] },
+        { id: "mvs", title: "Choosing versions: semver and MVS", emoji: "", group: "Lesson", keywords: ["semantic versioning", "semver", "minimal version selection", "MVS", "major version suffix", "pseudo version"] },
+        { id: "work", title: "Workspaces and replace", emoji: "", group: "Lesson", keywords: ["go work", "workspace", "go.work", "replace", "local module", "multi module"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "retract", "publish module"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-found-build ===== */
+
+/* ===== go-data-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goDataModules() {
+  return [
+    { id: "go-d1", title: "Collections", emoji: "1", step: 1, part: "data", level: "Beginner", blurb: "Arrays, slices, maps, strings and runes.", topics: [
+      { id: "go-slices", title: "Arrays and slices", emoji: "1.1", page: "content/golang/go-slices.html",
+        summary: "Arrays, slices, len and cap, append growth, copy and the slices package.",
+        keywords: ["slice", "array", "append", "cap", "slices"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "arrays", title: "Arrays: a fixed row of boxes", emoji: "", group: "Lesson", keywords: ["array", "fixed length", "array is a value", "multi dimensional array", "index out of range"] },
+        { id: "slices", title: "Slices: a window on an array", emoji: "", group: "Lesson", keywords: ["slice", "slice header", "len", "cap", "make", "nil slice", "shared array", "slice expression"] },
+        { id: "append", title: "append and how slices grow", emoji: "", group: "Lesson", keywords: ["append", "capacity growth", "copy", "growslice", "preallocate", "aliasing"] },
+        { id: "tools", title: "The slices package and common moves", emoji: "", group: "Lesson", keywords: ["slices package", "slices.Sort", "slices.Contains", "BinarySearch", "Delete", "Insert", "clear", "stack"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "filter slice"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-maps", title: "Maps", emoji: "1.2", page: "content/golang/go-maps.html",
+        summary: "Maps, comma ok, counting, sets, sorted keys and Swiss tables.",
+        keywords: ["map", "comma ok", "delete", "set", "Swiss table"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "basics", title: "Maps: look up by name", emoji: "", group: "Lesson", keywords: ["map", "key value", "comma ok", "delete", "clear", "nil map", "comparable keys", "make"] },
+        { id: "loop", title: "Looping, counting and sorting keys", emoji: "", group: "Lesson", keywords: ["range over map", "random order", "word count", "sorted keys", "maps.Keys"] },
+        { id: "inside", title: "Inside a map: Swiss tables", emoji: "", group: "Lesson", keywords: ["hash table", "Swiss table", "Go 1.24", "control byte", "load factor", "map growth"] },
+        { id: "patterns", title: "Sets, nested maps and safety", emoji: "", group: "Lesson", keywords: ["set", "struct{}", "nested map", "map of slices", "concurrent map writes", "sync.Map", "maps.Clone"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "letter count"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-strings", title: "Strings, bytes and runes", emoji: "1.3", page: "content/golang/go-strings.html",
+        summary: "Strings as UTF-8 bytes, runes, the strings and strconv packages and Builder.",
+        keywords: ["string", "rune", "UTF-8", "strings", "strconv"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "bytes", title: "A string is a row of bytes", emoji: "", group: "Lesson", keywords: ["string", "UTF-8", "byte", "rune", "code point", "len", "RuneCountInString", "range over string"] },
+        { id: "ops", title: "Everyday string work", emoji: "", group: "Lesson", keywords: ["strings package", "Split", "Join", "TrimSpace", "Contains", "Cut", "CutLast", "raw string", "ReplaceAll"] },
+        { id: "build", title: "Building strings and converting numbers", emoji: "", group: "Lesson", keywords: ["strings.Builder", "strconv", "Itoa", "Atoi", "ParseFloat", "FormatInt", "string concatenation"] },
+        { id: "unicode", title: "Changing text safely", emoji: "", group: "Lesson", keywords: ["[]rune", "[]byte", "reverse string", "unicode.IsLetter", "unicode.IsDigit", "grapheme"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "initials"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-d2", title: "Types and behaviour", emoji: "2", step: 2, part: "data", level: "Intermediate", blurb: "Structs, pointers, methods, interfaces and errors.", topics: [
+      { id: "go-structs", title: "Structs, pointers and methods", emoji: "2.1", page: "content/golang/go-structs.html",
+        summary: "Structs, pointers, value and pointer receivers, embedding and tags.",
+        keywords: ["struct", "pointer", "method", "receiver", "embedding"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "structs", title: "Structs: your own types", emoji: "", group: "Lesson", keywords: ["struct", "fields", "struct literal", "zero value struct", "anonymous struct", "struct comparison", "%+v"] },
+        { id: "pointers", title: "Pointers: the address of a value", emoji: "", group: "Lesson", keywords: ["pointer", "address", "&", "*", "dereference", "new", "new(expr)", "Go 1.26", "nil pointer"] },
+        { id: "methods", title: "Methods: functions that belong to a type", emoji: "", group: "Lesson", keywords: ["method", "receiver", "value receiver", "pointer receiver", "constructor", "NewX", "method set"] },
+        { id: "embed", title: "Embedding: reuse by composition", emoji: "", group: "Lesson", keywords: ["embedding", "promoted fields", "promoted methods", "composition", "no inheritance"] },
+        { id: "tags", title: "Struct tags and memory layout", emoji: "", group: "Lesson", keywords: ["struct tags", "json tags", "omitempty", "padding", "alignment", "unsafe.Sizeof"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "bank account"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-interfaces", title: "Interfaces", emoji: "2.2", page: "content/golang/go-interfaces.html",
+        summary: "Interfaces, interface values, the nil trap, type switches and io interfaces.",
+        keywords: ["interface", "any", "type switch", "Stringer", "io.Reader"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Interfaces: what a thing can do", emoji: "", group: "Lesson", keywords: ["interface", "implicit implementation", "method set", "polymorphism", "duck typing"] },
+        { id: "inside", title: "Inside an interface value", emoji: "", group: "Lesson", keywords: ["interface value", "dynamic type", "nil interface", "typed nil", "nil error gotcha"] },
+        { id: "assert", title: "Type assertions, type switches and any", emoji: "", group: "Lesson", keywords: ["type assertion", "comma ok", "type switch", "any", "empty interface", "%T"] },
+        { id: "std", title: "Interfaces you meet every day", emoji: "", group: "Lesson", keywords: ["fmt.Stringer", "io.Reader", "io.Writer", "io.Copy", "error interface", "accept interfaces return structs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "speaker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-errors", title: "Errors", emoji: "2.3", page: "content/golang/go-errors.html",
+        summary: "Errors as values, wrapping, Is, As, AsType, Join, custom types and panic rules.",
+        keywords: ["error", "errors.Is", "errors.As", "%w", "panic"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "values", title: "Errors are values", emoji: "", group: "Lesson", keywords: ["error", "errors.New", "fmt.Errorf", "if err != nil", "sentinel error", "error handling"] },
+        { id: "wrap", title: "Wrapping, errors.Is and errors.As", emoji: "", group: "Lesson", keywords: ["wrapping", "%w", "errors.Is", "errors.As", "errors.AsType", "errors.Unwrap", "fs.ErrNotExist", "PathError"] },
+        { id: "custom", title: "Your own error types", emoji: "", group: "Lesson", keywords: ["custom error", "error type", "errors.Join", "validation errors"] },
+        { id: "panic", title: "When to panic", emoji: "", group: "Lesson", keywords: ["panic", "recover", "MustCompile", "error versus panic", "programmer error"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe division"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-d3", title: "Generic code and iteration", emoji: "3", step: 3, part: "data", level: "Advanced", blurb: "Generics, generic methods and iterators.", topics: [
+      { id: "go-generics", title: "Generics", emoji: "3.1", page: "content/golang/go-generics.html",
+        summary: "Type parameters, constraints, generic types and Go 1.27 generic methods.",
+        keywords: ["generics", "type parameter", "constraint", "comparable", "generic methods"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why generics", emoji: "", group: "Lesson", keywords: ["generics", "type parameter", "Go 1.18", "cmp.Ordered", "type inference", "type argument"] },
+        { id: "constraints", title: "Constraints and type sets", emoji: "", group: "Lesson", keywords: ["constraint", "type set", "~", "underlying type", "comparable", "any", "union"] },
+        { id: "types", title: "Generic types", emoji: "", group: "Lesson", keywords: ["generic type", "generic struct", "Stack", "Pair", "zero value of T"] },
+        { id: "methods127", title: "Generic methods (Go 1.27)", emoji: "", group: "Lesson", keywords: ["generic methods", "Go 1.27", "method type parameters", "Map method"] },
+        { id: "when", title: "When to use generics", emoji: "", group: "Lesson", keywords: ["when to use generics", "generics versus interfaces", "GC shape stenciling", "dictionaries"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Filter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-iter", title: "Iterators and range over functions", emoji: "3.2", page: "content/golang/go-iter.html",
+        summary: "Range over functions, yield, iter.Seq, library iterators and custom iterators.",
+        keywords: ["iterator", "yield", "iter.Seq", "range over func", "slices.Collect"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Range over a function", emoji: "", group: "Lesson", keywords: ["iterator", "range over func", "yield", "Go 1.23", "push iterator", "break"] },
+        { id: "seq", title: "iter.Seq and the ready made iterators", emoji: "", group: "Lesson", keywords: ["iter.Seq", "iter.Seq2", "slices.All", "slices.Collect", "maps.Keys", "strings.Lines", "SplitSeq", "Go 1.24"] },
+        { id: "write", title: "Writing your own iterators", emoji: "", group: "Lesson", keywords: ["custom iterator", "All method", "Filter", "lazy sequence", "infinite iterator", "iter.Pull"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "squares iterator"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-data-build ===== */
+
+/* ===== go-conc-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goConcModules() {
+  return [
+    { id: "go-c1", title: "Goroutines and channels", emoji: "1", step: 1, part: "conc", level: "Intermediate", blurb: "Goroutines, channels and select.", topics: [
+      { id: "go-goroutines", title: "Goroutines", emoji: "1.1", page: "content/golang/go-goroutines.html",
+        summary: "Goroutines, WaitGroup, wg.Go, the scheduler and concurrency against parallelism.",
+        keywords: ["goroutine", "WaitGroup", "scheduler", "GOMAXPROCS", "concurrency"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Goroutines: many things at once", emoji: "", group: "Lesson", keywords: ["goroutine", "go statement", "concurrency", "lightweight thread", "main exits"] },
+        { id: "wait", title: "Waiting with sync.WaitGroup", emoji: "", group: "Lesson", keywords: ["sync.WaitGroup", "Add", "Done", "Wait", "WaitGroup.Go", "Go 1.25"] },
+        { id: "sched", title: "How Go runs goroutines", emoji: "", group: "Lesson", keywords: ["scheduler", "GMP", "GOMAXPROCS", "work stealing", "run queue", "preemption", "NumGoroutine", "containers"] },
+        { id: "versus", title: "Concurrency is not parallelism", emoji: "", group: "Lesson", keywords: ["concurrency", "parallelism", "Rob Pike", "goroutine versus thread", "goroutine leak"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "parallel squares"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-channels", title: "Channels", emoji: "1.2", page: "content/golang/go-channels.html",
+        summary: "Channels, buffering, close and range, deadlocks and pipelines.",
+        keywords: ["channel", "buffered", "close", "deadlock", "pipeline"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "Channels: pipes between goroutines", emoji: "", group: "Lesson", keywords: ["channel", "chan", "send", "receive", "unbuffered", "share memory by communicating"] },
+        { id: "buffer", title: "Buffered channels, close and range", emoji: "", group: "Lesson", keywords: ["buffered channel", "close", "range over channel", "directional channel", "chan<-", "<-chan", "comma ok"] },
+        { id: "deadlock", title: "Blocking and deadlock", emoji: "", group: "Lesson", keywords: ["deadlock", "blocking", "all goroutines are asleep", "nil channel", "send on closed channel"] },
+        { id: "pipe", title: "A small pipeline", emoji: "", group: "Lesson", keywords: ["pipeline", "stages", "generator", "receive only channel", "assembly line"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "even numbers"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-select", title: "select, timeouts and tickers", emoji: "1.3", page: "content/golang/go-select.html",
+        summary: "select, timeouts, default, tickers, quit channels and nil channels.",
+        keywords: ["select", "timeout", "time.After", "ticker", "default"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "what", title: "select: wait for whichever comes first", emoji: "", group: "Lesson", keywords: ["select", "multiplexing", "first response", "random choice"] },
+        { id: "timeout", title: "Timeouts and default", emoji: "", group: "Lesson", keywords: ["timeout", "time.After", "default case", "non blocking send", "drop when full"] },
+        { id: "ticker", title: "Tickers and quit channels", emoji: "", group: "Lesson", keywords: ["ticker", "time.NewTicker", "quit channel", "done channel", "close to broadcast", "periodic job"] },
+        { id: "nilcase", title: "Merging channels with the nil trick", emoji: "", group: "Lesson", keywords: ["nil channel", "merge channels", "fan in", "disable select case"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fastest answer"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-c2", title: "Safe sharing and cancellation", emoji: "2", step: 2, part: "conc", level: "Advanced", blurb: "Locks, atomics, the race detector and context.", topics: [
+      { id: "go-sync", title: "Mutexes, atomics and the race detector", emoji: "2.1", page: "content/golang/go-sync.html",
+        summary: "Data races, the race detector, Mutex, RWMutex, atomics and Once.",
+        keywords: ["mutex", "race", "atomic", "Once", "sync"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "race", title: "The problem: a data race", emoji: "", group: "Lesson", keywords: ["data race", "race condition", "race detector", "-race", "lost update", "counter++"] },
+        { id: "mutex", title: "Mutex and RWMutex", emoji: "", group: "Lesson", keywords: ["sync.Mutex", "Lock", "Unlock", "defer Unlock", "RWMutex", "RLock", "critical section", "copylocks"] },
+        { id: "atomic", title: "Atomics and Once", emoji: "", group: "Lesson", keywords: ["sync/atomic", "atomic.Int64", "atomic.Bool", "CompareAndSwap", "sync.Once", "OnceValue", "Go 1.21"] },
+        { id: "choose", title: "Channels or locks", emoji: "", group: "Lesson", keywords: ["channel versus mutex", "shared state", "ownership", "sync.Cond"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe counter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-context", title: "context: cancel, deadlines and values", emoji: "2.2", page: "content/golang/go-context.html",
+        summary: "Context cancellation, deadlines, the context tree and request values.",
+        keywords: ["context", "cancel", "timeout", "deadline", "ctx.Done"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Why context exists", emoji: "", group: "Lesson", keywords: ["context", "cancellation", "deadline", "request scoped", "context.Background"] },
+        { id: "cancel", title: "Cancel and deadlines in code", emoji: "", group: "Lesson", keywords: ["ctx.Done", "ctx.Err", "context.Canceled", "DeadlineExceeded", "WithTimeout", "defer cancel"] },
+        { id: "tree", title: "The context tree", emoji: "", group: "Lesson", keywords: ["context tree", "parent context", "child context", "WithCancelCause", "context.Cause", "propagation"] },
+        { id: "values", title: "Values and the rules of context", emoji: "", group: "Lesson", keywords: ["context.WithValue", "request ID", "context key type", "context rules", "context.TODO"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "stop a worker"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-c3", title: "Patterns and the memory model", emoji: "3", step: 3, part: "conc", level: "Advanced", blurb: "Worker pools, fan in, limits, the memory model and leaks.", topics: [
+      { id: "go-patterns", title: "Concurrency patterns", emoji: "3.1", page: "content/golang/go-patterns.html",
+        summary: "Worker pools, fan out and fan in, semaphores, errgroup and rate limits.",
+        keywords: ["worker pool", "fan in", "semaphore", "errgroup", "rate limit"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "pool", title: "Worker pools", emoji: "", group: "Lesson", keywords: ["worker pool", "bounded concurrency", "jobs channel", "results channel"] },
+        { id: "fan", title: "Fan out, fan in", emoji: "", group: "Lesson", keywords: ["fan out", "fan in", "merge channels", "multiplexing"] },
+        { id: "limit", title: "Semaphores, errgroup and rate limits", emoji: "", group: "Lesson", keywords: ["semaphore", "buffered channel semaphore", "errgroup", "SetLimit", "rate limiting", "token bucket"] },
+        { id: "pitfalls", title: "Common mistakes", emoji: "", group: "Lesson", keywords: ["goroutine leak", "common mistakes", "concurrency bugs", "review checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "pool of squares"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-memmodel", title: "The memory model, leaks and testing concurrency", emoji: "3.2", page: "content/golang/go-memmodel.html",
+        summary: "Happens before, safe publishing, goroutine leaks, -race and synctest.",
+        keywords: ["memory model", "happens before", "leak", "synctest", "race"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "hb", title: "Happens before", emoji: "", group: "Lesson", keywords: ["memory model", "happens before", "synchronized before", "reordering", "visibility", "sequential consistency"] },
+        { id: "publish", title: "Publishing data safely", emoji: "", group: "Lesson", keywords: ["publish data", "close channel", "ready signal", "safe initialisation"] },
+        { id: "leaks", title: "Goroutine leaks", emoji: "", group: "Lesson", keywords: ["goroutine leak", "blocked forever", "NumGoroutine", "pprof goroutine", "goroutineleak profile", "Go 1.27"] },
+        { id: "test", title: "Testing concurrent code with synctest", emoji: "", group: "Lesson", keywords: ["testing/synctest", "Go 1.25", "fake clock", "flaky tests", "synctest.Wait", "t.Context"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "publish safely"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-conc-build ===== */
+
+/* ===== go-std-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goStdModules() {
+  return [
+    { id: "go-s1", title: "Text, files and data", emoji: "1", step: 1, part: "std", level: "Intermediate", blurb: "Printing, files, JSON and time.", topics: [
+      { id: "go-fmtio", title: "fmt, io and files", emoji: "1.1", page: "content/golang/go-fmtio.html",
+        summary: "fmt verbs, io.Reader and io.Writer, files with os and bufio.",
+        keywords: ["fmt", "Printf", "io.Reader", "os.ReadFile", "bufio"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "fmt", title: "Printing with fmt", emoji: "", group: "Lesson", keywords: ["fmt", "Printf", "verbs", "%v", "%+v", "%T", "Sprintf", "width", "precision"] },
+        { id: "io", title: "Readers and Writers: the heart of io", emoji: "", group: "Lesson", keywords: ["io.Reader", "io.Writer", "io.Copy", "io.EOF", "io.ReadAll", "bytes.Buffer", "Fprintf"] },
+        { id: "files", title: "Files and folders with os", emoji: "", group: "Lesson", keywords: ["os.ReadFile", "os.WriteFile", "os.Open", "defer Close", "bufio.Scanner", "filepath.Join", "permissions"] },
+        { id: "stdin", title: "Reading user input and buffered output", emoji: "", group: "Lesson", keywords: ["os.Stdin", "bufio.Writer", "Flush", "strconv.Atoi", "strings.Fields", "user input"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "count words"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-json", title: "JSON with encoding/json", emoji: "1.2", page: "content/golang/go-json.html",
+        summary: "JSON in Go: tags, Marshal, Unmarshal, streams, custom types and json/v2.",
+        keywords: ["JSON", "Marshal", "Unmarshal", "struct tags", "json/v2"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What JSON is and why Go loves it", emoji: "", group: "Lesson", keywords: ["JSON", "json.Marshal", "json.Unmarshal", "struct tags", "API"] },
+        { id: "marshal", title: "Marshal and struct tags", emoji: "", group: "Lesson", keywords: ["json.Marshal", "MarshalIndent", "omitempty", "omitzero", "json tag", "exported fields"] },
+        { id: "unmarshal", title: "Unmarshal: JSON into Go values", emoji: "", group: "Lesson", keywords: ["json.Unmarshal", "map[string]any", "float64", "json.Decoder", "DisallowUnknownFields"] },
+        { id: "stream", title: "Streams, custom formats and json v2", emoji: "", group: "Lesson", keywords: ["json.Encoder", "json.Decoder", "MarshalJSON", "encoding/json/v2", "stream", "Go 1.27"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "order total"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-time", title: "Dates, durations and timers with time", emoji: "1.3", page: "content/golang/go-time.html",
+        summary: "The reference time layout, durations, timing, tickers and time zones.",
+        keywords: ["time", "Format", "Duration", "Ticker", "time zone"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "layout", title: "Formatting with the reference time", emoji: "", group: "Lesson", keywords: ["time.Format", "reference time", "2006-01-02", "layout", "time.Parse", "RFC3339"] },
+        { id: "duration", title: "Durations and doing maths with time", emoji: "", group: "Lesson", keywords: ["time.Duration", "time.Add", "Sub", "AddDate", "ParseDuration", "Truncate", "Equal"] },
+        { id: "measure", title: "Measuring, timers and tickers", emoji: "", group: "Lesson", keywords: ["time.Since", "monotonic clock", "Ticker", "Timer", "time.After", "AfterFunc", "Go 1.23 timers"] },
+        { id: "zones", title: "Time zones", emoji: "", group: "Lesson", keywords: ["time zones", "LoadLocation", "time/tzdata", "UTC", "In"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "days between dates"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-s2", title: "Testing", emoji: "2", step: 2, part: "std", level: "Intermediate", blurb: "Unit tests, tables, benchmarks and fuzzing.", topics: [
+      { id: "go-testing", title: "Testing, tables and benchmarks", emoji: "2.1", page: "content/golang/go-testing.html",
+        summary: "Go tests, table driven subtests, helpers, httptest, benchmarks and examples.",
+        keywords: ["go test", "table driven", "t.Run", "benchmark", "b.Loop"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "first", title: "Your first test", emoji: "", group: "Lesson", keywords: ["go test", "_test.go", "testing.T", "t.Errorf", "t.Fatalf"] },
+        { id: "table", title: "Table driven tests and subtests", emoji: "", group: "Lesson", keywords: ["table driven tests", "t.Run", "subtests", "test cases"] },
+        { id: "helpers", title: "Helpers, cleanup and test tools", emoji: "", group: "Lesson", keywords: ["t.Helper", "t.Cleanup", "t.TempDir", "t.Parallel", "t.Context", "httptest", "coverage"] },
+        { id: "bench", title: "Benchmarks and examples", emoji: "", group: "Lesson", keywords: ["benchmark", "b.Loop", "benchmem", "allocations", "Example tests", "strings.Builder"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "FizzBuzz table"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-fuzz", title: "Fuzzing: let Go find the bugs", emoji: "2.2", page: "content/golang/go-fuzz.html",
+        summary: "Native Go fuzzing: seeds, properties, finding and fixing a real bug.",
+        keywords: ["fuzzing", "go test -fuzz", "testing.F", "corpus", "properties"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "What fuzzing is", emoji: "", group: "Lesson", keywords: ["fuzzing", "fuzz test", "testing.F", "corpus", "Go 1.18"] },
+        { id: "find", title: "Fuzzing finds a real bug", emoji: "", group: "Lesson", keywords: ["go test -fuzz", "f.Add", "f.Fuzz", "properties", "UTF-8 bug", "Reverse"] },
+        { id: "fix", title: "Fixing the bug and fuzzing again", emoji: "", group: "Lesson", keywords: ["fix", "runes", "invalid UTF-8", "fuzz properties", "round trip"] },
+        { id: "more", title: "Types, limits and where fuzzing shines", emoji: "", group: "Lesson", keywords: ["fuzz types", "fuzztime", "CI", "parsers", "security"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "reverse runes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-s3", title: "Tools", emoji: "3", step: 3, part: "std", level: "Advanced", blurb: "Vet, fix, lint, profile, scan and debug.", topics: [
+      { id: "go-tools", title: "The Go toolbox: vet, fix, pprof and more", emoji: "3.1", page: "content/golang/go-tools.html",
+        summary: "Format, vet, modernise, profile, scan and debug Go code.",
+        keywords: ["go vet", "go fix", "pprof", "govulncheck", "Delve"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "A toolbox that comes with Go", emoji: "", group: "Lesson", keywords: ["go tools", "gofmt", "go vet", "staticcheck", "golangci-lint", "govulncheck", "Delve"] },
+        { id: "vet", title: "go vet: code that compiles but is wrong", emoji: "", group: "Lesson", keywords: ["go vet", "printf check", "copylocks", "lostcancel", "unreachable"] },
+        { id: "fmtfix", title: "gofmt, go fix and staying modern", emoji: "", group: "Lesson", keywords: ["gofmt", "go fix", "modernizers", "Go 1.26", "go mod tidy"] },
+        { id: "pprof", title: "Profiling with pprof", emoji: "", group: "Lesson", keywords: ["pprof", "cpuprofile", "flame graph", "profiling", "PGO"] },
+        { id: "more", title: "Security scans, linters and the debugger", emoji: "", group: "Lesson", keywords: ["govulncheck", "golangci-lint", "staticcheck", "Delve", "tool directive", "CI pipeline"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "strings.Builder"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-std-build ===== */
+
+/* ===== go-web-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goWebModules() {
+  return [
+    { id: "go-w1", title: "Web services", emoji: "1", step: 1, part: "web", level: "Intermediate", blurb: "HTTP servers, REST APIs and databases.", topics: [
+      { id: "go-http", title: "HTTP servers with net/http", emoji: "1.1", page: "content/golang/go-http.html",
+        summary: "net/http handlers, routing, middleware, timeouts and graceful shutdown.",
+        keywords: ["net/http", "ServeMux", "middleware", "Shutdown", "PathValue"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "A web server in the standard library", emoji: "", group: "Lesson", keywords: ["net/http", "Handler", "HandlerFunc", "ResponseWriter", "Request", "httptest"] },
+        { id: "routing", title: "Routing with ServeMux", emoji: "", group: "Lesson", keywords: ["ServeMux", "Go 1.22 routing", "PathValue", "wildcards", "405 Method Not Allowed", "HandleFunc"] },
+        { id: "middleware", title: "Middleware: code around every request", emoji: "", group: "Lesson", keywords: ["middleware", "func(http.Handler) http.Handler", "recover", "logging", "authentication"] },
+        { id: "prod", title: "Timeouts and graceful shutdown", emoji: "", group: "Lesson", keywords: ["http.Server", "timeouts", "graceful shutdown", "SIGTERM", "Shutdown", "http.Client Timeout", "signal.NotifyContext"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "middleware task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-rest", title: "REST APIs with JSON", emoji: "1.2", page: "content/golang/go-rest.html",
+        summary: "JSON REST APIs in Go: methods, status codes, handlers and design.",
+        keywords: ["REST", "JSON API", "status codes", "CRUD", "net/http"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "rest", title: "What a REST API is", emoji: "", group: "Lesson", keywords: ["REST", "resources", "HTTP methods", "status codes", "idempotent", "422"] },
+        { id: "flow", title: "Decode, validate, store, reply", emoji: "", group: "Lesson", keywords: ["decode", "validate", "RWMutex", "store", "errors.Is", "sentinel error"] },
+        { id: "api", title: "The full API with net/http", emoji: "", group: "Lesson", keywords: ["JSON API", "writeJSON", "MaxBytesReader", "Location header", "StatusCreated", "httptest"] },
+        { id: "design", title: "Designing APIs people enjoy", emoji: "", group: "Lesson", keywords: ["API design", "pagination", "versioning", "OpenAPI", "Gin", "Echo", "chi"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "status codes task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-db", title: "Databases with database/sql", emoji: "1.3", page: "content/golang/go-db.html",
+        summary: "database/sql pool, queries, placeholders against injection, and transactions.",
+        keywords: ["database/sql", "SQL injection", "transactions", "connection pool", "sqlite"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "pool", title: "database/sql and the connection pool", emoji: "", group: "Lesson", keywords: ["database/sql", "connection pool", "sql.DB", "driver", "SetMaxOpenConns", "db.Stats"] },
+        { id: "crud", title: "Create, query and scan", emoji: "", group: "Lesson", keywords: ["ExecContext", "QueryContext", "QueryRowContext", "rows.Scan", "sql.ErrNoRows", "LastInsertId", "RowsAffected", "SQLite"] },
+        { id: "inject", title: "SQL injection and placeholders", emoji: "", group: "Lesson", keywords: ["SQL injection", "placeholders", "prepared statements", "security", "allow list"] },
+        { id: "tx", title: "Transactions", emoji: "", group: "Lesson", keywords: ["transactions", "BeginTx", "Commit", "Rollback", "pgx", "sqlc", "GORM", "migrations"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-w2", title: "Services and tools", emoji: "2", step: 2, part: "web", level: "Advanced", blurb: "gRPC, command line tools and containers.", topics: [
+      { id: "go-grpc", title: "gRPC and protocol buffers", emoji: "2.1", page: "content/golang/go-grpc.html",
+        summary: "gRPC with protobuf: contracts, wire format, code generation, streaming and production habits.",
+        keywords: ["gRPC", "protobuf", "buf", "streaming", "microservices"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why services talk with gRPC", emoji: "", group: "Lesson", keywords: ["gRPC", "protobuf", "HTTP/2", "microservices", "proto file"] },
+        { id: "proto", title: "The contract: a .proto file", emoji: "", group: "Lesson", keywords: ["proto3", "message", "service", "field numbers", "varint", "wire format"] },
+        { id: "code", title: "Generate, serve and call", emoji: "", group: "Lesson", keywords: ["buf generate", "protoc-gen-go", "protoc-gen-go-grpc", "status codes", "streaming", "grpc.NewClient"] },
+        { id: "prod", title: "gRPC in production", emoji: "", group: "Lesson", keywords: ["interceptors", "deadlines", "TLS", "retries", "grpc-gateway", "Connect"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "protobuf tags"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-cli", title: "Command line tools", emoji: "2.2", page: "content/golang/go-cli.html",
+        summary: "Flags, subcommands, exit codes, pipes, embed and shipping Go CLIs.",
+        keywords: ["CLI", "flag", "subcommands", "go:embed", "GoReleaser"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go is great for command line tools", emoji: "", group: "Lesson", keywords: ["command line", "CLI", "flag package", "flag.Int", "flag.Parse", "os.Args"] },
+        { id: "sub", title: "Subcommands and exit codes", emoji: "", group: "Lesson", keywords: ["subcommands", "FlagSet", "exit codes", "os.Exit", "stderr", "Cobra"] },
+        { id: "pipe", title: "Pipes, signals and embedded files", emoji: "", group: "Lesson", keywords: ["stdin", "pipes", "signal.NotifyContext", "Ctrl+C", "go:embed", "embed.FS"] },
+        { id: "ship", title: "Building and shipping your tool", emoji: "", group: "Lesson", keywords: ["cross compile", "GOOS", "GOARCH", "ldflags", "version stamping", "GoReleaser"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "flags task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-docker", title: "Docker, Kubernetes and the cloud", emoji: "2.3", page: "content/golang/go-docker.html",
+        summary: "Containers, cloud habits and safe Kubernetes deploys for Go services.",
+        keywords: ["Docker", "Kubernetes", "distroless", "slog", "GOMEMLIMIT"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go and containers fit so well", emoji: "", group: "Lesson", keywords: ["Docker", "container", "multi stage build", "distroless", "scratch", "CGO_ENABLED=0"] },
+        { id: "size", title: "Small, static binaries", emoji: "", group: "Lesson", keywords: ["binary size", "ldflags -s -w", "static binary", "scratch", "distroless", "alpine"] },
+        { id: "cloud", title: "Cloud ready habits", emoji: "", group: "Lesson", keywords: ["twelve factor", "environment variables", "log/slog", "JSON logs", "health checks", "GOMAXPROCS", "GOMEMLIMIT"] },
+        { id: "deploy", title: "Deploys without dropped requests", emoji: "", group: "Lesson", keywords: ["Kubernetes", "rolling deploy", "SIGTERM", "grace period", "probes", "resources"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "env config"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-web-build ===== */
+
+/* ===== go-pro-build: Go Programming chapters. Generated by tools/go-build/build.py, edit the topic files instead. ===== */
+function goProModules() {
+  return [
+    { id: "go-p1", title: "Under the hood", emoji: "1", step: 1, part: "pro", level: "Expert", blurb: "The runtime, the GC and performance.", topics: [
+      { id: "go-runtime", title: "The runtime and garbage collector", emoji: "1.1", page: "content/golang/go-runtime.html",
+        summary: "The Go runtime, the garbage collector, GC tuning and escape analysis.",
+        keywords: ["runtime", "garbage collector", "GOGC", "Green Tea", "escape analysis"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "runtime", title: "What the Go runtime does for you", emoji: "", group: "Lesson", keywords: ["runtime", "scheduler", "goroutine stacks", "allocator", "NumGoroutine"] },
+        { id: "gc", title: "How the garbage collector works", emoji: "", group: "Lesson", keywords: ["garbage collector", "tri colour", "mark and sweep", "GOGC", "GOMEMLIMIT", "Green Tea"] },
+        { id: "heap", title: "Measuring the heap and the GC target", emoji: "", group: "Lesson", keywords: ["heap target", "ReadMemStats", "TotalAlloc", "NumGC", "GOGC formula"] },
+        { id: "escape", title: "Escape analysis: stack or heap", emoji: "", group: "Lesson", keywords: ["escape analysis", "gcflags -m", "stack", "heap", "moved to heap"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "GC target"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-perf", title: "Performance: measure, then optimise", emoji: "1.2", page: "content/golang/go-perf.html",
+        summary: "Measure, cut allocations, reuse memory and use PGO.",
+        keywords: ["performance", "allocations", "sync.Pool", "PGO", "benchstat"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "method", title: "Measure first, then optimise", emoji: "", group: "Lesson", keywords: ["performance", "optimisation", "benchmark", "pprof", "benchstat", "measure first"] },
+        { id: "alloc", title: "Cutting allocations", emoji: "", group: "Lesson", keywords: ["allocations", "make capacity", "map size hint", "strings.Builder", "allocs/op", "benchmem"] },
+        { id: "reuse", title: "Reusing memory and other tricks", emoji: "", group: "Lesson", keywords: ["sync.Pool", "PGO", "default.pgo", "cache friendly", "hot path"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "preallocate"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "go-p2", title: "Writing great Go", emoji: "2", step: 2, part: "pro", level: "Expert", blurb: "Design, security and careers.", topics: [
+      { id: "go-design", title: "Idiomatic design and project layout", emoji: "2.1", page: "content/golang/go-design.html",
+        summary: "Go proverbs, interfaces, functional options and project layout.",
+        keywords: ["idiomatic Go", "interfaces", "functional options", "project layout", "proverbs"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "proverbs", title: "The Go way of thinking", emoji: "", group: "Lesson", keywords: ["Go proverbs", "idiomatic Go", "clear is better than clever", "zero value", "errors are values"] },
+        { id: "iface", title: "Accept interfaces, return structs", emoji: "", group: "Lesson", keywords: ["accept interfaces return structs", "dependency injection", "small interfaces", "fakes", "testability"] },
+        { id: "options", title: "Constructors and functional options", emoji: "", group: "Lesson", keywords: ["functional options", "constructor", "defaults", "variadic", "API design"] },
+        { id: "layout", title: "Packages and project layout", emoji: "", group: "Lesson", keywords: ["project layout", "cmd", "internal", "package names", "naming", "code review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "options task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-security", title: "Secure Go programming", emoji: "2.2", page: "content/golang/go-security.html",
+        summary: "Tokens, signatures, passwords, safe templates and files, and dependency scanning.",
+        keywords: ["security", "bcrypt", "HMAC", "os.Root", "govulncheck"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Go and security", emoji: "", group: "Lesson", keywords: ["security", "secure coding", "OWASP", "memory safety", "govulncheck"] },
+        { id: "secrets", title: "Random tokens, HMAC and constant time compares", emoji: "", group: "Lesson", keywords: ["crypto/rand", "rand.Text", "HMAC", "hmac.Equal", "ConstantTimeCompare", "timing attack"] },
+        { id: "passwords", title: "Storing passwords", emoji: "", group: "Lesson", keywords: ["password hashing", "bcrypt", "salt", "cost", "argon2"] },
+        { id: "web", title: "Safe web pages and safe files", emoji: "", group: "Lesson", keywords: ["XSS", "html/template", "path traversal", "os.Root", "Go 1.24", "escaping"] },
+        { id: "supply", title: "Dependencies, TLS and a checklist", emoji: "", group: "Lesson", keywords: ["supply chain", "go.sum", "checksum database", "govulncheck", "TLS", "post quantum", "checklist"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "constant time task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-careers", title: "Interviews, careers and what next", emoji: "2.3", page: "content/golang/go-careers.html",
+        summary: "Where Go is used, interview traps, coding rounds and next steps.",
+        keywords: ["Go interview", "careers", "rate limiter", "portfolio", "gotchas"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "where", title: "Where Go is used", emoji: "", group: "Lesson", keywords: ["Go jobs", "careers", "cloud native", "Docker", "Kubernetes", "companies using Go"] },
+        { id: "gotchas", title: "Classic interview questions with code", emoji: "", group: "Lesson", keywords: ["interview questions", "defer order", "slice aliasing", "nil map", "nil interface", "predict the output"] },
+        { id: "coding", title: "Coding rounds and system design", emoji: "", group: "Lesson", keywords: ["coding interview", "rate limiter", "token bucket", "system design", "portfolio projects"] },
+        { id: "path", title: "Your learning path from here", emoji: "", group: "Lesson", keywords: ["learning path", "resources", "Go blog", "release cycle", "community"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "defer task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of go-pro-build ===== */
 
 /* ===== k6-found-build: Performance Testing with k6 chapters. Generated by tools/k6-build/build.py, edit the topic files instead. ===== */
 function k6FoundModules() {

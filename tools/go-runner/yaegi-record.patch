@@ -1,0 +1,37 @@
+--- a/interp/debugger.go	2026-12-03 07:15:14.940638442 +0000
++++ b/interp/debugger.go	2026-12-03 07:23:32.770760566 +0000
+@@ -38,6 +38,9 @@
+ 
+ 	result reflect.Value
+ 	err    error
++
++	// RecordOnly (Brainy Bytes patch): report every statement to events and keep running without waiting for Step.
++	RecordOnly bool
+ }
+ 
+ // go routine debug state.
+@@ -307,6 +310,14 @@
+ 	}
+ 
+ 	g := f.debug.g
++	if dbg.RecordOnly {
++		if g.mode == DebugTerminate {
++			dbg.cancel()
++			return true
++		}
++		dbg.events(&DebugEvent{dbg, DebugStepInto, f})
++		return false
++	}
+ 	defer func() { g.running = true }()
+ 
+ 	e := &DebugEvent{dbg, g.mode, f}
+@@ -711,6 +722,9 @@
+ 
+ func scanScope(sc *scope, index map[int]string) {
+ 	for name, sym := range sc.sym {
++		if sym.kind != varSym {
++			continue
++		}
+ 		if _, ok := index[sym.index]; ok {
+ 			continue
+ 		}

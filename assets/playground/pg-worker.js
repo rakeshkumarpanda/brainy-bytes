@@ -1,4 +1,4 @@
-/* ===== Code Playground worker: runs Java, C, C++, C#, JavaScript and TypeScript away from the page =====
+/* ===== Code Playground worker: runs Java, C, C++, C#, Go, JavaScript and TypeScript away from the page =====
    The page starts a fresh worker for every run, so each program starts clean, and Stop can end a program
    that never finishes by ending the worker.
 
@@ -13,9 +13,33 @@ function load(kind) {
   else importScripts(ACORN_URL, 'js-trace.js');
   loaded = kind;
 }
+/* Go runs on the yaegi Go interpreter compiled to WebAssembly (tools/go-runner). goRun answers with JSON text. */
+async function runGo(d) {
+  importScripts('go-wasm-exec.js');
+  const go = new Go();
+  const ready = new Promise(r => { self.postGoReady = r; });
+  let inst;
+  try {
+    inst = (await WebAssembly.instantiateStreaming(fetch('gorun.wasm'), go.importObject)).instance;
+  } catch (e) {
+    const buf = await (await fetch('gorun.wasm')).arrayBuffer();
+    inst = (await WebAssembly.instantiate(buf, go.importObject)).instance;
+  }
+  go.run(inst);
+  await ready;
+  const res = JSON.parse(await self.goRun(d.code, d.stdin || '', !!d.trace, d.maxSteps || 3000, 28000));
+  if (!d.trace) res.trace = null;
+  return res;
+}
 onmessage = async ev => {
   const d = ev.data || {};
   try {
+    if (d.lang === 'go') {
+      let res;
+      try { res = await runGo(d); } catch (e) { postMessage({ k: 'fail', msg: 'The Go runner could not load. Check your internet connection, then try again.' }); return; }
+      postMessage({ k: 'done', res });
+      return;
+    }
     if (d.lang === 'js' || d.lang === 'ts') {
       try { load('js'); } catch (e) { postMessage({ k: 'fail', msg: 'The JavaScript reader could not load. Check your internet connection, then try again.' }); return; }
       const ins = JT.instrument(d.code, d.lineMap || null);

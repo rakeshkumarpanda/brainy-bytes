@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics · Go Programming</title>
+<meta name="description" content="Go generics, type parameters, constraints, type sets, tilde underlying types, any, comparable, cmp.Ordered, type inference, generic types, generic methods Go 1.27, generics versus interfaces, GC shape stenciling">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=data">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=data" target="_top">Go Programming</a><span>›</span><span>Data, types and errors</span><span>›</span><span>Step 3: Generic code and iteration</span><span>›</span><span>Generics</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 2 · Advanced</div>
+    <h1>Generics</h1>
+    <p class="lead">Write code once for many types: type parameters, constraints and type sets, generic types like Stack[T], and the new generic methods of Go 1.27.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-generics" data-topic="cheatsheet" data-h="go-generics">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why generics</span></a></li><li><a href="#constraints" data-l="constraints"><span class="n">2</span><span class="t">Constraints and type sets</span></a></li><li><a href="#types" data-l="types"><span class="n">3</span><span class="t">Generic types</span></a></li><li><a href="#methods127" data-l="methods127"><span class="n">4</span><span class="t">Generic methods (Go 1.27)</span></a></li><li><a href="#when" data-l="when"><span class="n">5</span><span class="t">When to use generics</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why generics</h2>
+<div class="vt-talk" hidden>Before generics, if you wanted a Max function for ints and another for float64s and another for strings, you wrote it three times, or used any and lost type checking. Generics, added in Go 1.18, let you write the function once with a type parameter, a placeholder for a type written in square brackets. It is like a cookie cutter: one shape, and you choose the dough each time. The compiler still checks every call, so mistakes are caught before the program runs.</div>
+<div class="go-run" data-k="max"><div class="pl-h"><span>max.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;cmp&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Max[T cmp.Ordered](a, b T) T {</span>
+<span class="ln">	if a &gt; b {</span>
+<span class="ln">		return a</span>
+<span class="ln">	}</span>
+<span class="ln">	return b</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func Sum[T int | float64](xs []T) T {</span>
+<span class="ln">	var total T</span>
+<span class="ln">	for _, x := range xs {</span>
+<span class="ln">		total += x</span>
+<span class="ln">	}</span>
+<span class="ln">	return total</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	x, y := 2.5, 1.5</span>
+<span class="ln">	fmt.Println(Max(3, 7), Max(x, y), Max(&quot;kiwi&quot;, &quot;apple&quot;))</span>
+<span class="ln">	fmt.Println(Sum([]int{1, 2, 3}), Sum([]float64{0.5, 0.25}))</span>
+<span class="ln">	fmt.Println(Max[float64](3, 4.5))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> T is a type parameter. cmp.Ordered says T must support < and >.</li><li><b>Line 15</b> A constraint can list the allowed types directly with |.</li><li><b>Line 16</b> var total T starts at the zero value of whatever T is.</li><li><b>Line 24</b> Go infers T from the arguments: int, float64, then string.</li><li><b>Line 26</b> You can also write the type argument yourself.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>7 2.5 kiwi
+6 0.75
+4.5</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;x&quot;,&quot;0&quot;,&quot;&quot;],[&quot;y&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;a&quot;,&quot;3&quot;,&quot;&quot;],[&quot;b&quot;,&quot;7&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;3&quot;,&quot;&quot;],[&quot;b&quot;,&quot;7&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;a&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;b&quot;,&quot;1.5&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;a&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;b&quot;,&quot;1.5&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;a&quot;,&quot;\&quot;kiwi\&quot;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;\&quot;apple\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;a&quot;,&quot;\&quot;kiwi\&quot;&quot;,&quot;&quot;],[&quot;b&quot;,&quot;\&quot;apple\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;1&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;1&quot;,&quot;&quot;],[&quot;x&quot;,&quot;1&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;1&quot;,&quot;&quot;],[&quot;x&quot;,&quot;2&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;total&quot;,&quot;1&quot;,&quot;&quot;],[&quot;x&quot;,&quot;2&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;3&quot;,&quot;&quot;],[&quot;x&quot;,&quot;2&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;3&quot;,&quot;&quot;],[&quot;x&quot;,&quot;3&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;total&quot;,&quot;3&quot;,&quot;&quot;],[&quot;x&quot;,&quot;3&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;6&quot;,&quot;&quot;],[&quot;x&quot;,&quot;3&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;total&quot;,&quot;6&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;total&quot;,&quot;6&quot;,&quot;&quot;],[&quot;x&quot;,&quot;3&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[1 2 3]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;total&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.25&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.25&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.75&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.25&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.75&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Sum&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;total&quot;,&quot;0.75&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0.25&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[0.5 0.25]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;a&quot;,&quot;3&quot;,&quot;&quot;],[&quot;b&quot;,&quot;4.5&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Max&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;3&quot;,&quot;&quot;],[&quot;b&quot;,&quot;4.5&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;],[&quot;y&quot;,&quot;1.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;x&quot;,&quot;2.5&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;7 2.5 kiwi\n6 0.75\n4.5\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-generics/max.go" download>Download max.go</a><span>Run it with <code>go run max.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="constraints" data-l="constraints" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Constraints and type sets</h2>
+<div class="vt-talk" hidden>A constraint is an interface that describes which types a type parameter may be. any allows every type. comparable allows types you can compare with equals, which is what map keys need. cmp dot Ordered allows numbers and strings. A tilde before a type means any type whose underlying type is that one, so a type Celsius based on float64 is allowed by tilde float64. Pick different types in the animation and see which ones the compiler accepts.</div>
+<div class="cvz" data-viz="gogen"></div>
+<div class="go-run" data-k="constraints"><div class="pl-h"><span>constraints.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Number interface {</span>
+<span class="ln">	~int | ~int64 | ~float64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Celsius float64</span>
+<span class="ln"></span>
+<span class="ln">func Average[T Number](xs []T) T {</span>
+<span class="ln">	var sum, count T</span>
+<span class="ln">	for _, x := range xs {</span>
+<span class="ln">		sum += x</span>
+<span class="ln">		count++</span>
+<span class="ln">	}</span>
+<span class="ln">	return sum / count</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func IndexOf[T comparable](xs []T, v T) int {</span>
+<span class="ln">	for i, x := range xs {</span>
+<span class="ln">		if x == v {</span>
+<span class="ln">			return i</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return -1</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	week := []Celsius{30, 32, 31, 35}</span>
+<span class="ln">	fmt.Println(Average(week))</span>
+<span class="ln">	fmt.Println(IndexOf([]string{&quot;a&quot;, &quot;b&quot;, &quot;c&quot;}, &quot;c&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> A constraint interface with a type set. ~ means "underlying type is".</li><li><b>Line 9</b> Celsius has underlying type float64, so it is a Number.</li><li><b>Line 17</b> count has type T too, so sum / count is allowed. T(len(xs)) would also work.</li><li><b>Line 19</b> comparable allows == and !=.</li><li><b>Line 29</b> Average returns a Celsius, not a plain float64.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>32
+2</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;week&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;0&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;],[&quot;x&quot;,&quot;30&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;count&quot;,&quot;0&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;x&quot;,&quot;30&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;x&quot;,&quot;30&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;x&quot;,&quot;32&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;30&quot;,&quot;&quot;],[&quot;x&quot;,&quot;32&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;count&quot;,&quot;1&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;62&quot;,&quot;&quot;],[&quot;x&quot;,&quot;32&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;62&quot;,&quot;&quot;],[&quot;x&quot;,&quot;32&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;62&quot;,&quot;&quot;],[&quot;x&quot;,&quot;31&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;62&quot;,&quot;&quot;],[&quot;x&quot;,&quot;31&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;count&quot;,&quot;2&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;93&quot;,&quot;&quot;],[&quot;x&quot;,&quot;31&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;93&quot;,&quot;&quot;],[&quot;x&quot;,&quot;31&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;93&quot;,&quot;&quot;],[&quot;x&quot;,&quot;35&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;count&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;93&quot;,&quot;&quot;],[&quot;x&quot;,&quot;35&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;count&quot;,&quot;3&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;128&quot;,&quot;&quot;],[&quot;x&quot;,&quot;35&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;count&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;128&quot;,&quot;&quot;],[&quot;x&quot;,&quot;35&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;count&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;128&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Average&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;count&quot;,&quot;4&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;128&quot;,&quot;&quot;],[&quot;x&quot;,&quot;35&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;a\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;a\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;b\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;b\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;1&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;b\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;IndexOf&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;i&quot;,&quot;2&quot;,&quot;&quot;],[&quot;v&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;x&quot;,&quot;\&quot;c\&quot;&quot;,&quot;&quot;],[&quot;xs&quot;,&quot;[\&quot;a\&quot; \&quot;b\&quot; \&quot;c\&quot;]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:3,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:5,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:5,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;week&quot;,&quot;[30 32 31 35]&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;32\n2\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-generics/constraints.go" download>Download constraints.go</a><span>Run it with <code>go run constraints.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Constraint</th><th>Allows</th><th>From</th></tr></thead><tbody><tr><td><code>any</code></td><td>every type</td><td>built in</td></tr><tr><td><code>comparable</code></td><td>types that work with == and !=</td><td>built in</td></tr><tr><td><code>cmp.Ordered</code></td><td>integers, floats and strings (with ~)</td><td>cmp package (Go 1.21)</td></tr><tr><td><code>~int | ~float64</code></td><td>those underlying types</td><td>your own interface</td></tr><tr><td><code>interface{{ String() string }}</code></td><td>types with that method</td><td>your own interface</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="types" data-l="types" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Generic types</h2>
+<div class="vt-talk" hidden>Types can have type parameters too. A Stack of T works for a stack of ints, a stack of strings, or a stack of anything, while staying fully typed. When you use the type you say which T you want, like Stack of int. Methods on a generic type use the same T. The standard library has generic helpers in slices, maps, cmp and sync, such as sync dot OnceValue and atomic dot Pointer.</div>
+<div class="go-run" data-k="stack"><div class="pl-h"><span>stack.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Stack[T any] struct {</span>
+<span class="ln">	items []T</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *Stack[T]) Push(v T) {</span>
+<span class="ln">	s.items = append(s.items, v)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *Stack[T]) Pop() (T, bool) {</span>
+<span class="ln">	var zero T</span>
+<span class="ln">	if len(s.items) == 0 {</span>
+<span class="ln">		return zero, false</span>
+<span class="ln">	}</span>
+<span class="ln">	v := s.items[len(s.items)-1]</span>
+<span class="ln">	s.items = s.items[:len(s.items)-1]</span>
+<span class="ln">	return v, true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Pair[K comparable, V any] struct {</span>
+<span class="ln">	Key K</span>
+<span class="ln">	Val V</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var s Stack[string]</span>
+<span class="ln">	s.Push(&quot;plate 1&quot;)</span>
+<span class="ln">	s.Push(&quot;plate 2&quot;)</span>
+<span class="ln">	top, _ := s.Pop()</span>
+<span class="ln">	fmt.Println(top, len(s.items))</span>
+<span class="ln"></span>
+<span class="ln">	p := Pair[string, int]{&quot;age&quot;, 9}</span>
+<span class="ln">	fmt.Println(p.Key, p.Val)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> A generic type: one Stack definition for every element type.</li><li><b>Line 9</b> Methods name the type as Stack[T].</li><li><b>Line 14</b> Returning the zero value of T when the stack is empty.</li><li><b>Line 23</b> Two type parameters, each with its own constraint.</li><li><b>Line 29</b> Stack[string] fixes T to string.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>plate 2 1
+age 9</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1 plate 2]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1 plate 2]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;plate 2\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;plate 2\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;p&quot;,&quot;{Key: Val:0}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;plate 2\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;p&quot;,&quot;{Key:age Val:9}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;plate 2\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;p&quot;,&quot;{Key:age Val:9}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;],[&quot;top&quot;,&quot;\&quot;plate 2\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;s&quot;,&quot;{Xitems:[plate 1]}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;plate 2 1\nage 9\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-generics/stack.go" download>Download stack.go</a><span>Run it with <code>go run stack.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="methods127" data-l="methods127" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Generic methods (Go 1.27)</h2>
+<div class="vt-talk" hidden>Until Go 1.27 a method could only use the type parameters of its type. You could not write a Map method on a List of T that turns it into a List of some other type U. Go 1.27, released in August 2026, allows a method to declare its own type parameters. There is one rule to remember: interfaces cannot declare generic methods, so a generic method never counts towards satisfying an interface. The browser runner on this site does not support this new feature yet, so the output below comes from real Go 1.27.</div>
+<div class="go-run" data-k="genmethod"><div class="pl-h"><span>genmethod.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type List[T any] struct {</span>
+<span class="ln">	items []T</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (l *List[T]) Push(v T) {</span>
+<span class="ln">	l.items = append(l.items, v)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (l *List[T]) Map[U any](f func(T) U) *List[U] {</span>
+<span class="ln">	out := &amp;List[U]{}</span>
+<span class="ln">	for _, v := range l.items {</span>
+<span class="ln">		out.Push(f(v))</span>
+<span class="ln">	}</span>
+<span class="ln">	return out</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	names := &amp;List[string]{}</span>
+<span class="ln">	names.Push(&quot;asha&quot;)</span>
+<span class="ln">	names.Push(&quot;ravi&quot;)</span>
+<span class="ln">	lengths := names.Map(func(s string) int { return len(s) })</span>
+<span class="ln">	upper := names.Map(strings.ToUpper)</span>
+<span class="ln">	fmt.Println(lengths.items, upper.items)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> Go 1.27: the method Map declares its own type parameter U.</li><li><b>Line 28</b> U is inferred as int from the function passed in.</li><li><b>Line 29</b> Here U is string.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>[4 4] [ASHA RAVI]</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (method must have no type parameters). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-generics/genmethod.go" download>Download genmethod.go</a><span>Run it with <code>go run genmethod.go</code></span></div></div>
+<div class="note note-tip"><b>Remember</b><div>Your go.mod needs go 1.27 or newer to use generic methods.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="when" data-l="when" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>When to use generics</h2>
+<div class="vt-talk" hidden>Generics are great for containers like stacks, queues, sets and trees, and for helpers that work on slices and maps of any type. They are not a replacement for interfaces. If what changes is the behaviour, such as different shapes computing their area differently, an interface is the right tool. A simple rule from the Go team: write the code with concrete types first, and reach for a type parameter when you find yourself writing the same code a second time for another type.</div>
+<div class="vs"><div class="vs-h">Generics against interfaces</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Generics</th><th>Interfaces</th></tr></thead><tbody><tr><td>What varies</td><td>The type of the data</td><td>The behaviour (methods)</td></tr><tr><td>Checked</td><td>At compile time per call</td><td>At compile time, dispatched at run time</td></tr><tr><td>Good for</td><td>Containers, slice and map helpers, Max, Map, Filter</td><td>Plugins, io.Reader, http.Handler, mocks</td></tr><tr><td>Cost</td><td>Code may be specialised per type shape</td><td>A small indirect call</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Use generics for the same algorithm on many types. Use interfaces for many behaviours behind one method set.</p></div>
+<details class="deep"><summary>Going deeper: how Go compiles generics</summary><div class="deep-b"><p>Go uses a mix called GC shape stenciling with dictionaries. Types with the same memory shape, for example all pointer types, share one compiled copy, and a hidden dictionary passes the type details. This keeps binaries small, at a small speed cost compared with fully specialised code.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Call generic functions such as slices.Max and Max[T].</p></div><div class="ld-p" data-ld="college" hidden><p>Write functions and types with type parameters and constraints like any, comparable and cmp.Ordered.</p></div><div class="ld-p" data-ld="masters" hidden><p>Type sets with ~, constraint interfaces, inference rules, generic methods in Go 1.27.</p></div><div class="ld-p" data-ld="research" hidden><p>Performance of shape stenciling, avoiding over abstraction, and designing generic library APIs that stay readable.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Use generic helpers.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write generic code.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Know when not to.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: A generic Filter</b></div><div class="go-task-t"><p>Write <code>Filter[T any](xs []T, keep func(T) bool) []T</code>. The program should print <code>[2 4]</code> and <code>[go]</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>[2 4]
+[go]</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;write Filter&quot;)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Loop, call keep, append the ones it accepts.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func Filter[T any](xs []T, keep func(T) bool) []T {</span>
+<span class="ln">	var out []T</span>
+<span class="ln">	for _, x := range xs {</span>
+<span class="ln">		if keep(x) {</span>
+<span class="ln">			out = append(out, x)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return out</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(Filter([]int{1, 2, 3, 4}, func(n int) bool { return n%2 == 0 }))</span>
+<span class="ln">	fmt.Println(Filter([]string{&quot;go&quot;, &quot;rust&quot;, &quot;java&quot;}, func(s string) bool { return len(s) == 2 }))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Type parameters</b> in square brackets let one function or type work for many types, checked at compile time.</li><li><b>Constraints</b>: any, comparable, cmp.Ordered, unions with |, and ~ for underlying types.</li><li><b>Inference</b> usually finds T from the arguments. You can still write Max[float64](...).</li><li><b>Generic types</b> such as Stack[T] and Pair[K, V]. Go 1.27 adds generic methods, which never satisfy interfaces.</li><li><b>Choose</b> generics when the data type varies, interfaces when the behaviour varies.</li></ol><p class="rc-next"><b>Next:</b> Data 3.2: iterators and range over functions.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-errors.html" data-topic="go-errors"><small>Previous topic</small><b>Errors</b></a><a class="next" href="./go-iter.html" data-topic="go-iter"><small>Next topic</small><b>Iterators</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-generics", "topic": "go-generics", "subject": "golang", "title": "Generics", "codes": {}, "quiz": [{"lv": "e", "q": "Which Go version added generics?", "o": ["Go 1.11", "Go 1.18", "Go 1.21", "Go 1.0"], "a": 1, "hint": "2022.", "why": "Go 1.18 added type parameters."}, {"lv": "e", "q": "Where are type parameters written?", "o": ["In round brackets", "In square brackets after the name", "In angle brackets", "In a comment"], "a": 1, "hint": "Square brackets.", "why": "func Max[T cmp.Ordered](a, b T) T."}, {"lv": "e", "q": "Which constraint allows every type?", "o": ["comparable", "any", "cmp.Ordered", "Number"], "a": 1, "hint": "Anything.", "why": "any is the widest."}, {"lv": "e", "q": "Which constraint do map keys need?", "o": ["any", "comparable", "cmp.Ordered", "error"], "a": 1, "hint": "== must work.", "why": "Keys must be comparable."}, {"lv": "m", "q": "What does ~float64 allow?", "o": ["Only float64", "Any type whose underlying type is float64", "Any float", "Pointers to float64"], "a": 1, "hint": "Underlying type.", "why": "So type Celsius float64 fits."}, {"lv": "m", "q": "Does Max(true, false) compile with Max[T cmp.Ordered]?", "o": ["Yes", "No, bool is not ordered", "Only in Go 1.27", "It panics"], "a": 1, "hint": "Type set.", "why": "bool is not in cmp.Ordered."}, {"lv": "m", "q": "How do you return \"nothing\" of type T?", "o": ["return nil", "var zero T, return zero", "return T()", "return 0"], "a": 1, "hint": "Zero value.", "why": "nil is not valid for every T."}, {"lv": "m", "q": "What did Go 1.27 add to generics?", "o": ["Generic interfaces", "Methods with their own type parameters", "Templates", "Operator overloading"], "a": 1, "hint": "Generic methods.", "why": "func (l *List[T]) Map[U any](...)."}, {"lv": "h", "q": "Can a generic method satisfy an interface method?", "o": ["Yes", "No, and interfaces cannot declare generic methods", "Only with any", "Only for pointers"], "a": 1, "hint": "Go 1.27 rule.", "why": "Generic methods do not implement interface methods."}, {"lv": "h", "q": "Should you replace io.Reader parameters with generics?", "o": ["Yes always", "No, behaviour that varies is a job for interfaces", "Only for speed", "Only for files"], "a": 1, "hint": "Interfaces for behaviour.", "why": "Generics fit when the data type varies."}, {"lv": "x", "q": "Interview: how does the Go compiler implement generics?", "o": ["Full copy per type like C++", "GC shape stenciling with dictionaries", "Boxing everything as any", "At run time only"], "a": 1, "hint": "Shapes.", "why": "Types with the same shape share code, a dictionary gives the details."}], "calc": [{"lv": "e", "q": "Max(3, 7)?", "ans": "7", "hint": "The bigger.", "steps": ["3 &gt; 7 is false.", "Return b.", "<span class=\"eq\">7<\/span>"]}, {"lv": "e", "q": "Sum([]float64{0.5, 0.25})?", "ans": "0.75", "hint": "Add.", "steps": ["0.5 + 0.25.", "Both float64.", "<span class=\"eq\">0.75<\/span>"]}, {"lv": "m", "q": "Average of Celsius 30, 32, 31, 35?", "ans": "32", "hint": "Sum and divide.", "steps": ["30 + 32 + 31 + 35 = 128.", "128 / 4.", "<span class=\"eq\">32<\/span>"]}, {"lv": "m", "q": "Stack: push 1, 2, 3, pop, push 4, pop. What was the last pop?", "ans": "4", "hint": "Last in, first out.", "steps": ["After pushes: 1 2 3.", "pop gives 3, then push 4: 1 2 4.", "<span class=\"eq\">pop gives 4<\/span>"]}, {"lv": "h", "q": "How many concrete types does ~int | ~int64 | ~float64 allow if your package defines 2 types based on int?", "ans": "5", "hint": "Count the named ones too.", "steps": ["int, int64, float64: 3.", "Your 2 types based on int.", "<span class=\"eq\">3 + 2 = 5 (in this program)<\/span>"]}, {"lv": "h", "q": "names.Map(len) on [\"asha\", \"ravi\", \"go\"]. Sum of the results?", "ans": "10", "hint": "Lengths.", "steps": ["4 + 4.", "+ 2.", "<span class=\"eq\">10<\/span>"]}], "assign": [], "must": [["Syntax", "func F[T C](x T) T and type S[T any] struct. Methods use S[T]."], ["Constraints", "any, comparable, cmp.Ordered, unions with |, ~T for underlying types."], ["Inference", "Type arguments are usually inferred. var zero T gives a zero value."], ["Go 1.27", "Methods may have their own type parameters. Interfaces may not, and generic methods never implement interface methods."], ["Choosing", "Generics for containers and helpers. Interfaces for behaviour. Write concrete code first."]], "summary": "<p>Generics let one piece of code serve many types with full compile time checks. Go 1.27 extends them to methods.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

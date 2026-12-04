@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structs, pointers and methods · Go Programming</title>
+<meta name="description" content="Go structs, fields, struct literal, anonymous struct, pointers, address operator, dereference, new, new(expr) Go 1.26, nil pointer, methods, value receiver, pointer receiver, constructors, embedding, promoted methods, struct tags, json tags, padding, alignment">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=data">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=data" target="_top">Go Programming</a><span>›</span><span>Data, types and errors</span><span>›</span><span>Step 2: Types and behaviour</span><span>›</span><span>Structs and methods</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Intermediate</div>
+    <h1>Structs, pointers and methods</h1>
+    <p class="lead">Make your own types with structs, share and change values through pointers, add behaviour with methods, and build bigger types by embedding.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-structs" data-topic="cheatsheet" data-h="go-structs">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#structs" data-l="structs"><span class="n">1</span><span class="t">Structs: your own types</span></a></li><li><a href="#pointers" data-l="pointers"><span class="n">2</span><span class="t">Pointers: the address of a value</span></a></li><li><a href="#methods" data-l="methods"><span class="n">3</span><span class="t">Methods: functions that belong to a type</span></a></li><li><a href="#embed" data-l="embed"><span class="n">4</span><span class="t">Embedding: reuse by composition</span></a></li><li><a href="#tags" data-l="tags"><span class="n">5</span><span class="t">Struct tags and memory layout</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="structs" data-l="structs" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Structs: your own types</h2>
+<div class="vt-talk" hidden>A struct groups related values under one name, like a form with fields: name, age, city. You define the shape once with type and struct, and then make as many values as you need. Each field has a name and a type. Fields you do not set get their zero value. Two structs of the same type can be compared with equals when all their fields can be compared. Field names with a capital first letter are visible to other packages.</div>
+<div class="go-run" data-k="structs"><div class="pl-h"><span>structs.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Student struct {</span>
+<span class="ln">	Name  string</span>
+<span class="ln">	Age   int</span>
+<span class="ln">	City  string</span>
+<span class="ln">	Marks []int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := Student{Name: &quot;Asha&quot;, Age: 10, City: &quot;Pune&quot;}</span>
+<span class="ln">	var b Student</span>
+<span class="ln">	b.Name = &quot;Ravi&quot;</span>
+<span class="ln">	fmt.Println(a.Name, a.Age, b.Age, b.Marks == nil)</span>
+<span class="ln">	fmt.Printf(&quot;%+v\n&quot;, a)</span>
+<span class="ln"></span>
+<span class="ln">	point := struct{ X, Y int }{3, 4}</span>
+<span class="ln">	fmt.Println(point.X * point.Y)</span>
+<span class="ln"></span>
+<span class="ln">	p := struct{ X, Y int }{3, 4}</span>
+<span class="ln">	fmt.Println(point == p)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 5</b> type Student struct defines a new type with four fields.</li><li><b>Line 13</b> A struct literal with field names. City order does not matter.</li><li><b>Line 14</b> A zero value struct: every field is zero, "", 0 or nil.</li><li><b>Line 17</b> %+v prints field names too.</li><li><b>Line 19</b> An anonymous struct, handy for one off data and tests.</li><li><b>Line 23</b> Structs compare field by field when all fields are comparable.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Asha 10 0 true
+{Name:Asha Age:10 City:Pune Marks:[]}
+12
+true</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name: Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name: Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name: Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:53,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:53,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:0 Y:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:53,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;{X:0 Y:0}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:56,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:61,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:61,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Name:Asha Age:10 City:Pune Marks:[]}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;{Name:Ravi Age:0 City: Marks:[]}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;],[&quot;point&quot;,&quot;{X:3 Y:4}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;Asha 10 0 true\n{Name:Asha Age:10 City:Pune Marks:[]}\n12\ntrue\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-structs/structs.go" download>Download structs.go</a><span>Run it with <code>go run structs.go</code></span></div></div>
+<div class="note note-tip"><b>Remember</b><div>Always use field names in struct literals (Student{Name: "Asha"}). Positional literals break when someone adds a field.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pointers" data-l="pointers" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Pointers: the address of a value</h2>
+<div class="vt-talk" hidden>A pointer holds the address of a value, like a house address instead of the house itself. The ampersand gives you the address of a variable, and the star follows an address back to the value. Go copies values when you pass them to a function, so if you want a function to change your variable, you pass its address. Go has no pointer arithmetic, and a garbage collector frees memory for you, so pointers in Go are much safer than in C.</div>
+<div class="go-run" data-k="pointers"><div class="pl-h"><span>pointers.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Account struct {</span>
+<span class="ln">	Owner   string</span>
+<span class="ln">	Balance int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func addBonus(a Account) {</span>
+<span class="ln">	a.Balance += 100</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func addBonusPtr(a *Account) {</span>
+<span class="ln">	a.Balance += 100</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	x := 5</span>
+<span class="ln">	p := &amp;x</span>
+<span class="ln">	*p = 7</span>
+<span class="ln">	fmt.Println(x, p != nil)</span>
+<span class="ln"></span>
+<span class="ln">	acc := Account{Owner: &quot;Meera&quot;, Balance: 500}</span>
+<span class="ln">	addBonus(acc)</span>
+<span class="ln">	fmt.Println(acc.Balance)</span>
+<span class="ln">	addBonusPtr(&amp;acc)</span>
+<span class="ln">	fmt.Println(acc.Balance)</span>
+<span class="ln"></span>
+<span class="ln">	q := new(Account)</span>
+<span class="ln">	q.Owner = &quot;Kiran&quot;</span>
+<span class="ln">	fmt.Println(*q)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Gets a copy. The change is lost when it returns.</li><li><b>Line 14</b> Gets the address. a.Balance is short for (*a).Balance.</li><li><b>Line 20</b> &x is the address of x. p has type *int.</li><li><b>Line 21</b> *p = 7 writes through the pointer, so x becomes 7.</li><li><b>Line 25</b> The copy is changed, acc is not: still 500.</li><li><b>Line 27</b> Passing &acc lets the function change acc: 600.</li><li><b>Line 30</b> new(T) gives a pointer to a zero T.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>7 true
+500
+600
+{Kiran 0}</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;x&quot;,&quot;0&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;p&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;p&quot;,&quot;&amp;5&quot;,&quot;&quot;],[&quot;x&quot;,&quot;5&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner: Balance:0}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;addBonus&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;addBonus&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;a&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:7,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:500}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;addBonusPtr&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Owner:Meera Balance:500}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;addBonusPtr&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Owner:Meera Balance:600}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;q&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;q&quot;,&quot;&amp;{Owner: Balance:0}&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;q&quot;,&quot;&amp;{Owner:Kiran Balance:0}&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:25,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;q&quot;,&quot;&amp;{Owner:Kiran Balance:0}&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:25,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;acc&quot;,&quot;{Owner:Meera Balance:600}&quot;,&quot;&quot;],[&quot;p&quot;,&quot;&amp;7&quot;,&quot;&quot;],[&quot;q&quot;,&quot;&amp;{Owner:Kiran Balance:0}&quot;,&quot;&quot;],[&quot;x&quot;,&quot;7&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;7 true\n500\n600\n{Kiran 0}\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-structs/pointers.go" download>Download pointers.go</a><span>Run it with <code>go run pointers.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>&x</code></td><td>Address of x</td></tr><tr><td><code>*p</code></td><td>The value p points to</td></tr><tr><td><code>var p *int</code></td><td>A pointer, nil until set</td></tr><tr><td><code>new(T)</code></td><td>Pointer to a new zero T</td></tr><tr><td><code>new(42)</code>, <code>new(f())</code> (Go 1.26)</td><td>Pointer to a new variable holding that value</td></tr><tr><td><code>&Account{...}</code></td><td>Pointer to a new struct value</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Using a nil pointer, for example reading p.Balance when p is nil, panics with invalid memory address or nil pointer dereference. Check for nil where a pointer may be missing.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="methods" data-l="methods" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Methods: functions that belong to a type</h2>
+<div class="vt-talk" hidden>A method is a function attached to a type. You write the receiver in brackets before the name, and then call it with a dot, like acc dot Deposit. A value receiver gets a copy, so it can only read. A pointer receiver gets the address, so it can change the value. In the animation, switch between the two and watch who changes. Go is kind here: if acc is a variable, acc dot Deposit works for a pointer receiver too, because Go takes the address for you.</div>
+<div class="cvz" data-viz="goptr"></div>
+<div class="go-run" data-k="methods"><div class="pl-h"><span>methods.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Rect struct {</span>
+<span class="ln">	W, H float64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (r Rect) Area() float64 {</span>
+<span class="ln">	return r.W * r.H</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (r *Rect) Scale(k float64) {</span>
+<span class="ln">	r.W *= k</span>
+<span class="ln">	r.H *= k</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func NewSquare(side float64) *Rect {</span>
+<span class="ln">	return &amp;Rect{W: side, H: side}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := Rect{W: 3, H: 2}</span>
+<span class="ln">	fmt.Println(r.Area())</span>
+<span class="ln">	r.Scale(2)</span>
+<span class="ln">	fmt.Println(r, r.Area())</span>
+<span class="ln"></span>
+<span class="ln">	s := NewSquare(5)</span>
+<span class="ln">	s.Scale(0.5)</span>
+<span class="ln">	fmt.Println(s.Area())</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A value receiver: reads r, works on a copy.</li><li><b>Line 13</b> A pointer receiver: changes the Rect it is called on.</li><li><b>Line 18</b> A constructor is an ordinary function, by convention named NewSomething.</li><li><b>Line 25</b> r is a variable, so Go calls (&r).Scale(2) for you.</li><li><b>Line 29</b> s is already a *Rect.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>6
+{6 4} 24
+6.25</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:0 H:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:3 H:2}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:3 H:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:3 H:2}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:3 H:2}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:3 H:2}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;k&quot;,&quot;2&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:3 H:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;k&quot;,&quot;2&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:6 H:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;k&quot;,&quot;2&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:6 H:4}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:2,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewSquare&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;side&quot;,&quot;5&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{W:5 H:5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;k&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:5 H:5}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;k&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:2.5 H:5}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Scale&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;k&quot;,&quot;0.5&quot;,&quot;&quot;],[&quot;r&quot;,&quot;&amp;{W:2.5 H:2.5}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{W:2.5 H:2.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{W:2.5 H:2.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:2.5 H:2.5}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:11,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{W:2.5 H:2.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{W:2.5 H:2.5}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:16,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;r&quot;,&quot;{W:6 H:4}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;6\n{6 4} 24\n6.25\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-structs/methods.go" download>Download methods.go</a><span>Run it with <code>go run methods.go</code></span></div></div>
+<div class="vs"><div class="vs-h">Value receiver against pointer receiver</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Value (r Rect)</th><th>Pointer (r *Rect)</th></tr></thead><tbody><tr><td>Can change the struct</td><td>No, it gets a copy</td><td>Yes</td></tr><tr><td>Cost for a big struct</td><td>Copies it every call</td><td>Copies one address</td></tr><tr><td>Callable on a value in a map</td><td>Yes</td><td>No, map elements have no address</td></tr><tr><td>Typical use</td><td>Small, read only types like time.Time</td><td>Most structs with state</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> If any method needs a pointer receiver, use pointer receivers for all methods of that type.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="embed" data-l="embed" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Embedding: reuse by composition</h2>
+<div class="vt-talk" hidden>Go has no classes and no inheritance. Instead you build bigger types out of smaller ones. When you write a type name inside a struct without a field name, it is embedded. Its fields and methods are promoted, so you can use them as if they belonged to the outer struct. It is like a phone that has a camera inside: you say phone dot take photo, and the phone passes it on to the camera. You can still reach the inner value by its type name.</div>
+<div class="go-run" data-k="embed"><div class="pl-h"><span>embed.go</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Address struct {</span>
+<span class="ln">	City, Pin string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a Address) Label() string {</span>
+<span class="ln">	return a.City + &quot; &quot; + a.Pin</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Person struct {</span>
+<span class="ln">	Name string</span>
+<span class="ln">	Address</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Employee struct {</span>
+<span class="ln">	Person</span>
+<span class="ln">	Salary int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	e := Employee{</span>
+<span class="ln">		Person: Person{Name: &quot;Asha&quot;, Address: Address{City: &quot;Pune&quot;, Pin: &quot;411001&quot;}},</span>
+<span class="ln">		Salary: 50000,</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(e.Name, e.City)</span>
+<span class="ln">	fmt.Println(e.Label())</span>
+<span class="ln">	fmt.Println(e.Person.Address.Pin)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Address is embedded: no field name, just the type.</li><li><b>Line 19</b> Person is embedded in Employee, two levels deep.</li><li><b>Line 28</b> e.Name and e.City are promoted from the embedded structs.</li><li><b>Line 29</b> The Label method is promoted too.</li><li><b>Line 30</b> The full path still works.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Asha Pune
+Pune 411001
+411001</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name: Address:{City: Pin:}} Salary:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name: Address:{City: Pin:}} Salary:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name: Address:{City: Pin:}} Salary:0}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Label&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;a&quot;,&quot;{City:Pune Pin:411001}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:10,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:29,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:29,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;e&quot;,&quot;{Person:{Name:Asha Address:{City:Pune Pin:411001}} Salary:50000}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;Asha Pune\nPune 411001\n411001\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-structs/embed.go" download>Download embed.go</a><span>Run it with <code>go run embed.go</code></span></div></div>
+<details class="deep"><summary>Going deeper: embedding is not inheritance</summary><div class="deep-b"><p>An Employee is not a Person. You cannot pass an Employee where a Person is expected. When a promoted method runs, its receiver is the inner Address, not the Employee, so it cannot see Salary. What you do get is that Employee satisfies any interface that Address or Person satisfy through the promoted methods. That is composition, and Go prefers it.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tags" data-l="tags" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Struct tags and memory layout</h2>
+<div class="vt-talk" hidden>A struct field can carry a tag, a small string in back quotes after the type. Packages read tags to learn how to handle the field. The most common is json, which says what name the field should have in JSON, or whether to leave it out when empty. Another detail pros care about is field order. The computer lines up fields on their natural boundaries, so badly ordered fields waste padding bytes. unsafe dot Sizeof shows the real size.</div>
+<div class="go-run" data-k="tags"><div class="pl-h"><span>tags.go</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;unsafe&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Product struct {</span>
+<span class="ln">	ID    int     `json:&quot;id&quot;`</span>
+<span class="ln">	Name  string  `json:&quot;name&quot;`</span>
+<span class="ln">	Price float64 `json:&quot;price,omitempty&quot;`</span>
+<span class="ln">	stock int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Loose struct {</span>
+<span class="ln">	A bool</span>
+<span class="ln">	B int64</span>
+<span class="ln">	C bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Tight struct {</span>
+<span class="ln">	B int64</span>
+<span class="ln">	A bool</span>
+<span class="ln">	C bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b, _ := json.Marshal(Product{ID: 1, Name: &quot;Pen&quot;, stock: 9})</span>
+<span class="ln">	fmt.Println(string(b))</span>
+<span class="ln">	fmt.Println(unsafe.Sizeof(Loose{}), unsafe.Sizeof(Tight{}))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> The tag tells encoding/json to call this field id.</li><li><b>Line 12</b> omitempty: leave it out when it is zero.</li><li><b>Line 13</b> A small first letter: not exported, so JSON ignores it.</li><li><b>Line 16</b> bool, int64, bool: padding after each bool to line up the int64.</li><li><b>Line 22</b> Put the big field first and the bools share one 8 byte block.</li><li><b>Line 31</b> On 64 bit systems: 24 bytes against 16 bytes.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{&quot;id&quot;:1,&quot;name&quot;:&quot;Pen&quot;}
+24 16</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "unsafe" error: unable to find source related to: "unsafe". Either the GO). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-structs/tags.go" download>Download tags.go</a><span>Run it with <code>go run tags.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Define a struct, fill it, read its fields.</p></div><div class="ld-p" data-ld="college" hidden><p>Pointers, methods with value and pointer receivers, constructors, embedding.</p></div><div class="ld-p" data-ld="masters" hidden><p>Method sets, when to choose pointers, tags, avoiding nil pointer panics, struct comparison rules.</p></div><div class="ld-p" data-ld="research" hidden><p>Escape analysis (does a pointer push a value onto the heap), field ordering for size and cache lines, and designing zero values that are ready to use.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Model data with structs.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Add behaviour with methods.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design types that are cheap and safe.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: A small bank account</b></div><div class="go-task-t"><p>Give <code>Account</code> a pointer method <code>Withdraw(n int) bool</code> that only takes the money when the balance is enough, and returns whether it did. The program should print <code>true 30</code> then <code>false 30</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>true 30
+false 30</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Account struct {</span>
+<span class="ln">	Balance int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := &amp;Account{Balance: 100}</span>
+<span class="ln">	fmt.Println(false, a.Balance)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> A pointer receiver, an if for the check, and return true after subtracting.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Account struct {</span>
+<span class="ln">	Balance int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a *Account) Withdraw(n int) bool {</span>
+<span class="ln">	if n &gt; a.Balance {</span>
+<span class="ln">		return false</span>
+<span class="ln">	}</span>
+<span class="ln">	a.Balance -= n</span>
+<span class="ln">	return true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := &amp;Account{Balance: 100}</span>
+<span class="ln">	ok := a.Withdraw(70)</span>
+<span class="ln">	fmt.Println(ok, a.Balance)</span>
+<span class="ln">	ok = a.Withdraw(50)</span>
+<span class="ln">	fmt.Println(ok, a.Balance)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Structs</b> group named fields. Unset fields are zero. Use field names in literals.</li><li><b>Pointers</b>: &x gives the address, *p the value. Pass pointers to let functions change things. new(T), and new(expr) since Go 1.26.</li><li><b>Methods</b>: value receivers read a copy, pointer receivers change the original. Be consistent per type.</li><li><b>Embedding</b> promotes fields and methods. It is composition, not inheritance.</li><li><b>Tags</b> guide packages like encoding/json. Field order changes the size because of padding.</li></ol><p class="rc-next"><b>Next:</b> Data 2.2: interfaces.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-strings.html" data-topic="go-strings"><small>Previous topic</small><b>Strings and runes</b></a><a class="next" href="./go-interfaces.html" data-topic="go-interfaces"><small>Next topic</small><b>Interfaces</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-structs", "topic": "go-structs", "subject": "golang", "title": "Structs, pointers and methods", "codes": {}, "quiz": [{"lv": "e", "q": "What is the zero value of a struct?", "o": ["nil", "Every field set to its zero value", "An error", "Empty braces only"], "a": 1, "hint": "Field by field.", "why": "Each field gets its own zero value."}, {"lv": "e", "q": "What does &x give?", "o": ["The value of x", "The address of x", "A copy of x", "x doubled"], "a": 1, "hint": "Address of.", "why": "& takes the address."}, {"lv": "e", "q": "How does Go reuse code between types?", "o": ["Inheritance", "Embedding and interfaces", "Macros", "Templates"], "a": 1, "hint": "Composition.", "why": "Go has no classes or inheritance."}, {"lv": "e", "q": "Which receiver can change the struct?", "o": ["Value receiver", "Pointer receiver", "Both", "Neither"], "a": 1, "hint": "Needs the address.", "why": "A value receiver changes only a copy."}, {"lv": "m", "q": "acc is a variable and Deposit has a pointer receiver. Does acc.Deposit(5) work?", "o": ["No, write (&acc).Deposit", "Yes, Go takes the address automatically", "Only with new", "Only in Go 1.26"], "a": 1, "hint": "Addressable.", "why": "Go rewrites it to (&acc).Deposit(5)."}, {"lv": "m", "q": "What happens when you read p.Name and p is a nil *Person?", "o": ["Returns \"\"", "Panics: nil pointer dereference", "Compile error", "Returns nil"], "a": 1, "hint": "Nothing to follow.", "why": "Check for nil first."}, {"lv": "m", "q": "What does the json tag omitempty do?", "o": ["Hides the field always", "Leaves the field out when it has its zero value", "Makes it required", "Renames it to empty"], "a": 1, "hint": "Skip empty.", "why": "Zero values are not written."}, {"lv": "m", "q": "Employee embeds Person which has Name. How do you read the name?", "o": ["e.Person.Name only", "e.Name or e.Person.Name", "e->Name", "Name(e)"], "a": 1, "hint": "Promoted.", "why": "Embedded fields are promoted."}, {"lv": "h", "q": "What does new(42) do in Go 1.26 and newer?", "o": ["Compile error", "Returns a *int pointing to a new variable holding 42", "Allocates 42 bytes", "Makes a slice of 42"], "a": 1, "hint": "new(expr).", "why": "Go 1.26 lets new take an expression."}, {"lv": "h", "q": "Why is <code>struct{ A bool; B int64; C bool }<\/code> 24 bytes on 64 bit?", "o": ["Go wastes memory", "Padding aligns the int64 to 8 bytes", "bools are 8 bytes", "Tags add size"], "a": 1, "hint": "Alignment.", "why": "Reorder to B, A, C for 16 bytes."}, {"lv": "x", "q": "Interview: when do you choose a value receiver?", "o": ["Never", "Small types that should behave like values and are not changed, such as time.Time", "Always", "Only for interfaces"], "a": 1, "hint": "Value semantics.", "why": "Otherwise prefer pointer receivers."}], "calc": [{"lv": "e", "q": "Rect{W: 3, H: 2}.Area()?", "ans": "6", "hint": "W times H.", "steps": ["W = 3.", "H = 2.", "<span class=\"eq\">3 &times; 2 = 6<\/span>"]}, {"lv": "e", "q": "Rect 3 by 2 after Scale(2). Area?", "ans": "24", "hint": "Both sides double.", "steps": ["W = 6, H = 4.", "Area = 6 &times; 4.", "<span class=\"eq\">24<\/span>"]}, {"lv": "m", "q": "NewSquare(5) then Scale(0.5). Area?", "ans": "6.25", "hint": "Side 2.5.", "steps": ["5 &times; 0.5 = 2.5.", "2.5 &times; 2.5.", "<span class=\"eq\">6.25<\/span>"]}, {"lv": "m", "q": "Balance 500, then addBonus (value) and addBonusPtr (pointer), each +100. Final?", "ans": "600", "hint": "Only the pointer one counts.", "steps": ["addBonus changes a copy.", "addBonusPtr adds 100.", "<span class=\"eq\">500 + 100 = 600<\/span>"]}, {"lv": "h", "q": "Size of <code>struct{ A bool; B int64; C bool }<\/code> on 64 bit?", "ans": "24", "hint": "Pad to 8.", "steps": ["A: 1 byte plus 7 padding.", "B: 8 bytes.", "C: 1 byte plus 7 padding.", "<span class=\"eq\">8 + 8 + 8 = 24<\/span>"]}, {"lv": "h", "q": "Size after reordering to B int64, A bool, C bool?", "ans": "16", "hint": "The bools share a block.", "steps": ["B: 8 bytes.", "A and C: 2 bytes.", "Pad the end to a multiple of 8.", "<span class=\"eq\">8 + 8 = 16<\/span>"]}], "assign": [], "must": [["Structs", "type T struct { Name string }. Literals with field names. Zero value ready to use. Comparable if all fields are."], ["Pointers", "&x and *p. Pass a pointer to let a function change your value. new(T), new(expr) in Go 1.26. Watch for nil."], ["Methods", "func (r T) for read only copies, func (r *T) to change. One style per type. NewT constructors."], ["Embedding", "Fields and methods are promoted. It is composition, not inheritance."], ["Tags and layout", "json:\"name,omitempty\". Unexported fields are skipped. Order fields big to small to save padding."]], "summary": "<p>Structs hold your data, pointers let functions change it, methods add behaviour, and embedding builds bigger types without inheritance.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

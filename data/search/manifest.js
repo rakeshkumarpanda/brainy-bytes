@@ -12,6 +12,7 @@ window.LH_SEARCH_MANIFEST = {
  "ethical-hacking": "80148add7e",
  "genai": "0a51cf18b2",
  "git": "a0a405282f",
+ "golang": "b40b745053",
  "java": "4bcd2c3647",
  "javascript": "fd883ba108",
  "k6": "f4c6f72056",

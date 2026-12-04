@@ -32,9 +32,9 @@
     javascript: 'js', playwright: 'ts',
     python: 'python', 'machine-learning': 'python', 'deep-learning': 'python', mlops: 'python', ai: 'python', nlp: 'python',
     'computer-vision': 'python', 'ml-maths': 'python', 'neural-networks': 'python', 'data-science': 'python',
-    cuda: 'cpp'
+    cuda: 'cpp', golang: 'go'
   };
-  const LANG_NAME = { java: 'Java', python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript', ts: 'TypeScript', cs: 'C#' };
+  const LANG_NAME = { java: 'Java', python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript', ts: 'TypeScript', cs: 'C#', go: 'Go' };
   const folderOf = href => { const m = /\/content\/([^/]+)\//.exec(new URL(href, location.href).pathname); return m ? m[1] : ''; };
 
   const path = location.pathname;
@@ -52,6 +52,7 @@
 
   /* ---------- guessing the language of a code example ---------- */
   function guessLang(t, def) {
+    if (/^\s*package\s+main\s*$/m.test(t) || /^\s*func\s+\w+\s*\(.*\)\s*\{/m.test(t) && /\bfmt\.\w+\(|:=/.test(t)) return 'go';
     if (/^\s*#include\s*[<"]/m.test(t)) return /\b(std::|cout|cin|namespace|template\s*<|vector\s*<|class\s+\w+)/.test(t) ? 'cpp' : 'c';
     if (/\busing\s+System\s*;|\bConsole\.(Write|Read)|\bstatic\s+void\s+Main\s*\(/.test(t)) return 'cs';
     if (/\bSystem\.(out|err)\.|\bpublic\s+static\s+void\s+main\s*\(|^\s*import\s+java\.|^\s*package\s+[\w.]+\s*;/m.test(t)) return 'java';
@@ -68,7 +69,8 @@
     java: /\b(org\.openqa|com\.microsoft\.playwright|org\.testng|io\.restassured|org\.junit|org\.springframework|javax\.servlet|jakarta\.|@Test\b|@BeforeMethod|@DataProvider|WebDriver\b|\bdriver\.|\bnew\s+Actions\s*\()/,
     python: /^\s*(import|from)\s+(selenium|playwright|pytest|torch|tensorflow|keras|transformers|cupy|pycuda|numba|flask|django|fastapi|requests|boto3|mlflow|airflow|kafka|psycopg2|pymysql|cv2\.cuda)\b|@pytest\b|\bpage\.goto\(|\bdriver\./m,
     js: /\brequire\(\s*['"](selenium-webdriver|playwright|@playwright\/test|express|fs|http|axios)['"]|from\s+['"](@playwright\/test|playwright|selenium-webdriver|express|axios|node:\w+|fs|react)['"]|\bdocument\.|\bwindow\.|\bfetch\s*\(|\bpage\./,
-    ts: null, c: /__global__|__device__|__shared__|__syncthreads|threadIdx|blockIdx|atomicAdd|<<<|cuda\w*\(|#include\s*<(pthread|unistd|sys\/|windows)/, cpp: null, cs: /\busing\s+(OpenQA|Microsoft\.Playwright|NUnit|Xunit)/
+    ts: null, c: /__global__|__device__|__shared__|__syncthreads|threadIdx|blockIdx|atomicAdd|<<<|cuda\w*\(|#include\s*<(pthread|unistd|sys\/|windows)/, cpp: null, cs: /\busing\s+(OpenQA|Microsoft\.Playwright|NUnit|Xunit)/,
+    go: /"(net\/http|net|os\/exec|os\/signal|database\/sql|testing|plugin|unsafe|syscall|embed|log\/slog|iter|github\.com\/[^"]+|golang\.org\/[^"]+)"|\brange\s+\w+\.(All|Seq|Keys|Values)\b|\bfor\s+\w+(,\s*\w+)?\s*:=\s*range\s+\w+\s*\{\s*$\n?(?![\s\S])|\bt\s+\*testing\.[TB]/
   };
   CANNOT.ts = CANNOT.js; CANNOT.cpp = CANNOT.c;
   /* does it look like code at all (not a command line, an output, a file tree or XML) */

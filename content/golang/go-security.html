@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Go programming · Go Programming</title>
+<meta name="description" content="Go security best practices, crypto/rand rand.Text, HMAC hmac.Equal, subtle.ConstantTimeCompare timing attack, bcrypt password hashing salt cost, html/template XSS, os.Root path traversal Go 1.24, os/exec, go.sum, govulncheck, gosec, TLS post quantum">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 2: Writing great Go</span><span>›</span><span>Security</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Expert</div>
+    <h1>Secure Go programming</h1>
+    <p class="lead">Defend your Go programs: secure random tokens, HMAC signatures and constant time checks, bcrypt password storage, html/template and os.Root against injection and path traversal, and dependency scanning with govulncheck.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-security" data-topic="cheatsheet" data-h="go-security">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Go and security</span></a></li><li><a href="#secrets" data-l="secrets"><span class="n">2</span><span class="t">Random tokens, HMAC and constant time compares</span></a></li><li><a href="#passwords" data-l="passwords"><span class="n">3</span><span class="t">Storing passwords</span></a></li><li><a href="#web" data-l="web"><span class="n">4</span><span class="t">Safe web pages and safe files</span></a></li><li><a href="#supply" data-l="supply"><span class="n">5</span><span class="t">Dependencies, TLS and a checklist</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Go and security</h2>
+<div class="vt-talk" hidden>Go removes whole families of bugs by design. Memory is managed, array access is bounds checked, and strings cannot overflow a buffer, which are the mistakes behind many famous attacks on C programs. But a safe language does not make a safe app. You still have to protect passwords, compare secrets carefully, escape user text in web pages, use placeholders in SQL, limit file paths, and keep dependencies patched. This chapter is about defending your own programs.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Risk</th><th>Go defence</th></tr></thead><tbody><tr><td>Buffer overflows</td><td>Bounds checks and managed memory by the language</td></tr><tr><td>SQL injection</td><td>Placeholders in database/sql</td></tr><tr><td>Cross site scripting</td><td><code>html/template</code> escapes by context</td></tr><tr><td>Weak randomness</td><td><code>crypto/rand</code>, never <code>math/rand</code> for secrets</td></tr><tr><td>Leaked passwords</td><td>bcrypt or argon2 hashing, never plain or fast hashes</td></tr><tr><td>Timing attacks</td><td><code>crypto/subtle.ConstantTimeCompare</code>, <code>hmac.Equal</code></td></tr><tr><td>Path traversal</td><td><code>os.Root</code> (Go 1.24) keeps file access inside one folder</td></tr><tr><td>Command injection</td><td><code>os/exec</code> runs programs without a shell</td></tr><tr><td>Vulnerable dependencies</td><td><code>govulncheck</code> in CI</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="secrets" data-l="secrets" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Random tokens, HMAC and constant time compares</h2>
+<div class="vt-talk" hidden>A password reset link needs a token nobody can guess, so it must come from crypto slash rand, which reads secure randomness from the operating system. math slash rand is for games and simulations only. When you check a token or a signature, do not use double equals: it stops at the first different byte, and a patient attacker can measure that time to guess the secret byte by byte. The animation shows the leak and the fix.</div>
+<div class="cvz" data-viz="gotiming"></div>
+<div class="go-run" data-k="hmac"><div class="pl-h"><span>Signing data and checking it safely</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;crypto/hmac&quot;</span>
+<span class="ln">	&quot;crypto/rand&quot;</span>
+<span class="ln">	&quot;crypto/sha256&quot;</span>
+<span class="ln">	&quot;crypto/subtle&quot;</span>
+<span class="ln">	&quot;encoding/hex&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func sign(key []byte, msg string) string {</span>
+<span class="ln">	m := hmac.New(sha256.New, key)</span>
+<span class="ln">	m.Write([]byte(msg))</span>
+<span class="ln">	return hex.EncodeToString(m.Sum(nil))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	key := []byte(&quot;server-side-secret-key&quot;)</span>
+<span class="ln">	sig := sign(key, &quot;user=42&amp;role=reader&quot;)</span>
+<span class="ln">	fmt.Println(&quot;signature:&quot;, sig[:16], &quot;...&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	ok := hmac.Equal([]byte(sig), []byte(sign(key, &quot;user=42&amp;role=reader&quot;)))</span>
+<span class="ln">	forged := hmac.Equal([]byte(sig), []byte(sign(key, &quot;user=42&amp;role=admin&quot;)))</span>
+<span class="ln">	fmt.Println(&quot;genuine:&quot;, ok, &quot;forged:&quot;, forged)</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(subtle.ConstantTimeCompare([]byte(&quot;k3y9&quot;), []byte(&quot;k3y9&quot;)))</span>
+<span class="ln"></span>
+<span class="ln">	token := rand.Text()</span>
+<span class="ln">	fmt.Println(&quot;token length:&quot;, len(token))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> HMAC signs a message with a secret key.</li><li><b>Line 19</b> The key stays on the server.</li><li><b>Line 20</b> Sign the cookie or URL data.</li><li><b>Line 23</b> Compare in constant time.</li><li><b>Line 24</b> Changing the role breaks the signature.</li><li><b>Line 27</b> ConstantTimeCompare returns 1 for equal.</li><li><b>Line 29</b> Go 1.24: rand.Text gives a secure random token.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>signature: a375e14dfd22ab9f ...
+genuine: true forged: false
+1
+token length: 26</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;key&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=reader\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;false&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=admin\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=admin\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;sign&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;m&quot;,&quot;&amp;{opad:[47 57 46 42 57 46 113 47 53 56 57 113 47 57 63 46 57 40 113 55 57 37 92 92 92 92...&quot;,&quot;&quot;],[&quot;msg&quot;,&quot;\&quot;user=42&amp;role=admin\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:32,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:60,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:60,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:62,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:62,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;],[&quot;token&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:62,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;],[&quot;token&quot;,&quot;\&quot;DHNFKAT75A6MS2Y4OGLAD2JWRG\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:79,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;forged&quot;,&quot;false&quot;,&quot;&quot;],[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;],[&quot;ok&quot;,&quot;true&quot;,&quot;&quot;],[&quot;sig&quot;,&quot;\&quot;a375e14dfd22ab9f1bc04923e83c8542ce8d0f149586eb6d2eab43b38540caaf\&quot;&quot;,&quot;&quot;],[&quot;token&quot;,&quot;\&quot;DHNFKAT75A6MS2Y4OGLAD2JWRG\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:79,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:79,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;key&quot;,&quot;[115 101 114 118 101 114 45 115 105 100 101 45 115 101 99 114 101 116 45 107 101 121]&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;signature: a375e14dfd22ab9f ...\ngenuine: true forged: false\n1\ntoken length: 26\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-security/hmac.go" download>Download hmac.go</a><span>Run it with <code>go run hmac.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="passwords" data-l="passwords" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Storing passwords</h2>
+<div class="vt-talk" hidden>Never store passwords as plain text, and never with a fast hash like SHA 256. If the database leaks, attackers can try billions of fast hashes per second. Password hashing functions like bcrypt are slow on purpose and add a random salt, so two users with the same password get different hashes. The cost value sets how slow it is, and you can raise it as computers get faster.</div>
+<div class="go-run go-proj" data-k="bcrypt"><div class="pl-h"><span>bcrypt hashes and checks passwords (real run)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/auth</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require golang.org/x/crypto v0.59.0</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;golang.org/x/crypto/bcrypt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	pw := []byte(&quot;correct horse battery staple&quot;)</span>
+<span class="ln">	h1, _ := bcrypt.GenerateFromPassword(pw, bcrypt.DefaultCost)</span>
+<span class="ln">	h2, _ := bcrypt.GenerateFromPassword(pw, bcrypt.DefaultCost)</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(&quot;starts with:&quot;, string(h1[:7]), &quot;length:&quot;, len(h1))</span>
+<span class="ln">	fmt.Println(&quot;same password, different hashes:&quot;, string(h1) != string(h2))</span>
+<span class="ln">	fmt.Println(&quot;right password:&quot;, bcrypt.CompareHashAndPassword(h1, pw) == nil)</span>
+<span class="ln">	err := bcrypt.CompareHashAndPassword(h1, []byte(&quot;wrong&quot;))</span>
+<span class="ln">	fmt.Println(&quot;wrong password:&quot;, strings.Contains(err.Error(), &quot;not the hash&quot;))</span>
+<span class="ln">	fmt.Println(&quot;default cost:&quot;, bcrypt.DefaultCost)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> Hash with a random salt and a cost factor.</li><li><b>Line 15</b> The hash records the algorithm and cost: $2a$10$.</li><li><b>Line 16</b> Salts make every hash different.</li><li><b>Line 17</b> Compare checks a login attempt.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+starts with: $2a$10$ length: 60
+same password, different hashes: true
+right password: true
+wrong password: true
+default cost: 10</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="web" data-l="web" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Safe web pages and safe files</h2>
+<div class="vt-talk" hidden>If a user writes a comment containing a script tag and your page shows it as is, the script runs in every visitor browser. That is cross site scripting. Go html slash template understands HTML and escapes data based on where it appears, inside text, an attribute or a URL, so the script is shown as harmless text. For files, a name like dot dot slash dot dot slash etc slash passwd can climb out of your upload folder. os dot Root, added in Go 1.24, opens files only inside one folder and refuses any path that escapes it.</div>
+<div class="go-run" data-k="xss"><div class="pl-h"><span>text/template versus html/template</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;html/template&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	tt &quot;text/template&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	comment := `&lt;script&gt;alert(&quot;hacked&quot;)&lt;/script&gt;`</span>
+<span class="ln">	page := `&lt;p&gt;{{.}}&lt;/p&gt;` + &quot;\n&quot;</span>
+<span class="ln"></span>
+<span class="ln">	unsafe := tt.Must(tt.New(&quot;t&quot;).Parse(page))</span>
+<span class="ln">	unsafe.Execute(os.Stdout, comment)</span>
+<span class="ln"></span>
+<span class="ln">	safe := template.Must(template.New(&quot;h&quot;).Parse(page))</span>
+<span class="ln">	safe.Execute(os.Stdout, comment)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Text a visitor typed into a comment box.</li><li><b>Line 13</b> text/template does not know about HTML.</li><li><b>Line 14</b> So the script would run in the browser.</li><li><b>Line 16</b> html/template escapes by context.</li><li><b>Line 17</b> The same text is now shown, not run.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>&lt;p&gt;&lt;script&gt;alert(&quot;hacked&quot;)&lt;/script&gt;&lt;/p&gt;
+&lt;p&gt;&amp;lt;script&amp;gt;alert(&amp;#34;hacked&amp;#34;)&amp;lt;/script&amp;gt;&lt;/p&gt;</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "html/template" error: unable to find source related to: "html/template".). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-security/xss.go" download>Download xss.go</a><span>Run it with <code>go run xss.go</code></span></div></div>
+<div class="go-run" data-k="root"><div class="pl-h"><span>os.Root stops path traversal</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;path/filepath&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	dir, _ := os.MkdirTemp(&quot;&quot;, &quot;uploads&quot;)</span>
+<span class="ln">	defer os.RemoveAll(dir)</span>
+<span class="ln">	os.WriteFile(filepath.Join(dir, &quot;cat.png&quot;), []byte(&quot;image&quot;), 0o644)</span>
+<span class="ln"></span>
+<span class="ln">	root, err := os.OpenRoot(dir)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		fmt.Println(err)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	defer root.Close()</span>
+<span class="ln"></span>
+<span class="ln">	for _, name := range []string{&quot;cat.png&quot;, &quot;../../etc/passwd&quot;, &quot;/etc/passwd&quot;} {</span>
+<span class="ln">		f, err := root.Open(name)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			fmt.Printf(&quot;%-18s refused: %v\n&quot;, name, err)</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		f.Close()</span>
+<span class="ln">		fmt.Printf(&quot;%-18s opened\n&quot;, name)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> Go 1.24: every file operation stays inside dir.</li><li><b>Line 21</b> Names come from users, so treat them as hostile.</li><li><b>Line 22</b> Paths that climb out or are absolute are refused.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>cat.png            opened
+../../etc/passwd   refused: openat ../../etc/passwd: path escapes from parent
+/etc/passwd        refused: openat /etc/passwd: path escapes from parent</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (package os "os" has no symbol OpenRoot). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-security/root.go" download>Download root.go</a><span>Run it with <code>go run root.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="supply" data-l="supply" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Dependencies, TLS and a checklist</h2>
+<div class="vt-talk" hidden>Most code in a program comes from modules you import, so their bugs are your bugs. go dot sum pins the exact content of every module and the checksum database at sum dot golang dot org makes sure everyone gets the same code. govulncheck tells you when a function you call has a known vulnerability. crypto slash tls has safe defaults, and since Go 1.24 it uses a post quantum hybrid key exchange by default, so recorded traffic stays protected even against future quantum computers.</div>
+<div class="walk"><div class="walk-h"><span>A Go security checklist</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Run govulncheck ./... in CI and update modules quickly.</li><li>Run gosec or golangci-lint with security linters.</li><li>Use placeholders for SQL and html/template for HTML.</li><li>Hash passwords with bcrypt or argon2.</li><li>Use crypto/rand for tokens and ConstantTimeCompare or hmac.Equal for checks.</li><li>Use os.Root or careful path checks for user file names.</li><li>Set HTTP server timeouts and body size limits.</li><li>Keep secrets in environment variables or a secret manager, never in Git.</li><li>Fuzz parsers and run tests with -race.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>Checking dependencies</span><small>shell</small></div><pre class="pl-b">$ go install golang.org/x/vuln/cmd/govulncheck@latest
+$ govulncheck ./...
+$ go list -m all            # every module in the build
+$ go mod verify             # check modules match go.sum</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know the common risks: injection, XSS, weak passwords, leaked secrets.</p></div><div class="ld-p" data-ld="college" hidden><p>Use placeholders, html/template, bcrypt, crypto/rand and timeouts by habit.</p></div><div class="ld-p" data-ld="masters" hidden><p>HMAC signing, constant time checks, os.Root, govulncheck and gosec in CI.</p></div><div class="ld-p" data-ld="research" hidden><p>Threat modelling, TLS and mTLS setups, FIPS 140-3 mode, secure release pipelines with signed builds.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Avoid the classic bugs.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Defend by habit.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design secure systems.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Use a constant time check</b></div><div class="go-task-t"><p>Change <code>check</code> to use <code>subtle.ConstantTimeCompare</code>. It must print <code>true false</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>true false</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;crypto/subtle&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func check(got, want string) bool {</span>
+<span class="ln">	_ = subtle.ConstantTimeCompare</span>
+<span class="ln">	return false</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(check(&quot;s3cret&quot;, &quot;s3cret&quot;), check(&quot;guess&quot;, &quot;s3cret&quot;))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Convert both to []byte and compare the result with 1.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;crypto/subtle&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func check(got, want string) bool {</span>
+<span class="ln">	return subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(check(&quot;s3cret&quot;, &quot;s3cret&quot;), check(&quot;guess&quot;, &quot;s3cret&quot;))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Go</b> removes memory bugs, but app level security is still your job.</li><li><b>Secrets</b>: crypto/rand (rand.Text), HMAC signing, hmac.Equal and ConstantTimeCompare.</li><li><b>Passwords</b>: bcrypt or argon2 with salts and a cost, never plain or SHA hashes.</li><li><b>Web and files</b>: html/template escapes, placeholders for SQL, os.Root against path traversal.</li><li><b>Supply chain</b>: go.sum, govulncheck, gosec, quick updates. TLS defaults include post quantum keys.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 3.1: interviews and careers.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-design.html" data-topic="go-design"><small>Previous topic</small><b>Idiomatic design</b></a><a class="next" href="./go-careers.html" data-topic="go-careers"><small>Next topic</small><b>Careers</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-security", "topic": "go-security", "subject": "golang", "title": "Secure Go programming", "codes": {}, "quiz": [{"lv": "e", "q": "Which package makes secure random tokens?", "o": ["math/rand", "crypto/rand", "time", "os"], "a": 1, "hint": "crypto/rand.", "why": "math/rand is predictable."}, {"lv": "e", "q": "Which template escapes HTML safely?", "o": ["text/template", "html/template", "fmt", "strings"], "a": 1, "hint": "html/template.", "why": "Escapes by context."}, {"lv": "e", "q": "How should passwords be stored?", "o": ["Plain text", "bcrypt or argon2 hashes", "SHA-256", "Base64"], "a": 1, "hint": "Slow hashes with salt.", "why": "Never reversible."}, {"lv": "e", "q": "Which tool reports vulnerable dependencies you call?", "o": ["gofmt", "govulncheck", "pprof", "dlv"], "a": 1, "hint": "govulncheck.", "why": "golang.org/x/vuln."}, {"lv": "m", "q": "Why not compare tokens with ==?", "o": ["Slow", "It can leak timing information", "It fails on Unicode", "It panics"], "a": 1, "hint": "Timing.", "why": "Use hmac.Equal or ConstantTimeCompare."}, {"lv": "m", "q": "What does a salt do?", "o": ["Speeds hashing", "Makes the same password hash differently for each user", "Encrypts", "Compresses"], "a": 1, "hint": "Uniqueness.", "why": "Stops precomputed tables."}, {"lv": "m", "q": "Which Go 1.24 feature blocks ../ escapes?", "o": ["filepath.Clean", "os.Root", "io/fs", "os.Chdir"], "a": 1, "hint": "os.Root.", "why": "Directory limited access."}, {"lv": "m", "q": "Does os/exec.Command run through a shell?", "o": ["Yes", "No, it starts the program directly", "Only on Linux", "Only with sudo"], "a": 1, "hint": "No shell.", "why": "So <code>;<\/code> and <code>|<\/code> are just text."}, {"lv": "h", "q": "What does go.sum protect against?", "o": ["Slow builds", "Silently changed module contents", "Typos", "Races"], "a": 1, "hint": "Integrity.", "why": "Plus the checksum database."}, {"lv": "h", "q": "Which TLS key exchange did Go 1.24 enable by default?", "o": ["RSA only", "X25519MLKEM768, a post quantum hybrid", "DES", "None"], "a": 1, "hint": "Post quantum.", "why": "Go 1.26 added more hybrids."}, {"lv": "x", "q": "Interview: how would you design a password reset token?", "o": ["math/rand number", "crypto/rand token, store only its hash with an expiry, compare in constant time, single use", "User ID in the URL", "Email the password"], "a": 1, "hint": "Layers.", "why": "Short lived and single use."}], "calc": [{"lv": "e", "q": "The timing demo: secret k3y9, guess k3a0. Steps for the early exit compare?", "ans": "3", "hint": "Stops at the first difference.", "steps": ["k matches, 3 matches.", "Byte 2 differs.", "<span class=\"eq\">3 steps<\/span>"]}, {"lv": "e", "q": "Same guess with ConstantTimeCompare. Steps?", "ans": "4", "hint": "Always the full length.", "steps": ["Every byte checked.", "Length 4.", "<span class=\"eq\">4 steps<\/span>"]}, {"lv": "m", "q": "A 4 character secret from 36 letters and digits. Guesses for brute force?", "ans": "1679616", "hint": "36^4.", "steps": ["36 &times; 36 = 1296.", "1296 &times; 1296.", "<span class=\"eq\">1,679,616<\/span>"]}, {"lv": "m", "q": "With a timing leak, an attacker guesses one byte at a time: at most 36 tries per byte. Tries for 4 bytes?", "ans": "144", "hint": "36 &times; 4.", "steps": ["Each byte found separately.", "4 &times; 36.", "<span class=\"eq\">144 instead of 1,679,616<\/span>"]}, {"lv": "h", "q": "bcrypt cost 10 means 2^10 rounds. Cost 12 is how many times slower?", "ans": "4", "hint": "2^12 / 2^10.", "steps": ["Each +1 doubles the work.", "2 &times; 2.", "<span class=\"eq\">4&times;<\/span>"]}, {"lv": "h", "q": "rand.Text returns 26 base32 characters, 5 bits each. Bits of randomness?", "ans": "130", "hint": "26 &times; 5.", "steps": ["Base32 holds 5 bits per character.", "26 &times; 5.", "<span class=\"eq\">130 bits<\/span>"]}], "assign": [], "must": [["Randomness", "crypto/rand for anything secret. rand.Text() (Go 1.24) for tokens. Never math/rand for secrets."], ["Comparing", "hmac.Equal and subtle.ConstantTimeCompare(a, b) == 1 for tokens and signatures."], ["Passwords", "bcrypt.GenerateFromPassword and CompareHashAndPassword (or argon2). Salts and cost built in."], ["Input", "SQL placeholders, html/template, os.Root for user paths, os/exec without a shell, body size limits."], ["Supply chain", "go.sum, go mod verify, govulncheck ./..., gosec. Secrets in env or a secret manager."]], "summary": "<p>Use crypto/rand, compare in constant time, hash passwords slowly, escape and confine user input, and scan dependencies.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

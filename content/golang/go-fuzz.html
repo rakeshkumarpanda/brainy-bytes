@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzing: let Go find the bugs · Go Programming</title>
+<meta name="description" content="Go native fuzzing since Go 1.18, FuzzXxx testing.F, f.Add seed corpus, f.Fuzz target, go test -fuzz -fuzztime, testdata/fuzz, properties round trip, Reverse UTF-8 runes example from the official tutorial">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=std">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=std" target="_top">Go Programming</a><span>›</span><span>Standard library and tools</span><span>›</span><span>Step 2: Testing</span><span>›</span><span>Fuzzing</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Intermediate</div>
+    <h1>Fuzzing: let Go find the bugs</h1>
+    <p class="lead">Write fuzz tests with testing.F, give seeds, state properties that must always hold, and watch go test -fuzz find a real UTF-8 bug that hand written tests missed.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-fuzz" data-topic="cheatsheet" data-h="go-fuzz">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">What fuzzing is</span></a></li><li><a href="#find" data-l="find"><span class="n">2</span><span class="t">Fuzzing finds a real bug</span></a></li><li><a href="#fix" data-l="fix"><span class="n">3</span><span class="t">Fixing the bug and fuzzing again</span></a></li><li><a href="#more" data-l="more"><span class="n">4</span><span class="t">Types, limits and where fuzzing shines</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What fuzzing is</h2>
+<div class="vt-talk" hidden>When you test by hand, you only try the inputs you can think of. Real users and attackers send things you never imagined: emojis, empty text, giant numbers, broken bytes. Fuzzing lets the computer invent inputs for you, millions of them, and it watches which ones reach new parts of your code so it can explore smarter. It is like a toddler pressing every button on a TV remote in every order: they will find the combination that crashes it. Go has had fuzzing built into go test since Go 1.18.</div>
+<div class="cvz" data-viz="gofuzz"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it does</th></tr></thead><tbody><tr><td><code>func FuzzXxx(f *testing.F)</code></td><td>A fuzz test, in a _test.go file</td></tr><tr><td><code>f.Add(...)</code></td><td>Seed inputs: good starting examples</td></tr><tr><td><code>f.Fuzz(func(t *testing.T, ...))</code></td><td>The target, called with each generated input</td></tr><tr><td><code>go test</code></td><td>Runs only the seeds, like a normal test</td></tr><tr><td><code>go test -fuzz=FuzzXxx</code></td><td>Generates new inputs until it fails or you stop it</td></tr><tr><td><code>testdata/fuzz/FuzzXxx/</code></td><td>Where a failing input is saved, so it becomes a regression test</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="find" data-l="find" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Fuzzing finds a real bug</h2>
+<div class="vt-talk" hidden>Here is the example from the official Go tutorial. Reverse flips a string by flipping its bytes. With plain English words it works, so a normal test passes. But some characters, like the Hindi letter or an emoji, take more than one byte in UTF 8. Flipping the bytes scrambles them into invalid text. We do not tell the fuzzer about this. We only state two properties that must always be true: reversing twice gives back the original, and valid text stays valid. The fuzzer then hunts for an input that breaks a property.</div>
+<div class="go-run go-proj" data-k="seeds"><div class="pl-h"><span>Step 1: plain go test runs only the seeds, and passes</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+reverse.go
+reverse_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/text</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>reverse.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">func Reverse(s string) string {</span>
+<span class="ln">	b := []byte(s)</span>
+<span class="ln">	for i, j := 0, len(b)-1; i &lt; j; i, j = i+1, j-1 {</span>
+<span class="ln">		b[i], b[j] = b[j], b[i]</span>
+<span class="ln">	}</span>
+<span class="ln">	return string(b)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 4</b> Works on bytes. This is the hidden bug.</li></ol></div><div class="go-mf"><div class="pl-h"><span>reverse_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func FuzzReverse(f *testing.F) {</span>
+<span class="ln">	for _, seed := range []string{&quot;Hello&quot;, &quot; &quot;, &quot;!12345&quot;} {</span>
+<span class="ln">		f.Add(seed)</span>
+<span class="ln">	}</span>
+<span class="ln">	f.Fuzz(func(t *testing.T, orig string) {</span>
+<span class="ln">		rev := Reverse(orig)</span>
+<span class="ln">		back := Reverse(rev)</span>
+<span class="ln">		if orig != back {</span>
+<span class="ln">			t.Errorf(&quot;before: %q, after: %q&quot;, orig, back)</span>
+<span class="ln">		}</span>
+<span class="ln">		if utf8.ValidString(orig) &amp;&amp; !utf8.ValidString(rev) {</span>
+<span class="ln">			t.Errorf(&quot;Reverse produced invalid UTF-8 %q&quot;, rev)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A fuzz test starts with Fuzz and takes *testing.F.</li><li><b>Line 11</b> Seeds: normal starting inputs.</li><li><b>Line 13</b> The target gets one generated string each call.</li><li><b>Line 16</b> Property 1: reversing twice gives the original.</li><li><b>Line 19</b> Property 2: valid UTF-8 must stay valid.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -v .
+=== RUN   FuzzReverse
+=== RUN   FuzzReverse/seed#0
+=== RUN   FuzzReverse/seed#1
+=== RUN   FuzzReverse/seed#2
+--- PASS: FuzzReverse (0.00s)
+    --- PASS: FuzzReverse/seed#0 (0.00s)
+    --- PASS: FuzzReverse/seed#1 (0.00s)
+    --- PASS: FuzzReverse/seed#2 (0.00s)
+PASS
+ok  	example.com/text	0.003s</pre></div></div>
+<div class="go-run go-proj" data-k="fuzzrun"><div class="pl-h"><span>Step 2: go test -fuzz generates inputs and finds a failure</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+reverse.go
+reverse_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/text</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>reverse.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">func Reverse(s string) string {</span>
+<span class="ln">	b := []byte(s)</span>
+<span class="ln">	for i, j := 0, len(b)-1; i &lt; j; i, j = i+1, j-1 {</span>
+<span class="ln">		b[i], b[j] = b[j], b[i]</span>
+<span class="ln">	}</span>
+<span class="ln">	return string(b)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>reverse_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func FuzzReverse(f *testing.F) {</span>
+<span class="ln">	for _, seed := range []string{&quot;Hello&quot;, &quot; &quot;, &quot;!12345&quot;} {</span>
+<span class="ln">		f.Add(seed)</span>
+<span class="ln">	}</span>
+<span class="ln">	f.Fuzz(func(t *testing.T, orig string) {</span>
+<span class="ln">		rev := Reverse(orig)</span>
+<span class="ln">		back := Reverse(rev)</span>
+<span class="ln">		if orig != back {</span>
+<span class="ln">			t.Errorf(&quot;before: %q, after: %q&quot;, orig, back)</span>
+<span class="ln">		}</span>
+<span class="ln">		if utf8.ValidString(orig) &amp;&amp; !utf8.ValidString(rev) {</span>
+<span class="ln">			t.Errorf(&quot;Reverse produced invalid UTF-8 %q&quot;, rev)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -fuzz=FuzzReverse -fuzztime=30s .
+fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed, now fuzzing with 4 workers
+fuzz: minimizing 43-byte failing input file
+fuzz: elapsed: 0s, minimizing
+--- FAIL: FuzzReverse (0.04s)
+    --- FAIL: FuzzReverse (0.00s)
+        reverse_test.go:19: Reverse produced invalid UTF-8 &quot;\xaa\xd7&quot;
+    
+    Failing input written to testdata/fuzz/FuzzReverse/e88481cca056c4be
+    To re-run:
+    go test -run=FuzzReverse/e88481cca056c4be
+FAIL
+exit status 1
+FAIL	example.com/text	0.037s</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>The failing input is written under <code>testdata/fuzz/FuzzReverse/</code>. Commit that file: from then on, plain <code>go test</code> replays it every time, so the bug can never come back silently.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fix" data-l="fix" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Fixing the bug and fuzzing again</h2>
+<div class="vt-talk" hidden>The fix is to reverse runes, which are whole characters, instead of bytes. One more surprise remains: if the input is not valid UTF 8 at all, converting to runes replaces bad bytes, so reversing twice cannot give back the original. The tutorial handles this by returning an error for invalid input, and the fuzz target skips those cases. After the fix, the fuzzer runs for the full time and finds nothing.</div>
+<div class="go-run go-proj" data-k="fixed"><div class="pl-h"><span>After the fix, 5 seconds of fuzzing find nothing</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+reverse.go
+reverse_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/text</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>reverse.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Reverse(s string) (string, error) {</span>
+<span class="ln">	if !utf8.ValidString(s) {</span>
+<span class="ln">		return s, errors.New(&quot;input is not valid UTF-8&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	r := []rune(s)</span>
+<span class="ln">	for i, j := 0, len(r)-1; i &lt; j; i, j = i+1, j-1 {</span>
+<span class="ln">		r[i], r[j] = r[j], r[i]</span>
+<span class="ln">	}</span>
+<span class="ln">	return string(r), nil</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Reject input that is not valid text.</li><li><b>Line 12</b> Runes are whole characters, so they reverse safely.</li></ol></div><div class="go-mf"><div class="pl-h"><span>reverse_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package text</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func FuzzReverse(f *testing.F) {</span>
+<span class="ln">	for _, seed := range []string{&quot;Hello&quot;, &quot; &quot;, &quot;!12345&quot;, &quot;नमस्ते&quot;} {</span>
+<span class="ln">		f.Add(seed)</span>
+<span class="ln">	}</span>
+<span class="ln">	f.Fuzz(func(t *testing.T, orig string) {</span>
+<span class="ln">		rev, err := Reverse(orig)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		back, _ := Reverse(rev)</span>
+<span class="ln">		if orig != back {</span>
+<span class="ln">			t.Errorf(&quot;before: %q, after: %q&quot;, orig, back)</span>
+<span class="ln">		}</span>
+<span class="ln">		if !utf8.ValidString(rev) {</span>
+<span class="ln">			t.Errorf(&quot;Reverse produced invalid UTF-8 %q&quot;, rev)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A Hindi word is a good seed: many bytes per character.</li><li><b>Line 14</b> Skip inputs the function rightly refuses.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -fuzz=FuzzReverse -fuzztime=5s .
+fuzz: elapsed: 0s, gathering baseline coverage: 0/12 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 12/12 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 169422 (56468/sec), new interesting: 27 (total: 39)
+fuzz: elapsed: 6s, execs: 244680 (25088/sec), new interesting: 27 (total: 39)
+fuzz: elapsed: 6s, execs: 244680 (0/sec), new interesting: 27 (total: 39)
+PASS
+ok  	example.com/text	6.013s</pre></div></div>
+<div class="walk"><div class="walk-h"><span>Good properties to fuzz</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Round trip: decode(encode(x)) equals x.</li><li>No panic for any input to a parser.</li><li>Two implementations agree, such as a fast one and a simple one.</li><li>Output stays inside limits, such as valid UTF-8 or a length bound.</li><li>Sorting gives a sorted result with the same items.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Types, limits and where fuzzing shines</h2>
+<div class="vt-talk" hidden>Fuzz targets accept simple types only: string, byte slices, every int and uint size, float32 and float64, bool, rune and byte. You can fuzz only one target per run, so CI usually runs plain go test for the seeds on every push and a longer fuzz job at night. Fuzzing is most useful for code that reads input from the outside world: parsers, decoders, file formats and network protocols. The Go project fuzzes its own standard library, and fuzzing has found many real bugs and security issues in parsers.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Fuzz this</th><th>Because</th></tr></thead><tbody><tr><td>JSON, CSV, YAML and config parsers</td><td>They read untrusted text</td></tr><tr><td>Image and file decoders</td><td>Crafted files can crash programs</td></tr><tr><td>URL, path and query handling</td><td>Strange characters cause security bugs</td></tr><tr><td>Compression and encoding</td><td>Round trips are easy properties</td></tr><tr><td>Maths with limits</td><td>Overflow at the edges</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Fuzzing in a project</span><small>shell</small></div><pre class="pl-b">$ go test ./...                                  # seeds only, fast, every push
+$ go test -fuzz=FuzzReverse -fuzztime=10m ./text   # nightly job
+$ go test -run=FuzzReverse/e88481cca056c4be         # replay one saved failure
+$ go clean -fuzzcache                             # drop the generated corpus</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know what fuzzing is and run go test -fuzz on a ready made test.</p></div><div class="ld-p" data-ld="college" hidden><p>Write FuzzXxx with seeds and simple properties. Commit failures in testdata.</p></div><div class="ld-p" data-ld="masters" hidden><p>Choose strong properties (round trips, two implementations agree), fuzz parsers in CI at night.</p></div><div class="ld-p" data-ld="research" hidden><p>Fuzz structured input by decoding bytes into structs, measure coverage, join OSS-Fuzz style continuous fuzzing.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run a fuzzer.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write fuzz properties.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Fuzz everything that reads input.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Reverse by runes</b></div><div class="go-task-t"><p>Make <code>Reverse</code> work on runes so the output is <code>etsamaN olleH</code> and the Hindi word reverses into valid text, printing <code>true</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>etsamaN olleH
+true</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Reverse(s string) string {</span>
+<span class="ln">	b := []byte(s)</span>
+<span class="ln">	for i, j := 0, len(b)-1; i &lt; j; i, j = i+1, j-1 {</span>
+<span class="ln">		b[i], b[j] = b[j], b[i]</span>
+<span class="ln">	}</span>
+<span class="ln">	return string(b)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(Reverse(&quot;Hello Namaste&quot;))</span>
+<span class="ln">	fmt.Println(utf8.ValidString(Reverse(&quot;नमस्ते&quot;)))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Change []byte to []rune in Reverse.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;unicode/utf8&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func Reverse(s string) string {</span>
+<span class="ln">	r := []rune(s)</span>
+<span class="ln">	for i, j := 0, len(r)-1; i &lt; j; i, j = i+1, j-1 {</span>
+<span class="ln">		r[i], r[j] = r[j], r[i]</span>
+<span class="ln">	}</span>
+<span class="ln">	return string(r)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(Reverse(&quot;Hello Namaste&quot;))</span>
+<span class="ln">	fmt.Println(utf8.ValidString(Reverse(&quot;नमस्ते&quot;)))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Fuzzing</b> generates inputs guided by coverage, built into go test since Go 1.18.</li><li><b>FuzzXxx(f *testing.F)</b> with f.Add seeds and f.Fuzz(func(t *testing.T, ...)).</li><li><b>Properties</b> such as round trips and no panics replace fixed expected values.</li><li><b>Failures</b> are saved in testdata/fuzz and replayed by every go test.</li><li><b>Fuzz</b> parsers and decoders, one target per run, longer runs at night.</li></ol><p class="rc-next"><b>Next:</b> Standard library 3.1: the Go tools.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-testing.html" data-topic="go-testing"><small>Previous topic</small><b>Testing</b></a><a class="next" href="./go-tools.html" data-topic="go-tools"><small>Next topic</small><b>Go tools</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-fuzz", "topic": "go-fuzz", "subject": "golang", "title": "Fuzzing: let Go find the bugs", "codes": {}, "quiz": [{"lv": "e", "q": "What does a fuzzer do?", "o": ["Formats code", "Generates many inputs to find failures", "Measures speed", "Checks races"], "a": 1, "hint": "Generated inputs.", "why": "Guided by coverage."}, {"lv": "e", "q": "A fuzz test name starts with?", "o": ["Test", "Fuzz", "Bench", "Example"], "a": 1, "hint": "Fuzz.", "why": "func FuzzXxx(f *testing.F)."}, {"lv": "e", "q": "Which Go version added native fuzzing?", "o": ["1.11", "1.18", "1.21", "1.24"], "a": 1, "hint": "1.18.", "why": "Along with generics."}, {"lv": "e", "q": "How do you give starting inputs?", "o": ["f.Seed", "f.Add", "f.Input", "t.Add"], "a": 1, "hint": "Add.", "why": "The seed corpus."}, {"lv": "m", "q": "What does plain go test do with a fuzz test?", "o": ["Skips it", "Runs only the seeds and saved failures", "Fuzzes forever", "Fails"], "a": 1, "hint": "Seeds.", "why": "Use -fuzz to generate."}, {"lv": "m", "q": "Where is a failing input saved?", "o": ["/tmp", "testdata/fuzz/FuzzXxx/", "go.sum", "Nowhere"], "a": 1, "hint": "testdata.", "why": "Commit it."}, {"lv": "m", "q": "Why did byte Reverse fail?", "o": ["Slow", "Multi byte UTF-8 characters were split and scrambled", "Empty strings", "Overflow"], "a": 1, "hint": "UTF-8.", "why": "Reverse runes instead."}, {"lv": "m", "q": "Which type can a fuzz target NOT take directly?", "o": ["string", "[]byte", "map[string]int", "int64"], "a": 2, "hint": "Simple types only.", "why": "Decode bytes into structs yourself."}, {"lv": "h", "q": "A good fuzz property for a JSON encoder?", "o": ["Output is short", "Unmarshal(Marshal(x)) equals x", "It is fast", "It prints"], "a": 1, "hint": "Round trip.", "why": "Easy and strong."}, {"lv": "h", "q": "How many fuzz targets per -fuzz run?", "o": ["All", "One", "Two", "Ten"], "a": 1, "hint": "One.", "why": "Run separate jobs for more."}, {"lv": "x", "q": "Interview: what is the difference between fuzzing and table tests?", "o": ["None", "Tables check chosen inputs and outputs, fuzzing checks properties over generated inputs", "Fuzzing is slower only", "Tables are random"], "a": 1, "hint": "Both are useful.", "why": "Use both."}], "calc": [{"lv": "e", "q": "The seed list has 3 strings. How many seed runs does plain go test do?", "ans": "3", "hint": "One per seed.", "steps": ["Hello, space, !12345.", "No saved failures yet.", "<span class=\"eq\">3<\/span>"]}, {"lv": "e", "q": "\"नमस्ते\" has 6 runes of 3 bytes each. Byte length?", "ans": "18", "hint": "6 times 3.", "steps": ["Devanagari letters are 3 bytes in UTF-8.", "6 &times; 3.", "<span class=\"eq\">18 bytes<\/span>"]}, {"lv": "m", "q": "A fuzzer runs 50,000 inputs a second for 30 s. Inputs tried?", "ans": "1500000", "hint": "Rate times time.", "steps": ["50,000 &times; 30.", "One and a half million.", "<span class=\"eq\">1,500,000<\/span>"]}, {"lv": "m", "q": "\"Hello Namaste\" has how many runes?", "ans": "13", "hint": "Count letters and the space.", "steps": ["Hello is 5.", "One space.", "Namaste is 7.", "<span class=\"eq\">5 + 1 + 7 = 13<\/span>"]}, {"lv": "h", "q": "A bug needs one specific byte at one specific spot in a 1 byte input. Random tries to hit it, on average?", "ans": "256", "hint": "One in 256.", "steps": ["A byte has 256 values.", "Expected tries is 1 / p.", "<span class=\"eq\">256<\/span>"]}, {"lv": "h", "q": "A nightly job fuzzes 4 targets for 15 min each. Total minutes?", "ans": "60", "hint": "One target per run.", "steps": ["Runs are separate.", "4 &times; 15.", "<span class=\"eq\">60 minutes<\/span>"]}], "assign": [], "must": [["Shape", "func FuzzX(f *testing.F) with f.Add(seed) for seeds, then f.Fuzz(func(t *testing.T, s string) { ... })."], ["Run", "go test (seeds only), go test -fuzz=FuzzX -fuzztime=30s, one target per run."], ["Properties", "Round trip, no panic, two implementations agree, output stays valid."], ["Corpus", "Failures saved in testdata/fuzz/FuzzX/. Commit them. go clean -fuzzcache."], ["Types", "string, []byte, int and uint sizes, float32, float64, bool, rune, byte."]], "summary": "<p>A fuzz test states properties, and Go generates inputs until one breaks. Saved failures become regression tests.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

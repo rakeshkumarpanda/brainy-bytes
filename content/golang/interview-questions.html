@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go Programming Interview Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/interview.css">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16.5px; line-height:1.65}
+.wrap{max-width:980px; margin:0 auto; padding:26px 20px 80px}
+h1,h2,h3{font-family:var(--font-head); line-height:1.15; margin:0}
+h1{font-size:clamp(30px,5vw,42px)}
+.crumb{color:var(--ink2); font-weight:800; font-size:14px}
+.crumb a{color:inherit}
+.hero{display:flex; align-items:center; gap:14px; margin:6px 0 10px}
+.hero .em{font-size:48px; animation:fun-float 3.5s ease-in-out infinite}
+.lead{color:var(--ink2); font-weight:600; margin:0 0 6px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow)}
+.how{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:0; padding:0; list-style:none}
+.how li{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:14px; background:var(--surface2); font-weight:600; font-size:14.5px}
+.how li span{font-size:24px; line-height:1}
+html.embedded .wrap{padding-top:16px}
+@media (max-width:560px){.wrap{padding:18px 16px 60px} .card{padding:16px 14px}}
+</style>
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=golang" target="_top">Go Programming</a> · Interview Questions</div>
+  <div class="hero"><span class="em">🎤</span><h1>Go Programming Interview Questions</h1></div>
+  <p class="lead">The questions asked in Go developer, backend, cloud, platform and SRE interviews: zero values and types, slices and maps under the hood, strings and runes, structs and methods, interfaces and the nil interface trap, errors and panics, generics, goroutines, channels and select, mutexes and atomics, context, the race detector and the memory model, testing and fuzzing, net/http, REST and gRPC services, databases, the runtime and garbage collector, performance and profiling, idiomatic design and security. Output questions were run with Go 1.27, and design questions show how an interviewer expects you to think.</p>
+  <section class="card">
+    <ul class="how">
+      <li><span>✍️</span><div>Read the question and write your own answer in the box, as you would say it in the interview.</div></li>
+      <li><span>💡</span><div>Stuck? Open the hint. It points you in the right direction without giving the answer away.</div></li>
+      <li><span>✅</span><div>Open the answer to compare. You get the model answer, key points and a detailed explanation.</div></li>
+      <li><span>🎯</span><div>Rate yourself. Your notes and ratings stay in this browser, so you can filter to the ones to review.</div></li>
+    </ul>
+  </section>
+  <section class="card" id="interview"></section>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/interview.js"></script>
+<script src="../../data/interview/golang.js"></script>
+<script>
+IQ.mount('#interview', IQ_SETS["golang"].items, IQ_SETS["golang"].opts);
+FUN.initScroll();
+if (!FUN.inFrame) document.querySelector('.home-link').removeAttribute('target');
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

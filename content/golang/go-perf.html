@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance: measure, then optimise · Go Programming</title>
+<meta name="description" content="Go performance optimisation, benchmarks benchmem allocs per op, benchstat, pprof, preallocate slices maps make capacity, strings.Builder Grow, sync.Pool, escape analysis, profile guided optimisation default.pgo">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 1: Under the hood</span><span>›</span><span>Performance</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Expert</div>
+    <h1>Performance: measure, then optimise</h1>
+    <p class="lead">Make Go code faster the professional way: benchmark and profile first, cut allocations with capacity hints and strings.Builder, reuse memory with sync.Pool, and let the compiler help with escape analysis and PGO.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-perf" data-topic="cheatsheet" data-h="go-perf">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#method" data-l="method"><span class="n">1</span><span class="t">Measure first, then optimise</span></a></li><li><a href="#alloc" data-l="alloc"><span class="n">2</span><span class="t">Cutting allocations</span></a></li><li><a href="#reuse" data-l="reuse"><span class="n">3</span><span class="t">Reusing memory and other tricks</span></a></li><li><a href="#levels" data-l="levels"><span class="n">4</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="method" data-l="method" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Measure first, then optimise</h2>
+<div class="vt-talk" hidden>A doctor does not operate before an X ray. Speeding up code is the same: guesses are usually wrong, so you measure first. The loop is simple. Write a benchmark for the slow path. Profile it with pprof to find where time and memory go. Change one thing. Run the benchmark again many times and compare with benchstat. Keep the change only if the numbers really improved. In Go, the biggest wins very often come from making fewer allocations, which also means less work for the garbage collector.</div>
+<div class="walk"><div class="walk-h"><span>The performance loop</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Write a realistic benchmark with b.Loop and -benchmem.</li><li>Profile: go test -cpuprofile and -memprofile, then go tool pprof.</li><li>Change one thing at a time.</li><li>Run with -count=10 before and after.</li><li>Compare with benchstat and keep only real wins.</li><li>Add the benchmark to CI so speed does not slip back.</li></ol></div>
+<div class="cvz" data-viz="goescape"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="alloc" data-l="alloc" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Cutting allocations</h2>
+<div class="vt-talk" hidden>Three habits remove most allocations. If you know how many items a slice will hold, give make the capacity up front, so append never has to grow and copy. Give maps a size hint for the same reason. And when you build text, use strings dot Builder with Grow instead of plus equals. The benchmark below measures each pair on a real machine. Look at the allocs per op column: that number is often more important than the nanoseconds.</div>
+<div class="go-run go-proj" data-k="alloc"><div class="pl-h"><span>Before and after, measured with -benchmem (one real run)</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+perf.go
+perf_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/perf</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>perf.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package perf</span>
+<span class="ln"></span>
+<span class="ln">import &quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">func GrowSlice(n int) []int {</span>
+<span class="ln">	var s []int</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		s = append(s, i)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func PreSlice(n int) []int {</span>
+<span class="ln">	s := make([]int, 0, n)</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		s = append(s, i)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func GrowMap(n int) map[int]int {</span>
+<span class="ln">	m := map[int]int{}</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		m[i] = i</span>
+<span class="ln">	}</span>
+<span class="ln">	return m</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func PreMap(n int) map[int]int {</span>
+<span class="ln">	m := make(map[int]int, n)</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		m[i] = i</span>
+<span class="ln">	}</span>
+<span class="ln">	return m</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func JoinPlus(words []string) string {</span>
+<span class="ln">	s := &quot;&quot;</span>
+<span class="ln">	for _, w := range words {</span>
+<span class="ln">		s += w + &quot;,&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func JoinBuilder(words []string) string {</span>
+<span class="ln">	var b strings.Builder</span>
+<span class="ln">	b.Grow(len(words) * 8)</span>
+<span class="ln">	for _, w := range words {</span>
+<span class="ln">		b.WriteString(w)</span>
+<span class="ln">		b.WriteByte(&#x27;,&#x27;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return b.String()</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 6</b> Starts with no room, so append grows and copies several times.</li><li><b>Line 14</b> One allocation with room for all n items.</li><li><b>Line 22</b> The map grows and rehashes as it fills.</li><li><b>Line 30</b> A size hint lets the map allocate once.</li><li><b>Line 40</b> Each += builds a brand new string.</li><li><b>Line 47</b> Grow reserves space once.</li></ol></div><div class="go-mf"><div class="pl-h"><span>perf_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package perf</span>
+<span class="ln"></span>
+<span class="ln">import &quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">var words = func() []string {</span>
+<span class="ln">	w := make([]string, 100)</span>
+<span class="ln">	for i := range w {</span>
+<span class="ln">		w[i] = &quot;gopher&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return w</span>
+<span class="ln">}()</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkGrowSlice(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		GrowSlice(1000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkPreSlice(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		PreSlice(1000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkGrowMap(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		GrowMap(1000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkPreMap(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		PreMap(1000)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinPlus(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinPlus(words)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkJoinBuilder(b *testing.B) {</span>
+<span class="ln">	for b.Loop() {</span>
+<span class="ln">		JoinBuilder(words)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go test -run x -bench . -benchmem -benchtime 2000x .
+goos: linux
+goarch: amd64
+pkg: example.com/perf
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkGrowSlice-4     	    2000	      9548 ns/op	   25208 B/op	      12 allocs/op
+BenchmarkPreSlice-4      	    2000	       487.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGrowMap-4       	    2000	     65012 ns/op	   74264 B/op	      20 allocs/op
+BenchmarkPreMap-4        	    2000	     21572 ns/op	   36944 B/op	       5 allocs/op
+BenchmarkJoinPlus-4      	    2000	     17837 ns/op	   37010 B/op	     100 allocs/op
+BenchmarkJoinBuilder-4   	    2000	       564.3 ns/op	     896 B/op	       1 allocs/op
+PASS
+ok  	example.com/perf	0.239s</pre></div></div>
+<div class="note note-tip"><b>Remember</b><div>PreSlice shows 0 allocs/op here. The compiler inlined it into the benchmark and saw that the slice never leaves, so it placed the array on the stack. Preallocation plus escape analysis removed every heap allocation.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="reuse" data-l="reuse" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Reusing memory and other tricks</h2>
+<div class="vt-talk" hidden>When a program creates the same kind of temporary buffer thousands of times a second, sync dot Pool can recycle them, like a restaurant washing and reusing plates instead of buying new ones. Remember that the pool may drop items at any GC, so it is only a cache. Other common wins are passing big structs by pointer in hot loops, avoiding conversions between string and byte slices, keeping hot data close together in slices instead of maps of pointers, and turning on profile guided optimisation.</div>
+<div class="go-run" data-k="pool"><div class="pl-h"><span>sync.Pool recycles buffers</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;bytes&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var bufPool = sync.Pool{</span>
+<span class="ln">	New: func() any {</span>
+<span class="ln">		fmt.Println(&quot;  new buffer made&quot;)</span>
+<span class="ln">		return new(bytes.Buffer)</span>
+<span class="ln">	},</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func render(name string) string {</span>
+<span class="ln">	buf := bufPool.Get().(*bytes.Buffer)</span>
+<span class="ln">	buf.Reset()</span>
+<span class="ln">	defer bufPool.Put(buf)</span>
+<span class="ln">	buf.WriteString(&quot;Hello, &quot;)</span>
+<span class="ln">	buf.WriteString(name)</span>
+<span class="ln">	return buf.String()</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, n := range []string{&quot;Asha&quot;, &quot;Ravi&quot;, &quot;Meena&quot;} {</span>
+<span class="ln">		fmt.Println(render(n))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A pool of reusable buffers.</li><li><b>Line 10</b> New runs only when the pool is empty.</li><li><b>Line 17</b> Take a buffer, or get a new one.</li><li><b>Line 18</b> Always reset what you take from a pool.</li><li><b>Line 19</b> Give it back when done.</li><li><b>Line 27</b> Usually only the first call makes a new buffer.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>  new buffer made
+Hello, Asha
+Hello, Ravi
+Hello, Meena</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;buf&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:11,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;buf&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 65 115 104 97] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 65 115 104 97] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:18,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;buf&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 65 115 104 97] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 82 97 118 105] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 82 97 118 105] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Ravi\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;buf&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 82 97 118 105] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 77 101 101 110 97] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;render&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;buf&quot;,&quot;&amp;{buf:[72 101 108 108 111 44 32 77 101 101 110 97] off:0 lastRead:0}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:55,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;n&quot;,&quot;\&quot;Meena\&quot;&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;  new buffer made\nHello, Asha\nHello, Ravi\nHello, Meena\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-perf/pool.go" download>Download pool.go</a><span>Run it with <code>go run pool.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Trick</th><th>Why it helps</th></tr></thead><tbody><tr><td>Profile guided optimisation</td><td>Put a CPU profile as default.pgo in the main package. The Go team reports typical gains of 2 to 14 percent.</td></tr><tr><td>Slices of structs</td><td>Data sits together in memory, so the CPU cache works well</td></tr><tr><td>Avoid needless interfaces in hot loops</td><td>Boxing a value in an interface can allocate</td></tr><tr><td>Buffered I/O</td><td>bufio cuts system calls</td></tr><tr><td>Right sized concurrency</td><td>More goroutines than work causes contention, measure it</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Readable code first. Optimise only the paths a profile shows are hot, and keep the benchmark next to the change so the next person knows why the code looks the way it does.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a benchmark and read ns/op.</p></div><div class="ld-p" data-ld="college" hidden><p>Use -benchmem, preallocate slices and maps, use strings.Builder.</p></div><div class="ld-p" data-ld="masters" hidden><p>CPU and heap profiles, benchstat, sync.Pool, PGO, escape analysis.</p></div><div class="ld-p" data-ld="research" hidden><p>Execution traces, lock contention profiles, CPU cache effects, SIMD experiments, tuning whole fleets.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Measure.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Remove allocations.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Tune systems.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Preallocate</b></div><div class="go-task-t"><p>Change <code>squares</code> to create the slice with the right capacity. It must print <code>[0 1 4 9 16] cap 5</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>[0 1 4 9 16] cap 5</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func squares(n int) []int {</span>
+<span class="ln">	var s []int</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		s = append(s, i*i)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	s := squares(5)</span>
+<span class="ln">	fmt.Println(s, &quot;cap&quot;, cap(s))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> make([]int, 0, n) gives length 0 and capacity n.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func squares(n int) []int {</span>
+<span class="ln">	s := make([]int, 0, n)</span>
+<span class="ln">	for i := range n {</span>
+<span class="ln">		s = append(s, i*i)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	s := squares(5)</span>
+<span class="ln">	fmt.Println(s, &quot;cap&quot;, cap(s))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Measure first</b>: benchmark, profile, change one thing, compare with benchstat.</li><li><b>Fewer allocations</b>: make with capacity, map size hints, strings.Builder with Grow.</li><li><b>Reuse</b>: sync.Pool for hot temporary buffers. Always Reset.</li><li><b>Compiler help</b>: escape analysis, inlining, PGO with default.pgo.</li><li><b>Readable first</b>: optimise only hot paths a profile shows.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 2.1: idiomatic design.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-runtime.html" data-topic="go-runtime"><small>Previous topic</small><b>Runtime and GC</b></a><a class="next" href="./go-design.html" data-topic="go-design"><small>Next topic</small><b>Idiomatic design</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-perf", "topic": "go-perf", "subject": "golang", "title": "Performance: measure, then optimise", "codes": {}, "quiz": [{"lv": "e", "q": "What should come before optimising?", "o": ["Rewriting", "Measuring with benchmarks and profiles", "Adding goroutines", "Guessing"], "a": 1, "hint": "Measure.", "why": "Guesses are often wrong."}, {"lv": "e", "q": "Which flag shows allocations per op?", "o": ["-race", "-benchmem", "-cover", "-v"], "a": 1, "hint": "benchmem.", "why": "allocs/op."}, {"lv": "e", "q": "make([]int, 0, 100) gives?", "o": ["Length 100", "Length 0, capacity 100", "Capacity 0", "A map"], "a": 1, "hint": "Room for 100.", "why": "append will not grow until 100."}, {"lv": "e", "q": "Best way to build a long string in a loop?", "o": ["+=", "strings.Builder", "fmt.Sprint each time", "A map"], "a": 1, "hint": "Builder.", "why": "Grow first if you know the size."}, {"lv": "m", "q": "What tool compares benchmark runs statistically?", "o": ["pprof", "benchstat", "vet", "gofmt"], "a": 1, "hint": "benchstat.", "why": "golang.org/x/perf."}, {"lv": "m", "q": "What must you do with an object from sync.Pool?", "o": ["Nothing", "Reset it before use", "Close it", "Lock it"], "a": 1, "hint": "Reset.", "why": "It may hold old data."}, {"lv": "m", "q": "Can sync.Pool drop items?", "o": ["Never", "Yes, at any GC", "Only on exit", "Only if full"], "a": 1, "hint": "It is a cache.", "why": "Not storage."}, {"lv": "m", "q": "Where does a PGO profile go?", "o": ["/tmp", "default.pgo in the main package", "go.mod", "GOPATH"], "a": 1, "hint": "default.pgo.", "why": "Used automatically since Go 1.21."}, {"lv": "h", "q": "Why can fewer allocations make code faster twice over?", "o": ["They do not", "Less allocation work now and less GC work later", "Smaller binary", "Less I/O"], "a": 1, "hint": "Two costs.", "why": "GC scales with allocation rate."}, {"lv": "h", "q": "Why might a slice of structs beat a map of pointers?", "o": ["Shorter code", "Data is contiguous, so the CPU cache works better", "Maps are buggy", "GC skips slices"], "a": 1, "hint": "Locality.", "why": "Pointer chasing is slow."}, {"lv": "x", "q": "Interview: a Go service uses 40 percent CPU in GC. What do you do?", "o": ["Buy servers", "Heap profile, find top allocators, preallocate or reuse, then consider GOGC or GOMEMLIMIT", "Turn off GC", "Rewrite in C"], "a": 1, "hint": "Profile allocations.", "why": "Fix the source, then tune."}], "calc": [{"lv": "e", "q": "In the run, GrowSlice made 12 allocs/op and PreSlice 0. How many allocations does preallocation save per call?", "ans": "12", "hint": "Subtract.", "steps": ["12 &minus; 0.", "Each growth step was one allocation.", "<span class=\"eq\">12<\/span>"]}, {"lv": "e", "q": "A string of 100 words of 7 bytes each (\"gopher\" plus a comma). Bytes?", "ans": "700", "hint": "100 &times; 7.", "steps": ["6 letters + 1 comma.", "&times; 100.", "<span class=\"eq\">700<\/span>"]}, {"lv": "m", "q": "Old: 3000 ns/op, new: 1200 ns/op. Speedup factor?", "ans": "2.5", "hint": "Old / new.", "steps": ["3000 / 1200.", "About two and a half times.", "<span class=\"eq\">2.5&times;<\/span>"]}, {"lv": "m", "q": "A handler allocates 40 KB per request at 5,000 requests a second. MB allocated per second?", "ans": "200", "hint": "Multiply.", "steps": ["40 &times; 5,000 = 200,000 KB.", "/ 1000.", "<span class=\"eq\">200 MB/s<\/span>"]}, {"lv": "h", "q": "PGO gives 8 percent less CPU on a fleet of 50 servers. Servers saved?", "ans": "4", "hint": "8% of 50.", "steps": ["0.08 &times; 50.", "If load scales with CPU.", "<span class=\"eq\">4 servers<\/span>"]}, {"lv": "h", "q": "Cutting allocations halves the allocation rate. With the same GOGC, GC cycles per second change by what factor?", "ans": "0.5", "hint": "Cycles follow allocation rate.", "steps": ["Same heap target.", "Half the bytes to reach it.", "<span class=\"eq\">0.5&times; as many cycles<\/span>"]}], "assign": [], "must": [["Loop", "Benchmark with b.Loop and -benchmem, profile with pprof, change one thing, -count=10, benchstat."], ["Slices and maps", "make([]T, 0, n) and make(map[K]V, n) when the size is known."], ["Strings", "strings.Builder with Grow, WriteString, WriteByte. Avoid += in loops."], ["Reuse", "sync.Pool{New: ...}, Get, Reset, defer Put. Pools can drop items at any GC."], ["Compiler", "go build -gcflags=-m for escapes and inlining. default.pgo for PGO. Readable code first."]], "summary": "<p>Measure, remove allocations on hot paths, reuse buffers, and keep code readable everywhere else.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
