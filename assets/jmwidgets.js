@@ -1376,3 +1376,37 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Run 2.2: live metrics, one InfluxDB line per interval ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmlive', {
+    title: 'Live monitoring: a point every few seconds',
+    sub: 'The Backend Listener groups samples and writes one line per label to InfluxDB every send interval. Grafana draws a point for each line.',
+    W: 660, H: 340,
+    params: [
+      { k: 'rate', label: 'Samples per second', type: 'range', v: 12, min: 1, max: 200, step: 1 },
+      { k: 'every', label: 'backend_influxdb.send_interval (s)', type: 'range', v: 5, min: 1, max: 15, step: 1 },
+      { k: 'slow', label: 'Server gets slow after second', type: 'range', v: 30, min: 10, max: 60, step: 5 },
+      { k: 'err', label: 'Error percent', type: 'range', v: 5, min: 0, max: 50, step: 1 }
+    ],
+    tips: [{ t: 'Default 5 s interval for a 60 s test.', set: { every: 5 }, play: true }, { t: '1 s interval: more points, more writes.', set: { every: 1 }, play: true }, { t: 'High errors show up live.', set: { err: 30 }, play: true }],
+    frames(p) {
+      const dur = 60, pts = [];
+      for (let t = p.every; t <= dur; t += p.every) {
+        const avg = t <= p.slow ? 22 : 22 + (t - p.slow) * 12;
+        const n = Math.round(p.rate * p.every), ko = Math.round(n * p.err / 100);
+        pts.push({ t, avg, n, ko });
+      }
+      return pts.map((x, i) => ({ i, pts, say: `At ${x.t} s JMeter writes: <code>jmeter,application=brainyshop,transaction=all,statut=all count=${x.n},countError=${x.ko},avg=${x.avg.toFixed(1)}</code>. ${x.avg > 100 ? 'The line climbs on the live chart, so you can stop the test now instead of waiting for the report.' : 'One new point on the chart.'}`, end: i === pts.length - 1 }));
+    },
+    paint(z, f) {
+      const c = z.col, shown = f.pts.slice(0, f.i + 1), ymax = Math.max(100, ...f.pts.map(p => p.avg)) * 1.3;
+      const P = JMZ.chart(z, [60, 20, z.W - 90, 220], [0, 60], [0, ymax], [{ pts: shown.map(p => [p.t, p.avg]), col: CYP.tint(z, 'blue', 1), dot: true, label: 'avg ms (Grafana panel)' }], { xl: 'seconds of the test', yl: 'ms', legend: true });
+      shown.forEach(p => { if (p.ko) D.circle(z.g, P.X(p.t), P.Y(ymax) + 10, 3.5, { fill: CYP.tint(z, 'red', 1) }); });
+      D.circle(z.g, z.W - 250, 262, 4, { fill: CYP.tint(z, 'red', 1) }); D.text(z.g, 'an interval with errors (ko lines)', z.W - 240, 266, { s: 11.5, b: true, c: c.ink2 });
+      if (f.end) banner(z, z.H - 36, `${f.pts.length} points, one write every ${f.pts[0].t} s`, true);
+    }
+  });
+})();

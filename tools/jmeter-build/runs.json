@@ -2243,6 +2243,73 @@
   ],
   "when": "2026-12-03"
  },
+ "jm-monitor/live": {
+  "cmd": "jmeter -n -t live.jmx -l results.jtl",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using live.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +     44 in 00:00:05 =    9.5/s Avg:    22 Min:    21 Max:    44 Err:     3 (6.82%) Active: 4 Started: 4 Finished: 0",
+   "summary +     91 in 00:00:07 =   12.3/s Avg:    21 Min:    21 Max:    23 Err:     6 (6.59%) Active: 0 Started: 4 Finished: 4",
+   "summary =    135 in 00:00:12 =   11.2/s Avg:    21 Min:    21 Max:    44 Err:     9 (6.67%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [
+   [
+    "Product",
+    "404",
+    "Test failed: code expected to equal /\n\n****** received  : [[[404]]]\n\n****** comparison: [[[200]]]\n\n/"
+   ]
+  ],
+  "log": [],
+  "samples": 135,
+  "seconds": 15.0,
+  "sig": "a1f06157422c5e52",
+  "table": [
+   [
+    "Home",
+    69,
+    22,
+    22,
+    22,
+    23,
+    23,
+    21,
+    44,
+    "0.00%",
+    "5.9/sec"
+   ],
+   [
+    "Product",
+    66,
+    22,
+    22,
+    22,
+    22,
+    23,
+    21,
+    23,
+    "13.64%",
+    "5.9/sec"
+   ],
+   [
+    "TOTAL",
+    135,
+    22,
+    22,
+    22,
+    23,
+    23,
+    21,
+    44,
+    "6.67%",
+    "11.6/sec"
+   ]
+  ],
+  "when": "2026-12-04"
+ },
  "jm-recorder/recorded": {
   "cmd": "jmeter -n -t recorded.jmx -l results.jtl",
   "console": [

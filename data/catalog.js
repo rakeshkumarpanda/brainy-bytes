@@ -14362,6 +14362,23 @@ function jmRunModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-monitor", title: "Live monitoring with InfluxDB and Grafana", emoji: "2.2", page: "content/jmeter/jm-monitor.html",
+        summary: "Watch a test live on a Grafana dashboard fed by the Backend Listener.",
+        keywords: ["Backend Listener", "InfluxDB", "Grafana", "live monitoring", "line protocol"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why watch a test while it runs", emoji: "", group: "Lesson", keywords: ["live monitoring", "Backend Listener", "InfluxDB", "Grafana", "time series"] },
+        { id: "setup", title: "Set up InfluxDB and Grafana, step by step", emoji: "", group: "Lesson", keywords: ["Docker", "InfluxDB 1.8", "CREATE DATABASE jmeter", "Grafana", "dashboard 5496", "data source", "InfluxDB 2 token", "Backend Listener parameters"] },
+        { id: "real", title: "A real run: what JMeter sends", emoji: "", group: "Lesson", keywords: ["line protocol", "statut", "events annotation", "influx_catch.py", "send_interval"] },
+        { id: "server", title: "Watch the servers too", emoji: "", group: "Lesson", keywords: ["server monitoring", "CPU", "garbage collection", "Prometheus", "node exporter", "load generator health", "InfluxDBRawBackendListenerClient"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
