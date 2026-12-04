@@ -1713,3 +1713,201 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Under the hood 1.1  the tri colour mark of the garbage collector
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, tint, words } = GOZ;
+  const POS = { A: [70, 60], B: [200, 40], C: [200, 130], D: [330, 60], E: [330, 160], F: [460, 100], G: [470, 210], H: [120, 210] };
+  trace('gogc', {
+    title: 'How the garbage collector finds garbage',
+    sub: 'Objects start white. Roots (globals and stacks) turn grey. The GC takes a grey object, greys what it points to, and blackens it. White objects left at the end are freed.',
+    W: 620, H: 290,
+    params: [
+      { k: 'edges', label: 'Pointers (from>to, space separated)', type: 'text', v: 'A>B A>C B>D D>F E>G G>E' },
+      { k: 'roots', label: 'Roots (objects a stack or global points to)', type: 'text', v: 'A H' }
+    ],
+    tips: [
+      { t: 'Play it. E and G point to each other, but nothing reachable points to them, so they are freed. Cycles are no problem.', play: true },
+      { t: 'Make E a root too: now E and G survive.', set: { roots: 'A H E' }, play: true },
+      { t: 'Remove the pointer D>F: F becomes garbage.', set: { edges: 'A>B A>C B>D E>G G>E', roots: 'A H' }, play: true }
+    ],
+    frames(p) {
+      const E = words(p.edges).map(s => s.toUpperCase().split('>')).filter(e => POS[e[0]] && POS[e[1]]);
+      const roots = words(p.roots).map(s => s.toUpperCase()).filter(r => POS[r]);
+      const col = {}; Object.keys(POS).forEach(k => (col[k] = 'w'));
+      const fr = [{ col: { ...col }, E, say: 'All 8 objects start white: not yet known to be alive.' }];
+      const grey = [];
+      roots.forEach(r => { if (col[r] === 'w') { col[r] = 'g'; grey.push(r); } });
+      fr.push({ col: { ...col }, E, say: `Mark the roots grey: ${roots.join(', ') || 'none'}.` });
+      while (grey.length) {
+        const o = grey.shift();
+        const kids = E.filter(e => e[0] === o).map(e => e[1]).filter(k => col[k] === 'w');
+        kids.forEach(k => { col[k] = 'g'; grey.push(k); });
+        col[o] = 'b';
+        fr.push({ col: { ...col }, E, cur: o, say: `Scan ${o}: ${kids.length ? 'grey ' + kids.join(', ') : 'no new white objects'}. ${o} turns black.` });
+      }
+      const dead = Object.keys(POS).filter(k => col[k] === 'w');
+      fr.push({ col: { ...col }, E, done: true, dead, say: `No grey left. Sweep frees the white ones: <b>${dead.join(', ') || 'none'}</b>. The program kept running during marking, helped by a write barrier.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.E.forEach(([a, b]) => { const [x1, y1] = POS[a], [x2, y2] = POS[b]; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1; D.arrow(z.g, x1 + dx / L * 24, y1 + dy / L * 24, x2 - dx / L * 24, y2 - dy / L * 24, c.ink2, 1.4); });
+      Object.entries(POS).forEach(([k, [x, y]]) => {
+        const s = f.col[k], fill = s === 'b' ? c.ink : s === 'g' ? tint(z, c.cv, 0.55) : f.done ? tint(z, c.red, 0.25) : c.surf;
+        z.g.beginPath(); z.g.arc(x, y, 22, 0, 7); z.g.fillStyle = fill; z.g.fill(); z.g.lineWidth = k === f.cur ? 3 : 1.3; z.g.strokeStyle = k === f.cur ? c.cv : c.line; z.g.stroke();
+        D.text(z.g, k, x, y + 5, { a: 'center', s: 14, b: true, c: s === 'b' ? c.surf : c.ink });
+      });
+      D.text(z.g, 'white = unknown, grey = to scan, black = alive', 560, 270, { a: 'right', s: 11.5, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Under the hood 1.2  escape analysis: stack or heap
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { flow, panel } = GOZ;
+  const CASES = {
+    local: ['x := 42; return x * 2', false, 'x is only used inside the function and copied out.'],
+    ptr: ['x := 42; return &x', true, 'a pointer to x leaves the function, so x must outlive the call.'],
+    slice: ['s := make([]int, 8); sum(s)', false, 'a small slice with a constant size that does not leave stays on the stack.'],
+    big: ['s := make([]int, n); return s', true, 'the slice is returned, so its backing array must outlive the call.'],
+    iface: ['fmt.Println(x)', true, 'x is stored in an interface (any) that fmt keeps, so it escapes.'],
+    closure: ['go func() { use(x) }()', true, 'a goroutine may run after the function returns, so captured x escapes.']
+  };
+  trace('goescape', {
+    title: 'Stack or heap: what escape analysis decides',
+    sub: 'The compiler checks if a value can outlive its function. If not, it lives on the fast stack. If it might, it moves to the heap, which the GC must clean.',
+    W: 620, H: 260,
+    params: [{ k: 'c', label: 'Code inside a function', type: 'select', v: 'ptr', opts: Object.entries(CASES).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'Play it: returning &x moves x to the heap.', play: true },
+      { t: 'Return a copy instead: it stays on the stack, no GC work.', set: { c: 'local' }, play: true },
+      { t: 'Printing with fmt makes the value escape. See it with go build -gcflags=-m.', set: { c: 'iface' }, play: true }
+    ],
+    frames(p) {
+      const [code, esc, why] = CASES[p.c];
+      return [
+        { s: ['cur', '', ''], say: `The compiler reads <code>${code}</code>.` },
+        { s: ['ok', 'cur', ''], say: `Escape analysis: ${why}` },
+        { s: ['ok', 'ok', esc ? 'bad' : 'ok'], esc, done: true, say: esc ? 'Decision: <b>heap</b>. go build -gcflags=-m prints "escapes to heap" or "moved to heap".' : 'Decision: <b>stack</b>. Freed for free when the function returns.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      flow(z, ['your code', 'escape\nanalysis', f.esc === undefined ? 'stack or heap' : f.esc ? 'heap\n(GC cleans)' : 'stack\n(free)'], 30, f.s, { h: 64 });
+      panel(z, 14, 130, 592, 100, 'cost', [{ t: 'stack: a pointer bump, freed when the function returns', c: c.green }, { t: 'heap: allocation plus later GC marking and sweeping', c: c.red }, 'check: go build -gcflags=-m ./...']);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Under the hood 2.1  functional options build a config
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const OPTS = [['port', 'WithPort(9000)', 'port', 9000], ['tls', 'WithTLS("cert.pem")', 'tls', 'cert.pem'], ['timeout', 'WithTimeout(5 * time.Second)', 'timeout', '5s'], ['logger', 'WithLogger(log)', 'logger', 'custom']];
+  trace('gooptions', {
+    title: 'Functional options: NewServer(opts ...Option)',
+    sub: 'Start from safe defaults, then each option is a small function that changes one field. Callers pass only what they need.',
+    W: 620, H: 280,
+    params: OPTS.map((o, i) => ({ k: o[0], label: o[1], type: 'check', v: i % 2 === 0 })),
+    tips: [{ t: 'Play it: defaults first, then each chosen option in order.', play: true }, { t: 'Pick no options: the server still works with the defaults.', set: { port: false, tls: false, timeout: false, logger: false }, play: true }],
+    frames(p) {
+      const cfg = { port: 8080, tls: 'off', timeout: '30s', logger: 'default' };
+      const fr = [{ cfg: { ...cfg }, k: -1, say: 'NewServer sets the defaults: port 8080, no TLS, 30 s timeout, default logger.' }];
+      OPTS.forEach((o, i) => { if (p[o[0]]) { cfg[o[2]] = o[3]; fr.push({ cfg: { ...cfg }, k: i, say: `<code>${o[1]}</code> runs: it sets ${o[2]} = ${o[3]}.` }); } });
+      fr.push({ cfg: { ...cfg }, k: 9, done: true, say: 'Done. Adding a new option later never breaks existing callers.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      OPTS.forEach((o, i) => box(z, 14, 14 + i * 48, 270, 38, o[1], { mono: true, s: 12, b: f.k === i, fill: f.k === i ? tint(z, c.cv, 0.28) : z.p[o[0]] ? c.surf : c.bg, dash: z.p[o[0]] ? undefined : [4, 3] }));
+      panel(z, 310, 14, 296, 186, 'Server config', Object.entries(f.cfg).map(([k, v]) => `${k.padEnd(8)}= ${v}`));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Under the hood 2.2  why secrets need a constant time compare
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { cells, panel } = GOZ;
+  trace('gotiming', {
+    title: 'A timing leak in a password check',
+    sub: 'A normal compare stops at the first wrong byte, so a closer guess takes longer. Attackers can measure that. subtle.ConstantTimeCompare always checks every byte.',
+    W: 620, H: 260,
+    params: [
+      { k: 'secret', label: 'Secret token', type: 'text', v: 'k3y9' },
+      { k: 'guess', label: 'Attacker guess', type: 'text', v: 'k3a0' },
+      { k: 'ct', label: 'Use subtle.ConstantTimeCompare', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: the early exit compare stops after 3 bytes, which tells the attacker the first 2 bytes are right.', play: true },
+      { t: 'Turn on the constant time compare: every guess takes 4 steps, so time reveals nothing.', set: { ct: true }, play: true }
+    ],
+    frames(p) {
+      const s = String(p.secret).slice(0, 8), g = String(p.guess).slice(0, 8), n = Math.max(s.length, g.length);
+      const fr = [{ i: -1, steps: 0, say: `Compare the guess "${g}" with the secret.` }];
+      let steps = 0, ok = s.length === g.length;
+      for (let i = 0; i < n; i++) {
+        steps++;
+        const same = s[i] === g[i];
+        if (!same) ok = false;
+        fr.push({ i, steps, same, say: `Byte ${i}: ${same ? 'same' : 'different'}.${!same && !p.ct ? ' The early exit compare stops here.' : ''}` });
+        if (!same && !p.ct) break;
+      }
+      fr.push({ i: n, steps, done: true, say: `${ok ? 'Match' : 'No match'} after <b>${steps}</b> step${steps > 1 ? 's' : ''}. ${p.ct ? 'Always the full length, so timing leaks nothing.' : 'The number of steps leaks how many leading bytes were right.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const s = String(z.p.secret).slice(0, 8).split(''), g = String(z.p.guess).slice(0, 8).split('');
+      cells(z, s.map(() => '*'), 14, 20, 60, { hl: i => i === f.i, idx: true });
+      cells(z, g, 14, 80, 60, { hl: i => i === f.i, idx: false });
+      panel(z, 14, 140, 592, 90, 'time taken', [`steps: ${f.steps}`, z.p.ct ? 'subtle.ConstantTimeCompare(a, b) == 1' : 'string(a) == string(b) or bytes.Equal']);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Under the hood 3.1  a Go learning and career path
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { flow, panel } = GOZ;
+  const ROLES = {
+    backend: ['Backend developer', ['net/http and REST', 'SQL with database/sql or pgx', 'gRPC and protobuf', 'testing and httptest', 'Docker'], 'Build APIs for apps and websites'],
+    cloud: ['Cloud and platform engineer', ['Docker and Kubernetes', 'client-go and operators', 'Terraform providers', 'observability with OpenTelemetry', 'CI pipelines'], 'Build the tools that run other software'],
+    sre: ['Site reliability engineer', ['profiling with pprof', 'Prometheus metrics', 'graceful shutdown and limits', 'incident tooling CLIs', 'Linux and networking'], 'Keep large systems fast and up'],
+    tools: ['Developer tools engineer', ['flag and Cobra CLIs', 'go/ast and analyzers', 'cross compiling and releases', 'file and process handling', 'fuzzing'], 'Build tools other developers use daily'],
+    data: ['Data and streaming engineer', ['Kafka clients', 'concurrency patterns', 'encoding and compression', 'backpressure with channels', 'benchmarks'], 'Move large amounts of data fast']
+  };
+  trace('gocareer', {
+    title: 'Your Go path, step by step',
+    sub: 'Every path starts with the same core. Pick a role to see what to learn next.',
+    W: 620, H: 290,
+    params: [{ k: 'role', label: 'Role', type: 'select', v: 'backend', opts: Object.entries(ROLES).map(([k, v]) => [k, v[0]]) }],
+    tips: [{ t: 'Play it for backend development.', play: true }, { t: 'Switch to cloud and platform: Kubernetes itself is written in Go.', set: { role: 'cloud' }, play: true }],
+    frames(p) {
+      const [name, skills, goal] = ROLES[p.role];
+      const fr = [{ st: ['cur', '', '', ''], n: 0, say: 'Core first: syntax, slices, maps, structs, interfaces, errors.' },
+        { st: ['ok', 'cur', '', ''], n: 0, say: 'Then concurrency: goroutines, channels, select, sync, context.' },
+        { st: ['ok', 'ok', 'cur', ''], n: 0, say: 'Then the standard library and testing: io, JSON, time, go test, the tools.' }];
+      skills.forEach((s, i) => fr.push({ st: ['ok', 'ok', 'ok', 'cur'], n: i + 1, say: `${name}: learn <b>${s}</b>.` }));
+      fr.push({ st: ['ok', 'ok', 'ok', 'ok'], n: skills.length, done: true, say: `${name}: ${goal}. Build two or three real projects and put them on GitHub.` });
+      return fr;
+    },
+    paint(z, f) {
+      const [name, skills] = ROLES[z.p.role];
+      flow(z, ['core\nlanguage', 'concurrency', 'stdlib and\ntesting', name.split(' ')[0] + '\nskills'], 20, f.st, { h: 60 });
+      panel(z, 14, 104, 592, 160, name, skills.slice(0, f.n).map(s => '+ ' + s));
+    }
+  });
+})();

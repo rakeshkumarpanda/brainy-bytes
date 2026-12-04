@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idiomatic design and project layout · Go Programming</title>
+<meta name="description" content="Idiomatic Go design, Go proverbs, accept interfaces return structs, small interfaces, dependency injection fakes, functional options, constructors, project layout cmd internal, package naming, code review comments">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 2: Writing great Go</span><span>›</span><span>Idiomatic design</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 1 · Expert</div>
+    <h1>Idiomatic design and project layout</h1>
+    <p class="lead">Write Go the way experienced teams do: the Go Proverbs, small interfaces with accept interfaces and return structs, functional options, clear package names and a project layout that grows with you.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-design" data-topic="cheatsheet" data-h="go-design">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#proverbs" data-l="proverbs"><span class="n">1</span><span class="t">The Go way of thinking</span></a></li><li><a href="#iface" data-l="iface"><span class="n">2</span><span class="t">Accept interfaces, return structs</span></a></li><li><a href="#options" data-l="options"><span class="n">3</span><span class="t">Constructors and functional options</span></a></li><li><a href="#layout" data-l="layout"><span class="n">4</span><span class="t">Packages and project layout</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="proverbs" data-l="proverbs" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>The Go way of thinking</h2>
+<div class="vt-talk" hidden>Every language has a style its community trusts. In Go, the style favours plain, clear code over clever tricks, because code is read far more often than it is written, often by someone new to the team at two in the morning during an outage. Rob Pike, one of the creators of Go, summed the style up in short sayings called the Go Proverbs. Here are the ones you will hear most in code reviews.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Proverb</th><th>What it means in practice</th></tr></thead><tbody><tr><td>Clear is better than clever.</td><td>Write the obvious version first.</td></tr><tr><td>Do not communicate by sharing memory, share memory by communicating.</td><td>Prefer channels to pass ownership of data.</td></tr><tr><td>The bigger the interface, the weaker the abstraction.</td><td>Keep interfaces to one or two methods, like io.Reader.</td></tr><tr><td>Make the zero value useful.</td><td>var mu sync.Mutex and var buf bytes.Buffer work without setup.</td></tr><tr><td>Errors are values.</td><td>Handle them with normal code, wrap them, check them with errors.Is and errors.As.</td></tr><tr><td>Do not panic.</td><td>Return errors. Keep panic for real programmer bugs.</td></tr><tr><td>A little copying is better than a little dependency.</td><td>Do not import a library for one small function.</td></tr><tr><td>Gofmt style is no one favourite, yet gofmt is everyone favourite.</td><td>One format ends style arguments.</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="iface" data-l="iface" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Accept interfaces, return structs</h2>
+<div class="vt-talk" hidden>A phone charger with a standard USB C plug works with any wall socket that follows the standard. In Go, a function should ask for the smallest interface it needs, such as something that can Save, and return a concrete struct. Then real code passes a database, and a test passes a tiny fake that just remembers calls, with no database at all. In Go the interface usually lives next to the code that uses it, not next to the code that implements it.</div>
+<div class="go-run" data-k="iface"><div class="pl-h"><span>Small interfaces make code easy to test</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Saver interface {</span>
+<span class="ln">	Save(name string) error</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Signup struct {</span>
+<span class="ln">	store Saver</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func NewSignup(s Saver) *Signup {</span>
+<span class="ln">	return &amp;Signup{store: s}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *Signup) Register(name string) error {</span>
+<span class="ln">	if name == &quot;&quot; {</span>
+<span class="ln">		return errors.New(&quot;name is required&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s.store.Save(name)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type fakeStore struct {</span>
+<span class="ln">	saved []string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (f *fakeStore) Save(name string) error {</span>
+<span class="ln">	f.saved = append(f.saved, name)</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fake := &amp;fakeStore{}</span>
+<span class="ln">	svc := NewSignup(fake)</span>
+<span class="ln">	fmt.Println(svc.Register(&quot;Asha&quot;))</span>
+<span class="ln">	fmt.Println(svc.Register(&quot;&quot;))</span>
+<span class="ln">	fmt.Println(fake.saved)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> A one method interface, defined where it is used.</li><li><b>Line 12</b> The service depends on the behaviour, not on a database type.</li><li><b>Line 16</b> Accept an interface, return a concrete pointer.</li><li><b>Line 27</b> A fake for tests. It satisfies Saver without saying so.</li><li><b>Line 38</b> Inject the fake. Production passes a real database store.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>&lt;nil&gt;
+name is required
+[Asha]</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:37,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:37,&quot;vars&quot;:[[&quot;fake&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:38,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:38,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewSignup&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;s&quot;,&quot;&amp;{Xsaved:[]}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:38,&quot;vars&quot;:[]}]},{&quot;line&quot;:38,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:38,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Save&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;f&quot;,&quot;&amp;{Xsaved:[]}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:32,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Save&quot;,&quot;line&quot;:32,&quot;vars&quot;:[[&quot;f&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Save&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;f&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;name&quot;,&quot;\&quot;Asha\&quot;&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:39,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:39,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Register&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;name&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:40,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:40,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:23,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:41,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:30,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:41,&quot;vars&quot;:[[&quot;fake&quot;,&quot;&amp;{Xsaved:[Asha]}&quot;,&quot;&quot;],[&quot;svc&quot;,&quot;&amp;{Xstore:{node:0xc000354140 value:{typ_:0xc0003055c0 ptr:0xc00033ca78 flag:406}}}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;&lt;nil&gt;\nname is required\n[Asha]\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-design/iface.go" download>Download iface.go</a><span>Run it with <code>go run iface.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="options" data-l="options" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Constructors and functional options</h2>
+<div class="vt-talk" hidden>Some types have many settings: a server has a port, timeouts, TLS and a logger. A constructor with ten parameters is hard to read and breaks callers every time you add one. Functional options solve this. Each option is a small function that changes one field, and the constructor applies them after setting safe defaults. Callers write only what they care about, and you can add options later without breaking anyone.</div>
+<div class="cvz" data-viz="gooptions"></div>
+<div class="go-run" data-k="opts"><div class="pl-h"><span>Functional options</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Server struct {</span>
+<span class="ln">	port    int</span>
+<span class="ln">	timeout time.Duration</span>
+<span class="ln">	tls     string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Option func(*Server)</span>
+<span class="ln"></span>
+<span class="ln">func WithPort(p int) Option {</span>
+<span class="ln">	return func(s *Server) { s.port = p }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func WithTimeout(d time.Duration) Option {</span>
+<span class="ln">	return func(s *Server) { s.timeout = d }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func NewServer(opts ...Option) *Server {</span>
+<span class="ln">	s := &amp;Server{port: 8080, timeout: 30 * time.Second}</span>
+<span class="ln">	for _, o := range opts {</span>
+<span class="ln">		o(s)</span>
+<span class="ln">	}</span>
+<span class="ln">	return s</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	a := NewServer()</span>
+<span class="ln">	b := NewServer(WithPort(9000), WithTimeout(5*time.Second))</span>
+<span class="ln">	fmt.Println(a.port, a.timeout, a.tls == &quot;&quot;)</span>
+<span class="ln">	fmt.Println(b.port, b.timeout)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> An option is a function that changes the server.</li><li><b>Line 16</b> Each With function returns one option.</li><li><b>Line 25</b> Safe defaults first.</li><li><b>Line 26</b> Then apply whatever the caller passed.</li><li><b>Line 33</b> No options: defaults only.</li><li><b>Line 34</b> Readable at the call site.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>8080 30s true
+9000 5s</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;a&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;opts&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;o&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;o&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;a&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;WithPort&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;p&quot;,&quot;9000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;WithTimeout&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;d&quot;,&quot;5s&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;o&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;s&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;WithPort&quot;,&quot;line&quot;:17,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:30s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;WithTimeout&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;NewServer&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;o&quot;,&quot;func&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;[0x4cda60 0x4cda60]&quot;,&quot;&quot;],[&quot;s&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[]}]},{&quot;line&quot;:34,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:34,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:35,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:14,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:35,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:14,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:36,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:22,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:36,&quot;vars&quot;:[[&quot;a&quot;,&quot;&amp;{Xport:8080 Xtimeout:30s Xtls:}&quot;,&quot;&quot;],[&quot;b&quot;,&quot;&amp;{Xport:9000 Xtimeout:5s Xtls:}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;8080 30s true\n9000 5s\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-design/opts.go" download>Download opts.go</a><span>Run it with <code>go run opts.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="layout" data-l="layout" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Packages and project layout</h2>
+<div class="vt-talk" hidden>Good packages are like good drawers in a kitchen: each holds one kind of thing and has a short, clear label. Name packages with one lower case word, such as http, order or auth, never util or common. Put programs under cmd, one folder per binary. Put code that other modules must not import under internal, and the Go tool enforces that rule. Start small: one package is fine until it clearly needs splitting.</div>
+<div class="pl pl-t"><div class="pl-h"><span>A common layout for a service</span><small>shell</small></div><pre class="pl-b">shop/
+  go.mod
+  cmd/
+    api/main.go           # the web server binary
+    worker/main.go        # a background job binary
+  internal/
+    order/order.go        # domain types and rules
+    order/service.go      # use cases, accepts small interfaces
+    postgres/store.go     # a database implementation
+    httpapi/handlers.go   # thin HTTP handlers
+  migrations/
+  Dockerfile</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Do</th><th>Avoid</th></tr></thead><tbody><tr><td><code>order.New</code>, <code>http.Client</code></td><td><code>order.NewOrder</code>, <code>http.HTTPClient</code> (the package name already says it)</td></tr><tr><td>Short receiver names like <code>(s *Server)</code></td><td><code>(this *Server)</code> or <code>(self *Server)</code></td></tr><tr><td>Return early on errors</td><td>Deep if else pyramids</td></tr><tr><td><code>internal/</code> for private code</td><td>Exporting everything</td></tr><tr><td>Wrap errors with context: <code>fmt.Errorf("load order %d: %w", id, err)</code></td><td>Logging and returning the same error twice</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Follow gofmt, short names, early returns.</p></div><div class="ld-p" data-ld="college" hidden><p>Small interfaces, accept interfaces return structs, constructors, errors with %w.</p></div><div class="ld-p" data-ld="masters" hidden><p>Functional options, internal packages, clean service layers, testable designs with fakes.</p></div><div class="ld-p" data-ld="research" hidden><p>API stability across versions, module boundaries, designing libraries others depend on.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write clear Go.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Design testable packages.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Shape whole systems.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Add an option</b></div><div class="go-task-t"><p>Add <code>WithName</code> so that <code>NewBot(WithName("Gopher"))</code> prints <code>Gopher says hi</code>, and the default name stays <code>bot</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>Gopher says hi</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Bot struct{ name string }</span>
+<span class="ln"></span>
+<span class="ln">type Option func(*Bot)</span>
+<span class="ln"></span>
+<span class="ln">func NewBot(opts ...Option) *Bot {</span>
+<span class="ln">	b := &amp;Bot{name: &quot;bot&quot;}</span>
+<span class="ln">	for _, o := range opts {</span>
+<span class="ln">		o(b)</span>
+<span class="ln">	}</span>
+<span class="ln">	return b</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b := NewBot()</span>
+<span class="ln">	fmt.Println(b.name, &quot;says hi&quot;)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> WithName returns func(b *Bot) that sets b.name.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type Bot struct{ name string }</span>
+<span class="ln"></span>
+<span class="ln">type Option func(*Bot)</span>
+<span class="ln"></span>
+<span class="ln">func WithName(n string) Option {</span>
+<span class="ln">	return func(b *Bot) { b.name = n }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func NewBot(opts ...Option) *Bot {</span>
+<span class="ln">	b := &amp;Bot{name: &quot;bot&quot;}</span>
+<span class="ln">	for _, o := range opts {</span>
+<span class="ln">		o(b)</span>
+<span class="ln">	}</span>
+<span class="ln">	return b</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b := NewBot(WithName(&quot;Gopher&quot;))</span>
+<span class="ln">	fmt.Println(b.name, &quot;says hi&quot;)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Proverbs</b>: clear over clever, small interfaces, useful zero values, errors are values.</li><li><b>Accept interfaces, return structs</b>. Define interfaces where they are used. Fakes in tests.</li><li><b>Functional options</b> give safe defaults and growable APIs.</li><li><b>Layout</b>: cmd/ for binaries, internal/ for private code, short lower case package names.</li><li><b>Reviews</b>: early returns, wrapped errors, no stutter in names.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 2.2: security.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-perf.html" data-topic="go-perf"><small>Previous topic</small><b>Performance</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-design", "topic": "go-design", "subject": "golang", "title": "Idiomatic design and project layout", "codes": {}, "quiz": [{"lv": "e", "q": "Which is a Go proverb?", "o": ["More is more", "Clear is better than clever", "Always use classes", "Panic often"], "a": 1, "hint": "Clarity.", "why": "Rob Pike, 2015."}, {"lv": "e", "q": "Good package name?", "o": ["utils", "order", "MyOrders", "common_stuff"], "a": 1, "hint": "Short and specific.", "why": "Lower case, one word."}, {"lv": "e", "q": "Code under internal/ can be imported by?", "o": ["Anyone", "Only code inside the parent of internal", "Nobody", "Only tests"], "a": 1, "hint": "Enforced by Go.", "why": "Private to the module tree."}, {"lv": "e", "q": "Usual folder for program entry points?", "o": ["bin/", "cmd/", "main/", "src/"], "a": 1, "hint": "cmd.", "why": "One folder per binary."}, {"lv": "m", "q": "Accept interfaces, return?", "o": ["Interfaces", "Concrete types (structs)", "Channels", "Errors"], "a": 1, "hint": "Structs.", "why": "Callers get full power, functions stay flexible."}, {"lv": "m", "q": "Where should an interface usually be defined?", "o": ["Next to the implementation", "In the package that uses it", "In a global package", "In main only"], "a": 1, "hint": "Consumer side.", "why": "Keeps it small."}, {"lv": "m", "q": "Why functional options?", "o": ["Speed", "Safe defaults and new options without breaking callers", "Required by Go", "Less memory"], "a": 1, "hint": "Growable APIs.", "why": "Readable calls."}, {"lv": "m", "q": "order.NewOrder versus order.New?", "o": ["NewOrder is better", "order.New avoids stutter", "Same", "Both wrong"], "a": 1, "hint": "No stutter.", "why": "The package name is part of the name."}, {"lv": "h", "q": "Which zero value is ready to use?", "o": ["map[string]int", "sync.Mutex", "a nil channel for sending", "a nil func"], "a": 1, "hint": "Useful zero.", "why": "A nil map panics on write."}, {"lv": "h", "q": "What is wrong with logging an error and also returning it?", "o": ["Nothing", "It gets logged many times up the stack", "It is slow", "It panics"], "a": 1, "hint": "Handle once.", "why": "Wrap and return, log at the top."}, {"lv": "x", "q": "Interview: how do you make a service testable without a real database?", "o": ["Mock the network", "Depend on a small interface and inject a fake in tests", "Use globals", "Skip tests"], "a": 1, "hint": "Injection.", "why": "Constructor takes the interface."}], "calc": [{"lv": "e", "q": "The signup demo calls Register twice, once with an empty name. Items saved?", "ans": "1", "hint": "Empty is rejected.", "steps": ["Asha saved.", "Empty name returns an error.", "<span class=\"eq\">1<\/span>"]}, {"lv": "e", "q": "NewServer with no options. Port?", "ans": "8080", "hint": "Default.", "steps": ["Defaults set first.", "No option changes it.", "<span class=\"eq\">8080<\/span>"]}, {"lv": "m", "q": "A constructor has 6 options. A caller passes 2. How many fields keep defaults?", "ans": "4", "hint": "6 &minus; 2.", "steps": ["Each option sets one field.", "2 changed.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "An interface has 1 method. A fake needs how many methods to satisfy it?", "ans": "1", "hint": "Same count.", "steps": ["Small interfaces make fakes tiny.", "Implement Save only.", "<span class=\"eq\">1<\/span>"]}, {"lv": "h", "q": "A 12 method interface is used by 5 tests, each with its own fake. Methods to write?", "ans": "60", "hint": "12 &times; 5.", "steps": ["Every fake must have all 12.", "&times; 5.", "<span class=\"eq\">60 methods<\/span>"]}, {"lv": "h", "q": "Split it into 1 method interfaces that each test needs. 5 fakes of 1 method. Methods saved?", "ans": "55", "hint": "60 &minus; 5.", "steps": ["5 &times; 1 = 5.", "60 &minus; 5.", "<span class=\"eq\">55 fewer<\/span>"]}], "assign": [], "must": [["Proverbs", "Clear is better than clever. Small interfaces. Useful zero values. Errors are values. Do not panic."], ["Interfaces", "Accept interfaces, return structs. Define them where used. One or two methods."], ["Constructors", "NewX(deps) *X. Functional options: type Option func(*X), WithY(v) Option, apply after defaults."], ["Layout", "cmd/<binary>/main.go, internal/<pkg>, short lower case package names, no util packages."], ["Style", "Early returns, short receivers, no stutter, wrap with %w, log once at the top."]], "summary": "<p>Small interfaces, concrete returns, safe defaults with options, and clear packages make Go code easy to read and test.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
