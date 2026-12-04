@@ -14324,6 +14324,24 @@ function jmRunModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "jm-report", title: "The HTML dashboard report", emoji: "1.2", page: "content/jmeter/jm-report.html",
+        summary: "Turn a results file into the shareable HTML dashboard and read it like a pro.",
+        keywords: ["HTML dashboard", "APDEX", "percentile", "statistics", "granularity"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "One command, a full report", emoji: "", group: "Lesson", keywords: ["HTML dashboard", "report", "-e -o", "-g", "Generate HTML report"] },
+        { id: "apdex", title: "APDEX and the summary", emoji: "", group: "Lesson", keywords: ["APDEX", "satisfied", "tolerating", "frustrated", "T threshold", "F threshold"] },
+        { id: "stats", title: "The statistics table, column by column", emoji: "", group: "Lesson", keywords: ["statistics table", "percentile", "90th", "95th", "99th", "median", "error percent", "throughput"] },
+        { id: "charts", title: "Charts over time", emoji: "", group: "Lesson", keywords: ["Response Times Over Time", "Active Threads Over Time", "Transactions per second", "granularity", "Response Codes per second"] },
+        { id: "custom", title: "Shape the report for your team", emoji: "", group: "Lesson", keywords: ["reportgenerator.properties", "user.properties", "report_title", "series_filter", "start_date", "-g"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -2391,6 +2391,100 @@
   ],
   "when": "2026-12-03"
  },
+ "jm-report/mix": {
+  "cmd": "jmeter -n -t mix.jmx -l results.jtl -Jsecs=20 -f -e -o report -Jjmeter.reportgenerator.overall_granularity=2000",
+  "console": [
+   "Creating summariser <summary>",
+   "Created the tree successfully using mix.jmx",
+   "Starting standalone test @ <time>",
+   "Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445",
+   "summary +    177 in 00:00:16 =   10.8/s Avg:   141 Min:    21 Max:   908 Err:    10 (5.65%) Active: 10 Started: 10 Finished: 0",
+   "summary +     60 in 00:00:04 =   15.2/s Avg:   149 Min:    21 Max:   918 Err:     2 (3.33%) Active: 0 Started: 10 Finished: 10",
+   "summary =    237 in 00:00:20 =   11.6/s Avg:   143 Min:    21 Max:   918 Err:    12 (5.06%)",
+   "Tidying up ...    @ <time>",
+   "... end of run"
+  ],
+  "fails": [
+   [
+    "Product",
+    "404",
+    "Test failed: code expected to equal /\n\n****** received  : [[[404]]]\n\n****** comparison: [[[200]]]\n\n/"
+   ]
+  ],
+  "log": [],
+  "report": true,
+  "samples": 237,
+  "seconds": 23.3,
+  "sig": "0ac262dc0daddeaa",
+  "table": [
+   [
+    "Home",
+    63,
+    22,
+    22,
+    22,
+    22,
+    23,
+    21,
+    44,
+    "0.00%",
+    "3.3/sec"
+   ],
+   [
+    "Search",
+    59,
+    22,
+    22,
+    22,
+    22,
+    23,
+    21,
+    23,
+    "0.00%",
+    "3.2/sec"
+   ],
+   [
+    "Product",
+    58,
+    22,
+    22,
+    22,
+    22,
+    22,
+    21,
+    22,
+    "20.69%",
+    "3.2/sec"
+   ],
+   [
+    "Slow report",
+    57,
+    527,
+    543,
+    834,
+    896,
+    908,
+    131,
+    918,
+    "0.00%",
+    "3.1/sec"
+   ],
+   [
+    "TOTAL",
+    237,
+    143,
+    22,
+    582,
+    715,
+    898,
+    21,
+    918,
+    "5.06%",
+    "12.0/sec"
+   ]
+  ],
+  "when": "2026-12-04"
+ },
  "jm-threads/life": {
   "cmd": "jmeter -n -t life.jmx -l results.jtl",
   "console": [

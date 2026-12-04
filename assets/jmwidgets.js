@@ -1278,3 +1278,54 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Run 1.2: APDEX, sample by sample ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmapdex', {
+    title: 'APDEX: one score for how happy users are',
+    sub: 'Type response times in ms, separated by commas. Type ERR for a failed sample. Up to 12 samples. Each step sorts one into a bucket.',
+    W: 660, H: 330,
+    params: [
+      { k: 'times', label: 'Response times (ms) or ERR', type: 'text', v: '120, 480, 650, 900, 1700, 300, ERR, 2200' },
+      { k: 't', label: 'T, satisfied up to (ms)', type: 'range', v: 500, min: 100, max: 2000, step: 50 },
+      { k: 'f', label: 'F, tolerated up to (ms)', type: 'range', v: 1500, min: 200, max: 6000, step: 100 }
+    ],
+    tips: [{ t: 'JMeter defaults: T 500, F 1500.', set: { t: 500, f: 1500 }, play: true }, { t: 'All fast: score 1.', set: { times: '100, 200, 300, 150' }, play: true }, { t: 'Errors count as frustrated.', set: { times: '100, ERR, ERR, 200' }, play: true }],
+    frames(p) {
+      const F = Math.max(p.f, p.t);
+      const xs = String(p.times).split(',').map(s => s.trim()).filter(Boolean).slice(0, 12);
+      const items = xs.map(s => {
+        const n = Number(s);
+        if (/^err/i.test(s) || !isFinite(n)) return { s: 'ERR', b: 2, why: 'failed, so frustrated' };
+        if (n <= p.t) return { s: n + ' ms', b: 0, why: `${n} &le; T ${p.t}, satisfied` };
+        if (n <= F) return { s: n + ' ms', b: 1, why: `${n} is above T but &le; F ${F}, tolerating` };
+        return { s: n + ' ms', b: 2, why: `${n} is above F ${F}, frustrated` };
+      });
+      const fr = [{ k: -1, items, F, say: `T is ${p.t} ms and F is ${F} ms. Fast samples are satisfied, middle ones tolerating, slow ones and errors frustrated.` }];
+      items.forEach((it, i) => fr.push({ k: i, items, F, say: `Sample ${i + 1}: ${it.why}.` }));
+      const S = items.filter(i => i.b === 0).length, Tn = items.filter(i => i.b === 1).length, N = items.length || 1;
+      const score = (S + Tn / 2) / N;
+      fr.push({ k: items.length - 1, items, F, end: true, score, say: `APDEX = (satisfied + tolerating / 2) / total = (${S} + ${Tn} / 2) / ${items.length} = <b>${score.toFixed(3)}</b>. 1 is perfect. The Apdex rating bands call 0.94 and above excellent, 0.85 good, 0.70 fair, 0.50 poor, and below 0.50 unacceptable.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, names = ['Satisfied', 'Tolerating', 'Frustrated'], cols = ['green', 'yellow', 'red'], bw = (z.W - 48) / 3;
+      names.forEach((n, b) => {
+        const x = 16 + b * (bw + 8);
+        MLZ.rr(z.g, x, 14, bw, 230, 10, { fill: CYP.tint(z, cols[b], 0.15), stroke: c.line });
+        D.text(z.g, n, x + 12, 36, { s: 13, b: true, c: c.ink });
+        let row = 0;
+        f.items.forEach((it, i) => {
+          if (i > f.k || it.b !== b) return;
+          const cx = x + 12 + (row % 2) * (bw / 2 - 6), cy = 50 + Math.floor(row / 2) * 30;
+          MLZ.rr(z.g, cx, cy, bw / 2 - 18, 24, 6, { fill: CYP.tint(z, cols[b], i === f.k && !f.end ? 0.6 : 0.35) });
+          D.text(z.g, it.s, cx + 8, cy + 17, { s: 11.5, mono: true, c: c.ink });
+          row++;
+        });
+      });
+      if (f.end) banner(z, z.H - 36, `APDEX ${f.score.toFixed(3)}`, f.score >= 0.85);
+    }
+  });
+})();
