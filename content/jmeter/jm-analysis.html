@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysing results and finding bottlenecks · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter result analysis, throughput, percentiles, knee, saturation point, Little’s Law, Utilization Law, bottleneck, baseline comparison, performance test report">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=pro">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=pro" target="_top">Performance Testing with JMeter</a><span>›</span><span>Analysis and pro skills</span><span>›</span><span>Step 1: Analyse results and find bottlenecks</span><span>›</span><span>Analysis</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Analysis and pro skills</div>
+    <h1>Analysing results and finding bottlenecks</h1>
+    <p class="lead">The four numbers that matter, a real knee on a slow server, Little’s Law and the Utilization Law, symptom to cause tables, baseline comparisons and a report people act on.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-analysis" data-topic="cheatsheet" data-h="jm-analysis">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#numbers" data-l="numbers"><span class="n">1</span><span class="t">The four numbers that tell the story</span></a></li><li><a href="#knee" data-l="knee"><span class="n">2</span><span class="t">Find the knee: when more users stop helping</span></a></li><li><a href="#real" data-l="real"><span class="n">3</span><span class="t">A real knee on Brainy Shop</span></a></li><li><a href="#laws" data-l="laws"><span class="n">4</span><span class="t">Two laws that check your results</span></a></li><li><a href="#bottleneck" data-l="bottleneck"><span class="n">5</span><span class="t">Where is the bottleneck</span></a></li><li><a href="#compare" data-l="compare"><span class="n">6</span><span class="t">Compare a run with the baseline</span></a></li><li><a href="#report" data-l="report"><span class="n">7</span><span class="t">Write the findings so people act</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="numbers" data-l="numbers" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>The four numbers that tell the story</h2>
+<div class="vt-talk" hidden>After a test you have thousands of rows. Four numbers tell almost the whole story. Throughput, how many requests per second the system finished. Response time, best read as percentiles like the 90th and 95th, not the average. Error rate, the share of failed samples. And the number of users or threads that made the load. Always read them together, against time. A good response time with 20 percent errors is not good. High throughput with a 95th percentile of 8 seconds is not good either.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Number</th><th>Where in JMeter</th><th>What to look for</th></tr></thead><tbody><tr><td>Throughput</td><td>Aggregate Report, dashboard Throughput graphs</td><td>Does it grow when users grow, or go flat</td></tr><tr><td>Response time percentiles</td><td>90%, 95%, 99% Line columns, Response Time Percentiles graph</td><td>p95 and p99 under the goal, not only the average</td></tr><tr><td>Error rate</td><td>Error % column, dashboard Errors table</td><td>Near zero, and which labels and codes fail</td></tr><tr><td>Active threads</td><td>Active Threads Over Time graph, summary Active</td><td>The load you really made, ramp included</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>The average hides the slow users. If 95 requests take 100 ms and 5 take 4 seconds, the average is 295 ms and looks fine, but 1 user in 20 waited 4 seconds. That is why goals use the 95th or 99th percentile.</div></div>
+<div class="ml-link ga-see"><div><b>Percentiles and averages</b><span>Foundations 2.1: every number explained from the start.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-metrics" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="knee" data-l="knee" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Find the knee: when more users stop helping</h2>
+<div class="vt-talk" hidden>Picture a juice shop with 2 people making juice. Each juice takes a fixed time. When 1 or 2 customers come, they get served at once. When 4 come, the 2 makers are busy all the time. When 16 come, the makers still make the same number of juices per minute, and the extra customers only wait in line. The point where throughput stops growing is called the knee or the saturation point. In the animation, change the workers and the work time and watch the knee move.</div>
+<div class="cvz" data-viz="jmknee"></div>
+<details class="deep"><summary>Going deeper: Why response time grows in a straight line after the knee</summary><div class="deep-b"><p>Past the knee the server finishes a fixed number of requests per second, its capacity C. With N users and no think time, every user waits for the N minus 1 others in front. So response time is about N divided by C. Double the users and the wait doubles, while throughput stays at C.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>A real knee on Brainy Shop</h2>
+<div class="vt-talk" hidden>We started Brainy Shop with only 2 workers and 50 milliseconds of work per request, so its capacity is 2 times 1000 divided by 50, which is 40 requests per second. Then we ran the same plan 5 times with 1, 2, 4, 8 and 16 users and no think time. Look at the table. Throughput doubles from 1 to 2 users and again to 4, then stays at about 39 per second. Response time stays near 92 milliseconds up to 4 users, then doubles to 201 and doubles again to 398. That is the knee, in real numbers.</div>
+<div class="walk"><div class="walk-h"><span>Run the same experiment yourself</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Start the shop slow on purpose: <code>python3 shop.py --workers 2 --work-ms 50</code>.</li><li>Download the plan below. It reads users with <code>${__P(users,16)}</code>.</li><li>Run it 5 times: <code>jmeter -n -t knee16.jmx -l u1.jtl -Jusers=1</code>, then 2, 4, 8 and 16 with new file names.</li><li>Open each file in an Aggregate Report, or make a dashboard with <code>jmeter -g u4.jtl -o rep4</code>.</li><li>Write users, throughput, average and 95% in one table, and draw both lines against users.</li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Users</th><th>Samples</th><th>Average ms</th><th>90% ms</th><th>95% ms</th><th>Max ms</th><th>Throughput /s</th></tr></thead><tbody><tr><td>1</td><td>86</td><td>92</td><td>95</td><td>95</td><td>96</td><td>10.8</td></tr><tr><td>2</td><td>170</td><td>93</td><td>95</td><td>96</td><td>100</td><td>21.3</td></tr><tr><td>4</td><td>315</td><td>101</td><td>104</td><td>104</td><td>156</td><td>39.3</td></tr><tr><td>8</td><td>320</td><td>201</td><td>204</td><td>204</td><td>244</td><td>39.4</td></tr><tr><td>16</td><td>326</td><td>398</td><td>404</td><td>408</td><td>1637</td><td>39.3</td></tr></tbody></table></div>
+<div class="jm-plan"><div class="jm-plan-h">Knee at 16 users: one product request in a loop for 8 seconds</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Knee at 16 users</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product</b><small>HTTP Request</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Shoppers</b> Number of Threads ${__P(users,16)}, ramp-up 0, loop forever, Duration 8 seconds.</li><li><b>Product</b> GET /api/products/1 with no timer, so every user asks again at once.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-analysis/knee16.jmx" download>Download knee16.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t knee16.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 326 samples in 10.7 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t knee16.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using knee16.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =    326 in 00:00:08 =   38.8/s Avg:   397 Min:    74 Max:  1378 Err:     0 (0.00%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Product</td><td>326</td><td>398</td><td>403</td><td>407</td><td>412</td><td>1327</td><td>74</td><td>1378</td><td>0.00%</td><td>39.3/sec</td></tr><tr><td>TOTAL</td><td>326</td><td>398</td><td>403</td><td>407</td><td>412</td><td>1327</td><td>74</td><td>1378</td><td>0.00%</td><td>39.3/sec</td></tr></tbody></table></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="note note-tip"><b>Remember</b><div>One request alone took about 92 ms, not 50. The other 40 ms or so is the network stack and the small Python server outside the 50 ms of work. Real servers have this too, which is why you measure instead of guessing.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="laws" data-l="laws" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>Two laws that check your results</h2>
+<div class="vt-talk" hidden>Two simple laws from queueing theory help you check whether your numbers make sense. Little’s Law says the users inside the system equal throughput times the time each one spends there. The Utilization Law says how busy a resource is: throughput times the work each request needs, divided by the number of workers. If your results break these laws, something in the test is wrong, for example the load generator itself was too slow.</div>
+<span class="eq">N = X × (R + Z)</span>
+<p>N is users, X is throughput per second, R is response time in seconds and Z is think time in seconds.</p>
+<span class="eq">U = X × S ÷ workers</span>
+<p>U is utilization from 0 to 1, S is the service time of one request in seconds.</p>
+<div class="cv-code" data-k="little"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-analysis/little.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 little.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Check on the 16 user run</th><th>Numbers</th><th>Result</th></tr></thead><tbody><tr><td>Little’s Law</td><td>39.3 × 0.398</td><td>15.6 users, close to 16</td></tr><tr><td>Utilization Law</td><td>39.3 × 0.050 ÷ 2</td><td>0.98, the workers are 98 percent busy</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>A plan with 100 threads, no think time and a 200 ms response should give about 100 ÷ 0.2 = 500 requests per second. If the report shows 150, the load generator, a timer or a slow sampler is holding the threads back. Find out before you blame the server.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bottleneck" data-l="bottleneck" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Where is the bottleneck</h2>
+<div class="vt-talk" hidden>JMeter tells you that something is slow. It does not tell you why. To find the why, you watch the server side while the test runs: CPU, memory, garbage collection pauses, database connections, thread pools, disk and network. The resource that is near 100 percent busy when the knee comes is the bottleneck. In November 2022 Ticketmaster said its systems got 3.5 billion requests during the Eras Tour sale, 4 times its earlier peak. No test had pushed that far, so the first bottlenecks were found by real fans.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>What you see in JMeter</th><th>Likely cause</th><th>Look next at</th></tr></thead><tbody><tr><td>Throughput flat, response time rising, no errors</td><td>A resource is saturated and requests queue</td><td>Server CPU, thread pool, database pool, locks</td></tr><tr><td>Errors start at the knee (503, 504, timeouts)</td><td>Queues are full and the server refuses work</td><td>Web server limits, load balancer, timeouts</td></tr><tr><td>Response time grows slowly during a long run</td><td>Memory leak or growing data</td><td>Heap after each GC, table sizes, caches</td></tr><tr><td>One label slow, others fine</td><td>That page or query</td><td>Slow query log, profiler, APM trace of that call</td></tr><tr><td>Response time jumps in waves</td><td>Garbage collection pauses, batch jobs, autoscaling</td><td>GC logs, cron jobs, scaling events</td></tr><tr><td>JMeter machine at 100 percent CPU</td><td>The load generator is the bottleneck</td><td>Pro 3 tuning, more machines</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>A calm way to hunt a bottleneck</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Find the knee with a step load, as above.</li><li>Repeat at the knee and collect server metrics at the same time (Grafana, an APM tool, or top and vmstat on Linux).</li><li>Mark the resource that is near its limit at that moment.</li><li>Change one thing only, for example a bigger database pool or a new index.</li><li>Run the same test again and compare with the baseline. Keep the change only if the numbers improve.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Watch the server live</b><span>Run 2.2: Backend Listener, InfluxDB and Grafana.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-monitor" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="compare" data-l="compare" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Compare a run with the baseline</h2>
+<div class="vt-talk" hidden>A single result means little by itself. You need a baseline, a good earlier run with the same plan, the same data and the same environment. Then every new build is compared with it, label by label. A change of a few percent is normal noise. A big jump in the 95th percentile of one label points straight at the code that changed. Run each test at least twice before you trust a difference.</div>
+<div class="cv-code" data-k="compare"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-analysis/compare.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compare.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody><tr><td>Same plan, data, environment and duration</td><td>Otherwise you compare two different things</td></tr><tr><td>Compare percentiles per label</td><td>A total hides which page got worse</td></tr><tr><td>Repeat a run before you raise a bug</td><td>Noise of 5 to 10 percent between runs is common</td></tr><tr><td>Keep old reports and results files</td><td>You can rebuild a dashboard with jmeter -g at any time</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Write down what was different in each run: build number, server size, data volume and time of day. Without these notes a comparison weeks later is guesswork.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="report" data-l="report" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Write the findings so people act</h2>
+<div class="vt-talk" hidden>The last step is a short report that a manager can read in two minutes. Start with the answer: did the system meet the goals or not. Then show the numbers, the knee, the bottleneck you found and what you advise. Put the long tables and graphs at the end. Use plain words. Saying the checkout page needs 2.4 seconds at 300 users, and the goal is 1 second, is clearer than any chart title.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Section</th><th>What to write</th></tr></thead><tbody><tr><td>Verdict</td><td>Pass or fail against each goal, in one line each</td></tr><tr><td>Test summary</td><td>Type of test, users, duration, environment, build, date</td></tr><tr><td>Key numbers</td><td>Throughput, p95 and error rate per important label, against the goals</td></tr><tr><td>Findings</td><td>The knee, the bottleneck, and the evidence from server metrics</td></tr><tr><td>Advice</td><td>What to change, ordered by impact, and what to test next</td></tr><tr><td>Appendix</td><td>Dashboard link, plan version, raw files</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner reads the average and the error count. A student reads percentiles and throughput together. A professional finds the knee with a step load and checks results with Little’s Law. An expert ties the knee to a server resource with metrics, proves the fix with a baseline comparison, and writes a report people act on.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Average and error count from the Summary Report.</p></div><div class="ld-p" data-ld="college" hidden><p>Throughput, p95, p99 and errors together, over time.</p></div><div class="ld-p" data-ld="masters" hidden><p>Step loads to find the knee, Little’s Law and the Utilization Law as checks.</p></div><div class="ld-p" data-ld="research" hidden><p>Server metrics at the knee, one change at a time, baseline comparison, a clear verdict.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read the four numbers of a run.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Find the knee of the slow shop with 5 runs.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Name the bottleneck with server metrics and prove a fix.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Four numbers</b>: throughput, percentiles, error rate, users. Read them together.</li><li><b>The knee</b>: throughput goes flat and response time climbs. Real run: about 39 per second at 2 workers.</li><li><b>Little’s Law</b> N = X (R + Z) and the <b>Utilization Law</b> U = X S ÷ workers check your results.</li><li><b>Bottleneck</b>: the server resource near its limit at the knee. JMeter shows the symptom, metrics show the cause.</li><li><b>Baseline</b> comparisons per label, and a short report that starts with the verdict.</li></ol><p class="rc-next"><b>Next:</b> Pro 2: workload models.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: find the knee in a table, and check a run with Little’s Law.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-analysis/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-analysis/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./jm-workload.html" data-topic="jm-workload"><small>Next topic</small><b>Workload</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-analysis", "topic": "jm-analysis", "subject": "jmeter", "title": "Analysing results and finding bottlenecks", "codes": {"little": {"src": "# Little's Law on the real knee runs: users = throughput x (response time + think time)\nruns = [(1, 10.8, 92), (2, 21.3, 93), (4, 39.3, 101), (8, 39.4, 201), (16, 39.3, 398)]\nfor users, x, r_ms in runs:\n    busy = x * r_ms / 1000            # how many users are inside the system on average\n    print(f\"{users:>2} users  X={x:>5}/s  R={r_ms:>3} ms   X*R = {busy:5.2f}\")\nprint(\"The product matches the users each time, so the numbers are honest.\")", "stdin": "", "out": " 1 users  X= 10.8/s  R= 92 ms   X*R =  0.99\n 2 users  X= 21.3/s  R= 93 ms   X*R =  1.98\n 4 users  X= 39.3/s  R=101 ms   X*R =  3.97\n 8 users  X= 39.4/s  R=201 ms   X*R =  7.92\n16 users  X= 39.3/s  R=398 ms   X*R = 15.64\nThe product matches the users each time, so the numbers are honest."}, "compare": {"src": "# Compare a new run with the baseline and flag anything more than 10 percent worse\nbase = {\"Home\": 95, \"Search\": 120, \"Add to cart\": 180, \"Checkout\": 300}\nnew  = {\"Home\": 97, \"Search\": 168, \"Add to cart\": 185, \"Checkout\": 290}\nfor label in base:\n    change = (new[label] - base[label]) / base[label] * 100\n    flag = \"WORSE\" if change > 10 else \"ok\"\n    print(f\"{label:<12} p95 {base[label]:>4} -> {new[label]:>4} ms  {change:+6.1f}%  {flag}\")", "stdin": "", "out": "Home         p95   95 ->   97 ms    +2.1%  ok\nSearch       p95  120 ->  168 ms   +40.0%  WORSE\nAdd to cart  p95  180 ->  185 ms    +2.8%  ok\nCheckout     p95  300 ->  290 ms    -3.3%  ok"}}, "quiz": [{"lv": "e", "q": "Why are goals written with the 95th percentile and not the average?", "o": ["It is smaller", "The average hides the slow users", "JMeter has no average", "It is a law"], "a": 1, "hint": "Slow tail.", "why": "1 in 20 users is slower than p95."}, {"lv": "e", "q": "Throughput stays flat while users grow. This is", "o": ["A good sign", "The knee or saturation point", "A JMeter bug", "Think time"], "a": 1, "hint": "Saturation.", "why": "Requests only queue."}, {"lv": "e", "q": "In the real run, capacity of 2 workers with 50 ms work is", "o": ["20 per second", "40 per second", "100 per second", "400 per second"], "a": 1, "hint": "2 × 1000 ÷ 50.", "why": "Real throughput was 39.3."}, {"lv": "m", "q": "Little’s Law is", "o": ["U = X S", "N = X × (R + Z)", "R = N + X", "X = U ÷ N"], "a": 1, "hint": "Users = throughput × time.", "why": "Z is think time."}, {"lv": "m", "q": "After the knee, doubling users does what to response time?", "o": ["Nothing", "About doubles it", "Halves it", "Makes it zero"], "a": 1, "hint": "Linear growth.", "why": "201 to 398 ms in the real run."}, {"lv": "m", "q": "JMeter machine CPU is at 100 percent. Your results are", "o": ["Perfect", "Not trustworthy, the load generator is the bottleneck", "Faster", "Only wrong for errors"], "a": 1, "hint": "Client bottleneck.", "why": "Tune or add machines."}, {"lv": "m", "q": "Response time grows slowly over a 4 hour run at steady load. Suspect", "o": ["DNS", "A memory leak or growing data", "Think time", "The ramp-up"], "a": 1, "hint": "Soak symptom.", "why": "Watch heap after GC."}, {"lv": "h", "q": "100 threads, no think time, 200 ms responses, but only 150 requests per second. What is wrong?", "o": ["Nothing", "Something holds the threads back, expected about 500 per second", "The server is too fast", "Little’s Law is false"], "a": 1, "hint": "100 ÷ 0.2 = 500.", "why": "Check the generator and timers."}, {"lv": "h", "q": "A new build shows p95 of Search from 120 to 168 ms. First step?", "o": ["Raise a bug at once", "Repeat the run to rule out noise, then compare per label", "Delete the baseline", "Average it"], "a": 1, "hint": "Repeat first.", "why": "Then look at what changed in Search."}, {"lv": "h", "q": "Best first line of a performance report", "o": ["A list of tools", "The verdict against each goal", "The jmx XML", "A thank you"], "a": 1, "hint": "Verdict first.", "why": "Details go to the appendix."}, {"lv": "x", "q": "Interview: how do you find a bottleneck with JMeter?", "o": ["Run once with many users and look at the average", "Step the load to find the knee, watch server metrics at that load, find the saturated resource, change one thing and compare with the baseline", "Add more listeners", "Use the GUI"], "a": 1, "hint": "Method.", "why": "JMeter shows the symptom, metrics the cause."}], "calc": [{"lv": "e", "q": "2 workers, 80 ms work per request. Capacity per second?", "ans": "25", "hint": "workers × 1000 ÷ work.", "steps": ["2 × 1000 ÷ 80.", "= 25.", "<span class=\"eq\">25 per second<\/span>"]}, {"lv": "e", "q": "Real run at 8 users: 39.4 per second and 201 ms. Users by Little’s Law?", "ans": "7.92", "hint": "X × R.", "steps": ["39.4 × 0.201.", "= 7.92.", "<span class=\"eq\">about 8 users<\/span>"]}, {"lv": "m", "q": "Capacity 40 per second, 50 users, no think time. Expected response time in ms?", "ans": "1250", "hint": "R = N ÷ X.", "steps": ["Past the knee, X is the capacity, 40.", "50 ÷ 40 = 1.25 s.", "<span class=\"eq\">1250 ms<\/span>"]}, {"lv": "m", "q": "Real run at 16 users: X 39.3, S 0.050 s, 2 workers. Utilization?", "ans": "0.98", "hint": "U = X S ÷ workers.", "steps": ["39.3 × 0.05 = 1.965.", "1.965 ÷ 2.", "<span class=\"eq\">0.98<\/span>"]}, {"lv": "h", "q": "Goal 200 requests per second, response 0.5 s, think time 4.5 s. Users needed?", "ans": "1000", "hint": "N = X (R + Z).", "steps": ["R + Z = 0.5 + 4.5 = 5 s.", "200 × 5.", "<span class=\"eq\">1000 users<\/span>"]}, {"lv": "h", "q": "p95 went from 300 to 345 ms. Percent change?", "ans": "15", "hint": "(new minus old) ÷ old.", "steps": ["345 minus 300 = 45.", "45 ÷ 300 = 0.15.", "<span class=\"eq\">+15 percent<\/span>"]}], "assign": [{"id": "knee", "lv": "m", "title": "Find the knee in a table", "task": "<p>Write <code>knee(rows)<\/code>. Each row is <code>(users, throughput)<\/code>, sorted by users. Return the users of the first row whose throughput is less than 10 percent above the row before it. Return None if throughput always grows by 10 percent or more.<\/p>", "starter": "def knee(rows):\n    # your code here\n    pass\n", "tests": [{"call": "knee([(1, 10.8), (2, 21.3), (4, 39.3), (8, 39.4), (16, 39.3)])", "want": 8}, {"call": "knee([(1, 10), (2, 20), (4, 40)])", "want": null}, {"call": "knee([(5, 50), (10, 52)])", "want": 10}], "solution": "def knee(rows):\n    for (u0, x0), (u1, x1) in zip(rows, rows[1:]):\n        if x1 < x0 * 1.1:\n            return u1\n    return None\n", "hint": "Walk pairs of rows.", "why": "<p>This is how you spot the knee in the real table.<\/p>"}, {"id": "little", "lv": "e", "title": "Check a run with Little’s Law", "task": "<p>Write <code>honest(users, x, r_ms, z_ms)<\/code>. Compute <code>x × (r_ms + z_ms) ÷ 1000<\/code> and return True when it is within 10 percent of users, else False.<\/p>", "starter": "def honest(users, x, r_ms, z_ms):\n    # your code here\n    pass\n", "tests": [{"call": "honest(16, 39.3, 398, 0)", "want": true}, {"call": "honest(100, 150, 200, 0)", "want": false}, {"call": "honest(1000, 200, 500, 4500)", "want": true}], "solution": "def honest(users, x, r_ms, z_ms):\n    n = x * (r_ms + z_ms) / 1000\n    return abs(n - users) <= 0.1 * users\n", "hint": "One formula, one comparison.", "why": "<p>Run this after every test to catch a slow load generator.<\/p>"}], "must": [["Four numbers", "Throughput, p90 p95 p99, error rate and active users, read together over time. Averages hide the slow tail."], ["Knee", "Step the users. Throughput goes flat, response time climbs in a straight line. Capacity = workers × 1000 ÷ work ms."], ["Laws", "Little: N = X (R + Z). Utilization: U = X S ÷ workers. Results that break them point to a test problem."], ["Bottleneck", "JMeter shows the symptom. Server metrics at the knee show the saturated resource. Change one thing, retest."], ["Report", "Baseline per label, repeat before you raise a bug, verdict first, details last."]], "summary": "<p>Read the four numbers together, find the knee with a step load, check results with the laws, tie the knee to a server resource, and report the verdict first.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"little": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.runs": "[(1, 10.8, 92), (2, 21.3, 93), (4, 39.3, 101), (8, 39.4, 201), (16, 39.3, 398)]"}}, {"l": 4, "ev": "line", "d": {"G.users": "1", "G.x": "10.8", "G.r_ms": "92"}}, {"l": 5, "ev": "line", "d": {"G.busy": "0.9936"}}, {"l": 3, "ev": "line", "o": " 1 users  X= 10.8/s  R= 92 ms   X*R =  0.99\n"}, {"l": 4, "ev": "line", "d": {"G.users": "2", "G.x": "21.3", "G.r_ms": "93"}}, {"l": 5, "ev": "line", "d": {"G.busy": "1.9809"}}, {"l": 3, "ev": "line", "o": " 2 users  X= 21.3/s  R= 93 ms   X*R =  1.98\n"}, {"l": 4, "ev": "line", "d": {"G.users": "4", "G.x": "39.3", "G.r_ms": "101"}}, {"l": 5, "ev": "line", "d": {"G.busy": "3.9692999999999996"}}, {"l": 3, "ev": "line", "o": " 4 users  X= 39.3/s  R=101 ms   X*R =  3.97\n"}, {"l": 4, "ev": "line", "d": {"G.users": "8", "G.x": "39.4", "G.r_ms": "201"}}, {"l": 5, "ev": "line", "d": {"G.busy": "7.9193999999999996"}}, {"l": 3, "ev": "line", "o": " 8 users  X= 39.4/s  R=201 ms   X*R =  7.92\n"}, {"l": 4, "ev": "line", "d": {"G.users": "16", "G.x": "39.3", "G.r_ms": "398"}}, {"l": 5, "ev": "line", "d": {"G.busy": "15.641399999999999"}}, {"l": 3, "ev": "line", "o": "16 users  X= 39.3/s  R=398 ms   X*R = 15.64\n"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "o": "The product matches the users each time, so the numbers are honest.\n"}], "tail": "", "err": null, "cut": false}, "compare": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.base": "{'Home': 95, 'Search': 120, 'Add to cart': 180, 'Checkout': 300}"}}, {"l": 4, "ev": "line", "d": {"G.new": "{'Home': 97, 'Search': 168, 'Add to cart': 185, 'Checkout': 290}"}}, {"l": 5, "ev": "line", "d": {"G.label": "'Home'"}}, {"l": 6, "ev": "line", "d": {"G.change": "2.1052631578947367"}}, {"l": 7, "ev": "line", "d": {"G.flag": "'ok'"}}, {"l": 4, "ev": "line", "o": "Home         p95   95 ->   97 ms    +2.1%  ok\n"}, {"l": 5, "ev": "line", "d": {"G.label": "'Search'"}}, {"l": 6, "ev": "line", "d": {"G.change": "40.0"}}, {"l": 7, "ev": "line", "d": {"G.flag": "'WORSE'"}}, {"l": 4, "ev": "line", "o": "Search       p95  120 ->  168 ms   +40.0%  WORSE\n"}, {"l": 5, "ev": "line", "d": {"G.label": "'Add to cart'"}}, {"l": 6, "ev": "line", "d": {"G.change": "2.7777777777777777"}}, {"l": 7, "ev": "line", "d": {"G.flag": "'ok'"}}, {"l": 4, "ev": "line", "o": "Add to cart  p95  180 ->  185 ms    +2.8%  ok\n"}, {"l": 5, "ev": "line", "d": {"G.label": "'Checkout'"}}, {"l": 6, "ev": "line", "d": {"G.change": "-3.3333333333333335"}}, {"l": 7, "ev": "line"}, {"l": 4, "ev": "line", "o": "Checkout     p95  300 ->  290 ms    -3.3%  ok\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

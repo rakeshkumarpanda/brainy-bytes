@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Java and JMeter on Windows, macOS and Linux · Performance Testing with JMeter</title>
+<meta name="description" content="install JMeter, install Java, JDK 21, Temurin, OpenJDK, JAVA_HOME, winget, Homebrew, apt, download JMeter 5.6.3, SHA-512 checksum, PATH, jmeter.bat, jmeter -v, heap, setenv.sh, setenv.bat, JVM_ARGS, lib/ext, troubleshooting">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=setup">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=setup" target="_top">Performance Testing with JMeter</a><span>›</span><span>Setup and first plan</span><span>›</span><span>Step 1: Install and meet JMeter</span><span>›</span><span>Install Java and JMeter</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Setup and first plan</div>
+    <h1>Install Java and JMeter on Windows, macOS and Linux</h1>
+    <p class="lead">Every install step for Windows, macOS, Linux and ChromeOS: a Java 21 JDK with JAVA_HOME, downloading and checking JMeter 5.6.3, the folder layout, PATH, the first start and version check, memory with setenv files, and fixes for common problems.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-install" data-topic="cheatsheet" data-h="jm-install">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#java" data-l="java"><span class="n">1</span><span class="t">Step 1: install Java (a JDK)</span></a></li><li><a href="#jmeter" data-l="jmeter"><span class="n">2</span><span class="t">Step 2: download, check and unpack JMeter</span></a></li><li><a href="#path" data-l="path"><span class="n">3</span><span class="t">Step 3: PATH, first start and the version check</span></a></li><li><a href="#heap" data-l="heap"><span class="n">4</span><span class="t">Step 4: memory (heap) and the setenv file</span></a></li><li><a href="#trouble" data-l="trouble"><span class="n">5</span><span class="t">When it does not start: common problems</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="java" data-l="java" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Step 1: install Java (a JDK)</h2>
+<div class="vt-talk" hidden>JMeter is a Java program, so Java must be installed first. The JMeter manual says JMeter 5.6.3 works with Java 8 or higher, and it recommends a full JDK rather than only a runtime, because recording HTTPS traffic needs the keytool program that comes with the JDK. The next big version, JMeter 6, is being built now and its change notes say it needs Java 17 or later with 21 recommended. So install Java 21, a long term support version, and you are ready for both. Eclipse Temurin is a free, widely used build of OpenJDK. After installing, set JAVA_HOME to the JDK folder and check with java -version.</div>
+<div class="ml-os"><div class="ml-os-h">Install Java 21 (Eclipse Temurin or OpenJDK)</div><details class="ml-os-mac" open><summary>macOS</summary><div class="ml-os-b"><ol><li>Install Homebrew from brew.sh if you do not have it.</li><li>Install Temurin 21 and point JAVA_HOME at it in your shell profile (~/.zshrc).</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">brew install --cask temurin@21
+echo &#x27;export JAVA_HOME=$(/usr/libexec/java_home -v 21)&#x27; &gt;&gt; ~/.zshrc
+source ~/.zshrc
+java -version</pre></div></div></details><details class="ml-os-win"><summary>Windows 10 and 11</summary><div class="ml-os-b"><ol><li>Open PowerShell as a normal user.</li><li>Install Temurin 21 with winget, or download the .msi from adoptium.net and tick "Set JAVA_HOME variable" in the installer.</li><li>Open a new PowerShell window and check.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">winget install EclipseAdoptium.Temurin.21.JDK
+java -version
+echo $env:JAVA_HOME</pre></div></div></details><details class="ml-os-linux"><summary>Linux (Ubuntu, Debian, Fedora)</summary><div class="ml-os-b"><ol><li>On Ubuntu or Debian install OpenJDK 21 from the system packages. On Fedora use dnf.</li><li>Set JAVA_HOME in ~/.bashrc.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">sudo apt update
+sudo apt install openjdk-21-jdk
+echo &#x27;export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64&#x27; &gt;&gt; ~/.bashrc
+source ~/.bashrc
+java -version
+# Fedora: sudo dnf install java-21-openjdk-devel</pre></div></div></details><details class="ml-os-chrome"><summary>ChromeOS (Chromebook)</summary><div class="ml-os-b"><ol><li>Turn on Linux in Settings, Advanced, Developers.</li><li>In the Linux terminal follow the Debian steps.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">sudo apt update
+sudo apt install openjdk-17-jdk   # use 21 if your Debian version offers it
+java -version</pre></div></div></details></div>
+<div class="cv-code" data-k="javaver"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-install/javaver.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 javaver.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>If java -version prints an old version, another Java is earlier in your PATH. Fix PATH or JAVA_HOME before going on. JMeter uses JAVA_HOME when it is set.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jmeter" data-l="jmeter" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Step 2: download, check and unpack JMeter</h2>
+<div class="vt-talk" hidden>Download JMeter only from the official site, jmeter.apache.org, Download Releases. Take the Binaries file: apache-jmeter-5.6.3.zip for Windows or the .tgz for macOS and Linux. Next to each file there is a .sha512 checksum. Work out the checksum of your download and compare, so you know the file is genuine and not broken. There is no installer. You simply unpack the archive into a folder. The manual warns that a path with spaces can cause problems, especially in client server mode, so use a short folder such as tools on drive C, or a tools folder in your home directory. On a Mac, brew install jmeter also works and installs its own Java.</div>
+<div class="ml-os"><div class="ml-os-h">Download, check and unpack JMeter 5.6.3</div><details class="ml-os-mac" open><summary>macOS</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">mkdir -p ~/tools &amp;&amp; cd ~/tools
+curl -O https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+curl -O https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz.sha512
+shasum -a 512 apache-jmeter-5.6.3.tgz    # must match the .sha512 file
+tar -xzf apache-jmeter-5.6.3.tgz
+# or simply: brew install jmeter</pre></div></div></details><details class="ml-os-win"><summary>Windows 10 and 11</summary><div class="ml-os-b"><ol><li>Download apache-jmeter-5.6.3.zip and its .sha512 from jmeter.apache.org.</li><li>Check the hash, then right click the zip, Extract All, to <code>C:\tools</code>.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">cd $HOME\Downloads
+certutil -hashfile apache-jmeter-5.6.3.zip SHA512
+Get-Content apache-jmeter-5.6.3.zip.sha512
+Expand-Archive apache-jmeter-5.6.3.zip -DestinationPath C:\tools</pre></div></div></details><details class="ml-os-linux"><summary>Linux (Ubuntu, Debian, Fedora)</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">mkdir -p ~/tools &amp;&amp; cd ~/tools
+wget https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+wget https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz.sha512
+sha512sum apache-jmeter-5.6.3.tgz &amp;&amp; cat apache-jmeter-5.6.3.tgz.sha512
+tar -xzf apache-jmeter-5.6.3.tgz</pre></div></div></details><details class="ml-os-chrome"><summary>ChromeOS (Chromebook)</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">mkdir -p ~/tools &amp;&amp; cd ~/tools
+wget https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz
+tar -xzf apache-jmeter-5.6.3.tgz</pre></div></div></details></div>
+<div class="cv-code" data-k="sha"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-install/sha.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 sha.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Folder</th><th>What is inside</th></tr></thead><tbody><tr><td>bin</td><td>Start scripts (jmeter, jmeter.bat, jmeter-server), jmeter.properties, user.properties, templates, report template</td></tr><tr><td>lib</td><td>Libraries JMeter needs. JDBC drivers and other utility jars go here</td></tr><tr><td>lib/ext</td><td>JMeter components and plugins, such as the Plugins Manager jar</td></tr><tr><td>docs, printable_docs</td><td>The full user manual offline</td></tr><tr><td>extras</td><td>Extra scripts, for example for Ant builds</td></tr><tr><td>licenses</td><td>Licence files of everything bundled</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="path" data-l="path" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Step 3: PATH, first start and the version check</h2>
+<div class="vt-talk" hidden>Add JMeter’s bin folder to your PATH so the jmeter command works from any terminal. Then start it. On Windows run jmeter.bat, on macOS and Linux run jmeter. With no options it opens the GUI. jmeter -v prints the version banner and exits, which is a quick check that Java and JMeter work together. Below is the real banner from the JMeter used to build this subject. You may see a few warning lines about logging plugins first. They are harmless.</div>
+<div class="ml-os"><div class="ml-os-h">Put JMeter on your PATH and start it</div><details class="ml-os-mac" open><summary>macOS</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">echo &#x27;export PATH=&quot;$HOME/tools/apache-jmeter-5.6.3/bin:$PATH&quot;&#x27; &gt;&gt; ~/.zshrc
+source ~/.zshrc
+jmeter -v
+jmeter            # opens the GUI</pre></div></div></details><details class="ml-os-win"><summary>Windows 10 and 11</summary><div class="ml-os-b"><ol><li>Search Windows for "environment variables", Edit the system environment variables, Environment Variables.</li><li>Under User variables select Path, Edit, New, and add <code>C:\tools\apache-jmeter-5.6.3\bin</code>.</li><li>Open a new terminal.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">jmeter -v
+jmeter.bat        # opens the GUI
+jmeterw.cmd       # opens the GUI without a console window</pre></div></div></details><details class="ml-os-linux"><summary>Linux (Ubuntu, Debian, Fedora)</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">echo &#x27;export PATH=&quot;$HOME/tools/apache-jmeter-5.6.3/bin:$PATH&quot;&#x27; &gt;&gt; ~/.bashrc
+source ~/.bashrc
+jmeter -v
+jmeter            # opens the GUI</pre></div></div></details><details class="ml-os-chrome"><summary>ChromeOS (Chromebook)</summary><div class="ml-os-b"><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">echo &#x27;export PATH=&quot;$HOME/tools/apache-jmeter-5.6.3/bin:$PATH&quot;&#x27; &gt;&gt; ~/.bashrc
+source ~/.bashrc
+jmeter -v</pre></div></div></details></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real output of jmeter -v</span><small>shell</small></div><pre class="pl-b">$ jmeter -v
+    _    ____   _    ____ _   _ _____       _ __  __ _____ _____ _____ ____
+   / \  |  _ \ / \  / ___| | | | ____|     | |  \/  | ____|_   _| ____|  _ \
+  / _ \ | |_) / _ \| |   | |_| |  _|    _  | | |\/| |  _|   | | |  _| | |_) |
+ / ___ \|  __/ ___ \ |___|  _  | |___  | |_| | |  | | |___  | | | |___|  _ &lt;
+/_/   \_\_| /_/   \_\____|_| |_|_____|  \___/|_|  |_|_____| |_| |_____|_| \_\ 5.6.3
+
+Copyright (c) 1999-2024 The Apache Software Foundation</pre></div>
+<div class="cvz" data-viz="jminstall"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="heap" data-l="heap" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Step 4: memory (heap) and the setenv file</h2>
+<div class="vt-talk" hidden>JMeter runs inside the Java virtual machine, and the memory it may use is called the heap. The default is 1 gigabyte, set by the HEAP variable in the start scripts. Big tests with many threads or big responses need more. Do not edit the jmeter or jmeter.bat script itself. Instead create a small file called setenv.sh on macOS and Linux, or setenv.bat on Windows, in the bin folder. The start script reads it every time. You can also set JVM_ARGS for one run only. Keep the minimum and maximum the same, and leave memory for the operating system: on an 8 gigabyte laptop, 4 gigabytes of heap is plenty.</div>
+<div class="jm-cfg"><b>Memory settings for JMeter</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>HEAP</td><td>-Xms1g -Xmx1g -XX:MaxMetaspaceSize=256m</td><td>The default heap: start and maximum 1 GB</td></tr><tr><td>bin/setenv.sh</td><td>export HEAP="-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m"</td><td>macOS and Linux: read by bin/jmeter at every start</td></tr><tr><td>bin/setenv.bat</td><td>set HEAP=-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m</td><td>Windows: read by bin/jmeter.bat at every start</td></tr><tr><td>JVM_ARGS</td><td>JVM_ARGS="-Xms2g -Xmx2g" jmeter -n -t plan.jmx</td><td>For one run only</td></tr><tr><td>GC_ALGO</td><td>-XX:+UseG1GC -XX:MaxGCPauseMillis=250 -XX:G1ReservePercent=20</td><td>The default garbage collector settings</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="heap"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-install/heap.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 heap.py</code>.</span></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>A test that stops with java.lang.OutOfMemoryError usually has a View Results Tree listener switched on during load, or a heap that is too small. Switch the listener off, run in CLI mode, and raise HEAP in setenv.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trouble" data-l="trouble" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>When it does not start: common problems</h2>
+<div class="vt-talk" hidden>Most install problems have simple causes. If the terminal says java is not recognised, Java is not installed or not on PATH. If JMeter says it needs a newer Java, an old Java comes first in PATH. If the window looks broken or tiny on a high resolution screen, try a different look and feel in Options, Look and Feel. If the path has spaces, move JMeter. On macOS, if the system blocks the app, run it from the terminal. Keep plugin jars only in lib/ext and helper libraries in lib.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Message or problem</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>java is not recognized</td><td>No Java on PATH</td><td>Install the JDK and open a new terminal</td></tr><tr><td>Unsupported class file major version</td><td>Java too old for this JMeter or a plugin</td><td>Use Java 17 or 21, check JAVA_HOME</td></tr><tr><td>Odd errors in distributed mode</td><td>Spaces in the install path</td><td>Move JMeter to a path without spaces</td></tr><tr><td>OutOfMemoryError</td><td>Heap too small or heavy listeners</td><td>Raise HEAP, disable View Results Tree, use CLI mode</td></tr><tr><td>GUI text very small or blurry</td><td>Screen scaling</td><td>Options, Zoom In, or change the look and feel</td></tr><tr><td>Plugin does not appear</td><td>Jar in the wrong folder, JMeter not restarted</td><td>Put it in lib/ext and restart</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Tour of the JMeter GUI</b><span>The next chapter opens JMeter and walks through every part of the window.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-gui" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner installs Java and JMeter and opens the GUI. A student checks the checksum, sets PATH and the heap. A professional keeps one tested JMeter version per project, with plugins and settings in version control. An expert builds a ready made container image or machine image with Java, JMeter and plugins, so every load generator is identical.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Install Java, unpack JMeter, double click to start.</p></div><div class="ld-p" data-ld="college" hidden><p>JAVA_HOME, PATH, checksum, setenv with the heap.</p></div><div class="ld-p" data-ld="masters" hidden><p>One pinned version per project, plugins listed, settings in git.</p></div><div class="ld-p" data-ld="research" hidden><p>Docker or machine images for identical load generators, automated setup in CI.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Install and start JMeter.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Tune the heap and PATH.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build identical load generator images.</div></div></div>
+<details class="deep"><summary>Going deeper: why a JDK and not only a JRE</summary><div class="deep-b"><p>The HTTP(S) Test Script Recorder creates its own certificate authority to record HTTPS traffic, and it uses the keytool program for that. keytool ships with the JDK. That is why the manual says a JDK is better suited, even though plain test runs only need a runtime.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Java first</b>: JDK 21 (Temurin or OpenJDK). JMeter 5.6.3 needs Java 8+, JMeter 6 will need 17+.</li><li><b>Download</b> apache-jmeter-5.6.3 from jmeter.apache.org, check the SHA-512, unpack to a path without spaces.</li><li><b>PATH</b>: add the bin folder. jmeter -v checks, jmeter or jmeter.bat opens the GUI.</li><li><b>Heap</b>: default 1 GB. Raise it in bin/setenv.sh or setenv.bat, never by editing the start script.</li><li><b>Folders</b>: plugins in lib/ext, drivers and helper jars in lib.</li></ol><p class="rc-next"><b>Next:</b> Setup 1.2: a tour of the JMeter GUI.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compare checksums and pick a heap size.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-install/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-install/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./jm-gui.html" data-topic="jm-gui"><small>Next topic</small><b>The GUI, order and scope</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-install", "topic": "jm-install", "subject": "jmeter", "title": "Install Java and JMeter on Windows, macOS and Linux", "codes": {"sha": {"src": "# How a checksum check works: the same file always gives the same SHA-512 fingerprint,\n# and one changed byte gives a completely different one.\nimport hashlib\n\noriginal = b\"apache-jmeter-5.6.3 pretend file contents\"\ndamaged = b\"apache-jmeter-5.6.3 pretend file contentz\"\na = hashlib.sha512(original).hexdigest()\nb = hashlib.sha512(damaged).hexdigest()\nprint(\"original:\", a[:32], \"...\")\nprint(\"damaged :\", b[:32], \"...\")\nprint(\"same file?\", a == b)", "stdin": "", "out": "original: 9c3bb04f58af6c0d92f276caf5fcbde0 ...\ndamaged : f07fad106b4b8af25c07510fe6cbb0c4 ...\nsame file? False"}, "heap": {"src": "# How many threads fit in a JMeter heap? A rough planning rule from practice:\n# measure memory per thread in a small run, then divide. Here: made up numbers.\nheap_mb = 4096\nreserved_mb = 512              # JMeter itself, listeners, results buffers\nper_thread_mb = 1.5            # measured in a smoke run\nprint(\"threads that fit:\", int((heap_mb - reserved_mb) / per_thread_mb))", "stdin": "", "out": "threads that fit: 2389"}, "javaver": {"src": "# Which Java works with which JMeter?\nneed = {\"5.6.3\": 8, \"6.0 (in development)\": 17}\ninstalled = 21\nfor jm, minimum in need.items():\n    print(f\"JMeter {jm:22s} needs Java {minimum}+ -> Java {installed} OK? {installed >= minimum}\")", "stdin": "", "out": "JMeter 5.6.3                  needs Java 8+ -> Java 21 OK? True\nJMeter 6.0 (in development)   needs Java 17+ -> Java 21 OK? True"}}, "quiz": [{"lv": "e", "q": "JMeter needs which program installed first?", "o": ["Python", "Java", "Node.js", "Docker"], "a": 1, "hint": "It is written in it.", "why": "Install a JDK, Java 21 is a good choice."}, {"lv": "e", "q": "On Windows you start the JMeter GUI with", "o": ["jmeter.exe", "jmeter.bat", "start.sh", "run.cmd"], "a": 1, "hint": "A batch file.", "why": "jmeterw.cmd starts it without a console."}, {"lv": "e", "q": "Which command prints the JMeter version?", "o": ["jmeter -v", "jmeter --list", "java -jmeter", "jmeter -x"], "a": 0, "hint": "v for version.", "why": "It prints the banner with 5.6.3."}, {"lv": "m", "q": "Why check the SHA-512 checksum?", "o": ["To make it faster", "To be sure the download is genuine and complete", "To install Java", "To register"], "a": 1, "hint": "Fingerprint.", "why": "One changed byte gives a different hash."}, {"lv": "m", "q": "Where do plugin jars go?", "o": ["bin", "lib/ext", "docs", "extras"], "a": 1, "hint": "Components.", "why": "Utility jars and JDBC drivers go in lib."}, {"lv": "m", "q": "The default JMeter heap is", "o": ["256 MB", "1 GB", "8 GB", "Unlimited"], "a": 1, "hint": "-Xmx1g.", "why": "Set in HEAP in the start script."}, {"lv": "m", "q": "How should you raise the heap permanently?", "o": ["Edit jmeter.bat", "Create bin/setenv.sh or setenv.bat with HEAP", "Reinstall Java", "Use the GUI"], "a": 1, "hint": "setenv.", "why": "The start script reads it every time."}, {"lv": "h", "q": "Why does the manual prefer a JDK over a JRE?", "o": ["Speed", "HTTPS recording needs the keytool program", "Licences", "Colours"], "a": 1, "hint": "Certificates.", "why": "The recorder creates its own certificate."}, {"lv": "h", "q": "Which Java will the coming JMeter 6 need?", "o": ["8", "11", "17 or later (21 recommended)", "25 only"], "a": 2, "hint": "Changes page of 6.0.", "why": "Install 21 now to be ready."}, {"lv": "h", "q": "Why avoid spaces in the JMeter install path?", "o": ["They look bad", "They can cause problems, especially in client server mode", "Java cannot read them", "They slow tests"], "a": 1, "hint": "The manual warns.", "why": "Use a short path like <code>C:\\tools<\/code> or <code>~/tools<\/code>."}, {"lv": "x", "q": "Interview: a teammate gets OutOfMemoryError at 500 threads. What do you check?", "o": ["Buy a bigger server", "Run in CLI mode, disable View Results Tree and other heavy listeners, raise HEAP in setenv, check response sizes, and measure memory per thread in a small run", "Lower Java version", "Use more assertions"], "a": 1, "hint": "Listeners and heap.", "why": "Most OOMs come from listeners kept in the load run."}], "calc": [{"lv": "e", "q": "A laptop has 16 GB of RAM. You give JMeter half. How many GB of heap?", "ans": "8", "hint": "Half of 16.", "steps": ["16 GB total.", "Half.", "<span class=\"eq\">8 GB<\/span>"]}, {"lv": "e", "q": "JMeter 6 needs Java 17. You have Java 21. By how many major versions are you ahead?", "ans": "4", "hint": "21 minus 17.", "steps": ["21.", "- 17.", "<span class=\"eq\">4 versions<\/span>"]}, {"lv": "m", "q": "Heap 4,096 MB, 512 MB reserved, 1.5 MB per thread. How many threads fit? Whole number.", "ans": "2389", "hint": "(heap - reserved) / per thread.", "steps": ["4,096 - 512 = 3,584.", "3,584 / 1.5 = 2,389.3.", "<span class=\"eq\">2,389 threads<\/span>"]}, {"lv": "m", "q": "A smoke run of 50 threads used 200 MB above idle. How many MB per thread?", "ans": "4", "hint": "Memory over threads.", "steps": ["200 MB.", "/ 50 threads.", "<span class=\"eq\">4 MB per thread<\/span>"]}, {"lv": "h", "q": "At 4 MB per thread and 512 MB reserved, how much heap in MB do 1,000 threads need?", "ans": "4512", "hint": "Threads times MB plus reserve.", "steps": ["1,000 &times; 4 = 4,000.", "+ 512.", "<span class=\"eq\">4,512 MB<\/span>"]}, {"lv": "h", "q": "A SHA-512 hash is 512 bits. How many hex characters is that?", "ans": "128", "hint": "Each hex character is 4 bits.", "steps": ["512 bits.", "/ 4.", "<span class=\"eq\">128 characters<\/span>"]}], "assign": [{"id": "same", "lv": "e", "title": "Do the checksums match?", "task": "<p>Write <code>same(a, b)<\/code> that returns True when two checksum strings match. Ignore case and spaces at the ends.<\/p>", "starter": "def same(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "same(\"ABC123\", \"abc123\")", "want": true}, {"call": "same(\" abc \", \"abc\")", "want": true}, {"call": "same(\"abc\", \"abd\")", "want": false}], "solution": "def same(a, b):\n    return a.strip().lower() == b.strip().lower()\n", "hint": "Use strip() and lower() on both.", "why": "<p>Tools print hashes in upper or lower case, so compare them carefully.<\/p>"}, {"id": "heapgb", "lv": "m", "title": "Pick a heap size", "task": "<p>Write <code>heap_gb(ram_gb)<\/code> that returns a JMeter heap in whole GB: half of the RAM, rounded down, but at least 1 and at most 16.<\/p>", "starter": "def heap_gb(ram_gb):\n    # your code here\n    pass\n", "tests": [{"call": "heap_gb(8)", "want": 4}, {"call": "heap_gb(1)", "want": 1}, {"call": "heap_gb(64)", "want": 16}, {"call": "heap_gb(5)", "want": 2}], "solution": "def heap_gb(ram_gb):\n    return max(1, min(16, ram_gb // 2))\n", "hint": "Use // then clamp with max and min.", "why": "<p>Leaving half the memory to the system keeps the load generator healthy.<\/p>"}], "must": [["Java", "Install a JDK (21 recommended). JMeter 5.6.3 needs Java 8+, JMeter 6 will need 17+. Set JAVA_HOME, check java -version."], ["Download", "apache-jmeter-5.6.3 binaries from jmeter.apache.org. Check the .sha512. Unpack to a path without spaces. Or brew install jmeter."], ["Start", "Add bin to PATH. jmeter or jmeter.bat opens the GUI, jmeter -v prints the version."], ["Heap", "Default -Xms1g -Xmx1g. Set HEAP in bin/setenv.sh or setenv.bat. JVM_ARGS for one run."], ["Folders", "bin scripts and properties, lib for drivers and helper jars, lib/ext for plugins."]], "summary": "<p>Install a Java 21 JDK, download and check JMeter 5.6.3, unpack it to a path without spaces, put bin on PATH, and size the heap in a setenv file.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"sha": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.original": "b'apache-jmeter-5.6.3 pretend file contents'"}}, {"l": 7, "ev": "line", "d": {"G.damaged": "b'apache-jmeter-5.6.3 pretend file contentz'"}}, {"l": 8, "ev": "line", "d": {"G.a": "'9c3bb04f58af6c0d92f276caf5fcbde02b5abca2811f44de09eeca8f279012b0281ce85e299c32857a70f8..."}}, {"l": 9, "ev": "line", "d": {"G.b": "'f07fad106b4b8af25c07510fe6cbb0c49eee392847a883d52f506919a5fadd510a06fe6d03eb175e4694f9..."}}, {"l": 10, "ev": "line", "o": "original: 9c3bb04f58af6c0d92f276caf5fcbde0 ...\n"}, {"l": 11, "ev": "line", "o": "damaged : f07fad106b4b8af25c07510fe6cbb0c4 ...\n"}, {"l": 11, "ev": "return", "o": "same file? False\n"}], "tail": "", "err": null, "cut": false}, "heap": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.heap_mb": "4096"}}, {"l": 5, "ev": "line", "d": {"G.reserved_mb": "512"}}, {"l": 6, "ev": "line", "d": {"G.per_thread_mb": "1.5"}}, {"l": 6, "ev": "return", "o": "threads that fit: 2389\n"}], "tail": "", "err": null, "cut": false}, "javaver": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.need": "{'5.6.3': 8, '6.0 (in development)': 17}"}}, {"l": 4, "ev": "line", "d": {"G.installed": "21"}}, {"l": 5, "ev": "line", "d": {"G.jm": "'5.6.3'", "G.minimum": "8"}}, {"l": 4, "ev": "line", "o": "JMeter 5.6.3                  needs Java 8+ -> Java 21 OK? True\n"}, {"l": 5, "ev": "line", "d": {"G.jm": "'6.0 (in development)'", "G.minimum": "17"}}, {"l": 4, "ev": "line", "o": "JMeter 6.0 (in development)   needs Java 17+ -> Java 21 OK? True\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

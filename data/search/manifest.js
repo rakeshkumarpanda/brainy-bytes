@@ -15,6 +15,7 @@ window.LH_SEARCH_MANIFEST = {
  "golang": "b40b745053",
  "java": "4bcd2c3647",
  "javascript": "fd883ba108",
+ "jmeter": "e66b4cc706",
  "k6": "f4c6f72056",
  "linux": "c21caff189",
  "machine-learning": "a5cbe57791",

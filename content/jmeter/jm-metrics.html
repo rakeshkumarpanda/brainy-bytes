@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The numbers that matter: response time, percentiles, throughput and Little&#x27;s law · Performance Testing with JMeter</title>
+<meta name="description" content="performance metrics, response time, elapsed time, latency, connect time, average, median, percentile, p90, p95, p99, standard deviation, throughput, error rate, Apdex, Little&#x27;s law, think time, CPU, memory, coordinated omission">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=found">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=found" target="_top">Performance Testing with JMeter</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Numbers and process</span><span>›</span><span>The numbers that matter</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Foundations</div>
+    <h1>The numbers that matter: response time, percentiles, throughput and Little&#x27;s law</h1>
+    <p class="lead">Elapsed time, latency and connect time as JMeter measures them, average against median and percentiles, throughput and error percent, the Apdex score, Little's law for sizing tests, and the server side numbers that explain why.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">6 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-metrics" data-topic="cheatsheet" data-h="jm-metrics">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#time" data-l="time"><span class="n">1</span><span class="t">Response time, latency and connect time</span></a></li><li><a href="#pct" data-l="pct"><span class="n">2</span><span class="t">Average, median and percentiles</span></a></li><li><a href="#tput" data-l="tput"><span class="n">3</span><span class="t">Throughput, errors and bytes</span></a></li><li><a href="#apdex" data-l="apdex"><span class="n">4</span><span class="t">Apdex: one score for user happiness</span></a></li><li><a href="#little" data-l="little"><span class="n">5</span><span class="t">Little&#x27;s law: users, throughput and think time</span></a></li><li><a href="#server" data-l="server"><span class="n">6</span><span class="t">Numbers from the server side</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="time" data-l="time" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Response time, latency and connect time</h2>
+<div class="vt-talk" hidden>JMeter records three times for every request. Elapsed time, the one usually called response time, runs from just before the request is sent to just after the last byte of the answer arrives. Latency runs from the same start to the first byte of the answer, so it shows how long the server thought before it started talking. Connect time is the time to open the connection, including the TLS handshake for HTTPS. JMeter does not draw pages or run JavaScript, so its elapsed time is the time on the wire, not what a browser shows on screen. Browser tools such as Lighthouse measure the screen side.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Elapsed (response) time is send to last byte. Latency is send to first byte. Connect time is the time to open the connection.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Splitting the time tells you where it goes: a long connect time points at the network or TLS, a long latency at the server, a big gap between latency and elapsed at a large or slow download.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>JMeter writes elapsed, Latency and Connect for every sample in the results file, and listeners and the HTML report summarise them.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Number</th><th>From</th><th>To</th><th>Points at</th></tr></thead><tbody><tr><td>Connect time</td><td>Start of connecting</td><td>Connection open, TLS done</td><td>Network distance, TLS, a full connection pool</td></tr><tr><td>Latency</td><td>Just before sending</td><td>First byte of the answer</td><td>Server thinking time plus network</td></tr><tr><td>Elapsed (response time)</td><td>Just before sending</td><td>Last byte of the answer</td><td>Everything the client waits for</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Connect time is part of latency, and latency is part of elapsed time. They are not three separate pieces you can add up.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pct" data-l="pct" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Average, median and percentiles</h2>
+<div class="vt-talk" hidden>An average is easy but it lies. If nine requests take about 100 milliseconds and one takes 3 seconds, the average is around 400 milliseconds, which nobody actually saw. The median is the middle value when you sort them: half the requests were faster. The 90th percentile, written p90 or the 90 percent line, is the value that 90 percent of requests were at or below. Teams write targets with percentiles, for example 95 percent of checkout requests under 1 second. JMeter’s Aggregate Report sorts the times and takes the value at rank p times n, rounded. The HTML dashboard computes percentiles with a slightly different method, so the two can differ by a little.</div>
+<div class="cvz" data-viz="jmpct"></div>
+<div class="cv-code" data-k="stats"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-metrics/stats.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 stats.py</code>.</span></div>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Percentile in the Aggregate Report</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">value at rank round(p &times; n) of the sorted times</div><div class="fx-n">p is 0.90 for p90, n is the number of samples, rank at least 1</div></div><div class="fx"><div class="fx-h"><span>Standard deviation (population)</span></div><div class="fx-b">&sigma; = &radic;( &Sigma;(t &minus; mean)&sup2; / n )</div><div class="fx-n">JMeter divides by n, like STDEVP in spreadsheets</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tput" data-l="tput" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Throughput, errors and bytes</h2>
+<div class="vt-talk" hidden>Throughput is the number of requests finished per unit of time, usually per second. JMeter counts the time from the start of the first sample to the end of the last sample, including gaps between them, because that is the load the server really felt. Error percent is failed samples divided by all samples. A sample fails if the server answered with an error code like 500, if the connection failed, or if an assertion you added said the answer was wrong. Received and sent kilobytes per second show the network load, which matters for big pages and downloads.</div>
+<div class="cv-code" data-k="tput"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-metrics/tput.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 tput.py</code>.</span></div>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Throughput</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">X = requests &divide; (end of last sample &minus; start of first sample)</div><div class="fx-n">requests per second</div></div><div class="fx"><div class="fx-h"><span>Error percent</span></div><div class="fx-b">errors &divide; samples &times; 100</div><div class="fx-n">a sample fails on an error code, a connection failure or a failed assertion</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a toll plaza</div><p>Throughput is how many cars pass the toll plaza per minute. Response time is how long one car spends from joining the queue to driving away. On a quiet morning both look good. At the festival rush, throughput stops rising because every booth is busy, and each car’s time shoots up because of the queue. A load test finds that point before the festival.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="apdex" data-l="apdex" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Apdex: one score for user happiness</h2>
+<div class="vt-talk" hidden>Apdex, short for Application Performance Index, turns response times into one score between 0 and 1. You pick a target time T. Requests at or under T count as satisfied, those up to F count as tolerating and count half, and slower ones count as frustrated and count zero. The JMeter HTML dashboard shows an Apdex table and by default uses 500 milliseconds for satisfied and 1,500 milliseconds for tolerated. You can change both in the report settings, and even set them per request.</div>
+<div class="cv-code" data-k="apdex"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-metrics/apdex.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 apdex.py</code>.</span></div>
+<div class="fx fx-key"><div class="fx-h"><span>Apdex score</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">Apdex = (satisfied + tolerating &divide; 2) &divide; total</div><div class="fx-n">JMeter defaults: satisfied at or under 500 ms, tolerating at or under 1500 ms</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Apdex</th><th>Usual reading</th></tr></thead><tbody><tr><td>0.94 to 1.00</td><td>Excellent</td></tr><tr><td>0.85 to 0.93</td><td>Good</td></tr><tr><td>0.70 to 0.84</td><td>Fair</td></tr><tr><td>0.50 to 0.69</td><td>Poor</td></tr><tr><td>below 0.50</td><td>Unacceptable</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="little" data-l="little" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Little&#x27;s law: users, throughput and think time</h2>
+<div class="vt-talk" hidden>In 1961 John Little proved a simple rule about queues: the average number of items in a system equals the arrival rate times the average time each item spends inside. For load testing it becomes very practical. A virtual user spends each cycle waiting for the response, R, and thinking before the next click, Z. So the number of users you need for a throughput X is N equals X times R plus Z. If the business says 50 requests per second, with half a second response and four and a half seconds of thinking, you need 250 virtual users. If you forget think time, 25 users would give the same throughput, but they would behave like robots, not people.</div>
+<div class="cvz" data-viz="jmlittle"></div>
+<div class="cv-code" data-k="little"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-metrics/little.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 little.py</code>.</span></div>
+<div class="fx fx-key"><div class="fx-h"><span>Little's law for load tests</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">N = X &times; (R + Z)</div><div class="fx-n">N users, X throughput per second, R response time in s, Z think time in s</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="server" data-l="server" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Numbers from the server side</h2>
+<div class="vt-talk" hidden>JMeter measures from the client side. To find out why something is slow you also need numbers from the servers. Watch CPU use, memory and garbage collection for Java services, disk input and output, network traffic, database connections in use, slow queries, thread pools and queue lengths. Most teams collect these with tools like Prometheus and Grafana, an APM tool such as Dynatrace, New Relic or Datadog, or cloud monitoring. A good rule is that a test without server side numbers can tell you that something is slow, but not why.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Server number</th><th>Warning sign</th></tr></thead><tbody><tr><td>CPU use</td><td>Above about 80 percent for a long time</td></tr><tr><td>Memory and garbage collection</td><td>Memory never drops, or long GC pauses</td></tr><tr><td>Database connections</td><td>Pool always full, requests waiting for a connection</td></tr><tr><td>Thread pool or worker queue</td><td>Queue keeps growing</td></tr><tr><td>Disk and network</td><td>Disk always busy, network near its limit</td></tr><tr><td>Error logs</td><td>Timeouts, out of memory, connection refused</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Live monitoring</b><span>Sends JMeter results to InfluxDB and Grafana and puts them next to server numbers.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-monitor" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner reads response time and errors. A student uses percentiles and throughput. A professional uses Little’s law to size tests and joins client and server numbers. An expert knows the traps, such as coordinated omission and averaging percentiles, and builds service level objectives on these numbers.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>How long did it take, and how many failed?</p></div><div class="ld-p" data-ld="college" hidden><p>p90, p95, p99, throughput, error percent, Apdex.</p></div><div class="ld-p" data-ld="masters" hidden><p>Little's law to size users, client and server numbers together.</p></div><div class="ld-p" data-ld="research" hidden><p>Coordinated omission, histograms, never averaging percentiles across runs, SLOs and error budgets.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read response time and errors.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Use percentiles and throughput.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Size tests and explain bottlenecks.</div></div></div>
+<details class="deep"><summary>Going deeper: coordinated omission</summary><div class="deep-b"><p>Gil Tene named this trap. If a closed test waits for each slow response before sending the next request, it sends fewer requests exactly while the system is slow, so the slow period is under sampled and percentiles look better than reality. Open arrival models, constant throughput timers and comparing with server side histograms reduce it.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Times</b>: elapsed (to last byte), latency (to first byte), connect time.</li><li><b>Percentiles</b>: median, p90, p95, p99. Aggregate Report uses rank round(p &times; n).</li><li><b>Throughput</b>: requests over the time from first start to last end. <b>Error %</b>: failed over all.</li><li><b>Apdex</b>: (satisfied + tolerating / 2) / total, JMeter defaults 500 and 1500 ms.</li><li><b>Little's law</b>: N = X &times; (R + Z).</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: the performance testing life cycle.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: percentiles JMeter style and the number of users from Little's law.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-metrics/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-metrics/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-types.html" data-topic="jm-types"><small>Previous topic</small><b>Kinds of tests</b></a><a class="next" href="./jm-process.html" data-topic="jm-process"><small>Next topic</small><b>Testing life cycle</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-metrics", "topic": "jm-metrics", "subject": "jmeter", "title": "The numbers that matter: response time, percentiles, throughput and Little's law", "codes": {"stats": {"src": "# Response times in ms from one HTTP request in a test\ntimes = [120, 95, 110, 130, 105, 3000, 115, 100, 125, 98]\nn = len(times)\ns = sorted(times)\navg = sum(times) / n\n\ndef pct(sorted_list, p):\n    # JMeter's Aggregate Report: the value at rank round(p x n), at least rank 1\n    k = int(p / 100 * len(sorted_list) + 0.5)\n    k = max(1, min(len(sorted_list), k))\n    return sorted_list[k - 1]\n\nvar = sum((t - avg) ** 2 for t in times) / n        # population variance, like JMeter\nprint(\"average:\", avg)\nprint(\"median :\", pct(s, 50), \" p90:\", pct(s, 90), \" p95:\", pct(s, 95), \" p99:\", pct(s, 99))\nprint(\"min, max:\", s[0], s[-1])\nprint(\"std dev:\", round(var ** 0.5, 1))", "stdin": "", "out": "average: 399.8\nmedian : 110  p90: 130  p95: 3000  p99: 3000\nmin, max: 95 3000\nstd dev: 866.8"}, "tput": {"src": "# Throughput the JMeter way: requests divided by the time from the first start to the last end\nsamples = [  # (start time in ms, elapsed ms)\n    (0, 200), (100, 250), (400, 180), (900, 300), (1500, 220), (2100, 260),\n]\nfirst_start = min(s for s, e in samples)\nlast_end = max(s + e for s, e in samples)\nseconds = (last_end - first_start) / 1000\nprint(\"requests:\", len(samples))\nprint(\"window  :\", seconds, \"s\")\nprint(\"throughput:\", round(len(samples) / seconds, 2), \"per second\")", "stdin": "", "out": "requests: 6\nwindow  : 2.36 s\nthroughput: 2.54 per second"}, "apdex": {"src": "# Apdex with JMeter's default thresholds: satisfied <= 500 ms, tolerating <= 1500 ms, the rest frustrated\ntimes = [120, 300, 450, 700, 900, 1200, 1600, 2500, 400, 350]\nT, F = 500, 1500\nsat = sum(t <= T for t in times)\ntol = sum(T < t <= F for t in times)\nfru = len(times) - sat - tol\napdex = (sat + tol / 2) / len(times)\nprint(\"satisfied\", sat, \"tolerating\", tol, \"frustrated\", fru)\nprint(\"Apdex =\", apdex)", "stdin": "", "out": "satisfied 5 tolerating 3 frustrated 2\nApdex = 0.65"}, "little": {"src": "# Little's law for load tests: users N = throughput X x (response time R + think time Z)\ndef users_needed(x_per_s, r_s, z_s):\n    return x_per_s * (r_s + z_s)\n\nprint(\"50 req/s, R 0.5 s, Z 4.5 s ->\", users_needed(50, 0.5, 4.5), \"users\")\nprint(\"50 req/s, R 0.5 s, Z 0 s   ->\", users_needed(50, 0.5, 0), \"users\")\n# and the other way round: what throughput will 100 users give?\nprint(\"100 users, R 0.5 s, Z 4.5 s ->\", 100 / (0.5 + 4.5), \"req/s\")", "stdin": "", "out": "50 req/s, R 0.5 s, Z 4.5 s -> 250.0 users\n50 req/s, R 0.5 s, Z 0 s   -> 25.0 users\n100 users, R 0.5 s, Z 4.5 s -> 20.0 req/s"}}, "quiz": [{"lv": "e", "q": "Latency in JMeter is the time until", "o": ["The last byte arrives", "The first byte of the answer arrives", "The page is drawn", "The test ends"], "a": 1, "hint": "First byte.", "why": "Elapsed time runs to the last byte."}, {"lv": "e", "q": "p95 = 800 ms means", "o": ["Average is 800", "95 percent of requests took 800 ms or less", "95 requests failed", "Max is 800"], "a": 1, "hint": "Percentile.", "why": "Only 5 percent were slower."}, {"lv": "e", "q": "Throughput is measured as", "o": ["Requests per unit of time", "Bytes per page", "Users per server", "Errors per day"], "a": 0, "hint": "Per second.", "why": "Requests over the test window."}, {"lv": "m", "q": "Why is the average a poor target?", "o": ["It is hard to compute", "One very slow value can pull it far from what most users saw", "It is always zero", "JMeter does not show it"], "a": 1, "hint": "Outliers.", "why": "Use percentiles."}, {"lv": "m", "q": "JMeter’s default Apdex satisfied threshold in the HTML report is", "o": ["100 ms", "500 ms", "1500 ms", "5 s"], "a": 1, "hint": "reportgenerator.properties.", "why": "Tolerated defaults to 1500 ms."}, {"lv": "m", "q": "A sample counts as failed when", "o": ["It is fast", "The server returns an error code, the connection fails, or an assertion fails", "It uses POST", "It has a timer"], "a": 1, "hint": "Three ways.", "why": "Assertions turn wrong content into errors."}, {"lv": "m", "q": "JMeter’s standard deviation divides by", "o": ["n minus 1", "n (population)", "2", "the median"], "a": 1, "hint": "Like STDEVP.", "why": "From the JMeter glossary."}, {"lv": "h", "q": "Little's law: X = 20 per second, R = 1 s, Z = 9 s. Users needed?", "o": ["20", "200", "29", "10"], "a": 1, "hint": "X times (R + Z).", "why": "20 &times; 10 = 200."}, {"lv": "h", "q": "High connect time but low server latency points at", "o": ["Slow SQL", "Network or TLS setup", "Big images", "Wrong assertions"], "a": 1, "hint": "Connection.", "why": "Check keep alive and network distance."}, {"lv": "h", "q": "Can you average the p95 of three runs to get the p95 of all three?", "o": ["Yes always", "No, percentiles must be computed from all the samples together", "Only on Mondays", "Only for errors"], "a": 1, "hint": "Not additive.", "why": "Merge the results files and compute again."}, {"lv": "x", "q": "Interview: 100 users with 5 s think time give only 10 requests per second. Response time is 0.5 s. Is something wrong?", "o": ["No, by Little's law X = N / (R + Z) = 100 / 5.5, about 18 per second, so 10 means responses are slower than 0.5 s or users are not all running", "Yes, JMeter is broken", "It is always 100 per second", "Think time adds load"], "a": 0, "hint": "Check with Little.", "why": "Use the law to sanity check every test."}], "calc": [{"lv": "e", "q": "10 samples, 2 failed. Error percent?", "ans": "20", "hint": "Failed over all.", "steps": ["2 / 10 = 0.2.", "&times; 100.", "<span class=\"eq\">20 percent<\/span>"]}, {"lv": "e", "q": "600 requests between the first start and the last end of 120 s. Throughput per second?", "ans": "5", "hint": "Requests over seconds.", "steps": ["600 requests.", "/ 120 s.", "<span class=\"eq\">5 per second<\/span>"]}, {"lv": "m", "q": "20 sorted samples. Which rank is p90 in JMeter's Aggregate Report?", "ans": "18", "hint": "round(0.9 &times; 20).", "steps": ["0.9 &times; 20 = 18.", "Round: 18.", "<span class=\"eq\">the 18th value<\/span>"]}, {"lv": "m", "q": "Apdex with 6 satisfied, 2 tolerating and 2 frustrated out of 10?", "ans": "0.7", "hint": "(satisfied + tolerating / 2) / total.", "steps": ["6 + 2 / 2 = 7.", "7 / 10.", "<span class=\"eq\">0.7<\/span>"]}, {"lv": "h", "q": "Need 50 requests per second, R = 0.5 s, Z = 4.5 s. How many users by Little's law?", "ans": "250", "hint": "X times (R + Z).", "steps": ["R + Z = 5 s.", "50 &times; 5.", "<span class=\"eq\">250 users<\/span>"]}, {"lv": "h", "q": "120 users, R = 0.8 s, Z = 3.2 s. What throughput per second will they give?", "ans": "30", "hint": "X = N / (R + Z).", "steps": ["R + Z = 4 s.", "120 / 4.", "<span class=\"eq\">30 per second<\/span>"]}], "assign": [{"id": "pctj", "lv": "m", "title": "Percentile, JMeter style", "task": "<p>Write <code>percentile(times, p)<\/code>. Sort the times, then return the value at rank k = int(p / 100 * n + 0.5), kept between 1 and n (ranks count from 1).<\/p>", "starter": "def percentile(times, p):\n    # your code here\n    pass\n", "tests": [{"call": "percentile([5, 1, 4, 2, 3], 50)", "want": 3}, {"call": "percentile([10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 90)", "want": 90}, {"call": "percentile([7], 99)", "want": 7}, {"call": "percentile([3, 1, 2], 1)", "want": 1}], "solution": "def percentile(times, p):\n    s = sorted(times)\n    k = int(p / 100 * len(s) + 0.5)\n    k = max(1, min(len(s), k))\n    return s[k - 1]\n", "hint": "Sort first, then convert the rank to a list index by subtracting 1.", "why": "<p>This is how the Aggregate Report fills its 90%, 95% and 99% columns.<\/p>"}, {"id": "users", "lv": "e", "title": "Users from Little's law", "task": "<p>Write <code>users(x, r, z)<\/code> that returns the number of virtual users needed, rounded up to a whole number: x times (r + z). Use <code>math.ceil<\/code>.<\/p>", "starter": "import math\n\ndef users(x, r, z):\n    # your code here\n    pass\n", "tests": [{"call": "users(50, 0.5, 4.5)", "want": 250}, {"call": "users(10, 0.3, 0)", "want": 3}, {"call": "users(7, 1.0, 2.0)", "want": 21}], "solution": "import math\n\ndef users(x, r, z):\n    return math.ceil(x * (r + z))\n", "hint": "Multiply, then round up.", "why": "<p>Sizing the test with Little's law is the first step of every workload model.<\/p>"}], "must": [["Three times", "Elapsed (send to last byte), latency (to first byte), connect time (connection and TLS). Connect is inside latency, latency inside elapsed."], ["Percentiles", "Write targets as percentiles. Aggregate Report: value at rank round(p x n) of sorted times. Never average percentiles."], ["Throughput and errors", "Throughput = requests / (end of last - start of first). Error % = failed / all x 100. Assertions can fail samples."], ["Apdex", "(satisfied + tolerating / 2) / total. JMeter report defaults: 500 ms satisfied, 1500 ms tolerated."], ["Little's law", "N = X x (R + Z). Without think time, few users create the same load but behave like robots."]], "summary": "<p>Measure elapsed time, latency and connect time, report percentiles not averages, count throughput and errors, and size every test with Little's law N = X &times; (R + Z).<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"stats": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.times": "[120, 95, 110, 130, 105, 3000, 115, 100, 125, 98]"}}, {"l": 4, "ev": "line", "d": {"G.n": "10"}}, {"l": 5, "ev": "line", "d": {"G.s": "[95, 98, 100, 105, 110, 115, 120, 125, 130, 3000]"}}, {"l": 7, "ev": "line", "d": {"G.avg": "399.8"}}, {"l": 13, "ev": "line", "d": {"G.pct": "<function pct>"}}, {"l": 13, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f79d65e0700>"}}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "120"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "95"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "110"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "130"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "105"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "3000"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "115"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "100"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "125"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return", "d": {"L.t": "98"}}, {"l": 13, "ev": "call"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"G.var": "751350.36", "L..0": null, "L.t": null}}, {"l": 15, "ev": "line", "o": "average: 399.8\n"}, {"l": 7, "ev": "call", "s": ["module", "pct()"], "d": {"L.sorted_list": "[95, 98, 100, 105, 110, 115, 120, 125, 130, 3000]", "L.p": "50"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.k": "5"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 7, "ev": "call", "d": {"L.p": "90", "L.k": null}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.k": "9"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 7, "ev": "call", "d": {"L.p": "95", "L.k": null}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.k": "10"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 7, "ev": "call", "d": {"L.p": "99", "L.k": null}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.k": "10"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.sorted_list": null, "L.p": null, "L.k": null}, "o": "median : 110  p90: 130  p95: 3000  p99: 3000\n"}, {"l": 17, "ev": "line", "o": "min, max: 95 3000\n"}, {"l": 17, "ev": "return", "o": "std dev: 866.8\n"}], "tail": "", "err": null, "cut": false}, "tput": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.samples": "[(0, 200), (100, 250), (400, 180), (900, 300), (1500, 220), (2100, 260)]"}}, {"l": 5, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fce1abe0700>"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "0", "L.e": "200"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "100", "L.e": "250"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "400", "L.e": "180"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "900", "L.e": "300"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "1500", "L.e": "220"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.s": "2100", "L.e": "260"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"G.first_start": "0", "L..0": null, "L.s": null, "L.e": null}}, {"l": 6, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fce1abe0700>"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "0", "L.e": "200"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "100", "L.e": "250"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "400", "L.e": "180"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "900", "L.e": "300"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "1500", "L.e": "220"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.s": "2100", "L.e": "260"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"G.last_end": "2360", "L..0": null, "L.s": null, "L.e": null}}, {"l": 8, "ev": "line", "d": {"G.seconds": "2.36"}}, {"l": 9, "ev": "line", "o": "requests: 6\n"}, {"l": 10, "ev": "line", "o": "window  : 2.36 s\n"}, {"l": 10, "ev": "return", "o": "throughput: 2.54 per second\n"}], "tail": "", "err": null, "cut": false}, "apdex": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.times": "[120, 300, 450, 700, 900, 1200, 1600, 2500, 400, 350]"}}, {"l": 4, "ev": "line", "d": {"G.T": "500", "G.F": "1500"}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fd8e4be0700>"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "120"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "300"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "450"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "700"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "900"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "1200"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "1600"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "2500"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "400"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.t": "350"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"G.sat": "5", "L..0": null, "L.t": null}}, {"l": 5, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fd8e4be0700>"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "120"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "300"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "450"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "700"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "900"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "1200"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "1600"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "2500"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "400"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.t": "350"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"G.tol": "3", "L..0": null, "L.t": null}}, {"l": 7, "ev": "line", "d": {"G.fru": "2"}}, {"l": 8, "ev": "line", "d": {"G.apdex": "0.65"}}, {"l": 9, "ev": "line", "o": "satisfied 5 tolerating 3 frustrated 2\n"}, {"l": 9, "ev": "return", "o": "Apdex = 0.65\n"}], "tail": "", "err": null, "cut": false}, "little": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.users_needed": "<function users_needed>"}}, {"l": 2, "ev": "call", "s": ["module", "users_needed()"], "d": {"L.x_per_s": "50", "L.r_s": "0.5", "L.z_s": "4.5"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"L.x_per_s": null, "L.r_s": null, "L.z_s": null}, "o": "50 req/s, R 0.5 s, Z 4.5 s -> 250.0 users\n"}, {"l": 2, "ev": "call", "s": ["module", "users_needed()"], "d": {"L.x_per_s": "50", "L.r_s": "0.5", "L.z_s": "0"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.x_per_s": null, "L.r_s": null, "L.z_s": null}, "o": "50 req/s, R 0.5 s, Z 0 s   -> 25.0 users\n"}, {"l": 8, "ev": "return", "o": "100 users, R 0.5 s, Z 4.5 s -> 20.0 req/s\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

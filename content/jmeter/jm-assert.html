@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assertions: check every response, not just the status code · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter assertions, Response Assertion, field to test, Substring, Contains, Matches, Equals, Not, Or, Ignore Status, custom failure message, JSON Assertion, JSON path, JMESPath, Duration Assertion, Size Assertion, XPath2 Assertion, HTML Assertion, JSR223 Assertion, AssertionResult, assertion scope, error rate">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=build">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=build" target="_top">Performance Testing with JMeter</a><span>›</span><span>Building test plans</span><span>›</span><span>Step 2: Logic, timing and checks</span><span>›</span><span>Assertions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 4 · Building test plans</div>
+    <h1>Assertions: check every response, not just the status code</h1>
+    <p class="lead">Why a 200 can still be a failure, every field of the Response Assertion, JSON, Duration, Size and JSR223 assertions, and a real run with real failure messages.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-assert" data-topic="cheatsheet" data-h="jm-assert">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why every request needs a check</span></a></li><li><a href="#response" data-l="response"><span class="n">2</span><span class="t">The Response Assertion, field by field</span></a></li><li><a href="#others" data-l="others"><span class="n">3</span><span class="t">JSON, Duration, Size and script assertions</span></a></li><li><a href="#real" data-l="real"><span class="n">4</span><span class="t">A real run with passing and failing checks</span></a></li><li><a href="#cost" data-l="cost"><span class="n">5</span><span class="t">Scope, order and cost</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why every request needs a check</h2>
+<div class="vt-talk" hidden>JMeter only knows what the server tells it. If the server answers 200 OK, JMeter counts a success, even when the page says Sorry, something went wrong, or shows a login form because the session expired, or returns an empty list. Under load, systems often fail in exactly these quiet ways. An assertion is a check you attach to a sampler. It reads the response and marks the sample as failed when the check does not hold. Try the animation: a fast 200 response with an error message passes the status check but fails the text check.</div>
+<div class="cvz" data-viz="jmassert"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Silent failure</th><th>Assertion that catches it</th></tr></thead><tbody><tr><td>Error page with status 200</td><td>Response Assertion: text contains a word that only the real page has</td></tr><tr><td>Logged out, redirected to the login page</td><td>Response Assertion on the title or a welcome text</td></tr><tr><td>Empty list or wrong data</td><td>JSON Assertion or JSR223 Assertion on the content</td></tr><tr><td>Too slow for the business</td><td>Duration Assertion</td></tr><tr><td>Cut off or tiny response</td><td>Size Assertion</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="response" data-l="response" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The Response Assertion, field by field</h2>
+<div class="vt-talk" hidden>The Response Assertion is the one you will use most. First choose what to test: the text of the response, the status code, the message, the headers, the URL, or even the request you sent. Then choose how to match. Substring is plain text and the easiest. Contains and Matches use regular expressions, where Matches must match the whole text. Equals must be identical. Not turns the check around, so you can say the body must not contain error. Or passes when any one pattern matches. Ignore Status tells JMeter to forget the status code and judge only by this assertion, which is how you test that a missing page correctly answers 404.</div>
+<figure class="py-shot jm-shot"><img src="./img/gui-assertion.png" alt="A Response Assertion under the Home page sampler." loading="lazy"><figcaption>A Response Assertion under the Home page sampler. Real screenshot of Apache JMeter 5.6.3 (Darcula theme) on Linux.</figcaption></figure>
+<div class="jm-cfg"><b>Response Assertion fields</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>Apply to</td><td>Main sample and sub-samples</td><td>Or main sample only, sub-samples only, or a JMeter variable</td></tr><tr><td>Field to Test</td><td>Text Response</td><td>Or Response Code, Response Message, Response Headers, Request Headers, URL Sampled, Document (text), Request Data</td></tr><tr><td>Ignore Status</td><td>unticked</td><td>Ticked: the status code no longer decides success</td></tr><tr><td>Pattern Matching Rules</td><td>Substring</td><td>Contains, Matches, Equals, Substring, plus Not and Or</td></tr><tr><td>Patterns to Test</td><td>Brainy Shop</td><td>One per row. All must pass unless Or is ticked</td></tr><tr><td>Custom failure message</td><td>(empty)</td><td>Your own text in the report when it fails</td></tr></tbody></table></div></div>
+<div class="cv-code" data-k="rules"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-assert/rules.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 rules.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="others" data-l="others" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>JSON, Duration, Size and script assertions</h2>
+<div class="vt-talk" hidden>For APIs, the JSON Assertion reads one value with a JSON path, like dollar dot price, and compares it with what you expect. The Duration Assertion fails a sample that took longer than a limit, which turns a service level target into a pass or fail. The Size Assertion checks the response size in bytes. When nothing else fits, a JSR223 Assertion runs a small Groovy script. The script can read the response through prev and fails the sample by calling AssertionResult dot setFailure true with a message.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Assertion</th><th>Checks</th><th>Example</th></tr></thead><tbody><tr><td>JSON Assertion</td><td>A value at a JSON path</td><td><code>$.price</code> equals 899</td></tr><tr><td>JSON JMESPath Assertion</td><td>A value with JMESPath syntax</td><td><code>items[0].id</code></td></tr><tr><td>Duration Assertion</td><td>Time is not over a limit</td><td>Duration 250 ms</td></tr><tr><td>Size Assertion</td><td>Response size in bytes, headers included by default</td><td>Less than 300</td></tr><tr><td>XPath2 Assertion</td><td>An XPath in XML or HTML</td><td><code>//title</code></td></tr><tr><td>HTML Assertion</td><td>HTML syntax with JTidy</td><td>Error threshold</td></tr><tr><td>JSR223 Assertion</td><td>Anything you can code in Groovy</td><td>Count of products is 6</td></tr></tbody></table></div>
+<div class="pl"><div class="pl-h"><span>Exactly 6 products (JSR223 Assertion in Groovy)</span><small>groovy</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import groovy.json.JsonSlurper</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">def list = new JsonSlurper().parseText(prev.getResponseDataAsString())</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">if (list.size() != 6) {</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    AssertionResult.setFailure(true)</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    AssertionResult.setFailureMessage(&quot;expected 6 products but got &quot; + list.size())</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span></pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>A real run with passing and failing checks</h2>
+<div class="vt-talk" hidden>Here is a real run against Brainy Shop with seven kinds of checks, run twice. Some were made to fail on purpose so you can read real failure messages. Product 2 is a Notebook, so the check for Blue Pen fails with a clear message. The slow page waits 300 milliseconds plus the work of the shop, about 360 milliseconds in this run, so the 250 millisecond duration check fails. The missing product answers 404, and because Ignore Status is ticked and the assertion expects 404, it passes. Read the failure list under the table: this is exactly what you look at after a real test.</div>
+<div class="jm-plan"><div class="jm-plan-h">Seven kinds of assertions, run twice</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Assertions in action</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Checker</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Text has Brainy Shop</b><small>Response Assertion</small></span></li><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Status code is 200</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product list</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Exactly 6 products (JSR223)</b><small>JSR223 Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product 3</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>JSON price is 899</b><small>JSON Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Product 2</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>JSON name is Blue Pen</b><small>JSON Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Missing product</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Expect 404 (Ignore Status)</b><small>Response Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Slow page</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Faster than 250 ms</b><small>Duration Assertion</small></span></li></ul></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Health</b><small>HTTP Request</small></span><ul><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Body does NOT contain error</b><small>Response Assertion</small></span></li><li class="jt-assert"><span class="jt-n"><i class="jt-i" title="Assertion"></i><b>Smaller than 300 bytes</b><small>Size Assertion</small></span></li></ul></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Home page</b> Text check and status code 200.</li><li><b>Product list</b> JSR223 Assertion: the JSON list must have 6 items.</li><li><b>Product 3</b> JSON Assertion $.price equals 899. Passes.</li><li><b>Product 2</b> JSON Assertion $.name equals Blue Pen. Fails on purpose: it is a Notebook.</li><li><b>Missing product</b> Expects 404 with Ignore Status ticked. Passes.</li><li><b>Slow page</b> Duration Assertion 250 ms on a page that waits 300 ms. Fails on purpose.</li><li><b>Health</b> Not Substring error, and a Size Assertion under 300 bytes. The size counts headers too: the 15 byte body arrives as about 180 bytes.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-assert/checks.jmx" download>Download checks.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t checks.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div><div class="jm-run"><div class="jm-run-h">Real run: Apache JMeter 5.6.3 in CLI mode against Brainy Shop on localhost, 14 samples in 4.7 seconds</div><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t checks.jmx -l results.jtl
+Creating summariser &lt;summary&gt;
+Created the tree successfully using checks.jmx
+Starting standalone test @ &lt;time&gt;
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =     14 in 00:00:02 =    6.5/s Avg:   102 Min:    25 Max:   366 Err:     4 (28.57%)
+Tidying up ...    @ &lt;time&gt;
+... end of run</pre></div><div class="jm-agg-h">Aggregate Report worked out from results.jtl</div><div class="tw"><table class="cvt jm-agg"><thead><tr><th>Label</th><th>Samples</th><th>Average ms</th><th>Median</th><th>90%</th><th>95%</th><th>99%</th><th>Min</th><th>Max</th><th>Error %</th><th>Throughput</th></tr></thead><tbody><tr><td>Home page</td><td>2</td><td>53</td><td>43</td><td>63</td><td>63</td><td>63</td><td>43</td><td>63</td><td>0.00%</td><td>1.5/sec</td></tr><tr><td>Product list</td><td>2</td><td>64</td><td>63</td><td>65</td><td>65</td><td>65</td><td>63</td><td>65</td><td>0.00%</td><td>1.4/sec</td></tr><tr><td>Product 3</td><td>2</td><td>44</td><td>25</td><td>62</td><td>62</td><td>62</td><td>25</td><td>62</td><td>0.00%</td><td>2.5/sec</td></tr><tr><td>Product 2</td><td>2</td><td>64</td><td>63</td><td>64</td><td>64</td><td>64</td><td>63</td><td>64</td><td>100.00%</td><td>2.5/sec</td></tr><tr><td>Missing product</td><td>2</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>63</td><td>0.00%</td><td>2.5/sec</td></tr><tr><td>Slow page</td><td>2</td><td>364</td><td>363</td><td>366</td><td>366</td><td>366</td><td>363</td><td>366</td><td>100.00%</td><td>1.8/sec</td></tr><tr><td>Health</td><td>2</td><td>62</td><td>62</td><td>63</td><td>63</td><td>63</td><td>62</td><td>63</td><td>0.00%</td><td>2.5/sec</td></tr><tr><td>TOTAL</td><td>14</td><td>102</td><td>63</td><td>363</td><td>363</td><td>366</td><td>25</td><td>366</td><td>28.57%</td><td>6.8/sec</td></tr></tbody></table></div><div class="jm-fails"><b>Failed samples in this run</b><ul><li><b>Product 2</b> code 200: Value in json path &#x27;$.name&#x27; expected to be &#x27;Blue Pen&#x27;, but found &#x27;Notebook&#x27;</li><li><b>Slow page</b> code 200: The operation lasted too long: It took 363 milliseconds, but should not have lasted longer than 250 milliseconds.</li><li><b>Slow page</b> code 200: The operation lasted too long: It took 366 milliseconds, but should not have lasted longer than 250 milliseconds.</li></ul></div><p class="jm-note">Your numbers will be different, because they depend on your computer. The shape (which request is slow, where errors appear) is what to compare.</p></div>
+<div class="cv-code" data-k="err"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-assert/err.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 err.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cost" data-l="cost" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Scope, order and cost</h2>
+<div class="vt-talk" hidden>Assertions follow the same scope rules as other elements: one under a sampler checks only that sampler, one under a thread group checks every sampler in it. They run after the post-processors, so an extractor has already run when the assertion checks. Each assertion costs a little CPU on the load machine. Simple text and code checks are cheap. Regular expressions on big pages, XPath on large HTML and the HTML Assertion are expensive. Under heavy load, keep checks small and fast, and read failures from the results file, not from View Results Tree.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Cheaper</th><th>More expensive</th></tr></thead><tbody><tr><td>Substring and Equals</td><td>Regular expressions on large bodies</td></tr><tr><td>Response code</td><td>XPath2 on big HTML, HTML Assertion</td></tr><tr><td>JSON Assertion on one value</td><td>Parsing whole documents in scripts</td></tr><tr><td>Groovy (compiled and cached)</td><td>BeanShell or JavaScript</td></tr></tbody></table></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>A Duration Assertion under a Transaction Controller does not check the transaction itself. Put it where the sample you want to time is in its scope, and remember that a failed child already fails the transaction.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner checks the status code. A student adds a text check to every page and a JSON check to every API call. A professional uses Duration Assertions for service levels and custom failure messages. An expert keeps checks cheap at high load and reads the failure list first after every run.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>One Response Assertion per request.</p></div><div class="ld-p" data-ld="college" hidden><p>Text, code, JSON and Ignore Status used correctly. Understand Contains against Matches.</p></div><div class="ld-p" data-ld="masters" hidden><p>Duration and Size Assertions for targets, custom messages, JSR223 for complex rules.</p></div><div class="ld-p" data-ld="research" hidden><p>Cheap checks at scale, failure messages grouped and reported automatically in CI.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Add a text check to every request.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Check an API with a JSON Assertion.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Turn your response time target into Duration Assertions.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Without assertions</b> a 200 error page counts as a success.</li><li><b>Response Assertion</b>: field, rule (Substring, Contains, Matches, Equals, Not, Or), Ignore Status.</li><li><b>JSON, Duration, Size, XPath2, JSR223</b> assertions for other checks.</li><li><b>One failed assertion</b> fails the sample, with its message in the results.</li><li><b>Order</b>: assertions run after post-processors. Keep them cheap under load.</li></ol><p class="rc-next"><b>Next:</b> Build 2.4: listeners and results.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: apply matching rules and compute the error rate.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-assert/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-assert/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-timers.html" data-topic="jm-timers"><small>Previous topic</small><b>Timers and think time</b></a><a class="next" href="./jm-listeners.html" data-topic="jm-listeners"><small>Next topic</small><b>Listeners and results</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-assert", "topic": "jm-assert", "subject": "jmeter", "title": "Assertions: check every response, not just the status code", "codes": {"rules": {"src": "# The pattern matching rules of the Response Assertion, written with Python\nimport re\nbody = '{\"name\": \"Blue Pen\", \"price\": 20}'\nprint(\"Substring 'Blue Pen'        :\", \"Blue Pen\" in body)\nprint(\"Contains  'Blue P.n' (regex):\", re.search(\"Blue P.n\", body) is not None)\nprint(\"Matches   '.*Pen.*' (whole) :\", re.fullmatch(\".*Pen.*\", body) is not None)\nprint(\"Equals    'Blue Pen'        :\", body == \"Blue Pen\")\nprint(\"Not Substring 'error'       :\", \"error\" not in body)", "stdin": "", "out": "Substring 'Blue Pen'        : True\nContains  'Blue P.n' (regex): True\nMatches   '.*Pen.*' (whole) : True\nEquals    'Blue Pen'        : False\nNot Substring 'error'       : True"}, "err": {"src": "# Error percent of a run, and which assertion failed most\n# These messages are copied from the real run on this page\nresults = [(\"Home page\", True, \"\"),\n           (\"Product 2\", False, \"Value in json path '$.name' expected to be 'Blue Pen', but found 'Notebook'\"),\n           (\"Slow page\", False, \"The operation lasted too long: It took 363 milliseconds, but should not have lasted longer than 250 milliseconds.\"),\n           (\"Home page\", True, \"\"),\n           (\"Slow page\", False, \"The operation lasted too long: It took 366 milliseconds, but should not have lasted longer than 250 milliseconds.\")]\nfailed = [r for r in results if not r[1]]\nprint(f\"error rate: {len(failed) / len(results):.0%}\")\nfrom collections import Counter\nprint(Counter(label for label, ok, msg in failed).most_common())", "stdin": "", "out": "error rate: 60%\n[('Slow page', 2), ('Product 2', 1)]"}}, "quiz": [{"lv": "e", "q": "A page returns 200 with the text \"Something went wrong\". Without assertions JMeter counts", "o": ["A failure", "A success", "A timeout", "Nothing"], "a": 1, "hint": "Only the code counts.", "why": "Add a text check."}, {"lv": "e", "q": "Which assertion fails a sample that took too long?", "o": ["Size Assertion", "Duration Assertion", "JSON Assertion", "HTML Assertion"], "a": 1, "hint": "Duration.", "why": "Limit in ms."}, {"lv": "e", "q": "Which rule checks plain text anywhere in the response, without regex?", "o": ["Matches", "Substring", "Equals", "Contains"], "a": 1, "hint": "Substring.", "why": "Contains uses a regex."}, {"lv": "m", "q": "Matches differs from Contains because", "o": ["It is faster", "The regex must match the whole text", "It ignores case", "It is the same"], "a": 1, "hint": "Whole text.", "why": "Contains finds it anywhere."}, {"lv": "m", "q": "You expect a 404 for a missing product. What do you tick?", "o": ["Not", "Ignore Status, with a Response Code assertion for 404", "Or", "Nothing, 404 always passes"], "a": 1, "hint": "Ignore Status.", "why": "Otherwise 404 fails the sample."}, {"lv": "m", "q": "In a JSR223 Assertion, how do you fail the sample?", "o": ["return false", "AssertionResult.setFailure(true)", "throw nothing", "vars.put(\"fail\")"], "a": 1, "hint": "AssertionResult.", "why": "Add setFailureMessage for a reason."}, {"lv": "m", "q": "Assertions run", "o": ["Before timers", "After post-processors", "Before the sampler", "Only at the end"], "a": 1, "hint": "After extractors.", "why": "Listeners come last."}, {"lv": "h", "q": "Two patterns in one Response Assertion without Or. The sample passes when", "o": ["Any matches", "All match", "None match", "The first matches"], "a": 1, "hint": "All by default.", "why": "Tick Or for any."}, {"lv": "h", "q": "Which check is most expensive at high load?", "o": ["Response code equals 200", "Substring on a short JSON", "XPath2 on a large HTML page", "Duration"], "a": 2, "hint": "Parsing.", "why": "Keep checks cheap."}, {"lv": "h", "q": "Not plus Substring \"error\" means", "o": ["Must contain error", "Must not contain error", "Ignore errors", "Count errors"], "a": 1, "hint": "Negated.", "why": "Useful for error banners."}, {"lv": "x", "q": "Interview: how do you make sure a load test does not report false success?", "o": ["More threads", "Add content assertions to every important request (text, JSON, codes), Duration Assertions for targets, read failure messages, and spot check responses with a few users", "Turn off assertions", "Use the GUI"], "a": 1, "hint": "Check content.", "why": "Codes alone are not enough."}], "calc": [{"lv": "e", "q": "200 samples, 5 failed. Error percent?", "ans": "2.5", "hint": "Failed over total.", "steps": ["5 / 200.", "&times; 100.", "<span class=\"eq\">2.5%<\/span>"]}, {"lv": "e", "q": "Duration limit 250 ms, response 312 ms. Over by how many ms?", "ans": "62", "hint": "Subtract.", "steps": ["312.", "- 250.", "<span class=\"eq\">62 ms<\/span>"]}, {"lv": "m", "q": "14 samples, 4 failures (2 slow, 2 wrong data). Error percent? 1 decimal.", "ans": "28.6", "hint": "Failed over total.", "steps": ["4 / 14 = 0.2857.", "&times; 100.", "<span class=\"eq\">28.6%<\/span>"]}, {"lv": "m", "q": "Target error rate under 1 percent. 30,000 samples. Most failures allowed?", "ans": "299", "hint": "Under 1 percent.", "steps": ["1 percent of 30,000 is 300.", "Under means fewer than 300.", "<span class=\"eq\">299<\/span>"]}, {"lv": "h", "q": "An assertion costs 0.2 ms CPU. 2,000 samples per second, 3 assertions each. CPU ms per second spent on assertions?", "ans": "1200", "hint": "Multiply.", "steps": ["2,000 &times; 3 = 6,000 checks.", "&times; 0.2 ms.", "<span class=\"eq\">1,200 ms of CPU per second<\/span>"]}, {"lv": "h", "q": "That is how many CPU cores fully busy?", "ans": "1.2", "hint": "CPU ms per 1,000 ms.", "steps": ["1,200 ms per second.", "/ 1,000.", "<span class=\"eq\">1.2 cores<\/span>"]}], "assign": [{"id": "rule", "lv": "m", "title": "Response Assertion rules", "task": "<p>Write <code>passes(body, pattern, rule)<\/code> where rule is <code>\"substring\"<\/code>, <code>\"contains\"<\/code> (regex anywhere), <code>\"matches\"<\/code> (regex whole text) or <code>\"equals\"<\/code>. Return True or False.<\/p>", "starter": "import re\n\ndef passes(body, pattern, rule):\n    # your code here\n    pass\n", "tests": [{"call": "passes(\"Blue Pen\", \"Pen\", \"substring\")", "want": true}, {"call": "passes(\"Blue Pen\", \"P.n\", \"contains\")", "want": true}, {"call": "passes(\"Blue Pen\", \"Pen\", \"matches\")", "want": false}, {"call": "passes(\"Blue Pen\", \".*Pen\", \"matches\")", "want": true}, {"call": "passes(\"Blue Pen\", \"Blue Pen\", \"equals\")", "want": true}], "solution": "import re\n\ndef passes(body, pattern, rule):\n    if rule == \"substring\":\n        return pattern in body\n    if rule == \"contains\":\n        return re.search(pattern, body) is not None\n    if rule == \"matches\":\n        return re.fullmatch(pattern, body) is not None\n    return body == pattern\n", "hint": "One branch per rule.", "why": "<p>Matches must cover the whole text, Contains anywhere.<\/p>"}, {"id": "rate", "lv": "e", "title": "Error rate", "task": "<p>Write <code>error_pct(results)<\/code>. results is a list of True (pass) or False (fail). Return the error percent rounded to 2 decimals, and 0.0 for an empty list.<\/p>", "starter": "def error_pct(results):\n    # your code here\n    pass\n", "tests": [{"call": "error_pct([True, False, True, True])", "want": 25.0}, {"call": "error_pct([])", "want": 0.0}, {"call": "error_pct([False, False, True])", "want": 66.67}], "solution": "def error_pct(results):\n    if not results:\n        return 0.0\n    return round(100 * results.count(False) / len(results), 2)\n", "hint": "Count the False values.", "why": "<p>The Error % column of every JMeter report.<\/p>"}], "must": [["Why", "A 200 with an error page counts as success unless an assertion checks the content."], ["Response Assertion", "Field to test, Substring, Contains (regex), Matches (whole), Equals, Not, Or, Ignore Status, custom message, Apply to."], ["Other assertions", "JSON (JSON path), JMESPath, Duration (ms), Size (bytes), XPath2, HTML, JSR223 with AssertionResult.setFailure(true)."], ["Order and scope", "Assertions run after post-processors on samplers in their scope. One failure fails the sample."], ["Cost", "Keep checks cheap at high load: substring and codes, Groovy over BeanShell, avoid XPath on huge pages."]], "summary": "<p>Check content, not just codes. Use the Response Assertion for text and codes, JSON for APIs, Duration for targets, and read the failure messages after every run.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"rules": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.body": "'{\"name\": \"Blue Pen\", \"price\": 20}'"}}, {"l": 5, "ev": "line", "o": "Substring 'Blue Pen'        : True\n"}, {"l": 6, "ev": "line", "o": "Contains  'Blue P.n' (regex): True\n"}, {"l": 7, "ev": "line", "o": "Matches   '.*Pen.*' (whole) : True\n"}, {"l": 8, "ev": "line", "o": "Equals    'Blue Pen'        : False\n"}, {"l": 8, "ev": "return", "o": "Not Substring 'error'       : True\n"}], "tail": "", "err": null, "cut": false}, "err": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 8, "ev": "line", "d": {"G.results": "[('Home page', True, ''), ('Product 2', False, \"Value in json path '$.name' expected to..."}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.failed": "[('Product 2', False, \"Value in json path '$.name' expected to be 'Blue Pen', but found..."}}, {"l": 10, "ev": "line", "o": "error rate: 60%\n"}, {"l": 11, "ev": "line", "d": {"G.Counter": "<type Counter>"}}, {"l": 11, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f3092fe0700>"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "d": {"L.label": "'Product 2'", "L.ok": "False", "L.msg": "\"Value in json path '$.name' expected to be 'Blue Pen', but found 'Notebook'\""}}, {"l": 11, "ev": "call"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "d": {"L.label": "'Slow page'", "L.msg": "'The operation lasted too long: It took 363 milliseconds, but should not have lasted lo..."}}, {"l": 11, "ev": "call"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "d": {"L.msg": "'The operation lasted too long: It took 366 milliseconds, but should not have lasted lo..."}}, {"l": 11, "ev": "call"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 11, "ev": "return", "s": ["module"], "d": {"L..0": null, "L.label": null, "L.ok": null, "L.msg": null}, "o": "[('Slow page', 2), ('Product 2', 1)]\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

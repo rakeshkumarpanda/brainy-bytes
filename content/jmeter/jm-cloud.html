@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JMeter in the cloud: engines, Kubernetes, Azure and AWS · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter cloud load testing, engines, engine instances, Kubernetes Job, Indexed Job, Azure Load Testing config.yaml, failureCriteria, Distributed Load Testing on AWS, Fargate, Taurus, merge jtl">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=pro">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=pro" target="_top">Performance Testing with JMeter</a><span>›</span><span>Analysis and pro skills</span><span>›</span><span>Step 4: Run JMeter in the cloud</span><span>›</span><span>Cloud</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 4 · Topic 1 of 1 · Analysis and pro skills</div>
+    <h1>JMeter in the cloud: engines, Kubernetes, Azure and AWS</h1>
+    <p class="lead">Why tests move to the cloud, the engine pattern where every copy runs the whole plan, a real three engine run with merged results, Kubernetes Jobs, Azure Load Testing and Distributed Load Testing on AWS.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-cloud" data-topic="cheatsheet" data-h="jm-cloud">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why run JMeter in the cloud</span></a></li><li><a href="#engines" data-l="engines"><span class="n">2</span><span class="t">Engines: every copy runs the whole plan</span></a></li><li><a href="#local" data-l="local"><span class="n">3</span><span class="t">Try the engine pattern on your own machine</span></a></li><li><a href="#k8s" data-l="k8s"><span class="n">4</span><span class="t">Your own engines on Kubernetes</span></a></li><li><a href="#azure" data-l="azure"><span class="n">5</span><span class="t">Azure Load Testing step by step</span></a></li><li><a href="#aws" data-l="aws"><span class="n">6</span><span class="t">Distributed Load Testing on AWS</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Why run JMeter in the cloud</h2>
+<div class="vt-talk" hidden>One laptop can make a few hundred or a few thousand users. A big sale or a national exam result can bring far more, from many cities at once. The cloud lets you rent many load machines for an hour, start them in the regions where your users live, and switch them off when the test ends. There are three common ways: your own containers on Docker or Kubernetes, a managed service like Azure Load Testing or Distributed Load Testing on AWS, or a commercial JMeter platform such as BlazeMeter or OctoPerf.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>You manage</th><th>Good when</th></tr></thead><tbody><tr><td>Own machines with RMI distributed mode</td><td>Machines, network, firewall, RMI keys</td><td>A lab with fixed machines</td></tr><tr><td>Own containers on Docker or Kubernetes</td><td>Images, cluster, results storage</td><td>You already run a cluster near the system</td></tr><tr><td>Azure Load Testing</td><td>The plan and a YAML file</td><td>Systems on Azure, pipelines in Azure DevOps or GitHub</td></tr><tr><td>Distributed Load Testing on AWS</td><td>A solution you deploy into your account</td><td>Systems on AWS, tests from several regions</td></tr><tr><td>Commercial platforms</td><td>The plan, the service does the rest</td><td>Teams that want reports and support out of the box</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>The cloud changes nothing about the rules. Only load test systems you own or have written permission to test, and tell the people who run them first. A big test from the cloud looks just like an attack to a firewall.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="engines" data-l="engines" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Engines: every copy runs the whole plan</h2>
+<div class="vt-talk" hidden>The managed services do not use the old RMI distributed mode. They start many independent copies of JMeter, called engines or tasks. Each engine runs the whole plan with its own threads, writes its own results, and the service merges them at the end. So the total users are threads times engines. Azure gives the example of 1000 virtual users as 250 threads on 4 engines, and suggests staying under 250 threads per engine. AWS says the same in its own words: task count times concurrency. In the animation, plan the engines for your test.</div>
+<div class="cvz" data-viz="jmcloud"></div>
+<span class="eq">total users = threads per engine × engines</span>
+<div class="cv-code" data-k="split"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-cloud/split.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 split.py</code>.</span></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>If every engine reads the same users.csv from the top, the same user logs in from 4 engines at once, and sessions clash. Split the file across engines (Azure has splitAllCSVs for this), or build the user name from the engine number.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="local" data-l="local" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Try the engine pattern on your own machine</h2>
+<div class="vt-talk" hidden>You can see the whole idea with no cloud at all. We started three JMeter processes at the same time on one machine, each running the same plan with 5 users and its own results file. Then we joined the three files, keeping only one header line, and built one dashboard from the joined file. This is exactly what a cloud service does for you, only on many machines.</div>
+<div class="jm-plan"><div class="jm-plan-h">One plan, many engines: users and duration from properties</div><div class="jtree"><div class="jt-h">The test plan as JMeter shows it</div><ul class="jt-root"><li class="jt-plan"><span class="jt-n"><i class="jt-i" title="Test plan"></i><b>Engine plan</b><small>Test Plan</small></span><ul><li class="jt-config"><span class="jt-n"><i class="jt-i" title="Config element"></i><b>HTTP Request Defaults</b><small>HTTP Request Defaults</small></span></li><li class="jt-users"><span class="jt-n"><i class="jt-i" title="Thread group"></i><b>Shoppers</b><small>Thread Group</small></span><ul><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Home</b><small>HTTP Request</small></span></li><li class="jt-sampler"><span class="jt-n"><i class="jt-i" title="Sampler"></i><b>Search</b><small>HTTP Request</small></span></li><li class="jt-timer"><span class="jt-n"><i class="jt-i" title="Timer"></i><b>Uniform Random Timer</b><small>Uniform Random Timer</small></span></li></ul></li></ul></li></ul><div class="jt-leg"><span class="jt-users"><i class="jt-i"></i>Thread group</span><span class="jt-sampler"><i class="jt-i"></i>Sampler</span><span class="jt-config"><i class="jt-i"></i>Config element</span><span class="jt-post"><i class="jt-i"></i>Post processor</span><span class="jt-pre"><i class="jt-i"></i>Pre processor</span><span class="jt-assert"><i class="jt-i"></i>Assertion</span><span class="jt-timer"><i class="jt-i"></i>Timer</span><span class="jt-logic"><i class="jt-i"></i>Logic controller</span><span class="jt-listen"><i class="jt-i"></i>Listener</span></div></div><ol class="pl-notes jm-notes"><li><b>Shoppers</b> Number of Threads ${__P(users,5)}, Duration ${__P(secs,10)} seconds.</li><li><b>Uniform Random Timer</b> 200 ms plus up to 200 ms before each sampler.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/jm-cloud/engine.jmx" download>Download engine.jmx</a><span>Open it in JMeter with File, Open, or run it with <code>jmeter -n -t engine.jmx -l results.jtl</code> while Brainy Shop is running.</span></div></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real run of three engines on Linux</span><small>shell</small></div><pre class="pl-b">$ jmeter -n -t engine.jmx -l engine1.jtl -j engine1.log -Jusers=5 -Jsecs=10 &amp;
+$ jmeter -n -t engine.jmx -l engine2.jtl -j engine2.log -Jusers=5 -Jsecs=10 &amp;
+$ jmeter -n -t engine.jmx -l engine3.jtl -j engine3.log -Jusers=5 -Jsecs=10 &amp;
+engine 1: summary =    141 in 00:00:10 =   14.0/s Avg:    21 Min:    21 Max:    48 Err:     0 (0.00%)
+engine 2: summary =    138 in 00:00:10 =   13.7/s Avg:    21 Min:    20 Max:    46 Err:     0 (0.00%)
+engine 3: summary =    144 in 00:00:10 =   14.4/s Avg:    21 Min:    21 Max:    45 Err:     0 (0.00%)
+$ head -1 engine1.jtl &gt; all.jtl
+$ for f in engine1.jtl engine2.jtl engine3.jtl; do tail -n +2 $f &gt;&gt; all.jtl; done
+$ jmeter -g all.jtl -o report
+$ ls report
+content  index.html  sbadmin2-1.0.7  statistics.json
+statistics.json Total: 423 samples, 43.1 per second, 0.0 percent errors, 95% line 22 ms</pre></div>
+<div class="cv-code" data-k="merge"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-cloud/merge.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 merge.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>On Windows PowerShell start each engine with <code>Start-Process jmeter.bat -ArgumentList "-n -t engine.jmx -l engine1.jtl -Jusers=5"</code>, then join the files with Get-Content and Select-Object -Skip 1.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="k8s" data-l="k8s" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Your own engines on Kubernetes</h2>
+<div class="vt-talk" hidden>If your team already runs Kubernetes, a Job is a neat way to start engines. An Indexed Job starts a fixed number of pods and gives each one a number in the variable JOB COMPLETION INDEX, which we use to name its results file. The plan comes from a ConfigMap, the results go to a shared volume, and the image is the JMeter image you built in the CI chapter. Give each pod fixed CPU and memory, so engines do not fight each other on the same node.</div>
+<div class="pl"><div class="pl-h"><span>shop-load-job.yaml</span><small>yaml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">apiVersion: batch/v1</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">kind: Job</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">metadata:</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  name: shop-load</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">spec:</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">  completions: 3            # three engines in total</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">  parallelism: 3            # all three at the same time</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">  completionMode: Indexed   # each pod gets JOB_COMPLETION_INDEX 0, 1, 2</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">  backoffLimit: 0           # a failed load test is not retried by itself</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">  template:</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">    spec:</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">      restartPolicy: Never</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">      containers:</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">        - name: jmeter</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">          image: registry.example.com/brainy/jmeter:5.6.3   # built from the Dockerfile of Run 2.3</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">          command: [&quot;sh&quot;, &quot;-c&quot;]</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">          args:</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">            - jmeter -n -t /plans/shop.jmx</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">              -l /results/engine-$JOB_COMPLETION_INDEX.jtl</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">              -Jusers=250 -Jsecs=600 -Jhost=shop.test.svc</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">          resources:</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">            requests: { cpu: &quot;2&quot;, memory: &quot;3Gi&quot; }</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c">            limits: { cpu: &quot;2&quot;, memory: &quot;3Gi&quot; }</span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">          env:</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c">            - name: HEAP</span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c">              value: &quot;-Xms2g -Xmx2g -XX:MaxMetaspaceSize=256m&quot;</span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">          volumeMounts:</span></span><span class="pl-r"><span class="pl-n">28</span><span class="pl-c">            - { name: plans, mountPath: /plans }</span></span><span class="pl-r"><span class="pl-n">29</span><span class="pl-c">            - { name: results, mountPath: /results }</span></span><span class="pl-r"><span class="pl-n">30</span><span class="pl-c">      volumes:</span></span><span class="pl-r"><span class="pl-n">31</span><span class="pl-c">        - name: plans</span></span><span class="pl-r"><span class="pl-n">32</span><span class="pl-c">          configMap: { name: shop-plan }</span></span><span class="pl-r"><span class="pl-n">33</span><span class="pl-c">        - name: results</span></span><span class="pl-r"><span class="pl-n">34</span><span class="pl-c">          persistentVolumeClaim: { claimName: load-results }</span></span></pre></div>
+<div class="walk"><div class="walk-h"><span>Run it</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Build and push the JMeter image from Run 2.3 to your registry.</li><li>Put the plan in a ConfigMap: <code>kubectl create configmap shop-plan --from-file=shop.jmx</code>.</li><li>Create a PersistentVolumeClaim named load-results that many pods can write to.</li><li>Start the engines: <code>kubectl apply -f shop-load-job.yaml</code>.</li><li>Watch them: <code>kubectl get pods -l job-name=shop-load -w</code> and <code>kubectl logs -f POD_NAME</code>.</li><li>When all pods finish, join the engine files and run <code>jmeter -g all.jtl -o report</code>.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Run the engines in the same region as the system for capacity tests, and in the regions of your users when you want real network delays too. Measure the CPU and memory of the pods during the run, the 75 percent rule from Pro 3 still applies.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="azure" data-l="azure" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Azure Load Testing step by step</h2>
+<div class="vt-talk" hidden>Azure Load Testing is a managed service that runs JMeter plans, Locust scripts or simple URL tests. You upload the plan with a small YAML file that says how many engines to use, which extra files go with it, and when the test should count as failed. Per test run you can use up to 400 engine instances, and a test can run for up to 24 hours, according to the service limits page. The same YAML file drives the test from Azure Pipelines or GitHub Actions, so a pipeline can fail the build on bad numbers.</div>
+<div class="walk"><div class="walk-h"><span>Set it up</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>In the Azure portal, create an Azure Load Testing resource in the region near your system.</li><li>Open it, choose Create, then Upload a script, and add shop.jmx, users.csv and user.properties.</li><li>On the Load tab set Engine instances, for example 4 for 1000 users with 250 threads in the plan.</li><li>On the Test criteria tab add the goals, for example average response time over 300 ms or errors over 1 percent fail the test.</li><li>Optionally add the Azure resources of your app under Monitoring, so server metrics appear next to the client metrics.</li><li>Run the test and read the dashboard. Download the results and the JMeter log when you need more detail.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>config.yaml</span><small>yaml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">version: v0.1</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">testId: shop-peak</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">displayName: Brainy Shop peak hour</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">description: Checkout journey at the peak hour load</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">testPlan: shop.jmx</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">testType: JMX</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">engineInstances: 4</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">configurationFiles:</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">  - users.csv</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">splitAllCSVs: True</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">properties:</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">  userPropertyFile: &#x27;user.properties&#x27;</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">failureCriteria:</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">  - avg(response_time_ms) &gt; 300</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">  - percentage(error) &gt; 1</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">autoStop:</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">  errorPercentage: 80</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">  timeWindow: 60</span></span></pre></div>
+<div class="pl"><div class="pl-h"><span>azure-pipelines.yml (step)</span><small>yaml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">- task: AzureLoadTest@1</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  inputs:</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">    azureSubscription: $(serviceConnection)</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    loadTestConfigFile: &#x27;config.yaml&#x27;</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    loadTestResource: $(loadTestResource)</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    resourceGroup: $(loadTestResourceGroup)</span></span></pre></div>
+<div class="note note-exam"><b>In the exam</b><div>The failure criteria use the client metrics response_time_ms, latency, error, requests_per_sec and requests with aggregates like avg, min, max, percentage and count. Check the exact spelling in the current docs before you copy a rule, the examples change between versions.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="aws" data-l="aws" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Distributed Load Testing on AWS</h2>
+<div class="vt-talk" hidden>AWS offers a ready solution, Distributed Load Testing on AWS, that you deploy into your own account. It gives you a web console. When you start a test, AWS Step Functions launches containers as Amazon ECS tasks on AWS Fargate in each region you choose. In standard mode a tool called Taurus inside the container runs your JMeter, k6 or Locust test, or a simple HTTP endpoint test. In native mode the container runs jmeter minus n minus t directly. The load per region is the task count times the concurrency, or for native mode one full copy of your plan per task.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting in the console</th><th>Meaning</th></tr></thead><tbody><tr><td>Test type</td><td>JMeter, k6, Locust or simple HTTP endpoint</td></tr><tr><td>Script</td><td>Your .jmx, or a zip with the plan, CSV files and plugins</td></tr><tr><td>Task count</td><td>How many containers in each region</td></tr><tr><td>Concurrency</td><td>Virtual users per task in standard mode</td></tr><tr><td>Ramp up and hold</td><td>How fast to reach the load and how long to keep it</td></tr><tr><td>Regions</td><td>Where the tasks start, to test from near your users</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Both cloud services cost money while engines run. Start with 1 engine for 5 minutes to check the plan, the files and the goals, then scale up.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs everything from a laptop. A student starts a few engines with properties and joins the results. A professional runs engines on Kubernetes or a managed service with split data and pass or fail criteria. An expert picks regions on purpose, watches engine health, links server metrics into the same view, keeps cloud costs low with short smoke runs, and drives it all from the pipeline.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>One machine in CLI mode.</p></div><div class="ld-p" data-ld="college" hidden><p>Several engines with properties, merged results, one dashboard.</p></div><div class="ld-p" data-ld="masters" hidden><p>Kubernetes Jobs or a managed service, split CSV data, failure criteria.</p></div><div class="ld-p" data-ld="research" hidden><p>Regions chosen on purpose, engine health and server metrics together, pipeline driven, cost aware.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run three engines on your machine and merge the results.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a Kubernetes Job or an Azure config.yaml for your plan.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run a pipeline that fails on the criteria.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Engines</b>: every engine runs the whole plan. Total users = threads × engines.</li><li><b>Split data</b> across engines, or users clash.</li><li><b>Own engines</b>: Docker image, Kubernetes Indexed Job, shared results, jmeter -g on the joined file.</li><li><b>Azure Load Testing</b>: config.yaml with engineInstances, failureCriteria and autoStop, AzureLoadTest@1 in pipelines.</li><li><b>AWS</b>: ECS tasks on Fargate, Taurus or native mode, task count × concurrency.</li></ol><p class="rc-next"><b>Next:</b> Pro 5: careers, tools and interviews.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: plan the engines, and merge engine results.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-cloud/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-cloud/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-tuning.html" data-topic="jm-tuning"><small>Previous topic</small><b>Tuning</b></a><a class="next" href="./jm-careers.html" data-topic="jm-careers"><small>Next topic</small><b>Careers</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-cloud", "topic": "jm-cloud", "subject": "jmeter", "title": "JMeter in the cloud: engines, Kubernetes, Azure and AWS", "codes": {"merge": {"src": "# Merge the CSV results of several engines into one file: keep the header of the first file only\nengines = {\n    \"engine1.jtl\": [\"timeStamp,elapsed,label,success\", \"1700000000000,21,Home,true\", \"1700000000300,22,Search,true\"],\n    \"engine2.jtl\": [\"timeStamp,elapsed,label,success\", \"1700000000100,20,Home,true\"],\n    \"engine3.jtl\": [\"timeStamp,elapsed,label,success\", \"1700000000200,23,Search,false\"],\n}\nmerged = []\nfor i, (name, lines) in enumerate(engines.items()):\n    merged += lines if i == 0 else lines[1:]\nfor line in merged:\n    print(line)\nprint(len(merged) - 1, \"samples. Now run: jmeter -g all.jtl -o report\")", "stdin": "", "out": "timeStamp,elapsed,label,success\n1700000000000,21,Home,true\n1700000000300,22,Search,true\n1700000000100,20,Home,true\n1700000000200,23,Search,false\n4 samples. Now run: jmeter -g all.jtl -o report"}, "split": {"src": "# Split one users.csv so every engine gets its own rows, like splitAllCSVs in Azure Load Testing\nrows = [f\"user{i},secret\" for i in range(1, 11)]\nengines = 3\nfor e in range(engines):\n    part = rows[e::engines]               # every third row, starting at row e\n    print(f\"engine {e + 1}: {len(part)} rows -> {part}\")", "stdin": "", "out": "engine 1: 4 rows -> ['user1,secret', 'user4,secret', 'user7,secret', 'user10,secret']\nengine 2: 3 rows -> ['user2,secret', 'user5,secret', 'user8,secret']\nengine 3: 3 rows -> ['user3,secret', 'user6,secret', 'user9,secret']"}}, "quiz": [{"lv": "e", "q": "In Azure Load Testing and similar services, each engine runs", "o": ["A part of the threads", "The whole plan with its own threads", "Only listeners", "Nothing"], "a": 1, "hint": "Whole plan.", "why": "Users = threads × engines."}, {"lv": "e", "q": "Threads per engine Azure suggests staying under", "o": ["25", "250", "2500", "25000"], "a": 1, "hint": "250.", "why": "From the high scale guide."}, {"lv": "e", "q": "Before any cloud load test you must", "o": ["Buy a domain", "Own the system or have written permission, and tell its operators", "Turn off the firewall", "Use the GUI"], "a": 1, "hint": "Permission.", "why": "It looks like an attack otherwise."}, {"lv": "m", "q": "Why split users.csv across engines?", "o": ["Smaller files", "So two engines do not log in as the same user at once", "Faster upload", "It is required by JMeter"], "a": 1, "hint": "No clashes.", "why": "splitAllCSVs in Azure."}, {"lv": "m", "q": "An Indexed Job gives each pod", "o": ["A random name only", "A number in JOB_COMPLETION_INDEX", "Its own cluster", "A GUI"], "a": 1, "hint": "An index.", "why": "Use it in file names."}, {"lv": "m", "q": "To build one dashboard from three engine files", "o": ["Open three reports", "Join them with one header and run jmeter -g all.jtl -o report", "Use View Results Tree", "It is impossible"], "a": 1, "hint": "Join and -g.", "why": "The real run gave 423 samples."}, {"lv": "m", "q": "In Distributed Load Testing on AWS, containers run on", "o": ["EC2 only", "Amazon ECS tasks on AWS Fargate", "Lambda", "S3"], "a": 1, "hint": "Fargate.", "why": "Launched by Step Functions."}, {"lv": "h", "q": "A config.yaml line that fails the test when errors pass 1 percent", "o": ["error > 1", "percentage(error) > 1", "avg(error) = 1", "max(error) < 1"], "a": 1, "hint": "percentage(error).", "why": "Error only takes percentage and >."}, {"lv": "h", "q": "2000 users, 250 threads per engine. Engines?", "o": ["4", "8", "250", "2000"], "a": 1, "hint": "2000 ÷ 250.", "why": "Set users=250 in each."}, {"lv": "h", "q": "Why give each Kubernetes JMeter pod fixed CPU and memory?", "o": ["Prettier YAML", "So engines do not fight on the same node and skew timings", "It is free", "JMeter needs it to start"], "a": 1, "hint": "Stable engines.", "why": "The 75 percent rule still applies."}, {"lv": "x", "q": "Interview: how would you run 10000 users with JMeter?", "o": ["One big laptop", "Calibrate threads per engine, run many engines in the cloud or Kubernetes with split data, watch engine health, merge results and judge against criteria", "GUI mode on a server", "Ask the developers"], "a": 1, "hint": "Engines.", "why": "Calibrated and watched."}], "calc": [{"lv": "e", "q": "1000 users, 250 threads per engine. Engines?", "ans": "4", "hint": "Divide.", "steps": ["1000 ÷ 250.", "= 4.", "<span class=\"eq\">4 engines<\/span>"]}, {"lv": "e", "q": "3 engines of 5 users. Total users?", "ans": "15", "hint": "Multiply.", "steps": ["Each engine runs the whole plan.", "3 × 5.", "<span class=\"eq\">15 users<\/span>"]}, {"lv": "m", "q": "Engines gave 141, 138 and 144 samples. Joined total?", "ans": "423", "hint": "Add.", "steps": ["141 + 138 = 279.", "279 + 144.", "<span class=\"eq\">423 samples<\/span>"]}, {"lv": "m", "q": "1000 CSV rows split across 4 engines. Rows each?", "ans": "250", "hint": "Divide.", "steps": ["Every engine gets its own share.", "1000 ÷ 4.", "<span class=\"eq\">250 rows<\/span>"]}, {"lv": "h", "q": "6000 users, 250 per engine, 3 regions with the same number each. Engines per region?", "ans": "8", "hint": "Total engines ÷ regions.", "steps": ["6000 ÷ 250 = 24 engines.", "24 ÷ 3.", "<span class=\"eq\">8 per region<\/span>"]}, {"lv": "h", "q": "A smoke run uses 1 engine for 5 minutes, the full run 8 engines for 60 minutes. Engine minutes of the full run?", "ans": "480", "hint": "Engines × minutes.", "steps": ["Smoke: 1 × 5 = 5.", "Full: 8 × 60.", "<span class=\"eq\">480 engine minutes<\/span>"]}], "assign": [{"id": "engines", "lv": "e", "title": "Plan the engines", "task": "<p>Write <code>plan(users, per_engine)<\/code>. Return a tuple <code>(engines, threads)<\/code>: the fewest engines so that no engine runs more than per_engine threads, and the threads each engine runs (round up) so that the total is at least users.<\/p>", "starter": "import math\n\ndef plan(users, per_engine):\n    # your code here\n    pass\n", "tests": [{"call": "plan(1000, 250)", "want": [4, 250]}, {"call": "plan(1001, 250)", "want": [5, 201]}, {"call": "plan(100, 250)", "want": [1, 100]}], "solution": "import math\n\ndef plan(users, per_engine):\n    engines = math.ceil(users / per_engine)\n    return engines, math.ceil(users / engines)\n", "hint": "Ceil twice.", "why": "<p>Spreading evenly keeps every engine equally busy.<\/p>"}, {"id": "merge", "lv": "m", "title": "Merge engine results", "task": "<p>Write <code>merge(files)<\/code>. files is a list of lists of CSV lines, each starting with the same header. Return one list with the header once, then every data line in order.<\/p>", "starter": "def merge(files):\n    # your code here\n    pass\n", "tests": [{"call": "merge([[\"h\", \"a\"], [\"h\", \"b\", \"c\"]])", "want": ["h", "a", "b", "c"]}, {"call": "merge([[\"h\"]])", "want": ["h"]}, {"call": "merge([[\"h\", \"1\"], [\"h\"], [\"h\", \"2\"]])", "want": ["h", "1", "2"]}], "solution": "def merge(files):\n    out = list(files[0])\n    for f in files[1:]:\n        out += f[1:]\n    return out\n", "hint": "Keep the first header only.", "why": "<p>Then jmeter -g builds one dashboard.<\/p>"}], "must": [["Engines", "Each engine runs the whole plan. Users = threads × engines. Azure suggests under 250 threads per engine."], ["Data", "Split CSV files across engines (splitAllCSVs). Put plan, data and user.properties next to each other."], ["Own engines", "Docker image, Kubernetes Indexed Job with JOB_COMPLETION_INDEX, fixed resources, shared results, jmeter -g."], ["Azure", "config.yaml: version v0.1, testId, testPlan, testType JMX, engineInstances, failureCriteria, autoStop. Up to 400 engines, 24 h."], ["AWS", "Distributed Load Testing on AWS: Step Functions, ECS on Fargate, Taurus or native jmeter -n, task count × concurrency."]], "summary": "<p>Every engine runs the whole plan, so plan threads times engines, split the data, merge the results, and let a managed service or Kubernetes do the starting and stopping.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"merge": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.engines": "{'engine1.jtl': ['timeStamp,elapsed,label,success', '1700000000000,21,Home,true', '1700..."}}, {"l": 8, "ev": "line", "d": {"G.merged": "[]"}}, {"l": 9, "ev": "line", "d": {"G.i": "0", "G.name": "'engine1.jtl'", "G.lines": "['timeStamp,elapsed,label,success', '1700000000000,21,Home,true', '1700000000300,22,Sea..."}}, {"l": 8, "ev": "line", "d": {"G.merged": "['timeStamp,elapsed,label,success', '1700000000000,21,Home,true', '1700000000300,22,Sea..."}}, {"l": 9, "ev": "line", "d": {"G.i": "1", "G.name": "'engine2.jtl'", "G.lines": "['timeStamp,elapsed,label,success', '1700000000100,20,Home,true']"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.i": "2", "G.name": "'engine3.jtl'", "G.lines": "['timeStamp,elapsed,label,success', '1700000000200,23,Search,false']"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.line": "'timeStamp,elapsed,label,success'"}}, {"l": 10, "ev": "line", "o": "timeStamp,elapsed,label,success\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'1700000000000,21,Home,true'"}}, {"l": 10, "ev": "line", "o": "1700000000000,21,Home,true\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'1700000000300,22,Search,true'"}}, {"l": 10, "ev": "line", "o": "1700000000300,22,Search,true\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'1700000000100,20,Home,true'"}}, {"l": 10, "ev": "line", "o": "1700000000100,20,Home,true\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'1700000000200,23,Search,false'"}}, {"l": 10, "ev": "line", "o": "1700000000200,23,Search,false\n"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "o": "4 samples. Now run: jmeter -g all.jtl -o report\n"}], "tail": "", "err": null, "cut": false}, "split": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 3, "ev": "line", "d": {"G.rows": "['user1,secret', 'user2,secret', 'user3,secret', 'user4,secret', 'user5,secret', 'user6..."}}, {"l": 4, "ev": "line", "d": {"G.engines": "3"}}, {"l": 5, "ev": "line", "d": {"G.e": "0"}}, {"l": 6, "ev": "line", "d": {"G.part": "['user1,secret', 'user4,secret', 'user7,secret', 'user10,secret']"}}, {"l": 4, "ev": "line", "o": "engine 1: 4 rows -> ['user1,secret', 'user4,secret', 'user7,secret', 'user10,secret']\n"}, {"l": 5, "ev": "line", "d": {"G.e": "1"}}, {"l": 6, "ev": "line", "d": {"G.part": "['user2,secret', 'user5,secret', 'user8,secret']"}}, {"l": 4, "ev": "line", "o": "engine 2: 3 rows -> ['user2,secret', 'user5,secret', 'user8,secret']\n"}, {"l": 5, "ev": "line", "d": {"G.e": "2"}}, {"l": 6, "ev": "line", "d": {"G.part": "['user3,secret', 'user6,secret', 'user9,secret']"}}, {"l": 4, "ev": "line", "o": "engine 3: 3 rows -> ['user3,secret', 'user6,secret', 'user9,secret']\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
