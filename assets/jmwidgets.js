@@ -1551,3 +1551,53 @@ const JMZ = (() => {
     }
   });
 })();
+
+/* ===== Pro 3: will one load generator cope? memory and CPU budget ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('jmheap', {
+    title: 'Will one JMeter machine cope?',
+    sub: 'Budget the memory and the CPU of one load generator. Keep both under about 75 percent, or the generator, not the server, becomes the bottleneck.',
+    W: 660, H: 320,
+    params: [
+      { k: 'threads', label: 'Threads on this machine', type: 'range', v: 1000, min: 50, max: 5000, step: 50 },
+      { k: 'mbt', label: 'MB per thread (measure it)', type: 'range', v: 0.25, min: 0.05, max: 5, step: 0.05 },
+      { k: 'heap', label: 'Heap, GB (-Xmx)', type: 'range', v: 1, min: 1, max: 16, step: 1 },
+      { k: 'rps', label: 'Samples per second', type: 'range', v: 500, min: 10, max: 5000, step: 10 },
+      { k: 'cpums', label: 'CPU ms per sample (measure it)', type: 'range', v: 1, min: 0.1, max: 10, step: 0.1 },
+      { k: 'cores', label: 'CPU cores', type: 'range', v: 4, min: 1, max: 32, step: 1 }
+    ],
+    tips: [{ t: 'The measured plan: 1000 threads, 0.25 MB each.', set: { threads: 1000, mbt: 0.25, heap: 1, rps: 500, cpums: 1, cores: 4 }, play: true }, { t: 'Heavy plan with big responses.', set: { threads: 2000, mbt: 2, heap: 1 }, play: true }, { t: 'Too many samples for 2 cores.', set: { rps: 2000, cpums: 1, cores: 2 }, play: true }],
+    frames(p) {
+      const base = 200, memMB = base + p.threads * p.mbt, heapMB = p.heap * 1024, mem = memMB / heapMB;
+      const cpu = p.rps * p.cpums / (1000 * p.cores);
+      const ok = mem <= 0.75 && cpu <= 0.75;
+      const fr = [
+        { k: 0, mem, cpu, say: `JMeter itself needs about ${base} MB before any thread starts (we measured about 196 MB for a small plan). The heap limit is ${p.heap} GB = ${heapMB} MB.` },
+        { k: 1, mem, cpu, say: `${p.threads} threads &times; ${p.mbt} MB = ${Math.round(p.threads * p.mbt)} MB more. Total about <b>${Math.round(memMB)} MB</b>, which is <b>${Math.round(mem * 100)}%</b> of the heap.` },
+        { k: 2, mem, cpu, say: `CPU: ${p.rps} samples per second &times; ${p.cpums} ms = ${Math.round(p.rps * p.cpums)} ms of CPU every second, spread over ${p.cores} cores = <b>${Math.round(cpu * 100)}%</b> busy.` },
+        { k: 3, mem, cpu, end: true, ok, say: ok ? 'Both under 75 percent. This machine can make this load and still measure honestly.' : `${mem > 0.75 ? 'Memory' : 'CPU'} is over 75 percent. ${mem > 0.75 ? 'Raise HEAP, cut listeners and saved data, or split the threads over more machines.' : 'Use fewer assertions and Groovy instead of BeanShell, or add machines.'}` }
+      ];
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, bars = [['Memory of the heap', f.mem, 1], ['CPU of all cores', f.cpu, 2]];
+      bars.forEach(([nm, v, step], i) => {
+        const y = 40 + i * 100, x = 30, w = z.W - 60;
+        D.text(z.g, nm, x, y - 10, { s: 13, b: true, c: c.ink });
+        MLZ.rr(z.g, x, y, w, 40, 8, { fill: c.surf, stroke: c.line });
+        if (f.k >= step) {
+          const vv = Math.min(v, 1.2), col = v > 0.75 ? 'red' : 'green';
+          MLZ.rr(z.g, x, y, Math.max(6, w * Math.min(vv, 1)), 40, 8, { fill: CYP.tint(z, col, 0.6) });
+          D.text(z.g, `${Math.round(v * 100)}%`, x + 10, y + 26, { s: 14, b: true, mono: true, c: c.ink });
+        } else if (i === 0 && f.k >= 0) {
+          MLZ.rr(z.g, x, y, w * Math.min(200 / 1024, 1), 40, 8, { fill: CYP.tint(z, 'blue', 0.4) });
+        }
+        D.line(z.g, x + w * 0.75, y - 4, x + w * 0.75, y + 44, CYP.tint(z, 'red', 0.9), 1.5, [4, 3]);
+        D.text(z.g, '75%', x + w * 0.75 + 4, y + 56, { s: 10.5, c: c.ink2 });
+      });
+      if (f.end) banner(z, z.H - 40, f.ok ? 'One machine is enough' : 'Tune or add machines', f.ok);
+    }
+  });
+})();

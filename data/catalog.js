@@ -14445,6 +14445,27 @@ function jmProModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "jm-p3", title: "Tune the load generator", emoji: "3", step: 3, part: "pro", level: "Analysis and pro skills", blurb: "Keep JMeter itself fast and honest: lean plans, results, Java memory, the operating system and threads per machine.", topics: [
+      { id: "jm-tuning", title: "Tuning JMeter: lean plans, memory, OS limits", emoji: "3.1", page: "content/jmeter/jm-tuning.html",
+        summary: "Make one JMeter machine produce honest load, and know how many threads it can drive.",
+        keywords: ["tuning", "best practices", "HEAP", "user.properties", "threads per machine"],
+        minutes: 35, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "The load generator can be the bottleneck", emoji: "", group: "Lesson", keywords: ["load generator", "bottleneck", "75 percent", "OutOfMemoryError", "engine health"] },
+        { id: "measured", title: "Real measurements: what costs what", emoji: "", group: "Lesson", keywords: ["CSV", "XML", "response data", "memory per thread", "measurement"] },
+        { id: "lean", title: "A lean plan and lean results", emoji: "", group: "Lesson", keywords: ["best practices", "listeners", "CSV output", "user.properties", "Groovy", "BeanShell", "assertions"] },
+        { id: "jvm", title: "Java memory and garbage collection", emoji: "", group: "Lesson", keywords: ["HEAP", "G1GC", "MaxGCPauseMillis", "heap dump", "VERBOSE_GC", "JVM_ARGS"] },
+        { id: "os", title: "The operating system and the network", emoji: "", group: "Lesson", keywords: ["ulimit", "file handles", "ephemeral ports", "TIME_WAIT", "tcp_tw_reuse", "KeepAlive"] },
+        { id: "scale", title: "How many threads per machine", emoji: "", group: "Lesson", keywords: ["threads per machine", "calibration", "scale out"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuning JMeter: lean plans, memory, OS limits · Performance Testing with JMeter</title>
+<meta name="description" content="JMeter tuning, best practices, reduce resource requirements, CSV vs XML results, user.properties, saveservice, HEAP, G1GC, heap dump, ulimit, ephemeral ports, TIME_WAIT, threads per machine">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/jmeter.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap jmp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=jmeter&amp;p=pro">Performance Testing with JMeter learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=jmeter&amp;p=pro" target="_top">Performance Testing with JMeter</a><span>›</span><span>Analysis and pro skills</span><span>›</span><span>Step 3: Tune the load generator</span><span>›</span><span>Tuning</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Analysis and pro skills</div>
+    <h1>Tuning JMeter: lean plans, memory, OS limits</h1>
+    <p class="lead">When JMeter becomes the bottleneck, real measurements of what costs what, the best practices list, user.properties, HEAP and G1, OS limits for ports and files, and calibrating threads per machine.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#jm-tuning" data-topic="cheatsheet" data-h="jm-tuning">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">The load generator can be the bottleneck</span></a></li><li><a href="#measured" data-l="measured"><span class="n">2</span><span class="t">Real measurements: what costs what</span></a></li><li><a href="#lean" data-l="lean"><span class="n">3</span><span class="t">A lean plan and lean results</span></a></li><li><a href="#jvm" data-l="jvm"><span class="n">4</span><span class="t">Java memory and garbage collection</span></a></li><li><a href="#os" data-l="os"><span class="n">5</span><span class="t">The operating system and the network</span></a></li><li><a href="#scale" data-l="scale"><span class="n">6</span><span class="t">How many threads per machine</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>The load generator can be the bottleneck</h2>
+<div class="vt-talk" hidden>JMeter is a program on a real machine with limited CPU, memory, network and open connections. If that machine is overloaded, the timings it records include its own delays, and the server looks slower than it is. A tuned JMeter machine stays calm while it makes the load. The cloud services say the same thing: Azure Load Testing calls an engine healthy when its average CPU and memory stay below 75 percent, and suggests fewer than 250 threads per engine. In the animation, budget one machine for your test.</div>
+<div class="cvz" data-viz="jmheap"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Sign that JMeter is the problem</th><th>Check</th></tr></thead><tbody><tr><td>CPU of the JMeter machine near 100 percent</td><td>top or Task Manager during the run</td></tr><tr><td>java.lang.OutOfMemoryError in jmeter.log</td><td>Heap too small, too much saved data or listeners</td></tr><tr><td>Throughput lower than Little’s Law predicts</td><td>Threads are held back by the generator</td></tr><tr><td>Connect time high while server metrics are calm</td><td>Ports, file handles or network of the generator</td></tr><tr><td>Long pauses in the summary lines</td><td>Garbage collection, see the GC log</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="measured" data-l="measured" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Real measurements: what costs what</h2>
+<div class="vt-talk" hidden>We measured these on a 4 core Linux machine with JMeter 5.6.3 against Brainy Shop. Each of the first four runs used 10 threads for 10 seconds on the small health check page. Look at the bytes per sample: XML is more than twice the size of CSV, and saving response data makes it bigger still, even though this page body is tiny. Five assertions and a View Results Tree writing to a file used about one second more CPU for the same number of samples. And 1000 waiting threads needed about 200 MB more memory than 100.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Run</th><th>Samples</th><th>Results file bytes</th><th>Bytes per sample</th><th>Peak memory MB</th><th>CPU seconds</th></tr></thead><tbody><tr><td>CSV results (default)</td><td>2196</td><td>215581</td><td>98</td><td>196</td><td>4.2</td></tr><tr><td>XML results</td><td>2197</td><td>503426</td><td>229</td><td>194</td><td>4.9</td></tr><tr><td>XML with response data</td><td>2205</td><td>710321</td><td>322</td><td>198</td><td>4.2</td></tr><tr><td>CSV, 5 assertions and View Results Tree</td><td>2171</td><td>213136</td><td>98</td><td>200</td><td>5.2</td></tr><tr><td>100 threads, 3 s timer, 20 s</td><td>541</td><td>53395</td><td>99</td><td>204</td><td>4.2</td></tr><tr><td>1000 threads, 3 s timer, 20 s</td><td>5435</td><td>551034</td><td>101</td><td>416</td><td>8.5</td></tr></tbody></table></div>
+<div class="cv-code" data-k="size"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-tuning/size.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 size.py</code>.</span></div>
+<div class="cv-code" data-k="perthread"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-tuning/perthread.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 perthread.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>These numbers are for a light plan with tiny responses. Your plan will be different. Measure your own with a short run of 100 and 1000 threads before the big test, the same way.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="lean" data-l="lean" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>A lean plan and lean results</h2>
+<div class="vt-talk" hidden>The JMeter best practices page has a short list that fixes most problems. Run in CLI mode. Use as few listeners as possible, because the minus l file already keeps every result. Never use View Results Tree or View Results in Table in a load test. Save results as CSV, not XML, and only save the fields you need. Use as few assertions as possible. Use the fastest scripting language, which means JSR223 with Groovy. And use one sampler in a loop with a CSV Data Set instead of many copies of the same sampler.</div>
+<div class="walk"><div class="walk-h"><span>Make a plan lean before the big run</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Disable View Results Tree, View Results in Table, graphs and every listener except what you really need.</li><li>Keep assertions only where a wrong page would fool the test, for example one text check per page.</li><li>Replace BeanShell elements and the __BeanShell function with JSR223 and Groovy, with Cache compiled script ticked.</li><li>Inside Groovy, read variables with <code>vars.get("name")</code>, never <code>${name}</code>, so the cache works.</li><li>Put the save settings below in <b>bin/user.properties</b>, which wins over jmeter.properties.</li><li>Run with <code>jmeter -n -t plan.jmx -l results.jtl</code> and make the dashboard afterwards.</li></ol></div>
+<div class="jm-cfg"><b>bin/user.properties</b><div class="tw"><table class="cvt jm-cfgt"><thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead><tbody><tr><td>#</td><td> </td><td>u</td><td>s</td><td>e</td><td>r</td><td>.</td><td>p</td><td>r</td><td>o</td><td>p</td><td>e</td><td>r</td><td>t</td><td>i</td><td>e</td><td>s</td><td> </td><td>n</td><td>e</td><td>x</td><td>t</td><td> </td><td>t</td><td>o</td><td> </td><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>p</td><td>r</td><td>o</td><td>p</td><td>e</td><td>r</td><td>t</td><td>i</td><td>e</td><td>s</td><td> </td><td>i</td><td>n</td><td> </td><td>b</td><td>i</td><td>n</td><td>.</td><td> </td><td>I</td><td>t</td><td> </td><td>w</td><td>i</td><td>n</td><td>s</td><td> </td><td>o</td><td>v</td><td>e</td><td>r</td><td> </td><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>p</td><td>r</td><td>o</td><td>p</td><td>e</td><td>r</td><td>t</td><td>i</td><td>e</td><td>s</td><td>.</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>o</td><td>u</td><td>t</td><td>p</td><td>u</td><td>t</td><td>_</td><td>f</td><td>o</td><td>r</td><td>m</td><td>a</td><td>t</td><td>=</td><td>c</td><td>s</td><td>v</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>r</td><td>e</td><td>s</td><td>p</td><td>o</td><td>n</td><td>s</td><td>e</td><td>_</td><td>d</td><td>a</td><td>t</td><td>a</td><td>=</td><td>f</td><td>a</td><td>l</td><td>s</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>r</td><td>e</td><td>s</td><td>p</td><td>o</td><td>n</td><td>s</td><td>e</td><td>_</td><td>d</td><td>a</td><td>t</td><td>a</td><td>.</td><td>o</td><td>n</td><td>_</td><td>e</td><td>r</td><td>r</td><td>o</td><td>r</td><td>=</td><td>f</td><td>a</td><td>l</td><td>s</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>s</td><td>a</td><td>m</td><td>p</td><td>l</td><td>e</td><td>r</td><td>D</td><td>a</td><td>t</td><td>a</td><td>=</td><td>f</td><td>a</td><td>l</td><td>s</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>r</td><td>e</td><td>q</td><td>u</td><td>e</td><td>s</td><td>t</td><td>H</td><td>e</td><td>a</td><td>d</td><td>e</td><td>r</td><td>s</td><td>=</td><td>f</td><td>a</td><td>l</td><td>s</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>r</td><td>e</td><td>s</td><td>p</td><td>o</td><td>n</td><td>s</td><td>e</td><td>H</td><td>e</td><td>a</td><td>d</td><td>e</td><td>r</td><td>s</td><td>=</td><td>f</td><td>a</td><td>l</td><td>s</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>a</td><td>s</td><td>s</td><td>e</td><td>r</td><td>t</td><td>i</td><td>o</td><td>n</td><td>_</td><td>r</td><td>e</td><td>s</td><td>u</td><td>l</td><td>t</td><td>s</td><td>_</td><td>f</td><td>a</td><td>i</td><td>l</td><td>u</td><td>r</td><td>e</td><td>_</td><td>m</td><td>e</td><td>s</td><td>s</td><td>a</td><td>g</td><td>e</td><td>=</td><td>t</td><td>r</td><td>u</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>u</td><td>r</td><td>l</td><td>=</td><td>t</td><td>r</td><td>u</td><td>e</td></tr><tr><td>j</td><td>m</td><td>e</td><td>t</td><td>e</td><td>r</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>.</td><td>s</td><td>a</td><td>v</td><td>e</td><td>s</td><td>e</td><td>r</td><td>v</td><td>i</td><td>c</td><td>e</td><td>.</td><td>t</td><td>h</td><td>r</td><td>e</td><td>a</td><td>d</td><td>_</td><td>c</td><td>o</td><td>u</td><td>n</td><td>t</td><td>s</td><td>=</td><td>t</td><td>r</td><td>u</td><td>e</td></tr><tr><td>s</td><td>u</td><td>m</td><td>m</td><td>a</td><td>r</td><td>i</td><td>s</td><td>e</td><td>r</td><td>.</td><td>i</td><td>n</td><td>t</td><td>e</td><td>r</td><td>v</td><td>a</td><td>l</td><td>=</td><td>3</td><td>0</td></tr></tbody></table></div></div>
+<div class="ml-link ga-see"><div><b>Groovy and the script cache</b><span>Data 2.1: why inline ${} compiles a new script each time.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-groovy" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jvm" data-l="jvm" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Java memory and garbage collection</h2>
+<div class="vt-talk" hidden>The start script of JMeter 5.6.3 sets the heap to 1 GB, uses the G1 garbage collector with a goal of 100 millisecond pauses, and writes a heap dump file if memory runs out. For bigger tests raise the heap, but leave room for the operating system. Keep minimum and maximum the same, so Java does not waste time growing the heap during the test. If the summary lines show strange gaps, turn on the GC log and look for long pauses.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting in bin/jmeter (5.6.3)</th><th>Default</th><th>When to change</th></tr></thead><tbody><tr><td>HEAP</td><td><code>-Xms1g -Xmx1g -XX:MaxMetaspaceSize=256m</code></td><td>More threads or big responses. Keep Xms equal to Xmx</td></tr><tr><td>GC_ALGO</td><td><code>-XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:G1ReservePercent=20</code></td><td>Rarely. G1 suits most runs</td></tr><tr><td>DUMP</td><td><code>-XX:+HeapDumpOnOutOfMemoryError</code></td><td>Keep it, the dump shows what filled the memory</td></tr><tr><td>VERBOSE_GC</td><td>empty</td><td>Set to <code>-Xlog:gc:gc.log</code> to log GC pauses</td></tr><tr><td>JVM_ARGS</td><td>empty</td><td>Extra options added last, they override earlier ones</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Linux and macOS, one terminal session</span><small>shell</small></div><pre class="pl-b">$ export HEAP=&quot;-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m&quot;
+$ export VERBOSE_GC=&quot;-Xlog:gc:gc.log&quot;
+$ jmeter -n -t plan.jmx -l results.jtl</pre></div>
+<div class="note note-tip"><b>Remember</b><div>On Windows put the same lines in <code>bin\setenv.bat</code> as <code>set HEAP=-Xms4g -Xmx4g -XX:MaxMetaspaceSize=256m</code>. On Linux and macOS use <code>bin/setenv.sh</code> with export lines.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="os" data-l="os" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>The operating system and the network</h2>
+<div class="vt-talk" hidden>Every connection uses a file handle and a local port on the JMeter machine. Thousands of threads can run out of either. On Linux, check the open file limit with ulimit minus n and the port range in ip local port range. Our build machine showed 20000 open files and ports 32768 to 60999, which is 28232 ports. A closed connection waits in TIME WAIT for a while before its port can be used again, so very fast tests with new connections can run out. Keep alive in the HTTP Request, which is on by default, reuses connections and avoids most of this.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Limit</th><th>Check on Linux</th><th>Raise it</th></tr></thead><tbody><tr><td>Open files</td><td><code>ulimit -n</code></td><td><code>ulimit -n 65535</code> in the shell, or nofile in /etc/security/limits.conf</td></tr><tr><td>Local ports</td><td><code>cat /proc/sys/net/ipv4/ip_local_port_range</code></td><td><code>sysctl -w net.ipv4.ip_local_port_range="1024 65535"</code></td></tr><tr><td>Reuse ports in TIME_WAIT</td><td><code>sysctl net.ipv4.tcp_tw_reuse</code></td><td><code>sysctl -w net.ipv4.tcp_tw_reuse=1</code></td></tr><tr><td>Network card</td><td><code>sar -n DEV 1</code> during the run</td><td>A faster network, or more machines</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Windows uses the dynamic port range 49152 to 65535 by default. See it with <code>netsh int ipv4 show dynamicport tcp</code>.</div></div>
+<div class="jm-gotcha"><b>Real project trap</b><div>Use KeepAlive ticked in the HTTP Request (the default) unless you really want a new connection every time. New connections cost ports, CPU and TLS handshakes on both sides.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scale" data-l="scale" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>How many threads per machine</h2>
+<div class="vt-talk" hidden>There is no fixed number. A light plan with think time can run a few thousand threads on one machine. A heavy plan with big pages, many assertions and no think time may manage only a few hundred. The honest way is to measure. Run 10 minutes with a part of the load on one machine, watch CPU, memory and GC, and compare the response times with a tiny run of a few threads. If they match and the machine stays under 75 percent, add threads. When it stops being calm, that is your number per machine, and the rest goes to more machines.</div>
+<div class="walk"><div class="walk-h"><span>Find the number for your plan</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Run 10 threads and note the median response time of each label.</li><li>Run 25 percent of the target load on one machine for 10 minutes. Watch CPU, memory and GC.</li><li>Raise the threads in steps while the machine stays under 75 percent CPU and memory.</li><li>If medians grow while server metrics stay calm, the generator is the limit. Stop there.</li><li>Divide the total users by this number to know how many machines you need.</li></ol></div>
+<div class="ml-link ga-see"><div><b>More machines</b><span>Run 2.1: one controller and many load servers.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-distributed" target="_top">Open that chapter</a></div>
+<div class="ml-link ga-see"><div><b>Cloud load generators</b><span>Pro 4: Docker, Kubernetes and managed services.</span></div><a class="ck-nb-a" href="../../subject.html?s=jmeter&amp;t=jm-cloud" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs a heavy plan in the GUI and trusts the numbers. A student uses CLI mode and drops View Results Tree. A professional sets HEAP, saves lean CSV results, uses Groovy with the cache and watches the generator during the run. An expert measures the cost per thread and per sample, tunes the operating system, and knows exactly how many threads one machine can drive honestly.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>CLI mode instead of the GUI.</p></div><div class="ld-p" data-ld="college" hidden><p>No heavy listeners, CSV results, few assertions.</p></div><div class="ld-p" data-ld="masters" hidden><p>HEAP, GC log, Groovy with cache, user.properties for save settings.</p></div><div class="ld-p" data-ld="research" hidden><p>Measured cost per thread and sample, OS limits raised, calibrated threads per machine.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Disable heavy listeners and run in CLI.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Move the save settings to user.properties.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Measure 100 and 1000 threads and find your number per machine.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>The generator</b> must stay under about 75 percent CPU and memory, or its delays end up in your results.</li><li><b>Lean</b>: CLI, few listeners, CSV results with only needed fields, few assertions, Groovy with cache.</li><li><b>Measured</b>: XML 229 bytes per sample against CSV 98, and about 0.24 MB per extra thread for a light plan.</li><li><b>JVM</b>: HEAP with Xms equal to Xmx, G1 by default, GC log for strange pauses.</li><li><b>OS</b>: open files, local ports, TIME_WAIT, and KeepAlive.</li></ol><p class="rc-next"><b>Next:</b> Pro 4: JMeter in the cloud.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: size the results file, and count threads for a heap.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/jm-tuning/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/jm-tuning/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./jm-workload.html" data-topic="jm-workload"><small>Previous topic</small><b>Workload</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "jm-tuning", "topic": "jm-tuning", "subject": "jmeter", "title": "Tuning JMeter: lean plans, memory, OS limits", "codes": {"size": {"src": "# How big will the results file get? Real bytes per sample from this chapter's runs\nper_sample = {\"csv\": 98, \"xml\": 229, \"xml + response data\": 322}\nrate, hours = 500, 2                     # samples per second, test length\nsamples = rate * 3600 * hours\nfor fmt, b in per_sample.items():\n    print(f\"{fmt:<20} {samples * b / 1024**3:6.2f} GB for {samples:,} samples\")\nprint(\"A real page body is often 20 to 200 KB, so saving response data can need 100 times more.\")", "stdin": "", "out": "csv                    0.33 GB for 3,600,000 samples\nxml                    0.77 GB for 3,600,000 samples\nxml + response data    1.08 GB for 3,600,000 samples\nA real page body is often 20 to 200 KB, so saving response data can need 100 times more."}, "perthread": {"src": "# Memory per thread from two real runs: 100 threads peaked at 204 MB, 1000 threads at 416 MB\nmb_100, mb_1000 = 204, 416\nper_thread = (mb_1000 - mb_100) / (1000 - 100)\nbase = mb_100 - 100 * per_thread\nprint(f\"about {per_thread:.2f} MB per thread, JMeter base about {base:.0f} MB\")\nfor heap_gb in (1, 2, 4):\n    usable = heap_gb * 1024 * 0.75 - base\n    print(f\"heap {heap_gb} GB -> about {int(usable / per_thread):,} threads of this light plan at 75 percent\")", "stdin": "", "out": "about 0.24 MB per thread, JMeter base about 180 MB\nheap 1 GB -> about 2,494 threads of this light plan at 75 percent\nheap 2 GB -> about 5,754 threads of this light plan at 75 percent\nheap 4 GB -> about 12,275 threads of this light plan at 75 percent"}}, "quiz": [{"lv": "e", "q": "Which listener must never be used in a load test?", "o": ["Simple Data Writer", "View Results Tree", "Backend Listener", "None"], "a": 1, "hint": "View Results Tree.", "why": "It keeps every response."}, {"lv": "e", "q": "Which result format is smaller?", "o": ["XML", "CSV", "Both same", "JSON"], "a": 1, "hint": "CSV.", "why": "98 against 229 bytes per sample here."}, {"lv": "e", "q": "Where should your own save settings go?", "o": ["jmeter.properties", "bin/user.properties", "The jmx", "system.properties only"], "a": 1, "hint": "user.properties.", "why": "It wins over jmeter.properties."}, {"lv": "m", "q": "Why Groovy instead of BeanShell?", "o": ["Nicer name", "Groovy scripts can be compiled and cached, BeanShell cannot", "BeanShell is not installed", "No reason"], "a": 1, "hint": "Compilable.", "why": "Best practices 16.12."}, {"lv": "m", "q": "The default garbage collector in the 5.6.3 start script is", "o": ["Serial", "G1", "ZGC", "None"], "a": 1, "hint": "G1.", "why": "With MaxGCPauseMillis=100."}, {"lv": "m", "q": "Why keep -Xms equal to -Xmx?", "o": ["It is shorter", "Java does not spend time growing the heap during the test", "It saves disk", "It is required"], "a": 1, "hint": "No growing.", "why": "Steady memory."}, {"lv": "m", "q": "Healthy load engine CPU and memory, as Azure Load Testing puts it", "o": ["Under 100 percent", "Under 75 percent on average", "Over 90 percent", "Exactly 50 percent"], "a": 1, "hint": "75 percent.", "why": "A good rule for any generator."}, {"lv": "h", "q": "Connect times are high, server is calm, thousands of new connections per second. Suspect", "o": ["The database", "Running out of local ports or file handles on the generator", "Think time", "APDEX"], "a": 1, "hint": "Ports and handles.", "why": "Use KeepAlive, raise limits."}, {"lv": "h", "q": "Median response grows when you add threads, but server CPU is low. Most likely", "o": ["Server is slow", "The JMeter machine is the limit", "Network is perfect", "The plan is wrong"], "a": 1, "hint": "Generator.", "why": "Calibrate threads per machine."}, {"lv": "h", "q": "Inside a cached Groovy script, read a variable with", "o": ["${name}", "vars.get(\"name\")", "%name%", "$name"], "a": 1, "hint": "vars.get.", "why": "Inline ${} breaks the cache."}, {"lv": "x", "q": "Interview: how do you make sure JMeter is not the bottleneck?", "o": ["Use the GUI", "CLI mode, lean listeners and results, Groovy, enough heap, OS limits, and watch the generator under 75 percent while comparing with a small baseline run", "Buy a big server", "Ignore it"], "a": 1, "hint": "Tune and watch.", "why": "Measure per machine."}], "calc": [{"lv": "e", "q": "500 samples per second for 2 hours. How many samples?", "ans": "3600000", "hint": "Rate × seconds.", "steps": ["2 hours = 7200 s.", "500 × 7200.", "<span class=\"eq\">3,600,000 samples<\/span>"]}, {"lv": "e", "q": "CSV is 98 bytes per sample, XML 229. How many times bigger is XML?", "ans": "2.34", "hint": "Divide.", "steps": ["229 ÷ 98.", "= 2.34.", "<span class=\"eq\">about 2.3 times<\/span>"]}, {"lv": "m", "q": "100 threads used 204 MB, 1000 threads 416 MB. MB per extra thread?", "ans": "0.236", "hint": "Difference ÷ difference.", "steps": ["416 minus 204 = 212 MB.", "1000 minus 100 = 900 threads.", "<span class=\"eq\">212 ÷ 900 = 0.236 MB<\/span>"]}, {"lv": "m", "q": "Heap 4 GB, use 75 percent, base 180 MB, 0.236 MB per thread. Threads?", "ans": "12254", "hint": "(heap × 0.75 minus base) ÷ per thread.", "steps": ["4096 × 0.75 = 3072 MB.", "3072 minus 180 = 2892.", "<span class=\"eq\">2892 ÷ 0.236 = about 12254<\/span>"]}, {"lv": "h", "q": "2000 samples per second, 1.5 ms CPU each, 4 cores. CPU percent?", "ans": "75", "hint": "rate × ms ÷ (1000 × cores).", "steps": ["2000 × 1.5 = 3000 ms of CPU each second.", "4 cores give 4000 ms.", "<span class=\"eq\">3000 ÷ 4000 = 75 percent<\/span>"]}, {"lv": "h", "q": "Ports 32768 to 60999. How many local ports?", "ans": "28232", "hint": "Count both ends.", "steps": ["60999 minus 32768 = 28231.", "Add 1 to count both ends.", "<span class=\"eq\">28232 ports<\/span>"]}], "assign": [{"id": "size", "lv": "e", "title": "Size the results file", "task": "<p>Write <code>gigabytes(rate, hours, bytes_per_sample)<\/code>. Return the size of the results file in GB (1 GB = 1024<sup>3<\/sup> bytes), rounded to 2 decimals.<\/p>", "starter": "def gigabytes(rate, hours, bytes_per_sample):\n    # your code here\n    pass\n", "tests": [{"call": "gigabytes(500, 2, 98)", "want": 0.33}, {"call": "gigabytes(500, 2, 229)", "want": 0.77}, {"call": "gigabytes(1000, 10, 322)", "want": 10.8}], "solution": "def gigabytes(rate, hours, bytes_per_sample):\n    return round(rate * hours * 3600 * bytes_per_sample / 1024 ** 3, 2)\n", "hint": "Samples times bytes.", "why": "<p>Check the disk before a long soak test.<\/p>"}, {"id": "threads", "lv": "m", "title": "Threads for a heap", "task": "<p>Write <code>max_threads(heap_gb, base_mb, mb_per_thread)<\/code>. Use 75 percent of the heap, take away the base, and return how many whole threads fit.<\/p>", "starter": "def max_threads(heap_gb, base_mb, mb_per_thread):\n    # your code here\n    pass\n", "tests": [{"call": "max_threads(1, 180, 0.236)", "want": 2491}, {"call": "max_threads(4, 180, 0.236)", "want": 12254}, {"call": "max_threads(2, 200, 2)", "want": 668}], "solution": "def max_threads(heap_gb, base_mb, mb_per_thread):\n    usable = heap_gb * 1024 * 0.75 - base_mb\n    return int(usable / mb_per_thread)\n", "hint": "Usable memory divided by the cost of one thread.", "why": "<p>Then confirm with a real run.<\/p>"}], "must": [["Generator health", "Keep JMeter CPU and memory under about 75 percent. Compare with a small baseline run to spot generator delays."], ["Lean plan", "CLI, no View Results Tree, few listeners and assertions, CSV results, only needed fields, Groovy with cache."], ["user.properties", "Own settings in bin/user.properties, which supersedes jmeter.properties. jmeter.save.saveservice.* for results."], ["JVM", "HEAP default -Xms1g -Xmx1g. G1 with MaxGCPauseMillis=100. Xms = Xmx. VERBOSE_GC for a GC log. Heap dump on OOM."], ["OS", "ulimit -n, ip_local_port_range, tcp_tw_reuse, KeepAlive on. Calibrate threads per machine by measuring."]], "summary": "<p>Lean plans and results, Groovy with cache, enough heap, raised OS limits, and a measured number of threads per machine kept under 75 percent.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"size": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.per_sample": "{'csv': 98, 'xml': 229, 'xml + response data': 322}"}}, {"l": 4, "ev": "line", "d": {"G.rate": "500", "G.hours": "2"}}, {"l": 5, "ev": "line", "d": {"G.samples": "3600000"}}, {"l": 6, "ev": "line", "d": {"G.fmt": "'csv'", "G.b": "98"}}, {"l": 5, "ev": "line", "o": "csv                    0.33 GB for 3,600,000 samples\n"}, {"l": 6, "ev": "line", "d": {"G.fmt": "'xml'", "G.b": "229"}}, {"l": 5, "ev": "line", "o": "xml                    0.77 GB for 3,600,000 samples\n"}, {"l": 6, "ev": "line", "d": {"G.fmt": "'xml + response data'", "G.b": "322"}}, {"l": 5, "ev": "line", "o": "xml + response data    1.08 GB for 3,600,000 samples\n"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "o": "A real page body is often 20 to 200 KB, so saving response data can need 100 times more.\n"}], "tail": "", "err": null, "cut": false}, "perthread": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.mb_100": "204", "G.mb_1000": "416"}}, {"l": 4, "ev": "line", "d": {"G.per_thread": "0.23555555555555555"}}, {"l": 5, "ev": "line", "d": {"G.base": "180.44444444444446"}}, {"l": 6, "ev": "line", "o": "about 0.24 MB per thread, JMeter base about 180 MB\n"}, {"l": 7, "ev": "line", "d": {"G.heap_gb": "1"}}, {"l": 8, "ev": "line", "d": {"G.usable": "587.5555555555555"}}, {"l": 6, "ev": "line", "o": "heap 1 GB -> about 2,494 threads of this light plan at 75 percent\n"}, {"l": 7, "ev": "line", "d": {"G.heap_gb": "2"}}, {"l": 8, "ev": "line", "d": {"G.usable": "1355.5555555555557"}}, {"l": 6, "ev": "line", "o": "heap 2 GB -> about 5,754 threads of this light plan at 75 percent\n"}, {"l": 7, "ev": "line", "d": {"G.heap_gb": "4"}}, {"l": 8, "ev": "line", "d": {"G.usable": "2891.5555555555557"}}, {"l": 6, "ev": "line", "o": "heap 4 GB -> about 12,275 threads of this light plan at 75 percent\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/jmwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
