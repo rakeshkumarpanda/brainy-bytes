@@ -14471,6 +14471,25 @@ function rsAppsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-r3", title: "Shipping it", emoji: "3", step: 3, part: "apps", level: "Advanced", blurb: "The tooling that keeps real projects healthy.", topics: [
+      { id: "rs-cargo", title: "Cargo like a pro", emoji: "4.6", page: "content/rust/rs-cargo.html",
+        summary: "Profiles, SemVer, clippy, doc tests, workspaces.",
+        keywords: ["cargo", "SemVer", "clippy", "rustfmt", "workspace", "features"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-03",
+        sections: [
+        { id: "why", title: "Cargo is more than a build button", emoji: "", group: "Lesson", keywords: ["cargo", "cargo build", "cargo check", "cargo clippy", "cargo fmt", "cargo doc", "cargo tree"] },
+        { id: "profiles", title: "Debug and release profiles", emoji: "", group: "Lesson", keywords: ["profile", "release", "debug", "opt-level", "lto", "overflow-checks", "checked_add", "wrapping_add", "debug_assertions"] },
+        { id: "versions", title: "Versions, SemVer and Cargo.lock", emoji: "", group: "Lesson", keywords: ["SemVer", "semantic versioning", "caret", "tilde", "Cargo.lock", "cargo update", "major minor patch"] },
+        { id: "quality", title: "Clippy, rustfmt and doc tests", emoji: "", group: "Lesson", keywords: ["clippy", "rustfmt", "cargo fmt", "doc comments", "doc tests", "rustdoc", "lint", "CI"] },
+        { id: "scale", title: "Features, workspaces and the supply chain", emoji: "", group: "Lesson", keywords: ["features", "optional dependency", "workspace", "cargo audit", "cargo deny", "supply chain", "xz", "RustSec", "cargo publish"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -2162,3 +2162,76 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Real world 4.6  SemVer: which published versions does a requirement allow, and which one wins
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const ver = s => { const m = String(s).trim().match(/^(\d+)\.(\d+)\.(\d+)$/); return m ? [+m[1], +m[2], +m[3]] : null; };
+  const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const range = req => {
+    const s = String(req).trim(), op = s[0] === '~' ? '~' : s[0] === '=' ? '=' : '^', v = ver(s.replace(/^[\^~=]/, ''));
+    if (!v) return null;
+    let hi;
+    if (op === '=') hi = [v[0], v[1], v[2] + 1];
+    else if (op === '~') hi = [v[0], v[1] + 1, 0];
+    else hi = v[0] > 0 ? [v[0] + 1, 0, 0] : v[1] > 0 ? [0, v[1] + 1, 0] : [0, 0, v[2] + 1];
+    return { op, lo: v, hi };
+  };
+  trace('rssemver', {
+    title: 'Which version does Cargo pick',
+    sub: 'Type a requirement as you would in Cargo.toml (1.2.3 means ^1.2.3, also try ~1.2.3, =1.2.3 or 0.2.3) and the versions published on crates.io. Cargo keeps the ones inside the range and picks the highest, then writes it into Cargo.lock.',
+    W: 660, H: 380,
+    params: [
+      { k: 'req', label: 'Requirement in Cargo.toml', type: 'text', v: '1.2.3' },
+      { k: 'list', label: 'Published versions, comma separated', type: 'text', v: '1.1.9, 1.2.3, 1.4.1, 1.9.0, 2.0.0' }
+    ],
+    tips: [
+      { t: 'Caret: anything up to the next major.', set: { req: '1.2.3', list: '1.1.9, 1.2.3, 1.4.1, 1.9.0, 2.0.0' }, play: true },
+      { t: 'Tilde: patches only.', set: { req: '~1.2.3', list: '1.2.3, 1.2.8, 1.3.0, 1.9.0' }, play: true },
+      { t: 'A 0.x crate: the minor number is the breaking one.', set: { req: '0.2.3', list: '0.2.1, 0.2.9, 0.3.0, 1.0.0' }, play: true },
+      { t: 'Nothing fits: cargo reports an error.', set: { req: '3.0.0', list: '1.0.0, 2.5.0' }, play: true }
+    ],
+    frames(p) {
+      const r = range(p.req), vs = String(p.list).split(',').map(s => s.trim()).filter(Boolean).slice(0, 7);
+      const st = vs.map(() => 'unchecked');
+      if (!r) return [{ vs, st, end: true, ok: false, msg: 'not a version', say: 'The requirement needs the form 1.2.3, with an optional ^, ~ or = in front.' }];
+      const fmt = v => v.join('.');
+      const fr = [{ vs, st: [...st], r, say: `${p.req} means at least ${fmt(r.lo)} and below ${fmt(r.hi)}.${r.op === '^' && r.lo[0] === 0 ? ' For 0.x versions the breaking number is the minor (or the patch for 0.0.x).' : ''}` }];
+      let best = -1;
+      vs.forEach((s, i) => {
+        const v = ver(s);
+        if (!v) { st[i] = 'bad'; fr.push({ vs, st: [...st], r, hot: i, say: `${s} is not a valid version, skipped.` }); return; }
+        const ok = cmp(v, r.lo) >= 0 && cmp(v, r.hi) < 0;
+        st[i] = ok ? 'ok' : 'no';
+        if (ok && (best < 0 || cmp(v, ver(vs[best])) > 0)) best = i;
+        fr.push({ vs, st: [...st], r, hot: i, say: `${s}: ${ok ? 'inside the range' : cmp(v, r.lo) < 0 ? 'too old' : 'too new, it could break your code'}.` });
+      });
+      if (best < 0) { fr.push({ vs, st: [...st], r, end: true, ok: false, msg: 'no matching version', say: `error: failed to select a version for the requirement ${p.req}. Nothing published fits the range.` }); return fr; }
+      st[best] = 'pick';
+      fr.push({ vs, st: [...st], r, end: true, ok: true, msg: vs[best], say: `Cargo picks the highest match, ${vs[best]}, and records it in Cargo.lock. Every later build uses ${vs[best]} until you run cargo update.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.vs.length;
+      if (f.r) {
+        D.text(z.g, `allowed: >= ${f.r.lo.join('.')} and < ${f.r.hi.join('.')}`, 16, 30, { s: 13, b: true, mono: true, c: c.ink });
+      }
+      f.vs.forEach((s, i) => {
+        const x = 16 + i * 90, st = f.st[i];
+        const fill = st === 'pick' ? CYP.tint(z, 'green', 0.55) : st === 'ok' ? CYP.tint(z, 'green', 0.22) : st === 'no' ? CYP.tint(z, 'red', 0.2) : st === 'bad' ? c.bg : c.surf;
+        MLZ.rr(z.g, x, 70, 80, 60, 8, { fill, stroke: f.hot === i ? c.cv : c.ink2, w: f.hot === i ? 2 : 1 });
+        D.text(z.g, s.length > 9 ? s.slice(0, 8) + '…' : s, x + 10, 98, { s: 12.5, b: true, mono: true, c: c.ink });
+        D.text(z.g, { pick: 'chosen', ok: 'fits', no: 'outside', bad: 'invalid', unchecked: '' }[st], x + 10, 120, { s: 10.5, c: c.ink2 });
+      });
+      MLZ.rr(z.g, 16, 160, 300, 110, 8, { fill: c.surf, stroke: c.ink2, w: 1 });
+      D.text(z.g, 'Cargo.lock', 28, 184, { s: 12, b: true, c: c.ink2 });
+      D.text(z.g, '[[package]]', 28, 210, { s: 11.5, mono: true, c: c.ink });
+      D.text(z.g, 'name = "some-crate"', 28, 230, { s: 11.5, mono: true, c: c.ink });
+      D.text(z.g, `version = "${f.end && f.ok ? f.msg : '?'}"`, 28, 250, { s: 11.5, mono: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.ok ? `Locked to ${f.msg}` : 'error: ' + f.msg, f.ok); face(z, z.W - 40, z.H - 70, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
