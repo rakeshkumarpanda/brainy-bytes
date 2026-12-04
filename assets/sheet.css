@@ -53,6 +53,7 @@
 .sh-notes .note{margin:8px 0}
 .sh-none{text-align:center; color:var(--ink2); font-weight:700; padding:30px 0}
 .sh-it[hidden],.sh-blk[hidden],.sh-ch[hidden],.sh-step[hidden]{display:none !important}
+.sh-it{overflow-wrap:anywhere}
 
 @media (max-width:640px){
   .cs-step{grid-template-columns:minmax(0,1fr)}
