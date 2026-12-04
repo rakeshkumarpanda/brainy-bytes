@@ -113,7 +113,7 @@ K.lesson('funcs', 'Functions: data made during the test', f'''
     ['<code>${__jexl3(...)}</code>, <code>${__groovy(...)}</code>', 'The result of an expression', 'true']])}
 {jplan('funcs', 'Five functions printed by two threads', FUNCS, notes=[
     ('Print functions', 'A JSR223 Sampler. Its Parameters field holds the functions, the script reads them as args[0] to args[4] and logs them.')])}
-{note('Functions are worked out each time the field is used. In a JSR223 script, do not write functions or ${{}} inside the script text: pass them in the Parameters field like this, or use vars.get, because the script is compiled and cached once.', 'warn')}
+{note('Functions are worked out each time the field is used. In a JSR223 script, do not write functions or ${} inside the script text: pass them in the Parameters field like this, or use vars.get, because the script is compiled and cached once.', 'warn')}
 ''', kw=['functions', '__Random', '__UUID', '__time', '__timeShift', '__threadNum', '__counter', '__RandomString', '__CSVRead', 'function helper'])
 
 K.lesson('more', 'Counter, Random Variable and other data tools', f'''
@@ -123,7 +123,7 @@ K.lesson('more', 'Counter, Random Variable and other data tools', f'''
     ('Increment', '1', 'Step'),
     ('Maximum value', '(empty)', 'Wraps back to the start after this'),
     ('Number format', '000', 'Gives 001, 002 and so on'),
-    ('Exported Variable Name', 'n', 'Read it as ${{n}}'),
+    ('Exported Variable Name', 'n', 'Read it as ${n}'),
     ('Track counter independently for each user', 'unticked', 'Ticked: each thread counts on its own')])}
 {steps('Test a function before you use it', [
     'Open <b>Tools, Function Helper Dialog</b>.',

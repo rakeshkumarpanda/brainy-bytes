@@ -115,7 +115,7 @@ K.lesson('if', 'If, While and Switch: decisions', f'''
     ['<code>${JMeterThread.last_sample_ok}</code>', 'True when the previous sample passed'],
     ['<code>${__jexl3(${counter} &lt; 5)}</code>', 'While Controller: loop until counter reaches 5']])}
 {note('Old plans use JavaScript conditions without the expression box ticked. They still work but are slow because each check starts a script engine. Use __jexl3 or __groovy with the box ticked.', 'tip')}
-{deep('ForEach Controller with an extractor', '<p>A JSON Extractor with Match No. -1 saves every match as <code>id_1</code>, <code>id_2</code> and so on, plus <code>id_matchNr</code>. A ForEach Controller with input prefix <code>id</code> and output variable <code>pid</code> then runs its children once for each value, so <code>/api/products/${{pid}}</code> opens every product the list returned. You will build this in Data 2.</p>')}
+{deep('ForEach Controller with an extractor', '<p>A JSON Extractor with Match No. -1 saves every match as <code>id_1</code>, <code>id_2</code> and so on, plus <code>id_matchNr</code>. A ForEach Controller with input prefix <code>id</code> and output variable <code>pid</code> then runs its children once for each value, so <code>/api/products/${pid}</code> opens every product the list returned. You will build this in Data 2.</p>')}
 ''', kw=['If Controller', '__jexl3', '__groovy', 'While Controller', 'Switch Controller', 'ForEach Controller', 'last_sample_ok'])
 
 K.lesson('mix', 'Throughput, Random and Interleave: the traffic mix', f'''

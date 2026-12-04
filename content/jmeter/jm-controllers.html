@@ -16,9 +16,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/jmeter.css">
 
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -61,7 +58,7 @@ Tidying up ...    @ &lt;time&gt;
 <div class="vt-talk" hidden>The If Controller runs its children only when the condition is true. Since JMeter 4 the box Interpret Condition as Variable Expression is ticked by default, and the manual recommends a function that returns true or false, like dollar brace underscore underscore jexl3 or underscore underscore groovy. The While Controller repeats its children while the condition stays true, which is good for waiting until an order is ready. Always give it a way out, or a thread can loop forever. The Switch Controller runs the child whose number or name matches a value, which is handy when a CSV file says which path each user takes.</div>
 <div class="tw"><table class="cvt "><thead><tr><th>Condition</th><th>Meaning</th></tr></thead><tbody><tr><td><code>${__jexl3("${status}" == "PLACED")}</code></td><td>True when the variable status is PLACED</td></tr><tr><td><code>${__groovy(vars.get("token") != "NOT_FOUND")}</code></td><td>True when the extractor found a token</td></tr><tr><td><code>${JMeterThread.last_sample_ok}</code></td><td>True when the previous sample passed</td></tr><tr><td><code>${__jexl3(${counter} &lt; 5)}</code></td><td>While Controller: loop until counter reaches 5</td></tr></tbody></table></div>
 <div class="note note-tip"><b>Remember</b><div>Old plans use JavaScript conditions without the expression box ticked. They still work but are slow because each check starts a script engine. Use __jexl3 or __groovy with the box ticked.</div></div>
-<details class="deep"><summary>Going deeper: ForEach Controller with an extractor</summary><div class="deep-b"><p>A JSON Extractor with Match No. -1 saves every match as <code>id_1</code>, <code>id_2</code> and so on, plus <code>id_matchNr</code>. A ForEach Controller with input prefix <code>id</code> and output variable <code>pid</code> then runs its children once for each value, so <code>/api/products/${{pid}}</code> opens every product the list returned. You will build this in Data 2.</p></div></details>
+<details class="deep"><summary>Going deeper: ForEach Controller with an extractor</summary><div class="deep-b"><p>A JSON Extractor with Match No. -1 saves every match as <code>id_1</code>, <code>id_2</code> and so on, plus <code>id_matchNr</code>. A ForEach Controller with input prefix <code>id</code> and output variable <code>pid</code> then runs its children once for each value, so <code>/api/products/${pid}</code> opens every product the list returned. You will build this in Data 2.</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mix" data-l="mix" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Throughput, Random and Interleave: the traffic mix</h2>
 <div class="vt-talk" hidden>Real traffic is a mix. Out of a hundred visitors, maybe seventy browse, twenty search and ten buy. The Throughput Controller is one way to build that mix inside one thread group. In Percent Executions mode it does not roll dice. It counts its runs and keeps the share as close to the percent as it can. In Total Executions mode it runs its children a fixed number of times. The Random Controller picks one child each time, and the Interleave Controller takes them in turn. Many teams prefer separate thread groups for each kind of visitor instead, because the numbers are easier to read and to change.</div>
 <div class="cv-code" data-k="tp"></div><div class="py-dlrow"><a class="py-dl" href="./files/jm-controllers/tp.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 tp.py</code>.</span></div>
@@ -223,9 +220,6 @@ if __name__ == '__main__':
 <script src="../../assets/jmwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

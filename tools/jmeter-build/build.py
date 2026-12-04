@@ -11,7 +11,7 @@ Six sections, each a tab on the learning path (see 'parts' of the subject in dat
                                        JDBC and other protocols
   Running at scale     run-topics/     CLI mode, the HTML dashboard, distributed testing, live monitoring, CI/CD
   Analysis and pro     pro-topics/     reading results and finding bottlenecks, workload models, tuning JMeter,
-                                       JMeter in the cloud and what is new, careers and revision
+                                       JMeter in the cloud, tools, projects and careers
 
 The pages reuse tools/cv-build/build.py like tools/aisec-build/build.py, with the kits in cvkit, coreaikit, pykit,
 mlkit, cykit, gakit and jmkit.py in this folder. Animations live in assets/jmwidgets.js on top of assets/cvviz.js and
@@ -20,6 +20,15 @@ MLZ.trace (assets/mlwidgets.js).
 Every test plan (jmkit.jplan) is a real .jmx file, written with jmx.py and run with Apache JMeter 5.6.3 in CLI mode
 against the Brainy Shop practice server (app/shop.py). Results are cached in runs.json. Every Python program runs
 with plain Python, so it also runs in the browser (Pyodide).
+
+Helpers:
+  app/shop.py          the Brainy Shop practice server (--workers and --work-ms make it slow on purpose)
+  app/influx_catch.py  a tiny stand in for InfluxDB on port 8086 that prints the line protocol the Backend Listener sends
+  app/perf_gate.py     reads statistics.json of a dashboard and exits 1 when a label breaks the goals (Run 2.3)
+  screens/gui.py       takes the real GUI screenshots in content/jmeter/img under Xvfb
+  screens/recorded.jmx and screens/report-mix.jmx   the plans behind the recorder and dashboard screenshots
+The JDBC chapter needs the H2 driver jar (h2-2.2.224.jar from Maven Central) in $JMETER_HOME/lib. sqlite-jdbc does not
+work with JMeter Update statements.
 
 Setup (once):
   curl -O https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz   (check its .sha512, then untar)
@@ -113,6 +122,9 @@ def main():
             jmkit._shop[1].terminate()
     jmkit.save_runs(prune=not only and not args)
     pages = sorted(glob.glob(os.path.join(B.ROOT, 'content', SUBJECT, '*.html')))
+    for pg in pages:  # a {{ written inside an f-string expression is not unescaped and leaks into the page
+        if '{{' in open(pg, encoding='utf-8').read():
+            raise SystemExit(f'{os.path.basename(pg)}: a literal {{{{ leaked into the page, use single braces inside {{...}} expressions')
     if pages:
         subprocess.run([sys.executable, os.path.join(TOOLS, 'md3-build', 'inject.py'), *pages], check=True,
                        stdout=subprocess.DEVNULL)
