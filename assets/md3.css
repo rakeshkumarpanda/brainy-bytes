@@ -152,6 +152,9 @@ html.md3 body.md-home{min-height:100vh; display:flex; flex-direction:column}
 .md-sechead h2{font-size:28px; font-weight:700; margin:0; letter-spacing:-.4px}
 .md-sechead p{margin:4px 0 0; color:var(--md-on-surface-variant); font-size:15px}
 .md-sechead .grow{flex:1}
+.md-group{margin-top:28px; padding-top:18px; border-top:1px solid var(--md-outline-variant, var(--line))}
+.md-grouphead h3{display:flex; align-items:center; gap:8px; font-size:22px; font-weight:700; margin:0}
+.md-grouphead h3 .msr{color:var(--md-primary)}
 
 /* the big domain tile */
 .md-tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px}

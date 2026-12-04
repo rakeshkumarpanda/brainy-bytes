@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thresholds: pass or fail rules · Performance Testing with k6</title>
+<meta name="description" content="k6 thresholds, p(95), http_req_failed rate, aggregation methods, tagged thresholds, group_duration threshold, abortOnFail, delayAbortEval, exit code 99, SLO">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=script">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=script" target="_top">Performance Testing with k6</a><span>›</span><span>Scripting</span><span>›</span><span>Step 5: Checks and thresholds</span><span>›</span><span>Thresholds</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 5 · Topic 2 of 2 · Intermediate</div>
+    <h1>Thresholds: pass or fail rules</h1>
+    <p class="lead">Turn the numbers of a test into pass or fail with thresholds: the expression syntax, what each metric type allows, thresholds for one tag or one group, stopping early with abortOnFail, and how to choose good values from SLOs.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-thresholds" data-topic="cheatsheet" data-h="k6-thresholds">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Thresholds turn numbers into pass or fail</span></a></li><li><a href="#agg" data-l="agg"><span class="n">2</span><span class="t">What you can measure in a threshold</span></a></li><li><a href="#tags" data-l="tags"><span class="n">3</span><span class="t">Thresholds for one endpoint or one step</span></a></li><li><a href="#abort" data-l="abort"><span class="n">4</span><span class="t">Stop early with abortOnFail</span></a></li><li><a href="#slo" data-l="slo"><span class="n">5</span><span class="t">Writing good thresholds</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Thresholds turn numbers into pass or fail</h2>
+<div class="vt-talk" hidden>A school report card shows marks, but the school also has a pass mark. Thresholds are the pass marks of a load test. You write them next to the options, for example 95 percent of requests must finish under 200 milliseconds and fewer than 1 percent may fail. At the end, k6 compares the real numbers with your pass marks, prints a tick or a cross for each, and exits with code 99 if any failed. That one exit code is what lets a CI pipeline stop a slow release on its own.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Threshold expression</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><span class="eq">aggregation operator value</span></div><div class="fx-n">For example p(95) &lt; 200: the 95th percentile must be below 200 ms. Spaces around the operator are allowed.</div></div>
+<div class="cvz" data-viz="k6thresh"></div>
+<div class="se-tri se-solo k6-ex" data-k="thr-first"><div class="cc-bar se-bar"><span class="lbl">Two thresholds that pass</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="thr-first">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/thr-first.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 3,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="7">    http_req_duration: [&#x27;p(95)&lt;200&#x27;],</span><span class="ln" data-n="8">    http_req_failed: [&#x27;rate&lt;0.01&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="7">95 percent of requests under 200 ms</li><li data-n="8">fewer than 1 percent of requests failed</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✓ &#x27;p(95)&lt;200&#x27; p(95)=9.16ms
+
+    http_req_failed
+    ✓ &#x27;rate&lt;0.01&#x27; rate=0.00%
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=8.5ms  min=7.32ms med=8.55ms max=11.19ms p(90)=9.07ms p(95)=9.16ms
+      { expected_response:true }...: avg=8.5ms  min=7.32ms med=8.55ms max=11.19ms p(90)=9.07ms p(95)=9.16ms
+    http_req_failed................: 0.00%  0 out of 1052
+    http_reqs......................: 1052   349.869336/s
+
+    EXECUTION
+    iteration_duration.............: avg=8.56ms min=7.37ms med=8.59ms max=11.27ms p(90)=9.13ms p(95)=9.21ms
+    iterations.....................: 1052   349.869336/s
+    vus............................: 3      min=3         max=3
+    vus_max........................: 3      min=3         max=3
+
+    NETWORK
+    data_received..................: 503 kB 167 kB/s
+    data_sent......................: 82 kB  27 kB/s</pre></div><pre class="k6-src" hidden data-k="thr-first" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  vus: 3,
+  duration: &#x27;3s&#x27;,
+  thresholds: {
+    http_req_duration: [&#x27;p(95)&lt;200&#x27;],
+    http_req_failed: [&#x27;rate&lt;0.01&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="agg" data-l="agg" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>What you can measure in a threshold</h2>
+<div class="vt-talk" hidden>Each metric type allows its own kind of number in a threshold. A Trend, such as a response time, has averages and percentiles. A Rate, such as http_req_failed, has a share. A Counter, such as http_reqs, has a total and a per second rate. A Gauge keeps one value. Using the wrong one, for example p(95) on a Rate, is an error and k6 will not start.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Metric type</th><th>Allowed in thresholds</th><th>Example metric</th><th>Example threshold</th></tr></thead><tbody><tr><td>Trend</td><td><code>avg</code>, <code>min</code>, <code>max</code>, <code>med</code>, <code>p(N)</code></td><td>http_req_duration</td><td><code>p(99)&lt;500</code></td></tr><tr><td>Rate</td><td><code>rate</code></td><td>http_req_failed, checks</td><td><code>rate&lt;0.01</code></td></tr><tr><td>Counter</td><td><code>count</code>, <code>rate</code> (per second)</td><td>http_reqs, iterations</td><td><code>rate&gt;100</code></td></tr><tr><td>Gauge</td><td><code>value</code></td><td>vus</td><td><code>value&lt;=50</code></td></tr></tbody></table></div>
+<div class="se-tri se-solo k6-ex" data-k="thr-many"><div class="cc-bar se-bar"><span class="lbl">Several rules: three fail, one passes</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="thr-many">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/thr-many.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { sleep } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 4,</span><span class="ln">  duration: &#x27;4s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    http_req_duration: [&#x27;p(95)&lt;300&#x27;, &#x27;avg&lt;200&#x27;, &#x27;max&lt;400&#x27;],</span><span class="ln" data-n="9">    http_reqs: [&#x27;rate&gt;10&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="14">  http.get(&#x27;http://localhost:3333/api/slow?ms=350&#x27;);</span><span class="ln">  sleep(0.1);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">a list: every rule must pass</li><li data-n="9">at least 10 requests per second</li><li data-n="14">each answer takes about 350 ms</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;300&#x27; p(95)=352.22ms
+    ✗ &#x27;avg&lt;200&#x27; avg=351.12ms
+    ✓ &#x27;max&lt;400&#x27; max=352.49ms
+
+    http_reqs
+    ✗ &#x27;rate&gt;10&#x27; rate=8.853076/s
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=351.12ms min=350.27ms med=351.3ms  max=352.49ms p(90)=351.69ms p(95)=352.22ms
+      { expected_response:true }...: avg=351.12ms min=350.27ms med=351.3ms  max=352.49ms p(90)=351.69ms p(95)=352.22ms
+    http_req_failed................: 0.00%  0 out of 36
+    http_reqs......................: 36     8.853076/s
+
+    EXECUTION
+    iteration_duration.............: avg=451.75ms min=450.62ms med=451.63ms max=453.61ms p(90)=453.09ms p(95)=453.42ms
+    iterations.....................: 36     8.853076/s
+    vus............................: 4      min=4       max=4
+    vus_max........................: 4      min=4       max=4
+
+    NETWORK
+    data_received..................: 6.1 kB 1.5 kB/s
+    data_sent......................: 3.1 kB 753 B/s
+
+time=&quot;2026-12-03T15:18:52Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_duration, http_reqs&#x27; have been crossed&quot;</pre></div><pre class="k6-src" hidden data-k="thr-many" data-args="">import http from &#x27;k6/http&#x27;;
+import { sleep } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 4,
+  duration: &#x27;4s&#x27;,
+  thresholds: {
+    http_req_duration: [&#x27;p(95)&lt;300&#x27;, &#x27;avg&lt;200&#x27;, &#x27;max&lt;400&#x27;],
+    http_reqs: [&#x27;rate&gt;10&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/slow?ms=350&#x27;);
+  sleep(0.1);
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>Read the THRESHOLDS block at the top of the summary first. Each rule shows a tick or a cross and the real value next to it, so you can see by how much it missed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tags" data-l="tags" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Thresholds for one endpoint or one step</h2>
+<div class="vt-talk" hidden>Not every page needs the same pass mark. A search may be allowed 500 ms while the menu must answer in 100 ms. Give the requests a tag, then write the threshold on the metric with the tag in curly brackets. k6 builds a sub metric for just those requests. Groups get a group_duration metric that works the same way, with the group name after three colons.</div>
+<div class="se-tri se-solo k6-ex" data-k="thr-tags"><div class="cc-bar se-bar"><span class="lbl">A tight rule for the menu, a looser one for the slow report</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="thr-tags">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/thr-tags.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln">import { group } from &#x27;k6&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 2,</span><span class="ln">  duration: &#x27;3s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln" data-n="8">    &#x27;http_req_duration{page:menu}&#x27;: [&#x27;p(95)&lt;100&#x27;],</span><span class="ln" data-n="9">    &#x27;http_req_duration{page:report}&#x27;: [&#x27;p(95)&lt;700&#x27;],</span><span class="ln" data-n="10">    &#x27;group_duration{group:::checkout}&#x27;: [&#x27;avg&lt;1000&#x27;],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln">  http.get(&#x27;http://localhost:3333/api/menu&#x27;, { tags: { page: &#x27;menu&#x27; } });</span><span class="ln">  group(&#x27;checkout&#x27;, () =&gt; {</span><span class="ln">    http.get(&#x27;http://localhost:3333/api/slow?ms=500&#x27;, { tags: { page: &#x27;report&#x27; } });</span><span class="ln">  });</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="8">only requests tagged page=menu</li><li data-n="9">only requests tagged page=report</li><li data-n="10">the whole checkout group</li></ol></div><div class="cc-cap">Real result of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    group_duration{group:::checkout}
+    ✓ &#x27;avg&lt;1000&#x27; avg=500.94ms
+
+    http_req_duration{page:menu}
+    ✓ &#x27;p(95)&lt;100&#x27; p(95)=9.25ms
+
+    http_req_duration{page:report}
+    ✓ &#x27;p(95)&lt;700&#x27; p(95)=501.41ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=254.72ms min=7.64ms   med=254.83ms max=501.66ms p(90)=501.1ms  p(95)=501.2ms
+      { expected_response:true }...: avg=254.72ms min=7.64ms   med=254.83ms max=501.66ms p(90)=501.1ms  p(95)=501.2ms
+      { page:menu }................: avg=8.57ms   min=7.64ms   med=8.68ms   max=9.31ms   p(90)=9.2ms    p(95)=9.25ms
+      { page:report }..............: avg=500.86ms min=500.35ms med=500.82ms max=501.66ms p(90)=501.2ms  p(95)=501.41ms
+    http_req_failed................: 0.00%  0 out of 24
+    http_reqs......................: 24     7.842044/s
+
+    EXECUTION
+    iteration_duration.............: avg=509.74ms min=508.66ms med=509.81ms max=510.95ms p(90)=510.59ms p(95)=510.75ms
+    iterations.....................: 12     3.921022/s
+    vus............................: 2      min=2       max=2
+    vus_max........................: 2      min=2       max=2
+
+    NETWORK
+    data_received..................: 7.8 kB 2.5 kB/s
+    data_sent......................: 2.0 kB 639 B/s</pre></div><pre class="k6-src" hidden data-k="thr-tags" data-args="">import http from &#x27;k6/http&#x27;;
+import { group } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 2,
+  duration: &#x27;3s&#x27;,
+  thresholds: {
+    &#x27;http_req_duration{page:menu}&#x27;: [&#x27;p(95)&lt;100&#x27;],
+    &#x27;http_req_duration{page:report}&#x27;: [&#x27;p(95)&lt;700&#x27;],
+    &#x27;group_duration{group:::checkout}&#x27;: [&#x27;avg&lt;1000&#x27;],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/menu&#x27;, { tags: { page: &#x27;menu&#x27; } });
+  group(&#x27;checkout&#x27;, () =&gt; {
+    http.get(&#x27;http://localhost:3333/api/slow?ms=500&#x27;, { tags: { page: &#x27;report&#x27; } });
+  });
+}</pre></div>
+<div class="note note-tip"><b>Remember</b><div>A tagged threshold also makes the summary print a line for that sub metric, which is a handy trick: add a threshold such as p(95)&gt;=0 just to see one endpoint separately.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="abort" data-l="abort" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Stop early with abortOnFail</h2>
+<div class="vt-talk" hidden>If a stress test is already failing badly after one minute, there is no point running the other fifty nine. Worse, it may harm a shared system. abortOnFail stops the whole test as soon as the threshold fails. Because the first few seconds are noisy, delayAbortEval waits before judging. On your own computer k6 checks thresholds every few seconds while the test runs. In Grafana Cloud k6 it checks every 60 seconds.</div>
+<div class="se-tri se-solo k6-ex" data-k="thr-abort"><div class="cc-bar se-bar"><span class="lbl">Stop the test as soon as p(95) goes above 300 ms</span><span class="se-lts"><button type="button" class="se-lt on" data-lang="js" disabled>JavaScript</button></span><span class="grow"></span><button type="button" class="se-walk">Explain line by line</button><button type="button" class="k6-try" data-k="thr-abort">Try it in the practice lab</button><button type="button" class="se-copy">Copy</button><a class="k6-dl" href="./files/thr-abort.js" download>Download</a></div><div class="se-pane" data-lang="js"><div class="se-file" data-lang="js"><div class="se-fname">script.js</div><pre class="cc-src se-src"><span class="ln">import http from &#x27;k6/http&#x27;;</span><span class="ln"> </span><span class="ln">export const options = {</span><span class="ln">  vus: 10,</span><span class="ln" data-n="5">  duration: &#x27;30s&#x27;,</span><span class="ln">  thresholds: {</span><span class="ln">    http_req_duration: [{</span><span class="ln">      threshold: &#x27;p(95)&lt;300&#x27;,</span><span class="ln" data-n="9">      abortOnFail: true,</span><span class="ln" data-n="10">      delayAbortEval: &#x27;2s&#x27;,</span><span class="ln">    }],</span><span class="ln">  },</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export default function () {</span><span class="ln" data-n="16">  http.get(&#x27;http://localhost:3333/api/slow?ms=400&#x27;);</span><span class="ln">}</span></pre><ol class="se-notes" hidden><li data-n="5">planned for 30 seconds</li><li data-n="9">stop the whole test when this fails</li><li data-n="10">but not during the first two seconds</li><li data-n="16">every answer is too slow</li></ol></div><div class="cc-cap">Real result, exit code 99 of <code>k6 run script.js</code> against Bytes Cafe (k6 v2.4.0)</div><pre class="cc-out">  █ THRESHOLDS
+
+    http_req_duration
+    ✗ &#x27;p(95)&lt;300&#x27; p(95)=401.82ms
+
+  █ TOTAL RESULTS
+
+    HTTP
+    http_req_duration..............: avg=400.97ms min=399.88ms med=401.04ms max=402.73ms p(90)=401.56ms p(95)=401.82ms
+      { expected_response:true }...: avg=400.97ms min=399.88ms med=401.04ms max=402.73ms p(90)=401.56ms p(95)=401.82ms
+    http_req_failed................: 0.00%  0 out of 90
+    http_reqs......................: 90     22.513801/s
+
+    EXECUTION
+    iteration_duration.............: avg=401.15ms min=400.16ms med=401.19ms max=403.4ms  p(90)=401.95ms p(95)=402.38ms
+    iterations.....................: 90     22.513801/s
+    vus............................: 10     min=10      max=10
+    vus_max........................: 10     min=10      max=10
+
+    NETWORK
+    data_received..................: 15 kB  3.8 kB/s
+    data_sent......................: 8.5 kB 2.1 kB/s
+
+time=&quot;2026-12-03T15:19:06Z&quot; level=error msg=&quot;thresholds on metrics &#x27;http_req_duration&#x27; were crossed; at least one has abortOnFail enabled, stopping test prematurely&quot;</pre></div><pre class="k6-src" hidden data-k="thr-abort" data-args="">import http from &#x27;k6/http&#x27;;
+
+export const options = {
+  vus: 10,
+  duration: &#x27;30s&#x27;,
+  thresholds: {
+    http_req_duration: [{
+      threshold: &#x27;p(95)&lt;300&#x27;,
+      abortOnFail: true,
+      delayAbortEval: &#x27;2s&#x27;,
+    }],
+  },
+};
+
+export default function () {
+  http.get(&#x27;http://localhost:3333/api/slow?ms=400&#x27;);
+}</pre></div>
+<p>In this real run the test was planned for 30 seconds but stopped after about 4 seconds, with 10 iterations cut off mid way. The last line of the output says why: at least one threshold has abortOnFail enabled.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="slo" data-l="slo" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Writing good thresholds</h2>
+<div class="vt-talk" hidden>Thresholds should come from real promises, the service level objectives your team agreed, not from numbers picked because they pass. A good set checks speed, errors and correctness together, uses percentiles not averages, and is strict enough that a real slowdown fails the build. Start from a baseline: run a smoke test, look at today’s p(95), and set the limit with a little room above it. Then tighten it as the system improves.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Goal in plain words</th><th>Threshold</th></tr></thead><tbody><tr><td>95 percent of all requests under 300 ms</td><td><code>http_req_duration: ['p(95)&lt;300']</code></td></tr><tr><td>Fewer than 1 in 100 requests fail</td><td><code>http_req_failed: ['rate&lt;0.01']</code></td></tr><tr><td>At least 99 percent of checks pass</td><td><code>checks: ['rate&gt;0.99']</code></td></tr><tr><td>Login is fast for 99 percent of users</td><td><code>'http_req_duration{name:login}': ['p(99)&lt;800']</code></td></tr><tr><td>The whole checkout journey on average under 2 s</td><td><code>'group_duration{group:::checkout}': ['avg&lt;2000']</code></td></tr><tr><td>The system serves at least 50 orders per second</td><td><code>orders_placed: ['rate&gt;50']</code> (a custom Counter, next chapter)</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>Common mistakes</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Only an average: a few very slow users hide behind it. Add p(95) or p(99).</li><li>No error threshold: a fast stream of 500 errors passes a time threshold easily.</li><li>Thresholds on a smoke test with 1 VU copied to a stress test: the same numbers mean different things under load.</li><li>A typo in the metric name: k6 v2 stops with an error for unknown metrics, so read the message, do not delete the threshold.</li><li>Running with --no-thresholds in CI and forgetting it there.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Thresholds are where performance testing meets the business. They encode what fast enough means.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Add p(95) on http_req_duration and rate on http_req_failed.</p></div><div class="ld-p" data-ld="college" hidden><p>Use several rules per metric, read the THRESHOLDS block, know the aggregation methods per metric type.</p></div><div class="ld-p" data-ld="masters" hidden><p>Write tagged and group thresholds per endpoint, use abortOnFail with delayAbortEval, derive limits from SLOs.</p></div><div class="ld-p" data-ld="research" hidden><p>Keep thresholds in version control next to SLOs, alert in Grafana on the same rules, and review them every release.</p></div></div>
+<div class="k6-challenge" data-id="thr-ch"><b>Challenge: Protect the login</b><pre class="k6-goal" hidden>{&quot;title&quot;: &quot;Protect the login&quot;, &quot;task&quot;: &quot;Add thresholds so that requests tagged name:login have p(95) under 200 ms, no more than 1 percent of all requests fail, and the test stops early if login p(95) goes above 200 ms after 1 second.&quot;, &quot;starter&quot;: &quot;import http from &#x27;k6/http&#x27;;\n\nexport const options = {\n  vus: 3,\n  duration: &#x27;4s&#x27;,\n  // thresholds here\n};\n\nexport default function () {\n  http.post(&#x27;http://localhost:3333/api/login&#x27;, JSON.stringify({ username: &#x27;fatima&#x27;, password: &#x27;pass123&#x27; }),\n    { headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; }, tags: { name: &#x27;login&#x27; } });\n  http.get(&#x27;http://localhost:3333/api/menu&#x27;);\n}\n&quot;, &quot;args&quot;: &quot;&quot;, &quot;files&quot;: {}, &quot;goals&quot;: [{&quot;t&quot;: &quot;A threshold on http_req_duration{name:login}&quot;, &quot;test&quot;: &quot;Object.keys(r.options.thresholds || {}).some(k =&gt; k.replace(/\\s/g, &#x27;&#x27;) === &#x27;http_req_duration{name:login}&#x27;)&quot;}, {&quot;t&quot;: &quot;A threshold on http_req_failed&quot;, &quot;test&quot;: &quot;!!(r.options.thresholds &amp;&amp; r.options.thresholds.http_req_failed)&quot;}, {&quot;t&quot;: &quot;abortOnFail is used&quot;, &quot;test&quot;: &quot;src.includes(&#x27;abortOnFail&#x27;)&quot;}, {&quot;t&quot;: &quot;All thresholds passed&quot;, &quot;test&quot;: &quot;r.results.length &gt;= 2 &amp;&amp; r.results.every(x =&gt; x.ok)&quot;}]}</pre><div class="k6-chost"></div><details class="k6-answer"><summary>Show one possible answer</summary><pre class="cc-src se-hl" data-hl="js">export const options = {
+  vus: 3,
+  duration: &#x27;4s&#x27;,
+  thresholds: {
+    &#x27;http_req_duration{name:login}&#x27;: [{ threshold: &#x27;p(95)&lt;200&#x27;, abortOnFail: true, delayAbortEval: &#x27;1s&#x27; }],
+    http_req_failed: [&#x27;rate&lt;0.01&#x27;],
+  },
+};</pre></details></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Add pass marks.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Target endpoints and stop early.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Turn SLOs into living thresholds.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Syntax</b>: thresholds: { metric: [&#39;aggregation operator value&#39;] }. Any failure gives exit code 99.</li><li><b>Aggregations</b>: Trend avg, min, max, med, p(N). Rate rate. Counter count and rate. Gauge value.</li><li><b>Targeted</b>: &#39;http_req_duration{page:menu}&#39; for a tag, &#39;group_duration{group:::checkout}&#39; for a group.</li><li><b>Stop early</b>: { threshold, abortOnFail: true, delayAbortEval: &#39;10s&#39; }. Cloud evaluates every 60 s.</li><li><b>Good sets</b> combine a percentile time, an error rate and a checks rate, taken from agreed SLOs.</li></ol><p class="rc-next"><b>Next:</b> Metrics, data and auth 6.1: built in and custom metrics, tags and groups.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-checks.html" data-topic="k6-checks"><small>Previous topic</small><b>Checks and assertions</b></a><a class="next" href="./k6-metrics.html" data-topic="k6-metrics"><small>Next topic</small><b>Metrics, tags and groups</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-thresholds", "topic": "k6-thresholds", "subject": "k6", "title": "Thresholds: pass or fail rules", "codes": {}, "quiz": [{"lv": "e", "q": "Which exit code means a threshold failed?", "o": ["0", "1", "99", "107"], "a": 2, "hint": "Two nines.", "why": "CI marks the step failed."}, {"lv": "e", "q": "What does p(95)&lt;200 mean?", "o": ["The average is under 200 ms", "95 percent of requests finished under 200 ms", "95 requests were under 200 ms", "Under 95 ms"], "a": 1, "hint": "A percentile.", "why": "The slowest 5 percent may be above."}, {"lv": "e", "q": "Which threshold limits failed requests to under 1 percent?", "o": ["http_req_failed: ['rate<0.01']", "http_reqs: ['count<1']", "checks: ['rate<0.01']", "http_req_failed: ['p(99)<1']"], "a": 0, "hint": "A Rate.", "why": "http_req_failed is a Rate metric."}, {"lv": "m", "q": "Which aggregations are allowed on a Trend?", "o": ["rate only", "count and rate", "avg, min, max, med and p(N)", "value only"], "a": 2, "hint": "Times.", "why": "Rates use rate, counters count and rate."}, {"lv": "m", "q": "How do you put a threshold on requests tagged page=menu?", "o": ["'http_req_duration{page:menu}': [...]", "http_req_duration.menu: [...]", "page_menu: [...]", "It is not possible"], "a": 0, "hint": "Curly brackets.", "why": "This creates a sub metric."}, {"lv": "m", "q": "What does abortOnFail: true do?", "o": ["Ignores the threshold", "Stops the whole test as soon as the threshold fails", "Retries the request", "Fails only that VU"], "a": 1, "hint": "Stop early.", "why": "Pair it with delayAbortEval."}, {"lv": "m", "q": "How is a group threshold written?", "o": ["'group_duration{group:::checkout}'", "'checkout_duration'", "'group{checkout}'", "'duration:checkout'"], "a": 0, "hint": "Three colons.", "why": "Groups are nested with :: in their path."}, {"lv": "h", "q": "Why use delayAbortEval?", "o": ["To slow the test", "To let enough samples arrive before judging, so a noisy start does not abort the run", "To delay setup", "To retry"], "a": 1, "hint": "Warm up.", "why": "Early percentiles jump around."}, {"lv": "h", "q": "How often are thresholds evaluated in Grafana Cloud k6?", "o": ["Every second", "Every 10 seconds", "Every 60 seconds", "Only at the end"], "a": 2, "hint": "One minute.", "why": "So abortOnFail can be up to a minute late there."}, {"lv": "h", "q": "A test passes avg&lt;200 but users complain. Why?", "o": ["k6 is wrong", "The average hides a slow tail, add p(95) or p(99)", "Users are wrong", "The test was too long"], "a": 1, "hint": "Percentiles.", "why": "Foundations 2.1 showed why."}, {"lv": "x", "q": "Interview: how do you decide threshold values for a new service?", "o": ["Pick round numbers", "Start from SLOs agreed with the business, measure a baseline, set limits slightly above it, and include latency percentiles, error rate and checks", "Use the defaults", "Copy another team"], "a": 1, "hint": "Promises plus data.", "why": "Review them as the system changes."}], "calc": [{"lv": "e", "q": "1,000 requests, 7 failed. What is http_req_failed as a rate?", "ans": "0.007", "hint": "Divide.", "steps": ["7 ÷ 1000.", "= 0.007.", "<span class=\"eq\">0.007 = 0.7%<\/span>"]}, {"lv": "e", "q": "With rate&lt;0.01 and 2,000 requests, what is the most failures allowed? Give the largest whole number.", "ans": "19", "hint": "Rate must stay below 0.01.", "steps": ["0.01 × 2000 = 20.", "20 would be exactly 0.01, not below.", "<span class=\"eq\">19 failures<\/span>"]}, {"lv": "m", "q": "A test made 1,500 requests in 60 s. Does http_reqs rate&gt;20 pass? Give the rate.", "ans": "25", "hint": "Requests ÷ seconds.", "steps": ["1500 ÷ 60.", "= 25 per second.", "<span class=\"eq\">25 &gt; 20, passes<\/span>"]}, {"lv": "m", "q": "Sorted times have 20 values, p(95) uses linear interpolation. At which position (counting from 0) does it sit? Give 2 decimals.", "ans": "18.05", "hint": "0.95 × (n − 1).", "steps": ["n − 1 = 19.", "0.95 × 19.", "<span class=\"eq\">18.05<\/span>"]}, {"lv": "h", "q": "abortOnFail with delayAbortEval 10s, and the run is planned for 30 minutes. If it fails at 12 s, what percent of the planned time is saved? Give 1 decimal.", "ans": "99.3", "hint": "Saved ÷ planned.", "steps": ["30 min = 1800 s.", "Saved 1800 − 12 = 1788 s.", "<span class=\"eq\">1788 ÷ 1800 ≈ 99.3%<\/span>"], "tol": 0.05}, {"lv": "h", "q": "Baseline p(95) is 160 ms. You set the threshold 25 percent above it. What is the limit in ms?", "ans": "200", "hint": "Multiply by 1.25.", "steps": ["160 × 1.25.", "= 200.", "<span class=\"eq\">p(95)&lt;200<\/span>"]}], "assign": [], "must": [["Syntax", "thresholds: { http_req_duration: ['p(95)<200'], http_req_failed: ['rate<0.01'] }. A failure gives exit 99."], ["Aggregations", "Trend: avg min max med p(N). Rate: rate. Counter: count, rate. Gauge: value."], ["Targeted thresholds", "'http_req_duration{page:menu}' for a tag, 'group_duration{group:::checkout}' for a group."], ["Abort early", "{ threshold: 'p(95)<300', abortOnFail: true, delayAbortEval: '10s' }. Cloud evaluates every 60 s."], ["Good thresholds", "From SLOs and a baseline. Combine percentile latency, error rate and checks rate."]], "summary": "<p>Thresholds compare the results with your pass marks and make k6 exit with 99 when any of them fails, which lets CI stop a slow release.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

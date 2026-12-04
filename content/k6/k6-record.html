@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create scripts: k6 new, k6 Studio, HAR and Playwright · Performance Testing with k6</title>
+<meta name="description" content="k6 new templates, k6 Studio recorder, HAR to k6, har-to-k6, openapi-to-k6, migrate Playwright to k6, correlation, test recording">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/se.css">
+<link rel="stylesheet" href="../../assets/k6.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap sep k6p">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=k6&amp;p=proto">Performance Testing with k6 learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=k6&amp;p=proto" target="_top">Performance Testing with k6</a><span>›</span><span>Protocols and browser</span><span>›</span><span>Step 10: Browser testing</span><span>›</span><span>Create scripts</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 10 · Topic 3 of 3 · Advanced</div>
+    <h1>Create scripts: k6 new, k6 Studio, HAR and Playwright</h1>
+    <p class="lead">Get a first script fast with k6 new templates, record journeys in k6 Studio, convert HAR files, generate API clients with openapi-to-k6, and move Playwright tests into k6 browser.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">10 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#k6-record" data-topic="cheatsheet" data-h="k6-record">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#ways" data-l="ways"><span class="n">1</span><span class="t">Four ways to get a first script</span></a></li><li><a href="#new" data-l="new"><span class="n">2</span><span class="t">k6 new: a starter in one command</span></a></li><li><a href="#studio" data-l="studio"><span class="n">3</span><span class="t">k6 Studio and HAR recordings</span></a></li><li><a href="#pw" data-l="pw"><span class="n">4</span><span class="t">Moving a Playwright test to k6</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="ways" data-l="ways" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Four ways to get a first script</h2>
+<div class="vt-talk" hidden>Writing every request by hand is slow for a big website. k6 offers four shortcuts. k6 new writes a starter file. k6 Studio records you clicking through the site and turns it into a script. The HAR converter does the same from a browser recording file. openapi-to-k6 builds a typed client from an API description. Each gives you a first draft that you then clean up.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Starts from</th><th>Gives you</th><th>Best for</th></tr></thead><tbody><tr><td><code>k6 new</code></td><td>nothing</td><td>a starter script: minimal, protocol or browser</td><td>learning and new tests</td></tr><tr><td>k6 Studio</td><td>you using the site</td><td>a HAR recording and a generated script with rules</td><td>long user journeys</td></tr><tr><td>har-to-k6</td><td>a HAR file from any browser</td><td>a script with every recorded request</td><td>quick conversions</td></tr><tr><td>openapi-to-k6</td><td>an OpenAPI file</td><td>a TypeScript client and a sample script</td><td>API teams with a spec</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="new" data-l="new" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>k6 new: a starter in one command</h2>
+<div class="vt-talk" hidden>k6 new needs k6 v0.57 or newer. With no options it writes script.js from the minimal template. The protocol template adds stages, thresholds, environment variables and setup. The browser template opens a page, checks it and takes a screenshot. Since k6 v1.0 you can also point --template at your own file, so a whole team starts from the same shape.</div>
+<div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: this is a real run with k6 v2.4.0</span></div><pre class="cc-src"><span class="ln">k6 new</span><span class="ln">k6 new --template browser checkout.js</span><span class="ln">k6 new --template protocol api.js</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">New script created: script.js (minimal template).
+New script created: checkout.js (browser template).
+New script created: api.js (protocol template).</pre></div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">script.js as written by k6 new (minimal template, k6 v2.4.0)</div><pre class="cc-src se-hl" data-hl="javascript">import http from &#x27;k6/http&#x27;;
+import { sleep, check } from &#x27;k6&#x27;;
+
+export const options = {
+  vus: 10,
+  duration: &#x27;30s&#x27;,
+};
+
+export default function() {
+  let res = http.get(&#x27;https://quickpizza.grafana.com&#x27;);
+  check(res, { &quot;status is 200&quot;: (res) =&gt; res.status === 200 });
+  sleep(1);
+}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="studio" data-l="studio" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>k6 Studio and HAR recordings</h2>
+<div class="vt-talk" hidden>k6 Studio is a free desktop app from Grafana for Windows, macOS and Linux. You press record, use the website like a normal customer, and stop. It saves a HAR file, which is a list of every request the browser made. Then you add rules, for example to pull a token out of one response and reuse it in the next, and k6 Studio writes the script. You can run and debug it in the same window.</div>
+<div class="walk"><div class="walk-h"><span>Record a journey with k6 Studio</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Download k6 Studio from the grafana/k6-studio releases page on GitHub and install it.</li><li>Start a new recording, give the start URL and use the site in the browser that opens.</li><li>Stop the recording. Studio saves it as a HAR file.</li><li>Create a generator from the recording. Filter out third party hosts such as analytics.</li><li>Add rules: correlation for tokens and ids, parameterisation for test data, verification for status codes.</li><li>Validate the script in Studio, then export it and run it with k6 run.</li></ol></div>
+<div class="k6-ostabs"><div class="k6-osbar" role="tablist"><button type="button" class="k6-os on" data-i="0">Any browser, then har-to-k6</button><button type="button" class="k6-os" data-i="1">openapi-to-k6</button></div><div class="k6-osp" data-i="0"><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: convert a HAR file saved from browser DevTools</span></div><pre class="cc-src"><span class="ln">npm install -g har-to-k6</span><span class="ln">har-to-k6 checkout.har -o checkout.js</span><span class="ln">k6 run checkout.js</span></pre></div></div><div class="k6-osp" data-i="1" hidden><div class="cv-code se-shell k6-term"><div class="cc-bar"><span class="lbl">Terminal: build a TypeScript client from an API description</span></div><pre class="cc-src"><span class="ln">npm install -g @grafana/openapi-to-k6</span><span class="ln">openapi-to-k6 --version</span><span class="ln">openapi-to-k6 ./openapi.yaml ./generated</span></pre></div></div></div>
+<div class="cvz" data-viz="k6corr"></div>
+<details class="deep"><summary>Going deeper: why recordings need cleaning</summary><div class="deep-b"><p>A recording is a photo of one visit. It holds that visit’s session cookie, CSRF token and order id. Replay it 1,000 times and every VU uses the same old token, which the server rejects or, worse, accepts as one user. Correlation, from Scripting 6.3, extracts fresh values from each response. The docs also advise recording realistically, with real think time, and removing third party requests you do not own.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pw" data-l="pw" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Moving a Playwright test to k6</h2>
+<div class="vt-talk" hidden>Many teams already have Playwright tests. The k6 browser API was designed to be close to Playwright, so most page code moves over almost unchanged. What changes is the frame around it. k6 has no test() function or fixtures. The steps go into an async default function, options pick the browser, and k6 adds VUs, scenarios, thresholds and metrics.</div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">Playwright test (before)</div><pre class="cc-src se-hl" data-hl="javascript">import { test, expect } from &#x27;@playwright/test&#x27;;
+
+test(&#x27;menu shows six dishes&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;http://localhost:3333/&#x27;);
+  await expect(page.locator(&#x27;#menu li&#x27;)).toHaveCount(6);
+});</pre></div>
+<div class="se-snip k6-conf" data-lang="javascript"><div class="se-fname">The same check in k6 (after)</div><pre class="cc-src se-hl" data-hl="javascript">import { browser } from &#x27;k6/browser&#x27;;
+import { check } from &#x27;k6&#x27;;
+
+export const options = {
+  scenarios: {
+    ui: { executor: &#x27;shared-iterations&#x27;, options: { browser: { type: &#x27;chromium&#x27; } } },
+  },
+  thresholds: { checks: [&#x27;rate==1&#x27;] },
+};
+
+export default async function () {
+  const page = await browser.newPage();      // no fixtures: ask the browser for a page
+  try {
+    await page.goto(&#x27;http://localhost:3333/&#x27;);
+    check(await page.locator(&#x27;#menu li&#x27;).count(), { &#x27;six dishes&#x27;: (n) =&gt; n === 6 });
+  } finally {
+    await page.close();
+  }
+}</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Playwright</th><th>k6 browser</th></tr></thead><tbody><tr><td><code>test('name', async ({ page }) =&gt; ...)</code></td><td><code>export default async function ()</code> with <code>browser.newPage()</code></td></tr><tr><td><code>expect(...)</code> from @playwright/test</td><td><code>check()</code>, or expect from the jslib k6-testing library</td></tr><tr><td>projects for browsers</td><td>Chromium only</td></tr><tr><td>several browser contexts at once</td><td>one context at a time, close it before opening the next</td></tr><tr><td>playwright.config workers</td><td>VUs, scenarios and executors</td></tr><tr><td>pass or fail per test</td><td>thresholds on checks and web vitals</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Playwright subject: locators and web first assertions</b><span>The getByRole and getByLabel ideas used by k6 browser come from Playwright. Learn them in depth there.</span></div><a class="ck-nb-a" href="../../subject.html?s=playwright&amp;t=pw-locators" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Create a starter with k6 new and run it.</p></div><div class="ld-p" data-ld="college" hidden><p>Record a journey in k6 Studio or convert a HAR file, then remove third party requests.</p></div><div class="ld-p" data-ld="masters" hidden><p>Add correlation and data rules, generate API clients with openapi-to-k6, migrate Playwright tests.</p></div><div class="ld-p" data-ld="research" hidden><p>Keep a team template for k6 new and a shared library of page objects and API clients.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>k6 new</b>: templates minimal, protocol, browser or your own file (v1.0+).</li><li><b>k6 Studio</b>: record, generate with rules, validate, export. Free desktop app.</li><li><b>har-to-k6</b> converts a browser HAR file. <b>openapi-to-k6</b> builds a TypeScript client from a spec.</li><li><b>Clean recordings</b>: correlate tokens and ids, add data, drop third party hosts, keep realistic pauses.</li><li><b>From Playwright</b>: same page API, async default function, check or k6-testing expect, one context at a time.</li></ol><p class="rc-next"><b>Next:</b> Results and observability 11.1: the end of test summary and handleSummary.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./k6-hybrid.html" data-topic="k6-hybrid"><small>Previous topic</small><b>Hybrid tests</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "k6-record", "topic": "k6-record", "subject": "k6", "title": "Create scripts: k6 new, k6 Studio, HAR and Playwright", "codes": {}, "quiz": [{"lv": "e", "q": "Which command creates a starter script?", "o": ["k6 init", "k6 new", "k6 create", "k6 start"], "a": 1, "hint": "New.", "why": "Needs k6 v0.57 or newer."}, {"lv": "e", "q": "Which template does k6 new use by default?", "o": ["browser", "protocol", "minimal", "cloud"], "a": 2, "hint": "Small.", "why": "Use --template for the others."}, {"lv": "e", "q": "What is a HAR file?", "o": ["A k6 result", "A recording of every request a browser made", "A config file", "A Docker image"], "a": 1, "hint": "HTTP Archive.", "why": "All major browsers can save one."}, {"lv": "m", "q": "What does k6 Studio do?", "o": ["Runs cloud tests", "Records a journey, generates a script with rules, and helps debug it", "Draws dashboards", "Replaces k6"], "a": 1, "hint": "Desktop recorder.", "why": "Free from Grafana."}, {"lv": "m", "q": "Why must recorded scripts be correlated?", "o": ["For speed", "They hold one visit’s tokens and ids, which must be fresh for every VU", "To add VUs", "For TypeScript"], "a": 1, "hint": "Dynamic values.", "why": "See Scripting 6.3."}, {"lv": "m", "q": "What does openapi-to-k6 generate?", "o": ["A dashboard", "A TypeScript client for the API and a sample script", "A HAR file", "Thresholds"], "a": 1, "hint": "From the spec.", "why": "Install with npm."}, {"lv": "m", "q": "In k6, where does the body of a Playwright test() go?", "o": ["In setup()", "In export default async function", "In options", "In a fixture"], "a": 1, "hint": "Default function.", "why": "k6 has no test() framework."}, {"lv": "h", "q": "A migrated script opens a second browser context while the first is open. What happens?", "o": ["It works", "k6 errors: the existing context must be closed first", "It opens a new browser", "It is ignored"], "a": 1, "hint": "One at a time.", "why": "This differs from Playwright."}, {"lv": "h", "q": "Why remove third party requests from a recording?", "o": ["They are slow", "You must not load servers you do not own, and they add noise", "k6 cannot send them", "They break HAR"], "a": 1, "hint": "Not yours.", "why": "Analytics and ads are common examples."}, {"lv": "x", "q": "Interview: your team has 200 Playwright tests. How would you add performance testing?", "o": ["Rewrite everything", "Pick the key journeys, migrate them to k6 browser with check or k6-testing expect, run them as a few browser VUs alongside protocol load, and keep Playwright for functional coverage", "Run Playwright with 1,000 workers", "Skip performance"], "a": 1, "hint": "Reuse key journeys.", "why": "Functional and performance tools work together."}], "calc": [{"lv": "e", "q": "A HAR recording has 140 requests and 95 go to third party hosts. How many are left after filtering?", "ans": "45", "hint": "Subtract.", "steps": ["140 total.", "− 95 third party.", "<span class=\"eq\">45 own requests<\/span>"]}, {"lv": "e", "q": "3 templates are run with k6 new. Each writes one file. How many files?", "ans": "3", "hint": "One each.", "steps": ["minimal, protocol, browser.", "one file each.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "A recorded journey has 6 pauses of 4 s, but you want 1 to 2 s random pauses. Average journey time saved?", "ans": "15", "hint": "Old minus new pauses.", "steps": ["Old: 6 × 4 = 24 s.", "New average 1.5 s: 6 × 1.5 = 9 s.", "<span class=\"eq\">24 − 9 = 15 s<\/span>"]}, {"lv": "m", "q": "Migrating 1 Playwright test takes 20 minutes. How many hours for 12 key journeys?", "ans": "4", "hint": "Multiply then divide.", "steps": ["12 × 20 = 240 min.", "÷ 60.", "<span class=\"eq\">4 hours<\/span>"]}, {"lv": "h", "q": "A recording replays the same session token for 500 VUs. The server allows 5 requests per second per token. Requests per second the server accepts?", "ans": "5", "hint": "One token.", "steps": ["All VUs share one token.", "Limit is per token.", "<span class=\"eq\">5 per second, the rest are rejected<\/span>"]}, {"lv": "h", "q": "A spec has 48 endpoints. You generate a client and write tests for the 25 percent on the critical path. How many endpoints?", "ans": "12", "hint": "Share.", "steps": ["25 percent.", "of 48.", "<span class=\"eq\">12<\/span>"]}], "assign": [], "must": [["k6 new", "k6 new [file] --template minimal|protocol|browser|./my-template.js (custom templates since v1.0)."], ["k6 Studio", "Record a journey to HAR, build a script with correlation, parameter and verification rules, validate, export."], ["Converters", "har-to-k6 file.har -o script.js. openapi-to-k6 spec.yaml outdir gives a TypeScript client."], ["Clean up", "Correlate tokens, add test data, drop third party hosts, keep realistic think time."], ["From Playwright", "Same page API, no test() or fixtures, async default function, one browser context at a time."]], "summary": "<p>Start from a template, a recording or an API spec, then clean the draft with correlation, data and realistic pauses. Playwright page code moves over with small changes.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/setri.js"></script>
+<script src="../../assets/k6lab.js"></script>
+<script src="../../assets/k6widgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

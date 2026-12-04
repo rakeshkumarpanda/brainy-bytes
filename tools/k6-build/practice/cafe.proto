@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package cafe;
+
+// The Bytes Cafe kitchen over gRPC, used by the gRPC chapter of the k6 subject.
+service Kitchen {
+  rpc GetItem (ItemRequest) returns (Item);
+  rpc PlaceOrder (OrderRequest) returns (Order);
+}
+
+message ItemRequest {
+  int32 id = 1;
+}
+
+message Item {
+  int32 id = 1;
+  string name = 2;
+  int32 price = 3;
+  bool veg = 4;
+}
+
+message OrderRequest {
+  int32 item_id = 1;
+  int32 qty = 2;
+}
+
+message Order {
+  int32 id = 1;
+  string item = 2;
+  int32 qty = 3;
+  int32 total = 4;
+}
