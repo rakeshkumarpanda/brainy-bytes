@@ -9,7 +9,7 @@ It also checks the house style: no em dashes, en dashes or semicolons in prose f
 Code fields are not checked, since code needs its semicolons.
 
 Usage:  python3 tools/interview-build/build.py [--run] [name ...]   (no name builds every set)
-        --run also runs every Output question (Java with the JDK, Python, JavaScript with Node.js)
+        --run also runs every Output question (Java with the JDK, Python, JavaScript with Node.js, Go)
         and fails if the program does not print exactly the expected answer.
 """
 import html
@@ -153,11 +153,17 @@ def run_outputs(name, items, default_lang='java'):
             elif lang == 'js' and shutil.which('node'):
                 f = os.path.join(d, 'main.js')
                 cmd = ['node', f]
+            elif lang == 'go' and shutil.which('go'):
+                f = os.path.join(d, 'main.go')
+                with open(os.path.join(d, 'go.mod'), 'w') as fh:
+                    fh.write('module example.com/iq\n\ngo 1.27\n')
+                cmd = ['go', 'run', '.']
             else:
                 continue
             with open(f, 'w', encoding='utf-8') as fh:
                 fh.write(it['code'])
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            env = dict(os.environ, GOTOOLCHAIN='go1.27.4') if lang == 'go' else None
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=d, env=env)
             got = r.stdout.strip()
             if got != it['acode'].strip():
                 bad.append(f'{name}:{it["id"]}: expected {it["acode"]!r} but the program printed {got!r} {r.stderr[-300:]}')

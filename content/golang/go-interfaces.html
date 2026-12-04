@@ -15,53 +15,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/golang.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -110,7 +63,7 @@
 <span class="ln">	all := []Shape{Circle{R: 1}, Square{S: 2}, Square{S: 3}}</span>
 <span class="ln">	fmt.Printf(&quot;%.2f\n&quot;, total(all))</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 9</b> Shape is any type with an Area method returning float64.</li><li><b>Line 16</b> Circle has Area, so it is a Shape. No implements keyword.</li><li><b>Line 19</b> total works for every Shape, even ones written later.</li><li><b>Line 22</b> The right Area method is picked at run time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>16.14</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;all&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;c&quot;,&quot;{R:1}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc00034edc0 {0xc00022b260 0xc000360418 409}} {0xc00034f400 {0xc00022b2c0 0xc00036043...&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;16.14\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/shapes.go" download>Download shapes.go</a><span>Run it with <code>go run shapes.go</code></span></div></div>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Shape is any type with an Area method returning float64.</li><li><b>Line 16</b> Circle has Area, so it is a Shape. No implements keyword.</li><li><b>Line 19</b> total works for every Shape, even ones written later.</li><li><b>Line 22</b> The right Area method is picked at run time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>16.14</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;all&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:19,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;c&quot;,&quot;{R:1}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;0&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{R:1}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;3.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:2}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;Area&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;7.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;total&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;s&quot;,&quot;{S:3}&quot;,&quot;&quot;],[&quot;shapes&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;],[&quot;sum&quot;,&quot;16.141592653589793&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;]]}]},{&quot;line&quot;:28,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:6,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:28,&quot;vars&quot;:[[&quot;all&quot;,&quot;[{0xc000330dc0 {0xc0001b11a0 0xc000344338 409}} {0xc000331400 {0xc0001b1200 0xc00034435...&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;16.14\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-interfaces/shapes.go" download>Download shapes.go</a><span>Run it with <code>go run shapes.go</code></span></div></div>
 <div class="note note-tip"><b>Remember</b><div>Keep interfaces small. The most useful ones in the standard library have one or two methods: io.Reader, io.Writer, fmt.Stringer, error.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inside" data-l="inside" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Inside an interface value</h2>
 <div class="vt-talk" hidden>An interface variable holds two things: which concrete type is inside, and the value itself, or a pointer to it. When you call a method, Go uses the type part to find the right method. An interface is nil only when both parts are empty. This explains the most famous Go puzzle: a nil pointer put into an interface is not a nil interface, because the type part is filled in. Pick a nil Circle pointer in the animation to see it.</div>
@@ -402,53 +355,6 @@ if __name__ == '__main__':
 <script src="../../assets/gowidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

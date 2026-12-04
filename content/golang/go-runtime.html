@@ -15,16 +15,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/golang.css">
 
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -34,7 +24,7 @@
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 1: Under the hood</span><span>›</span><span>Runtime and GC</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Expert</div>
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Expert</div>
     <h1>The runtime and garbage collector</h1>
     <p class="lead">Look inside the Go runtime: cheap goroutines, growing stacks, the tri colour garbage collector and its Green Tea upgrade, the GOGC and GOMEMLIMIT knobs, and escape analysis that keeps values on the stack.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-runtime" data-topic="cheatsheet" data-h="go-runtime">This chapter on the cheatsheet</a></div>
@@ -192,7 +182,7 @@ main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><smal
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><span></span><a class="next" href="./go-perf.html" data-topic="go-perf"><small>Next topic</small><b>Performance</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "go-runtime", "topic": "go-runtime", "subject": "golang", "title": "The runtime and garbage collector", "codes": {}, "quiz": [{"lv": "e", "q": "What does the garbage collector free?", "o": ["All memory", "Heap memory that is no longer reachable", "Stacks only", "Files"], "a": 1, "hint": "Unreachable.", "why": "Found by marking from roots."}, {"lv": "e", "q": "Default GOGC?", "o": ["50", "100", "200", "0"], "a": 1, "hint": "100.", "why": "Heap may double before the next cycle."}, {"lv": "e", "q": "Which GC became default in Go 1.26?", "o": ["Boehm", "Green Tea", "ZGC", "Reference counting"], "a": 1, "hint": "Green Tea.", "why": "10 to 40 percent less GC overhead in GC heavy programs."}, {"lv": "e", "q": "Where do local values that never leave a function usually live?", "o": ["Heap", "Stack", "Disk", "Registers only"], "a": 1, "hint": "Stack.", "why": "Free to clean."}, {"lv": "m", "q": "Two objects point only to each other and nothing else points to them. Freed?", "o": ["Never", "Yes, cycles are not a problem for tracing GC", "Only with GOGC=off", "Only at exit"], "a": 1, "hint": "Unreachable.", "why": "Unlike reference counting."}, {"lv": "m", "q": "Which flag shows escape analysis?", "o": ["-race", "-gcflags=-m", "-v", "-cover"], "a": 1, "hint": "Compiler flag.", "why": "Prints moved to heap."}, {"lv": "m", "q": "What does GOMEMLIMIT set?", "o": ["Max goroutines", "A soft limit on total Go memory", "Stack size", "CPU count"], "a": 1, "hint": "Go 1.19.", "why": "Useful in containers."}, {"lv": "m", "q": "Returning &p from a function makes p?", "o": ["Stay on the stack", "Escape to the heap", "A compile error", "A global"], "a": 1, "hint": "Escapes.", "why": "It must outlive the call."}, {"lv": "h", "q": "Live heap 80 MB, GOGC=50. Next GC at about?", "o": ["80 MB", "120 MB", "160 MB", "40 MB"], "a": 1, "hint": "80 &times; 1.5.", "why": "Lower GOGC means more frequent GC."}, {"lv": "h", "q": "Why does the GC need a write barrier?", "o": ["Speed", "The program changes pointers while marking runs, and the barrier keeps marking correct", "For files", "For maps"], "a": 1, "hint": "Concurrent marking.", "why": "Prevents a black object hiding a white one."}, {"lv": "x", "q": "Interview: how would you reduce GC pressure in a hot service?", "o": ["Turn GC off", "Profile allocations, preallocate, reuse buffers, avoid needless pointers and interfaces, tune GOGC or GOMEMLIMIT", "Add more goroutines", "Use more maps"], "a": 1, "hint": "Less garbage.", "why": "Measure with pprof first."}], "calc": [{"lv": "e", "q": "Live heap 50 MB, GOGC 100. Next GC target in MB?", "ans": "100", "hint": "50 &times; 2.", "steps": ["1 + 100/100 = 2.", "50 &times; 2.", "<span class=\"eq\">100 MB<\/span>"]}, {"lv": "e", "q": "Same live heap, GOGC 200. Target?", "ans": "150", "hint": "50 &times; 3.", "steps": ["1 + 2 = 3.", "50 &times; 3.", "<span class=\"eq\">150 MB<\/span>"]}, {"lv": "m", "q": "The memstats loop allocates 200 slices of 1 MiB. MiB allocated?", "ans": "200", "hint": "Count times size.", "steps": ["200 &times; 1 MiB.", "Only 4 are kept.", "<span class=\"eq\">200 MiB<\/span>"]}, {"lv": "m", "q": "How many slices does the loop keep (i % 50 == 0 for i from 0 to 199)?", "ans": "4", "hint": "0, 50, 100, 150.", "steps": ["Multiples of 50 below 200.", "Four of them.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "In the gogc demo, 8 objects, roots A and H, and E and G only point to each other. How many are freed?", "ans": "2", "hint": "Unreachable ones.", "steps": ["From A: B, C, D, F.", "H alone.", "E and G are unreachable.", "<span class=\"eq\">2 freed<\/span>"]}, {"lv": "h", "q": "GC overhead is 30 percent of CPU. Green Tea cuts GC overhead by 20 percent of that. New GC share in percent?", "ans": "24", "hint": "30 &times; 0.8.", "steps": ["20 percent of 30 is 6.", "30 &minus; 6.", "<span class=\"eq\">24%<\/span>"]}], "assign": [], "must": [["Runtime parts", "Scheduler G M P, growable stacks, allocator, concurrent GC, Swiss table maps (1.24)."], ["GC", "Tri colour mark from roots, then sweep. Write barrier during marking. Green Tea default in 1.26."], ["Tuning", "GOGC=100 default, target = live &times; (1 + GOGC/100). GOMEMLIMIT soft cap. GODEBUG=gctrace=1."], ["Memory views", "runtime.ReadMemStats (TotalAlloc, HeapAlloc, NumGC), runtime.NumGoroutine, heap profiles."], ["Escape", "go build -gcflags=-m. Returned pointers, values put in interfaces and variables captured by goroutines escape."]], "summary": "<p>The runtime schedules goroutines and cleans memory. Less garbage means fewer GC cycles and faster programs.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -333,16 +323,6 @@ if __name__ == '__main__':
 <script src="../../assets/gowidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

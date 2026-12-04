@@ -15,14 +15,6 @@
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/golang.css">
 
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -243,7 +235,7 @@ Hello, Meena</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&qu
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
-  <nav class="cv-pager"><a class="prev" href="./go-runtime.html" data-topic="go-runtime"><small>Previous topic</small><b>Runtime and GC</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+  <nav class="cv-pager"><a class="prev" href="./go-runtime.html" data-topic="go-runtime"><small>Previous topic</small><b>Runtime and GC</b></a><a class="next" href="./go-design.html" data-topic="go-design"><small>Next topic</small><b>Idiomatic design</b></a></nav>
 </div>
 <script type="application/json" id="cvdata">{"slug": "go-perf", "topic": "go-perf", "subject": "golang", "title": "Performance: measure, then optimise", "codes": {}, "quiz": [{"lv": "e", "q": "What should come before optimising?", "o": ["Rewriting", "Measuring with benchmarks and profiles", "Adding goroutines", "Guessing"], "a": 1, "hint": "Measure.", "why": "Guesses are often wrong."}, {"lv": "e", "q": "Which flag shows allocations per op?", "o": ["-race", "-benchmem", "-cover", "-v"], "a": 1, "hint": "benchmem.", "why": "allocs/op."}, {"lv": "e", "q": "make([]int, 0, 100) gives?", "o": ["Length 100", "Length 0, capacity 100", "Capacity 0", "A map"], "a": 1, "hint": "Room for 100.", "why": "append will not grow until 100."}, {"lv": "e", "q": "Best way to build a long string in a loop?", "o": ["+=", "strings.Builder", "fmt.Sprint each time", "A map"], "a": 1, "hint": "Builder.", "why": "Grow first if you know the size."}, {"lv": "m", "q": "What tool compares benchmark runs statistically?", "o": ["pprof", "benchstat", "vet", "gofmt"], "a": 1, "hint": "benchstat.", "why": "golang.org/x/perf."}, {"lv": "m", "q": "What must you do with an object from sync.Pool?", "o": ["Nothing", "Reset it before use", "Close it", "Lock it"], "a": 1, "hint": "Reset.", "why": "It may hold old data."}, {"lv": "m", "q": "Can sync.Pool drop items?", "o": ["Never", "Yes, at any GC", "Only on exit", "Only if full"], "a": 1, "hint": "It is a cache.", "why": "Not storage."}, {"lv": "m", "q": "Where does a PGO profile go?", "o": ["/tmp", "default.pgo in the main package", "go.mod", "GOPATH"], "a": 1, "hint": "default.pgo.", "why": "Used automatically since Go 1.21."}, {"lv": "h", "q": "Why can fewer allocations make code faster twice over?", "o": ["They do not", "Less allocation work now and less GC work later", "Smaller binary", "Less I/O"], "a": 1, "hint": "Two costs.", "why": "GC scales with allocation rate."}, {"lv": "h", "q": "Why might a slice of structs beat a map of pointers?", "o": ["Shorter code", "Data is contiguous, so the CPU cache works better", "Maps are buggy", "GC skips slices"], "a": 1, "hint": "Locality.", "why": "Pointer chasing is slow."}, {"lv": "x", "q": "Interview: a Go service uses 40 percent CPU in GC. What do you do?", "o": ["Buy servers", "Heap profile, find top allocators, preallocate or reuse, then consider GOGC or GOMEMLIMIT", "Turn off GC", "Rewrite in C"], "a": 1, "hint": "Profile allocations.", "why": "Fix the source, then tune."}], "calc": [{"lv": "e", "q": "In the run, GrowSlice made 12 allocs/op and PreSlice 0. How many allocations does preallocation save per call?", "ans": "12", "hint": "Subtract.", "steps": ["12 &minus; 0.", "Each growth step was one allocation.", "<span class=\"eq\">12<\/span>"]}, {"lv": "e", "q": "A string of 100 words of 7 bytes each (\"gopher\" plus a comma). Bytes?", "ans": "700", "hint": "100 &times; 7.", "steps": ["6 letters + 1 comma.", "&times; 100.", "<span class=\"eq\">700<\/span>"]}, {"lv": "m", "q": "Old: 3000 ns/op, new: 1200 ns/op. Speedup factor?", "ans": "2.5", "hint": "Old / new.", "steps": ["3000 / 1200.", "About two and a half times.", "<span class=\"eq\">2.5&times;<\/span>"]}, {"lv": "m", "q": "A handler allocates 40 KB per request at 5,000 requests a second. MB allocated per second?", "ans": "200", "hint": "Multiply.", "steps": ["40 &times; 5,000 = 200,000 KB.", "/ 1000.", "<span class=\"eq\">200 MB/s<\/span>"]}, {"lv": "h", "q": "PGO gives 8 percent less CPU on a fleet of 50 servers. Servers saved?", "ans": "4", "hint": "8% of 50.", "steps": ["0.08 &times; 50.", "If load scales with CPU.", "<span class=\"eq\">4 servers<\/span>"]}, {"lv": "h", "q": "Cutting allocations halves the allocation rate. With the same GOGC, GC cycles per second change by what factor?", "ans": "0.5", "hint": "Cycles follow allocation rate.", "steps": ["Same heap target.", "Half the bytes to reach it.", "<span class=\"eq\">0.5&times; as many cycles<\/span>"]}], "assign": [], "must": [["Loop", "Benchmark with b.Loop and -benchmem, profile with pprof, change one thing, -count=10, benchstat."], ["Slices and maps", "make([]T, 0, n) and make(map[K]V, n) when the size is known."], ["Strings", "strings.Builder with Grow, WriteString, WriteByte. Avoid += in loops."], ["Reuse", "sync.Pool{New: ...}, Get, Reset, defer Put. Pools can drop items at any GC."], ["Compiler", "go build -gcflags=-m for escapes and inlining. default.pgo for PGO. Readable code first."]], "summary": "<p>Measure, remove allocations on hot paths, reuse buffers, and keep code readable everywhere else.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
@@ -384,14 +376,6 @@ if __name__ == '__main__':
 <script src="../../assets/gowidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
