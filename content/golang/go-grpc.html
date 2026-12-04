@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gRPC and protocol buffers · Go Programming</title>
+<meta name="description" content="Go gRPC protobuf, proto3 message service rpc stream, field numbers varint wire format, buf generate protoc-gen-go protoc-gen-go-grpc, UnimplementedServer, status codes, grpc.NewClient, server streaming, interceptors, deadlines, TLS, grpc-gateway Connect">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 2: Services and tools</span><span>›</span><span>gRPC</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Advanced</div>
+    <h1>gRPC and protocol buffers</h1>
+    <p class="lead">Connect services with gRPC: write a .proto contract, see how protobuf packs fields into bytes, generate Go code with buf, build a server and client with unary and streaming calls, and run it safely.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-grpc" data-topic="cheatsheet" data-h="go-grpc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why services talk with gRPC</span></a></li><li><a href="#proto" data-l="proto"><span class="n">2</span><span class="t">The contract: a .proto file</span></a></li><li><a href="#code" data-l="code"><span class="n">3</span><span class="t">Generate, serve and call</span></a></li><li><a href="#prod" data-l="prod"><span class="n">4</span><span class="t">gRPC in production</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why services talk with gRPC</h2>
+<div class="vt-talk" hidden>Inside a big app like a ride booking service, dozens of small services call each other thousands of times a second: pricing asks maps for a distance, payments asks fraud for a score. JSON over REST works, but it repeats field names as text in every message and has no shared contract. gRPC, created at Google, fixes both. You describe the service once in a proto file. A tool generates Go code for the server and the client. Messages travel as compact protobuf bytes over HTTP 2. Kubernetes, etcd and many cloud tools written in Go use gRPC.</div>
+<div class="cvz" data-viz="goproto"></div>
+<div class="vs"><div class="vs-h">REST with JSON</div><div class="tw"><table class="cvt "><thead><tr><th>Text, field names in every message</th><th>Contract in docs or OpenAPI</th><th>Easy to call from a browser or curl</th><th>Great for public APIs</th></tr></thead><tbody><tr><td>g</td></tr><tr><td>R</td></tr><tr><td>P</td></tr><tr><td>C</td></tr><tr><td> </td></tr><tr><td>w</td></tr><tr><td>i</td></tr><tr><td>t</td></tr><tr><td>h</td></tr><tr><td> </td></tr><tr><td>p</td></tr><tr><td>r</td></tr><tr><td>o</td></tr><tr><td>t</td></tr><tr><td>o</td></tr><tr><td>b</td></tr><tr><td>u</td></tr><tr><td>f</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> ['Binary, field numbers instead of names', 'Contract in a .proto file, code is generated', 'Streaming in both directions on HTTP/2', 'Great between your own services']</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="proto" data-l="proto" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The contract: a .proto file</h2>
+<div class="vt-talk" hidden>The proto file is the agreement between server and client, like a printed menu both the waiter and the kitchen use. A message lists typed fields, each with a number. The number, not the name, goes on the wire, so you can rename a field safely, but you must never reuse a number for something else. Field numbers 1 to 15 take one byte, so give them to the most common fields. A service lists the remote procedures. The word stream marks a procedure that sends many messages.</div>
+<div class="go-run go-file"><div class="pl-h"><span>greet/greet.proto</span><small>proto</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">syntax = &quot;proto3&quot;;</span>
+<span class="ln"></span>
+<span class="ln">package greet;</span>
+<span class="ln"></span>
+<span class="ln">option go_package = &quot;example.com/greeter/greet&quot;;</span>
+<span class="ln"></span>
+<span class="ln">service Greeter {</span>
+<span class="ln">  rpc SayHello(HelloRequest) returns (HelloReply);</span>
+<span class="ln">  rpc Countdown(CountRequest) returns (stream CountReply);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message HelloRequest {</span>
+<span class="ln">  string name = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message HelloReply {</span>
+<span class="ln">  string message = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message CountRequest {</span>
+<span class="ln">  int32 from = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message CountReply {</span>
+<span class="ln">  int32 n = 1;</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 7</b> A service groups the remote procedures.</li><li><b>Line 8</b> Unary: one request, one reply.</li><li><b>Line 9</b> Server streaming: one request, many replies.</li><li><b>Line 13</b> Field number 1. Never reuse a number once it has shipped.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-grpc/greet.proto" download>Download greet.proto</a></div></div>
+<div class="go-run" data-k="varint"><div class="pl-h"><span>Writing protobuf varints by hand</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func varint(v uint64) []byte {</span>
+<span class="ln">	var out []byte</span>
+<span class="ln">	for v &gt;= 0x80 {</span>
+<span class="ln">		out = append(out, byte(v&amp;0x7f)|0x80)</span>
+<span class="ln">		v &gt;&gt;= 7</span>
+<span class="ln">	}</span>
+<span class="ln">	return append(out, byte(v))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func field(num int, v uint64) []byte {</span>
+<span class="ln">	tag := uint64(num&lt;&lt;3 | 0)</span>
+<span class="ln">	return append(varint(tag), varint(v)...)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Printf(&quot;% x\n&quot;, field(1, 150))</span>
+<span class="ln">	fmt.Printf(&quot;% x\n&quot;, field(1, 42))</span>
+<span class="ln">	fmt.Printf(&quot;% x\n&quot;, field(2, 70000))</span>
+<span class="ln">	json := `{&quot;id&quot;:150}`</span>
+<span class="ln">	fmt.Println(len(field(1, 150)), &quot;bytes versus&quot;, len(json), &quot;bytes of JSON&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 7</b> While more than 7 bits remain.</li><li><b>Line 8</b> Take the low 7 bits and set the top bit: more bytes follow.</li><li><b>Line 9</b> Shift to the next 7 bits.</li><li><b>Line 11</b> The last byte has the top bit clear.</li><li><b>Line 15</b> The tag is field number shifted left 3, or wire type 0 for varint.</li><li><b>Line 20</b> The famous example from the protobuf docs: 08 96 01.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>08 96 01
+08 2a
+10 f0 a2 04
+3 bytes versus 10 bytes of JSON</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;42&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:9,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;num&quot;,&quot;2&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;2&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;16&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;16&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;2&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;16&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;546&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;546&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240 162]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;546&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240 162]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;4&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240 162]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;4&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[240 162]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;4&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;2&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;16&quot;,&quot;&quot;],[&quot;v&quot;,&quot;70000&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:15,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;json&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;json&quot;,&quot;\&quot;{\\\&quot;id\\\&quot;:150}\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:15,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:15,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;0&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;8&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:8,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:8,&quot;vars&quot;:[[&quot;out&quot;,&quot;[] (nil)&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:7,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:7,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:6,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:6,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;varint&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;out&quot;,&quot;[150]&quot;,&quot;&quot;],[&quot;v&quot;,&quot;1&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:16,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;field&quot;,&quot;line&quot;:16,&quot;vars&quot;:[[&quot;num&quot;,&quot;1&quot;,&quot;&quot;],[&quot;tag&quot;,&quot;8&quot;,&quot;&quot;],[&quot;v&quot;,&quot;150&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:27,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;json&quot;,&quot;\&quot;{\\\&quot;id\\\&quot;:150}\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:59,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;json&quot;,&quot;\&quot;{\\\&quot;id\\\&quot;:150}\&quot;&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;08 96 01\n08 2a\n10 f0 a2 04\n3 bytes versus 10 bytes of JSON\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-grpc/varint.go" download>Download varint.go</a><span>Run it with <code>go run varint.go</code></span></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="code" data-l="code" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Generate, serve and call</h2>
+<div class="vt-talk" hidden>buf reads the proto file and runs two plugins: protoc gen go writes the message types, and protoc gen go grpc writes the server interface and client. Your server type embeds UnimplementedGreeterServer, so adding a new method to the proto later does not break the build, and you fill in the methods. Errors use gRPC status codes such as InvalidArgument or NotFound, which every language understands. Every call takes a context, so deadlines and cancellation travel from client to server automatically.</div>
+<div class="go-run go-proj" data-k="grpc"><div class="pl-h"><span>buf generate, then a gRPC server and client in one program (real run)</span><small>5 files</small></div><div class="go-tree"><b>Folder</b><pre>buf.gen.yaml
+buf.yaml
+go.mod
+greet/greet.proto
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/greeter</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	google.golang.org/grpc v1.85.0</span>
+<span class="ln">	google.golang.org/protobuf v1.36.12</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>buf.yaml</span><small>yaml</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">version: v2</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>buf.gen.yaml</span><small>yaml</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">version: v2</span>
+<span class="ln">plugins:</span>
+<span class="ln">  - local: [&quot;go&quot;, &quot;run&quot;, &quot;google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12&quot;]</span>
+<span class="ln">    out: .</span>
+<span class="ln">    opt: paths=source_relative</span>
+<span class="ln">  - local: [&quot;go&quot;, &quot;run&quot;, &quot;google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2&quot;]</span>
+<span class="ln">    out: .</span>
+<span class="ln">    opt: paths=source_relative</span>
+</pre><ol class="pl-notes"><li><b>Line 3</b> Plugin 1 writes greet.pb.go with the message types.</li><li><b>Line 6</b> Plugin 2 writes greet_grpc.pb.go with the server interface and client.</li></ol></div><div class="go-mf"><div class="pl-h"><span>greet/greet.proto</span><small>proto</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">syntax = &quot;proto3&quot;;</span>
+<span class="ln"></span>
+<span class="ln">package greet;</span>
+<span class="ln"></span>
+<span class="ln">option go_package = &quot;example.com/greeter/greet&quot;;</span>
+<span class="ln"></span>
+<span class="ln">service Greeter {</span>
+<span class="ln">  rpc SayHello(HelloRequest) returns (HelloReply);</span>
+<span class="ln">  rpc Countdown(CountRequest) returns (stream CountReply);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message HelloRequest {</span>
+<span class="ln">  string name = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message HelloReply {</span>
+<span class="ln">  string message = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message CountRequest {</span>
+<span class="ln">  int32 from = 1;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">message CountReply {</span>
+<span class="ln">  int32 n = 1;</span>
+<span class="ln">}</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;net&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/greeter/greet&quot;</span>
+<span class="ln">	&quot;google.golang.org/grpc&quot;</span>
+<span class="ln">	&quot;google.golang.org/grpc/codes&quot;</span>
+<span class="ln">	&quot;google.golang.org/grpc/credentials/insecure&quot;</span>
+<span class="ln">	&quot;google.golang.org/grpc/status&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type server struct {</span>
+<span class="ln">	greet.UnimplementedGreeterServer</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *server) SayHello(ctx context.Context, in *greet.HelloRequest) (*greet.HelloReply, error) {</span>
+<span class="ln">	if in.GetName() == &quot;&quot; {</span>
+<span class="ln">		return nil, status.Error(codes.InvalidArgument, &quot;name is required&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return &amp;greet.HelloReply{Message: &quot;Namaste, &quot; + in.GetName()}, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *server) Countdown(in *greet.CountRequest, stream grpc.ServerStreamingServer[greet.CountReply]) error {</span>
+<span class="ln">	for n := in.GetFrom(); n &gt;= 0; n-- {</span>
+<span class="ln">		if err := stream.Send(&amp;greet.CountReply{N: n}); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	lis, err := net.Listen(&quot;tcp&quot;, &quot;127.0.0.1:0&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	srv := grpc.NewServer()</span>
+<span class="ln">	greet.RegisterGreeterServer(srv, &amp;server{})</span>
+<span class="ln">	go srv.Serve(lis)</span>
+<span class="ln">	defer srv.GracefulStop()</span>
+<span class="ln"></span>
+<span class="ln">	conn, err := grpc.NewClient(lis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer conn.Close()</span>
+<span class="ln">	client := greet.NewGreeterClient(conn)</span>
+<span class="ln"></span>
+<span class="ln">	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln"></span>
+<span class="ln">	reply, err := client.SayHello(ctx, &amp;greet.HelloRequest{Name: &quot;Asha&quot;})</span>
+<span class="ln">	fmt.Println(reply.GetMessage(), err)</span>
+<span class="ln"></span>
+<span class="ln">	_, err = client.SayHello(ctx, &amp;greet.HelloRequest{})</span>
+<span class="ln">	fmt.Println(status.Code(err), status.Convert(err).Message())</span>
+<span class="ln"></span>
+<span class="ln">	stream, err := client.Countdown(ctx, &amp;greet.CountRequest{From: 3})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for {</span>
+<span class="ln">		r, err := stream.Recv()</span>
+<span class="ln">		if err == io.EOF {</span>
+<span class="ln">			break</span>
+<span class="ln">		}</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Print(r.GetN(), &quot; &quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;liftoff&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 18</b> Our server type.</li><li><b>Line 19</b> Embedding keeps the build working when the proto gains methods.</li><li><b>Line 22</b> A unary method: context in, message in, message and error out.</li><li><b>Line 24</b> A gRPC status code every language understands.</li><li><b>Line 29</b> A streaming method sends many replies on one stream.</li><li><b>Line 44</b> Register our implementation on a gRPC server.</li><li><b>Line 48</b> grpc.NewClient creates a client connection. Use TLS in production.</li><li><b>Line 53</b> Generated, typed client.</li><li><b>Line 55</b> A deadline that also reaches the server through the context.</li><li><b>Line 58</b> Calling a remote procedure looks like a normal method call.</li><li><b>Line 69</b> Read the stream until io.EOF.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run github.com/bufbuild/buf/cmd/buf@v1.76.0 generate
+$ go run .
+Namaste, Asha &lt;nil&gt;
+InvalidArgument name is required
+3 2 1 0 liftoff</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>In the proto</th><th>Example</th></tr></thead><tbody><tr><td>Unary</td><td><code>rpc A(Req) returns (Res)</code></td><td>Get a price</td></tr><tr><td>Server streaming</td><td><code>returns (stream Res)</code></td><td>Live order updates</td></tr><tr><td>Client streaming</td><td><code>rpc A(stream Req)</code></td><td>Upload sensor readings</td></tr><tr><td>Bidirectional</td><td><code>rpc A(stream Req) returns (stream Res)</code></td><td>Chat, live games</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="prod" data-l="prod" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>gRPC in production</h2>
+<div class="vt-talk" hidden>Real services add a few things. Interceptors are gRPC middleware: one place for logging, metrics, auth and panics. Every call should carry a deadline, and servers should pass the context on, so one slow service does not freeze a whole chain. Use TLS between services. Return the right status code, because clients retry Unavailable but should never retry InvalidArgument. If browsers or partners need JSON, grpc gateway or the Connect protocol serve the same service over plain HTTP.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Status code</th><th>Meaning</th><th>Retry</th></tr></thead><tbody><tr><td><code>OK</code></td><td>Success</td><td>No</td></tr><tr><td><code>InvalidArgument</code></td><td>Bad input</td><td>No</td></tr><tr><td><code>NotFound</code></td><td>Missing resource</td><td>No</td></tr><tr><td><code>DeadlineExceeded</code></td><td>Took too long</td><td>Maybe, with care</td></tr><tr><td><code>Unavailable</code></td><td>Server down or overloaded</td><td>Yes, with backoff</td></tr><tr><td><code>Unauthenticated</code>, <code>PermissionDenied</code></td><td>Auth problems</td><td>No</td></tr></tbody></table></div>
+<div class="go-run go-file"><div class="pl-h"><span>A logging interceptor</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">func logging(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {</span>
+<span class="ln">	start := time.Now()</span>
+<span class="ln">	res, err := next(ctx, req)</span>
+<span class="ln">	log.Printf(&quot;%s %s %v&quot;, info.FullMethod, status.Code(err), time.Since(start))</span>
+<span class="ln">	return res, err</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">srv := grpc.NewServer(grpc.ChainUnaryInterceptor(logging, recoverPanics, checkToken))</span>
+</pre><ol class="pl-notes"><li><b>Line 1</b> A unary server interceptor has this signature.</li><li><b>Line 3</b> Call the real method.</li><li><b>Line 4</b> Log the method, the status code and the time taken.</li><li><b>Line 8</b> Chain several interceptors, like HTTP middleware.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-grpc/interceptor.go" download>Download interceptor.go</a></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read a proto file, run buf generate, call a unary method.</p></div><div class="ld-p" data-ld="college" hidden><p>Write servers with UnimplementedXServer, status codes, deadlines, server streaming.</p></div><div class="ld-p" data-ld="masters" hidden><p>Interceptors, TLS, health checks, retries with backoff, evolving protos without breaking clients.</p></div><div class="ld-p" data-ld="research" hidden><p>Load balancing, service meshes, bidirectional streaming at scale, buf breaking checks in CI.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Call a service.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build a service.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run many services together.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Compute protobuf tags</b></div><div class="go-task-t"><p>Fill in <code>tag</code> so the program prints the tag bytes for fields 1, 2 and 15 with wire type 0: <code>8 16 120</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>8 16 120</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func tag(field, wire int) int {</span>
+<span class="ln">	return field</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(tag(1, 0), tag(2, 0), tag(15, 0))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Shift the field number left by 3 and OR the wire type.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func tag(field, wire int) int {</span>
+<span class="ln">	return field&lt;&lt;3 | wire</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(tag(1, 0), tag(2, 0), tag(15, 0))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>gRPC</b> = a .proto contract, generated code, protobuf bytes, HTTP/2.</li><li><b>Proto rules</b>: field numbers go on the wire, 1 to 15 use one byte, never reuse a number.</li><li><b>Varints</b>: 7 bits per byte, low bits first, top bit means more. 150 in field 1 is 08 96 01.</li><li><b>Go side</b>: buf generate, embed UnimplementedXServer, status.Error with codes, grpc.NewClient.</li><li><b>Production</b>: deadlines everywhere, interceptors, TLS, retry only Unavailable style errors.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 3.1: command line tools.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-db.html" data-topic="go-db"><small>Previous topic</small><b>Databases</b></a><a class="next" href="./go-cli.html" data-topic="go-cli"><small>Next topic</small><b>CLI tools</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-grpc", "topic": "go-grpc", "subject": "golang", "title": "gRPC and protocol buffers", "codes": {}, "quiz": [{"lv": "e", "q": "Which format does gRPC use for messages by default?", "o": ["XML", "Protocol Buffers", "YAML", "CSV"], "a": 1, "hint": "Protobuf.", "why": "Binary and compact."}, {"lv": "e", "q": "Which HTTP version does gRPC run on?", "o": ["HTTP/1.0", "HTTP/2", "FTP", "SMTP"], "a": 1, "hint": "HTTP/2.", "why": "Streams over one connection."}, {"lv": "e", "q": "Where is the contract written?", "o": ["README", "A .proto file", "go.mod", "A YAML file"], "a": 1, "hint": "Proto.", "why": "Code is generated from it."}, {"lv": "e", "q": "What goes on the wire for each field?", "o": ["Its name", "Its number", "Its type name", "Its comment"], "a": 1, "hint": "Number.", "why": "Names are free to change."}, {"lv": "m", "q": "Why embed UnimplementedGreeterServer?", "o": ["Speed", "New methods in the proto do not break your build", "Required for TLS", "Logging"], "a": 1, "hint": "Forward compatible.", "why": "Unimplemented methods return an error."}, {"lv": "m", "q": "Which code means bad input?", "o": ["Unavailable", "InvalidArgument", "Internal", "OK"], "a": 1, "hint": "InvalidArgument.", "why": "Do not retry it."}, {"lv": "m", "q": "returns (stream CountReply) is which kind?", "o": ["Unary", "Server streaming", "Client streaming", "Bidirectional"], "a": 1, "hint": "Server stream.", "why": "Many replies."}, {"lv": "m", "q": "What is a gRPC interceptor?", "o": ["A firewall", "Middleware around each call", "A proto plugin", "A load balancer"], "a": 1, "hint": "Middleware.", "why": "Logging, auth, metrics."}, {"lv": "h", "q": "Field numbers that fit in a one byte tag?", "o": ["1 to 7", "1 to 15", "1 to 127", "1 to 255"], "a": 1, "hint": "15 &lt;&lt; 3 = 120.", "why": "16 &lt;&lt; 3 = 128 needs two bytes."}, {"lv": "h", "q": "You delete field 3. What should you do?", "o": ["Reuse 3 next time", "Mark it reserved", "Renumber all", "Nothing"], "a": 1, "hint": "reserved 3.", "why": "Old clients may still send it."}, {"lv": "x", "q": "Interview: when would you pick REST over gRPC?", "o": ["Never", "Public APIs used from browsers and by partners who want plain JSON", "Internal calls", "Streaming"], "a": 1, "hint": "Audience.", "why": "Often both: gRPC inside, REST outside."}], "calc": [{"lv": "e", "q": "Tag byte for field 1, wire type 0?", "ans": "8", "hint": "1 &lt;&lt; 3.", "steps": ["1 &times; 8 = 8.", "OR 0.", "<span class=\"eq\">8 (0x08)<\/span>"]}, {"lv": "e", "q": "Tag for field 2, wire type 2 (length delimited)?", "ans": "18", "hint": "2 &lt;&lt; 3 | 2.", "steps": ["2 &times; 8 = 16.", "16 + 2.", "<span class=\"eq\">18<\/span>"]}, {"lv": "m", "q": "150 as a varint: low 7 bits are 150 &minus; 128 = 22. First byte with the top bit set?", "ans": "150", "hint": "22 + 128.", "steps": ["More bits follow, so add 128.", "22 + 128 = 150 = 0x96.", "<span class=\"eq\">150<\/span>"]}, {"lv": "m", "q": "How many varint bytes does 70000 need?", "ans": "3", "hint": "7 bits each.", "steps": ["2^14 = 16384 &lt; 70000.", "2^21 = 2097152 &gt; 70000.", "<span class=\"eq\">3 bytes<\/span>"]}, {"lv": "h", "q": "A message of field 1 = 150 is 3 bytes. JSON {\"id\":150} is 10. Bytes saved per message on 1,000,000 messages?", "ans": "7000000", "hint": "Difference times count.", "steps": ["10 &minus; 3 = 7.", "&times; 1,000,000.", "<span class=\"eq\">7,000,000 bytes<\/span>"]}, {"lv": "h", "q": "Countdown from 3 sends how many messages?", "ans": "4", "hint": "3, 2, 1, 0.", "steps": ["n goes from 3 down to 0.", "Including 0.", "<span class=\"eq\">4<\/span>"]}], "assign": [], "must": [["Proto", "syntax = \"proto3\", message with numbered fields, service with rpc, stream for streaming. reserved for deleted numbers."], ["Generate", "buf generate with buf.gen.yaml: protoc-gen-go and protoc-gen-go-grpc. Or protoc with the same plugins."], ["Server", "type server struct { pb.UnimplementedXServer }, methods with ctx, grpc.NewServer, RegisterXServer, Serve, GracefulStop."], ["Client", "grpc.NewClient(addr, creds), pb.NewXClient(conn), context.WithTimeout, stream.Recv until io.EOF."], ["Errors and prod", "status.Error(codes.InvalidArgument, msg), status.Code(err). Interceptors, TLS, deadlines, retry only Unavailable."]], "summary": "<p>Write the contract once, generate the code, pass deadlines in contexts, and answer with clear status codes.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

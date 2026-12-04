@@ -14418,6 +14418,56 @@ function goWebModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-w2", title: "Services and tools", emoji: "2", step: 2, part: "web", level: "Advanced", blurb: "gRPC, command line tools and containers.", topics: [
+      { id: "go-grpc", title: "gRPC and protocol buffers", emoji: "2.1", page: "content/golang/go-grpc.html",
+        summary: "gRPC with protobuf: contracts, wire format, code generation, streaming and production habits.",
+        keywords: ["gRPC", "protobuf", "buf", "streaming", "microservices"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why services talk with gRPC", emoji: "", group: "Lesson", keywords: ["gRPC", "protobuf", "HTTP/2", "microservices", "proto file"] },
+        { id: "proto", title: "The contract: a .proto file", emoji: "", group: "Lesson", keywords: ["proto3", "message", "service", "field numbers", "varint", "wire format"] },
+        { id: "code", title: "Generate, serve and call", emoji: "", group: "Lesson", keywords: ["buf generate", "protoc-gen-go", "protoc-gen-go-grpc", "status codes", "streaming", "grpc.NewClient"] },
+        { id: "prod", title: "gRPC in production", emoji: "", group: "Lesson", keywords: ["interceptors", "deadlines", "TLS", "retries", "grpc-gateway", "Connect"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "protobuf tags"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-cli", title: "Command line tools", emoji: "2.2", page: "content/golang/go-cli.html",
+        summary: "Flags, subcommands, exit codes, pipes, embed and shipping Go CLIs.",
+        keywords: ["CLI", "flag", "subcommands", "go:embed", "GoReleaser"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go is great for command line tools", emoji: "", group: "Lesson", keywords: ["command line", "CLI", "flag package", "flag.Int", "flag.Parse", "os.Args"] },
+        { id: "sub", title: "Subcommands and exit codes", emoji: "", group: "Lesson", keywords: ["subcommands", "FlagSet", "exit codes", "os.Exit", "stderr", "Cobra"] },
+        { id: "pipe", title: "Pipes, signals and embedded files", emoji: "", group: "Lesson", keywords: ["stdin", "pipes", "signal.NotifyContext", "Ctrl+C", "go:embed", "embed.FS"] },
+        { id: "ship", title: "Building and shipping your tool", emoji: "", group: "Lesson", keywords: ["cross compile", "GOOS", "GOARCH", "ldflags", "version stamping", "GoReleaser"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "flags task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-docker", title: "Docker, Kubernetes and the cloud", emoji: "2.3", page: "content/golang/go-docker.html",
+        summary: "Containers, cloud habits and safe Kubernetes deploys for Go services.",
+        keywords: ["Docker", "Kubernetes", "distroless", "slog", "GOMEMLIMIT"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-04",
+        sections: [
+        { id: "why", title: "Why Go and containers fit so well", emoji: "", group: "Lesson", keywords: ["Docker", "container", "multi stage build", "distroless", "scratch", "CGO_ENABLED=0"] },
+        { id: "size", title: "Small, static binaries", emoji: "", group: "Lesson", keywords: ["binary size", "ldflags -s -w", "static binary", "scratch", "distroless", "alpine"] },
+        { id: "cloud", title: "Cloud ready habits", emoji: "", group: "Lesson", keywords: ["twelve factor", "environment variables", "log/slog", "JSON logs", "health checks", "GOMAXPROCS", "GOMEMLIMIT"] },
+        { id: "deploy", title: "Deploys without dropped requests", emoji: "", group: "Lesson", keywords: ["Kubernetes", "rolling deploy", "SIGTERM", "grace period", "probes", "resources"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "env config"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

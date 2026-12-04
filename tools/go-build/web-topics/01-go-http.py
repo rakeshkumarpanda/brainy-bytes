@@ -268,7 +268,7 @@ func main() {
       43: 'Shutdown waits for in flight requests, up to the context deadline.',
       45: 'The slow request still finishes with 200.',
       47: 'New connections are refused after shutdown.'}, title='Graceful shutdown: in flight work finishes (real run)')}
-{gofile('signal', """
+{gofile('main_signal.go', """
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 defer stop()
 go func() {

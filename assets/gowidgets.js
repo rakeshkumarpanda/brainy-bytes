@@ -1586,7 +1586,7 @@ const GOZ = (() => {
     tips: [
       { t: 'Play it: field 1 with 150 is the classic example from the protobuf docs, bytes 08 96 01.', play: true },
       { t: 'A value below 128 fits in one byte.', set: { val: 42 }, play: true },
-      { t: 'A bigger value needs three bytes. JSON would need the digits as text plus the field name.', set: { val: 70000, field: 2 }, play: true }
+      { t: 'A bigger value needs three varint bytes after the tag. JSON needs the digits as text plus the field name.', set: { val: 70000, field: 2 }, play: true }
     ],
     frames(p) {
       const f = +p.field, v = +p.val, tag = (f << 3) | 0, vb = varint(v), all = [tag, ...vb];
@@ -1658,7 +1658,8 @@ const GOZ = (() => {
       words.slice(0, 8).forEach((w, k) => {
         const wd = Math.min(140, 18 + w.length * 8.2);
         if (x + wd > 606) return;
-        box(z, x, 16, wd, 34, w, { mono: true, s: 12, b: k === f.i, fill: k === f.i ? tint(z, f.err ? c.red : c.cv, 0.28) : k < f.i ? tint(z, c.green, 0.18) : c.surf });
+        const restFrom = f.rest ? words.length - f.rest.length : Infinity, left = k >= restFrom;
+        box(z, x, 16, wd, 34, w, { mono: true, s: 12, b: k === f.i, dash: left ? [4, 3] : undefined, fill: k === f.i ? tint(z, f.err ? c.red : c.cv, 0.28) : k < f.i && !left ? tint(z, c.green, 0.18) : c.surf });
         x += wd + 6;
       });
       panel(z, 14, 74, 290, 120, 'flag values', [`port = ${f.val.port}`, `v    = ${f.val.v}`, `name = "${f.val.name}"`]);

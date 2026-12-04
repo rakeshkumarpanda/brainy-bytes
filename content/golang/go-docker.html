@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker, Kubernetes and the cloud · Go Programming</title>
+<meta name="description" content="Go Docker multi stage build, distroless scratch, CGO_ENABLED=0 static binary, ldflags -s -w, nonroot, twelve factor env config, log/slog JSON logs, liveness readiness probes, GOMAXPROCS container aware Go 1.25, GOMEMLIMIT, Kubernetes rolling deploy SIGTERM grace period">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 2: Services and tools</span><span>›</span><span>Docker and cloud</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Advanced</div>
+    <h1>Docker, Kubernetes and the cloud</h1>
+    <p class="lead">Package Go services into tiny, safe container images with multi stage builds, make them cloud ready with env config, JSON logs and health checks, and deploy them on Kubernetes without dropping requests.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-docker" data-topic="cheatsheet" data-h="go-docker">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why Go and containers fit so well</span></a></li><li><a href="#size" data-l="size"><span class="n">2</span><span class="t">Small, static binaries</span></a></li><li><a href="#cloud" data-l="cloud"><span class="n">3</span><span class="t">Cloud ready habits</span></a></li><li><a href="#deploy" data-l="deploy"><span class="n">4</span><span class="t">Deploys without dropped requests</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why Go and containers fit so well</h2>
+<div class="vt-talk" hidden>A container is like a lunch box that holds a program together with everything it needs, so it runs the same on your laptop, on a test server and in the cloud. Docker itself and Kubernetes are written in Go, and Go programs are perfect passengers. A Go build makes one static file with no interpreter, so the final image can be almost empty: just your binary and a few certificates. Smaller images download faster, start faster and give attackers fewer tools to play with.</div>
+<div class="go-run go-file"><div class="pl-h"><span>A multi stage Dockerfile for a Go service</span><small>Dockerfile</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln"># syntax=docker/dockerfile:1</span>
+<span class="ln">FROM golang:1.27 AS build</span>
+<span class="ln">WORKDIR /src</span>
+<span class="ln">COPY go.mod go.sum ./</span>
+<span class="ln">RUN go mod download</span>
+<span class="ln">COPY . .</span>
+<span class="ln">RUN CGO_ENABLED=0 GOOS=linux go build -ldflags=&quot;-s -w&quot; -o /out/api ./cmd/api</span>
+<span class="ln"></span>
+<span class="ln">FROM gcr.io/distroless/static-debian12:nonroot</span>
+<span class="ln">COPY --from=build /out/api /api</span>
+<span class="ln">USER nonroot:nonroot</span>
+<span class="ln">EXPOSE 8080</span>
+<span class="ln">ENTRYPOINT [&quot;/api&quot;]</span>
+</pre><ol class="pl-notes"><li><b>Line 2</b> Stage 1 has the full Go toolchain, only for building.</li><li><b>Line 4</b> Copy go.mod and go.sum first, so this layer is cached until dependencies change.</li><li><b>Line 7</b> CGO off gives a static binary that needs no C library.</li><li><b>Line 9</b> Stage 2 is tiny: no shell, no package manager.</li><li><b>Line 10</b> Only the binary is copied from the build stage.</li><li><b>Line 11</b> Never run as root inside the container.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-docker/Dockerfile" download>Download Dockerfile</a></div></div>
+<div class="pl pl-t"><div class="pl-h"><span>Build and run the image</span><small>shell</small></div><pre class="pl-b">$ docker build -t shop-api:1.0 .
+$ docker run --rm -p 8080:8080 -e DB_URL=postgres://... shop-api:1.0
+$ curl localhost:8080/healthz
+ok</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="size" data-l="size" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Small, static binaries</h2>
+<div class="vt-talk" hidden>Here is a real measurement. The same tiny health server is built twice, once normally and once with minus s minus w, which removes the symbol table and debug information. That saves a noticeable chunk of the file. Setting CGO_ENABLED to 0 makes sure nothing links to the C library of the build machine, so the binary runs even in an image with no libc at all, such as scratch or distroless static.</div>
+<div class="go-run go-proj" data-k="size"><div class="pl-h"><span>Binary size with and without -s -w (real build, linux amd64)</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/api</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	http.HandleFunc(&quot;GET /healthz&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		fmt.Fprint(w, &quot;ok&quot;)</span>
+<span class="ln">	})</span>
+<span class="ln">	http.ListenAndServe(&quot;:8080&quot;, nil)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ env CGO_ENABLED=0 go build -o api .
+$ env CGO_ENABLED=0 go build -ldflags=-s -w -o api-small .
+$ stat -c %n %s bytes api api-small
+api 8650311 bytes
+api-small 5882016 bytes
+$ file api-small
+api-small: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=EBKTTVW4huxxwiw89_cS/K3Y22_gdyRqRX2Ccn__K/ZoIz1Jsmi3ibEIYzoAGa/4tV1ks_xlc4kkNBBY6JG, BuildID[sha1]=8954a9d6d3865468b788e0566f4cf1946ec7af01, stripped</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Base image</th><th>Has a shell</th><th>Good for</th></tr></thead><tbody><tr><td><code>scratch</code></td><td>No</td><td>The smallest possible image. Add CA certificates yourself.</td></tr><tr><td><code>gcr.io/distroless/static-debian12</code></td><td>No</td><td>Static Go binaries, includes CA certs, time zones and a nonroot user</td></tr><tr><td><code>alpine</code></td><td>Yes</td><td>When you need a shell for debugging</td></tr><tr><td><code>golang:1.27</code></td><td>Yes</td><td>Build stage only, it holds the whole toolchain</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cloud" data-l="cloud" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Cloud ready habits</h2>
+<div class="vt-talk" hidden>Platforms like Kubernetes, Cloud Run and ECS expect a few habits, often called the twelve factor rules. Read settings from environment variables, not from files baked into the image. Write logs to standard output as JSON lines so the platform can collect and search them. Offer health endpoints: liveness says the process is alive, readiness says it can take traffic right now. Respect the container limits: since Go 1.25 GOMAXPROCS follows the CPU limit of the container automatically, and GOMEMLIMIT tells the garbage collector how much memory it may use.</div>
+<div class="go-run" data-k="slog"><div class="pl-h"><span>Structured JSON logs with log/slog</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	opts := &amp;slog.HandlerOptions{</span>
+<span class="ln">		Level: slog.LevelInfo,</span>
+<span class="ln">		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">			if a.Key == slog.TimeKey {</span>
+<span class="ln">				return slog.Attr{}</span>
+<span class="ln">			}</span>
+<span class="ln">			return a</span>
+<span class="ln">		},</span>
+<span class="ln">	}</span>
+<span class="ln">	log := slog.New(slog.NewJSONHandler(os.Stdout, opts))</span>
+<span class="ln"></span>
+<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
+<span class="ln">	if port == &quot;&quot; {</span>
+<span class="ln">		port = &quot;8080&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	log.Info(&quot;server starting&quot;, &quot;port&quot;, port, &quot;version&quot;, &quot;1.4.2&quot;)</span>
+<span class="ln">	log.Debug(&quot;hidden because the level is Info&quot;)</span>
+<span class="ln">	log.Warn(&quot;slow query&quot;, slog.Int(&quot;ms&quot;, 850), slog.String(&quot;table&quot;, &quot;orders&quot;))</span>
+<span class="ln">	log.Error(&quot;payment failed&quot;, &quot;order&quot;, 1042, &quot;err&quot;, &quot;card declined&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Options for the structured logger from Go 1.21.</li><li><b>Line 12</b> Drop the time field only so this page shows the same output every run.</li><li><b>Line 18</b> JSON lines on stdout: easy for log systems to search.</li><li><b>Line 20</b> Settings come from environment variables.</li><li><b>Line 24</b> Key and value pairs become JSON fields.</li><li><b>Line 25</b> Below the level, so it is skipped.</li><li><b>Line 26</b> Typed attributes avoid mistakes.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;server starting&quot;,&quot;port&quot;:&quot;8080&quot;,&quot;version&quot;:&quot;1.4.2&quot;}
+{&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;slow query&quot;,&quot;ms&quot;:850,&quot;table&quot;:&quot;orders&quot;}
+{&quot;level&quot;:&quot;ERROR&quot;,&quot;msg&quot;:&quot;payment failed&quot;,&quot;order&quot;:1042,&quot;err&quot;:&quot;card declined&quot;}</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;opts&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;opts&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;opts&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;opts&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[[&quot;log&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:21,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:21,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.538971545 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.538971545 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=server starting&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=server starting&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;port=8080&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;port=8080&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;version=1.4.2&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;version=1.4.2&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:25,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:25,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.539253001 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.539253001 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=WARN&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=WARN&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=slow query&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=slow query&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;ms=850&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;ms=850&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;table=orders&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:73,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;table=orders&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.539363811 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-04 01:25:27.539363811 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=ERROR&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=ERROR&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=payment failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=payment failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;err=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:135,&quot;stack&quot;:[{&quot;fn&quot;:&quot;func literal&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;a&quot;,&quot;err=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:211,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:211,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;log&quot;,&quot;&amp;{handler:0xc00033cb50}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:INFO ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;port&quot;,&quot;\&quot;8080\&quot;&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;{\&quot;level\&quot;:\&quot;INFO\&quot;,\&quot;msg\&quot;:\&quot;server starting\&quot;,\&quot;port\&quot;:\&quot;8080\&quot;,\&quot;version\&quot;:\&quot;1.4.2\&quot;}\n{\&quot;level\&quot;:\&quot;WARN\&quot;,\&quot;msg\&quot;:\&quot;slow query\&quot;,\&quot;ms\&quot;:850,\&quot;table\&quot;:\&quot;orders\&quot;}\n{\&quot;level\&quot;:\&quot;ERROR\&quot;,\&quot;msg\&quot;:\&quot;payment failed\&quot;,\&quot;order\&quot;:1042,\&quot;err\&quot;:\&quot;card declined\&quot;}\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-docker/slog.go" download>Download slog.go</a><span>Run it with <code>go run slog.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting</th><th>What it controls</th></tr></thead><tbody><tr><td><code>GOMAXPROCS</code></td><td>How many threads run Go code at once. Follows the container CPU limit since Go 1.25.</td></tr><tr><td><code>GOMEMLIMIT</code></td><td>A soft memory limit for the GC (Go 1.19). Set it a little below the container memory limit.</td></tr><tr><td><code>GOGC</code></td><td>How much the heap may grow before the next collection, 100 by default.</td></tr><tr><td>Liveness probe</td><td>Restart the container if this fails.</td></tr><tr><td>Readiness probe</td><td>Stop sending traffic while this fails, for example during startup or shutdown.</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="deploy" data-l="deploy" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Deploys without dropped requests</h2>
+<div class="vt-talk" hidden>During a rolling deploy, Kubernetes starts new pods and stops old ones. Stopping means a SIGTERM signal, then a grace period, 30 seconds by default, then a hard kill. If your program ignores SIGTERM, every request in flight fails at once. If it calls Shutdown with a timeout inside the grace period, requests finish and customers never notice. Try the animation with different request lengths and timeouts.</div>
+<div class="cvz" data-viz="goshutdown"></div>
+<div class="go-run go-file"><div class="pl-h"><span>A Kubernetes Deployment for the Go service</span><small>YAML</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">apiVersion: apps/v1</span>
+<span class="ln">kind: Deployment</span>
+<span class="ln">metadata:</span>
+<span class="ln">  name: shop-api</span>
+<span class="ln">spec:</span>
+<span class="ln">  replicas: 3</span>
+<span class="ln">  selector:</span>
+<span class="ln">    matchLabels: {app: shop-api}</span>
+<span class="ln">  template:</span>
+<span class="ln">    metadata:</span>
+<span class="ln">      labels: {app: shop-api}</span>
+<span class="ln">    spec:</span>
+<span class="ln">      terminationGracePeriodSeconds: 30</span>
+<span class="ln">      containers:</span>
+<span class="ln">        - name: api</span>
+<span class="ln">          image: registry.example.com/shop-api:1.4.2</span>
+<span class="ln">          ports: [{containerPort: 8080}]</span>
+<span class="ln">          env:</span>
+<span class="ln">            - {name: GOMEMLIMIT, value: &quot;450MiB&quot;}</span>
+<span class="ln">          resources:</span>
+<span class="ln">            limits: {cpu: &quot;1&quot;, memory: 512Mi}</span>
+<span class="ln">          readinessProbe:</span>
+<span class="ln">            httpGet: {path: /readyz, port: 8080}</span>
+<span class="ln">          livenessProbe:</span>
+<span class="ln">            httpGet: {path: /healthz, port: 8080}</span>
+</pre><ol class="pl-notes"><li><b>Line 6</b> Three copies share the traffic.</li><li><b>Line 13</b> SIGTERM, then 30 s, then SIGKILL.</li><li><b>Line 19</b> GC aims to stay under 450 MiB, inside the 512 Mi limit.</li><li><b>Line 21</b> Go 1.25 sets GOMAXPROCS from this CPU limit.</li><li><b>Line 22</b> Traffic only goes to pods that report ready.</li></ol><div class="py-dlrow"><a class="py-dl" href="./files/go-docker/deployment.yaml" download>Download deployment.yaml</a></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a Dockerfile, build and run a Go image.</p></div><div class="ld-p" data-ld="college" hidden><p>Multi stage builds, CGO_ENABLED=0, distroless, nonroot, env config, JSON logs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Health probes, graceful shutdown, GOMEMLIMIT, cache mounts, image scanning in CI.</p></div><div class="ld-p" data-ld="research" hidden><p>ko or Buildpacks, multi arch images, SBOMs and signing, autoscaling and observability with OpenTelemetry.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Containerise a service.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Make it cloud ready.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run fleets of services.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Read config from the environment</b></div><div class="go-task-t"><p>Write <code>getenv</code> so it returns the value of a variable or a default when it is empty. The program must print <code>port=8080 mode=debug</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>port=8080 mode=debug</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func getenv(key, def string) string {</span>
+<span class="ln">	return &quot;&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	os.Setenv(&quot;MODE&quot;, &quot;debug&quot;)</span>
+<span class="ln">	fmt.Printf(&quot;port=%s mode=%s\n&quot;, getenv(&quot;PORT&quot;, &quot;8080&quot;), getenv(&quot;MODE&quot;, &quot;release&quot;))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> os.Getenv returns "" when the variable is not set. Return def then.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func getenv(key, def string) string {</span>
+<span class="ln">	if v := os.Getenv(key); v != &quot;&quot; {</span>
+<span class="ln">		return v</span>
+<span class="ln">	}</span>
+<span class="ln">	return def</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	os.Setenv(&quot;MODE&quot;, &quot;debug&quot;)</span>
+<span class="ln">	fmt.Printf(&quot;port=%s mode=%s\n&quot;, getenv(&quot;PORT&quot;, &quot;8080&quot;), getenv(&quot;MODE&quot;, &quot;release&quot;))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Multi stage</b>: build in golang:1.27, ship only the binary in distroless or scratch, run as nonroot.</li><li><b>Static</b>: CGO_ENABLED=0, -ldflags "-s -w" for smaller files.</li><li><b>Twelve factor</b>: env config, JSON logs to stdout with log/slog, health endpoints.</li><li><b>Limits</b>: GOMAXPROCS follows the CPU limit (Go 1.25), set GOMEMLIMIT below the memory limit.</li><li><b>Deploys</b>: SIGTERM, Shutdown inside the 30 s grace period, readiness probes.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 1.1: the runtime and garbage collector.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-cli.html" data-topic="go-cli"><small>Previous topic</small><b>CLI tools</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-docker", "topic": "go-docker", "subject": "golang", "title": "Docker, Kubernetes and the cloud", "codes": {}, "quiz": [{"lv": "e", "q": "Why are Go images often tiny?", "o": ["Go is small", "One static binary needs almost nothing else in the image", "Docker compresses Go", "No reason"], "a": 1, "hint": "Static binary.", "why": "distroless or scratch."}, {"lv": "e", "q": "What does a multi stage build do?", "o": ["Runs twice", "Builds in a big image and copies only the result into a small one", "Uses two machines", "Tests"], "a": 1, "hint": "Two stages.", "why": "COPY --from=build."}, {"lv": "e", "q": "Where should a container write logs?", "o": ["A file in /var", "stdout", "A database", "Nowhere"], "a": 1, "hint": "stdout.", "why": "The platform collects them."}, {"lv": "e", "q": "Where should settings like DB_URL come from?", "o": ["Hard coded", "Environment variables", "The image", "A comment"], "a": 1, "hint": "Env.", "why": "Twelve factor config."}, {"lv": "m", "q": "What does CGO_ENABLED=0 give you?", "o": ["Speed", "A static binary with no libc dependency", "Smaller code only", "Debug info"], "a": 1, "hint": "Static.", "why": "Runs on scratch."}, {"lv": "m", "q": "What does -ldflags \"-s -w\" remove?", "o": ["Code", "Symbol table and DWARF debug info", "Tests", "Comments"], "a": 1, "hint": "Debug data.", "why": "Smaller file."}, {"lv": "m", "q": "Readiness probe failing means?", "o": ["Restart", "Stop sending traffic to this pod for now", "Delete the image", "Nothing"], "a": 1, "hint": "Not ready.", "why": "Liveness restarts."}, {"lv": "m", "q": "Default Kubernetes grace period?", "o": ["5 s", "30 s", "60 s", "0 s"], "a": 1, "hint": "30 seconds.", "why": "terminationGracePeriodSeconds."}, {"lv": "h", "q": "What changed for GOMAXPROCS in Go 1.25?", "o": ["Removed", "It follows the container CPU limit on Linux", "Fixed at 1", "Must be set by hand"], "a": 1, "hint": "cgroup aware.", "why": "Fewer throttling surprises."}, {"lv": "h", "q": "Memory limit 512Mi. Sensible GOMEMLIMIT?", "o": ["1GiB", "A bit below, like 450MiB", "512MiB exactly", "0"], "a": 1, "hint": "Headroom.", "why": "Leave room for non heap memory."}, {"lv": "x", "q": "Interview: how do you make a Go service production ready in Kubernetes?", "o": ["Just docker run", "Small nonroot image, env config, JSON logs, probes, graceful shutdown, resource limits with GOMEMLIMIT", "Run as root", "Disable GC"], "a": 1, "hint": "Checklist.", "why": "Each item avoids a real outage."}], "calc": [{"lv": "e", "q": "A Dockerfile has 2 FROM lines. How many stages?", "ans": "2", "hint": "One per FROM.", "steps": ["build stage.", "final stage.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "Memory limit 512 MiB, GOMEMLIMIT 450 MiB. Headroom in MiB?", "ans": "62", "hint": "Subtract.", "steps": ["512 &minus; 450.", "For stacks and non Go memory.", "<span class=\"eq\">62 MiB<\/span>"]}, {"lv": "m", "q": "3 replicas each with a CPU limit of 1. Total CPUs the service may use?", "ans": "3", "hint": "Multiply.", "steps": ["3 &times; 1.", "GOMAXPROCS is 1 in each pod.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "Requests need 2, 8, 14 and 40 s, Shutdown timeout 25 s. How many finish?", "ans": "3", "hint": "Compare with 25.", "steps": ["2, 8, 14 are below 25.", "40 is cut.", "<span class=\"eq\">3 of 4<\/span>"]}, {"lv": "h", "q": "An image of 20 MB is pulled by 50 nodes. MB transferred?", "ans": "1000", "hint": "Size times nodes.", "steps": ["20 &times; 50.", "A 1 GB image would move 50 GB.", "<span class=\"eq\">1000 MB<\/span>"]}, {"lv": "h", "q": "Shutdown timeout 40 s but grace period 30 s. When does SIGKILL arrive?", "ans": "30", "hint": "The smaller one wins.", "steps": ["Kubernetes does not wait for your timeout.", "min(40, 30).", "<span class=\"eq\">30 s<\/span>"]}], "assign": [], "must": [["Dockerfile", "FROM golang:1.27 AS build, copy go.mod and go.sum, go mod download, CGO_ENABLED=0 go build, FROM distroless static nonroot, COPY --from=build."], ["Binary", "CGO_ENABLED=0, -ldflags=\"-s -w\", -trimpath. Static, small, runs on scratch."], ["Cloud habits", "Env config, slog JSON logs to stdout, /healthz and /readyz, nonroot user."], ["Limits", "GOMAXPROCS follows the CPU limit (1.25). GOMEMLIMIT a bit below the memory limit. GOGC=100 default."], ["Deploy", "SIGTERM, NotifyContext, Shutdown below terminationGracePeriodSeconds (30 s default), readiness probe."]], "summary": "<p>Build static, ship tiny nonroot images, log JSON to stdout, expose health checks, and shut down gracefully.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
