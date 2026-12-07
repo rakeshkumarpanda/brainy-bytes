@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cryptography identity needs: hashes, HMAC, signatures and base64url · Zero Trust and Cloud Identity</title>
+<meta name="description" content="SHA-256, hash, HMAC, HS256, RS256, PS256, ES256, EdDSA, digital signature, public key, private key, JWKS, base64url, secure random, constant time compare, encoding is not encryption, certificates">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=found">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=found" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Maps and building blocks</span><span>›</span><span>Crypto for identity</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Foundations</div>
+    <h1>The cryptography identity needs: hashes, HMAC, signatures and base64url</h1>
+    <p class="lead">Hashes, HMAC seals, digital signatures with public and private keys, the JWT algorithm names, base64url, secure random numbers and certificates, with real code in Python, JavaScript and TypeScript.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-crypto" data-topic="cheatsheet" data-h="zt-crypto">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why identity needs a little cryptography</span></a></li><li><a href="#hash" data-l="hash"><span class="n">2</span><span class="t">Hashes: fingerprints of data</span></a></li><li><a href="#mac" data-l="mac"><span class="n">3</span><span class="t">HMAC: a seal made with a shared secret</span></a></li><li><a href="#sign" data-l="sign"><span class="n">4</span><span class="t">Signatures and public keys</span></a></li><li><a href="#encode" data-l="encode"><span class="n">5</span><span class="t">base64url, random numbers and certificates</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why identity needs a little cryptography</h2>
+<div class="vt-talk" hidden>Every login, token and passkey depends on a few tools from cryptography, the science of secret and trusted messages. You do not need the maths. You need to know what each tool promises. A hash makes a short fingerprint of any data. A message authentication code, or MAC, proves a message came from someone who knows a shared secret and was not changed. A digital signature proves a message came from the holder of a private key, and anyone with the public key can check it. Encryption keeps a message secret. Random numbers make secrets nobody can guess. Mixing these up causes real breaches, so this chapter keeps them apart.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>Promise</th><th>Identity example</th></tr></thead><tbody><tr><td>Hash (SHA-256)</td><td>Same input, same fingerprint. Cannot go backwards</td><td>The S256 code challenge in PKCE</td></tr><tr><td>Slow salted hash (Argon2id, bcrypt)</td><td>Stored passwords are very slow to guess</td><td>The password table of a login server</td></tr><tr><td>MAC (HMAC-SHA256)</td><td>Not changed, and made by someone with the shared key</td><td>HS256 signed tokens, TOTP codes</td></tr><tr><td>Digital signature (ES256, RS256, EdDSA)</td><td>Made by the private key holder. Anyone can verify</td><td>ID tokens, passkeys, SAML assertions</td></tr><tr><td>Encryption (AES-GCM, TLS)</td><td>Only the key holder can read it</td><td>HTTPS for every login page</td></tr><tr><td>Secure random</td><td>Impossible to guess</td><td>Session IDs, state, nonce, PKCE verifier</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Encoding is not encryption. base64 and base64url change the shape of data so it fits in text, but anyone can turn it back. A JWT payload is readable by anyone.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="hash" data-l="hash" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Hashes: fingerprints of data</h2>
+<div class="vt-talk" hidden>A hash function such as SHA-256 takes any data and gives a fixed size fingerprint, 32 bytes for SHA-256. The same input always gives the same fingerprint. A tiny change gives a completely different one, which is called the avalanche effect. And you cannot work backwards from the fingerprint to the data. Identity systems use hashes inside signatures, inside PKCE, and to compare things without storing them. But a plain fast hash is not enough to store passwords, because attackers can try billions of guesses a second. Passwords need a slow hash with a salt, which the passwords chapter covers.</div>
+<div class="fx"><div class="fx-h"><span>SHA-256</span></div><div class="fx-b">H(message) = 256 bit fingerprint</div><div class="fx-n">Same input gives the same output. Changing one bit changes about half of the 256 output bits.</div></div>
+<div class="cv-code" data-k="avalanche"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-crypto/avalanche.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 avalanche.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>Hash functions, MACs and password storage</b><span>The Cybersecurity chapter shows how hashes work inside, with more practice.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-hashing" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mac" data-l="mac" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>HMAC: a seal made with a shared secret</h2>
+<div class="vt-talk" hidden>Imagine you and a friend share a secret word. You write a note, then mix the note with the secret word through a hash. The result is a seal. Your friend does the same mix and compares seals. If they match, the note was not changed and it came from someone who knows the word. That is an HMAC, a hash based message authentication code. It is fast and simple, and it powers HS256 tokens and the six digit codes in authenticator apps. Its weakness is that everyone who can check the seal can also make one, because they all hold the same secret.</div>
+<div class="cvz" data-viz="ztseal"></div>
+<div class="zt-poly" data-k="hmac"><div class="zt-ph"><b>Make and check an HMAC-SHA256 seal</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import hmac, hashlib, base64
+
+def b64url(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip(&quot;=&quot;)
+
+key = b&quot;school-shared-secret-2026&quot;
+msg = b&quot;user=ana&amp;role=student&quot;
+tag = b64url(hmac.new(key, msg, hashlib.sha256).digest())
+print(&quot;seal:&quot;, tag)
+for m in [b&quot;user=ana&amp;role=student&quot;, b&quot;user=ana&amp;role=teacher&quot;]:
+    ok = hmac.compare_digest(tag, b64url(hmac.new(key, m, hashlib.sha256).digest()))
+    print(m.decode(), &quot;-&gt;&quot;, &quot;valid&quot; if ok else &quot;CHANGED&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">seal: DfY-MbLJD15HT0mf26AicWU_jUA_gu8WYpWbd8QxvRA
+user=ana&amp;role=student -&gt; valid
+user=ana&amp;role=teacher -&gt; CHANGED</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-crypto/hmac.py" download>Download hmac.py</a><span>Run it with <code>python3 hmac.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const b64url = bytes =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+
+async function seal(key, msg) {
+  const k = await crypto.subtle.importKey(&quot;raw&quot;, enc.encode(key), { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]);
+  return b64url(new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, k, enc.encode(msg))));
+}
+
+async function main() {
+  const key = &quot;school-shared-secret-2026&quot;;
+  const tag = await seal(key, &quot;user=ana&amp;role=student&quot;);
+  console.log(&quot;seal:&quot;, tag);
+  for (const m of [&quot;user=ana&amp;role=student&quot;, &quot;user=ana&amp;role=teacher&quot;]) {
+    const ok = (await seal(key, m)) === tag;
+    console.log(m, &quot;-&gt;&quot;, ok ? &quot;valid&quot; : &quot;CHANGED&quot;);
+  }
+}
+main();</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">seal: DfY-MbLJD15HT0mf26AicWU_jUA_gu8WYpWbd8QxvRA
+user=ana&amp;role=student -&gt; valid
+user=ana&amp;role=teacher -&gt; CHANGED</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-crypto/hmac.js" download>Download hmac.js</a><span>Run it with <code>node hmac.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const b64url = (bytes: Uint8Array): string =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+
+async function seal(key: string, msg: string): Promise&lt;string&gt; {
+  const k = await crypto.subtle.importKey(&quot;raw&quot;, enc.encode(key), { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]);
+  return b64url(new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, k, enc.encode(msg))));
+}
+
+async function main(): Promise&lt;void&gt; {
+  const key = &quot;school-shared-secret-2026&quot;;
+  const tag = await seal(key, &quot;user=ana&amp;role=student&quot;);
+  console.log(&quot;seal:&quot;, tag);
+  for (const m of [&quot;user=ana&amp;role=student&quot;, &quot;user=ana&amp;role=teacher&quot;]) {
+    const ok = (await seal(key, m)) === tag;
+    console.log(m, &quot;-&gt;&quot;, ok ? &quot;valid&quot; : &quot;CHANGED&quot;);
+  }
+}
+main();</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">seal: DfY-MbLJD15HT0mf26AicWU_jUA_gu8WYpWbd8QxvRA
+user=ana&amp;role=student -&gt; valid
+user=ana&amp;role=teacher -&gt; CHANGED</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-crypto/hmac.ts" download>Download hmac.ts</a><span>Run it with <code>node --experimental-strip-types hmac.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div><ol class="pl-notes"><li><b>Line 9</b> In the Python tab, hmac.compare_digest compares in constant time, so the time taken does not leak how many characters matched. Use it whenever you compare secrets.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sign" data-l="sign" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Signatures and public keys</h2>
+<div class="vt-talk" hidden>A digital signature uses a pair of keys. The private key stays secret with one owner and makes signatures. The public key can be given to everyone and only checks signatures. So a bank can sign a token, and a thousand apps can check it without being able to make fake ones. That is why identity providers sign ID tokens with a private key and publish their public keys at a web address called the JWKS endpoint. Passkeys work the same way: your phone keeps the private key and the website only stores your public key, so a stolen website database contains nothing that can log in as you. Common signature algorithms are RS256 (RSA), ES256 (elliptic curve P-256) and EdDSA (Ed25519).</div>
+<div class="vs"><div class="vs-h">HMAC against signatures</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>HMAC (HS256)</th><th>Signature (ES256, RS256, EdDSA)</th></tr></thead><tbody><tr><td>Keys</td><td>One shared secret</td><td>Private key signs, public key verifies</td></tr><tr><td>Who can check?</td><td>Only holders of the secret</td><td>Anyone with the public key</td></tr><tr><td>Who can make a valid one?</td><td>Every holder of the secret</td><td>Only the private key holder</td></tr><tr><td>Good for</td><td>One service talking to itself</td><td>Many apps trusting one issuer</td></tr><tr><td>Speed and size</td><td>Very fast, short</td><td>Slower, longer (ES256 signatures are 64 bytes)</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Use signatures whenever more than one party must verify. Use HMAC only when the signer and the checker are the same system.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Algorithm name in a JWT</th><th>What it is</th><th>Notes</th></tr></thead><tbody><tr><td>HS256</td><td>HMAC with SHA-256</td><td>Shared secret. Keep it long and random</td></tr><tr><td>RS256</td><td>RSA signature with SHA-256</td><td>Very common. Keys of 2048 bits or more</td></tr><tr><td>PS256</td><td>RSA-PSS with SHA-256</td><td>Required by FAPI 2.0 instead of RS256</td></tr><tr><td>ES256</td><td>ECDSA on P-256 with SHA-256</td><td>Small and fast. Used by passkeys and FAPI</td></tr><tr><td>EdDSA</td><td>Ed25519</td><td>Modern, fast, in FIPS 186-5 since Feb 2023</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="encode" data-l="encode" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>base64url, random numbers and certificates</h2>
+<div class="vt-talk" hidden>Tokens travel inside web addresses and headers, where some characters break things. So bytes are turned into text with base64url, which uses letters, digits, minus and underscore, and drops the equals sign padding. Remember again: anyone can decode it. Random values are just as important. Session IDs, the state and nonce values in logins, and the PKCE code verifier must come from a secure random source, such as Python’s secrets module or crypto.getRandomValues in a browser, never from a normal random function. Finally, certificates tie a public key to a name, such as a website, and are signed by a certificate authority. TLS uses them to make sure your password goes to the real login page.</div>
+<div class="cv-code" data-k="b64"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-crypto/b64.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 b64.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Need</th><th>Use this</th><th>Never this</th></tr></thead><tbody><tr><td>Random token in Python</td><td>secrets.token_urlsafe(32)</td><td>random.random()</td></tr><tr><td>Random bytes in a browser</td><td>crypto.getRandomValues(new Uint8Array(32))</td><td>Math.random()</td></tr><tr><td>Comparing secrets</td><td>hmac.compare_digest or a constant time compare</td><td>a == b on secrets</td></tr><tr><td>Storing passwords</td><td>Argon2id, scrypt or bcrypt with a salt</td><td>SHA-256 alone, or encryption</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Certificates, PKI and TLS 1.3</b><span>How certificates and TLS protect every login page.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-tls" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that a hash is a fingerprint and that encoding is not encryption. A student can explain HMAC against signatures and choose a random source. A professional picks algorithms and key sizes, rotates keys and publishes JWKS. An expert plans moves to post quantum signatures and runs key ceremonies.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Fingerprints, seals and locks. Encoding is not secret.</p></div><div class="ld-p" data-ld="college" hidden><p>SHA-256, HMAC, public and private keys, base64url, secure random.</p></div><div class="ld-p" data-ld="masters" hidden><p>HS256 against RS256 and ES256, JWKS and key rotation, constant time compares, password hashing choices.</p></div><div class="ld-p" data-ld="research" hidden><p>Key management, hardware security modules, post quantum signatures such as ML-DSA (FIPS 204, Aug 2024), crypto agility.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain hash against encryption.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pick HMAC or a signature for a design.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run key rotation for an identity platform.</div></div></div>
+<details class="deep"><summary>Going deeper: post quantum signatures</summary><div class="deep-b"><p>Large quantum computers could one day break RSA and elliptic curve signatures. NIST published ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) in August 2024. Identity systems will need crypto agility, which means being able to swap algorithms without rebuilding everything. The JWT header already names the algorithm, which helps.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Hash</b>: same input, same fingerprint, one way. Not enough alone for passwords.</li><li><b>HMAC</b>: a seal from a shared secret. Every checker can also make seals.</li><li><b>Signatures</b>: private key signs, public key verifies. Used by ID tokens, SAML and passkeys.</li><li><b>Encoding is not encryption</b>: base64url is readable by anyone.</li><li><b>Secure random</b>: secrets and getRandomValues, never Math.random for secrets.</li></ol><p class="rc-next"><b>Next:</b> Foundations 3.1: build your identity lab.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: base64url and a constant time style compare.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-crypto/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-crypto/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-models.html" data-topic="zt-models"><small>Previous topic</small><b>Zero trust models</b></a><a class="next" href="./zt-lab.html" data-topic="zt-lab"><small>Next topic</small><b>Identity lab</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-crypto", "topic": "zt-crypto", "subject": "zero-trust", "title": "The cryptography identity needs: hashes, HMAC, signatures and base64url", "codes": {"avalanche": {"src": "# A hash is a fingerprint of data: same input, same output. One letter changes everything\nimport hashlib\n\nfor text in [\"pay ana 10\", \"pay ana 90\", \"pay ana 10\"]:\n    h = hashlib.sha256(text.encode()).hexdigest()\n    print(f\"{text:11} {h[:24]}...\")\na = hashlib.sha256(b\"pay ana 10\").digest()\nb = hashlib.sha256(b\"pay ana 90\").digest()\ndiff = sum(bin(x ^ y).count(\"1\") for x, y in zip(a, b))\nprint(\"bits that changed:\", diff, \"of\", len(a) * 8)", "stdin": "", "out": "pay ana 10  2921015ee9b3b14d24619e22...\npay ana 90  1e2af0c40684946d5cd21444...\npay ana 10  2921015ee9b3b14d24619e22...\nbits that changed: 127 of 256"}, "b64": {"src": "# base64url turns bytes into safe text for URLs and tokens, without + / or = padding\nimport base64, json\n\nheader = {\"alg\": \"HS256\", \"typ\": \"JWT\"}\nraw = json.dumps(header, separators=(\",\", \":\")).encode()\nstd = base64.b64encode(raw).decode()\nurl = base64.urlsafe_b64encode(raw).decode().rstrip(\"=\")\nprint(\"bytes:  \", len(raw))\nprint(\"base64: \", std)\nprint(\"b64url: \", url)\nback = base64.urlsafe_b64decode(url + \"=\" * (-len(url) % 4))\nprint(\"decoded:\", back.decode())", "stdin": "", "out": "bytes:   27\nbase64:  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\nb64url:  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\ndecoded: {\"alg\":\"HS256\",\"typ\":\"JWT\"}"}}, "quiz": [{"lv": "e", "q": "A hash is like", "o": ["A lock", "A fingerprint of data", "A password", "A network"], "a": 1, "hint": "Same data, same print.", "why": "It cannot be turned back into the data."}, {"lv": "e", "q": "Is base64url encryption?", "o": ["Yes", "No, anyone can decode it", "Only with a key", "Only in JWTs"], "a": 1, "hint": "Encoding.", "why": "It only changes the shape of the bytes."}, {"lv": "e", "q": "Which should make a session ID?", "o": ["Math.random()", "A secure random source such as secrets or getRandomValues", "The user name", "The time"], "a": 1, "hint": "Unguessable.", "why": "Normal random functions can be predicted."}, {"lv": "m", "q": "With HMAC, who can make a valid seal?", "o": ["Only one person", "Anyone who holds the shared secret", "Anyone at all", "Only the browser"], "a": 1, "hint": "Shared key.", "why": "That is why HS256 is poor when many apps must verify."}, {"lv": "m", "q": "An identity provider signs ID tokens with", "o": ["Its public key", "Its private key", "The user password", "base64"], "a": 1, "hint": "Private signs.", "why": "Apps verify with the public key from JWKS."}, {"lv": "m", "q": "Why does a passkey breach of a website database not leak logins?", "o": ["It is encrypted twice", "The site stores only public keys, which cannot sign", "There is no database", "Passkeys are passwords"], "a": 1, "hint": "Public keys only verify.", "why": "The private key stays on the user device."}, {"lv": "m", "q": "The avalanche effect means", "o": ["Hashes are slow", "A tiny input change changes about half the output bits", "Hashes repeat", "Keys get bigger"], "a": 1, "hint": "Big change.", "why": "The program shows about 128 of 256 bits."}, {"lv": "h", "q": "Why use hmac.compare_digest instead of ==?", "o": ["It is shorter", "It takes the same time whatever matches, so timing does not leak the secret", "It hashes twice", "It is required by HTTP"], "a": 1, "hint": "Timing.", "why": "A normal compare may stop at the first difference."}, {"lv": "h", "q": "FAPI 2.0 asks for which RSA signature scheme instead of RS256?", "o": ["RS1", "PS256 (RSA-PSS)", "HS512", "MD5"], "a": 1, "hint": "PSS.", "why": "ES256 and EdDSA are also allowed."}, {"lv": "h", "q": "Which is right for storing passwords?", "o": ["SHA-256 alone", "Argon2id with a salt", "AES encryption", "base64"], "a": 1, "hint": "Slow and salted.", "why": "Encryption can be reversed by anyone with the key."}, {"lv": "x", "q": "Interview: one API team signs internal tokens with HS256 and ten other teams verify them. What is the risk and the fix?", "o": ["No risk", "All ten teams hold the secret, so any of them, or anyone who steals it from them, can mint tokens. Move to an asymmetric algorithm such as ES256 with the private key in one place and public keys published in a JWKS, and rotate keys", "Use base64", "Make tokens longer"], "a": 1, "hint": "Shared secret spread.", "why": "Signatures separate making from checking."}], "calc": [{"lv": "e", "q": "SHA-256 gives 32 bytes. How many bits is that?", "ans": "256", "hint": "Bytes times 8.", "steps": ["32 bytes.", "&times; 8.", "<span class=\"eq\">256 bits<\/span>"]}, {"lv": "e", "q": "base64 turns every 3 bytes into 4 characters. How many characters for 30 bytes?", "ans": "40", "hint": "Groups of 3.", "steps": ["30 / 3 = 10 groups.", "&times; 4 characters.", "<span class=\"eq\">40 characters<\/span>"]}, {"lv": "m", "q": "About half of 256 bits change after one letter changes. About how many bits?", "ans": "128", "hint": "Half.", "steps": ["256 bits.", "&divide; 2.", "<span class=\"eq\">128 bits<\/span>"]}, {"lv": "m", "q": "A 32 byte random token. How many bits of randomness?", "ans": "256", "hint": "Bytes times 8.", "steps": ["32.", "&times; 8.", "<span class=\"eq\">256 bits<\/span>"]}, {"lv": "h", "q": "An attacker can guess 10 billion fast SHA-256 hashes a second. How many seconds to try every 8 digit PIN (100,000,000)?", "ans": "0.01", "hint": "Guesses over speed.", "steps": ["100,000,000 guesses.", "&divide; 10,000,000,000 per second.", "<span class=\"eq\">0.01 seconds<\/span>"]}, {"lv": "h", "q": "A 16 byte value is base64url encoded without padding. How many characters? (Every 3 bytes give 4, and a last group of 1 byte gives 2.)", "ans": "22", "hint": "Groups of 3 and a remainder.", "steps": ["16 = 5 &times; 3 + 1.", "5 &times; 4 = 20, plus 2 for the last byte.", "<span class=\"eq\">22 characters<\/span>"]}], "assign": [{"id": "b64u", "lv": "e", "title": "Encode with base64url", "task": "<p>Write <code>b64url(text)<\/code> that encodes the UTF-8 bytes of text with URL safe base64 and removes any = padding at the end.<\/p>", "starter": "import base64\n\ndef b64url(text):\n    # your code here\n    pass\n", "tests": [{"call": "b64url(\"hi\")", "want": "aGk"}, {"call": "b64url(\"??>\")", "want": "Pz8-"}, {"call": "b64url(\"\")", "want": ""}], "solution": "import base64\n\ndef b64url(text):\n    return base64.urlsafe_b64encode(text.encode()).decode().rstrip(\"=\")\n", "hint": "urlsafe_b64encode then rstrip.", "why": "<p>JWT headers, payloads and signatures are all base64url without padding.<\/p>"}, {"id": "same", "lv": "m", "title": "Compare without an early exit", "task": "<p>Write <code>same(a, b)<\/code> for two strings. Return False at once if the lengths differ. Otherwise look at every position and build a number with <code>diff |= ord(x) ^ ord(y)<\/code>, then return whether diff is 0. Do not stop early at the first difference.<\/p>", "starter": "def same(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "same(\"abc\", \"abc\")", "want": true}, {"call": "same(\"abc\", \"abd\")", "want": false}, {"call": "same(\"ab\", \"abc\")", "want": false}, {"call": "same(\"\", \"\")", "want": true}], "solution": "def same(a, b):\n    if len(a) != len(b):\n        return False\n    diff = 0\n    for x, y in zip(a, b):\n        diff |= ord(x) ^ ord(y)\n    return diff == 0\n", "hint": "Use OR to collect differences.", "why": "<p>This is the idea behind constant time comparison. In real code use hmac.compare_digest.<\/p>"}], "must": [["Six tools", "Hash (fingerprint), slow salted hash (passwords), HMAC (shared secret seal), signature (private signs, public verifies), encryption (secret), secure random (unguessable)."], ["HMAC against signatures", "HMAC: every checker can also make seals. Signatures: only the private key holder signs, anyone verifies. Use signatures when many parties verify."], ["JWT algorithms", "HS256 (HMAC), RS256 and PS256 (RSA), ES256 (P-256, passkeys and FAPI), EdDSA (Ed25519, FIPS 186-5 Feb 2023)."], ["Encoding is not encryption", "base64url (RFC 4648 section 5) uses minus and underscore and drops padding. Anyone can decode a JWT payload."], ["Secure random and compares", "secrets.token_urlsafe and crypto.getRandomValues, never Math.random. Compare secrets with hmac.compare_digest or a constant time compare."]], "summary": "<p>Fingerprints, seals and signatures. Encoding hides nothing, and every secret needs a secure random source.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"avalanche": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.text": "'pay ana 10'"}}, {"l": 6, "ev": "line", "d": {"G.h": "'2921015ee9b3b14d24619e227e83ccf0c395a54bd4e692d5350174cfb3a6d359'"}}, {"l": 4, "ev": "line", "o": "pay ana 10  2921015ee9b3b14d24619e22...\n"}, {"l": 5, "ev": "line", "d": {"G.text": "'pay ana 90'"}}, {"l": 6, "ev": "line", "d": {"G.h": "'1e2af0c40684946d5cd214440fe327987db4600c9ccce6c57f97da78040abf8a'"}}, {"l": 4, "ev": "line", "o": "pay ana 90  1e2af0c40684946d5cd21444...\n"}, {"l": 5, "ev": "line", "d": {"G.text": "'pay ana 10'"}}, {"l": 6, "ev": "line", "d": {"G.h": "'2921015ee9b3b14d24619e227e83ccf0c395a54bd4e692d5350174cfb3a6d359'"}}, {"l": 4, "ev": "line", "o": "pay ana 10  2921015ee9b3b14d24619e22...\n"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.a": "b')!\\x01^\\xe9\\xb3\\xb1M$a\\x9e\"~\\x83\\xcc\\xf0\\xc3\\x95\\xa5K\\xd4\\xe6\\x92\\xd55\\x01t\\xcf\\xb3\\x..."}}, {"l": 9, "ev": "line", "d": {"G.b": "b\"\\x1e*\\xf0\\xc4\\x06\\x84\\x94m\\\\\\xd2\\x14D\\x0f\\xe3'\\x98}\\xb4`\\x0c\\x9c\\xcc\\xe6\\xc5\\x7f\\x97\\..."}}, {"l": 9, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<zip object at 0x7feeaf2442c0>"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "41", "L.y": "30"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "33", "L.y": "42"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "1", "L.y": "240"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "94", "L.y": "196"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "233", "L.y": "6"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "179", "L.y": "132"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "177", "L.y": "148"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "77", "L.y": "109"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "36", "L.y": "92"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "97", "L.y": "210"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "158", "L.y": "20"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "34", "L.y": "68"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "126", "L.y": "15"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "131", "L.y": "227"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "204", "L.y": "39"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "240", "L.y": "152"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "195", "L.y": "125"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "149", "L.y": "180"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "165", "L.y": "96"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "75", "L.y": "12"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "212", "L.y": "156"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "230", "L.y": "204"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "146", "L.y": "230"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "213", "L.y": "197"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "53", "L.y": "127"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "1", "L.y": "151"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "116", "L.y": "218"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "207", "L.y": "120"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "179", "L.y": "4"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "166", "L.y": "10"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "211", "L.y": "191"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.x": "89", "L.y": "138"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"G.diff": "127", "L..0": null, "L.x": null, "L.y": null}}, {"l": 10, "ev": "return", "o": "bits that changed: 127 of 256\n"}], "tail": "", "err": null, "cut": false}, "b64": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.header": "{'alg': 'HS256', 'typ': 'JWT'}"}}, {"l": 6, "ev": "line", "d": {"G.raw": "b'{\"alg\":\"HS256\",\"typ\":\"JWT\"}'"}}, {"l": 7, "ev": "line", "d": {"G.std": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'"}}, {"l": 8, "ev": "line", "d": {"G.url": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'"}}, {"l": 9, "ev": "line", "o": "bytes:   27\n"}, {"l": 10, "ev": "line", "o": "base64:  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\n"}, {"l": 11, "ev": "line", "o": "b64url:  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\n"}, {"l": 12, "ev": "line", "d": {"G.back": "b'{\"alg\":\"HS256\",\"typ\":\"JWT\"}'"}}, {"l": 12, "ev": "return", "o": "decoded: {\"alg\":\"HS256\",\"typ\":\"JWT\"}\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -100,8 +100,8 @@ window.CATALOG = {
           blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
           subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
-          blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
-          subjects: ['cyber-security', 'ethical-hacking'] },
+          blurb: 'Cryptography, networks, application security, security operations, defensive ethical hacking, and zero trust with cloud identity, from the basics to expert level.',
+          subjects: ['cyber-security', 'ethical-hacking', 'zero-trust'] },
         { id: 'tools', title: 'Coding Tools', icon: 'terminal', color: '#2e7d32',
           blurb: 'Write and run code right here in seven languages, and watch it run one line at a time.',
           subjects: ['code-playground'] },
@@ -792,6 +792,31 @@ window.CATALOG = {
           intro: 'Bring it all together: test your defences with your own Red team, fix what matters first, invite outside researchers safely, measure progress and plan your career.' }
       ],
       modules: ehFoundModules().concat(ehWebModules(), ehNetModules(), ehIdentModules(), ehSocModules(), ehCloudModules(), ehPurpleModules(), sheetModule('ethical-hacking'), iqModule('ethical-hacking'))
+    },
+    {
+      id: 'zero-trust',
+      title: 'Zero Trust and Cloud Identity',
+      emoji: '🔐',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Who gets in, to what, and how you know: zero trust principles, passwords, MFA, WebAuthn and passkeys, OAuth 2.0 and OpenID Connect with PKCE and JWT checks, SAML and SCIM, cloud IAM on AWS, Microsoft Entra ID and Google Cloud, workload identity, ZTNA, continuous evaluation, AI agent identity, identity threat detection and real breaches.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you do every day and to real incidents from the news, and then goes all the way to the level of an identity engineer or zero trust architect. This subject is about defence: each attack is named in plain words, and the chapter goes deep on how to stop it, spot it and recover. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Code examples come in Python, JavaScript and TypeScript, every one runs for real when the page is built, and you can run any of them line by line in the Code Playground next to the lesson. Setup boxes walk you through Keycloak, the cloud command line tools and other free software. Standards are checked against NIST, CISA, the IETF, the OpenID Foundation, the W3C and the cloud providers up to December 2026. It pairs with the Cybersecurity and Ethical Hacking (Defence) subjects, and chapters link to them instead of repeating them.',
+      tags: ['Zero trust', 'NIST SP 800-207', 'CISA maturity model', 'IAM', 'MFA', 'Passkeys', 'WebAuthn', 'OAuth 2.0', 'PKCE', 'OpenID Connect', 'JWT', 'SAML', 'SCIM', 'AWS IAM', 'Entra ID', 'Google Cloud IAM', 'Workload identity', 'ZTNA', 'ITDR'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What identity is, the zero trust idea, NIST SP 800-207 and the CISA maturity model, the cryptography identity needs, and your own identity lab.',
+          intro: 'Start here. You learn the words every identity team uses, why the old castle and moat model failed, how NIST and CISA describe zero trust, the small amount of cryptography that makes logins and tokens safe, and how to run Keycloak on your own computer.' },
+        { id: 'authn', title: 'Authentication and passkeys', blurb: 'Passwords under NIST SP 800-63B-4, MFA and one time codes, WebAuthn, passkeys, safe sessions, identity proofing and account recovery.',
+          intro: 'Prove who someone is. From good password rules to codes, push prompts and passkeys that phishing cannot steal, then keeping that proof safe in a session and helping people who lose their devices.' },
+        { id: 'oauth', title: 'OAuth 2.0 and OpenID Connect', blurb: 'Roles and scopes, the authorization code flow with PKCE, access and refresh tokens, JWT validation, OpenID Connect, other grants, OAuth security best practice, and SAML with SCIM.',
+          intro: 'Let apps act for people without sharing passwords. Every flow is drawn step by step, every token is built and checked in real code, and every rule comes from the IETF and OpenID standards.' },
+        { id: 'iam', title: 'Cloud IAM', blurb: 'RBAC, ABAC and policy engines, AWS IAM, Microsoft Entra ID, Google Cloud IAM, workload identity without stored keys, and identity governance with privileged access.',
+          intro: 'Decide who can do what in the cloud. Learn how each big cloud evaluates a request, how to give machines identities instead of keys, and how to keep access right as people join, move and leave.' },
+        { id: 'arch', title: 'Zero trust in practice', blurb: 'Device trust, ZTNA instead of VPNs, continuous evaluation with shared signals, protecting data, identity for AI agents and MCP servers, and a zero trust roadmap.',
+          intro: 'Put it together. Check devices as well as people, reach apps without a flat network, re-check access while a session runs, protect the data itself, give AI agents safe identities, and plan the journey step by step.' },
+        { id: 'ops', title: 'Detection and careers', blurb: 'Identity threat detection and response, lessons from real identity breaches, digital identity wallets and selective disclosure, and careers with revision.',
+          intro: 'Watch identity like a defender, learn from the breaches that changed the field, see where digital identity is going, and plan your path into identity and zero trust work.' }
+      ],
+      modules: ztFoundModules().concat(ztAuthnModules(), ztOauthModules(), ztIamModules(), ztArchModules(), ztOpsModules(), sheetModule('zero-trust'), iqModule('zero-trust'))
     }
   ]
 };
@@ -16676,3 +16701,119 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/zt-build/build.py */
+function ztAuthnModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/zt-build/build.py */
+function ztOauthModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/zt-build/build.py */
+function ztIamModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/zt-build/build.py */
+function ztArchModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/zt-build/build.py */
+function ztOpsModules() { return []; }
+
+/* ===== zt-found-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztFoundModules() {
+  return [
+    { id: "zt-f1", title: "Identity and zero trust", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What identity is, and why zero trust checks every request.", topics: [
+      { id: "zt-intro", title: "What identity and access management is", emoji: "1.1", page: "content/zero-trust/zt-intro.html",
+        summary: "Identity, credentials, AuthN and AuthZ, and why the login is the new front door.",
+        keywords: ["IAM", "authentication", "authorisation", "identity provider", "claims"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What identity means for a computer", emoji: "", group: "Lesson", keywords: ["identity", "account", "credential", "IAM", "identity and access management", "machine identity"] },
+        { id: "aaa", title: "The four steps: identify, authenticate, authorise, account", emoji: "", group: "Lesson", keywords: ["identification", "authentication", "authorisation", "authorization", "accounting", "AAA", "AuthN", "AuthZ", "audit log"] },
+        { id: "words", title: "The words identity teams use", emoji: "", group: "Lesson", keywords: ["subject", "principal", "resource", "identity provider", "IdP", "relying party", "service provider", "claim", "token", "session"] },
+        { id: "why", title: "Why identity is the new front door", emoji: "", group: "Lesson", keywords: ["perimeter", "identity is the new perimeter", "DBIR", "credential abuse", "stolen credentials", "third party", "social engineering"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "identity lifecycle", "joiner mover leaver"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-principles", title: "Zero trust principles: never trust, always verify", emoji: "1.2", page: "content/zero-trust/zt-principles.html",
+        summary: "The zero trust idea, its history, the NIST tenets, PEP and PDP, and assume breach.",
+        keywords: ["zero trust", "NIST SP 800-207", "PEP", "PDP", "assume breach"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Never trust, always verify", emoji: "", group: "Lesson", keywords: ["zero trust", "never trust always verify", "castle and moat", "perimeter", "implicit trust", "lateral movement"] },
+        { id: "history", title: "Where zero trust came from", emoji: "", group: "Lesson", keywords: ["Kindervag", "Forrester", "BeyondCorp", "Operation Aurora", "EO 14028", "M-22-09", "history of zero trust"] },
+        { id: "tenets", title: "The seven tenets of NIST SP 800-207", emoji: "", group: "Lesson", keywords: ["seven tenets", "NIST SP 800-207", "per session access", "dynamic policy", "asset posture", "encrypt everything"] },
+        { id: "parts", title: "The decision point and the enforcement point", emoji: "", group: "Lesson", keywords: ["policy enforcement point", "PEP", "policy decision point", "PDP", "policy engine", "policy administrator", "signals", "step up"] },
+        { id: "assume", title: "Assume breach and limit the blast radius", emoji: "", group: "Lesson", keywords: ["assume breach", "blast radius", "least privilege", "lateral movement", "microsegmentation", "Target breach"] },
+        { id: "myths", title: "Common myths about zero trust", emoji: "", group: "Lesson", keywords: ["zero trust myths", "not a product", "journey", "versus VPN"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-f2", title: "Maps and building blocks", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The zero trust maps teams use, and the cryptography that makes identity safe.", topics: [
+      { id: "zt-models", title: "Zero trust models: the CISA maturity model, NIST builds and the DoD strategy", emoji: "2.1", page: "content/zero-trust/zt-models.html",
+        summary: "CISA pillars and stages, NIST approaches and builds, the DoD strategy and scoring.",
+        keywords: ["CISA ZTMM", "pillars", "maturity", "SP 1800-35", "DoD"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why we need a map", emoji: "", group: "Lesson", keywords: ["maturity model", "pillars", "stages", "roadmap", "measure progress"] },
+        { id: "cisa", title: "The CISA Zero Trust Maturity Model 2.0", emoji: "", group: "Lesson", keywords: ["CISA", "ZTMM", "Zero Trust Maturity Model", "five pillars", "Traditional Initial Advanced Optimal", "cross-cutting capabilities"] },
+        { id: "nist", title: "NIST: approaches and real builds", emoji: "", group: "Lesson", keywords: ["NIST SP 800-207", "enhanced identity governance", "micro segmentation", "software defined perimeter", "SP 1800-35", "SP 800-207A", "NCCoE"] },
+        { id: "dod", title: "The Department of Defense strategy and others", emoji: "", group: "Lesson", keywords: ["DoD Zero Trust Strategy", "seven pillars", "152 activities", "target level", "fiscal year 2027", "UK NCSC", "self assessment"] },
+        { id: "use", title: "Using a model without getting lost", emoji: "", group: "Lesson", keywords: ["inventory", "heat map", "quick win", "quarterly goals", "measure again"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-crypto", title: "The cryptography identity needs: hashes, HMAC, signatures and base64url", emoji: "2.2", page: "content/zero-trust/zt-crypto.html",
+        summary: "Hashes, HMAC, signatures, base64url and secure random, the crypto behind every token.",
+        keywords: ["HMAC", "signature", "base64url", "SHA-256", "JWKS"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why identity needs a little cryptography", emoji: "", group: "Lesson", keywords: ["cryptography", "hash", "MAC", "HMAC", "digital signature", "encryption", "secure random", "encoding is not encryption"] },
+        { id: "hash", title: "Hashes: fingerprints of data", emoji: "", group: "Lesson", keywords: ["SHA-256", "hash function", "fingerprint", "avalanche effect", "one way", "digest"] },
+        { id: "mac", title: "HMAC: a seal made with a shared secret", emoji: "", group: "Lesson", keywords: ["HMAC", "message authentication code", "shared secret", "HS256", "tamper", "compare_digest", "constant time"] },
+        { id: "sign", title: "Signatures and public keys", emoji: "", group: "Lesson", keywords: ["digital signature", "public key", "private key", "JWKS", "RS256", "ES256", "PS256", "EdDSA", "Ed25519", "asymmetric"] },
+        { id: "encode", title: "base64url, random numbers and certificates", emoji: "", group: "Lesson", keywords: ["base64url", "RFC 4648", "padding", "secure random", "secrets module", "getRandomValues", "certificate", "PKI", "TLS"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "post quantum", "ML-DSA", "crypto agility", "key rotation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-f3", title: "Your identity lab", emoji: "3", step: 3, part: "found", level: "Foundations", blurb: "Run a real identity provider on your own computer.", topics: [
+      { id: "zt-lab", title: "Your identity lab: Docker, Keycloak and developer tools", emoji: "3.1", page: "content/zero-trust/zt-lab.html",
+        summary: "Install Docker, run Keycloak, make a realm, user and client, and watch a login.",
+        keywords: ["Keycloak", "Docker", "realm", "client", "discovery"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why build your own identity lab", emoji: "", group: "Lesson", keywords: ["identity lab", "Keycloak", "open source IdP", "safe practice", "own systems only"] },
+        { id: "install", title: "Install Docker", emoji: "", group: "Lesson", keywords: ["Docker", "Docker Desktop", "Docker Engine", "install", "WSL 2", "container"] },
+        { id: "keycloak", title: "Start Keycloak and make a realm, a user and a client", emoji: "", group: "Lesson", keywords: ["Keycloak 26.8.2", "start-dev", "admin console", "realm", "user", "client", "redirect URI", "bootstrap admin"] },
+        { id: "watch", title: "Watch a login with developer tools", emoji: "", group: "Lesson", keywords: ["developer tools", "Network tab", "preserve log", "discovery document", "well-known openid-configuration", "authorization endpoint", "token endpoint"] },
+        { id: "tools", title: "Other free tools for the lab", emoji: "", group: "Lesson", keywords: ["curl", "OpenSSL", "Node.js", "Python", "cloud CLI", "authorization request", "URLSearchParams"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "production mode", "configuration as code"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-found-build ===== */

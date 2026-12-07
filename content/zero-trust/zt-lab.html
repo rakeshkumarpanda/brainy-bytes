@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your identity lab: Docker, Keycloak and developer tools · Zero Trust and Cloud Identity</title>
+<meta name="description" content="identity lab, Keycloak 26.8.2, Docker, start-dev, realm, user, client, redirect URI, developer tools, Network tab, discovery document, well-known openid-configuration, authorization request">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=found">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=found" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Foundations</span><span>›</span><span>Step 3: Your identity lab</span><span>›</span><span>Identity lab</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Foundations</div>
+    <h1>Your identity lab: Docker, Keycloak and developer tools</h1>
+    <p class="lead">Install Docker on macOS, Windows, Linux or ChromeOS, start Keycloak 26.8.2, create a realm, a user and a client, sign in to a test app, and watch the login with developer tools and the discovery document.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-lab" data-topic="cheatsheet" data-h="zt-lab">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why build your own identity lab</span></a></li><li><a href="#install" data-l="install"><span class="n">2</span><span class="t">Install Docker</span></a></li><li><a href="#keycloak" data-l="keycloak"><span class="n">3</span><span class="t">Start Keycloak and make a realm, a user and a client</span></a></li><li><a href="#watch" data-l="watch"><span class="n">4</span><span class="t">Watch a login with developer tools</span></a></li><li><a href="#tools" data-l="tools"><span class="n">5</span><span class="t">Other free tools for the lab</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why build your own identity lab</h2>
+<div class="vt-talk" hidden>Reading about logins is useful, but nothing beats watching a real one happen. In this chapter you set up a small identity lab on your own computer. The main piece is Keycloak, a free, open source identity provider that big companies and governments use. It speaks OpenID Connect, OAuth 2.0 and SAML, so every later chapter can be tried on it. Everything runs on your own machine and talks only to itself, so you can break things and learn safely. You will also use your browser’s developer tools to watch the messages, and small Python and JavaScript programs from the lessons.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A lab is a small, private copy of a real identity system that you fully control.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>You learn faster by doing, and you can safely try mistakes that you must never try on real systems.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Install Docker, start Keycloak, create a realm, a user and a client, sign in to a test app, then watch the tokens.</div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Only test systems you own. Your lab is yours, so everything in it is fair to try. A company’s real login page is not, even if you work there, unless you have written permission.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="install" data-l="install" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Install Docker</h2>
+<div class="vt-talk" hidden>Docker runs small packaged programs called containers. Keycloak ships as a container image, so with Docker you can start it with one command and delete it just as easily. On macOS and Windows, install Docker Desktop. On Linux, install Docker Engine from your distribution or from Docker’s own packages. On a Chromebook, turn on the Linux development environment first, then install Docker Engine inside it. If you cannot use Docker, Keycloak also comes as a zip file that runs with Java 21.</div>
+<div class="ml-os"><div class="ml-os-h">Install Docker on your computer</div><details class="ml-os-mac" open><summary>macOS</summary><div class="ml-os-b"><ol><li>Download Docker Desktop for Mac from docker.com (pick Apple silicon or Intel).</li><li>Open the .dmg file and drag Docker to Applications.</li><li>Start Docker and wait until the whale icon says it is running.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">docker --version
+docker run hello-world</pre></div></div></details><details class="ml-os-win"><summary>Windows 10 and 11</summary><div class="ml-os-b"><ol><li>Download Docker Desktop for Windows from docker.com.</li><li>Run the installer and keep the WSL 2 option ticked.</li><li>Restart if asked, then start Docker Desktop.</li></ol><div class="pl pl-t"><div class="pl-h"><span>PowerShell</span><small>shell</small></div><pre class="pl-b">docker --version
+docker run hello-world</pre></div></div></details><details class="ml-os-linux"><summary>Linux (Ubuntu, Debian, Fedora)</summary><div class="ml-os-b"><ol><li>Install Docker Engine with your package manager, for example on Ubuntu or Debian follow Docker’s apt repository steps.</li><li>Add yourself to the docker group so you do not need sudo for every command, then log out and in.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">sudo apt install docker.io
+sudo usermod -aG docker $USER
+docker run hello-world</pre></div></div></details><details class="ml-os-chrome"><summary>ChromeOS (Chromebook)</summary><div class="ml-os-b"><ol><li>Open Settings, Advanced, Developers, and turn on the Linux development environment.</li><li>Open the Terminal app and install Docker Engine inside Linux as on Debian.</li></ol><div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">sudo apt install docker.io
+sudo usermod -aG docker $USER
+docker run hello-world</pre></div></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="keycloak" data-l="keycloak" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Start Keycloak and make a realm, a user and a client</h2>
+<div class="vt-talk" hidden>With Docker running, one command starts Keycloak in development mode, listening only on your own computer at port 8080. The two environment variables create the first admin account. Development mode is for learning only, because it turns off some protections that production needs. Then you open the admin console in your browser and make three things. A realm is a separate world of users and apps, like one school inside a big town. A user is a person who can sign in. A client is an app that asks Keycloak to sign people in.</div>
+<div class="pl pl-t"><div class="pl-h"><span>Start Keycloak 26.8.2 (macOS, Linux or WSL)</span><small>shell</small></div><pre class="pl-b">docker run -p 127.0.0.1:8080:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:26.8.2 start-dev</pre></div>
+<div class="cvz" data-viz="ztlab"></div>
+<div class="ga-setup"><b>Set it up: your first realm, user and client</b><ol><li><b>Admin console</b> open http://localhost:8080/admin and sign in as admin with password admin.</li><li><b>Realm</b> open Manage realms, choose Create realm, and name it myrealm.</li><li><b>User</b> in myrealm, open Users, add myuser with a first and last name. On the Credentials tab set a password and switch Temporary off.</li><li><b>Client</b> open Clients, create an OpenID Connect client with Client ID myclient, keep Standard flow on, set Valid redirect URIs to https://www.keycloak.org/app/* and Web origins to https://www.keycloak.org.</li><li><b>Test</b> open https://www.keycloak.org/app/, keep the default settings (URL http://localhost:8080, realm myrealm, client myclient), save, and sign in as myuser.</li><li><b>Account</b> visit http://localhost:8080/realms/myrealm/account to see the page where a user manages their own sign in methods.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>The test app page runs in your browser and talks to the Keycloak on your own computer. Your lab user and password never leave your machine.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="watch" data-l="watch" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Watch a login with developer tools</h2>
+<div class="vt-talk" hidden>Now watch the login. Open the developer tools in your browser, usually with F12, and pick the Network tab. Tick Preserve log so pages that redirect do not wipe the list. Sign out and sign in again on the test app. You will see a request to the authorization endpoint, a redirect back with a code in the address, and a request to the token endpoint that returns the tokens. Every identity provider also publishes a discovery document that lists its addresses and features, at a fixed path ending in .well-known/openid-configuration. Open http://localhost:8080/realms/myrealm/.well-known/openid-configuration to read yours.</div>
+<div class="cv-code" data-k="discovery"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-lab/discovery.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 discovery.py</code>.</span></div>
+<div class="ga-lab"><b>Hands on lab: watch the code flow</b><div><ol><li>In the Network tab, find the request to <code>/protocol/openid-connect/auth</code>. Look for <code>response_type=code</code>, <code>code_challenge</code> and <code>code_challenge_method=S256</code>.</li><li>Find the redirect back to the app with <code>?code=</code> and <code>state=</code> in the address.</li><li>Find the POST to <code>/protocol/openid-connect/token</code> and open its response: <code>access_token</code>, <code>id_token</code>, <code>refresh_token</code> and <code>expires_in</code>.</li><li>Do not paste real tokens from work into websites that decode tokens. Decode lab tokens with the code in the JWT chapter instead.</li></ol></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Other free tools for the lab</h2>
+<div class="vt-talk" hidden>A few more free tools make the lab complete. Python 3 and Node.js run the examples of every chapter. curl lets you call token endpoints from a terminal. OpenSSL makes keys and certificates. Later chapters add the cloud command line tools for AWS, Azure and Google Cloud, which have free tiers, and a small passkey test page. You can also use the Code Playground next to each lesson to run JavaScript, TypeScript and Python without installing anything.</div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>Keycloak</td><td>Open source identity provider with OIDC, OAuth 2.0 and SAML</td><td>Your main lab IdP</td></tr><tr><td>Python 3.12 or newer</td><td>Runs the Python examples</td><td>Every chapter</td></tr><tr><td>Node.js 22 or newer</td><td>Runs the JavaScript and TypeScript examples</td><td>Every chapter</td></tr><tr><td>curl</td><td>Sends HTTP requests from a terminal</td><td>Token and discovery calls</td></tr><tr><td>OpenSSL</td><td>Keys, certificates, hashes</td><td>Signing and TLS labs</td></tr><tr><td>Browser developer tools</td><td>Watch redirects, cookies and tokens</td><td>Every login lab</td></tr><tr><td>AWS, Azure and Google Cloud CLIs</td><td>Manage cloud identity</td><td>Cloud IAM section</td></tr></tbody></table></div>
+<div class="zt-poly" data-k="authurl"><div class="zt-ph"><b>Build an authorization request address</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">from urllib.parse import urlencode
+
+base = &quot;http://localhost:8080/realms/myrealm/protocol/openid-connect/auth&quot;
+params = {
+    &quot;client_id&quot;: &quot;myclient&quot;,
+    &quot;response_type&quot;: &quot;code&quot;,
+    &quot;redirect_uri&quot;: &quot;https://www.keycloak.org/app/&quot;,
+    &quot;scope&quot;: &quot;openid email&quot;,
+    &quot;state&quot;: &quot;af0ifjsldkj&quot;,
+    &quot;code_challenge&quot;: &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot;,
+    &quot;code_challenge_method&quot;: &quot;S256&quot;,
+}
+url = base + &quot;?&quot; + urlencode(params)
+print(url[:60] + &quot;...&quot;)
+print(&quot;parameters:&quot;, len(params))
+print(&quot;has PKCE:&quot;, &quot;code_challenge=&quot; in url)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">http://localhost:8080/realms/myrealm/protocol/openid-connect...
+parameters: 7
+has PKCE: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-lab/authurl.py" download>Download authurl.py</a><span>Run it with <code>python3 authurl.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const base = &quot;http://localhost:8080/realms/myrealm/protocol/openid-connect/auth&quot;;
+const params = new URLSearchParams({
+  client_id: &quot;myclient&quot;,
+  response_type: &quot;code&quot;,
+  redirect_uri: &quot;https://www.keycloak.org/app/&quot;,
+  scope: &quot;openid email&quot;,
+  state: &quot;af0ifjsldkj&quot;,
+  code_challenge: &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot;,
+  code_challenge_method: &quot;S256&quot;,
+});
+const url = base + &quot;?&quot; + params.toString();
+console.log(url.slice(0, 60) + &quot;...&quot;);
+console.log(&quot;parameters:&quot;, [...params.keys()].length);
+console.log(&quot;has PKCE:&quot;, url.includes(&quot;code_challenge=&quot;) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">http://localhost:8080/realms/myrealm/protocol/openid-connect...
+parameters: 7
+has PKCE: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-lab/authurl.js" download>Download authurl.js</a><span>Run it with <code>node authurl.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const base: string = &quot;http://localhost:8080/realms/myrealm/protocol/openid-connect/auth&quot;;
+const params = new URLSearchParams({
+  client_id: &quot;myclient&quot;,
+  response_type: &quot;code&quot;,
+  redirect_uri: &quot;https://www.keycloak.org/app/&quot;,
+  scope: &quot;openid email&quot;,
+  state: &quot;af0ifjsldkj&quot;,
+  code_challenge: &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot;,
+  code_challenge_method: &quot;S256&quot;,
+});
+const url: string = base + &quot;?&quot; + params.toString();
+console.log(url.slice(0, 60) + &quot;...&quot;);
+console.log(&quot;parameters:&quot;, [...params.keys()].length);
+console.log(&quot;has PKCE:&quot;, url.includes(&quot;code_challenge=&quot;) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">http://localhost:8080/realms/myrealm/protocol/openid-connect...
+parameters: 7
+has PKCE: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-lab/authurl.ts" download>Download authurl.ts</a><span>Run it with <code>node --experimental-strip-types authurl.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner gets Keycloak running and signs in. A student reads the discovery document and the network messages. A professional sets up realms, clients and policies like a real company, with production mode and TLS. An expert automates the whole lab with configuration as code and tests every login flow in a pipeline.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Start Keycloak, sign in as a test user.</p></div><div class="ld-p" data-ld="college" hidden><p>Realms, users, clients, redirect URIs, the discovery document and developer tools.</p></div><div class="ld-p" data-ld="masters" hidden><p>Production mode with TLS and a database, MFA and passkey policies, SAML and social sign in.</p></div><div class="ld-p" data-ld="research" hidden><p>Configuration as code, automated login tests, high availability and upgrades.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run Keycloak.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Watch a code flow.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run Keycloak like production.</div></div></div>
+<details class="deep"><summary>Going deeper: production mode</summary><div class="deep-b"><p>start-dev is only for learning. Production uses the start command, a real hostname, TLS certificates, an external database such as PostgreSQL, and secrets that are not admin and admin. The Keycloak server guides walk through each one.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Lab</b>: Docker plus Keycloak 26.8.2 in start-dev, only on 127.0.0.1:8080.</li><li><b>Three things</b>: a realm (myrealm), a user (myuser) and a client (myclient) with exact redirect URIs.</li><li><b>Watch</b>: developer tools Network tab with Preserve log: auth request, code redirect, token response.</li><li><b>Discovery</b>: .well-known/openid-configuration lists every endpoint and feature.</li><li><b>Safety</b>: test only systems you own, and never paste work tokens into websites.</li></ol><p class="rc-next"><b>Next:</b> Authentication and passkeys 1.1: passwords done right.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: read a discovery document and check a redirect URI.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-lab/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-lab/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-crypto.html" data-topic="zt-crypto"><small>Previous topic</small><b>Crypto for identity</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-lab", "topic": "zt-lab", "subject": "zero-trust", "title": "Your identity lab: Docker, Keycloak and developer tools", "codes": {"discovery": {"src": "# Read a discovery document: the IdP tells apps where everything is\nimport json\n\ndoc = json.loads(\"\"\"{\n  \"issuer\": \"http://localhost:8080/realms/myrealm\",\n  \"authorization_endpoint\": \"http://localhost:8080/realms/myrealm/protocol/openid-connect/auth\",\n  \"token_endpoint\": \"http://localhost:8080/realms/myrealm/protocol/openid-connect/token\",\n  \"jwks_uri\": \"http://localhost:8080/realms/myrealm/protocol/openid-connect/certs\",\n  \"userinfo_endpoint\": \"http://localhost:8080/realms/myrealm/protocol/openid-connect/userinfo\",\n  \"code_challenge_methods_supported\": [\"plain\", \"S256\"],\n  \"id_token_signing_alg_values_supported\": [\"RS256\", \"ES256\", \"PS256\", \"EdDSA\"]\n}\"\"\")\nfor key in [\"issuer\", \"authorization_endpoint\", \"token_endpoint\", \"jwks_uri\"]:\n    print(f\"{key:23} {doc[key].replace('http://localhost:8080', '')}\")\nprint(\"PKCE S256 supported:\", \"S256\" in doc[\"code_challenge_methods_supported\"])", "stdin": "", "out": "issuer                  /realms/myrealm\nauthorization_endpoint  /realms/myrealm/protocol/openid-connect/auth\ntoken_endpoint          /realms/myrealm/protocol/openid-connect/token\njwks_uri                /realms/myrealm/protocol/openid-connect/certs\nPKCE S256 supported: True"}}, "quiz": [{"lv": "e", "q": "Keycloak is", "o": ["A password manager", "An open source identity provider", "A firewall", "A browser"], "a": 1, "hint": "IdP.", "why": "It speaks OIDC, OAuth 2.0 and SAML."}, {"lv": "e", "q": "In Keycloak, a realm is", "o": ["A user", "A separate world of users and apps", "A password", "A server room"], "a": 1, "hint": "One school in a town.", "why": "Realms keep tenants apart."}, {"lv": "e", "q": "A client in Keycloak is", "o": ["A customer", "An app that asks Keycloak to sign people in", "A token", "A device"], "a": 1, "hint": "An app.", "why": "Each client has its own redirect URIs."}, {"lv": "m", "q": "Why does the docker command use 127.0.0.1:8080?", "o": ["It is faster", "So only your own computer can reach the lab Keycloak", "It is required", "For TLS"], "a": 1, "hint": "Local only.", "why": "Never expose start-dev to a network."}, {"lv": "m", "q": "Where does an IdP list its endpoints?", "o": ["In a PDF", "At /.well-known/openid-configuration", "In the token", "In cookies"], "a": 1, "hint": "Discovery.", "why": "OpenID Connect Discovery 1.0."}, {"lv": "m", "q": "Why tick Preserve log in the Network tab?", "o": ["To save money", "So redirects do not clear the list of requests", "To hide tokens", "It is faster"], "a": 1, "hint": "Redirects.", "why": "Logins jump between pages."}, {"lv": "m", "q": "Should you paste a token from work into a public decoding website?", "o": ["Yes", "No, a live token can be used by whoever receives it", "Only on Fridays", "Only ID tokens"], "a": 1, "hint": "Bearer tokens.", "why": "Decode lab tokens locally."}, {"lv": "h", "q": "Why is start-dev not for production?", "o": ["It is slow", "It relaxes protections such as TLS and uses a built in database", "It has no admin", "It needs Windows"], "a": 1, "hint": "Development only.", "why": "Production uses start with TLS and PostgreSQL."}, {"lv": "h", "q": "What does code_challenge_method=S256 in the auth request tell you?", "o": ["The app uses PKCE with SHA-256", "The token is 256 bytes", "The user has MFA", "It is SAML"], "a": 0, "hint": "PKCE.", "why": "The OAuth section explains it fully."}, {"lv": "h", "q": "Which Java version does the Keycloak 26 zip download need?", "o": ["Java 8", "OpenJDK 21", "Java 11", "No Java"], "a": 1, "hint": "Modern Java.", "why": "The container already includes it."}, {"lv": "x", "q": "Interview: a teammate wants to test MFA rules on the company IdP during work hours. What do you suggest?", "o": ["Go ahead", "Build the same rules in a lab IdP such as Keycloak first, test them, then roll out through change control with the IdP owners and a written plan, because experiments on production can lock people out", "Disable MFA first", "Test at night without telling anyone"], "a": 1, "hint": "Lab first.", "why": "Change control protects everyone."}], "calc": [{"lv": "e", "q": "A lab has 1 realm, 3 users and 2 clients. How many objects in total?", "ans": "6", "hint": "Add.", "steps": ["1 + 3 + 2.", "Count them.", "<span class=\"eq\">6 objects<\/span>"]}, {"lv": "e", "q": "Keycloak listens on port 8080 and an app on 3000. What is the difference?", "ans": "5080", "hint": "Subtract.", "steps": ["8080.", "Minus 3000.", "<span class=\"eq\">5080<\/span>"]}, {"lv": "m", "q": "The auth request in the lesson has 7 parameters. If you add nonce and prompt, how many?", "ans": "9", "hint": "Add 2.", "steps": ["7 parameters.", "+ 2.", "<span class=\"eq\">9 parameters<\/span>"]}, {"lv": "m", "q": "A PKCE challenge is 43 base64url characters. Each holds 6 bits. How many bits does it carry?", "ans": "258", "hint": "Characters times 6.", "steps": ["43 &times; 6.", "= 258.", "<span class=\"eq\">258 bits, which covers the 256 bit SHA-256 hash<\/span>"]}, {"lv": "h", "q": "An access token lives 300 seconds. How many fresh tokens does an app need in an 8 hour shift?", "ans": "96", "hint": "Shift seconds over lifetime.", "steps": ["8 hours = 28,800 seconds.", "28,800 / 300.", "<span class=\"eq\">96 tokens<\/span>"]}, {"lv": "h", "q": "A lab login makes 5 requests. You test 4 users with 3 clients each. How many requests?", "ans": "60", "hint": "Multiply.", "steps": ["4 &times; 3 = 12 logins.", "&times; 5 requests.", "<span class=\"eq\">60 requests<\/span>"]}], "assign": [{"id": "ends", "lv": "e", "title": "Read a discovery document", "task": "<p>Write <code>endpoints(doc)<\/code>. doc is a dict. Return a list of the keys that end with \"_endpoint\", sorted.<\/p>", "starter": "def endpoints(doc):\n    # your code here\n    pass\n", "tests": [{"call": "endpoints({\"issuer\": \"x\", \"token_endpoint\": \"t\", \"authorization_endpoint\": \"a\"})", "want": ["authorization_endpoint", "token_endpoint"]}, {"call": "endpoints({})", "want": []}], "solution": "def endpoints(doc):\n    return sorted(k for k in doc if k.endswith(\"_endpoint\"))\n", "hint": "Filter keys with endswith.", "why": "<p>Apps read the discovery document instead of hard coding addresses.<\/p>"}, {"id": "redirect", "lv": "m", "title": "Exact redirect URI matching", "task": "<p>Write <code>allowed(registered, asked)<\/code>. registered is a list of exact URIs. Return True only if asked is exactly equal to one of them. No prefix or wildcard matching.<\/p>", "starter": "def allowed(registered, asked):\n    # your code here\n    pass\n", "tests": [{"call": "allowed([\"https://app.example/cb\"], \"https://app.example/cb\")", "want": true}, {"call": "allowed([\"https://app.example/cb\"], \"https://app.example/cb/../evil\")", "want": false}, {"call": "allowed([\"https://app.example/cb\"], \"https://app.example.evil.test/cb\")", "want": false}, {"call": "allowed([], \"x\")", "want": false}], "solution": "def allowed(registered, asked):\n    return asked in registered\n", "hint": "Use exact membership in the list.", "why": "<p>OAuth 2.1 and RFC 9700 require exact matching, because loose matching has let codes leak to attackers.<\/p>"}], "must": [["Lab", "Docker plus Keycloak 26.8.2: docker run -p 127.0.0.1:8080:8080 with KC_BOOTSTRAP_ADMIN_USERNAME and KC_BOOTSTRAP_ADMIN_PASSWORD, then start-dev. Local only, learning only."], ["Realm, user, client", "A realm is a separate world. Users sign in. A client is an app with exact redirect URIs and web origins."], ["Watch it", "Developer tools, Network tab, Preserve log: authorization request with PKCE, redirect with code and state, token response."], ["Discovery", "/.well-known/openid-configuration lists issuer, authorization, token, userinfo and JWKS endpoints and supported features."], ["Safety", "Only test systems you own or have written permission for. Never paste real tokens into public websites."]], "summary": "<p>Your own Keycloak is the safest place to learn. Make a realm, a user and a client, then watch every login message.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"discovery": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.doc": "{'issuer': 'http://localhost:8080/realms/myrealm', 'authorization_endpoint': 'http://lo..."}}, {"l": 14, "ev": "line", "d": {"G.key": "'issuer'"}}, {"l": 13, "ev": "line", "o": "issuer                  /realms/myrealm\n"}, {"l": 14, "ev": "line", "d": {"G.key": "'authorization_endpoint'"}}, {"l": 13, "ev": "line", "o": "authorization_endpoint  /realms/myrealm/protocol/openid-connect/auth\n"}, {"l": 14, "ev": "line", "d": {"G.key": "'token_endpoint'"}}, {"l": 13, "ev": "line", "o": "token_endpoint          /realms/myrealm/protocol/openid-connect/token\n"}, {"l": 14, "ev": "line", "d": {"G.key": "'jwks_uri'"}}, {"l": 13, "ev": "line", "o": "jwks_uri                /realms/myrealm/protocol/openid-connect/certs\n"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "o": "PKCE S256 supported: True\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
