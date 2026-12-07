@@ -991,3 +991,113 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   OAuth 4.1  Consent phishing: what a consent policy changes
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const APPS = {
+    pdf: ['PDF Helper Pro', false, ['Mail.ReadWrite', 'Files.ReadWrite.All', 'offline_access'], true],
+    cal: ['Calendar Sync', true, ['Calendars.Read', 'User.Read'], false]
+  };
+  const POL = { any: 'Users may consent to any app', safe: 'Users may consent to verified, low risk apps only', admin: 'Only admins may consent' };
+  trace('ztconsent', {
+    title: 'Consent phishing: what a consent policy changes',
+    sub: 'Pick the app behind the link and the company’s consent policy. Step through what happens when a staff member clicks Accept.',
+    W: 640, H: 245,
+    params: [
+      { k: 'app', label: 'App behind the link', type: 'select', v: 'pdf', opts: [['pdf', 'PDF Helper Pro (malicious)'], ['cal', 'Calendar Sync (genuine)']] },
+      { k: 'pol', label: 'Consent policy', type: 'select', v: 'any', opts: Object.entries(POL) }
+    ],
+    tips: [
+      { t: 'Play the malicious app with an open policy. The mailbox is gone.', play: true },
+      { t: 'Switch to verified and low risk only.', set: { pol: 'safe' }, play: true },
+      { t: 'The genuine calendar app still works under that policy.', set: { app: 'cal', pol: 'safe' }, play: true }
+    ],
+    frames(p) {
+      const a = APPS[p.app] || APPS.pdf, pol = p.pol;
+      const userOk = pol === 'any' || (pol === 'safe' && a[1] && !a[3]);
+      const evil = p.app === 'pdf';
+      const out = userOk ? (evil ? 'bad' : 'ok') : (evil ? 'ok' : 'ask');
+      return [
+        { n: 0, a, pol, say: `A message says: “Your payslip is ready, open it with <b>${a[0]}</b>.” The link goes to the <b>real</b> company sign in page.` },
+        { n: 1, a, pol, say: 'The person signs in with their passkey. Everything is genuine so far, so MFA cannot help.' },
+        { n: 2, a, pol, say: `A consent screen lists what <b>${a[0]}</b> wants: <b>${a[2].join(', ')}</b>. Publisher ${a[1] ? 'verified' : 'not verified'}.` },
+        { n: 3, a, pol, st: userOk ? (evil ? 'bad' : 'ok') : 'ok', say: `Policy: <b>${POL[pol]}</b>. ` + (userOk ? 'The person can click Accept.' : 'The person can only send a request to an admin.') },
+        { n: 4, a, pol, st: userOk ? (evil ? 'bad' : 'ok') : 'ok', out, end: true, say: userOk ? (evil ? 'The app receives tokens and reads and changes mail and files, even after the password changes, until someone revokes the grant.' : 'The calendar app gets read access to calendars, which is all it needs.') : (evil ? 'An admin sees an unverified app asking for mail write access and refuses. Security is alerted.' : 'An admin reviews the request and approves it. A short wait, but safe.') }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      pill(z, 16, 12, f.a[0] + (f.a[1] ? '  verified' : '  unverified'), f.a[1] ? c.green : c.red);
+      if (f.n >= 2) {
+        MLZ.box(z, 16, 44, 300, 120, '', { fill: c.surf, stroke: c.line, r: 10 });
+        MLZ.D.text(z.g, f.a[0] + ' wants to:', 28, 64, { s: 12.5, b: true, c: c.ink });
+        f.a[2].forEach((s, i) => MLZ.D.text(z.g, '• ' + s, 32, 88 + i * 20, { s: 12, c: f.a[3] && i < 2 ? c.red : c.ink2, b: f.a[3] && i < 2 }));
+      }
+      if (f.n >= 3) gate(z, 330, 44, 294, 120, 'Consent policy', POL[f.pol], f.st);
+      if (f.end) banner(z, 190, f.out === 'bad' ? 'Mailbox taken over by an app' : f.out === 'ok' ? (f.a[3] ? 'Blocked by policy' : 'Low risk app allowed') : 'Waiting for admin approval', f.out !== 'bad');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   OAuth 4.2  An SP initiated SAML sign in, and three ways an assertion can be wrong
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, gate } = ZTZ;
+  const { banner } = CYP;
+  const AT = {
+    none: ['Nothing, a normal sign in', ''],
+    edit: ['Someone edits the NameID on the way', 'The NameID is changed from ana to admin after signing.'],
+    wrap: ['An extra unsigned assertion is slipped in', 'A second, unsigned assertion for admin is added next to the signed one for ana.'],
+    golden: ['Assertion forged with a stolen IdP key', 'An attacker who stole the IdP signing key writes a fresh assertion for admin.']
+  };
+  trace('ztsaml', {
+    title: 'An SP initiated SAML sign in',
+    sub: 'Choose what goes wrong, and whether the service uses a hardened SAML library. Step through the sign in.',
+    W: 640, H: 290,
+    params: [
+      { k: 'at', label: 'What goes wrong', type: 'select', v: 'none', opts: Object.entries(AT).map(([k, v]) => [k, v[0]]) },
+      { k: 'lib', label: 'SAML library at the service', type: 'select', v: 'good', opts: [['good', 'Hardened and patched'], ['naive', 'Naive: checks one element, reads another']] }
+    ],
+    tips: [
+      { t: 'Play a normal sign in.', play: true },
+      { t: 'Slip in an extra assertion against a naive library.', set: { at: 'wrap', lib: 'naive' }, play: true },
+      { t: 'Same trick against a hardened library.', set: { at: 'wrap', lib: 'good' }, play: true },
+      { t: 'Golden SAML: every library is fooled, so the defence is protecting the key and comparing logs.', set: { at: 'golden', lib: 'good' }, play: true }
+    ],
+    frames(p) {
+      const at = p.at in AT ? p.at : 'none', good = p.lib === 'good';
+      const pass = at === 'none' || at === 'golden' || (at === 'wrap' && !good);
+      const fr = [
+        { n: 0, at, say: 'Ana opens grades.example. It sends her browser to the school IdP with an <b>AuthnRequest</b>.' },
+        { n: 1, at, say: 'Ana signs in at the IdP with her passkey.' },
+        { n: 2, at, say: 'The IdP builds an assertion: NameID ana, Audience grades.example, valid for 5 minutes, and signs it with its private key.' },
+        { n: 3, at, say: at === 'none' ? 'The browser posts the assertion to the grades ACS address.' : `The browser posts it on. <b>${AT[at][1]}</b>` }
+      ];
+      let why;
+      if (at === 'none') why = 'Signature verifies, issuer, audience and time are right. Ana is signed in.';
+      else if (at === 'edit') why = 'The signature no longer matches the changed content. Rejected by any correct library.';
+      else if (at === 'wrap') why = good ? 'The hardened library reads only the element whose signature it verified, and rejects documents with extra assertions.' : 'The naive library verifies the signed assertion for ana but the app reads the unsigned one. <b>The attacker is signed in as admin.</b>';
+      else why = 'The signature is valid because the real key made it. <b>Every SP is fooled.</b> Only key protection and comparing IdP logs with SP sign ins can catch this.';
+      fr.push({ n: 4, at, pass, end: true, golden: at === 'golden', say: why });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 70, 60, 'Ana’s browser', 'user', true);
+      actor(z, 320, 60, 'School IdP', 'idp', true);
+      actor(z, 570, 60, 'grades.example', 'server', true);
+      if (f.n >= 0) msg(z, 540, 100, 128, 'AuthnRequest (redirect)', c.ink2);
+      if (f.n >= 1) msg(z, 100, 290, 160, 'sign in with passkey', c.accent);
+      if (f.n >= 2) MLZ.box(z, 230, 176, 180, 26, 'signed assertion: ana', { mono: true, s: 11, fill: CYP.tint(z, 'green') });
+      if (f.n >= 3) msg(z, 100, 540, 226, f.at === 'none' ? 'POST assertion to ACS' : f.at === 'golden' ? 'forged assertion: admin' : 'altered assertion', f.at === 'none' ? c.accent : c.red, f.at !== 'none');
+      if (f.end) banner(z, 254, f.at === 'none' ? 'Signed in as Ana' : f.pass ? 'Attacker signed in as admin' : 'Assertion rejected', f.at === 'none' || !f.pass);
+    }
+  });
+})();

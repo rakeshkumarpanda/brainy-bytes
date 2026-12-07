@@ -17035,6 +17035,41 @@ function ztOauthModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-o4", title: "Securing federation", emoji: "4", step: 4, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "Keeping OAuth deployments safe, and the older SAML standard.", topics: [
+      { id: "zt-oauthsec", title: "Securing OAuth: consent phishing, app governance and server hardening", emoji: "4.1", page: "content/zero-trust/zt-oauthsec.html",
+        summary: "Consent phishing, app governance, OAuth hardening and agents.",
+        keywords: ["consent phishing", "app governance", "Midnight Blizzard", "hardening", "MCP"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "consent", title: "Consent phishing: the app that asks politely", emoji: "", group: "Lesson", keywords: ["consent phishing", "illicit consent grant", "OAuth app", "admin consent workflow", "publisher verification", "app governance"] },
+        { id: "midnight", title: "Midnight Blizzard and the forgotten test app", emoji: "", group: "Lesson", keywords: ["Midnight Blizzard", "APT29", "full_access_as_app", "test tenant", "service principal", "application permissions", "password spray"] },
+        { id: "server", title: "Hardening the authorization server and APIs", emoji: "", group: "Lesson", keywords: ["authorization server hardening", "RFC 8414", "RFC 9728", "metadata", "configuration audit", "PKCE required", "disable implicit"] },
+        { id: "agents", title: "OAuth for AI tools and agents", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "AI agents", "OAuth 2.1", "RFC 9728", "RFC 8707", "token passthrough", "Client ID Metadata Documents"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-saml", title: "SAML 2.0: assertions, the checks, XML pitfalls and Golden SAML", emoji: "4.2", page: "content/zero-trust/zt-saml.html",
+        summary: "SAML flow, SP checks, XML signature bugs and Golden SAML.",
+        keywords: ["SAML", "assertion", "XML signature", "Golden SAML", "SSO"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What SAML is and why it is still everywhere", emoji: "", group: "Lesson", keywords: ["SAML", "SAML 2.0", "OASIS", "identity provider", "IdP", "service provider", "SP", "assertion", "enterprise SSO"] },
+        { id: "flow", title: "An SP initiated SAML sign in", emoji: "", group: "Lesson", keywords: ["AuthnRequest", "SP initiated", "IdP initiated", "Assertion Consumer Service", "ACS", "Audience", "NotOnOrAfter", "InResponseTo", "Recipient"] },
+        { id: "xml", title: "Why SAML bugs keep happening: XML signatures", emoji: "", group: "Lesson", keywords: ["XML signature", "signature wrapping", "XSW", "ruby-saml", "CVE-2025-25291", "CVE-2025-25292", "parser differential", "canonicalization"] },
+        { id: "golden", title: "Golden SAML: when the signing key is stolen", emoji: "", group: "Lesson", keywords: ["Golden SAML", "token signing certificate", "AD FS", "SolarWinds", "tier zero", "forged assertion", "federation", "SCIM"] },
+        { id: "plan", title: "Living with SAML in a zero trust plan", emoji: "", group: "Lesson", keywords: ["SAML hardening", "conditional access", "assertion lifetime", "encrypted assertions", "migration to OIDC", "SCIM deprovisioning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
