@@ -353,3 +353,214 @@ const RGZ = (() => {
     }
   });
 })();
+
+/* ---------- shared 2D point sets for the Inside vector search animations ---------- */
+const RGP = (() => {
+  /* n points in a few loose groups, the same every time for one seed */
+  function cloud(n, seed, groups = 4) {
+    const r = MLZ.rng(seed), cs = [];
+    for (let i = 0; i < groups; i++) cs.push([1.5 + r() * 7, 1.5 + r() * 7]);
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const c = cs[i % groups], a = r() * Math.PI * 2, d = Math.sqrt(r()) * 2.2;
+      pts.push([Math.min(9.7, Math.max(0.3, c[0] + Math.cos(a) * d)), Math.min(9.7, Math.max(0.3, c[1] + Math.sin(a) * d))]);
+    }
+    return pts;
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function exact(pts, q, k) { return pts.map((p, i) => [dist(p, q), i]).sort((a, b) => a[0] - b[0]).slice(0, k).map(x => x[1]); }
+  /* plain k-means with fixed start points, a few rounds */
+  function kmeans(pts, k, rounds = 8) {
+    let cen = pts.slice(0, k).map(p => p.slice());
+    let lab = [];
+    for (let r = 0; r < rounds; r++) {
+      lab = pts.map(p => cen.map((c, j) => [dist(p, c), j]).sort((a, b) => a[0] - b[0])[0][1]);
+      cen = cen.map((c, j) => { const m = pts.filter((_, i) => lab[i] === j); return m.length ? [m.reduce((s, p) => s + p[0], 0) / m.length, m.reduce((s, p) => s + p[1], 0) / m.length] : c; });
+    }
+    return { cen, lab };
+  }
+  function query(s) {
+    const v = MLZ.nums(s);
+    if (v.length !== 2 || v.some(x => x < 0 || x > 10)) throw new Error('Type the query as two numbers between 0 and 10, for example 4 6.');
+    return v;
+  }
+  /* draw the 0..10 square used by every point animation. Returns { X, Y } */
+  function field(z, x0, y0, s) {
+    MLZ.rr(z.g, x0, y0, s, s, 8, { fill: z.col.surf, stroke: z.col.line, w: 1 });
+    return { X: v => x0 + 8 + v / 10 * (s - 16), Y: v => y0 + s - 8 - v / 10 * (s - 16) };
+  }
+  return { cloud, dist, exact, kmeans, query, field };
+})();
+
+/* =====================================================================================================
+   Inside vector search 1.1  Exact k nearest neighbours: measure every point, keep the best k
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = [[1, 2], [4, 4.5], [5.5, 5.8], [9, 1], [4.6, 6.6], [2, 8], [6.4, 3.8], [8, 8.5], [3, 3], [7.5, 6], [1.5, 5.5], [6, 1.5], [3.5, 9], [8.8, 3.5]];
+  trace('rgknn', {
+    title: 'Exact search: compare the question with every stored vector',
+    sub: 'The red cross is the question. The trace visits every stored point, measures its distance and keeps a short list of the best k so far, exactly like a flat index. Move the question or change k.',
+    W: 660, H: 400,
+    params: [{ k: 'q', label: 'Question point (x y, 0 to 10)', type: 'text', v: '5 5' }, { k: 'k', label: 'k, how many neighbours to keep', min: 1, max: 5, v: 3 }],
+    tips: [{ t: 'Play it: every point is measured once.', play: true }, { t: 'Move the question to a corner.', set: { q: '1 9' }, play: true }, { t: 'Keep only the single nearest.', set: { k: 1 }, play: true }],
+    frames(p) {
+      const q = RGP.query(p.q), best = [], fr = [];
+      fr.push({ q, cur: -1, best: [], say: `The question sits at (${q[0]}, ${q[1]}). There are ${PTS.length} stored points and we want the ${p.k} nearest.` });
+      PTS.forEach((pt, i) => {
+        const d = RGP.dist(pt, q);
+        best.push([d, i]); best.sort((a, b) => a[0] - b[0]);
+        const kept = best.length > p.k ? best.pop() : null;
+        const inNow = best.some(b => b[1] === i);
+        fr.push({ q, cur: i, best: best.map(b => b.slice()), say: `Point ${i + 1}: distance ${MLZ.f2(d)}. ${inNow ? 'It joins the best ' + p.k + ' list' + (kept ? ', pushing out point ' + (kept[1] + 1) : '') + '.' : 'Not close enough, skip it.'}` });
+      });
+      fr.push({ q, cur: -1, best: best.map(b => b.slice()), end: true, say: `Done after ${PTS.length} distance calculations: the nearest ${p.k} are points ${best.map(b => b[1] + 1).join(', ')}. With a million points that would be a million calculations for every question.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, F = RGP.field(z, 16, 16, 340);
+      PTS.forEach((pt, i) => {
+        const inB = f.best.some(b => b[1] === i), seen = f.end || i <= f.cur;
+        if (i === f.cur) D.line(g, F.X(pt[0]), F.Y(pt[1]), F.X(f.q[0]), F.Y(f.q[1]), c.cv, 1.5, [4, 3]);
+        D.circle(g, F.X(pt[0]), F.Y(pt[1]), inB ? 9 : 7, { fill: inB ? c.green : seen ? c.ink2 : c.surf, stroke: c.ink, w: i === f.cur ? 2.5 : 1 });
+        D.text(g, String(i + 1), F.X(pt[0]), F.Y(pt[1]) - 12, { a: 'center', s: 10.5, b: true, c: c.ink2 });
+      });
+      const qx = F.X(f.q[0]), qy = F.Y(f.q[1]);
+      D.line(g, qx - 8, qy - 8, qx + 8, qy + 8, c.red, 3); D.line(g, qx - 8, qy + 8, qx + 8, qy - 8, c.red, 3);
+      D.text(g, 'Best k so far', 380, 36, { s: 13, b: true, c: c.ink });
+      f.best.forEach((b, j) => MLZ.box(z, 380, 48 + j * 36, 250, 30, `${j + 1}. point ${b[1] + 1}   distance ${MLZ.f2(b[0])}`, { fill: CYP.tint(z, 'green', 0.2), s: 12, mono: true }));
+      D.text(g, `Distances computed: ${f.end ? PTS.length : f.cur + 1} of ${PTS.length}`, 380, 250, { s: 12, c: c.ink2 });
+      if (f.end) CYP.banner(z, z.H - 42, '100% correct, but the work grows with every stored vector', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Inside vector search 1.2  IVF: cluster first, then search only the nprobe nearest clusters
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = RGP.cloud(48, 5, 5);
+  trace('rgivf', {
+    title: 'IVF: search only the nearest clusters',
+    sub: 'Ahead of time, k-means splits the points into lists, one per centroid. At question time the trace finds the nprobe nearest centroids, scans only their lists and compares the result with exact search. Raise nprobe and watch recall and work grow together.',
+    W: 660, H: 420,
+    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '5.2 4.6' }, { k: 'nlist', label: 'nlist, number of clusters', min: 2, max: 8, v: 6 },
+      { k: 'nprobe', label: 'nprobe, clusters to search', min: 1, max: 8, v: 1 }, { k: 'k', label: 'k', min: 1, max: 6, v: 5 }],
+    tips: [{ t: 'nprobe 1: fast, but some true neighbours may be missed.', play: true }, { t: 'nprobe 2 usually finds them.', set: { nprobe: 2 }, play: true }, { t: 'nprobe = nlist is exact search again.', set: { nprobe: 6 }, play: true }],
+    frames(p) {
+      const q = RGP.query(p.q), { cen, lab } = RGP.kmeans(PTS, p.nlist), np = Math.min(p.nprobe, p.nlist);
+      const order = cen.map((cc, j) => [RGP.dist(cc, q), j]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const probe = order.slice(0, np), truth = RGP.exact(PTS, q, p.k);
+      const fr = [{ cen, lab, q, probe: [], say: `Training: k-means grouped the ${PTS.length} points into ${p.nlist} lists. Each colour is one list with its centroid (a diamond).` }];
+      fr.push({ cen, lab, q, probe: [], rank: order, say: `Question at (${q[0]}, ${q[1]}). First compare it with the ${p.nlist} centroids only, not with every point.` });
+      const scanned = [];
+      probe.forEach((j, n) => {
+        PTS.forEach((_, i) => { if (lab[i] === j) scanned.push(i); });
+        fr.push({ cen, lab, q, probe: probe.slice(0, n + 1), rank: order, say: `Probe list ${n + 1} of ${np}: scan its ${lab.filter(l => l === j).length} points. Scanned so far: ${scanned.length} of ${PTS.length}.` });
+      });
+      const found = scanned.map(i => [RGP.dist(PTS[i], q), i]).sort((a, b) => a[0] - b[0]).slice(0, p.k).map(x => x[1]);
+      const hit = found.filter(i => truth.includes(i)).length;
+      fr.push({ cen, lab, q, probe, rank: order, found, truth, end: true, recall: hit / p.k, n: scanned.length, say: `IVF returned ${found.length} points after ${scanned.length} distance checks (plus ${p.nlist} centroid checks). ${hit} of the true ${p.k} nearest are among them, so recall@${p.k} = <b>${MLZ.f2(hit / p.k * 100, 0)}%</b>.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, F = RGP.field(z, 16, 16, 340);
+      PTS.forEach((pt, i) => {
+        const on = f.probe.includes(f.lab[i]), col = MLZ.klass(z, f.lab[i]);
+        const tr = f.end && f.truth.includes(i), fo = f.end && f.found.includes(i);
+        D.circle(g, F.X(pt[0]), F.Y(pt[1]), fo ? 7 : 5, { fill: on || !f.probe.length ? col : CYP.tint(z, 'blue', 0.08), stroke: tr ? c.ink : 'transparent', w: tr ? 2.5 : 0 });
+      });
+      f.cen.forEach((cc, j) => {
+        const x = F.X(cc[0]), y = F.Y(cc[1]), on = f.probe.includes(j);
+        g.save(); g.translate(x, y); g.rotate(Math.PI / 4);
+        MLZ.rr(g, -7, -7, 14, 14, 2, { fill: MLZ.klass(z, j), stroke: c.ink, w: on ? 3 : 1.2 }); g.restore();
+      });
+      const qx = F.X(f.q[0]), qy = F.Y(f.q[1]);
+      D.line(g, qx - 8, qy - 8, qx + 8, qy + 8, c.red, 3); D.line(g, qx - 8, qy + 8, qx + 8, qy - 8, c.red, 3);
+      D.text(g, 'Centroids by distance', 380, 36, { s: 13, b: true, c: c.ink });
+      (f.rank || []).forEach((j, n) => MLZ.box(z, 380 + (n % 4) * 64, 48 + Math.floor(n / 4) * 34, 58, 28, 'list ' + (j + 1), { fill: f.probe.includes(j) ? MLZ.klass(z, j) : c.surf, c: f.probe.includes(j) ? '#fff' : c.ink, s: 11.5, b: true }));
+      if (f.end) {
+        ASZ.panel(z, 380, 130, 260, 110, `recall@${z.p.k} = ${MLZ.f2(f.recall * 100, 0)}%`, `Scanned ${f.n} of ${PTS.length} points. A black ring marks a true nearest neighbour, a big dot a returned one.`, f.recall === 1 ? 'green' : 'orange');
+        CYP.banner(z, z.H - 42, f.recall === 1 ? 'Found every true neighbour with less work' : 'Faster, but some neighbours were missed: raise nprobe', f.recall === 1);
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Inside vector search 1.3  HNSW: greedy hops on the top layer, then down, then a wider search at the bottom
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = RGP.cloud(36, 21, 6);
+  const r = MLZ.rng(4);
+  const LV = PTS.map((_, i) => i === 7 ? 2 : (r() < 0.12 ? 2 : r() < 0.3 ? 1 : 0));
+  function graph(M) {
+    const nb = [0, 1, 2].map(() => ({}));
+    for (let l = 0; l <= 2; l++) {
+      const ids = PTS.map((_, i) => i).filter(i => LV[i] >= l);
+      ids.forEach(i => { nb[l][i] = ids.filter(j => j !== i).map(j => [RGP.dist(PTS[i], PTS[j]), j]).sort((a, b) => a[0] - b[0]).slice(0, l === 0 ? M : Math.max(2, M - 1)).map(x => x[1]); });
+      ids.forEach(i => nb[l][i].forEach(j => { if (!nb[l][j].includes(i)) nb[l][j].push(i); }));
+    }
+    return nb;
+  }
+  trace('rghnsw', {
+    title: 'HNSW: hop through a layered graph to the nearest points',
+    sub: 'Every point lives on the bottom layer, and a few also live on the layers above. The search starts at the entry point on the top layer, hops to whichever neighbour is closer to the question, drops a layer when no neighbour is closer, and at the bottom keeps a list of ef candidates.',
+    W: 660, H: 430,
+    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '8 2' }, { k: 'M', label: 'M, links per point', min: 2, max: 5, v: 3 }, { k: 'ef', label: 'ef, candidate list size at the bottom', min: 1, max: 8, v: 4 }],
+    tips: [{ t: 'Play it and follow the red path down the layers.', play: true }, { t: 'ef 1 is pure greedy and can stop early.', set: { ef: 1 }, play: true }, { t: 'More links per point give more routes.', set: { M: 5 }, play: true }],
+    frames(p) {
+      const q = RGP.query(p.q), nb = graph(p.M), d = i => RGP.dist(PTS[i], q);
+      let cur = 7, path = [[2, cur]], visits = 1;
+      const fr = [{ l: 2, path: path.slice(), nb, say: `Start at the entry point (point ${cur + 1}) on the top layer, distance ${MLZ.f2(d(cur))}.` }];
+      for (let l = 2; l >= 1; l--) {
+        let moved = true;
+        while (moved) {
+          moved = false;
+          const best = nb[l][cur].slice().sort((a, b) => d(a) - d(b))[0];
+          visits += nb[l][cur].length;
+          if (best !== undefined && d(best) < d(cur)) { cur = best; path.push([l, cur]); moved = true; fr.push({ l, path: path.slice(), nb, say: `Layer ${l}: neighbour ${cur + 1} is closer (${MLZ.f2(d(cur))}). Hop there.` }); }
+        }
+        path.push([l - 1, cur]);
+        fr.push({ l: l - 1, path: path.slice(), nb, say: `No neighbour on layer ${l} is closer. Go down to layer ${l - 1} at the same point.` });
+      }
+      let cand = [cur], seen = new Set([cur]), res = [cur], open = true;
+      while (open) {
+        open = false;
+        const c0 = cand.sort((a, b) => d(a) - d(b)).shift();
+        if (c0 === undefined) break;
+        const worst = res.length >= p.ef ? d(res[res.length - 1]) : Infinity;
+        if (d(c0) > worst) break;
+        nb[0][c0].forEach(j => { if (seen.has(j)) return; seen.add(j); visits++; if (res.length < p.ef || d(j) < d(res[res.length - 1])) { cand.push(j); res.push(j); res.sort((a, b) => d(a) - d(b)); if (res.length > p.ef) res.pop(); open = true; } });
+        if (cand.length) open = true;
+        fr.push({ l: 0, path: path.slice(), nb, res: res.slice(), say: `Bottom layer: expand point ${c0 + 1}. The best ${p.ef} so far: ${res.map(i => i + 1).join(', ')}.` });
+        if (fr.length > 40) break;
+      }
+      const truth = RGP.exact(PTS, q, 1)[0];
+      fr.push({ l: 0, path: path.slice(), nb, res: res.slice(), end: true, ok: res[0] === truth, say: `Answer: point ${res[0] + 1}. ${res[0] === truth ? 'It is the true nearest point' : 'The true nearest is point ' + (truth + 1) + ', so this search missed it'}, after about ${visits} distance checks instead of ${PTS.length}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, q = RGP.query(z.p.q);
+      [2, 1, 0].forEach((l, k) => {
+        const x0 = 16 + k * 214, y0 = 30, s = 200, F = RGP.field(z, x0, y0, s);
+        D.text(g, `Layer ${l}${l === 2 ? ' (top)' : l === 0 ? ' (all points)' : ''}`, x0 + s / 2, 22, { a: 'center', s: 12.5, b: true, c: f.l === l ? c.cv : c.ink });
+        const ids = PTS.map((_, i) => i).filter(i => LV[i] >= l);
+        ids.forEach(i => f.nb[l][i].forEach(j => { if (j > i) D.line(g, F.X(PTS[i][0]), F.Y(PTS[i][1]), F.X(PTS[j][0]), F.Y(PTS[j][1]), c.line, 0.8); }));
+        const hops = f.path.filter(h => h[0] === l).map(h => h[1]);
+        for (let h = 1; h < hops.length; h++) D.arrow(g, F.X(PTS[hops[h - 1]][0]), F.Y(PTS[hops[h - 1]][1]), F.X(PTS[hops[h]][0]), F.Y(PTS[hops[h]][1]), c.red, 2.4);
+        ids.forEach(i => {
+          const inRes = l === 0 && f.res && f.res.includes(i), onPath = hops.includes(i);
+          D.circle(g, F.X(PTS[i][0]), F.Y(PTS[i][1]), inRes ? 5.5 : 4, { fill: inRes ? c.green : onPath ? c.red : c.ink2, stroke: inRes ? c.ink : undefined, w: 1 });
+        });
+        const qx = F.X(q[0]), qy = F.Y(q[1]);
+        D.line(g, qx - 6, qy - 6, qx + 6, qy + 6, c.red, 2.5); D.line(g, qx - 6, qy + 6, qx + 6, qy - 6, c.red, 2.5);
+      });
+      D.text(g, 'Points on higher layers are copies of bottom layer points with long links. Red arrows show the hops.', 16, 260, { s: 11.5, c: c.ink2 });
+      if (f.res) D.text(g, `ef list: ${f.res.map(i => i + 1).join(', ')}`, 16, 290, { s: 12.5, b: true, mono: true, c: c.ink });
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Found the nearest point with a fraction of the work' : 'Missed it: raise ef or M for better recall', f.ok);
+    }
+  });
+})();
