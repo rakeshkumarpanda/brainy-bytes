@@ -463,3 +463,73 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Authentication 2.1  A WebAuthn sign in, step by step, on the real site or a look alike
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, pill } = ZTZ;
+  const { banner } = CYP;
+  trace('ztwebauthn', {
+    title: 'A WebAuthn sign in, one message at a time',
+    sub: 'Choose which website the person opened and whether the key asks for a fingerprint or PIN. Then Step through the ceremony.',
+    W: 640, H: 330,
+    params: [
+      { k: 'site', label: 'Website opened', type: 'select', v: 'real', opts: [['real', 'login.example (real)'], ['fake', 'login-example.test (look alike)']] },
+      { k: 'uv', label: 'Fingerprint or PIN', type: 'select', v: 'yes', opts: [['yes', 'Required'], ['no', 'Not asked']] }
+    ],
+    tips: [
+      { t: 'Play the real site. Every check passes.', play: true },
+      { t: 'Open the look alike site. The key has nothing to sign.', set: { site: 'fake' }, play: true },
+      { t: 'Turn off the fingerprint. The server sees the UV flag is missing.', set: { site: 'real', uv: 'no' }, play: true }
+    ],
+    frames(p) {
+      const fake = p.site === 'fake', uv = p.uv === 'yes';
+      const dom = fake ? 'login-example.test' : 'login.example';
+      const f = [
+        { n: 0, dom, fake, uv, say: `The person opens <b>${dom}</b> and taps Sign in with a passkey.` },
+        { n: 1, dom, fake, uv, say: 'The server sends a fresh random <b>challenge</b>, used once, so an old answer cannot be replayed.' },
+        { n: 2, dom, fake, uv, say: `The browser writes <b>clientDataJSON</b> with the challenge and the origin it really sees: <b>https://${dom}</b>. The page cannot change this.` },
+        { n: 3, dom, fake, uv, say: `The browser asks the authenticator for a key that belongs to the relying party id <b>${dom}</b>.` }
+      ];
+      if (fake) {
+        f.push({ n: 4, dom, fake, uv, none: true, say: 'The authenticator only holds a key for <b>login.example</b>. For this look alike domain it has nothing, so nothing is signed.' });
+        f.push({ n: 5, dom, fake, uv, none: true, end: true, say: 'The fake site gets no signature and no password. There is nothing to replay on the real site. That is phishing resistance.' });
+        return f;
+      }
+      f.push({ n: 4, dom, fake, uv, say: uv ? 'The key is found. The authenticator asks for a fingerprint or PIN, sets the <b>UV</b> flag, and signs the data with the private key.' : 'The key is found. Nobody is asked for a fingerprint or PIN, so only the <b>UP</b> (user present) flag is set. Then it signs.' });
+      f.push({ n: 5, dom, fake, uv, say: 'The signature, authenticatorData and clientDataJSON go back to the server. The private key never leaves the device.' });
+      f.push({ n: 6, dom, fake, uv, say: 'The server checks four things: the challenge matches, the origin is its own, the rpId hash matches, and the signature verifies with the stored public key.' });
+      f.push({ n: 7, dom, fake, uv, end: true, ok: uv, say: uv ? 'All checks pass and UV is set. The person is signed in with a phishing resistant factor.' : 'The signature is valid, but the server asked for user verification and UV is missing, so it refuses. A sign in that needs MFA must check the UV flag.' });
+      return f;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const X = [70, 320, 570], Y = 60;
+      actor(z, X[0], Y, 'Authenticator', 'device', true);
+      actor(z, X[1], Y, 'Browser on ' + f.dom, 'app', true);
+      actor(z, X[2], Y, f.fake ? 'Look alike server' : 'Server of login.example', f.fake ? 'bad' : 'server', true);
+      const rows = [128, 156, 184, 212, 240];
+      if (f.n >= 1) msg(z, X[2], X[1], rows[0], 'challenge: 9f2c…', c.ink2);
+      if (f.n >= 2) MLZ.box(z, 176, rows[1] - 18, 288, 26, 'clientData: origin https://' + f.dom, { mono: true, s: 11, fill: f.fake ? CYP.tint(z, 'orange') : c.surf });
+      if (f.n >= 3) msg(z, X[1], X[0], rows[2], 'key for rpId ' + f.dom + '?', c.ink2);
+      if (f.n >= 4) {
+        if (f.none) msg(z, X[0], X[1], rows[3], 'no key for this site', c.red, true);
+        else {
+          msg(z, X[0], X[1], rows[3], 'signature', c.accent);
+          let x = 24;
+          x += pill(z, x, rows[3] + 6, 'UP', c.green) + 6;
+          pill(z, x, rows[3] + 6, f.uv ? 'UV' : 'no UV', f.uv ? c.green : c.orange);
+        }
+      }
+      if (f.n >= 5 && !f.fake) msg(z, X[1], X[2], rows[4], 'signature + authData + clientData', c.accent);
+      if (f.n >= 6 && !f.fake) {
+        const ch = ['challenge', 'origin', 'rpId hash', 'signature', 'UV flag'];
+        let x = 150;
+        ch.forEach((t, i) => { const ok = i < 4 || f.uv; x += pill(z, x, rows[4] + 14, (ok ? '✓ ' : '✗ ') + t, ok ? c.green : c.red) + 4; });
+      }
+      if (f.end) banner(z, 300, f.fake ? 'Nothing to steal on the fake site' : f.ok ? 'Signed in' : 'Refused: user verification missing', f.fake || f.ok);
+    }
+  });
+})();

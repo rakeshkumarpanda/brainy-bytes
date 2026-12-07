@@ -16855,6 +16855,25 @@ function ztAuthnModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-a2", title: "Phishing resistant sign in", emoji: "2", step: 2, part: "authn", level: "Authentication and passkeys", blurb: "WebAuthn and passkeys: sign in that fake sites cannot steal.", topics: [
+      { id: "zt-webauthn", title: "WebAuthn: the standard behind passkeys and security keys", emoji: "2.1", page: "content/zero-trust/zt-webauthn.html",
+        summary: "WebAuthn ceremonies, origin binding, authenticatorData and server checks.",
+        keywords: ["WebAuthn", "FIDO2", "origin binding", "authenticatorData", "challenge"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What WebAuthn is", emoji: "", group: "Lesson", keywords: ["WebAuthn", "FIDO2", "CTAP", "W3C", "Level 3", "public key credential", "authenticator", "security key"] },
+        { id: "ceremony", title: "The two ceremonies: registration and authentication", emoji: "", group: "Lesson", keywords: ["registration ceremony", "authentication ceremony", "navigator.credentials.create", "navigator.credentials.get", "challenge", "relying party ID", "rpId", "credential ID"] },
+        { id: "phish", title: "Why phishing fails against WebAuthn", emoji: "", group: "Lesson", keywords: ["phishing resistance", "origin binding", "clientDataJSON", "look alike domain", "relay attack", "adversary in the middle"] },
+        { id: "data", title: "Inside authenticatorData", emoji: "", group: "Lesson", keywords: ["authenticatorData", "rpIdHash", "flags", "user present", "user verified", "backup eligible", "backup state", "sign count", "clone detection"] },
+        { id: "build", title: "Adding WebAuthn to a website", emoji: "", group: "Lesson", keywords: ["SimpleWebAuthn", "py_webauthn", "server checks", "attestation", "user verification required", "multiple authenticators"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
