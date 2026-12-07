@@ -644,3 +644,51 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Authentication 3.2  A help desk reset call: does the check stop an impostor?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, gate } = ZTZ;
+  const { banner } = CYP;
+  const CHK = {
+    kba: ['Name, birthday, staff ID', 'Agent asks for date of birth and staff ID.', 'The impostor found them on LinkedIn and an old data leak, and answers instantly.', 'bad'],
+    sms: ['Code to the phone on file', 'Agent texts a code to the phone number on file.', 'The impostor says the phone was lost and asks to use a new number. If the agent agrees, the check is gone.', 'ask'],
+    call: ['Call back on HR number', 'Agent hangs up and calls the number in the HR system.', 'The real employee answers and says they never called. The reset stops.', 'ok'],
+    video: ['Video with ID and manager', 'Agent starts a video call, checks the ID card against HR records, and the manager approves in the ticket.', 'The impostor cannot show a matching face and ID, and the manager has never heard of the request.', 'ok']
+  };
+  trace('ztrecover', {
+    title: 'A help desk reset call',
+    sub: 'Pick who is calling and how the help desk checks them. Step through the call.',
+    W: 640, H: 270,
+    params: [
+      { k: 'who', label: 'Caller', type: 'select', v: 'bad', opts: [['bad', 'Impostor with LinkedIn details'], ['real', 'The real employee']] },
+      { k: 'chk', label: 'Help desk check', type: 'select', v: 'kba', opts: Object.entries(CHK).map(([k, v]) => [k, v[0]]) }
+    ],
+    tips: [
+      { t: 'Play the impostor against knowledge questions. This is close to the MGM call in 2023.', play: true },
+      { t: 'Switch to a call back on the HR number.', set: { chk: 'call' }, play: true },
+      { t: 'Try the real employee with a video check. It takes longer, but they get in.', set: { who: 'real', chk: 'video' }, play: true }
+    ],
+    frames(p) {
+      const c = CHK[p.chk] || CHK.kba, bad = p.who === 'bad';
+      const st = bad ? c[3] : 'ok';
+      return [
+        { n: 0, bad, c, say: bad ? 'A caller says: “I am Sam from finance, my phone broke and I am locked out. The board meeting starts in 10 minutes.”' : 'Sam from finance calls. Their phone broke and they are locked out.' },
+        { n: 1, bad, c, say: c[1] },
+        { n: 2, bad, c, st, say: bad ? c[2] : 'The real Sam passes the check.' },
+        { n: 3, bad, c, st, end: true, say: bad ? (st === 'bad' ? 'The agent resets the password and MFA. The impostor is in, with no malware and no hacking of code.' : st === 'ask' ? 'It depends on the agent. A written rule never to change the phone number during the same call closes this gap.' : 'No reset happens. The security team is alerted that someone pretended to be Sam.') : 'Sam gets a new passkey, old sessions are ended, and Sam receives an email and text saying a recovery happened.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 80, 60, f.bad ? 'Caller claiming to be Sam' : 'Sam', f.bad ? 'bad' : 'user', true);
+      actor(z, 560, 60, 'IT help desk', 'idp', true);
+      if (f.n >= 0) msg(z, 110, 530, 70, 'I am locked out, please reset', c.ink2);
+      if (f.n >= 1) msg(z, 530, 110, 110, f.c[0], c.accent);
+      if (f.n >= 2) gate(z, 170, 130, 300, 90, 'Check: ' + f.c[0], f.st === 'ok' ? (f.bad ? 'Impostor stopped' : 'Passed') : f.st === 'bad' ? 'Impostor passes' : 'Depends on the agent', f.st);
+      if (f.end) banner(z, 236, f.bad ? (f.st === 'ok' ? 'Reset refused, alert raised' : f.st === 'bad' ? 'Account taken over' : 'Risky: rule needed') : 'Real person recovered safely', f.st === 'ok');
+    }
+  });
+})();

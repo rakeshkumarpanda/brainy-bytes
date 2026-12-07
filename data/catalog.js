@@ -16909,6 +16909,23 @@ function ztAuthnModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-proofing", title: "Identity proofing and account recovery: IAL levels, deepfakes and the help desk", emoji: "3.2", page: "content/zero-trust/zt-proofing.html",
+        summary: "Identity proofing levels, remote proofing risks, recovery codes and help desk defence.",
+        keywords: ["identity proofing", "IAL", "account recovery", "help desk", "deepfake"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Proving who someone is in the first place", emoji: "", group: "Lesson", keywords: ["identity proofing", "IAL1", "IAL2", "IAL3", "NIST SP 800-63A-4", "evidence", "validation", "verification", "KYC"] },
+        { id: "remote", title: "Remote proofing and deepfakes", emoji: "", group: "Lesson", keywords: ["remote identity proofing", "deepfake", "injection attack", "liveness", "presentation attack detection", "trusted referee", "fraud management"] },
+        { id: "recovery", title: "Account recovery: the other door", emoji: "", group: "Lesson", keywords: ["account recovery", "recovery codes", "saved recovery codes", "issued recovery codes", "backup authenticator", "reproofing", "notification"] },
+        { id: "helpdesk", title: "The help desk call", emoji: "", group: "Lesson", keywords: ["help desk social engineering", "MGM Resorts 2023", "Clorox", "Cognizant", "Scattered Spider", "call back verification", "video verification"] },
+        { id: "design", title: "Designing proofing and recovery for zero trust", emoji: "", group: "Lesson", keywords: ["zero trust recovery", "onboarding", "two authenticators", "call back", "manager approval", "end sessions after recovery"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
