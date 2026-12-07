@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The authorization code flow and PKCE: the safe way to get tokens · Zero Trust and Cloud Identity</title>
+<meta name="description" content="authorization code flow, PKCE, RFC 7636, code_verifier, code_challenge, S256, state, redirect URI, RFC 9700, implicit grant, password grant, iss parameter, RFC 9207, PAR, BFF, RFC 10017, RFC 8252">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=oauth">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=oauth" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>OAuth 2.0 and OpenID Connect</span><span>›</span><span>Step 1: OAuth basics</span><span>›</span><span>Code flow and PKCE</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · OAuth 2.0 and OpenID Connect</div>
+    <h1>The authorization code flow and PKCE: the safe way to get tokens</h1>
+    <p class="lead">Every step of the authorization code flow, how PKCE makes a stolen code worthless (with the RFC 7636 test value), the RFC 9700 rules, and where tokens should live in browser and mobile apps.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-authcode" data-topic="cheatsheet" data-h="zt-authcode">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#flow" data-l="flow"><span class="n">1</span><span class="t">The authorization code flow, step by step</span></a></li><li><a href="#pkce" data-l="pkce"><span class="n">2</span><span class="t">PKCE: proof that the code is yours</span></a></li><li><a href="#rules" data-l="rules"><span class="n">3</span><span class="t">The rules that keep the flow safe</span></a></li><li><a href="#apps" data-l="apps"><span class="n">4</span><span class="t">Browser apps, mobile apps and the BFF pattern</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="flow" data-l="flow" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>The authorization code flow, step by step</h2>
+<div class="vt-talk" hidden>This is the main OAuth flow, and the one you should use almost always. The app sends your browser to the authorization server with a request. You sign in there, on the real site, and approve. The authorization server sends your browser back to the app with a short, one time code in the address. The app then swaps that code for tokens in a direct, back channel call to the token endpoint. The tokens never travel through the browser address bar, where they could leak through history, logs or the Referer header.</div>
+<div class="zt-flow"><div class="zt-flow-h">Authorization code flow with PKCE</div><ol><li><span class="zt-fl-w"><b>App</b> to <b>App</b></span><span class="zt-fl-m">Make a random code_verifier and its SHA-256 code_challenge</span></li><li><span class="zt-fl-w"><b>App</b> to <b>Browser</b></span><span class="zt-fl-m">Go to /authorize with client_id, redirect_uri, scope, state and code_challenge</span></li><li><span class="zt-fl-w"><b>Person</b> to <b>Authorization server</b></span><span class="zt-fl-m">Sign in on the real site and approve the scopes</span></li><li><span class="zt-fl-w"><b>Authorization server</b> to <b>Browser</b></span><span class="zt-fl-m">Redirect to redirect_uri with a one time code and state</span></li><li><span class="zt-fl-w"><b>App</b> to <b>Authorization server</b></span><span class="zt-fl-m">POST /token with the code and the code_verifier</span></li><li><span class="zt-fl-w"><b>Authorization server</b> to <b>App</b></span><span class="zt-fl-m">Checks SHA-256(verifier) equals the challenge, then returns tokens</span></li></ol></div>
+<div class="scene"><div class="scene-h">Real world scenario: the coat check ticket</div><p>At a theatre you hand in your coat and get a numbered ticket. Later you swap the ticket for the coat. The code is that ticket. PKCE adds a secret you whisper to the attendant at the start, so a ticket picked up from the floor is useless to anyone else.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pkce" data-l="pkce" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>PKCE: proof that the code is yours</h2>
+<div class="vt-talk" hidden>PKCE, pronounced pixie, stands for Proof Key for Code Exchange and is RFC 7636. Before starting, the app makes a long random secret called the code_verifier and sends only its SHA-256 hash, the code_challenge, in the first request. When it swaps the code for tokens, it must show the original verifier. If a malicious app or a leaky log grabs the code on the way back, it does not have the verifier, so the code is worthless. RFC 9700 says public clients such as mobile and browser apps must use PKCE, and recommends it for every client. The program checks the official RFC 7636 test value in three languages.</div>
+<div class="cvz" data-viz="ztpkce"></div>
+<div class="zt-poly" data-k="pkce"><div class="zt-ph"><b>Make a PKCE code_challenge with S256</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import hashlib, base64
+
+def challenge(verifier):
+    digest = hashlib.sha256(verifier.encode(&quot;ascii&quot;)).digest()
+    return base64.urlsafe_b64encode(digest).decode().rstrip(&quot;=&quot;)
+
+verifier = &quot;dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk&quot;      # test value from RFC 7636 appendix B
+c = challenge(verifier)
+print(&quot;code_challenge:&quot;, c)
+print(&quot;matches RFC 7636:&quot;, c == &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot;)
+print(&quot;stolen code with a guessed verifier:&quot;, challenge(&quot;guess&quot;) == c)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+matches RFC 7636: True
+stolen code with a guessed verifier: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-authcode/pkce.py" download>Download pkce.py</a><span>Run it with <code>python3 pkce.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">async function challenge(verifier) {
+  const d = new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(verifier)));
+  return btoa(String.fromCharCode(...d)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+}
+
+async function main() {
+  const verifier = &quot;dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk&quot;; // test value from RFC 7636 appendix B
+  const c = await challenge(verifier);
+  console.log(&quot;code_challenge:&quot;, c);
+  console.log(&quot;matches RFC 7636:&quot;, c === &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot; ? &quot;True&quot; : &quot;False&quot;);
+  console.log(&quot;stolen code with a guessed verifier:&quot;, (await challenge(&quot;guess&quot;)) === c ? &quot;True&quot; : &quot;False&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+matches RFC 7636: True
+stolen code with a guessed verifier: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-authcode/pkce.js" download>Download pkce.js</a><span>Run it with <code>node pkce.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">async function challenge(verifier: string): Promise&lt;string&gt; {
+  const d = new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(verifier)));
+  return btoa(String.fromCharCode(...d)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+}
+
+async function main(): Promise&lt;void&gt; {
+  const verifier = &quot;dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk&quot;; // test value from RFC 7636 appendix B
+  const c = await challenge(verifier);
+  console.log(&quot;code_challenge:&quot;, c);
+  console.log(&quot;matches RFC 7636:&quot;, c === &quot;E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&quot; ? &quot;True&quot; : &quot;False&quot;);
+  console.log(&quot;stolen code with a guessed verifier:&quot;, (await challenge(&quot;guess&quot;)) === c ? &quot;True&quot; : &quot;False&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">code_challenge: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+matches RFC 7636: True
+stolen code with a guessed verifier: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-authcode/pkce.ts" download>Download pkce.ts</a><span>Run it with <code>node --experimental-strip-types pkce.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Always use the S256 method. The plain method sends the verifier itself and only exists for very old devices.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rules" data-l="rules" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>The rules that keep the flow safe</h2>
+<div class="vt-talk" hidden>RFC 9700, the OAuth security best practice from January 2025, removed two old shortcuts. The implicit grant, which sent tokens straight in the browser address, must not be used. The resource owner password grant, where the app collects your password, must not be used either. Redirect URIs must match exactly what was registered, because a loose prefix match lets attackers send codes to their own page. The state value, or PKCE, stops cross site request forgery on the callback. The iss parameter from RFC 9207 tells the app which authorization server answered, which stops mix up attacks when an app talks to several.</div>
+<div class="cv-code" data-k="redirect"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-authcode/redirect.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 redirect.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rule</th><th>Stops</th></tr></thead><tbody><tr><td>Authorization code with PKCE for every client</td><td>Stolen codes</td></tr><tr><td>No implicit grant</td><td>Tokens leaking from the address bar and history</td></tr><tr><td>No password grant</td><td>Apps collecting passwords and skipping MFA</td></tr><tr><td>Exact redirect URI match</td><td>Codes sent to an attacker page</td></tr><tr><td>state value or PKCE</td><td>Login CSRF on the callback</td></tr><tr><td>iss in the response (RFC 9207)</td><td>Mix up between authorization servers</td></tr><tr><td>Pushed authorization requests (RFC 9126)</td><td>Tampering with request parameters in the browser</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="apps" data-l="apps" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Browser apps, mobile apps and the BFF pattern</h2>
+<div class="vt-talk" hidden>Where should tokens live? For a single page app in the browser, RFC 10017, the browser based apps best practice published in August 2026, prefers a backend for frontend, or BFF. A small server does the OAuth flow, keeps the tokens, and gives the browser only a normal HttpOnly session cookie. Then a script injected into the page cannot steal tokens. Mobile apps follow RFC 8252: open the sign in page in the system browser, never in an embedded web view, so the app cannot see the password, and use PKCE with a claimed https link or a private URI scheme.</div>
+<div class="vs"><div class="vs-h">Tokens in the browser</div><div class="tw"><table class="cvt "><thead><tr><th>B</th><th>a</th><th>c</th><th>k</th><th>e</th><th>n</th><th>d</th><th> </th><th>f</th><th>o</th><th>r</th><th> </th><th>f</th><th>r</th><th>o</th><th>n</th><th>t</th><th>e</th><th>n</th><th>d</th><th> </th><th>(</th><th>B</th><th>F</th><th>F</th><th>)</th></tr></thead><tbody><tr><td>Where tokens live</td><td>JavaScript memory or storage</td><td>On the BFF server only</td></tr><tr><td>If XSS happens</td><td>Script can read or use tokens</td><td>Script cannot read tokens, session cookie is HttpOnly</td></tr><tr><td>Client type</td><td>Public client</td><td>Confidential client with its own secret or key</td></tr><tr><td>RFC 10017 view</td><td>Allowed with care</td><td>Preferred for high value apps</td></tr></tbody></table></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The app gets a one time code, then swaps it for tokens.</p></div><div class="ld-p" data-ld="college" hidden><p>PKCE, state, exact redirect URIs.</p></div><div class="ld-p" data-ld="masters" hidden><p>RFC 9700 rules, BFF for browser apps, system browser for mobile.</p></div><div class="ld-p" data-ld="research" hidden><p>PAR, iss checks, mix up defence, sender constrained tokens.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the coat check ticket.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Compute and check a PKCE challenge.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design OAuth for web and mobile.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Code flow</b>: browser carries a one time code, the app swaps it for tokens on the back channel.</li><li><b>PKCE</b> (RFC 7636): verifier and S256 challenge make a stolen code useless.</li><li><b>RFC 9700</b>: no implicit, no password grant, exact redirect URIs, state or PKCE, iss checks.</li><li><b>Browser apps</b>: BFF keeps tokens off the page (RFC 10017). <b>Mobile</b>: system browser (RFC 8252).</li></ol><p class="rc-next"><b>Next:</b> OAuth 2.1: token types and sender constrained tokens.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: build a PKCE challenge and check redirect URIs.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-authcode/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-authcode/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-oauth.html" data-topic="zt-oauth"><small>Previous topic</small><b>OAuth basics</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-authcode", "topic": "zt-authcode", "subject": "zero-trust", "title": "The authorization code flow and PKCE: the safe way to get tokens", "codes": {"redirect": {"src": "# Exact redirect URI matching: the authorization server only sends codes to addresses it already knows\nREGISTERED = {\"https://print.example/callback\"}\n\ndef ok_redirect(uri):\n    return uri in REGISTERED        # exact string match, no prefixes, no wildcards\n\ntries = [\n    \"https://print.example/callback\",\n    \"https://print.example/callback/../evil\",\n    \"https://print.example.evil.test/callback\",\n    \"https://print.example/callback?next=https://evil.test\",\n]\nfor uri in tries:\n    print(\"accept\" if ok_redirect(uri) else \"reject\", uri)", "stdin": "", "out": "accept https://print.example/callback\nreject https://print.example/callback/../evil\nreject https://print.example.evil.test/callback\nreject https://print.example/callback?next=https://evil.test"}}, "quiz": [{"lv": "e", "q": "In the code flow, what comes back in the browser address?", "o": ["The password", "A short one time code", "The refresh token", "Nothing"], "a": 1, "hint": "Coat ticket.", "why": "Tokens come on the back channel."}, {"lv": "e", "q": "PKCE stands for", "o": ["Public Key Crypto Engine", "Proof Key for Code Exchange", "Private Key Code Entry", "Password Key Check"], "a": 1, "hint": "Pixie.", "why": "RFC 7636."}, {"lv": "e", "q": "Which grant should a new app use?", "o": ["Implicit", "Password", "Authorization code with PKCE", "None"], "a": 2, "hint": "RFC 9700.", "why": "The others are not allowed."}, {"lv": "m", "q": "What does the app send first: the verifier or the challenge?", "o": ["Verifier", "Challenge (its SHA-256 hash)", "Both", "Neither"], "a": 1, "hint": "Hash first.", "why": "The verifier comes at the token step."}, {"lv": "m", "q": "Why must redirect URIs match exactly?", "o": ["Speed", "So codes cannot be sent to an attacker controlled page", "For SEO", "Browsers require it"], "a": 1, "hint": "Where codes go.", "why": "Prefix matching has been abused."}, {"lv": "m", "q": "The state parameter protects against", "o": ["SQL injection", "Cross site request forgery on the callback", "Weak passwords", "Expiry"], "a": 1, "hint": "CSRF.", "why": "PKCE also gives this protection."}, {"lv": "m", "q": "Mobile apps should show sign in in", "o": ["An embedded web view", "The system browser", "A text box", "An email"], "a": 1, "hint": "RFC 8252.", "why": "The app cannot see the password."}, {"lv": "h", "q": "Why was the implicit grant dropped?", "o": ["Too slow", "Tokens in the address bar leak through history, logs and Referer, and cannot be sender constrained", "It needed PKCE", "Licensing"], "a": 1, "hint": "Front channel tokens.", "why": "RFC 9700 says must not use."}, {"lv": "h", "q": "A BFF keeps tokens", "o": ["In localStorage", "On its own server, giving the browser only an HttpOnly cookie", "In the URL", "In a QR code"], "a": 1, "hint": "Server side.", "why": "RFC 10017 prefers it."}, {"lv": "h", "q": "The iss response parameter (RFC 9207) stops", "o": ["Phishing", "Mix up attacks between authorization servers", "Expiry", "XSS"], "a": 1, "hint": "Which server answered.", "why": "Matters when an app uses several."}, {"lv": "x", "q": "Interview: a team wants the password grant for their own mobile app. Your answer?", "o": ["Fine", "No. RFC 9700 says must not use. It teaches users to type passwords into apps and blocks MFA and passkeys. Use the code flow with PKCE in the system browser", "Use implicit", "Use API keys"], "a": 1, "hint": "Best practice.", "why": "First party apps too."}], "calc": [{"lv": "e", "q": "A code_verifier must be 43 to 128 characters. How many lengths are allowed?", "ans": "86", "hint": "Inclusive.", "steps": ["128 - 43 = 85.", "Plus 1 for inclusive.", "<span class=\"eq\">86<\/span>"]}, {"lv": "e", "q": "SHA-256 gives 32 bytes. In base64url without padding, how many characters? (30 bytes make 40 characters, 2 bytes make 3.)", "ans": "43", "hint": "Add.", "steps": ["40 + 3.", "Characters.", "<span class=\"eq\">43<\/span>"]}, {"lv": "m", "q": "A verifier of 32 random bytes gives how many bits of secret?", "ans": "256", "hint": "Bytes times 8.", "steps": ["32 &times; 8.", "Bits.", "<span class=\"eq\">256 bits<\/span>"]}, {"lv": "m", "q": "Codes live 60 seconds. An attacker needs 75 seconds to use a stolen code. How many seconds too late?", "ans": "15", "hint": "Subtract.", "steps": ["75 - 60.", "Seconds.", "<span class=\"eq\">15<\/span>"]}, {"lv": "h", "q": "An app registered 3 redirect URIs. An attacker tries 200 variations. With exact match, how many can succeed if none is registered?", "ans": "0", "hint": "Exact match.", "steps": ["Only registered strings pass.", "None of the 200 are.", "<span class=\"eq\">0<\/span>"]}, {"lv": "h", "q": "A flow has 6 messages. Only 2 go through the browser as redirects. What percent are front channel, rounded?", "ans": "33", "hint": "2 / 6.", "steps": ["2 / 6 = 0.333.", "&times; 100.", "<span class=\"eq\">33 percent<\/span>"]}], "assign": [{"id": "pkce", "lv": "e", "title": "Make a PKCE challenge", "task": "<p>Write <code>challenge(verifier)<\/code> returning base64url(SHA-256(verifier)) with no = padding.<\/p>", "starter": "import hashlib, base64\n\ndef challenge(verifier):\n    # your code here\n    pass\n", "tests": [{"call": "challenge(\"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\")", "want": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"}, {"call": "len(challenge(\"x\" * 43))", "want": 43}], "solution": "import hashlib, base64\n\ndef challenge(verifier):\n    d = hashlib.sha256(verifier.encode(\"ascii\")).digest()\n    return base64.urlsafe_b64encode(d).decode().rstrip(\"=\")\n", "hint": "Hash, encode, strip.", "why": "<p>The first test is the RFC 7636 appendix B value.<\/p>"}, {"id": "redir", "lv": "m", "title": "Check a redirect URI", "task": "<p>Write <code>redirect_ok(registered, uri)<\/code>. registered is a list. Return \"ok\" only on an exact match. Otherwise return \"reject\".<\/p>", "starter": "def redirect_ok(registered, uri):\n    # your code here\n    pass\n", "tests": [{"call": "redirect_ok([\"https://a.example/cb\"], \"https://a.example/cb\")", "want": "ok"}, {"call": "redirect_ok([\"https://a.example/cb\"], \"https://a.example/cb/x\")", "want": "reject"}, {"call": "redirect_ok([\"https://a.example/cb\"], \"https://a.example.evil.test/cb\")", "want": "reject"}], "solution": "def redirect_ok(registered, uri):\n    return \"ok\" if uri in registered else \"reject\"\n", "hint": "Exact match only.", "why": "<p>Exact matching is required by RFC 9700.<\/p>"}], "must": [["Code flow", "Browser carries a one time code. The app swaps it for tokens at the token endpoint on the back channel."], ["PKCE", "RFC 7636. Random code_verifier, S256 code_challenge = base64url(SHA-256(verifier)). Required for public clients, recommended for all (RFC 9700)."], ["RFC 9700 rules", "No implicit grant, no password grant, exact redirect URI matching, state or PKCE against CSRF, iss (RFC 9207) against mix up, PAR (RFC 9126)."], ["Browser apps", "RFC 10017 (Aug 2026) prefers a backend for frontend that keeps tokens server side and gives the browser an HttpOnly cookie."], ["Mobile apps", "RFC 8252: system browser, not embedded web views, plus PKCE."]], "summary": "<p>A one time code in the browser, a secret verifier at the token step, and exact redirect addresses.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"redirect": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.REGISTERED": "{'https://print.example/callback'}"}}, {"l": 7, "ev": "line", "d": {"G.ok_redirect": "<function ok_redirect>"}}, {"l": 13, "ev": "line", "d": {"G.tries": "['https://print.example/callback', 'https://print.example/callback/../evil', 'https://p..."}}, {"l": 14, "ev": "line", "d": {"G.uri": "'https://print.example/callback'"}}, {"l": 4, "ev": "call", "s": ["module", "ok_redirect()"], "d": {"L.uri": "'https://print.example/callback'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.uri": null}, "o": "accept https://print.example/callback\n"}, {"l": 14, "ev": "line", "d": {"G.uri": "'https://print.example/callback/../evil'"}}, {"l": 4, "ev": "call", "s": ["module", "ok_redirect()"], "d": {"L.uri": "'https://print.example/callback/../evil'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.uri": null}, "o": "reject https://print.example/callback/../evil\n"}, {"l": 14, "ev": "line", "d": {"G.uri": "'https://print.example.evil.test/callback'"}}, {"l": 4, "ev": "call", "s": ["module", "ok_redirect()"], "d": {"L.uri": "'https://print.example.evil.test/callback'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.uri": null}, "o": "reject https://print.example.evil.test/callback\n"}, {"l": 14, "ev": "line", "d": {"G.uri": "'https://print.example/callback?next=https://evil.test'"}}, {"l": 4, "ev": "call", "s": ["module", "ok_redirect()"], "d": {"L.uri": "'https://print.example/callback?next=https://evil.test'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.uri": null}, "o": "reject https://print.example/callback?next=https://evil.test\n"}, {"l": 13, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

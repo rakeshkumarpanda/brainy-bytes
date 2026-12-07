@@ -692,3 +692,101 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   OAuth 1.1  A valet key for your data: which requests does the token allow?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const G = {
+    read: ['photos.read', ['photos.read']],
+    rw: ['photos.read photos.write', ['photos.read', 'photos.write']],
+    pw: ['Ana’s password (no OAuth)', ['*']]
+  };
+  const REQ = [['Read photos', 'photos.read'], ['Delete a photo', 'photos.write'], ['Read email', 'mail.read'], ['Change password', 'account.admin']];
+  trace('ztvalet', {
+    title: 'A valet key for your data',
+    sub: 'Choose what Ana gives the photo printing app. Then Step through four things the app tries to do.',
+    W: 640, H: 250,
+    params: [{ k: 'g', label: 'Ana gives the app', type: 'select', v: 'read', opts: Object.entries(G).map(([k, v]) => [k, k === 'pw' ? v[0] : 'Token with scope ' + v[0]]) }],
+    tips: [
+      { t: 'Play with only photos.read. The printer gets exactly what it needs.', play: true },
+      { t: 'Give her password instead. Everything is open.', set: { g: 'pw' }, play: true }
+    ],
+    frames(p) {
+      const g = G[p.g] || G.read, all = g[1][0] === '*';
+      const st = {};
+      const fr = [{ g, st: { ...st }, say: all ? 'Ana types her album password into the printing app. The app is now Ana, everywhere.' : `Ana approves a token with scope <b>${g[0]}</b>. The app never sees her password.` }];
+      REQ.forEach(([name, sc], i) => {
+        const ok = all || g[1].includes(sc);
+        st[i] = ok ? (all && i > 0 ? 'bad' : 'ok') : 'ok';
+        fr.push({ g, st: { ...st }, cur: i, say: `The app tries <b>${name}</b>, which needs <b>${sc}</b>. ` + (ok ? (all ? 'With the password nothing stops it.' : 'The scope is in the token, so the API allows it.') : 'The scope is not in the token, so the API answers 403 insufficient_scope.') });
+        st[i + 'r'] = ok ? 'Allowed' : 'Refused 403';
+        fr[fr.length - 1].st = { ...st };
+      });
+      const bad = all;
+      fr.push({ g, st: { ...st }, done: true, bad, say: bad ? 'With a shared password the app can do anything Ana can, and keeps working until she changes the password.' : 'The app can only do what Ana approved, the token expires, and Ana can revoke it any time.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      pill(z, 16, 14, 'App holds: ' + f.g[0], f.g[1][0] === '*' ? c.red : c.accent);
+      const w = 145, gap = 9;
+      REQ.forEach(([name, sc], i) => {
+        const s = f.st[i];
+        gate(z, 16 + i * (w + gap), 50, w, 100, name, s ? f.st[i + 'r'] + ' (' + sc + ')' : 'needs ' + sc, s);
+        if (f.cur === i) MLZ.rr(z.g, 16 + i * (w + gap) - 3, 47, w + 6, 106, 14, { stroke: c.accent, w: 2.5 });
+      });
+      if (f.done) banner(z, 190, f.bad ? 'Full access: never share passwords' : 'Least privilege: only what Ana approved', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   OAuth 1.2  A stolen authorization code, with and without PKCE
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg } = ZTZ;
+  const { banner } = CYP;
+  trace('ztpkce', {
+    title: 'A stolen authorization code, with and without PKCE',
+    sub: 'A look alike app on the phone grabs the code on its way back. Switch PKCE on or off and Step through.',
+    W: 640, H: 290,
+    params: [
+      { k: 'pkce', label: 'PKCE', type: 'select', v: 'on', opts: [['on', 'On (S256)'], ['off', 'Off']] },
+      { k: 'thief', label: 'Code is grabbed on the way back', type: 'select', v: 'yes', opts: [['yes', 'Yes, by a look alike app'], ['no', 'No']] }
+    ],
+    tips: [
+      { t: 'Play with PKCE on. The thief has the code but not the verifier.', play: true },
+      { t: 'Turn PKCE off. Now the stolen code is enough.', set: { pkce: 'off' }, play: true },
+      { t: 'No thief, PKCE on: the normal happy path.', set: { pkce: 'on', thief: 'no' }, play: true }
+    ],
+    frames(p) {
+      const pk = p.pkce === 'on', th = p.thief === 'yes';
+      const f = [
+        { n: 0, pk, th, say: pk ? 'The real app makes a secret <b>code_verifier</b> and keeps it. It sends only the <b>code_challenge</b>, the SHA-256 hash.' : 'The real app starts sign in without PKCE. Nothing secret is kept back.' },
+        { n: 1, pk, th, say: 'The person signs in on the real authorization server and approves. The server remembers the challenge with the code it is about to give.' },
+        { n: 2, pk, th, say: th ? 'The code comes back through a redirect. A look alike app registered for the same link scheme catches it first.' : 'The code comes back to the real app.' },
+        { n: 3, pk, th, say: th ? (pk ? 'The thief calls the token endpoint with the code, but it has no verifier. It can only guess.' : 'The thief calls the token endpoint with the code. Without PKCE nothing else is asked for.') : (pk ? 'The real app sends the code with its verifier.' : 'The real app sends the code.') }
+      ];
+      const win = th ? !pk : true;
+      f.push({ n: 4, pk, th, end: true, ok: th ? pk : true, say: th ? (pk ? 'The server hashes what it got and it does not match the challenge. <b>No tokens.</b> The stolen code is worthless.' : '<b>The thief gets tokens</b> for the person’s account. This is the attack PKCE was made for.') : (pk ? 'The hash of the verifier matches the challenge. The real app gets its tokens.' : 'The real app gets tokens, but only because nobody stole the code.') });
+      f.forEach(x => { x.win = win; });
+      return f;
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 70, 60, 'Real app', 'app', true);
+      actor(z, 320, 60, 'Look alike app', 'bad', f.th);
+      actor(z, 570, 60, 'Authorization server', 'idp', true);
+      if (f.n >= 0) MLZ.box(z, 20, 112, 200, 26, f.pk ? 'verifier kept: dBjf…Xk' : 'no verifier', { mono: true, s: 11, fill: f.pk ? CYP.tint(z, 'green') : c.bg });
+      if (f.n >= 1) msg(z, 100, 540, 160, f.pk ? 'authorize + code_challenge E9Me…' : 'authorize (no challenge)', c.ink2);
+      if (f.n >= 2) msg(z, 540, f.th ? 350 : 100, 192, 'code=SplxlOBe…', f.th ? c.red : c.accent, f.th);
+      if (f.n >= 3) msg(z, f.th ? 350 : 100, 540, 224, f.th ? (f.pk ? 'code + ??? verifier' : 'code') : (f.pk ? 'code + verifier' : 'code'), f.th ? c.red : c.accent);
+      if (f.end) banner(z, 256, f.th ? (f.pk ? 'Stolen code rejected' : 'Thief receives tokens') : 'Real app receives tokens', f.ok);
+    }
+  });
+})();
