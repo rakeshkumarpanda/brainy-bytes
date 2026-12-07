@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your edge AI practice lab · Edge AI and Small Models</title>
+<meta name="description" content="edge AI lab, uv, virtual environment, onnx, onnxruntime, PyTorch, torch.onnx.export, dynamo, Netron, parity check, Ollama, llama.cpp, Android Studio">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=found">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=found" target="_top">Edge AI and Small Models</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Budgets and your lab</span><span>›</span><span>Practice lab</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Foundations</div>
+    <h1>Set up your edge AI practice lab</h1>
+    <p class="lead">Install uv, Python, NumPy, ONNX, ONNX Runtime and PyTorch in a clean environment, check the lab, build and run your first ONNX model by hand, export one from PyTorch and verify it, and see the optional extras for later chapters.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-lab" data-topic="cheatsheet" data-h="ea-lab">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why set up a lab</span></a></li><li><a href="#install" data-l="install"><span class="n">2</span><span class="t">Install step by step</span></a></li><li><a href="#first" data-l="first"><span class="n">3</span><span class="t">Your first ONNX model</span></a></li><li><a href="#export" data-l="export"><span class="n">4</span><span class="t">Export from PyTorch</span></a></li><li><a href="#extras" data-l="extras"><span class="n">5</span><span class="t">Optional extras for later chapters</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why set up a lab</h2>
+<div class="vt-talk" hidden>You learn edge AI by doing it: export a model, shrink it, run it and time it. All of that works on an ordinary laptop. You do not need a GPU or a special board to start. This chapter sets up the same tools that professionals use, in a clean Python environment that you can delete at any time. Everything in this subject runs on Windows, macOS and Linux. Later chapters add optional extras, such as Android Studio for phones or a cheap microcontroller board, but the core lab is free and takes about fifteen minutes.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A lab is a clean Python environment with NumPy, ONNX, ONNX Runtime and PyTorch, plus a model viewer, where you can try every idea of this subject on your own computer.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Edge AI is learned by measuring. You need to export, quantise and time real models, not just read about them.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Install uv, create a virtual environment, install five packages, check them with a small script, then run your first ONNX model.</div></div></div>
+<div class="cv-code" data-k="plan"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-lab/plan.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 plan.py</code>.</span></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>Python 3.12 or newer</td><td>The language of the training and conversion tools</td><td>Always</td></tr><tr><td>uv</td><td>Creates virtual environments and installs packages fast</td><td>Always, or use python -m venv and pip</td></tr><tr><td>NumPy</td><td>Arrays, the maths behind every example</td><td>Always</td></tr><tr><td>ONNX and ONNX Runtime</td><td>The portable model format and the engine that runs it</td><td>Always</td></tr><tr><td>PyTorch and onnxscript</td><td>Training models and exporting them to ONNX</td><td>Always, CPU version is enough</td></tr><tr><td>Netron</td><td>Draws a model file as a picture of its layers</td><td>Whenever you open a model</td></tr><tr><td>Ollama or llama.cpp</td><td>Runs small language models locally</td><td>For the local LLM chapters</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="install" data-l="install" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Install step by step</h2>
+<div class="vt-talk" hidden>First install uv, a fast tool from the company Astral that creates Python environments and installs packages. Then make a folder for the lab, create a virtual environment inside it, and install the packages. A virtual environment is a private box of packages, so nothing you install here can break other Python projects. The PyTorch package is the biggest, over a gigabyte with its dependencies, so start it on a good connection.</div>
+<div class="ga-setup"><b>Set it up: your edge AI lab</b><ol><li><b>Install uv.</b> On macOS or Linux run <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>. On Windows, in PowerShell, run <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>. Close and reopen the terminal.</li><li><b>Make a folder.</b> <code>mkdir edge-lab</code> then <code>cd edge-lab</code>.</li><li><b>Create the environment.</b> <code>uv venv --python 3.12</code>. uv downloads Python if you do not have it.</li><li><b>Activate it.</b> macOS and Linux: <code>source .venv/bin/activate</code>. Windows: <code>.venv\Scripts\activate</code>.</li><li><b>Install the packages.</b> <code>uv pip install numpy onnx onnxruntime torch onnxscript netron</code>. The CPU build of PyTorch is enough for every chapter.</li><li><b>Check the lab.</b> Save the self check below as <code>labcheck.py</code> and run <code>python labcheck.py</code>. Every line should say OK.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>What you should see</span><small>shell</small></div><pre class="pl-b">$ uv venv --python 3.12
+Using CPython 3.12
+Creating virtual environment at: .venv
+$ source .venv/bin/activate
+(edge-lab) $ uv pip install numpy onnx onnxruntime torch onnxscript netron
+Installed 30 packages
+(edge-lab) $ python labcheck.py
+Python 3.12: OK
+numpy        (numbers): OK
+...
+5 of 5 ready</pre></div>
+<div class="cv-code" data-k="labcheck"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-lab/labcheck.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 labcheck.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Installing packages without activating the environment. Then they go into the system Python and may clash with other projects. The prompt shows <code>(edge-lab)</code> when the environment is active.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Your first ONNX model</h2>
+<div class="vt-talk" hidden>Now the fun part. The program below builds the smallest useful model there is, a linear layer that multiplies the input by a weight matrix and adds a bias. It builds the ONNX graph by hand, node by node, saves it to a file, loads it with ONNX Runtime and runs it. Then it checks the answer against plain NumPy. This is exactly what happens on a phone, minus the phone: a file goes in, a runtime runs it, numbers come out. The output below is from a real run when this page was built.</div>
+<div class="cv-code" data-k="first" data-local="1"></div><div class="py-local"><b>Run this one on your own computer.</b> It needs the onnx and onnxruntime packages from your lab. The output above comes from a real run with CPython when this page was built.</div><div class="py-dlrow"><a class="py-dl" href="./files/ea-lab/first.py" download>Download this program (.py)</a><span>Run it with <code>python3 first.py</code>.</span></div>
+<div class="ea-dev"><b>What happens on the device</b><div>The file tiny.onnx is only a few hundred bytes. Open it with <code>netron tiny.onnx</code> or at netron.app and you will see two boxes, MatMul and Add, with the weights attached. Every ONNX model, even one with billions of weights, is the same idea made bigger.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="export" data-l="export" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Export from PyTorch</h2>
+<div class="vt-talk" hidden>In real work you train in PyTorch and export. Since PyTorch 2.9 the exporter traces the model with torch.export and writes ONNX, which is what dynamo equals True selects. The program below makes a small network, exports it, runs the file with ONNX Runtime and checks the two answers match. Always check like this after every export. A silent mismatch is the most common bug in edge AI pipelines.</div>
+<div class="cv-code" data-k="export" data-local="1"></div><div class="py-local"><b>Run this one on your own computer.</b> It needs PyTorch, onnxscript and onnxruntime. Exporting takes a few seconds the first time. The output above comes from a real run with CPython when this page was built.</div><div class="py-dlrow"><a class="py-dl" href="./files/ea-lab/export.py" download>Download this program (.py)</a><span>Run it with <code>python3 export.py</code>.</span></div>
+<div class="cvz" data-viz="eapipe"></div>
+<div class="note note-tip"><b>Remember</b><div>Make the check part of your pipeline: run the same inputs through the framework and through the exported file and compare with a small tolerance, such as 1e-4 for float32. After quantisation, compare accuracy on a test set instead.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="extras" data-l="extras" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Optional extras for later chapters</h2>
+<div class="vt-talk" hidden>Some later chapters use extra tools. None are needed now. When you reach the phone chapter you may want Android Studio or Xcode. For local language models, Ollama is the easiest start. For microcontrollers, an Arduino Nano 33 BLE Sense or an ESP32-S3 board costs about as much as a book. A Raspberry Pi 5 is a good small Linux edge box. Each chapter says what it needs.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>What for</th><th>Where to get it</th><th>Chapter</th></tr></thead><tbody><tr><td>Android Studio</td><td>Android apps with LiteRT or ONNX Runtime Mobile</td><td>developer.android.com/studio</td><td>Phones</td></tr><tr><td>Xcode (Mac only)</td><td>iPhone and iPad apps with Core ML</td><td>Mac App Store</td><td>Phones</td></tr><tr><td>Ollama</td><td>Run small language models with one command</td><td>ollama.com</td><td>Local LLMs</td></tr><tr><td>llama.cpp</td><td>The engine under many local LLM apps, GGUF files</td><td>github.com/ggml-org/llama.cpp</td><td>LLM quantisation, local LLMs</td></tr><tr><td>A microcontroller board</td><td>TinyML with LiteRT for Microcontrollers</td><td>Arduino Nano 33 BLE Sense, ESP32-S3</td><td>TinyML</td></tr><tr><td>Raspberry Pi 5</td><td>A small Linux edge computer</td><td>raspberrypi.com</td><td>Edge vision</td></tr></tbody></table></div>
+<div class="ga-lab"><b>Hands on lab: Open a real model</b><div>Download a small ONNX model, for example a MobileNet from the ONNX Model Zoo on Hugging Face, and open it in Netron. Count the layer types you see. Then run it with ONNX Runtime on a random input of the right shape and print the output shape.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner installs the lab and runs the first model. A student exports from PyTorch and checks the answers match. A professional keeps the lab reproducible with locked versions and adds device toolchains. An expert builds the runtime from source with custom operators and cross compiles for boards.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Install the tools, run a model, see numbers come out.</p></div><div class="ld-p" data-ld="college" hidden><p>Virtual environments, ONNX export, parity checks, Netron.</p></div><div class="ld-p" data-ld="masters" hidden><p>Locked versions (uv lock), CI that exports and checks every model, Android and Xcode toolchains.</p></div><div class="ld-p" data-ld="research" hidden><p>Building ONNX Runtime or LiteRT from source, custom ops, cross compiling for Arm boards.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run your first model.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Export and verify.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build runtimes yourself.</div></div></div>
+<details class="deep"><summary>Going deeper: reproducible labs</summary><div class="deep-b"><p>Write your packages in a <code>pyproject.toml</code> and run <code>uv lock</code>. The lock file records exact versions, so a teammate or a CI machine gets the same lab. Exported models can change between PyTorch versions, so pin it.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Lab</b>: Python 3.12+, uv, NumPy, ONNX, ONNX Runtime, PyTorch with onnxscript, Netron.</li><li><b>Install</b>: uv venv, activate, uv pip install, then run the self check.</li><li><b>First model</b>: build a graph with onnx.helper, save it, run it with InferenceSession.</li><li><b>Export</b>: torch.onnx.export(..., dynamo=True), then always compare outputs.</li><li><b>Extras</b>: Android Studio, Xcode, Ollama, llama.cpp, a microcontroller board, a Raspberry Pi.</li></ol><p class="rc-next"><b>Next:</b> Small models 1.1: MobileNet, EfficientNet and efficient design.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: plan the lab size and check two outputs match within a tolerance.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-lab/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-lab/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-budget.html" data-topic="ea-budget"><small>Previous topic</small><b>Budgets</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-lab", "topic": "ea-lab", "subject": "edge-ai", "title": "Set up your edge AI practice lab", "codes": {"plan": {"src": "# Plan your lab from your computer's memory and free disk space\ndef plan(ram_gb, disk_gb):\n    parts = {\"Python and NumPy\": 0.3, \"ONNX and ONNX Runtime\": 0.2, \"PyTorch (CPU)\": 1.5}\n    if ram_gb >= 16:\n        parts[\"a 3B language model at 4 bits\"] = 2.0\n    elif ram_gb >= 8:\n        parts[\"a 1B language model at 4 bits\"] = 0.8\n    need = sum(parts.values())\n    return parts, need, disk_gb >= need + 5        # keep 5 GB spare\n\nfor ram, disk in [(8, 30), (16, 12), (4, 50)]:\n    parts, need, ok = plan(ram, disk)\n    print(f\"RAM {ram} GB, disk {disk} GB: needs {need:.1f} GB ->\", \"OK\" if ok else \"free up space first\")\n    print(\"   \", \", \".join(parts))", "stdin": "", "out": "RAM 8 GB, disk 30 GB: needs 2.8 GB -> OK\n    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU), a 1B language model at 4 bits\nRAM 16 GB, disk 12 GB: needs 4.0 GB -> OK\n    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU), a 3B language model at 4 bits\nRAM 4 GB, disk 50 GB: needs 2.0 GB -> OK\n    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU)"}, "first": {"src": "# Your first edge AI program: build a tiny model, save it as ONNX, run it with ONNX Runtime\nimport numpy as np\nimport onnx\nimport onnxruntime as ort\nfrom onnx import helper, numpy_helper, TensorProto\n\nw = np.array([[0.5, -1.0], [1.5, 2.0], [-0.5, 0.25]], dtype=np.float32)   # 3 inputs, 2 outputs\nb = np.array([0.1, -0.2], dtype=np.float32)\ngraph = helper.make_graph(\n    [helper.make_node(\"MatMul\", [\"x\", \"W\"], [\"xw\"]), helper.make_node(\"Add\", [\"xw\", \"B\"], [\"y\"])],\n    \"tiny_linear\",\n    [helper.make_tensor_value_info(\"x\", TensorProto.FLOAT, [1, 3])],\n    [helper.make_tensor_value_info(\"y\", TensorProto.FLOAT, [1, 2])],\n    [numpy_helper.from_array(w, \"W\"), numpy_helper.from_array(b, \"B\")])\nmodel = helper.make_model(graph, opset_imports=[helper.make_opsetid(\"\", 17)])\nonnx.checker.check_model(model)\nonnx.save(model, \"tiny.onnx\")\n\nsession = ort.InferenceSession(\"tiny.onnx\", providers=[\"CPUExecutionProvider\"])\nx = np.array([[1.0, 2.0, 3.0]], dtype=np.float32)\nprint(\"ONNX Runtime says:\", session.run(None, {\"x\": x})[0])\nprint(\"NumPy says:       \", x @ w + b)\nprint(\"versions: onnx\", onnx.__version__, \" onnxruntime\", ort.__version__)", "stdin": "", "out": "ONNX Runtime says: [[2.1  3.55]]\nNumPy says:        [[2.1  3.55]]\nversions: onnx 1.23.2  onnxruntime 1.32.0"}, "export": {"src": "# Export a small PyTorch model to ONNX and check that ONNX Runtime gives the same answer\nimport warnings\nwarnings.filterwarnings(\"ignore\")\nimport numpy as np\nimport torch\nimport onnxruntime as ort\n\ntorch.manual_seed(0)\nmodel = torch.nn.Sequential(torch.nn.Linear(4, 8), torch.nn.ReLU(), torch.nn.Linear(8, 3)).eval()\nx = torch.randn(1, 4)\n\ntorch.onnx.export(model, (x,), \"small.onnx\", dynamo=True, verbose=False,\n                  input_names=[\"features\"], output_names=[\"scores\"])\nsession = ort.InferenceSession(\"small.onnx\", providers=[\"CPUExecutionProvider\"])\ngot = session.run(None, {\"features\": x.numpy()})[0]\nwant = model(x).detach().numpy()\nprint(\"PyTorch:     \", np.round(want, 4))\nprint(\"ONNX Runtime:\", np.round(got, 4))\nprint(\"largest difference:\", float(np.abs(got - want).max()) < 1e-5)\nprint(\"torch\", torch.__version__.split(\"+\")[0])", "stdin": "", "out": "PyTorch:      [[ 0.0892 -0.0083  0.0906]]\nONNX Runtime: [[ 0.0892 -0.0083  0.0906]]\nlargest difference: True\ntorch 2.15.0"}, "labcheck": {"src": "# A lab self check. Save it as labcheck.py and run it inside your lab environment.\n# Here in the page some packages are missing, which is expected. On your computer every line should say OK.\nimport sys\nimport importlib.util\n\nv = sys.version_info[:2]\nprint(f\"Python {v[0]}.{v[1]}:\", \"OK\" if v >= (3, 10) else \"please install Python 3.12 or newer\")\nneeded = {\"numpy\": \"numbers\", \"onnx\": \"the model format\", \"onnxruntime\": \"running ONNX models\",\n          \"torch\": \"training and export\", \"onnxscript\": \"the PyTorch ONNX exporter\"}\nfound = 0\nfor module, job in needed.items():\n    ok = importlib.util.find_spec(module) is not None\n    found += ok\n    print(f\"{module:12s} ({job}):\", \"OK\" if ok else \"missing, install it with uv pip install \" + module)\nprint(f\"{found} of {len(needed)} ready\")", "stdin": "", "out": "Python 3.14: OK\nnumpy        (numbers): OK\nonnx         (the model format): OK\nonnxruntime  (running ONNX models): OK\ntorch        (training and export): OK\nonnxscript   (the PyTorch ONNX exporter): OK\n5 of 5 ready"}}, "quiz": [{"lv": "e", "q": "A virtual environment is", "o": ["A game", "A private box of Python packages for one project", "A cloud server", "A phone emulator"], "a": 1, "hint": "Private packages.", "why": "Nothing leaks into other projects."}, {"lv": "e", "q": "Which package runs ONNX models?", "o": ["numpy", "onnxruntime", "netron", "uv"], "a": 1, "hint": "The runtime.", "why": "onnx is the format, onnxruntime runs it."}, {"lv": "e", "q": "Netron is used to", "o": ["Train models", "See a model file as a picture of its layers", "Install Python", "Charge a phone"], "a": 1, "hint": "Viewer.", "why": "netron.app or pip install netron."}, {"lv": "m", "q": "Which argument selects the newer PyTorch exporter?", "o": ["fast=True", "dynamo=True", "onnx=2", "export=new"], "a": 1, "hint": "torch.export based.", "why": "Default since PyTorch 2.9."}, {"lv": "m", "q": "After exporting a model you should", "o": ["Delete PyTorch", "Compare framework and runtime outputs on the same inputs", "Retrain it", "Rename the file"], "a": 1, "hint": "Parity check.", "why": "Silent mismatches are common."}, {"lv": "m", "q": "The prompt shows (edge-lab). What does that mean?", "o": ["An error", "The virtual environment is active", "You are on a phone", "uv is missing"], "a": 1, "hint": "Active env.", "why": "Packages go into .venv."}, {"lv": "m", "q": "Do you need a GPU to start learning edge AI?", "o": ["Yes, a big one", "No, a normal laptop runs every core lab", "Only on Windows", "Only for Python"], "a": 1, "hint": "Laptop is fine.", "why": "Edge models are small by nature."}, {"lv": "h", "q": "A good tolerance to compare float32 outputs after export is about", "o": ["1e-30", "1e-4", "10", "0"], "a": 1, "hint": "Small but not zero.", "why": "Float maths is not exactly the same everywhere."}, {"lv": "h", "q": "Why pin the PyTorch version in a lab?", "o": ["It is faster", "Exported graphs can change between versions", "Licences", "It is smaller"], "a": 1, "hint": "Reproducibility.", "why": "uv lock records exact versions."}, {"lv": "h", "q": "What does onnx.checker.check_model do?", "o": ["Runs the model", "Checks that the file is a valid ONNX model", "Quantises it", "Uploads it"], "a": 1, "hint": "Validity.", "why": "Run it before saving."}, {"lv": "x", "q": "Interview: a teammate’s exported model gives different answers on the phone than in PyTorch. Steps?", "o": ["Ship it", "Compare outputs layer by layer: same inputs through PyTorch and ONNX Runtime on the desktop first, check preprocessing (scaling, channel order), opset and versions, then the device runtime and its number types", "Retrain", "Use a bigger phone"], "a": 1, "hint": "Isolate the step.", "why": "Most bugs are preprocessing or export."}], "calc": [{"lv": "e", "q": "Python and NumPy 0.3 GB, ONNX tools 0.2 GB, PyTorch 1.5 GB. Total GB?", "ans": "2", "hint": "Add.", "steps": ["0.3 + 0.2 = 0.5.", "0.5 + 1.5.", "<span class=\"eq\">2 GB<\/span>"]}, {"lv": "e", "q": "x = [1, 2, 3] and the first column of W is [0.5, 1.5, -0.5]. What is x times that column?", "ans": "2", "hint": "Dot product.", "steps": ["1 &times; 0.5 = 0.5.", "2 &times; 1.5 = 3 and 3 &times; -0.5 = -1.5.", "<span class=\"eq\">0.5 + 3 - 1.5 = 2<\/span>"]}, {"lv": "m", "q": "Add the bias 0.1 to that result. What is the first output y?", "ans": "2.1", "hint": "Plus bias.", "steps": ["The dot product was 2.", "The bias is 0.1.", "<span class=\"eq\">2 + 0.1 = 2.1<\/span>"]}, {"lv": "m", "q": "A 3 by 2 weight matrix and a bias of 2 in float32. How many bytes of weights?", "ans": "32", "hint": "8 numbers of 4 bytes.", "steps": ["3 &times; 2 = 6 weights.", "Plus 2 biases = 8 numbers.", "<span class=\"eq\">8 &times; 4 = 32 bytes<\/span>"]}, {"lv": "h", "q": "Two outputs differ by 0.00003. Is that within a tolerance of 1e-4? Answer 1 for yes, 0 for no.", "ans": "1", "hint": "Compare.", "steps": ["0.00003 = 3 &times; 10<sup>-5<\/sup>.", "1e-4 = 10 &times; 10<sup>-5<\/sup>.", "<span class=\"eq\">3e-5 &lt; 1e-4, so yes: 1<\/span>"]}, {"lv": "h", "q": "A layer has 4 inputs and 8 outputs with a bias. How many parameters?", "ans": "40", "hint": "Weights plus biases.", "steps": ["4 &times; 8 = 32 weights.", "8 biases.", "<span class=\"eq\">32 + 8 = 40<\/span>"]}], "assign": [{"id": "close", "lv": "e", "title": "Do two outputs match?", "task": "<p>Write <code>close(a, b, tol)<\/code> for two lists of numbers. Return True if every pair differs by at most <code>tol<\/code>, else False.<\/p>", "starter": "def close(a, b, tol):\n    # your code here\n    pass\n", "tests": [{"call": "close([1.0, 2.0], [1.00001, 2.0], 1e-4)", "want": true}, {"call": "close([1.0, 2.0], [1.1, 2.0], 1e-4)", "want": false}, {"call": "close([0.5], [0.5], 0)", "want": true}], "solution": "def close(a, b, tol):\n    return all(abs(x - y) <= tol for x, y in zip(a, b))\n", "hint": "Check every pair.", "why": "<p>numpy.allclose does the same with both an absolute and a relative tolerance.<\/p>"}, {"id": "linear", "lv": "m", "title": "Run the tiny linear model by hand", "task": "<p>Write <code>linear(x, W, b)<\/code> where x is a list of n numbers, W a list of n rows of m numbers, b a list of m numbers. Return the list x times W plus b, each rounded to 4 decimals.<\/p>", "starter": "def linear(x, W, b):\n    # your code here\n    pass\n", "tests": [{"call": "linear([1.0, 2.0, 3.0], [[0.5, -1.0], [1.5, 2.0], [-0.5, 0.25]], [0.1, -0.2])", "want": [2.1, 3.55]}, {"call": "linear([1, 0], [[2, 3], [4, 5]], [0, 1])", "want": [2, 4]}], "solution": "def linear(x, W, b):\n    m = len(b)\n    return [round(sum(x[i] * W[i][j] for i in range(len(x))) + b[j], 4) for j in range(m)]\n", "hint": "For each output j, sum x[i] times W[i][j].", "why": "<p>This is exactly what MatMul and Add compute in the ONNX file.<\/p>"}], "must": [["Lab", "Python 3.12+, uv, NumPy, ONNX, ONNX Runtime, PyTorch with onnxscript, Netron. No GPU needed."], ["Install", "uv venv, activate, uv pip install numpy onnx onnxruntime torch onnxscript netron, run labcheck.py."], ["ONNX by hand", "onnx.helper.make_node, make_graph, make_model, checker.check_model, onnx.save, ort.InferenceSession(...).run."], ["Export", "torch.onnx.export(model, (x,), \"m.onnx\", dynamo=True). Always compare outputs with a tolerance."], ["Extras", "Android Studio, Xcode, Ollama, llama.cpp, a microcontroller board, a Raspberry Pi 5, as later chapters need."]], "summary": "<p>A clean environment with ONNX, ONNX Runtime and PyTorch is all you need. Build or export a model, run it with the runtime, and always check the answers match.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"plan": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 11, "ev": "line", "d": {"G.plan": "<function plan>"}}, {"l": 12, "ev": "line", "d": {"G.ram": "8", "G.disk": "30"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.ram_gb": "8", "L.disk_gb": "30"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5}"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5, 'a 1B lan..."}}, {"l": 9, "ev": "line", "d": {"L.need": "2.8"}}, {"l": 9, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5, 'a 1B lan...", "G.need": "2.8", "G.ok": "True", "L.ram_gb": null, "L.disk_gb": null, "L.parts": null, "L.need": null}}, {"l": 14, "ev": "line", "o": "RAM 8 GB, disk 30 GB: needs 2.8 GB -> OK\n"}, {"l": 11, "ev": "line", "o": "    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU), a 1B language model at 4 bits\n"}, {"l": 12, "ev": "line", "d": {"G.ram": "16", "G.disk": "12"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.ram_gb": "16", "L.disk_gb": "12"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5}"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5, 'a 3B lan..."}}, {"l": 9, "ev": "line", "d": {"L.need": "4.0"}}, {"l": 9, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5, 'a 3B lan...", "G.need": "4.0", "L.ram_gb": null, "L.disk_gb": null, "L.parts": null, "L.need": null}}, {"l": 14, "ev": "line", "o": "RAM 16 GB, disk 12 GB: needs 4.0 GB -> OK\n"}, {"l": 11, "ev": "line", "o": "    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU), a 3B language model at 4 bits\n"}, {"l": 12, "ev": "line", "d": {"G.ram": "4", "G.disk": "50"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.ram_gb": "4", "L.disk_gb": "50"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5}"}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.need": "2.0"}}, {"l": 9, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.parts": "{'Python and NumPy': 0.3, 'ONNX and ONNX Runtime': 0.2, 'PyTorch (CPU)': 1.5}", "G.need": "2.0", "L.ram_gb": null, "L.disk_gb": null, "L.parts": null, "L.need": null}}, {"l": 14, "ev": "line", "o": "RAM 4 GB, disk 50 GB: needs 2.0 GB -> OK\n"}, {"l": 11, "ev": "line", "o": "    Python and NumPy, ONNX and ONNX Runtime, PyTorch (CPU)\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}, "first": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.TensorProto": "<MessageMeta TensorProto>"}}, {"l": 8, "ev": "line", "d": {"G.w": "array([[ 0.5 , -1.  ],\n       [ 1.5 ,  2.  ],\n       [-0.5 ,  0.25]], dtype=float32)"}}, {"l": 9, "ev": "line", "d": {"G.b": "array([ 0.1, -0.2], dtype=float32)"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.graph": "GraphProto('tiny_linear', input=<1 inputs>, output=<1 outputs>, initializer=<2 initiali..."}}, {"l": 16, "ev": "line", "d": {"G.model": "ModelProto(ir_version=14, opset_import={'': 17}, graph=GraphProto('tiny_linear', input=..."}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"G.session": "<onnxruntime.capi.onnxruntime_inference_collection.InferenceSession object at 0x7fd2166..."}}, {"l": 21, "ev": "line", "d": {"G.x": "array([[1., 2., 3.]], dtype=float32)"}}, {"l": 22, "ev": "line", "o": "ONNX Runtime says: [[2.1  3.55]]\n"}, {"l": 23, "ev": "line", "o": "NumPy says:        [[2.1  3.55]]\n"}, {"l": 23, "ev": "return", "o": "versions: onnx 1.23.2  onnxruntime 1.32.0\n"}], "tail": "", "err": null, "cut": false}, "export": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.model": "Sequential(\n  (0): Linear(in_features=4, out_features=8, bias=True)\n  (1): ReLU()\n  (2)..."}}, {"l": 12, "ev": "line", "d": {"G.x": "tensor([[ 1.7179, -0.8507, -0.8486, -0.1848]])"}}, {"l": 13, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.session": "<onnxruntime.capi.onnxruntime_inference_collection.InferenceSession object at 0x7f353c6..."}}, {"l": 16, "ev": "line", "d": {"G.got": "array([[ 0.08920177, -0.00830649,  0.09059013]], dtype=float32)"}}, {"l": 17, "ev": "line", "d": {"G.want": "array([[ 0.08920178, -0.00830649,  0.09059013]], dtype=float32)"}}, {"l": 18, "ev": "line", "o": "PyTorch:      [[ 0.0892 -0.0083  0.0906]]\n"}, {"l": 19, "ev": "line", "o": "ONNX Runtime: [[ 0.0892 -0.0083  0.0906]]\n"}, {"l": 20, "ev": "line", "o": "largest difference: True\n"}, {"l": 20, "ev": "return", "o": "torch 2.15.0\n"}], "tail": "", "err": null, "cut": false}, "labcheck": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.v": "(3, 14)"}}, {"l": 8, "ev": "line", "o": "Python 3.14: OK\n"}, {"l": 9, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.needed": "{'numpy': 'numbers', 'onnx': 'the model format', 'onnxruntime': 'running ONNX models', ..."}}, {"l": 11, "ev": "line", "d": {"G.found": "0"}}, {"l": 12, "ev": "line", "d": {"G.module": "'numpy'", "G.job": "'numbers'"}}, {"l": 13, "ev": "line", "d": {"G.ok": "True"}}, {"l": 14, "ev": "line", "d": {"G.found": "1"}}, {"l": 11, "ev": "line", "o": "numpy        (numbers): OK\n"}, {"l": 12, "ev": "line", "d": {"G.module": "'onnx'", "G.job": "'the model format'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.found": "2"}}, {"l": 11, "ev": "line", "o": "onnx         (the model format): OK\n"}, {"l": 12, "ev": "line", "d": {"G.module": "'onnxruntime'", "G.job": "'running ONNX models'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.found": "3"}}, {"l": 11, "ev": "line", "o": "onnxruntime  (running ONNX models): OK\n"}, {"l": 12, "ev": "line", "d": {"G.module": "'torch'", "G.job": "'training and export'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.found": "4"}}, {"l": 11, "ev": "line", "o": "torch        (training and export): OK\n"}, {"l": 12, "ev": "line", "d": {"G.module": "'onnxscript'", "G.job": "'the PyTorch ONNX exporter'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.found": "5"}}, {"l": 11, "ev": "line", "o": "onnxscript   (the PyTorch ONNX exporter): OK\n"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "o": "5 of 5 ready\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What edge AI is: AI on the device in your hand · Edge AI and Small Models</title>
+<meta name="description" content="edge AI, on-device AI, inference, BLERP, bandwidth, latency, privacy, Face ID, Gboard, Gemini Nano, Apple Intelligence, Copilot+ PC, edge workflow">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=found">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=found" target="_top">Edge AI and Small Models</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why edge AI</span><span>›</span><span>What edge AI is</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Foundations</div>
+    <h1>What edge AI is: AI on the device in your hand</h1>
+    <p class="lead">What edge AI and on-device inference mean, the edge AI you already use every day, the BLERP reasons to run on the device, what it costs, and the six stage workflow from a trained model to a shipped one.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-intro" data-topic="cheatsheet" data-h="ea-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What edge AI is</span></a></li><li><a href="#everyday" data-l="everyday"><span class="n">2</span><span class="t">Edge AI you already use</span></a></li><li><a href="#blerp" data-l="blerp"><span class="n">3</span><span class="t">Why run on the device: BLERP</span></a></li><li><a href="#cost" data-l="cost"><span class="n">4</span><span class="t">The price you pay at the edge</span></a></li><li><a href="#pipeline" data-l="pipeline"><span class="n">5</span><span class="t">The edge AI workflow, end to end</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What edge AI is</h2>
+<div class="vt-talk" hidden>Every time your phone unlocks by looking at your face, it runs a neural network. That network does not live in a data centre far away. It runs on a small chip inside the phone, in a fraction of a second, even in airplane mode. That is edge AI. The edge means the place where data is born: your phone, your laptop, a camera on a street corner, a sensor on a machine. Edge AI means running the AI model right there, instead of sending the data to the cloud and waiting for an answer.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Edge AI means running a trained AI model on the device where the data is created, such as a phone, laptop, browser, camera, car or tiny sensor board, instead of on a far away server.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Sending every photo, sound or reading to the cloud is slow, costs money, needs a network and exposes private data. Running on the device fixes all four.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Make the model small enough and fast enough for the device: choose a small design, compress it, convert it to a format the device can run, and use the device’s AI chip.</div></div></div>
+<p>The word <b>edge</b> is a picture of a network map. Big data centres sit in the middle. Your devices sit at the outer edge of the map, closest to people and the real world. <b>Inference</b> is the act of using a trained model to get an answer. Training a big model still mostly happens in data centres. Edge AI is mostly about inference.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Where the model runs</th><th>Example you know</th><th>Typical size of the model</th></tr></thead><tbody><tr><td>A data centre (the cloud)</td><td>A chatbot website answering a long question</td><td>Hundreds of billions of numbers</td></tr><tr><td>A laptop or AI PC</td><td>Live captions and background blur in a video call</td><td>Millions to a few billion numbers</td></tr><tr><td>A phone</td><td>Face unlock, offline voice typing, photo search</td><td>A few million to about 4 billion numbers</td></tr><tr><td>A browser tab</td><td>Removing a photo background on a website without uploading it</td><td>A few million numbers</td></tr><tr><td>A microcontroller</td><td>A “Hey” wake word detector in a smart speaker</td><td>Tens of thousands of numbers</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="everyday" data-l="everyday" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Edge AI you already use</h2>
+<div class="vt-talk" hidden>You probably use edge AI many times a day without noticing. In 2017 Apple launched Face ID on the iPhone X. Its A11 chip had a new part called the Neural Engine, built only to run neural networks, and the face data never leaves the phone. The same year Google’s Pixel 2 got Now Playing, which names songs playing around you with no internet at all. In 2019 Google moved speech recognition for its Gboard keyboard fully onto the phone, with a model of about 80 megabytes, so voice typing works offline. Android 10 added Live Caption the same year. In December 2023 Google’s Gemini Nano language model started running on the Pixel 8 Pro. In 2024 Apple announced a language model of about three billion parameters that runs on iPhones and Macs. And in 2024 Microsoft said a Copilot plus PC must have a neural processing unit of at least 40 trillion operations per second.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Year</th><th>Product</th><th>What runs on the device</th></tr></thead><tbody><tr><td>2017</td><td>iPhone X Face ID</td><td>A face recognition network on the new Neural Engine. Face data stays in the phone.</td></tr><tr><td>2017</td><td>Pixel 2 Now Playing</td><td>Song recognition from a small on-phone song database, no internet needed.</td></tr><tr><td>2019</td><td>Gboard voice typing</td><td>A full speech recogniser of about 80 MB, so typing by voice works offline.</td></tr><tr><td>2019</td><td>Android 10 Live Caption</td><td>Captions for any video or call, made on the phone.</td></tr><tr><td>2023</td><td>Pixel 8 Pro with Gemini Nano</td><td>A small language model for summaries and smart replies.</td></tr><tr><td>2024</td><td>Apple Intelligence</td><td>A language model of about 3 billion parameters on iPhone, iPad and Mac.</td></tr><tr><td>2024</td><td>Copilot+ PCs</td><td>Laptops with an NPU of 40 or more TOPS for local AI features.</td></tr></tbody></table></div>
+<div class="scene"><div class="scene-h">Real world scenario: A smart doorbell at night</div><p>A delivery person walks up to your door. The doorbell camera must decide in a fraction of a second: is that a person, a cat or a tree moving in the wind? If it sent every video frame to the cloud, it would use a lot of home internet, cost the company money for every frame, stop working when the wifi drops, and send video of your street to a server. A small person detector on the doorbell’s own chip answers in tens of milliseconds and only sends a short clip when it really sees a person.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="blerp" data-l="blerp" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Why run on the device: BLERP</h2>
+<div class="vt-talk" hidden>Daniel Situnayake and Jenny Plunkett, in their 2023 book AI at the Edge, give a handy five letter word for the reasons to run AI on the device: BLERP. B is bandwidth: video and sound are large, and sending them all is expensive or impossible. L is latency: the time to get an answer. A car that must brake cannot wait for a round trip to a server. E is economics: every cloud call costs money, and millions of users make that a huge bill. R is reliability: the device keeps working with no network, in a tunnel, a field or a plane. P is privacy: if the data never leaves the device, it cannot leak from a server. If a use case scores high on several of these, it belongs on the edge.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Letter</th><th>Reason</th><th>Plain meaning</th><th>Example</th></tr></thead><tbody><tr><td>B</td><td>Bandwidth</td><td>Too much data to send</td><td>A factory camera making 30 pictures a second</td></tr><tr><td>L</td><td>Latency</td><td>The answer is needed now</td><td>Emergency braking, a game, live captions</td></tr><tr><td>E</td><td>Economics</td><td>Cloud calls cost money each time</td><td>A photo app with 100 million users</td></tr><tr><td>R</td><td>Reliability</td><td>Must work with no network</td><td>A hearing aid, a tractor in a field</td></tr><tr><td>P</td><td>Privacy</td><td>Data should never leave</td><td>Face unlock, health readings, children’s voices</td></tr></tbody></table></div>
+<div class="cvz" data-viz="eaedge"></div>
+<div class="cv-code" data-k="trip"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-intro/trip.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 trip.py</code>.</span></div>
+<div class="cv-code" data-k="blerp"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-intro/blerp.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 blerp.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cost" data-l="cost" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The price you pay at the edge</h2>
+<div class="vt-talk" hidden>Edge AI is not free. A phone has far less memory, far less compute and a small battery compared with a data centre. A browser tab may have only a few hundred megabytes to spare. A microcontroller may have a few hundred kilobytes. So the big model that works in the cloud usually will not fit. You must make it smaller and faster, and you must check it still gives good answers. You also have many different devices to support, and updating a model on millions of phones is harder than updating one server. Good engineers weigh these costs against the BLERP gains.</div>
+<div class="tw"><table class="cvt ea-trade"><thead><tr><th>Choice</th><th>What you gain</th><th>What you pay</th></tr></thead><tbody><tr><td>Run on the device</td><td>Fast answers, works offline, private, no per call bill</td><td>Smaller model, more engineering, many device types to test</td></tr><tr><td>Run in the cloud</td><td>Biggest models, easy updates, one place to monitor</td><td>Network delay, cloud bill, needs connection, data leaves the device</td></tr><tr><td>Hybrid (both)</td><td>Small model for easy cases, cloud for hard ones</td><td>Two systems to build and keep in sync</td></tr></tbody></table></div>
+<div class="cv-code" data-k="cost"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-intro/cost.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cost.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Thinking edge AI is only for tiny gadgets. Today a phone can run a language model of a few billion parameters at tens of tokens per second, and a laptop can run even bigger ones. The skill is matching the model to the device.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pipeline" data-l="pipeline" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>The edge AI workflow, end to end</h2>
+<div class="vt-talk" hidden>Almost every edge AI project follows the same path. First you pick or train a model, usually in Python with PyTorch on a strong computer. Then you make it small: you pick an efficient design, and you compress it with quantisation, pruning or distillation. Then you convert it to a portable format such as ONNX, or to the format of the device’s runtime, such as LiteRT for Android or Core ML for Apple devices. Then you run it with that runtime, which talks to the device’s CPU, GPU or NPU. Finally you measure speed, memory, battery and accuracy on the real device, and you ship and monitor it. The rest of this subject walks through every one of these steps.</div>
+<div class="walk"><div class="walk-h"><span>The six stages of an edge AI project</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Train or pick a model</b> in PyTorch or another framework, on a strong computer or in the cloud.</li><li><b>Make it small by design</b>: MobileNet style layers, a small language model, or distillation from a big teacher.</li><li><b>Compress</b>: quantise from 32 bit floats to 8 or 4 bit integers, prune weights that do not matter.</li><li><b>Convert</b> to a portable format such as ONNX, or to LiteRT, ExecuTorch or Core ML.</li><li><b>Run</b> it with a runtime that uses the CPU, GPU or NPU of the device.</li><li><b>Measure and ship</b>: speed, memory, battery and accuracy on real devices, then roll out and monitor.</li></ol></div>
+<div class="ea-dev"><b>What happens on the device</b><div>On the device there is no Python and no PyTorch. A small runtime library, a few megabytes in size, loads the model file and runs it. That is why conversion to a runtime format is a separate step.</div></div>
+<div class="ml-link ga-see"><div><b>The MLOps lifecycle</b><span>The MLOps subject covers training pipelines and model registries in the cloud. This subject picks up where the model leaves the data centre.</span></div><a class="ck-nb-a" href="../../subject.html?s=mlops&amp;t=mlops-lifecycle" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows edge AI means running the model on the device and can name the BLERP reasons. A student can estimate whether the cloud or the device answers faster. A professional takes a PyTorch model all the way to a phone, quantised and measured. An expert designs models and runtimes together with the chip, squeezing out every millisecond and milliwatt.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Some AI runs on your own phone instead of far away computers. It is faster, works offline and keeps your data private.</p></div><div class="ld-p" data-ld="college" hidden><p>BLERP, round trip time, model size versus device memory, inference versus training.</p></div><div class="ld-p" data-ld="masters" hidden><p>The full pipeline: efficient architectures, quantisation, ONNX or LiteRT conversion, NPU delegates, on-device benchmarks.</p></div><div class="ld-p" data-ld="research" hidden><p>Hardware and model co design, compiler level optimisation, new number formats, and on-device learning.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Spot edge AI in daily life.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Ship a quantised model to a phone or browser.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Co design models with chips.</div></div></div>
+<details class="deep"><summary>Going deeper: edge, fog and cloud</summary><div class="deep-b"><p>Some systems add a middle layer between devices and the cloud, such as a gateway box in a factory or a small server in a mobile network tower. People call this fog computing or multi access edge computing (MEC). The same ideas apply: the closer the compute sits to the data, the lower the latency and bandwidth, and the smaller the hardware.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Edge AI</b>: run inference on the device where data is born, not in the cloud.</li><li><b>Everyday</b>: Face ID (2017), Now Playing (2017), offline Gboard (2019), Gemini Nano (2023), Apple Intelligence (2024).</li><li><b>BLERP</b>: Bandwidth, Latency, Economics, Reliability, Privacy.</li><li><b>Price</b>: small memory, compute and battery, so models must be small, fast and tested on many devices.</li><li><b>Workflow</b>: train, make small, compress, convert, run, measure and ship.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: the chips that run edge AI.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: time a request both ways and score a use case with BLERP.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-intro/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-intro/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ea-hardware.html" data-topic="ea-hardware"><small>Next topic</small><b>Edge AI chips</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-intro", "topic": "ea-intro", "subject": "edge-ai", "title": "What edge AI is: AI on the device in your hand", "codes": {"trip": {"src": "# Cloud or edge? Add up the time for one request both ways.\ndef cloud_ms(data_kb, upload_mbps, rtt_ms, server_ms):\n    upload = data_kb * 8 / (upload_mbps * 1000) * 1000   # kilobytes to kilobits, then to milliseconds\n    return rtt_ms + upload + server_ms\n\ndef edge_ms(device_ms):\n    return device_ms\n\nphoto_kb = 300           # one camera photo, compressed\nfor name, mbps, rtt in [(\"home wifi\", 50, 20), (\"4G\", 10, 50), (\"weak signal\", 1, 150)]:\n    c = cloud_ms(photo_kb, mbps, rtt, server_ms=15)\n    e = edge_ms(device_ms=40)\n    winner = \"edge\" if e < c else \"cloud\"\n    print(f\"{name:12s} cloud {c:6.1f} ms   edge {e:5.1f} ms   faster: {winner}\")", "stdin": "", "out": "home wifi    cloud   83.0 ms   edge  40.0 ms   faster: edge\n4G           cloud  305.0 ms   edge  40.0 ms   faster: edge\nweak signal  cloud 2565.0 ms   edge  40.0 ms   faster: edge"}, "blerp": {"src": "# The BLERP checklist: score a use case from 0 (no need) to 2 (strong need) on each reason to run on the device\nreasons = [\"Bandwidth\", \"Latency\", \"Economics\", \"Reliability\", \"Privacy\"]\n\ncases = {\n    \"smart doorbell\": [2, 2, 1, 1, 2],\n    \"spam filter for a website\": [0, 0, 0, 0, 1],\n    \"car emergency braking\": [1, 2, 0, 2, 0],\n}\nfor name, scores in cases.items():\n    total = sum(scores)\n    strong = [r for r, s in zip(reasons, scores) if s == 2]\n    verdict = \"edge\" if total >= 5 else \"cloud is fine\"\n    print(f\"{name:26s} score {total}/10  strong: {', '.join(strong) or 'none':32s} -> {verdict}\")", "stdin": "", "out": "smart doorbell             score 8/10  strong: Bandwidth, Latency, Privacy      -> edge\nspam filter for a website  score 1/10  strong: none                             -> cloud is fine\ncar emergency braking      score 5/10  strong: Latency, Reliability             -> edge"}, "cost": {"src": "# Economics: what does the cloud bill look like when millions of phones each ask many times a day?\nusers = 2_000_000\ncalls_per_user_per_day = 30\ncost_per_1000_calls = 0.40          # dollars, a made up cloud price for a small vision model\n\ndaily = users * calls_per_user_per_day / 1000 * cost_per_1000_calls\nprint(f\"Cloud bill per day:  ${daily:,.0f}\")\nprint(f\"Cloud bill per year: ${daily * 365:,.0f}\")\nprint(\"On the device the user's phone does the work, so this bill is close to zero.\")\nprint(\"You pay instead in engineering time to make the model small and fast.\")", "stdin": "", "out": "Cloud bill per day:  $24,000\nCloud bill per year: $8,760,000\nOn the device the user's phone does the work, so this bill is close to zero.\nYou pay instead in engineering time to make the model small and fast."}}, "quiz": [{"lv": "e", "q": "Edge AI means", "o": ["Training models faster", "Running the model on the device where the data is created", "Using a sharper camera", "Only robots"], "a": 1, "hint": "Where the data is born.", "why": "Phone, camera, laptop, browser, sensor."}, {"lv": "e", "q": "Inference is", "o": ["Training a model", "Using a trained model to get an answer", "Buying a GPU", "Collecting data"], "a": 1, "hint": "Using, not learning.", "why": "Edge AI is mostly about inference."}, {"lv": "e", "q": "What does the L in BLERP stand for?", "o": ["Learning", "Latency", "Layers", "Licence"], "a": 1, "hint": "Time to answer.", "why": "Bandwidth, Latency, Economics, Reliability, Privacy."}, {"lv": "e", "q": "Face ID first shipped with a Neural Engine in", "o": ["2010", "2017", "2023", "2026"], "a": 1, "hint": "iPhone X.", "why": "The A11 Bionic chip."}, {"lv": "m", "q": "Why does Gboard’s on-device speech recogniser help users on a train?", "o": ["It is louder", "It keeps working with no network", "It uses more data", "It is bigger"], "a": 1, "hint": "Reliability.", "why": "Offline voice typing since 2019."}, {"lv": "m", "q": "Which use case gains least from edge AI?", "o": ["Car emergency braking", "A nightly report on a company server", "Face unlock", "A hearing aid"], "a": 1, "hint": "No BLERP need.", "why": "Big batch jobs fit the cloud."}, {"lv": "m", "q": "A model file is 4 GB and the phone has 3 GB free. What must happen?", "o": ["Nothing", "Make the model smaller, for example by quantising it", "Use a bigger screen", "Train longer"], "a": 1, "hint": "It does not fit.", "why": "Compression is the usual first step."}, {"lv": "m", "q": "On the device, the model is usually run by", "o": ["Python and PyTorch", "A small runtime library such as ONNX Runtime, LiteRT or Core ML", "A web server", "A database"], "a": 1, "hint": "No Python on the phone.", "why": "Conversion to the runtime format is a step of its own."}, {"lv": "h", "q": "Upload takes 240 ms, network round trip 50 ms and server 15 ms. The device takes 120 ms. Which is faster?", "o": ["Cloud", "Edge", "Same", "Cannot tell"], "a": 1, "hint": "305 versus 120.", "why": "Edge wins by 185 ms."}, {"lv": "h", "q": "Why is a hybrid design common?", "o": ["It is cheaper to build", "A small device model handles easy cases and hard ones go to a bigger cloud model", "Phones cannot run any model", "Laws require it"], "a": 1, "hint": "Best of both.", "why": "It costs two systems to keep in sync."}, {"lv": "x", "q": "Interview: a hospital wants AI to flag falls from ward cameras. Edge or cloud?", "o": ["Cloud, always", "Edge first: video is large (B), alerts must be fast (L), cameras must work if the network fails (R) and patient video should not leave the ward (P). Send only alerts and short clips with consent rules", "Neither", "Train a bigger model"], "a": 1, "hint": "Score BLERP.", "why": "Four of five letters point to the edge."}], "calc": [{"lv": "e", "q": "A 300 KB photo goes over a 10 Mbps upload. How many milliseconds does the upload take? (1 KB = 8 kilobits)", "ans": "240", "hint": "Bits over speed.", "steps": ["300 &times; 8 = 2,400 kilobits.", "10 Mbps = 10,000 kilobits per second.", "<span class=\"eq\">2,400 / 10,000 s = 0.24 s = 240 ms<\/span>"]}, {"lv": "e", "q": "Cloud: 50 ms round trip, 240 ms upload, 15 ms on the server. What is the total in ms?", "ans": "305", "hint": "Add them.", "steps": ["Round trip 50 ms.", "Plus upload 240 ms and server 15 ms.", "<span class=\"eq\">50 + 240 + 15 = 305 ms<\/span>"]}, {"lv": "m", "q": "A use case scores 2, 1, 0, 2, 2 on BLERP. What is its total out of 10?", "ans": "7", "hint": "Add.", "steps": ["Bandwidth 2, Latency 1, Economics 0.", "Reliability 2, Privacy 2.", "<span class=\"eq\">2 + 1 + 0 + 2 + 2 = 7<\/span>"]}, {"lv": "m", "q": "1 million users each make 20 calls a day at $0.50 per 1,000 calls. What is the daily cloud bill in dollars?", "ans": "10000", "hint": "Calls over 1,000 times price.", "steps": ["1,000,000 &times; 20 = 20,000,000 calls.", "20,000,000 / 1,000 = 20,000 thousands.", "<span class=\"eq\">20,000 &times; $0.50 = $10,000<\/span>"]}, {"lv": "h", "q": "A camera makes 30 frames a second, each 100 KB. How many megabytes does it send in one minute? (1 MB = 1,000 KB)", "ans": "180", "hint": "Frames times size times seconds.", "steps": ["30 &times; 100 = 3,000 KB per second.", "&times; 60 = 180,000 KB.", "<span class=\"eq\">180 MB per minute<\/span>"]}, {"lv": "h", "q": "If the doorbell sends only 2 seconds of video per person seen and sees 50 people a day, how many frames a day does it send at 30 frames a second?", "ans": "3000", "hint": "People times seconds times frames.", "steps": ["50 people a day.", "50 &times; 2 = 100 seconds of video.", "<span class=\"eq\">100 &times; 30 = 3,000 frames<\/span>"]}], "assign": [{"id": "cloud", "lv": "e", "title": "Cloud round trip time", "task": "<p>Write <code>cloud_ms(kb, mbps, rtt_ms, server_ms)<\/code> that returns the total time in milliseconds to send <code>kb<\/code> kilobytes over an upload of <code>mbps<\/code> megabits per second, plus the round trip and the server time. Round to 1 decimal.<\/p>", "starter": "def cloud_ms(kb, mbps, rtt_ms, server_ms):\n    # your code here\n    pass\n", "tests": [{"call": "cloud_ms(300, 10, 50, 15)", "want": 305.0}, {"call": "cloud_ms(100, 50, 20, 10)", "want": 46.0}, {"call": "cloud_ms(1000, 1, 150, 20)", "want": 8170.0}], "solution": "def cloud_ms(kb, mbps, rtt_ms, server_ms):\n    upload = kb * 8 / (mbps * 1000) * 1000\n    return round(rtt_ms + upload + server_ms, 1)\n", "hint": "Kilobytes times 8 gives kilobits. Divide by kilobits per second.", "why": "<p>Upload time often dominates for photos and video on weak networks.<\/p>"}, {"id": "blerp", "lv": "m", "title": "BLERP verdict", "task": "<p>Write <code>verdict(scores)<\/code> for a list of five scores (0, 1 or 2) in BLERP order. Return <code>\"edge\"<\/code> if the total is 5 or more, or if latency or privacy (positions 1 and 4) score 2. Otherwise return <code>\"cloud\"<\/code>.<\/p>", "starter": "def verdict(scores):\n    # your code here\n    pass\n", "tests": [{"call": "verdict([2, 2, 1, 1, 2])", "want": "edge"}, {"call": "verdict([0, 0, 0, 0, 1])", "want": "cloud"}, {"call": "verdict([0, 2, 0, 0, 0])", "want": "edge"}, {"call": "verdict([1, 1, 1, 1, 0])", "want": "cloud"}], "solution": "def verdict(scores):\n    if sum(scores) >= 5 or scores[1] == 2 or scores[4] == 2:\n        return \"edge\"\n    return \"cloud\"\n", "hint": "Sum, then check the two strong letters.", "why": "<p>Real decisions also weigh engineering cost, but BLERP is a good first filter.<\/p>"}], "must": [["Edge AI", "Running inference on the device where data is born: phone, laptop, browser, camera, car, microcontroller."], ["BLERP", "Bandwidth, Latency, Economics, Reliability, Privacy: the five reasons to run on the device."], ["Examples", "Face ID 2017, Now Playing 2017, offline Gboard 2019 (80 MB), Gemini Nano 2023, Apple Intelligence 2024, Copilot+ PC NPUs of 40+ TOPS."], ["Price", "Less memory, compute and battery, many device types, harder updates. Models must be made small and tested on real devices."], ["Workflow", "Train, make small, compress, convert (ONNX, LiteRT, Core ML), run on CPU, GPU or NPU, measure and ship."]], "summary": "<p>Edge AI runs the model where the data is born. It wins on bandwidth, latency, cost, reliability and privacy, and it asks you to make models small and fast enough for the device.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"trip": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.cloud_ms": "<function cloud_ms>"}}, {"l": 9, "ev": "line", "d": {"G.edge_ms": "<function edge_ms>"}}, {"l": 10, "ev": "line", "d": {"G.photo_kb": "300"}}, {"l": 11, "ev": "line", "d": {"G.name": "'home wifi'", "G.mbps": "50", "G.rtt": "20"}}, {"l": 2, "ev": "call", "s": ["module", "cloud_ms()"], "d": {"L.data_kb": "300", "L.upload_mbps": "50", "L.rtt_ms": "20", "L.server_ms": "15"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.upload": "48.0"}}, {"l": 4, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "83.0", "L.data_kb": null, "L.upload_mbps": null, "L.rtt_ms": null, "L.server_ms": null, "L.upload": null}}, {"l": 6, "ev": "call", "s": ["module", "edge_ms()"], "d": {"L.device_ms": "40"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.e": "40", "L.device_ms": null}}, {"l": 14, "ev": "line", "d": {"G.winner": "'edge'"}}, {"l": 10, "ev": "line", "o": "home wifi    cloud   83.0 ms   edge  40.0 ms   faster: edge\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'4G'", "G.mbps": "10", "G.rtt": "50"}}, {"l": 2, "ev": "call", "s": ["module", "cloud_ms()"], "d": {"L.data_kb": "300", "L.upload_mbps": "10", "L.rtt_ms": "50", "L.server_ms": "15"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.upload": "240.0"}}, {"l": 4, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "305.0", "L.data_kb": null, "L.upload_mbps": null, "L.rtt_ms": null, "L.server_ms": null, "L.upload": null}}, {"l": 6, "ev": "call", "s": ["module", "edge_ms()"], "d": {"L.device_ms": "40"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.device_ms": null}}, {"l": 14, "ev": "line"}, {"l": 10, "ev": "line", "o": "4G           cloud  305.0 ms   edge  40.0 ms   faster: edge\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'weak signal'", "G.mbps": "1", "G.rtt": "150"}}, {"l": 2, "ev": "call", "s": ["module", "cloud_ms()"], "d": {"L.data_kb": "300", "L.upload_mbps": "1", "L.rtt_ms": "150", "L.server_ms": "15"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.upload": "2400.0"}}, {"l": 4, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "2565.0", "L.data_kb": null, "L.upload_mbps": null, "L.rtt_ms": null, "L.server_ms": null, "L.upload": null}}, {"l": 6, "ev": "call", "s": ["module", "edge_ms()"], "d": {"L.device_ms": "40"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.device_ms": null}}, {"l": 14, "ev": "line"}, {"l": 10, "ev": "line", "o": "weak signal  cloud 2565.0 ms   edge  40.0 ms   faster: edge\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "blerp": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.reasons": "['Bandwidth', 'Latency', 'Economics', 'Reliability', 'Privacy']"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.cases": "{'smart doorbell': [2, 2, 1, 1, 2], 'spam filter for a website': [0, 0, 0, 0, 1], 'car ..."}}, {"l": 10, "ev": "line", "d": {"G.name": "'smart doorbell'", "G.scores": "[2, 2, 1, 1, 2]"}}, {"l": 11, "ev": "line", "d": {"G.total": "8"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.strong": "['Bandwidth', 'Latency', 'Privacy']"}}, {"l": 13, "ev": "line", "d": {"G.verdict": "'edge'"}}, {"l": 9, "ev": "line", "o": "smart doorbell             score 8/10  strong: Bandwidth, Latency, Privacy      -> edge\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'spam filter for a website'", "G.scores": "[0, 0, 0, 0, 1]"}}, {"l": 11, "ev": "line", "d": {"G.total": "1"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.strong": "[]"}}, {"l": 13, "ev": "line", "d": {"G.verdict": "'cloud is fine'"}}, {"l": 9, "ev": "line", "o": "spam filter for a website  score 1/10  strong: none                             -> cloud is fine\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'car emergency braking'", "G.scores": "[1, 2, 0, 2, 0]"}}, {"l": 11, "ev": "line", "d": {"G.total": "5"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.strong": "['Latency', 'Reliability']"}}, {"l": 13, "ev": "line", "d": {"G.verdict": "'edge'"}}, {"l": 9, "ev": "line", "o": "car emergency braking      score 5/10  strong: Latency, Reliability             -> edge\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "cost": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.users": "2000000"}}, {"l": 4, "ev": "line", "d": {"G.calls_per_user_per_day": "30"}}, {"l": 6, "ev": "line", "d": {"G.cost_per_1000_calls": "0.4"}}, {"l": 7, "ev": "line", "d": {"G.daily": "24000.0"}}, {"l": 8, "ev": "line", "o": "Cloud bill per day:  $24,000\n"}, {"l": 9, "ev": "line", "o": "Cloud bill per year: $8,760,000\n"}, {"l": 10, "ev": "line", "o": "On the device the user's phone does the work, so this bill is close to zero.\n"}, {"l": 10, "ev": "return", "o": "You pay instead in engineering time to make the model small and fast.\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

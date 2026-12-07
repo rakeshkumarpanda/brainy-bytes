@@ -97,8 +97,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -712,6 +712,31 @@ window.CATALOG = {
           intro: 'Prove it is safe and keep it safe. Plan an authorised red team exercise, build safety eval sets, watch AI systems in production, respond to AI incidents, and bring it all together for interviews and certifications.' }
       ],
       modules: asFoundModules().concat(asLlmModules(), asMlModules(), asRespModules(), asGovModules(), asOpsModules(), sheetModule('ai-security'), iqModule('ai-security'))
+    },
+    {
+      id: 'edge-ai',
+      title: 'Edge AI and Small Models',
+      emoji: '📱',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Run AI on phones, laptops, browsers, cameras and tiny boards in six sections: why edge AI matters and what the chips can do, small models such as MobileNet and small language models, quantisation, pruning and distillation, ONNX and ONNX Runtime with live inference in your browser, deploying to phones, microcontrollers and AI PCs, and running a fleet of edge models in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you already use, such as Face ID, offline voice typing and a smart doorbell, and then goes all the way to the level of an edge AI or ML performance engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Programs run in your browser with real Python and NumPy, can be stepped through line by line and downloaded. Programs that need ONNX, ONNX Runtime or PyTorch were run for real when the page was built, and their real output is shown. A few demos run a real ONNX model on your own device with ONNX Runtime Web. Tools and versions are checked against official sources up to December 2026. It pairs with the Deep Learning, MLOps, GPU Programming and Generative AI subjects, and chapters link to them instead of repeating them.',
+      tags: ['On-device inference', 'NPU', 'Latency budget', 'MobileNet', 'Small language models', 'Knowledge distillation', 'Quantisation', 'INT8 and INT4', 'GPTQ and AWQ', 'GGUF', 'Pruning', 'ONNX', 'ONNX Runtime', 'WebGPU', 'LiteRT', 'ExecuTorch', 'Core ML', 'TinyML', 'Federated learning'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What edge AI is and why it matters, the chips that run it (CPU, GPU, NPU, DSP and microcontrollers), latency, memory and energy budgets, and your practice lab.',
+          intro: 'Start here. You learn why so much AI now runs on the device in your hand, meet the chips that do the work, learn to estimate whether a model fits a device before you try it, and set up the tools on your own computer.' },
+        { id: 'small', title: 'Small models', blurb: 'Efficient network design with MobileNet and EfficientNet, small language models, knowledge distillation and hardware aware neural architecture search.',
+          intro: 'Make the model small by design. You see how depthwise separable convolutions save most of the work, how small language models are trained to punch above their size, how a big teacher model trains a small student, and how computers search for the best small design.' },
+        { id: 'compress', title: 'Compression', blurb: 'Quantisation from first principles, post training quantisation and calibration, quantisation aware training, LLM quantisation with GPTQ, AWQ and GGUF, pruning and sparsity, and low rank and palettisation.',
+          intro: 'Shrink a trained model. You turn 32 bit numbers into 8 bit and 4 bit numbers by hand, measure the error, learn the tricks that keep accuracy, and remove weights a model does not need.' },
+        { id: 'onnx', title: 'ONNX and runtimes', blurb: 'The ONNX format and exporting from PyTorch, ONNX Runtime and execution providers, quantising with ONNX Runtime, live inference in your browser, and the runtime landscape.',
+          intro: 'Package a model once and run it anywhere. You read an ONNX graph node by node, run it with ONNX Runtime, quantise it, run a real model in this very page, and learn which runtime fits which device.' },
+        { id: 'deploy', title: 'Deploying on devices', blurb: 'Phones and on-device assistants, running LLMs locally, TinyML on microcontrollers, edge vision, AI PCs and NPUs, and benchmarking and profiling.',
+          intro: 'Put the model on a real device. Android and iOS apps, local language models, microcontrollers that run on a coin cell, smart cameras and laptops with NPUs, and how to measure speed, memory and battery honestly.' },
+        { id: 'prod', title: 'Production and careers', blurb: 'Hybrid edge and cloud systems, federated learning, edge MLOps and over the air updates, on-device security and privacy, case studies, and careers with revision.',
+          intro: 'Run edge AI at scale. Decide what runs where, train without collecting private data, update a fleet of devices safely, protect models on devices you do not control, study real products, and revise for interviews.' }
+      ],
+      modules: eaFoundModules().concat(eaSmallModules(), eaCompressModules(), eaOnnxModules(), eaDeployModules(), eaProdModules())
     },
     {
       id: 'ai',
@@ -16676,3 +16701,101 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/edgeai-build/build.py */
+function eaSmallModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/edgeai-build/build.py */
+function eaCompressModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/edgeai-build/build.py */
+function eaOnnxModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/edgeai-build/build.py */
+function eaDeployModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/edgeai-build/build.py */
+function eaProdModules() { return []; }
+
+/* ===== ea-found-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaFoundModules() {
+  return [
+    { id: "ea-f1", title: "Why edge AI", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What edge AI is, why it matters and the chips it runs on.", topics: [
+      { id: "ea-intro", title: "What edge AI is: AI on the device in your hand", emoji: "1.1", page: "content/edge-ai/ea-intro.html",
+        summary: "What edge AI is, where you already use it, and why to run models on the device.",
+        keywords: ["edge AI", "on-device inference", "BLERP", "latency", "privacy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What edge AI is", emoji: "", group: "Lesson", keywords: ["edge AI", "on-device AI", "inference", "edge", "cloud", "device"] },
+        { id: "everyday", title: "Edge AI you already use", emoji: "", group: "Lesson", keywords: ["Face ID", "Neural Engine", "Now Playing", "Gboard", "Live Caption", "Gemini Nano", "Apple Intelligence", "Copilot+ PC"] },
+        { id: "blerp", title: "Why run on the device: BLERP", emoji: "", group: "Lesson", keywords: ["BLERP", "bandwidth", "latency", "economics", "reliability", "privacy", "round trip"] },
+        { id: "cost", title: "The price you pay at the edge", emoji: "", group: "Lesson", keywords: ["trade off", "memory limit", "battery", "fragmentation", "cloud cost", "hybrid"] },
+        { id: "pipeline", title: "The edge AI workflow, end to end", emoji: "", group: "Lesson", keywords: ["workflow", "train", "compress", "convert", "runtime", "deploy", "ONNX", "LiteRT", "Core ML"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fog computing", "MEC", "co design"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-hardware", title: "The chips that run edge AI: CPU, GPU, NPU and microcontrollers", emoji: "1.2", page: "content/edge-ai/ea-hardware.html",
+        summary: "CPU, GPU, NPU and microcontrollers, TOPS, bandwidth, energy and delegates.",
+        keywords: ["NPU", "TOPS", "roofline", "memory bandwidth", "delegate"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "chips", title: "The four kinds of chip", emoji: "", group: "Lesson", keywords: ["CPU", "GPU", "NPU", "DSP", "microcontroller", "system on chip", "SoC", "Neural Engine", "Hexagon"] },
+        { id: "tops", title: "TOPS: counting operations", emoji: "", group: "Lesson", keywords: ["TOPS", "MAC", "multiply accumulate", "peak", "utilisation", "Jetson", "Coral Edge TPU", "M4"] },
+        { id: "memory", title: "Memory bandwidth and the roofline", emoji: "", group: "Lesson", keywords: ["memory bandwidth", "roofline", "arithmetic intensity", "compute bound", "memory bound", "LPDDR"] },
+        { id: "power", title: "Power, heat and battery", emoji: "", group: "Lesson", keywords: ["energy", "power", "joules", "battery", "thermal throttling", "watts"] },
+        { id: "delegate", title: "How a model reaches the right chip", emoji: "", group: "Lesson", keywords: ["delegate", "execution provider", "fallback", "partition", "operator support", "XNNPACK", "QNN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "systolic array", "on chip memory"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-f2", title: "Budgets and your lab", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "Size a model on paper, then set up the tools on your own computer.", topics: [
+      { id: "ea-budget", title: "Latency, memory and energy budgets: will it fit?", emoji: "2.1", page: "content/edge-ai/ea-budget.html",
+        summary: "Latency, memory and energy budgets, with the formulas to size a model.",
+        keywords: ["latency budget", "memory budget", "KV cache", "duty cycle", "model sizing"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "three", title: "Three budgets every edge model must fit", emoji: "", group: "Lesson", keywords: ["budget", "latency budget", "memory budget", "energy budget", "storage", "requirements"] },
+        { id: "latency", title: "The latency budget", emoji: "", group: "Lesson", keywords: ["latency", "Nielsen", "frames per second", "time to first token", "tokens per second", "p50", "p99"] },
+        { id: "memory", title: "The memory budget", emoji: "", group: "Lesson", keywords: ["memory", "weights", "activations", "KV cache", "RAM", "out of memory", "peak memory"] },
+        { id: "energy", title: "The energy budget", emoji: "", group: "Lesson", keywords: ["energy", "duty cycle", "average power", "milliwatts", "battery life", "always on"] },
+        { id: "plan", title: "From budgets to a model choice", emoji: "", group: "Lesson", keywords: ["model choice", "sizing", "plan", "back of the envelope", "trade off"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mmap", "memory mapping"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-lab", title: "Set up your edge AI practice lab", emoji: "2.2", page: "content/edge-ai/ea-lab.html",
+        summary: "Install the tools, run your first ONNX model and export one from PyTorch.",
+        keywords: ["lab setup", "ONNX Runtime", "torch.onnx.export", "Netron", "uv"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why set up a lab", emoji: "", group: "Lesson", keywords: ["lab", "setup", "virtual environment", "uv", "tools"] },
+        { id: "install", title: "Install step by step", emoji: "", group: "Lesson", keywords: ["install", "uv", "venv", "pip", "onnxruntime", "PyTorch", "netron", "activate"] },
+        { id: "first", title: "Your first ONNX model", emoji: "", group: "Lesson", keywords: ["ONNX", "onnx.helper", "InferenceSession", "MatMul", "Add", "first model", "Netron"] },
+        { id: "export", title: "Export from PyTorch", emoji: "", group: "Lesson", keywords: ["torch.onnx.export", "dynamo", "export", "parity check", "tolerance", "onnxscript"] },
+        { id: "extras", title: "Optional extras for later chapters", emoji: "", group: "Lesson", keywords: ["Android Studio", "Xcode", "Ollama", "llama.cpp", "Arduino", "ESP32", "Raspberry Pi"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "uv lock", "reproducible"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-found-build ===== */
