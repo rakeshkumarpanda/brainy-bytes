@@ -894,3 +894,100 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   OAuth 3.1  Checking an ID token before signing someone in
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate } = ZTZ;
+  const { banner } = CYP;
+  const CK = [
+    ['sig', 'Signature', 'Signed by a key from the provider JWKS', 'The signature does not verify with any key in the provider’s JWKS. Someone made or edited this token.'],
+    ['iss', 'Issuer', 'iss is https://id.example', 'iss says https://id-example.test, a provider this app never trusted.'],
+    ['aud', 'Audience', 'aud contains print-app', 'aud is chat-app. This ID token was made for another app and is being replayed here.'],
+    ['exp', 'Expiry', 'exp is in the future', 'exp passed 2 hours ago. An old token from a log or a backup is being reused.'],
+    ['nonce', 'Nonce', 'nonce equals n-8f2a', 'nonce is n-1c77, not the one this app sent. It belongs to an earlier sign in.']
+  ];
+  trace('ztoidc', {
+    title: 'Checking an ID token before signing someone in',
+    sub: 'Choose which part of the ID token is wrong, if any. The app runs its checks in order and stops at the first failure.',
+    W: 640, H: 210,
+    params: [{ k: 'bad', label: 'What is wrong with the token', type: 'select', v: 'none', opts: [['none', 'Nothing, a good token']].concat(CK.map(c => [c[0], c[1] + ' is wrong'])) }],
+    tips: [
+      { t: 'Play a good token. All five checks pass.', play: true },
+      { t: 'Use a token made for another app.', set: { bad: 'aud' }, play: true },
+      { t: 'Replay an old token with the wrong nonce.', set: { bad: 'nonce' }, play: true }
+    ],
+    frames(p) {
+      const st = {};
+      const fr = [{ st: { ...st }, say: 'The app receives an ID token from the token endpoint. Before creating a session, it checks it.' }];
+      let failed = false;
+      for (const [k, name, good, bad] of CK) {
+        const fail = p.bad === k;
+        st[k] = fail ? 'bad' : 'ok';
+        fr.push({ st: { ...st }, cur: k, say: `<b>${name}.</b> ` + (fail ? bad : good + '. Passed.') });
+        if (fail) { failed = true; break; }
+      }
+      fr.push({ st: { ...st }, done: true, failed, say: failed ? 'The app refuses the sign in and logs the reason. No session is created.' : 'All checks passed. The app signs in the user with key <b>https://id.example | 248289761001</b>.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 114, gap = 7;
+      CK.forEach(([k, name, good], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 30, w, 90, name, s === 'ok' ? 'Passed' : s === 'bad' ? 'Failed' : 'not checked yet', s);
+        if (f.cur === k) MLZ.rr(z.g, 16 + i * (w + gap) - 3, 27, w + 6, 96, 14, { stroke: c.accent, w: 2.5 });
+      });
+      if (f.done) banner(z, 150, f.failed ? 'Sign in refused' : 'Signed in', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   OAuth 3.2  Which grant fits this client?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const S = {
+    web: ['Web shop with a person signing in', [1, 1, 0], 'Authorization code with PKCE', 'RFC 6749 and RFC 7636', 'The browser carries a one time code. Tokens come on the back channel.'],
+    job: ['Nightly billing job', [0, 0, 0], 'Client credentials', 'RFC 6749 sec. 4.4', 'No person, so the job signs a client assertion with its own key and gets a token for itself.'],
+    tv: ['Smart TV app', [1, 0, 0], 'Device authorization grant', 'RFC 8628', 'The TV shows a code. The person approves on their phone while the TV polls. Block this flow for everyone else.'],
+    bank: ['Bank call centre agent', [1, 0, 1], 'CIBA', 'OpenID CIBA Core 1.0', 'The agent starts it, the customer approves on their own banking app after comparing the binding message.'],
+    chain: ['Order service calling payments', [0, 0, 1], 'Token exchange', 'RFC 8693', 'The order service swaps the user’s token for a smaller one meant only for the payment service.']
+  };
+  const Q = ['Person present?', 'Browser here?', 'Another party?'];
+  trace('ztgrant', {
+    title: 'Which grant fits this client?',
+    sub: 'Choose a situation. Three questions lead to the right OAuth grant.',
+    W: 640, H: 250,
+    params: [{ k: 's', label: 'Situation', type: 'select', v: 'web', opts: Object.entries(S).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'Play the web shop. It ends at the code flow with PKCE.', play: true },
+      { t: 'Try the smart TV.', set: { s: 'tv' }, play: true },
+      { t: 'Try the order service calling payments.', set: { s: 'chain' }, play: true }
+    ],
+    frames(p) {
+      const s = S[p.s] || S.web;
+      const fr = [{ s, a: [], say: `<b>${s[0]}.</b> Three quick questions.` }];
+      const a = [];
+      Q.forEach((q, i) => { a.push(s[1][i]); fr.push({ s, a: a.slice(), say: `${q} <b>${s[1][i] ? 'Yes' : 'No'}</b>.` }); });
+      fr.push({ s, a: a.slice(), done: true, say: `Use <b>${s[2]}</b> (${s[3]}). ${s[4]}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 196, gap = 10;
+      pill(z, 16, 12, f.s[0], c.accent);
+      Q.forEach((q, i) => {
+        const has = i < f.a.length;
+        gate(z, 16 + i * (w + gap), 46, w, 80, q, has ? (f.a[i] ? 'Yes' : 'No') : '', has ? (f.a[i] ? 'ok' : 'ask') : '');
+      });
+      if (f.done) {
+        MLZ.box(z, 16, 146, 608, 40, f.s[2] + '  (' + f.s[3] + ')', { s: 15, b: true, fill: CYP.tint(z, 'green'), stroke: c.green, w: 2 });
+        banner(z, 206, 'Implicit and password grants are never the answer', true);
+      }
+    }
+  });
+})();

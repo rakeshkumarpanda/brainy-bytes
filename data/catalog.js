@@ -17001,6 +17001,40 @@ function ztOauthModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-o3", title: "Sign in and other grants", emoji: "3", step: 3, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "OpenID Connect for sign in, and the right grant for every kind of client.", topics: [
+      { id: "zt-oidc", title: "OpenID Connect: ID tokens, the checks and safe user keys", emoji: "3.1", page: "content/zero-trust/zt-oidc.html",
+        summary: "OIDC ID tokens, validation, stable user keys and the OIDC family.",
+        keywords: ["OpenID Connect", "ID token", "nonce", "sub", "SSO"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What OpenID Connect adds to OAuth", emoji: "", group: "Lesson", keywords: ["OpenID Connect", "OIDC", "ID token", "single sign on", "SSO", "scope openid", "ISO/IEC 26131", "identity layer"] },
+        { id: "flow", title: "An OIDC sign in, step by step", emoji: "", group: "Lesson", keywords: ["nonce", "auth_time", "acr", "amr", "ID token validation", "openid-configuration", "discovery", "JWKS", "UserInfo"] },
+        { id: "key", title: "Use iss plus sub, never email, as the user key", emoji: "", group: "Lesson", keywords: ["sub claim", "iss", "stable identifier", "email claim", "email_verified", "nOAuth", "account linking", "oid", "tid"] },
+        { id: "more", title: "Discovery, logout and the wider OIDC family", emoji: "", group: "Lesson", keywords: ["discovery", "openid-configuration", "RP initiated logout", "back channel logout", "FAPI 2.0", "Shared Signals", "CAEP", "RISC"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-grants", title: "Choosing a grant: machines, TVs, phone approvals and service chains", emoji: "3.2", page: "content/zero-trust/zt-grants.html",
+        summary: "Grant choice, machine credentials, device grant risks, CIBA and token exchange.",
+        keywords: ["client credentials", "device grant", "CIBA", "token exchange", "private_key_jwt"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "pick", title: "One flow does not fit every client", emoji: "", group: "Lesson", keywords: ["grant types", "choose a grant", "authorization code", "client credentials", "device grant", "CIBA", "token exchange", "implicit removed"] },
+        { id: "machine", title: "Client credentials for machines", emoji: "", group: "Lesson", keywords: ["client credentials", "machine to machine", "client secret", "private_key_jwt", "RFC 7523", "RFC 10070", "mutual TLS", "client authentication"] },
+        { id: "device", title: "The device grant and device code phishing", emoji: "", group: "Lesson", keywords: ["device authorization grant", "RFC 8628", "user code", "device code phishing", "Storm-2372", "polling", "conditional access"] },
+        { id: "ciba", title: "CIBA and token exchange", emoji: "", group: "Lesson", keywords: ["CIBA", "backchannel authentication", "binding message", "token exchange", "RFC 8693", "delegation chain"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

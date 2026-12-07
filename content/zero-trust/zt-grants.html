@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a grant: machines, TVs, phone approvals and service chains · Zero Trust and Cloud Identity</title>
+<meta name="description" content="grant types, client credentials, private_key_jwt, RFC 7523, RFC 10070, mutual TLS, device authorization grant, RFC 8628, device code phishing, Storm-2372, CIBA, token exchange, RFC 8693, implicit grant, password grant">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=oauth">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=oauth" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>OAuth 2.0 and OpenID Connect</span><span>›</span><span>Step 3: Sign in and other grants</span><span>›</span><span>Grants</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · OAuth 2.0 and OpenID Connect</div>
+    <h1>Choosing a grant: machines, TVs, phone approvals and service chains</h1>
+    <p class="lead">Which OAuth grant fits each kind of client, client credentials with keys instead of secrets, the device grant and device code phishing (Storm-2372), CIBA approvals and token exchange.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-grants" data-topic="cheatsheet" data-h="zt-grants">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#pick" data-l="pick"><span class="n">1</span><span class="t">One flow does not fit every client</span></a></li><li><a href="#machine" data-l="machine"><span class="n">2</span><span class="t">Client credentials for machines</span></a></li><li><a href="#device" data-l="device"><span class="n">3</span><span class="t">The device grant and device code phishing</span></a></li><li><a href="#ciba" data-l="ciba"><span class="n">4</span><span class="t">CIBA and token exchange</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="pick" data-l="pick" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>One flow does not fit every client</h2>
+<div class="vt-talk" hidden>OAuth calls each way of getting a token a grant. The authorization code grant with PKCE is right whenever a person is present and has a browser. But some clients have no person, such as a nightly billing job. Some have a person but no keyboard, such as a smart TV. Some need the person to approve on a different device, such as a bank call centre. OAuth has a grant for each, and the old implicit and password grants are no longer allowed by RFC 9700. The animation picks the grant for each situation.</div>
+<div class="cvz" data-viz="ztgrant"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Situation</th><th>Grant</th><th>Standard</th></tr></thead><tbody><tr><td>Person with a browser (web, mobile, desktop)</td><td>Authorization code with PKCE</td><td>RFC 6749, RFC 7636</td></tr><tr><td>Service with no person</td><td>Client credentials</td><td>RFC 6749 sec. 4.4</td></tr><tr><td>TV, console or command line tool</td><td>Device authorization grant</td><td>RFC 8628</td></tr><tr><td>Approve on your phone, started elsewhere</td><td>CIBA</td><td>OpenID CIBA Core 1.0</td></tr><tr><td>Service calling another for a user</td><td>Token exchange</td><td>RFC 8693</td></tr><tr><td>Keep a session going</td><td>Refresh token</td><td>RFC 6749 sec. 6</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="machine" data-l="machine" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Client credentials for machines</h2>
+<div class="vt-talk" hidden>When a backend job calls an API with nobody involved, it uses the client credentials grant. The service proves who it is and gets a token for itself. The weak spot is how it proves who it is. A shared client secret is a password that can leak into code or logs. Better options are private_key_jwt, where the service signs a short JWT with its own private key (RFC 7523, updated by RFC 10070 in November 2026), or mutual TLS with a client certificate. Best of all, in the cloud, is to have no stored secret at all, using workload identity, covered in the Cloud IAM section.</div>
+<div class="vs"><div class="vs-h">Client secret</div><div class="tw"><table class="cvt "><thead><tr><th>p</th><th>r</th><th>i</th><th>v</th><th>a</th><th>t</th><th>e</th><th>_</th><th>k</th><th>e</th><th>y</th><th>_</th><th>j</th><th>w</th><th>t</th><th> </th><th>o</th><th>r</th><th> </th><th>m</th><th>T</th><th>L</th><th>S</th></tr></thead><tbody><tr><td>What is stored</td><td>A shared password</td><td>A private key, possibly in an HSM</td></tr><tr><td>If the config leaks</td><td>Anyone can act as the service</td><td>The private key may stay safe in hardware</td></tr><tr><td>Rotation</td><td>Manual, often forgotten</td><td>Publish a new public key, keep the old one briefly</td></tr><tr><td>Zero trust fit</td><td>Weak</td><td>Strong</td></tr></tbody></table></div></div>
+<div class="zt-poly" data-k="assert"><div class="zt-ph"><b>Build the claims of a private_key_jwt client assertion</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import json
+
+def client_assertion_claims(client_id, token_endpoint, now, jti):
+    return {
+        &quot;iss&quot;: client_id,          # the client itself
+        &quot;sub&quot;: client_id,
+        &quot;aud&quot;: token_endpoint,     # the authorization server&#x27;s token endpoint
+        &quot;iat&quot;: now,
+        &quot;exp&quot;: now + 60,           # one minute is plenty
+        &quot;jti&quot;: jti,                # unique, so it cannot be replayed
+    }
+
+c = client_assertion_claims(&quot;billing-job&quot;, &quot;https://id.example/token&quot;, 1700000000, &quot;a1b2c3&quot;)
+print(json.dumps(c, indent=None))
+print(&quot;lifetime seconds:&quot;, c[&quot;exp&quot;] - c[&quot;iat&quot;])</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">{&quot;iss&quot;: &quot;billing-job&quot;, &quot;sub&quot;: &quot;billing-job&quot;, &quot;aud&quot;: &quot;https://id.example/token&quot;, &quot;iat&quot;: 1700000000, &quot;exp&quot;: 1700000060, &quot;jti&quot;: &quot;a1b2c3&quot;}
+lifetime seconds: 60</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-grants/assert.py" download>Download assert.py</a><span>Run it with <code>python3 assert.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function clientAssertionClaims(clientId, tokenEndpoint, now, jti) {
+  return {
+    iss: clientId, // the client itself
+    sub: clientId,
+    aud: tokenEndpoint, // the authorization server&#x27;s token endpoint
+    iat: now,
+    exp: now + 60, // one minute is plenty
+    jti: jti, // unique, so it cannot be replayed
+  };
+}
+
+const c = clientAssertionClaims(&quot;billing-job&quot;, &quot;https://id.example/token&quot;, 1700000000, &quot;a1b2c3&quot;);
+console.log(JSON.stringify(c).replace(/&quot;:/g, &#x27;&quot;: &#x27;).replace(/,&quot;/g, &#x27;, &quot;&#x27;));
+console.log(&quot;lifetime seconds:&quot;, c.exp - c.iat);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">{&quot;iss&quot;: &quot;billing-job&quot;, &quot;sub&quot;: &quot;billing-job&quot;, &quot;aud&quot;: &quot;https://id.example/token&quot;, &quot;iat&quot;: 1700000000, &quot;exp&quot;: 1700000060, &quot;jti&quot;: &quot;a1b2c3&quot;}
+lifetime seconds: 60</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-grants/assert.js" download>Download assert.js</a><span>Run it with <code>node assert.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">interface Assertion { iss: string; sub: string; aud: string; iat: number; exp: number; jti: string }
+
+function clientAssertionClaims(clientId: string, tokenEndpoint: string, now: number, jti: string): Assertion {
+  return {
+    iss: clientId, // the client itself
+    sub: clientId,
+    aud: tokenEndpoint, // the authorization server&#x27;s token endpoint
+    iat: now,
+    exp: now + 60, // one minute is plenty
+    jti: jti, // unique, so it cannot be replayed
+  };
+}
+
+const c = clientAssertionClaims(&quot;billing-job&quot;, &quot;https://id.example/token&quot;, 1700000000, &quot;a1b2c3&quot;);
+console.log(JSON.stringify(c).replace(/&quot;:/g, &#x27;&quot;: &#x27;).replace(/,&quot;/g, &#x27;, &quot;&#x27;));
+console.log(&quot;lifetime seconds:&quot;, c.exp - c.iat);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">{&quot;iss&quot;: &quot;billing-job&quot;, &quot;sub&quot;: &quot;billing-job&quot;, &quot;aud&quot;: &quot;https://id.example/token&quot;, &quot;iat&quot;: 1700000000, &quot;exp&quot;: 1700000060, &quot;jti&quot;: &quot;a1b2c3&quot;}
+lifetime seconds: 60</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-grants/assert.ts" download>Download assert.ts</a><span>Run it with <code>node --experimental-strip-types assert.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="device" data-l="device" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>The device grant and device code phishing</h2>
+<div class="vt-talk" hidden>A smart TV cannot show a full sign in page. With the device authorization grant, RFC 8628, the TV shows a short code and a web address. You open the address on your phone, sign in there and type the code, while the TV politely polls until you approve. It is handy, and that is also the risk. Criminals start a device flow themselves and send the code to a victim in a chat message pretending to be a meeting invite. The victim signs in on the real site, types the code, and the criminal’s session receives the tokens. Microsoft reported a group it calls Storm-2372 doing this from August 2024 (blog of 13 February 2025), and in April 2026 described an AI assisted device code phishing campaign.</div>
+<div class="cv-code" data-k="device"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-grants/device.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 device.py</code>.</span></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Storm-2372 device code phishing</b><span>Reported 13 February 2025</span></div><div class="zt-case-b">Fake meeting invites in chat apps carried device codes. Victims approved them on the real Microsoft page and gave away tokens.</div><div class="zt-case-l"><b>The identity lesson</b> Block the device code flow with conditional access for everyone who does not need it, teach staff that a sign in code from someone else is a red flag, and watch for device code sign ins.</div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Passkeys do not help here, because the victim really signs in on the real site. The fix is to switch the flow off where it is not needed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ciba" data-l="ciba" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>CIBA and token exchange</h2>
+<div class="vt-talk" hidden>CIBA, Client Initiated Backchannel Authentication from the OpenID Foundation, lets a bank agent or a shop till start a sign in, while you approve on your own banking app. Nothing is typed into the agent’s screen. Token exchange, RFC 8693, is for services. When the order service calls the payment service for you, it swaps your token for a new one with only the payment scope and the payment service as audience. Each hop gets just enough.</div>
+<div class="zt-flow"><div class="zt-flow-h">CIBA in a bank call centre</div><ol><li><span class="zt-fl-w"><b>Agent app</b> to <b>Authorization server</b></span><span class="zt-fl-m">Start authentication for customer ana, with a short binding message</span></li><li><span class="zt-fl-w"><b>Authorization server</b> to <b>Ana’s phone</b></span><span class="zt-fl-m">Push: approve agent access? Message: CALL-4471</span></li><li><span class="zt-fl-w"><b>Ana</b> to <b>Ana’s phone</b></span><span class="zt-fl-m">Checks the message matches what the agent says, approves with a passkey</span></li><li><span class="zt-fl-w"><b>Agent app</b> to <b>Authorization server</b></span><span class="zt-fl-m">Polls or receives a ping, then gets tokens for this session</span></li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Different clients need different ways to get a token.</p></div><div class="ld-p" data-ld="college" hidden><p>Code with PKCE, client credentials, device grant.</p></div><div class="ld-p" data-ld="masters" hidden><p>private_key_jwt and mTLS, device code phishing defence, CIBA.</p></div><div class="ld-p" data-ld="research" hidden><p>Token exchange chains, workload identity, choosing grants per risk.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Match a grant to a client.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Set up client credentials safely.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design an organisation wide grant policy.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Person with browser</b>: authorization code with PKCE. Implicit and password grants are gone (RFC 9700).</li><li><b>Machines</b>: client credentials with private_key_jwt (RFC 7523, RFC 10070) or mTLS, not shared secrets.</li><li><b>TVs and CLIs</b>: device grant (RFC 8628). Block it where not needed, Storm-2372 (Feb 2025).</li><li><b>CIBA</b>: approve on your phone. <b>Token exchange</b> (RFC 8693): smaller tokens per hop.</li></ol><p class="rc-next"><b>Next:</b> OAuth 4.1: securing OAuth deployments.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: pick a grant and check a client assertion.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-grants/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-grants/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-oidc.html" data-topic="zt-oidc"><small>Previous topic</small><b>OpenID Connect</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-grants", "topic": "zt-grants", "subject": "zero-trust", "title": "Choosing a grant: machines, TVs, phone approvals and service chains", "codes": {"device": {"src": "# A device grant, simulated: the TV polls while the person approves on their phone\nimport itertools\n\nuser_code = \"WDJB-MJHT\"\napproved_at_poll = 3\ninterval = 5                      # seconds the server asked the TV to wait between polls\n\nfor poll in itertools.count(1):\n    if poll < approved_at_poll:\n        print(f\"poll {poll} after {poll * interval:>2}s: authorization_pending\")\n        continue\n    print(f\"poll {poll} after {poll * interval:>2}s: access token issued\")\n    break\nprint(\"the person typed\", user_code, \"at the verification page on their own phone\")", "stdin": "", "out": "poll 1 after  5s: authorization_pending\npoll 2 after 10s: authorization_pending\npoll 3 after 15s: access token issued\nthe person typed WDJB-MJHT at the verification page on their own phone"}}, "quiz": [{"lv": "e", "q": "A nightly job with no person should use", "o": ["Authorization code", "Client credentials", "Device grant", "Implicit"], "a": 1, "hint": "No person.", "why": "The service gets a token for itself."}, {"lv": "e", "q": "A smart TV sign in usually uses", "o": ["Password grant", "Device authorization grant", "SAML", "Client credentials"], "a": 1, "hint": "Code on screen.", "why": "RFC 8628."}, {"lv": "e", "q": "Which grants does RFC 9700 forbid?", "o": ["Code and refresh", "Implicit and password", "Device and CIBA", "None"], "a": 1, "hint": "The old shortcuts.", "why": "Use code with PKCE."}, {"lv": "m", "q": "private_key_jwt means the client", "o": ["Sends a password", "Signs a short JWT with its own private key", "Uses no auth", "Uses SMS"], "a": 1, "hint": "Assertion.", "why": "RFC 7523."}, {"lv": "m", "q": "In device code phishing, the victim", "o": ["Types a password on a fake site", "Approves a code on the real site that the attacker started", "Installs malware", "Loses a phone"], "a": 1, "hint": "Real site, wrong code.", "why": "The attacker’s session gets tokens."}, {"lv": "m", "q": "Best defence against device code phishing", "o": ["Longer passwords", "Block the device code flow where it is not needed", "Turn off MFA", "Use SMS"], "a": 1, "hint": "Switch it off.", "why": "Conditional access can do this."}, {"lv": "m", "q": "CIBA lets", "o": ["A TV sign in", "A person approve on their own phone for a sign in started elsewhere", "Services skip auth", "Passwords be shared"], "a": 1, "hint": "Back channel.", "why": "Used by bank call centres."}, {"lv": "h", "q": "Why add a jti to a client assertion?", "o": ["Speed", "So the server can reject a replayed assertion", "Style", "Required by DNS"], "a": 1, "hint": "Unique id.", "why": "Keep a short replay cache."}, {"lv": "h", "q": "Token exchange (RFC 8693) helps by", "o": ["Making tokens last longer", "Swapping a token for a smaller one aimed at the next service", "Removing audience", "Sharing passwords"], "a": 1, "hint": "Down scoping.", "why": "Least privilege per hop."}, {"lv": "h", "q": "Microsoft first reported Storm-2372 device code phishing on", "o": ["13 Feb 2025", "1 Jan 2023", "20 Aug 2025", "25 Aug 2026"], "a": 0, "hint": "Early 2025.", "why": "Activity since August 2024."}, {"lv": "x", "q": "Interview: a team stores a client secret in a config file for a cloud job. Improve it.", "o": ["Base64 it", "Move to workload identity with no stored secret, or private_key_jwt or mTLS with keys in a vault or HSM, rotate keys and restrict token scope and audience", "Email it", "Make it longer"], "a": 1, "hint": "No shared secrets.", "why": "Zero trust for machines."}], "calc": [{"lv": "e", "q": "A device code is valid 900 seconds. How many minutes?", "ans": "15", "hint": "Divide by 60.", "steps": ["900 / 60.", "Minutes.", "<span class=\"eq\">15 minutes<\/span>"]}, {"lv": "e", "q": "The TV polls every 5 seconds and the person approves after 40 seconds. How many polls including the successful one?", "ans": "8", "hint": "40 / 5.", "steps": ["40 / 5 = 8.", "The 8th poll succeeds.", "<span class=\"eq\">8 polls<\/span>"]}, {"lv": "m", "q": "A client assertion lives 60 seconds and the server keeps jti values that long. At 500 assertions a minute, how many jti values are stored at most?", "ans": "500", "hint": "One minute of them.", "steps": ["Each lives 60 seconds.", "500 per minute.", "<span class=\"eq\">500<\/span>"]}, {"lv": "m", "q": "A user code has 8 letters from 20 letters. How many codes? Give the power of 20, the exponent only.", "ans": "8", "hint": "20 to the 8.", "steps": ["8 positions.", "20 choices each.", "<span class=\"eq\">20 to the 8, about 25.6 billion<\/span>"]}, {"lv": "h", "q": "A server answers slow_down and adds 5 seconds to a 5 second interval. How many polls fit in 60 seconds now?", "ans": "6", "hint": "60 / 10.", "steps": ["5 + 5 = 10 seconds.", "60 / 10.", "<span class=\"eq\">6 polls<\/span>"]}, {"lv": "h", "q": "400 staff, only 12 need the device code flow. What percent can have it blocked, rounded?", "ans": "97", "hint": "388 / 400.", "steps": ["400 - 12 = 388.", "388 / 400 = 0.97.", "<span class=\"eq\">97 percent<\/span>"]}], "assign": [{"id": "pick", "lv": "e", "title": "Pick a grant", "task": "<p>Write <code>pick(person, browser, keyboard)<\/code> with three booleans. No person: \"client_credentials\". Person with browser: \"authorization_code\". Person without browser or keyboard: \"device_code\". Person without browser but with keyboard: \"device_code\" too.<\/p>", "starter": "def pick(person, browser, keyboard):\n    # your code here\n    pass\n", "tests": [{"call": "pick(False, False, False)", "want": "client_credentials"}, {"call": "pick(True, True, True)", "want": "authorization_code"}, {"call": "pick(True, False, False)", "want": "device_code"}, {"call": "pick(True, False, True)", "want": "device_code"}], "solution": "def pick(person, browser, keyboard):\n    if not person:\n        return \"client_credentials\"\n    if browser:\n        return \"authorization_code\"\n    return \"device_code\"\n", "hint": "Person first, then browser.", "why": "<p>The keyboard does not change the answer: without a browser, use the device grant.<\/p>"}, {"id": "assertion", "lv": "m", "title": "Check a client assertion", "task": "<p>Write <code>ok_assertion(c, client_id, token_url, now, seen)<\/code>. Return True only if iss and sub equal client_id, aud equals token_url, now is before exp, exp - iat is at most 300, and jti is not in the set seen. Add jti to seen when accepting.<\/p>", "starter": "def ok_assertion(c, client_id, token_url, now, seen):\n    # your code here\n    pass\n", "tests": [{"call": "ok_assertion({\"iss\": \"a\", \"sub\": \"a\", \"aud\": \"t\", \"iat\": 0, \"exp\": 60, \"jti\": \"j\"}, \"a\", \"t\", 10, set())", "want": true}, {"call": "ok_assertion({\"iss\": \"a\", \"sub\": \"a\", \"aud\": \"t\", \"iat\": 0, \"exp\": 60, \"jti\": \"j\"}, \"a\", \"t\", 10, {\"j\"})", "want": false}, {"call": "ok_assertion({\"iss\": \"a\", \"sub\": \"a\", \"aud\": \"x\", \"iat\": 0, \"exp\": 60, \"jti\": \"j\"}, \"a\", \"t\", 10, set())", "want": false}, {"call": "ok_assertion({\"iss\": \"a\", \"sub\": \"a\", \"aud\": \"t\", \"iat\": 0, \"exp\": 3600, \"jti\": \"j\"}, \"a\", \"t\", 10, set())", "want": false}], "solution": "def ok_assertion(c, client_id, token_url, now, seen):\n    if c[\"iss\"] != client_id or c[\"sub\"] != client_id:\n        return False\n    if c[\"aud\"] != token_url or now >= c[\"exp\"]:\n        return False\n    if c[\"exp\"] - c[\"iat\"] > 300 or c[\"jti\"] in seen:\n        return False\n    seen.add(c[\"jti\"])\n    return True\n", "hint": "Check every claim, then remember jti.", "why": "<p>The signature check with the client public key comes first in a real server.<\/p>"}], "must": [["Grant choice", "Person with browser: code with PKCE. Machine: client credentials. TV or CLI: device grant (RFC 8628). Phone approval: CIBA. Service to service: token exchange (RFC 8693)."], ["Forbidden", "Implicit and resource owner password grants must not be used (RFC 9700)."], ["Client auth", "Prefer private_key_jwt (RFC 7523, updated by RFC 10070 Nov 2026) or mTLS over shared secrets. Best: workload identity with no secret."], ["Device code phishing", "Attacker starts the flow and sends the code. Storm-2372 (Microsoft, 13 Feb 2025). Block the flow where not needed."], ["CIBA", "Approve on your own device for a sign in started elsewhere, with a binding message to compare."]], "summary": "<p>The right grant for the right client, no shared secrets for machines, and device codes only where needed.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"device": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.user_code": "'WDJB-MJHT'"}}, {"l": 6, "ev": "line", "d": {"G.approved_at_poll": "3"}}, {"l": 8, "ev": "line", "d": {"G.interval": "5"}}, {"l": 9, "ev": "line", "d": {"G.poll": "1"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "o": "poll 1 after  5s: authorization_pending\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.poll": "2"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "o": "poll 2 after 10s: authorization_pending\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.poll": "3"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "o": "poll 3 after 15s: access token issued\n"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "o": "the person typed WDJB-MJHT at the verification page on their own phone\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
