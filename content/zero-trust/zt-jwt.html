@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Web Tokens: claims, signatures, classic mistakes and signing keys · Zero Trust and Cloud Identity</title>
+<meta name="description" content="JWT, JSON Web Token, RFC 7519, JWS, JWE, JWK, JWKS, kid, HS256, RS256, ES256, EdDSA, claims, alg none, algorithm confusion, RFC 8725, key rotation, Storm-0558, SD-JWT, RFC 9901">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=oauth">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=oauth" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>OAuth 2.0 and OpenID Connect</span><span>›</span><span>Step 2: Tokens</span><span>›</span><span>JWT</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · OAuth 2.0 and OpenID Connect</div>
+    <h1>JSON Web Tokens: claims, signatures, classic mistakes and signing keys</h1>
+    <p class="lead">What is inside a JWT, how HS256 and public key signatures work, the alg none and algorithm confusion mistakes, signing key rotation and the Storm-0558 forged token incident.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-jwt" data-topic="cheatsheet" data-h="zt-jwt">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a JWT is</span></a></li><li><a href="#sign" data-l="sign"><span class="n">2</span><span class="t">Signing and checking a JWT</span></a></li><li><a href="#pitfalls" data-l="pitfalls"><span class="n">3</span><span class="t">The classic JWT mistakes</span></a></li><li><a href="#keys" data-l="keys"><span class="n">4</span><span class="t">Signing keys: rotation and the Storm-0558 lesson</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>What a JWT is</h2>
+<div class="vt-talk" hidden>A JSON Web Token, or JWT, pronounced jot, is a compact way to send signed facts. It has three parts joined by dots. The header says which algorithm signed it. The payload holds claims, such as who the user is and when the token expires. The signature proves the first two parts were made by the holder of a key and were not changed. JWT is RFC 7519 from 2015, built on JWS for signatures and JWE for encryption. The payload is only encoded, not hidden, so anyone who sees a JWT can read it. The program decodes one.</div>
+<div class="cv-code" data-k="decode"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-jwt/decode.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 decode.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: the sealed envelope with a window</div><p>Picture an envelope with a clear window and a wax seal. Anyone can read the address through the window. Only the seal tells you nobody changed it. A JWT is that envelope. Never put secrets in the window.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Claim</th><th>Meaning</th></tr></thead><tbody><tr><td>iss</td><td>Issuer: who made the token</td></tr><tr><td>sub</td><td>Subject: who the token is about</td></tr><tr><td>aud</td><td>Audience: who should accept it</td></tr><tr><td>exp</td><td>Expiry time</td></tr><tr><td>nbf</td><td>Not before</td></tr><tr><td>iat</td><td>Issued at</td></tr><tr><td>jti</td><td>Unique id, useful to stop replay</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sign" data-l="sign" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Signing and checking a JWT</h2>
+<div class="vt-talk" hidden>With HS256, the token is sealed with HMAC SHA-256 and one shared secret, so the issuer and the checker both hold the same secret. With RS256, ES256 or EdDSA, the issuer signs with a private key and anyone can check with the public key, which suits identity providers with many APIs. Public keys are published as a JSON Web Key Set, a JWKS, and the kid header says which key was used. Try changing the role in the animation and see the signature check fail. The program signs and checks a token in three languages.</div>
+<div class="cvz" data-viz="ztjwt"></div>
+<div class="zt-poly" data-k="hs256"><div class="zt-ph"><b>Sign and verify an HS256 JWT</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import base64, hashlib, hmac, json
+
+def b64u(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip(&quot;=&quot;)
+
+SECRET = b&quot;demo-secret-use-32-random-bytes!&quot;
+
+def sign(payload):
+    head = b64u(json.dumps({&quot;alg&quot;: &quot;HS256&quot;, &quot;typ&quot;: &quot;JWT&quot;}, separators=(&quot;,&quot;, &quot;:&quot;)).encode())
+    body = b64u(json.dumps(payload, separators=(&quot;,&quot;, &quot;:&quot;)).encode())
+    sig = b64u(hmac.new(SECRET, f&quot;{head}.{body}&quot;.encode(), hashlib.sha256).digest())
+    return f&quot;{head}.{body}.{sig}&quot;
+
+def verify(token):
+    head, body, sig = token.split(&quot;.&quot;)
+    good = b64u(hmac.new(SECRET, f&quot;{head}.{body}&quot;.encode(), hashlib.sha256).digest())
+    return hmac.compare_digest(sig, good)
+
+t = sign({&quot;sub&quot;: &quot;ana&quot;, &quot;role&quot;: &quot;student&quot;})
+print(&quot;token  :&quot;, t[:40] + &quot;...&quot;)
+print(&quot;valid  :&quot;, verify(t))
+head, body, sig = t.split(&quot;.&quot;)
+fake_body = b64u(json.dumps({&quot;sub&quot;: &quot;ana&quot;, &quot;role&quot;: &quot;teacher&quot;}, separators=(&quot;,&quot;, &quot;:&quot;)).encode())
+print(&quot;changed:&quot;, verify(f&quot;{head}.{fake_body}.{sig}&quot;))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">token  : eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...
+valid  : True
+changed: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-jwt/hs256.py" download>Download hs256.py</a><span>Run it with <code>python3 hs256.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const b64u = (bytes) =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+const SECRET = enc.encode(&quot;demo-secret-use-32-random-bytes!&quot;);
+
+async function mac(text) {
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, SECRET, { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]);
+  return b64u(new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, enc.encode(text))));
+}
+
+async function sign(payload) {
+  const head = b64u(enc.encode(JSON.stringify({ alg: &quot;HS256&quot;, typ: &quot;JWT&quot; })));
+  const body = b64u(enc.encode(JSON.stringify(payload)));
+  return `${head}.${body}.${await mac(`${head}.${body}`)}`;
+}
+
+async function verify(token) {
+  const [head, body, sig] = token.split(&quot;.&quot;);
+  return sig === (await mac(`${head}.${body}`));
+}
+
+async function main() {
+  const t = await sign({ sub: &quot;ana&quot;, role: &quot;student&quot; });
+  console.log(&quot;token  :&quot;, t.slice(0, 40) + &quot;...&quot;);
+  console.log(&quot;valid  :&quot;, (await verify(t)) ? &quot;True&quot; : &quot;False&quot;);
+  const [head, , sig] = t.split(&quot;.&quot;);
+  const fakeBody = b64u(enc.encode(JSON.stringify({ sub: &quot;ana&quot;, role: &quot;teacher&quot; })));
+  console.log(&quot;changed:&quot;, (await verify(`${head}.${fakeBody}.${sig}`)) ? &quot;True&quot; : &quot;False&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">token  : eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...
+valid  : True
+changed: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-jwt/hs256.js" download>Download hs256.js</a><span>Run it with <code>node hs256.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const b64u = (bytes: Uint8Array): string =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+const SECRET: Uint8Array&lt;ArrayBuffer&gt; = enc.encode(&quot;demo-secret-use-32-random-bytes!&quot;);
+
+async function mac(text: string): Promise&lt;string&gt; {
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, SECRET, { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]);
+  return b64u(new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, enc.encode(text))));
+}
+
+async function sign(payload: Record&lt;string, string&gt;): Promise&lt;string&gt; {
+  const head = b64u(enc.encode(JSON.stringify({ alg: &quot;HS256&quot;, typ: &quot;JWT&quot; })));
+  const body = b64u(enc.encode(JSON.stringify(payload)));
+  return `${head}.${body}.${await mac(`${head}.${body}`)}`;
+}
+
+async function verify(token: string): Promise&lt;boolean&gt; {
+  const [head, body, sig] = token.split(&quot;.&quot;);
+  return sig === (await mac(`${head}.${body}`));
+}
+
+async function main(): Promise&lt;void&gt; {
+  const t = await sign({ sub: &quot;ana&quot;, role: &quot;student&quot; });
+  console.log(&quot;token  :&quot;, t.slice(0, 40) + &quot;...&quot;);
+  console.log(&quot;valid  :&quot;, (await verify(t)) ? &quot;True&quot; : &quot;False&quot;);
+  const [head, , sig] = t.split(&quot;.&quot;);
+  const fakeBody = b64u(enc.encode(JSON.stringify({ sub: &quot;ana&quot;, role: &quot;teacher&quot; })));
+  console.log(&quot;changed:&quot;, (await verify(`${head}.${fakeBody}.${sig}`)) ? &quot;True&quot; : &quot;False&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">token  : eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ...
+valid  : True
+changed: False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-jwt/hs256.ts" download>Download hs256.ts</a><span>Run it with <code>node --experimental-strip-types hs256.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pitfalls" data-l="pitfalls" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>The classic JWT mistakes</h2>
+<div class="vt-talk" hidden>JWT libraries have had famous bugs, and most come from trusting the token to describe how it should be checked. The alg none mistake: a token says it has no signature, and a careless library accepts it. The algorithm confusion mistake: a server expects RS256, but a token says HS256, and the library uses the public key as an HMAC secret, which anyone can know. The fix for both is the same. The server decides the allowed algorithms and keys in advance, and ignores anything else. RFC 8725, the JWT best current practice, lists these rules, and an update is in the RFC Editor queue.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Mistake</th><th>Safe rule</th></tr></thead><tbody><tr><td>Accepting alg none</td><td>Allow only a fixed list of algorithms</td></tr><tr><td>Algorithm confusion RS256 to HS256</td><td>Tie each key to one algorithm</td></tr><tr><td>Trusting a kid or jku URL from the token</td><td>Only use keys from your own configured JWKS</td></tr><tr><td>Skipping iss, aud or exp</td><td>Always check issuer, audience and expiry</td></tr><tr><td>Weak HS256 secret</td><td>At least 256 random bits, or use asymmetric keys</td></tr><tr><td>Secrets in the payload</td><td>Payload is readable, use JWE or keep it out</td></tr><tr><td>Mixing token types</td><td>Check typ, for example at+jwt for access tokens (RFC 9068)</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Use a maintained library and pass it the expected algorithms, issuer and audience explicitly.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="keys" data-l="keys" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Signing keys: rotation and the Storm-0558 lesson</h2>
+<div class="vt-talk" hidden>Whoever holds the signing key can mint any token. In 2023, a China based group Microsoft calls Storm-0558 got hold of a Microsoft consumer account signing key from 2016, and because of a validation flaw, Outlook on the web accepted tokens signed with it for enterprise mailboxes. The group read email at about 25 organisations, including US government agencies, before a US State Department analyst noticed unusual mail access in June 2023. The Cyber Safety Review Board report in April 2024 called it a cascade of avoidable errors. Keys must live in hardware, rotate on a schedule, and every checker must accept only the right key for the right issuer.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Storm-0558</b><span>May to June 2023, report April 2024</span></div><div class="zt-case-b">A stolen old signing key plus a validation gap let attackers forge tokens for enterprise email.</div><div class="zt-case-l"><b>The identity lesson</b> Keep signing keys in HSMs, rotate them, check issuer and key per tenant, and log enough to spot forged tokens.</div></div>
+<details class="deep"><summary>Going deeper: Selective disclosure JWT</summary><div class="deep-b"><p>RFC 9901, published in November 2025, defines SD-JWT, where the holder can reveal only some claims, such as being over 18 without showing a birth date. It is used by the EU digital identity wallets you meet in the last section.</p></div></details>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A JWT is a sealed envelope with a window.</p></div><div class="ld-p" data-ld="college" hidden><p>Claims, signing with HS256 or RS256, JWKS and kid.</p></div><div class="ld-p" data-ld="masters" hidden><p>Fixed algorithms, issuer and audience checks, key rotation.</p></div><div class="ld-p" data-ld="research" hidden><p>HSM keys, multi tenant validation, SD-JWT, forged token detection.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Read a JWT and explain the window.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Sign and verify a token.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run a signing key programme.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>JWT</b> (RFC 7519): header.payload.signature. Readable by anyone, trusted only after checking the signature.</li><li><b>Algorithms</b>: HS256 shared secret, RS256, ES256, EdDSA public keys in a JWKS with kid.</li><li><b>Mistakes</b>: alg none, algorithm confusion, trusted jku or kid, missing iss, aud, exp checks (RFC 8725).</li><li><b>Keys</b>: Storm-0558 (2023) forged tokens with a stolen 2016 key. Keep keys in HSMs, rotate, scope per issuer.</li><li><b>SD-JWT</b> (RFC 9901, Nov 2025) reveals only chosen claims.</li></ol><p class="rc-next"><b>Next:</b> OAuth 3.1: OpenID Connect for sign in.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: decode the payload and run a safe verify.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-jwt/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-jwt/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-tokens.html" data-topic="zt-tokens"><small>Previous topic</small><b>Tokens</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-jwt", "topic": "zt-jwt", "subject": "zero-trust", "title": "JSON Web Tokens: claims, signatures, classic mistakes and signing keys", "codes": {"decode": {"src": "# Anyone can read a JWT: the payload is only base64url, not encrypted\nimport base64, json\n\ntoken = (\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\n         \".eyJzdWIiOiJhbmEiLCJyb2xlIjoic3R1ZGVudCIsImV4cCI6MTgwMDAwMDAwMH0\"\n         \".signature-goes-here\")\n\ndef part(p):\n    p += \"=\" * (-len(p) % 4)\n    return json.loads(base64.urlsafe_b64decode(p))\n\nheader, payload, sig = token.split(\".\")\nprint(\"header :\", part(header))\nprint(\"payload:\", part(payload))\nprint(\"reading it proves nothing. Only checking the signature does.\")", "stdin": "", "out": "header : {'alg': 'HS256', 'typ': 'JWT'}\npayload: {'sub': 'ana', 'role': 'student', 'exp': 1800000000}\nreading it proves nothing. Only checking the signature does."}}, "quiz": [{"lv": "e", "q": "How many parts does a signed JWT have?", "o": ["One", "Two", "Three", "Four"], "a": 2, "hint": "Dots.", "why": "Header, payload, signature."}, {"lv": "e", "q": "Can anyone read a JWT payload?", "o": ["No, it is encrypted", "Yes, it is only base64url encoded", "Only admins", "Only browsers"], "a": 1, "hint": "Window envelope.", "why": "Use JWE for secrets."}, {"lv": "e", "q": "The exp claim is", "o": ["The issuer", "The expiry time", "The user", "The scope"], "a": 1, "hint": "Expiry.", "why": "Always check it."}, {"lv": "m", "q": "HS256 uses", "o": ["A public key", "One shared secret with HMAC SHA-256", "No key", "A password"], "a": 1, "hint": "Symmetric.", "why": "Both sides hold the secret."}, {"lv": "m", "q": "A JWKS is", "o": ["A database", "A published set of public keys", "A password list", "A cookie"], "a": 1, "hint": "Key set.", "why": "kid picks the key."}, {"lv": "m", "q": "A token arrives with alg none. The safe server", "o": ["Accepts it", "Rejects it because none is not in its allowed list", "Asks the user", "Logs only"], "a": 1, "hint": "Fixed list.", "why": "The server decides algorithms."}, {"lv": "m", "q": "RFC 8725 is", "o": ["The JWT format", "JWT best current practices", "OAuth core", "SAML"], "a": 1, "hint": "BCP.", "why": "An update is in the RFC Editor queue."}, {"lv": "h", "q": "Algorithm confusion happens when", "o": ["Keys are long", "A server expecting RS256 lets a token choose HS256 and uses the public key as the HMAC secret", "Clocks drift", "Tokens expire"], "a": 1, "hint": "Token chooses.", "why": "Tie each key to one algorithm."}, {"lv": "h", "q": "Storm-0558 forged tokens using", "o": ["A phished password", "A stolen 2016 consumer signing key and a validation flaw", "SIM swap", "A zero day in Chrome"], "a": 1, "hint": "Signing key.", "why": "CSRB report April 2024."}, {"lv": "h", "q": "SD-JWT (RFC 9901) lets a holder", "o": ["Sign tokens", "Reveal only chosen claims", "Skip signatures", "Encrypt everything"], "a": 1, "hint": "Selective disclosure.", "why": "Used by digital identity wallets."}, {"lv": "x", "q": "Interview: list what a resource server must check on a JWT access token.", "o": ["Only the signature", "Allowed algorithm, signature with a key from its own JWKS for that issuer, typ at+jwt, iss, aud, exp and nbf, scope, and binding if DPoP is used", "Only exp", "Nothing"], "a": 1, "hint": "Full list.", "why": "Each missing check has caused real breaches."}], "calc": [{"lv": "e", "q": "HMAC SHA-256 gives how many bytes?", "ans": "32", "hint": "256 bits.", "steps": ["256 / 8.", "Bytes.", "<span class=\"eq\">32 bytes<\/span>"]}, {"lv": "e", "q": "A token was issued at iat 1000 and expires at 1900. How many seconds does it live?", "ans": "900", "hint": "Subtract.", "steps": ["1900 - 1000.", "Seconds.", "<span class=\"eq\">900 seconds, 15 minutes<\/span>"]}, {"lv": "m", "q": "A JWT signature of 32 bytes in base64url without padding is how many characters?", "ans": "43", "hint": "30 bytes give 40 characters, 2 give 3.", "steps": ["40 + 3.", "Characters.", "<span class=\"eq\">43<\/span>"]}, {"lv": "m", "q": "Keys rotate every 90 days. How many keys are used in a year, rounded up?", "ans": "5", "hint": "365 / 90.", "steps": ["365 / 90 = 4.06.", "Round up.", "<span class=\"eq\">5 keys<\/span>"]}, {"lv": "h", "q": "The Storm-0558 key was created in 2016 and misused in 2023. How many years old was it?", "ans": "7", "hint": "Subtract.", "steps": ["2023 - 2016.", "Years.", "<span class=\"eq\">7 years<\/span>"]}, {"lv": "h", "q": "A checker allows 60 seconds of clock skew. A token with exp 1000 arrives at 1045. Accepted? 1 yes, 0 no.", "ans": "1", "hint": "1045 vs 1060.", "steps": ["1000 + 60 = 1060.", "1045 is before 1060.", "<span class=\"eq\">1, accepted<\/span>"]}], "assign": [{"id": "payload", "lv": "e", "title": "Decode the payload", "task": "<p>Write <code>payload(token)<\/code> that returns the decoded JSON payload (the middle part) as a dict. Add = padding before decoding.<\/p>", "starter": "import base64, json\n\ndef payload(token):\n    # your code here\n    pass\n", "tests": [{"call": "payload(\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.x\")", "want": {"sub": "ana"}}, {"call": "payload(\"a.eyJleHAiOjF9.b\")[\"exp\"]", "want": 1}], "solution": "import base64, json\n\ndef payload(token):\n    p = token.split(\".\")[1]\n    p += \"=\" * (-len(p) % 4)\n    return json.loads(base64.urlsafe_b64decode(p))\n", "hint": "Split, pad, decode.", "why": "<p>Decoding is not verifying. Never trust a payload before the signature check.<\/p>"}, {"id": "safe", "lv": "m", "title": "A safe verify", "task": "<p>Write <code>verify(token, secret)<\/code> for HS256. Read the header. If its alg is not exactly \"HS256\", return False. Otherwise compute the HMAC over head.body with secret (bytes) and compare it with the signature using hmac.compare_digest.<\/p>", "starter": "import base64, hashlib, hmac, json\n\ndef b64u(b):\n    return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\n\ndef verify(token, secret):\n    # your code here\n    pass\n", "tests": [{"call": "verify(\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ.\" + b64u(hmac.new(b\"k\", b\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ\", hashlib.sha256).digest()), b\"k\")", "want": true}, {"call": "verify(\"eyJhbGciOiJub25lIn0.eyJzdWIiOiJhbmEifQ.\", b\"k\")", "want": false}, {"call": "verify(\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJib2IifQ.\" + b64u(hmac.new(b\"k\", b\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmEifQ\", hashlib.sha256).digest()), b\"k\")", "want": false}], "solution": "import base64, hashlib, hmac, json\n\ndef b64u(b):\n    return base64.urlsafe_b64encode(b).decode().rstrip(\"=\")\n\ndef verify(token, secret):\n    head, body, sig = token.split(\".\")\n    h = head + \"=\" * (-len(head) % 4)\n    if json.loads(base64.urlsafe_b64decode(h)).get(\"alg\") != \"HS256\":\n        return False\n    good = b64u(hmac.new(secret, f\"{head}.{body}\".encode(), hashlib.sha256).digest())\n    return hmac.compare_digest(sig, good)\n", "hint": "Check alg first, then the HMAC.", "why": "<p>Refusing alg none and anything else unexpected is the first rule of RFC 8725.<\/p>"}], "must": [["JWT", "RFC 7519. header.payload.signature in base64url. Payload is readable. Claims iss, sub, aud, exp, nbf, iat, jti."], ["Algorithms and keys", "HS256 shared secret. RS256, ES256, EdDSA with public keys from a JWKS chosen by kid."], ["Pitfalls", "alg none, algorithm confusion, trusted jku or kid, missing iss, aud, exp, weak secrets, secrets in payload. RFC 8725 BCP."], ["Storm-0558", "2023: stolen 2016 consumer signing key plus validation flaw gave forged tokens for enterprise mail. CSRB report April 2024."], ["SD-JWT", "RFC 9901 (Nov 2025): selective disclosure of claims, used by digital identity wallets."]], "summary": "<p>Read freely, trust only after checking the signature with a key you chose yourself.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"decode": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.token": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbmEiLCJyb2xlIjoic3R1ZGVudCIsImV4cCI6M..."}}, {"l": 12, "ev": "line", "d": {"G.part": "<function part>"}}, {"l": 13, "ev": "line", "d": {"G.header": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'", "G.payload": "'eyJzdWIiOiJhbmEiLCJyb2xlIjoic3R1ZGVudCIsImV4cCI6MTgwMDAwMDAwMH0'", "G.sig": "'signature-goes-here'"}}, {"l": 8, "ev": "call", "s": ["module", "part()"], "d": {"L.p": "'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.p": null}, "o": "header : {'alg': 'HS256', 'typ': 'JWT'}\n"}, {"l": 8, "ev": "call", "s": ["module", "part()"], "d": {"L.p": "'eyJzdWIiOiJhbmEiLCJyb2xlIjoic3R1ZGVudCIsImV4cCI6MTgwMDAwMDAwMH0'"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.p": "'eyJzdWIiOiJhbmEiLCJyb2xlIjoic3R1ZGVudCIsImV4cCI6MTgwMDAwMDAwMH0='"}}, {"l": 10, "ev": "return"}, {"l": 15, "ev": "line", "s": ["module"], "d": {"L.p": null}, "o": "payload: {'sub': 'ana', 'role': 'student', 'exp': 1800000000}\n"}, {"l": 15, "ev": "return", "o": "reading it proves nothing. Only checking the signature does.\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

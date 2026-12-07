@@ -790,3 +790,107 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   OAuth 2.1  A stolen access token: bearer or DPoP bound
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, pill } = ZTZ;
+  const { banner } = CYP;
+  trace('ztdpop', {
+    title: 'A stolen access token: bearer or DPoP bound',
+    sub: 'Choose the token type and where the copy leaks from. Step through what the thief can do with it.',
+    W: 640, H: 290,
+    params: [
+      { k: 't', label: 'Token type', type: 'select', v: 'bearer', opts: [['bearer', 'Bearer token'], ['dpop', 'DPoP bound token']] },
+      { k: 'leak', label: 'Copy leaks from', type: 'select', v: 'log', opts: [['log', 'A debug log'], ['mal', 'Malware on the laptop'], ['proxy', 'A misconfigured proxy']] }
+    ],
+    tips: [
+      { t: 'Play a bearer token leaked from a log. The thief uses it like cash.', play: true },
+      { t: 'Switch to DPoP. The copy is useless without the private key.', set: { t: 'dpop' }, play: true }
+    ],
+    frames(p) {
+      const d = p.t === 'dpop';
+      const where = { log: 'a debug log that printed request headers', mal: 'malware reading the app’s memory', proxy: 'a proxy that stored full requests' }[p.leak] || 'a log';
+      return [
+        { n: 0, d, say: d ? 'The app holds a private key, kept non exportable where possible. Its token is bound to the public key through the cnf claim.' : 'The app holds a plain bearer token. Whoever has it can use it.' },
+        { n: 1, d, say: d ? 'The app calls GET /photos with the token and a fresh DPoP proof signed for this method, URL and time.' : 'The app calls GET /photos with Authorization: Bearer and the token.' },
+        { n: 2, d, say: `A copy of the token leaks through <b>${where}</b>.` + (d ? ' The private key does not leak with it.' : '') },
+        { n: 3, d, say: d ? 'The thief sends the token. It needs a new proof for its own request, signed by the app’s key. It cannot make one, and an old proof is for another URL and time.' : 'The thief sends the token from another computer. The API sees a valid token.' },
+        { n: 4, d, end: true, say: d ? 'The API rejects the call. <b>A stolen DPoP token is worthless</b> without the key.' : 'The API answers 200 OK. <b>The thief reads the photos</b> until the token expires.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 70, 60, 'Real app', 'app', true);
+      actor(z, 320, 60, 'Thief', 'bad', f.n >= 2);
+      actor(z, 570, 60, 'Photos API', 'server', true);
+      pill(z, 16, 112, f.d ? 'token + private key' : 'bearer token', f.d ? c.green : c.orange);
+      if (f.n >= 1) msg(z, 100, 540, 160, f.d ? 'token + proof(GET /photos, now)' : 'Bearer token', c.accent);
+      if (f.n >= 2) msg(z, 100, 290, 200, 'copy of token', c.red, true);
+      if (f.n >= 3) msg(z, 350, 540, 232, f.d ? 'token + ??? proof' : 'Bearer token (copy)', c.red);
+      if (f.end) banner(z, 258, f.d ? 'Rejected: no valid proof' : 'Accepted: thief reads data', f.d);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   OAuth 2.2  Inside a JWT: change a claim or the algorithm and watch the server check it
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate } = ZTZ;
+  const { banner } = CYP;
+  const SECRET = 'demo-secret-use-32-random-bytes!';
+  trace('ztjwt', {
+    title: 'Inside a JWT: change it and watch the server check',
+    sub: 'The server issued a token for Ana with role student. Edit the role or the alg header, then Step through the checks.',
+    W: 640, H: 300,
+    params: [
+      { k: 'role', label: 'Role in the payload', type: 'text', v: 'student', help: 'Try teacher' },
+      { k: 'alg', label: 'alg in the header', type: 'select', v: 'HS256', opts: [['HS256', 'HS256 (what the server allows)'], ['none', 'none (no signature)']] }
+    ],
+    tips: [
+      { t: 'Play the token as issued. Every check passes.', play: true },
+      { t: 'Change the role to teacher. The signature no longer matches.', set: { role: 'teacher' }, play: true },
+      { t: 'Also set alg to none and drop the signature. A safe server refuses before it even looks.', set: { role: 'teacher', alg: 'none' }, play: true }
+    ],
+    frames(p) {
+      const b64u = ZTZ.b64u;
+      const head = b64u(JSON.stringify({ alg: p.alg, typ: 'JWT' }));
+      const goodHead = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+      const goodBody = b64u(JSON.stringify({ sub: 'ana', role: 'student' }));
+      const body = b64u(JSON.stringify({ sub: 'ana', role: p.role }));
+      const issued = ZTH.b64u(ZTH.hmac(SECRET, goodHead + '.' + goodBody));
+      const sig = p.alg === 'none' ? '' : issued;
+      const algOk = p.alg === 'HS256';
+      const check = ZTH.b64u(ZTH.hmac(SECRET, head + '.' + body));
+      const sigOk = algOk && check === sig;
+      const base = { head, body, sig, algOk, sigOk, role: p.role };
+      return [
+        { ...base, n: 0, say: `The header <b>{"alg":"${p.alg}","typ":"JWT"}</b> becomes <b>${head.slice(0, 20)}…</b> in base64url.` },
+        { ...base, n: 1, say: `The payload <b>{"sub":"ana","role":"${p.role}"}</b> becomes <b>${body.slice(0, 20)}…</b>. Anyone can decode this part.` },
+        { ...base, n: 2, say: sig ? `The signature is the HMAC the server made when it issued the token: <b>${sig.slice(0, 16)}…</b>` : 'With alg none the signature part is empty.' },
+        { ...base, n: 3, a: true, say: algOk ? 'Check 1: the alg is HS256, which is on the server’s allowed list.' : 'Check 1: alg none is not on the allowed list. A safe server stops here.' },
+        { ...base, n: 4, a: true, s: algOk, say: algOk ? (sigOk ? 'Check 2: the server recomputes the HMAC over header.payload and it matches.' : `Check 2: the server’s own HMAC is <b>${check.slice(0, 16)}…</b>, which differs from the signature. Something changed.`) : 'Check 2 is never reached.' },
+        { ...base, n: 5, a: true, s: algOk, end: true, say: sigOk ? `Accepted. Ana is a <b>${p.role}</b>.` : 'Rejected. The edited token is worthless without the server’s secret.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      const parts = [[f.head, c.red, 'header'], [f.body, c.purple, 'payload'], [f.sig || '(empty)', c.teal, 'signature']];
+      let x = 20;
+      parts.forEach(([t, col, lab], i) => {
+        if (f.n < i) return;
+        const w = 196;
+        MLZ.box(z, x, 30, w, 30, t.length > 24 ? t.slice(0, 24) + '…' : t, { mono: true, s: 11, fill: c.surf, stroke: col, w: 2 });
+        MLZ.D.text(z.g, lab, x + w / 2, 76, { a: 'center', s: 11.5, b: true, c: col });
+        x += w + 6;
+      });
+      if (f.a) gate(z, 20, 100, 290, 90, 'Check 1: allowed alg', f.algOk ? 'HS256 is allowed' : 'none is refused', f.algOk ? 'ok' : 'bad');
+      if (f.n >= 4) gate(z, 330, 100, 290, 90, 'Check 2: signature', f.s ? (f.sigOk ? 'HMAC matches' : 'HMAC differs') : 'not reached', f.s ? (f.sigOk ? 'ok' : 'bad') : '');
+      if (f.end) banner(z, 230, f.sigOk ? 'Token accepted' : 'Token rejected', true);
+    }
+  });
+})();

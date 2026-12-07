@@ -16966,6 +16966,41 @@ function ztOauthModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-o2", title: "Tokens", emoji: "2", step: 2, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "What is inside a token, how APIs check it, and how to stop stolen tokens working.", topics: [
+      { id: "zt-tokens", title: "Tokens in depth: audience, introspection, DPoP, rotation and exchange", emoji: "2.1", page: "content/zero-trust/zt-tokens.html",
+        summary: "Token types, audience, binding, rotation and exchange.",
+        keywords: ["access token", "audience", "DPoP", "rotation", "token exchange"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "kinds", title: "Two kinds of access token: opaque and JWT", emoji: "", group: "Lesson", keywords: ["opaque token", "JWT access token", "RFC 9068", "token introspection", "RFC 7662", "self contained token"] },
+        { id: "aud", title: "Audience and resource indicators", emoji: "", group: "Lesson", keywords: ["audience", "aud claim", "resource indicators", "RFC 8707", "token replay", "confused deputy"] },
+        { id: "bind", title: "Sender constrained tokens: DPoP and mutual TLS", emoji: "", group: "Lesson", keywords: ["sender constrained token", "proof of possession", "DPoP", "RFC 9449", "mutual TLS", "RFC 8705", "cnf claim", "jkt"] },
+        { id: "refresh", title: "Refresh token rotation and revocation", emoji: "", group: "Lesson", keywords: ["refresh token rotation", "reuse detection", "token family", "revocation", "RFC 7009", "Heroku", "Travis CI", "GitHub 2022"] },
+        { id: "exchange", title: "Token exchange between services", emoji: "", group: "Lesson", keywords: ["token exchange", "RFC 8693", "on behalf of", "downscoping", "microservices", "transaction tokens"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-jwt", title: "JSON Web Tokens: claims, signatures, classic mistakes and signing keys", emoji: "2.2", page: "content/zero-trust/zt-jwt.html",
+        summary: "JWT structure, signatures, pitfalls and key safety.",
+        keywords: ["JWT", "signature", "alg none", "JWKS", "Storm-0558"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a JWT is", emoji: "", group: "Lesson", keywords: ["JWT", "JSON Web Token", "RFC 7519", "JWS", "JWE", "header", "payload", "signature", "claims", "iss", "sub", "aud", "exp"] },
+        { id: "sign", title: "Signing and checking a JWT", emoji: "", group: "Lesson", keywords: ["HS256", "RS256", "ES256", "EdDSA", "JWKS", "kid", "public key", "HMAC", "verify signature"] },
+        { id: "pitfalls", title: "The classic JWT mistakes", emoji: "", group: "Lesson", keywords: ["alg none", "algorithm confusion", "RFC 8725", "JWT best practice", "kid injection", "jku", "typ", "at+jwt"] },
+        { id: "keys", title: "Signing keys: rotation and the Storm-0558 lesson", emoji: "", group: "Lesson", keywords: ["signing key", "key rotation", "HSM", "Storm-0558", "CSRB", "forged tokens", "SD-JWT", "RFC 9901"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
