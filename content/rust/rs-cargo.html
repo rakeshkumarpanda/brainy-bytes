@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargo like a pro · Rust</title>
+<meta name="description" content="Cargo, profiles, release, opt-level, lto, overflow-checks, SemVer, caret, tilde, Cargo.lock, cargo update, clippy, rustfmt, doc tests, rustdoc, features, optional dependencies, workspace, cargo audit, cargo deny, xz backdoor">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=apps">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=apps" target="_top">Rust</a><span>›</span><span>Real world Rust</span><span>›</span><span>Step 3: Shipping it</span><span>›</span><span>Cargo</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Advanced</div>
+    <h1>Cargo like a pro</h1>
+    <p class="lead">Use release profiles, understand SemVer and Cargo.lock, keep code clean with clippy, rustfmt and doc tests, organise bigger projects with features and workspaces, and protect the supply chain.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-cargo" data-topic="cheatsheet" data-h="rs-cargo">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Cargo is more than a build button</span></a></li><li><a href="#profiles" data-l="profiles"><span class="n">2</span><span class="t">Debug and release profiles</span></a></li><li><a href="#versions" data-l="versions"><span class="n">3</span><span class="t">Versions, SemVer and Cargo.lock</span></a></li><li><a href="#quality" data-l="quality"><span class="n">4</span><span class="t">Clippy, rustfmt and doc tests</span></a></li><li><a href="#scale" data-l="scale"><span class="n">5</span><span class="t">Features, workspaces and the supply chain</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Cargo is more than a build button</h2>
+<div class="vt-talk" hidden>You have used cargo new, cargo run and cargo add. Cargo is also how Rust teams keep big projects healthy: it fixes the exact versions of every crate, builds fast debug versions while you work and optimised versions for users, runs the linter and formatter, tests the examples inside your documentation, and publishes libraries. Knowing it well is one of the things that separates a beginner from a professional.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>cargo build --release</code></td><td>Optimised build into target/release</td></tr><tr><td><code>cargo check</code></td><td>Type checks without making a program, fastest feedback</td></tr><tr><td><code>cargo clippy</code></td><td>Over 750 lints that catch mistakes and suggest better code</td></tr><tr><td><code>cargo fmt</code></td><td>Formats every file the standard way</td></tr><tr><td><code>cargo test</code></td><td>Unit, integration and documentation tests</td></tr><tr><td><code>cargo doc --open</code></td><td>Builds HTML docs for your crate and all dependencies</td></tr><tr><td><code>cargo tree</code></td><td>Shows the full dependency tree</td></tr><tr><td><code>cargo update</code></td><td>Moves Cargo.lock to the newest allowed versions</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="profiles" data-l="profiles" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Debug and release profiles</h2>
+<div class="vt-talk" hidden>cargo build uses the dev profile: quick to compile, with extra checks like overflow detection. cargo build with release uses the release profile: slower to compile, much faster to run, and without overflow checks. The same program can behave differently, as the two runs below show. Never benchmark a debug build.</div>
+<div class="cv-code" data-k="overflow"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-cargo/overflow.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="overflowrel"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-cargo/overflowrel.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>Cargo.toml profile settings</span><small>toml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">[profile.release]</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">opt-level = 3</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">lto = &quot;fat&quot;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">codegen-units = 1</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">panic = &quot;abort&quot;</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">strip = true</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">[profile.release-with-checks]</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">inherits = &quot;release&quot;</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">overflow-checks = true</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> Maximum optimisation. "s" or "z" optimise for size instead.</li><li><b>Line 3</b> Link time optimisation across all crates: slower build, faster and smaller program.</li><li><b>Line 4</b> One unit lets the optimiser see everything at once.</li><li><b>Line 5</b> Smaller binary, no unwinding on panic.</li><li><b>Line 6</b> Remove symbols to cut the file size.</li><li><b>Line 8</b> A custom profile, used with cargo build --profile release-with-checks.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>When a number may overflow on purpose, say so in code: checked_add returns None, saturating_add stops at the limit, wrapping_add wraps. Then debug and release behave the same.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versions" data-l="versions" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Versions, SemVer and Cargo.lock</h2>
+<div class="vt-talk" hidden>Every crate has a version like 1.4.2: major, minor, patch. Semantic versioning promises that patch and minor updates do not break your code, while a new major may. When Cargo.toml says serde = 1.0.200, Cargo reads it as a caret requirement: any 1.x version from 1.0.200 upward. Cargo.lock then records the exact version chosen, so every machine builds the same thing until you run cargo update.</div>
+<div class="cvz" data-viz="rssemver"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Requirement</th><th>Allows</th><th>Example matches</th></tr></thead><tbody><tr><td><code>1.2.3</code> (same as <code>^1.2.3</code>)</td><td>&gt;= 1.2.3 and &lt; 2.0.0</td><td>1.2.3, 1.9.0</td></tr><tr><td><code>^0.2.3</code></td><td>&gt;= 0.2.3 and &lt; 0.3.0</td><td>0.2.9, not 0.3.0</td></tr><tr><td><code>~1.2.3</code></td><td>&gt;= 1.2.3 and &lt; 1.3.0</td><td>1.2.8</td></tr><tr><td><code>=1.2.3</code></td><td>Exactly 1.2.3</td><td>1.2.3 only</td></tr><tr><td><code>&gt;=1.2, &lt;1.5</code></td><td>A range</td><td>1.4.0</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>For 0.x versions every minor bump counts as breaking, so ^0.2 will never pick 0.3. That is why many crates stay at 0.x while their API settles.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="quality" data-l="quality" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Clippy, rustfmt and doc tests</h2>
+<div class="vt-talk" hidden>Clippy is Rust’s linter, a friendly reviewer that knows hundreds of common mistakes and better ways to write things. rustfmt formats code so the whole team’s code looks the same and reviews focus on logic. Doc comments with three slashes become your documentation, and the examples inside them are compiled and run as tests, so the docs can never go out of date. Below is a real run on a small library with two deliberate style problems.</div>
+<div class="pl"><div class="pl-h"><span>src/lib.rs</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">//! Small helpers for a school app.</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">/// Returns the average of the marks, or None when there are none.</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">///</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">/// # Examples</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">///</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">/// ```</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">/// assert_eq!(school::average(&amp;[80, 90]), Some(85));</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">/// assert_eq!(school::average(&amp;[]), None);</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">/// ```</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">pub fn average(marks: &amp;[u32]) -&gt; Option&lt;u32&gt; {</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    if marks.len() == 0 {</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">        return None;</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    let total: u32 = marks.iter().sum();</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">    Some(total / marks.len() as u32)</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">}</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">pub fn passed(mark: u32) -&gt; bool {</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    let ok = mark &gt;= 40;</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">    if ok == true { true } else { false }</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> //! documents the whole crate.</li><li><b>Line 3</b> /// documents the next item. Markdown works here.</li><li><b>Line 7</b> This code block is a doc test: cargo test compiles and runs it.</li><li><b>Line 12</b> Clippy will suggest is_empty().</li><li><b>Line 21</b> Clippy will flag the comparison with true and the needless if.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real clippy output</span><small>shell</small></div><pre class="pl-b">$ cargo clippy
+warning: length comparison to zero
+warning: this if-then-else expression returns a bool literal
+warning: equality checks against true are unnecessary</pre></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real rustfmt and test output</span><small>shell</small></div><pre class="pl-b">$ cargo fmt --check
+(no output: the file is already formatted the standard way)
+$ cargo test
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+all doctests ran in 0.18s; merged doctests compilation took 0.18s</pre></div>
+<div class="walk"><div class="walk-h"><span>A good routine before every commit</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><code>cargo fmt</code> to format.</li><li><code>cargo clippy --all-targets -- -D warnings</code> so any lint fails the build.</li><li><code>cargo test</code> for unit, integration and doc tests.</li><li>Put the same three lines in CI, for example a GitHub Actions workflow, so every pull request is checked.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scale" data-l="scale" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Features, workspaces and the supply chain</h2>
+<div class="vt-talk" hidden>As projects grow, three more tools matter. Features let users switch parts of your crate on and off, like serde’s derive. Workspaces keep several crates in one repository, sharing one Cargo.lock and one target folder. And because every dependency is code you run, you must watch what you pull in.</div>
+<div class="pl"><div class="pl-h"><span>Cargo.toml of a workspace with features</span><small>toml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">[workspace]</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">members = [&quot;api&quot;, &quot;core&quot;, &quot;cli&quot;]</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">resolver = &quot;3&quot;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"># in core/Cargo.toml</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">[features]</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">default = [&quot;json&quot;]</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">json = [&quot;dep:serde_json&quot;]</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">fast-hash = []</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">[dependencies]</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">serde_json = { version = &quot;1&quot;, optional = true }</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> Three crates built together. cargo build -p api builds one.</li><li><b>Line 3</b> Resolver 3 is the default for edition 2024.</li><li><b>Line 7</b> Features on unless the user says --no-default-features.</li><li><b>Line 8</b> Turning on json pulls in the optional serde_json.</li><li><b>Line 9</b> A feature can just switch code on with #[cfg(feature = "fast-hash")].</li></ol></div>
+<div class="scene"><div class="scene-h">Real world scenario: Supply chain attacks</div><p>On 29 March 2024 an engineer noticed SSH logins were half a second slower and found a hidden backdoor in xz utils, a compression library used by most Linux systems. A contributor had spent about two years earning trust before slipping it in (CVE-2024-3094). Rust has seen smaller cases: in May 2022 the RustSec team reported a crate called rustdecimal that copied the name of the popular rust_decimal and ran malicious code. Check new dependencies, keep Cargo.lock in version control, and scan regularly.</p></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>cargo audit</td><td>Checks Cargo.lock against the RustSec advisory database</td><td>Every CI run</td></tr><tr><td>cargo deny</td><td>Rules for licences, banned crates and duplicate versions</td><td>Company projects</td></tr><tr><td>cargo vet and crev</td><td>Records which crates people have reviewed</td><td>High security teams</td></tr><tr><td>cargo outdated, cargo machete</td><td>Old or unused dependencies</td><td>Regular clean ups</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>cargo build, run, test, fmt and clippy cover daily work.</p></div><div class="ld-p" data-ld="college" hidden><p>Release builds are optimised and drop overflow checks. SemVer requirements choose versions, Cargo.lock pins them.</p></div><div class="ld-p" data-ld="masters" hidden><p>Doc tests keep examples honest. Features switch code on, workspaces group crates.</p></div><div class="ld-p" data-ld="research" hidden><p>Tune profiles with lto and codegen-units, publish with cargo publish, and guard the supply chain with cargo audit and cargo deny in CI.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Profiles</b>: dev is quick with checks, release is fast without overflow checks.</li><li><b>SemVer</b>: 1.2.3 means ^1.2.3. <b>Cargo.lock</b> pins exact versions.</li><li><b>clippy, fmt and test</b> before every commit and in CI. Doc tests run your examples.</li><li><b>Features</b> and <b>workspaces</b> organise bigger projects.</li><li>Guard the <b>supply chain</b> with cargo audit and cargo deny.</li></ol><p class="rc-next"><b>Next:</b> Pro level 5.1: performance.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: parse a version, check a caret requirement, and pick the version Cargo would choose.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-cargo/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-cargo/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-wasm.html" data-topic="rs-wasm"><small>Previous topic</small><b>WebAssembly</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-cargo", "topic": "rs-cargo", "subject": "rust", "title": "Cargo like a pro", "codes": {"overflow": {"src": "fn main() {\n    let mut level: u8 = 250;\n    for _ in 0..10 {\n        level += 1;                 // a u8 can only hold 0 to 255\n    }\n    println!(\"level {level}\");\n}", "stdin": "", "out": "thread 'main' (687) panicked at main.rs:4:9:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}, "overflowrel": {"src": "fn main() {\n    println!(\"debug assertions on: {}\", cfg!(debug_assertions));\n    let mut level: u8 = 250;\n    for _ in 0..10 {\n        level += 1;                 // in release, overflow wraps around silently\n    }\n    println!(\"level {level}\");\n    println!(\"checked_add says: {:?}\", 250u8.checked_add(10));\n    println!(\"saturating_add says: {}\", 250u8.saturating_add(10));\n    println!(\"wrapping_add says: {}\", 250u8.wrapping_add(10));\n}", "stdin": "", "out": "debug assertions on: false\nlevel 4\nchecked_add says: None\nsaturating_add says: 255\nwrapping_add says: 4"}}, "quiz": [{"lv": "e", "q": "Which command makes an optimised build?", "o": ["cargo run", "cargo build --release", "cargo check", "cargo fmt"], "a": 1, "hint": "Release.", "why": "Into target/release."}, {"lv": "e", "q": "What does cargo fmt do?", "o": ["Finds bugs", "Formats code the standard way", "Runs tests", "Publishes"], "a": 1, "hint": "Formatting.", "why": "Same style for everyone."}, {"lv": "e", "q": "What is Clippy?", "o": ["A debugger", "A linter with hundreds of checks", "A package manager", "A web server"], "a": 1, "hint": "Linter.", "why": "cargo clippy."}, {"lv": "m", "q": "What does serde = \"1.0.200\" in Cargo.toml allow?", "o": ["Only 1.0.200", "Any 1.x from 1.0.200 up, not 2.0", "Any version", "Only 1.0.x"], "a": 1, "hint": "Caret.", "why": "Same as ^1.0.200."}, {"lv": "m", "q": "What does Cargo.lock record?", "o": ["Passwords", "The exact versions chosen for every dependency", "Build times", "Licences"], "a": 1, "hint": "Exact versions.", "why": "Commit it for apps."}, {"lv": "m", "q": "A u8 at 255 has 1 added in a release build. What happens?", "o": ["Panic", "It wraps to 0", "It becomes 256", "Compile error"], "a": 1, "hint": "Wraps.", "why": "Debug builds panic instead."}, {"lv": "m", "q": "Where do doc tests live?", "o": ["In tests/", "In code blocks inside /// doc comments", "In Cargo.toml", "In README only"], "a": 1, "hint": "Doc comments.", "why": "cargo test runs them."}, {"lv": "h", "q": "Does ^0.2.3 accept 0.3.0?", "o": ["Yes", "No, for 0.x the minor number counts as breaking", "Only with --force", "Only in release"], "a": 1, "hint": "No.", "why": "It allows up to 0.2.x."}, {"lv": "h", "q": "What does an optional dependency turned on by a feature give you?", "o": ["Faster builds always", "Users only compile it when they ask for that feature", "Nothing", "Security"], "a": 1, "hint": "Pay for what you use.", "why": "dep:serde_json syntax."}, {"lv": "h", "q": "Which tool checks Cargo.lock for known vulnerable crates?", "o": ["cargo fmt", "cargo audit", "cargo doc", "cargo tree"], "a": 1, "hint": "cargo audit.", "why": "Uses the RustSec database."}, {"lv": "x", "q": "Which library had a hidden backdoor found on 29 March 2024?", "o": ["OpenSSL", "xz utils", "zlib", "curl"], "a": 1, "hint": "xz utils.", "why": "CVE-2024-3094."}], "calc": [{"lv": "e", "q": "level starts at 250 and gets 10 added in a release build with wrapping. What is printed?", "ans": "4", "hint": "256 wraps to 0.", "steps": ["250 + 10 = 260.", "260 − 256 = 4.", "<span class=\"eq\">4<\/span>"]}, {"lv": "e", "q": "What does 250u8.saturating_add(10) give?", "ans": "255", "hint": "Stops at the max.", "steps": ["The limit of u8 is 255.", "It cannot go past it.", "<span class=\"eq\">255<\/span>"]}, {"lv": "m", "q": "Requirement ^1.2.3 and versions 1.2.0, 1.4.1, 1.9.0, 2.0.0. How many match?", "ans": "2", "hint": "From 1.2.3 up, below 2.", "steps": ["1.2.0 is too old.", "1.4.1 and 1.9.0 match, 2.0.0 is a new major.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "Requirement ~1.2.3 and versions 1.2.5, 1.2.9, 1.3.0. How many match?", "ans": "2", "hint": "Same minor.", "steps": ["Below 1.3.0.", "1.2.5 and 1.2.9.", "<span class=\"eq\">2<\/span>"]}, {"lv": "h", "q": "A crate goes from 1.4.2 with a bug fix, then a new function, then a breaking change. What is the final version?", "ans": "2", "hint": "patch, minor, major.", "steps": ["Bug fix: 1.4.3.", "New function: 1.5.0. Breaking: 2.0.0.", "<span class=\"eq\">2.0.0, major 2<\/span>"]}, {"lv": "h", "q": "A release build takes 90 s with codegen-units 16 and 150 s with 1. How many seconds more?", "ans": "60", "hint": "Subtract.", "steps": ["150 − 90.", "Slower builds for faster programs.", "<span class=\"eq\">60 seconds<\/span>"]}], "assign": [{"id": "parse", "lv": "e", "title": "Parse a version", "task": "<p>Write <code>parse(v: &amp;str) -&gt; Option&lt;(u64, u64, u64)&gt;<\/code> for text like \"1.4.2\". Return None unless there are exactly three numbers separated by dots.<\/p>", "starter": "fn parse(v: &str) -> Option<(u64, u64, u64)> {\n    todo!()\n}\n", "tests": [{"call": "parse(\"1.4.2\")", "want": "Some((1, 4, 2))"}, {"call": "parse(\"0.10.0\")", "want": "Some((0, 10, 0))"}, {"call": "parse(\"1.4\")", "want": "None"}, {"call": "parse(\"1.x.2\")", "want": "None"}], "solution": "fn parse(v: &str) -> Option<(u64, u64, u64)> {\n    let mut it = v.split('.').map(|p| p.parse::<u64>().ok());\n    let t = (it.next()??, it.next()??, it.next()??);\n    if it.next().is_some() {\n        return None;\n    }\n    Some(t)\n}\n", "hint": "split on dots, parse each part, and make sure there is no fourth part.", "why": "<p>The double question mark first unwraps the Option from next, then the Option from ok.<\/p>"}, {"id": "caret", "lv": "m", "title": "Does it match a caret requirement", "task": "<p>Write <code>caret(req: (u64, u64, u64), v: (u64, u64, u64)) -&gt; bool<\/code> using Cargo’s rule: v must be at least req, and below the next breaking version. For major ≥ 1 that is the next major. For 0.minor with minor ≥ 1 it is the next minor. For 0.0.patch it is exactly that patch.<\/p>", "starter": "fn caret(req: (u64, u64, u64), v: (u64, u64, u64)) -> bool {\n    todo!()\n}\n", "tests": [{"call": "caret((1, 2, 3), (1, 9, 0))", "want": "true"}, {"call": "caret((1, 2, 3), (2, 0, 0))", "want": "false"}, {"call": "caret((1, 2, 3), (1, 2, 0))", "want": "false"}, {"call": "caret((0, 2, 3), (0, 2, 9))", "want": "true"}, {"call": "caret((0, 2, 3), (0, 3, 0))", "want": "false"}, {"call": "caret((0, 0, 3), (0, 0, 4))", "want": "false"}], "solution": "fn caret(req: (u64, u64, u64), v: (u64, u64, u64)) -> bool {\n    if v < req {\n        return false;\n    }\n    let upper = match req {\n        (0, 0, p) => (0, 0, p + 1),\n        (0, m, _) => (0, m + 1, 0),\n        (major, _, _) => (major + 1, 0, 0),\n    };\n    v < upper\n}\n", "hint": "Tuples compare in order, so v &lt; req works. Work out the upper bound with a match.", "why": "<p>Tuple comparison checks the first parts first, exactly like version ordering.<\/p>"}, {"id": "pick", "lv": "h", "title": "Pick the version Cargo would choose", "task": "<p>Write <code>pick(req: &amp;str, available: &amp;[&amp;str]) -&gt; Option&lt;String&gt;<\/code>. req is a plain version like \"1.2.3\" meaning ^1.2.3. Return the highest available version that matches, as text. Skip available entries that do not parse. A helper <code>caret_ok<\/code> is given.<\/p>", "starter": "fn ver(v: &str) -> Option<(u64, u64, u64)> {\n    let p: Vec<u64> = v.split('.').map(|x| x.parse().ok()).collect::<Option<_>>()?;\n    if p.len() == 3 { Some((p[0], p[1], p[2])) } else { None }\n}\n\nfn caret_ok(req: (u64, u64, u64), v: (u64, u64, u64)) -> bool {\n    let upper = match req {\n        (0, 0, p) => (0, 0, p + 1),\n        (0, m, _) => (0, m + 1, 0),\n        (major, _, _) => (major + 1, 0, 0),\n    };\n    v >= req && v < upper\n}\n\nfn pick(req: &str, available: &[&str]) -> Option<String> {\n    todo!()\n}\n", "tests": [{"call": "pick(\"1.2.3\", &[\"1.2.0\", \"1.4.1\", \"1.9.0\", \"2.0.0\"])", "want": "Some(\"1.9.0\")"}, {"call": "pick(\"0.2.3\", &[\"0.2.5\", \"0.3.0\", \"bad\"])", "want": "Some(\"0.2.5\")"}, {"call": "pick(\"3.0.0\", &[\"1.0.0\", \"2.5.0\"])", "want": "None"}], "solution": "fn ver(v: &str) -> Option<(u64, u64, u64)> {\n    let p: Vec<u64> = v.split('.').map(|x| x.parse().ok()).collect::<Option<_>>()?;\n    if p.len() == 3 { Some((p[0], p[1], p[2])) } else { None }\n}\n\nfn caret_ok(req: (u64, u64, u64), v: (u64, u64, u64)) -> bool {\n    let upper = match req {\n        (0, 0, p) => (0, 0, p + 1),\n        (0, m, _) => (0, m + 1, 0),\n        (major, _, _) => (major + 1, 0, 0),\n    };\n    v >= req && v < upper\n}\n\nfn pick(req: &str, available: &[&str]) -> Option<String> {\n    let r = ver(req)?;\n    available\n        .iter()\n        .filter_map(|s| ver(s).map(|v| (v, *s)))\n        .filter(|(v, _)| caret_ok(r, *v))\n        .max_by_key(|(v, _)| *v)\n        .map(|(_, s)| s.to_string())\n}\n", "hint": "filter_map to parse, filter with caret_ok, max_by_key on the tuple, then map back to the text.", "why": "<p>Cargo’s real resolver also has to make every crate in the tree agree, which is a much harder puzzle.<\/p>"}], "must": [["Profiles", "dev: fast builds with overflow checks. release: optimised, overflow wraps. Use checked or saturating maths on purpose."], ["SemVer", "1.2.3 means ^1.2.3: up to the next major. For 0.x the minor is the breaking part. ~ allows patches only."], ["Cargo.lock", "Pins exact versions. cargo update moves them within the requirements."], ["Quality", "cargo fmt, cargo clippy -- -D warnings and cargo test (with doc tests) in CI."], ["Scale and safety", "Features, workspaces, cargo audit and cargo deny."]], "summary": "<p>Cargo picks and pins versions with SemVer and Cargo.lock, builds fast debug and optimised release versions, and runs clippy, rustfmt and doc tests to keep code healthy.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"overflow": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.level": "250"}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.level": "251"}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.level": "252"}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.level": "253"}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.level": "254"}}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line", "d": {"L.level": "255"}}, {"l": 4, "ev": "line"}], "tail": "", "err": "thread 'main' (706) panicked at main.rs:4:9:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace", "cut": false}, "overflowrel": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 7, "ev": "line", "d": {"L.level": "<optimized out>"}, "o": "debug assertions on: false\n"}, {"l": 8, "ev": "line", "o": "level 4\n"}, {"l": 9, "ev": "line", "o": "checked_add says: None\n"}, {"l": 10, "ev": "line", "o": "saturating_add says: 255\n"}, {"l": 11, "ev": "line", "d": {"L.level": null}, "o": "wrapping_add says: 4\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

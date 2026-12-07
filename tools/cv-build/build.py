@@ -301,10 +301,13 @@ def page(T, chs, steps_by_id):
         (link(nx, ('next', 'Next topic')) if nx else '<a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a>')
 
     data = {'slug': T['slug'], 'topic': T['topic'], 'subject': CFG['subject'], 'title': T['title'],
-            'codes': {k: {'src': c['src'], 'stdin': c['stdin'], 'out': outs[k]} for k, c in T['codes'].items()},
+            'codes': {k: {'src': c['src'], 'stdin': c['stdin'], 'out': outs[k], **({'fail': True} if c.get('fail') else {})}
+                      for k, c in T['codes'].items()},
             'quiz': T['quiz'], 'calc': [{k: v for k, v in c.items() if k != 'check'} for c in T['calc']],
             'assign': [{k: v for k, v in a.items()} for a in T['assign']], 'must': T['must'],
             'summary': T.get('recap', '')}
+    if CFG.get('lang'):
+        data['lang'] = CFG['lang']   # 'rs' for Rust pages (assets/cv.js then runs code with assets/rsplay.js)
     css = '\n'.join(f'<link rel="stylesheet" href="../../assets/{c}">' for c in CFG['css'])
     scripts = '\n'.join(f'<script src="../../assets/{w}"></script>' for w in CFG['widgets'])
     out = f'''<!doctype html>

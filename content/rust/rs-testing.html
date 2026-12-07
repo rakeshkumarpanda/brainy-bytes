@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing with cargo test · Rust</title>
+<meta name="description" content="Rust testing, #[test], cargo test, assert!, assert_eq!, assert_ne!, custom message, should_panic expected, Result in tests, #[cfg(test)], mod tests, use super::*, private functions, #[ignore], --ignored, --show-output, --test-threads, integration tests tests folder, doc tests, Miri, criterion, proptest">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=abs">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=abs" target="_top">Rust</a><span>›</span><span>Building abstractions</span><span>›</span><span>Step 3: Iterators, tests and patterns</span><span>›</span><span>Testing</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 3 · Intermediate</div>
+    <h1>Testing with cargo test</h1>
+    <p class="lead">Write #[test] functions with assert!, assert_eq! and assert_ne!, organise unit tests, check panics and errors, control which tests run, and add integration and documentation tests.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-testing" data-topic="cheatsheet" data-h="rs-testing">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why write tests</span></a></li><li><a href="#asserts" data-l="asserts"><span class="n">2</span><span class="t">assert!, assert_eq! and assert_ne!</span></a></li><li><a href="#unit" data-l="unit"><span class="n">3</span><span class="t">Unit tests with cargo test</span></a></li><li><a href="#control" data-l="control"><span class="n">4</span><span class="t">Choosing which tests run</span></a></li><li><a href="#integ" data-l="integ"><span class="n">5</span><span class="t">Integration tests and doc tests</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why write tests</h2>
+<div class="vt-talk" hidden>The compiler checks types and memory, but it cannot know what your program is supposed to do. If a function should add two and you typed add three, it compiles happily. Tests are small programs that check your code gives the right answers. They run in seconds, every time you change something, and they catch the mistake before your users do.</div>
+<div class="scene"><div class="scene-h">Real world scenario: The Knight Capital loss</div><p>On 1 August 2012 the trading firm Knight Capital put new code on its servers. One server still ran old code that a reused setting switched back on. In 45 minutes it sent millions of unwanted orders and the firm lost about 440 million US dollars. Tests and checks on how code is deployed exist to stop exactly this kind of silent mistake.</p></div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A test is a function marked <code>#[test]</code> that sets up some data, runs your code, and checks the result with assert macros.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>So every change is checked against what the code should do, automatically and quickly.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>cargo test builds a special test binary that runs every #[test] function, each on its own thread, and reports which passed and which failed. A test fails if it panics.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="asserts" data-l="asserts" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>assert!, assert_eq! and assert_ne!</h2>
+<div class="vt-talk" hidden>Three macros do most of the checking. assert takes a condition and panics if it is false. assert eq checks that two values are equal, and if not, prints both, labelled left and right. assert ne checks they are different. Every assert can take an extra message, written like println, to explain what went wrong. Values compared with assert eq need PartialEq to compare and Debug to print.</div>
+<div class="cv-code" data-k="asserts"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-testing/asserts.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Macro</th><th>Passes when</th><th>On failure prints</th></tr></thead><tbody><tr><td><code>assert!(cond)</code></td><td>cond is true</td><td>assertion failed: cond</td></tr><tr><td><code>assert_eq!(a, b)</code></td><td>a == b</td><td>left and right values</td></tr><tr><td><code>assert_ne!(a, b)</code></td><td>a != b</td><td>left and right values</td></tr><tr><td><code>debug_assert!(..)</code></td><td>Only checked in debug builds</td><td>Same as assert!</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="unit" data-l="unit" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Unit tests with cargo test</h2>
+<div class="vt-talk" hidden>Unit tests live in the same file as the code, inside a module called tests marked cfg test, so they are only compiled when testing. use super star brings in everything from the parent, even private functions, so you can test the small internal pieces too. should panic marks a test that is supposed to panic, and expected checks the panic message. A test can also return a Result, and an Err makes it fail.</div>
+<div class="cvz" data-viz="rstest"></div>
+<div class="cv-code" data-k="unit"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-testing/unit.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>The output above is real. The program was compiled with <code>rustc --test</code>, which is what cargo test does for you. The order of the lines changes from run to run, because tests run in parallel.</div></div>
+<div class="pl pl-t"><div class="pl-h"><span>A real run after changing add_two to a + 3</span><small>shell</small></div><pre class="pl-b">$ cargo test
+   Compiling adder v0.1.0 (/home/you/adder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs
+
+running 5 tests
+test tests::expensive_test ... ignored
+test tests::private_functions_can_be_tested ... ok
+test tests::returns_result ... FAILED
+test tests::greater_than_100 - should panic ... ok
+test tests::it_adds_two ... FAILED
+
+failures:
+
+---- tests::returns_result stdout ----
+Error: &quot;two plus two does not equal four&quot;
+
+---- tests::it_adds_two stdout ----
+thread &#x27;tests::it_adds_two&#x27; (7615) panicked at src/lib.rs:37:9:
+assertion `left == right` failed
+  left: 5
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+failures:
+    tests::it_adds_two
+    tests::returns_result
+
+test result: FAILED. 2 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="control" data-l="control" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Choosing which tests run</h2>
+<div class="vt-talk" hidden>cargo test has options for the command itself and for the test program, separated by two dashes. A name after cargo test runs only tests whose name contains it. Tests marked ignore are skipped unless you ask for them with dash dash ignored. Output from println inside passing tests is hidden unless you add show output. And test threads equals one runs tests one after another, which helps when tests share a file or a database.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>cargo test</code></td><td>Build and run every test: unit, integration and doc tests</td></tr><tr><td><code>cargo test it_adds</code></td><td>Only tests whose name contains it_adds</td></tr><tr><td><code>cargo test -- --ignored</code></td><td>Only the tests marked #[ignore]</td></tr><tr><td><code>cargo test -- --include-ignored</code></td><td>Everything, ignored ones too</td></tr><tr><td><code>cargo test -- --show-output</code></td><td>Print println output of passing tests as well</td></tr><tr><td><code>cargo test -- --test-threads=1</code></td><td>Run one test at a time</td></tr><tr><td><code>cargo test --lib</code></td><td>Only the unit tests in the library</td></tr><tr><td><code>cargo test --doc</code></td><td>Only documentation tests</td></tr></tbody></table></div>
+<div class="pl pl-t"><div class="pl-h"><span>Real output, cargo 1.100.1</span><small>shell</small></div><pre class="pl-b">$ cargo test it_adds
+running 1 test
+test tests::it_adds_two ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+$ cargo test -- --ignored
+test tests::expensive_test ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="integ" data-l="integ" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Integration tests and doc tests</h2>
+<div class="vt-talk" hidden>Integration tests check your library the way other people will use it, only through its public API. They go in a folder called tests next to src, and each file there is compiled as its own crate. Documentation tests are code examples inside your doc comments. cargo test runs them too, so the examples in your documentation can never silently go out of date.</div>
+<div class="pl pl-t"><div class="pl-h"><span>Project layout</span><small>shell</small></div><pre class="pl-b">adder/
+  Cargo.toml
+  src/
+    lib.rs                  code + #[cfg(test)] unit tests + /// doc examples
+  tests/
+    integration_test.rs     uses adder like an outside user</pre></div>
+<div class="pl"><div class="pl-h"><span>tests/integration_test.rs</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">use adder::add_two;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">#[test]</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">fn it_adds_two_from_outside() {</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    assert_eq!(add_two(40), 42);</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> An integration test is a separate crate, so it imports the library by name, like any user.</li><li><b>Line 3</b> No cfg(test) module is needed: files in tests/ are only built by cargo test.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>A doc test in src/lib.rs</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">/// Adds two to a number.</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">///</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">/// ```</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">/// assert_eq!(adder::add_two(3), 5);</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">/// ```</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">pub fn add_two(a: u64) -&gt; u64 {</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    a + 2</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> Three slashes start a doc comment. rustdoc turns it into HTML documentation.</li><li><b>Line 3</b> A fenced code block in a doc comment is compiled and run as a test.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>The rest of the same cargo test run</span><small>shell</small></div><pre class="pl-b">     Running tests/integration_test.rs
+running 1 test
+test it_adds_two_from_outside ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests adder
+running 1 test
+test src/lib.rs - add_two (line 3) ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</pre></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Tests are functions marked #[test]. cargo test runs them and says ok or FAILED.</p></div><div class="ld-p" data-ld="college" hidden><p>assert!, assert_eq! and assert_ne! check results. Unit tests sit in a cfg(test) module and can test private code. should_panic and Result tests cover errors.</p></div><div class="ld-p" data-ld="masters" hidden><p>Integration tests in tests/ use only the public API. Doc tests keep examples honest. Filters, ignore and test-threads control what runs.</p></div><div class="ld-p" data-ld="research" hidden><p>Beyond the built in harness: criterion for statistically sound benchmarks, proptest and quickcheck for property based tests, cargo-nextest for faster parallel runs, cargo-llvm-cov for coverage, and Miri to catch undefined behaviour in unsafe code.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>#[test]</b> marks a test. It passes if it returns normally and fails if it panics or returns Err.</li><li><b>assert!, assert_eq!, assert_ne!</b> check results, with optional messages. left is yours, right is expected.</li><li><b>Unit tests</b> go in <code>#[cfg(test)] mod tests</code> with <code>use super::*</code>. should_panic(expected = ..) checks panics.</li><li><b>cargo test NAME</b> filters. <b>#[ignore]</b> with -- --ignored. -- --show-output and -- --test-threads=1.</li><li><b>Integration tests</b> in tests/ use the public API. <b>Doc tests</b> run the examples in /// comments.</li></ol><p class="rc-next"><b>Next:</b> Building abstractions 2.8: patterns in depth.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: fix a function so its checks pass, a function that must reject bad input, and a clamp with edge cases.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-testing/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-testing/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-iterators.html" data-topic="rs-iterators"><small>Previous topic</small><b>Iterators</b></a><a class="next" href="./rs-patterns.html" data-topic="rs-patterns"><small>Next topic</small><b>Patterns</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-testing", "topic": "rs-testing", "subject": "rust", "title": "Testing with cargo test", "codes": {"asserts": {"src": "fn add_two(a: i64) -> i64 {\n    a + 2\n}\n\nfn greeting(name: &str) -> String {\n    format!(\"Hello {name}!\")\n}\n\nfn main() {\n    assert!(add_two(1) > 0);                         // a bool must be true\n    assert_eq!(add_two(2), 4);                       // left == right\n    assert_ne!(add_two(2), 5);                       // left != right\n    let result = greeting(\"Carol\");\n    assert!(result.contains(\"Carol\"), \"Greeting did not contain name, value was `{result}`\");\n    println!(\"all checks passed\");\n    assert_eq!(add_two(2), 5, \"the sum is off\");     // this one fails\n}", "stdin": "", "out": "all checks passed\n\nthread 'main' (7829) panicked at main.rs:16:5:\nassertion `left == right` failed: the sum is off\n  left: 4\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}, "unit": {"src": "pub fn add_two(a: u64) -> u64 {\n    a + 2\n}\n\n#[derive(Debug)]\npub struct Guess {\n    value: i32,\n}\n\nimpl Guess {\n    pub fn new(value: i32) -> Guess {\n        if value < 1 || value > 100 {\n            panic!(\"Guess value must be between 1 and 100, got {value}.\");\n        }\n        Guess { value }\n    }\n}\n\nfn internal_double(x: i32) -> i32 {\n    x * 2\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn it_adds_two() {\n        assert_eq!(add_two(2), 4);\n    }\n\n    #[test]\n    fn private_functions_can_be_tested() {\n        assert_eq!(internal_double(21), 42);\n    }\n\n    #[test]\n    #[should_panic(expected = \"between 1 and 100\")]\n    fn greater_than_100() {\n        Guess::new(200);\n    }\n\n    #[test]\n    fn returns_result() -> Result<(), String> {\n        if add_two(2) == 4 { Ok(()) } else { Err(String::from(\"two plus two does not equal four\")) }\n    }\n\n    #[test]\n    #[ignore]\n    fn expensive_test() {\n        assert_eq!(Guess::new(50).value, 50);\n    }\n}", "stdin": "", "out": "\nrunning 5 tests\ntest tests::expensive_test ... ignored\ntest tests::it_adds_two ... ok\ntest tests::greater_than_100 - should panic ... ok\ntest tests::private_functions_can_be_tested ... ok\ntest tests::returns_result ... ok\n\ntest result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s"}}, "quiz": [{"lv": "e", "q": "Which attribute marks a test function?", "o": ["#[check]", "#[test]", "#[cfg(test)]", "#[assert]"], "a": 1, "hint": "Test.", "why": "cfg(test) marks the module."}, {"lv": "e", "q": "When does a test fail?", "o": ["When it prints", "When it panics (or returns Err)", "When it is slow", "Never"], "a": 1, "hint": "Panic means fail.", "why": "assert macros panic on a false check."}, {"lv": "e", "q": "Which command runs the tests?", "o": ["cargo run", "cargo test", "cargo check", "rustc --check"], "a": 1, "hint": "Test.", "why": "It also runs doc tests."}, {"lv": "m", "q": "In assert_eq!(add_two(2), 4) failing, which value is \"left\"?", "o": ["4", "The value add_two(2) returned", "Both", "Neither"], "a": 1, "hint": "First argument.", "why": "Right is the second."}, {"lv": "m", "q": "What does <code>#[should_panic(expected = \"between 1 and 100\")]<\/code> check?", "o": ["That the test does not panic", "That it panics with a message containing that text", "That it is slow", "That it returns Err"], "a": 1, "hint": "Expected text.", "why": "A different panic fails the test."}, {"lv": "m", "q": "Can unit tests call private functions?", "o": ["No", "Yes, the tests module is a child and use super::* brings them in", "Only with pub(crate)", "Only in integration tests"], "a": 1, "hint": "Child sees parent.", "why": "Integration tests cannot."}, {"lv": "m", "q": "How do you run only tests marked #[ignore]?", "o": ["cargo test --all", "cargo test -- --ignored", "cargo ignore", "cargo test ignore"], "a": 1, "hint": "After the two dashes.", "why": "--include-ignored runs all."}, {"lv": "h", "q": "Where do integration tests go?", "o": ["src/tests.rs", "A tests folder next to src", "Cargo.toml", "benches"], "a": 1, "hint": "tests/.", "why": "Each file is its own crate."}, {"lv": "h", "q": "Why might tests that write the same file fail randomly?", "o": ["Bad luck", "Tests run in parallel threads by default", "Rust is unsafe", "Files are slow"], "a": 1, "hint": "Parallel.", "why": "Use -- --test-threads=1 or separate files."}, {"lv": "h", "q": "What are doc tests?", "o": ["Tests of README files", "Code examples in /// comments that cargo test compiles and runs", "Tests for docs.rs", "Benchmarks"], "a": 1, "hint": "rustdoc.", "why": "Examples never go stale."}, {"lv": "x", "q": "Which tool runs code under an interpreter that detects undefined behaviour in unsafe Rust?", "o": ["Clippy", "Miri", "rustfmt", "criterion"], "a": 1, "hint": "cargo miri test.", "why": "It checks aliasing and out of bounds access."}], "calc": [{"lv": "e", "q": "A run says: 4 passed, 0 failed, 1 ignored. How many #[test] functions are there?", "ans": "5", "hint": "Add them.", "steps": ["4 + 0 + 1.", "Ignored tests still exist.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "add_two is changed to a + 3. What is \"left\" in assert_eq!(add_two(2), 4)?", "ans": "5", "hint": "The computed value.", "steps": ["2 + 3.", "Left is the first argument.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "6 tests are named adds_two, adds_zero, adds_negative, adds_big, adds_five, adds_six. How many run for cargo test adds_?", "ans": "6", "hint": "All contain it.", "steps": ["The filter matches substrings.", "Every name contains adds_.", "<span class=\"eq\">6<\/span>"]}, {"lv": "m", "q": "Same six tests with cargo test zero. How many are filtered out?", "ans": "5", "hint": "Only one matches.", "steps": ["adds_zero matches.", "6 minus 1.", "<span class=\"eq\">5 filtered out<\/span>"]}, {"lv": "h", "q": "A test suite has 200 tests of 0.5 seconds each, run on 8 threads with no waiting. About how many seconds does it take?", "ans": "12.5", "hint": "Split the work.", "steps": ["200 × 0.5 = 100 seconds of work.", "100 / 8.", "<span class=\"eq\">12.5 seconds<\/span>"]}, {"lv": "h", "q": "Knight Capital lost about 440 million dollars in 45 minutes. About how many million dollars per minute is that? Round to 1 decimal.", "ans": "9.8", "hint": "Divide.", "steps": ["440 / 45.", "9.777...", "<span class=\"eq\">about 9.8 million per minute<\/span>"]}], "assign": [{"id": "grade", "lv": "e", "title": "Make the checks pass", "task": "<p>Write <code>grade(marks: u32) -&gt; char<\/code>: 90 and above is 'A', 75 to 89 is 'B', 50 to 74 is 'C', below 50 is 'F'. The tests check each band and its edges.<\/p>", "starter": "fn grade(marks: u32) -> char {\n    todo!()\n}\n", "tests": [{"call": "grade(95)", "want": "'A'"}, {"call": "grade(90)", "want": "'A'"}, {"call": "grade(89)", "want": "'B'"}, {"call": "grade(75)", "want": "'B'"}, {"call": "grade(50)", "want": "'C'"}, {"call": "grade(49)", "want": "'F'"}], "solution": "fn grade(marks: u32) -> char {\n    match marks {\n        90.. => 'A',\n        75..=89 => 'B',\n        50..=74 => 'C',\n        _ => 'F',\n    }\n}\n", "hint": "A match with ranges: <code>90.. =&gt; 'A'<\/code> means 90 and above.", "why": "<p>Good tests check the edges of every band, like 89 and 90, because that is where off by one bugs hide.<\/p>"}, {"id": "reject", "lv": "m", "title": "Reject bad input", "task": "<p>Write <code>percent(part: u32, whole: u32) -&gt; Result&lt;u32, String&gt;<\/code> giving part × 100 / whole. Return Err(\"whole is zero\") when whole is 0 and Err(\"part is bigger than whole\") when part &gt; whole.<\/p>", "starter": "fn percent(part: u32, whole: u32) -> Result<u32, String> {\n    todo!()\n}\n", "tests": [{"call": "percent(1, 4)", "want": "Ok(25)"}, {"call": "percent(3, 0)", "want": "Err(\"whole is zero\")"}, {"call": "percent(5, 4)", "want": "Err(\"part is bigger than whole\")"}], "solution": "fn percent(part: u32, whole: u32) -> Result<u32, String> {\n    if whole == 0 {\n        return Err(String::from(\"whole is zero\"));\n    }\n    if part > whole {\n        return Err(String::from(\"part is bigger than whole\"));\n    }\n    Ok(part * 100 / whole)\n}\n", "hint": "Check whole == 0 first, otherwise the division would panic.", "why": "<p>Tests for the error paths matter as much as the happy path. A test returning Result lets you use ? inside it.<\/p>"}, {"id": "clamp", "lv": "h", "title": "Clamp with edge cases", "task": "<p>Write <code>clamp(x: i32, lo: i32, hi: i32) -&gt; i32<\/code> that returns lo if x &lt; lo, hi if x &gt; hi, else x. It must panic with \"lo must not exceed hi\" if lo &gt; hi. The tests check values below, inside, above and on the edges.<\/p>", "starter": "fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    todo!()\n}\n", "tests": [{"call": "clamp(-5, 0, 10)", "want": "0"}, {"call": "clamp(5, 0, 10)", "want": "5"}, {"call": "clamp(15, 0, 10)", "want": "10"}, {"call": "clamp(0, 0, 10)", "want": "0"}, {"call": "clamp(10, 0, 10)", "want": "10"}], "solution": "fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    assert!(lo <= hi, \"lo must not exceed hi\");\n    if x < lo {\n        lo\n    } else if x > hi {\n        hi\n    } else {\n        x\n    }\n}\n", "hint": "Start with <code>assert!(lo &lt;= hi, \"lo must not exceed hi\")<\/code>.", "why": "<p>std has i32::clamp built in, and it also panics when min &gt; max. In a real crate you would add a #[should_panic] test for that case.<\/p>"}], "must": [["Tests", "#[test] functions. Pass by returning, fail by panicking or returning Err."], ["Asserts", "assert!(cond), assert_eq!(left, right), assert_ne!, each with an optional message."], ["Unit tests", "#[cfg(test)] mod tests with use super::*. Can test private code. should_panic(expected = ..)."], ["Running", "cargo test NAME filters. -- --ignored, -- --show-output, -- --test-threads=1."], ["Integration and doc tests", "tests/ folder uses only the public API. /// examples are compiled and run."]], "summary": "<p>Tests are functions marked #[test] that check results with assert macros. Unit tests live next to the code, integration tests in tests/, and doc tests in your comments.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"asserts": {"steps": [{"l": 10, "ev": "line", "s": ["main()"]}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "1"}}, {"l": 3, "ev": "line"}, {"l": 11, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2"}}, {"l": 3, "ev": "line"}, {"l": 12, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2"}}, {"l": 3, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"], "d": {"L.a": null}}, {"l": 6, "ev": "call", "s": ["main()", "greeting()"], "d": {"L.name": "\"Carol\""}}, {"l": 7, "ev": "line"}, {"l": 14, "ev": "line", "s": ["main()"], "d": {"L.result": "\"Hello Carol!\"", "L.name": null}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "o": "all checks passed\n"}, {"l": 2, "ev": "call", "s": ["main()", "add_two()"], "d": {"L.a": "2", "L.result": null}}, {"l": 3, "ev": "line"}, {"l": 16, "ev": "line", "s": ["main()"], "d": {"L.result": "\"Hello Carol!\"", "L.a": null}}], "tail": "", "err": "thread 'main' (7848) panicked at main.rs:16:5:\nassertion `left == right` failed: the sum is off\n  left: 4\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace", "cut": false}, "unit": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables, mutability and shadowing · Rust</title>
+<meta name="description" content="Rust variables, let, mut, immutable by default, E0384, shadowing, scope, block, const, static, UPPER_SNAKE_CASE, snake_case, type inference, unused variable underscore">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=found">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=found" target="_top">Rust</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Values and types</span><span>›</span><span>Variables</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Beginner</div>
+    <h1>Variables, mutability and shadowing</h1>
+    <p class="lead">How let makes immutable variables, when to add mut, how shadowing reuses a name for a new value, and how const and static differ.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-vars" data-topic="cheatsheet" data-h="rs-vars">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#let" data-l="let"><span class="n">1</span><span class="t">let makes a variable</span></a></li><li><a href="#mut" data-l="mut"><span class="n">2</span><span class="t">mut lets a value change</span></a></li><li><a href="#shadow" data-l="shadow"><span class="n">3</span><span class="t">Shadowing: reuse a name for a new value</span></a></li><li><a href="#const" data-l="const"><span class="n">4</span><span class="t">Constants and statics</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">Unpacking, unused names and inference</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="let" data-l="let" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>let makes a variable</h2>
+<div class="vt-talk" hidden>A variable is a name for a value, like a labelled box. In Rust you make one with let. let x equals 5 puts 5 in a box called x. The big surprise for people coming from other languages is that this box is sealed: by default a Rust variable cannot change. If you try to put a new value in it, the compiler stops with an error. This is on purpose. When a value cannot change, you can read the code and know for sure what it holds, and many bugs never happen.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A name bound to a value with <code>let</code>. It is <b>immutable</b> (cannot change) unless you write <code>let mut</code>.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Most values never need to change. Making that the default prevents accidental changes, which matter a lot in big programs and with threads.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>The compiler tracks every assignment. Assigning twice to an immutable variable is error E0384.</div></div></div>
+<div class="cv-code" data-k="immut"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/immut.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>Read the error from the top: what went wrong (cannot assign twice to immutable variable), where (line 4), why (first assignment on line 2), and the help line that tells you to write <code>let mut x</code>.</div></div>
+<p>Think of a birthday on an ID card. It is written once and should never change. If a clerk could rub it out and write a new one, you could never trust the card. Rust variables are like that card, unless you ask for a pencil with <code>mut</code>.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mut" data-l="mut" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>mut lets a value change</h2>
+<div class="vt-talk" hidden>When a value really needs to change, such as a score or a counter, add the word mut. let mut x equals 5 makes a changeable box. Now x equals 6 is fine. Compound assignment like plus equals and times equals also works on mut variables. Rust has no plus plus or minus minus operators, so you write x plus equals 1.</div>
+<div class="cv-code" data-k="mutable"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/mutable.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>You write</th><th>It means</th><th>Allowed when</th></tr></thead><tbody><tr><td><code>x = 6</code></td><td>replace the value</td><td>x is mut</td></tr><tr><td><code>x += 10</code></td><td>x = x + 10</td><td>x is mut</td></tr><tr><td><code>x -= 1</code></td><td>x = x - 1 (Rust has no x--)</td><td>x is mut</td></tr><tr><td><code>x *= 2</code>, <code>x /= 2</code>, <code>x %= 3</code></td><td>multiply, divide, remainder</td><td>x is mut</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>If you add mut but never change the value, the compiler warns: variable does not need to be mutable. Listen to it, and keep mut only where needed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shadow" data-l="shadow" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Shadowing: reuse a name for a new value</h2>
+<div class="vt-talk" hidden>Shadowing means making a new variable with the same name as an old one. let x equals x plus 1 does not change the old x. It makes a brand new x, and from then on the name x means the new one. Inside a block in curly braces, a shadow lasts only until the closing brace, and then the outer x is visible again. In this example the inner x is 12, and after the block x is 6 again.</div>
+<div class="cv-code" data-k="shadow"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/shadow.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsshadow"></div>
+<div class="vs"><div class="vs-h">Shadowing compared with mut</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>let x = x + 1 (shadowing)</th><th>x = x + 1 (mut)</th></tr></thead><tbody><tr><td>Makes a new variable</td><td>Yes</td><td>No, same box</td></tr><tr><td>Can change the type</td><td>Yes, text to number is fine</td><td>No, the type is fixed</td></tr><tr><td>Needs mut</td><td>No</td><td>Yes</td></tr><tr><td>Old value</td><td>Still exists, hidden</td><td>Gone, overwritten</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Use shadowing to transform a value step by step (often with a new type). Use mut for values that keep changing, like counters.</p></div>
+<div class="cv-code" data-k="retype"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/retype.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-mem"><b>In memory</b><div>Each shadowed x is a separate slot on the stack. The block x disappears at the closing brace, so the outer x was never touched. That is why it still prints 6.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="const" data-l="const" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Constants and statics</h2>
+<div class="vt-talk" hidden>A constant is a value fixed forever, known when the program is compiled. You write const, a name in upper case with underscores, a type, and a value. Constants can be declared anywhere, even outside functions, and the compiler pastes the value wherever it is used. A static is similar but lives at one fixed place in memory for the whole run of the program. Use const for numbers like seconds in an hour or a speed limit.</div>
+<div class="cv-code" data-k="consts"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/consts.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>Example</th><th>Rules</th></tr></thead><tbody><tr><td><code>let</code></td><td><code>let x = 5;</code></td><td>Inside functions, type can be inferred, can be shadowed</td></tr><tr><td><code>let mut</code></td><td><code>let mut n = 0;</code></td><td>Inside functions, value can change</td></tr><tr><td><code>const</code></td><td><code>const MAX: u32 = 100;</code></td><td>Type required, UPPER_SNAKE_CASE, value known at compile time, never mut</td></tr><tr><td><code>static</code></td><td><code>static NAME: &amp;str = "app";</code></td><td>One fixed address for the whole program, type required, <code>static mut</code> needs unsafe</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>Naming: variables and functions use snake_case (total_price). Constants and statics use UPPER_SNAKE_CASE. Types use CamelCase. The compiler warns if you break these rules.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Unpacking, unused names and inference</h2>
+<div class="vt-talk" hidden>let can unpack a tuple into several names at once. If you make a variable and never use it, the compiler warns you, because it may be a mistake. Start the name with an underscore to say it is unused on purpose. You also rarely need to write types, because the compiler infers them from how the value is used. When it cannot guess, such as when parsing text into a number, you add a type like colon u32.</div>
+<div class="cv-code" data-k="unused"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-vars/unused.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>How the compiler infers a type</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><code>let n = 5;</code> has no other clue, so a whole number defaults to <code>i32</code>.</li><li><code>let f = 2.5;</code> defaults to <code>f64</code>.</li><li><code>let v = Vec::new(); v.push(3u8);</code> the push tells it v is <code>Vec&lt;u8&gt;</code>.</li><li><code>let g = "42".parse();</code> is an error (E0284, type annotations needed) until you write <code>let g: u32 = ...</code> or <code>"42".parse::&lt;u32&gt;()</code>.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A variable is a labelled box. In Rust the box is sealed unless you say mut.</p></div><div class="ld-p" data-ld="college" hidden><p>let binds a pattern to a value. Bindings are immutable by default, mut allows reassignment, and shadowing introduces a new binding with the same name, possibly of a new type.</p></div><div class="ld-p" data-ld="masters" hidden><p>Immutability is about the binding. Interior mutability types (Cell, RefCell, Mutex) can still change through a shared reference, which you meet in Memory and concurrency. Constants are inlined at each use, statics have one address and must be Sync.</p></div><div class="ld-p" data-ld="research" hidden><p>The type checker uses Hindley Milner style inference within a function body. Function signatures are never inferred, which keeps inference local, error messages clear and APIs stable.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>let</b> makes an immutable variable. Assigning again is error E0384.</li><li><b>let mut</b> allows changes, including <code>+=</code>. Rust has no ++.</li><li><b>Shadowing</b> (<code>let x = x + 1</code>) makes a new variable, can change the type, and ends at the block end.</li><li><b>const</b> needs a type and an UPPER_SNAKE_CASE name. <b>static</b> has one fixed address.</li><li><b>Inference</b>: whole numbers default to i32, decimals to f64. Add a type when the compiler asks.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: the data types of Rust.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a running total with mut and a step by step transform with shadowing.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-vars/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-vars/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-setup.html" data-topic="rs-setup"><small>Previous topic</small><b>Install and Cargo</b></a><a class="next" href="./rs-types.html" data-topic="rs-types"><small>Next topic</small><b>Data types</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-vars", "topic": "rs-vars", "subject": "rust", "title": "Variables, mutability and shadowing", "codes": {"immut": {"src": "fn main() {\n    let x = 5;\n    println!(\"The value of x is: {x}\");\n    x = 6;\n    println!(\"The value of x is: {x}\");\n}", "stdin": "", "out": "error[E0384]: cannot assign twice to immutable variable `x`\n --> main.rs:4:5\n  |\n2 |     let x = 5;\n  |         - first assignment to `x`\n3 |     println!(\"The value of x is: {x}\");\n4 |     x = 6;\n  |     ^^^^^ cannot assign twice to immutable variable\n  |\nhelp: consider making this binding mutable\n  |\n2 |     let mut x = 5;\n  |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0384`.", "fail": true}, "mutable": {"src": "fn main() {\n    let mut x = 5;\n    println!(\"The value of x is: {x}\");\n    x = 6;\n    println!(\"The value of x is: {x}\");\n    x += 10;          // the same as x = x + 10\n    println!(\"after += 10, x is: {x}\");\n}", "stdin": "", "out": "The value of x is: 5\nThe value of x is: 6\nafter += 10, x is: 16"}, "shadow": {"src": "fn main() {\n    let x = 5;\n    let x = x + 1;            // a new x that hides the old one\n    {\n        let x = x * 2;        // another x, only inside this block\n        println!(\"The value of x in the inner scope is: {x}\");\n    }\n    println!(\"The value of x is: {x}\");\n}", "stdin": "", "out": "The value of x in the inner scope is: 12\nThe value of x is: 6"}, "retype": {"src": "fn main() {\n    let spaces = \"   \";          // a piece of text\n    let spaces = spaces.len();   // now a number: shadowing may change the type\n    println!(\"there are {spaces} spaces\");\n\n    let mut total = 0;\n    for price in [120, 45, 80] {\n        total += price;\n    }\n    let total = total;           // freeze it: from here on total cannot change\n    println!(\"bill total = {total}\");\n}", "stdin": "", "out": "there are 3 spaces\nbill total = 245"}, "consts": {"src": "const SECONDS_IN_HOUR: u32 = 60 * 60;\nconst SPEED_LIMIT_KMH: u32 = 50;\nstatic APP_NAME: &str = \"Brainy Bytes\";\n\nfn main() {\n    let hours = 3;\n    println!(\"{APP_NAME}: {hours} hours is {} seconds\", hours * SECONDS_IN_HOUR);\n    let speed = 62;\n    if speed > SPEED_LIMIT_KMH {\n        println!(\"{speed} km/h is {} over the limit\", speed - SPEED_LIMIT_KMH);\n    }\n}", "stdin": "", "out": "Brainy Bytes: 3 hours is 10800 seconds\n62 km/h is 12 over the limit"}, "unused": {"src": "fn main() {\n    let total = 10;\n    let _ignored = 99;     // a leading underscore says \"unused on purpose\"\n    let (a, b) = (3, 4);   // let can unpack a tuple into two names\n    println!(\"total = {total}, a + b = {}\", a + b);\n}", "stdin": "", "out": "total = 10, a + b = 7"}}, "quiz": [{"lv": "e", "q": "By default, a Rust variable made with let is", "o": ["Mutable", "Immutable", "Global", "Null"], "a": 1, "hint": "Sealed box.", "why": "Add mut to allow changes."}, {"lv": "e", "q": "Which line makes a changeable counter?", "o": ["<code>let count = 0;<\/code>", "<code>let mut count = 0;<\/code>", "<code>const count = 0;<\/code>", "<code>mut count = 0;<\/code>"], "a": 1, "hint": "Two words.", "why": "let mut."}, {"lv": "e", "q": "Which is the Rust way to add one?", "o": ["x++", "x += 1", "x =+ 1", "inc x"], "a": 1, "hint": "No ++.", "why": "x must be mut."}, {"lv": "e", "q": "How should a constant be named?", "o": ["camelCase", "snake_case", "UPPER_SNAKE_CASE", "Any way"], "a": 2, "hint": "Shouting letters.", "why": "The compiler warns otherwise."}, {"lv": "m", "q": "What does this print?", "o": ["12 then 12", "12 then 6", "6 then 6", "It does not compile"], "a": 1, "hint": "The inner x ends at the brace.", "why": "Shadowing inside a block does not touch the outer x.", "code": "let x = 5;\nlet x = x + 1;\n{\n    let x = x * 2;\n    println!(\"{x}\");\n}\nprintln!(\"{x}\");", "lang": "rs"}, {"lv": "m", "q": "Which error code means cannot assign twice to an immutable variable?", "o": ["E0382", "E0384", "E0499", "E0308"], "a": 1, "hint": "Assign twice.", "why": "E0382 is use after move, E0499 two mutable borrows, E0308 mismatched types."}, {"lv": "m", "q": "Which can change the type of a name?", "o": ["mut", "Shadowing with a new let", "const", "static"], "a": 1, "hint": "A brand new variable.", "why": "<code>let spaces = spaces.len();<\/code> is fine."}, {"lv": "m", "q": "Without any other clue, <code>let n = 5;<\/code> has type", "o": ["u8", "i32", "i64", "usize"], "a": 1, "hint": "Default integer.", "why": "Decimals default to f64."}, {"lv": "h", "q": "Why does this fail?", "o": ["Strings cannot be counted", "mut cannot change the type: len() is a usize, not a &str", "Missing semicolon", "spaces is a keyword"], "a": 1, "hint": "mut keeps the type.", "why": "Use shadowing: <code>let spaces = spaces.len();<\/code>", "code": "let mut spaces = \"   \";\nspaces = spaces.len();", "lang": "rs"}, {"lv": "h", "q": "What is true of const but not of let?", "o": ["It can be mut", "It must have a written type and a value known at compile time", "It can be shadowed inside functions only", "It is stored on the heap"], "a": 1, "hint": "Compile time.", "why": "The value is inlined where used."}, {"lv": "x", "q": "Is a static mut variable safe to change from anywhere?", "o": ["Yes, like a global in C", "No, reading or writing it needs unsafe because the compiler cannot prove no data race", "Only in release builds", "Only with const"], "a": 1, "hint": "Threads.", "why": "Prefer atomics or a Mutex for shared state."}], "calc": [{"lv": "e", "q": "<code>let mut x = 5; x += 10; x -= 3;<\/code> What is x?", "ans": "12", "hint": "Do each step.", "steps": ["5 + 10 = 15.", "15 minus 3.", "<span class=\"eq\">x = 12<\/span>"]}, {"lv": "e", "q": "<code>let x = 4; let x = x * 3; let x = x - 2;<\/code> What is x at the end?", "ans": "10", "hint": "Each let uses the previous x.", "steps": ["x = 4.", "x = 4 times 3 = 12.", "<span class=\"eq\">x = 12 - 2 = 10<\/span>"]}, {"lv": "m", "q": "<code>let x = 2; { let x = x * 10; } let y = x + 1;<\/code> What is y?", "ans": "3", "hint": "The block x does not leak out.", "steps": ["Outer x is 2.", "The block x (20) ends at the brace.", "<span class=\"eq\">y = 2 + 1 = 3<\/span>"]}, {"lv": "m", "q": "With <code>const SECONDS_IN_HOUR: u32 = 60 * 60;<\/code> how many seconds are in 5 hours?", "ans": "18000", "hint": "Multiply.", "steps": ["60 times 60 = 3,600.", "5 times 3,600.", "<span class=\"eq\">18,000 seconds<\/span>"]}, {"lv": "h", "q": "<code>let mut t = 0; for p in [120, 45, 80] { t += p; } let t = t * 2;<\/code> What is t?", "ans": "490", "hint": "Sum then double.", "steps": ["120 + 45 + 80 = 245.", "Shadow t with 245 times 2.", "<span class=\"eq\">t = 490<\/span>"]}, {"lv": "h", "q": "A speed limit const is 50 and the speed is 62. How many km/h over the limit?", "ans": "12", "hint": "Subtract.", "steps": ["62 minus 50.", "Both u32, the result fits.", "<span class=\"eq\">12 km/h over<\/span>"]}], "assign": [{"id": "total", "lv": "e", "title": "Add up a shopping list", "task": "<p>Write <code>total(prices: &amp;[u32]) -&gt; u32<\/code>. Use <code>let mut sum = 0;<\/code> and a for loop over <code>prices<\/code> to add every price.<\/p>", "starter": "fn total(prices: &[u32]) -> u32 {\n    todo!()\n}\n", "tests": [{"call": "total(&[120, 45, 80])", "want": "245u32"}, {"call": "total(&[])", "want": "0u32"}, {"call": "total(&[7])", "want": "7u32"}], "solution": "fn total(prices: &[u32]) -> u32 {\n    let mut sum = 0;\n    for p in prices {\n        sum += p;\n    }\n    sum\n}\n", "hint": "for p in prices gives each price, sum += p adds it.", "why": "<p>The last line has no semicolon, so its value is returned. You learn why in Foundations 3.1. prices.iter().sum() does the same in one line.<\/p>"}, {"id": "celsius", "lv": "m", "title": "Shadow a value step by step", "task": "<p>Write <code>to_fahrenheit(text: &amp;str) -&gt; i32<\/code>. The text is a whole Celsius number with spaces, for example \" 30 \". Use shadowing: <code>let c = text.trim();<\/code>, then <code>let c: i32 = c.parse().unwrap();<\/code>, then return c times 9 divided by 5 plus 32 (whole number maths).<\/p>", "starter": "fn to_fahrenheit(text: &str) -> i32 {\n    todo!()\n}\n", "tests": [{"call": "to_fahrenheit(\" 30 \")", "want": "86"}, {"call": "to_fahrenheit(\"0\")", "want": "32"}, {"call": "to_fahrenheit(\"-40\")", "want": "-40"}, {"call": "to_fahrenheit(\"100\\n\")", "want": "212"}], "solution": "fn to_fahrenheit(text: &str) -> i32 {\n    let c = text.trim();\n    let c: i32 = c.parse().unwrap();\n    c * 9 / 5 + 32\n}\n", "hint": "Two lets with the same name c, the second one is an i32.", "why": "<p>Shadowing lets one name follow a value through its changes of type, without names like c_text and c_num.<\/p>"}], "must": [["Immutable by default", "let x = 5 cannot be reassigned. Assigning again is error E0384."], ["mut", "let mut allows reassignment and += style operators. Rust has no ++ or --."], ["Shadowing", "A new let with the same name makes a new variable, may change the type, and ends at the closing brace of its block."], ["const and static", "const NAME: Type = value, known at compile time and inlined. static has one fixed address, static mut needs unsafe."], ["Inference", "Integers default to i32 and decimals to f64. Write a type when the compiler cannot infer one, for example after parse."]], "summary": "<p>Variables are immutable unless you add mut. Shadowing makes a new variable with the same name, and const holds values fixed at compile time.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"immut": {"steps": [], "tail": "", "err": null, "cut": false}, "mutable": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.x": "5"}}, {"l": 4, "ev": "line", "o": "The value of x is: 5\n"}, {"l": 5, "ev": "line", "d": {"L.x": "6"}}, {"l": 6, "ev": "line", "o": "The value of x is: 6\n"}, {"l": 7, "ev": "line", "d": {"L.x": "16"}}, {"l": 8, "ev": "line", "d": {"L.x": null}, "o": "after += 10, x is: 16\n"}], "tail": "", "err": null, "cut": false}, "shadow": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.x": "5"}}, {"l": 5, "ev": "line", "d": {"L.x": "6"}}, {"l": 6, "ev": "line", "d": {"L.x": "12"}}, {"l": 8, "ev": "line", "d": {"L.x": "6"}, "o": "The value of x in the inner scope is: 12\n"}, {"l": 9, "ev": "line", "d": {"L.x": null}, "o": "The value of x is: 6\n"}], "tail": "", "err": null, "cut": false}, "retype": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.spaces": "\" \""}}, {"l": 4, "ev": "line", "d": {"L.spaces": "3"}}, {"l": 6, "ev": "line", "o": "there are 3 spaces\n"}, {"l": 7, "ev": "line", "d": {"L.total": "0"}}, {"l": 8, "ev": "line", "d": {"L.price": "120"}}, {"l": 7, "ev": "line", "d": {"L.total": "120", "L.price": null}}, {"l": 8, "ev": "line", "d": {"L.price": "45"}}, {"l": 7, "ev": "line", "d": {"L.total": "165", "L.price": null}}, {"l": 8, "ev": "line", "d": {"L.price": "80"}}, {"l": 7, "ev": "line", "d": {"L.total": "245", "L.price": null}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.total": null, "L.spaces": null}, "o": "bill total = 245\n"}], "tail": "", "err": null, "cut": false}, "consts": {"steps": [{"l": 6, "ev": "line", "s": ["main()"]}, {"l": 7, "ev": "line", "d": {"L.hours": "3"}}, {"l": 8, "ev": "line", "o": "Brainy Bytes: 3 hours is 10800 seconds\n"}, {"l": 9, "ev": "line", "d": {"L.speed": "62"}}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.speed": null, "L.hours": null}, "o": "62 km/h is 12 over the limit\n"}], "tail": "", "err": null, "cut": false}, "unused": {"steps": [{"l": 3, "ev": "line", "s": ["main()"], "d": {"L.total": "-8396800"}}, {"l": 2, "ev": "line", "d": {"L.total": null}}, {"l": 4, "ev": "line", "d": {"L._ignored": "99", "L.total": "10"}}, {"l": 5, "ev": "line", "d": {"L.a": "3", "L.b": "4"}}, {"l": 6, "ev": "line", "d": {"L.a": null, "L.b": null, "L._ignored": null, "L.total": null}, "o": "total = 10, a + b = 7\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

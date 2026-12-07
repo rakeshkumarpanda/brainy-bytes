@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsafe Rust and FFI · Rust</title>
+<meta name="description" content="Rust unsafe, raw pointers, *const, *mut, &amp;raw, E0133, undefined behaviour, split_at_mut, from_raw_parts_mut, SAFETY comment, Miri, FFI, unsafe extern C, CString, CStr, static mut, unsafe impl Send, Android memory safety">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=sys">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=sys" target="_top">Rust</a><span>›</span><span>Memory and concurrency</span><span>›</span><span>Step 3: Unsafe and macros</span><span>›</span><span>Unsafe</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 2 · Advanced</div>
+    <h1>Unsafe Rust and FFI</h1>
+    <p class="lead">Learn what unsafe really allows, use raw pointers, build safe wrappers around unsafe code, call C functions through FFI, and test it all with Miri.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-unsafe" data-topic="cheatsheet" data-h="rs-unsafe">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">What unsafe means</span></a></li><li><a href="#raw" data-l="raw"><span class="n">2</span><span class="t">Raw pointers</span></a></li><li><a href="#safe" data-l="safe"><span class="n">3</span><span class="t">Safe wrappers around unsafe code</span></a></li><li><a href="#ffi" data-l="ffi"><span class="n">4</span><span class="t">Calling C and other languages</span></a></li><li><a href="#more" data-l="more"><span class="n">5</span><span class="t">Mutable statics and unsafe traits</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What unsafe means</h2>
+<div class="vt-talk" hidden>Rust’s compiler checks borrowing and lifetimes, but some correct programs are impossible for it to prove, and some jobs, like talking to hardware or to C libraries, are outside what it can see. The unsafe keyword unlocks five extra abilities. It does not switch the borrow checker off. It means: I, the programmer, have checked the rules here myself. If you are wrong, the result is undefined behaviour, the same class of bug as in C.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>The five superpowers of unsafe</th><th>Example</th></tr></thead><tbody><tr><td>Dereference a raw pointer</td><td><code>*ptr</code></td></tr><tr><td>Call an unsafe function or method</td><td><code>slice::from_raw_parts</code>, C functions</td></tr><tr><td>Access or change a mutable static</td><td><code>static mut COUNT</code></td></tr><tr><td>Implement an unsafe trait</td><td><code>unsafe impl Send for T</code></td></tr><tr><td>Access fields of a union</td><td>Reading a C union</td></tr></tbody></table></div>
+<div class="scene"><div class="scene-h">Real world scenario: Android and memory safety</div><p>In 2019, 76% of Android’s security bugs were memory safety bugs, the kind C and C++ allow: reading past a buffer, using freed memory. Google began writing new code in memory safe languages like Rust and Kotlin. Their security blog of 25 September 2024 reported the share had fallen to 24%. Most Rust code in Android has no unsafe at all, and the small unsafe parts are reviewed with extra care. Heartbleed, the 2014 OpenSSL bug that leaked server memory, was exactly this kind of read past the end.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="raw" data-l="raw" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Raw pointers</h2>
+<div class="vt-talk" hidden>A raw pointer, written star const T or star mut T, is a plain address with no promises. It may be null, it may point to freed memory, and several can point to the same place, mutable or not. Creating one is safe. Only reading or writing through it needs unsafe, because that is where things can go wrong.</div>
+<div class="cv-code" data-k="raw"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/raw.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="noblock"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/noblock.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0133: dereference of raw pointer is unsafe and requires unsafe block. Raw pointers may be null, dangling or unaligned, so the compiler asks you to take responsibility.</div></div>
+<div class="vs"><div class="vs-h">References and raw pointers</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>&amp;T and &amp;mut T</th><th>*const T and *mut T</th></tr></thead><tbody><tr><td>Can be null</td><td>Never</td><td>Yes</td></tr><tr><td>Always points to a live value</td><td>Yes, checked</td><td>No promise</td></tr><tr><td>Borrow rules apply</td><td>Yes</td><td>No</td></tr><tr><td>Reading it</td><td>Safe</td><td>unsafe</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> The &amp;raw const syntax is stable since Rust 1.82. Older code uses <code>&amp;x as *const i32</code>.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="safe" data-l="safe" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Safe wrappers around unsafe code</h2>
+<div class="vt-talk" hidden>The right way to use unsafe is to hide it inside a small function with a safe signature, and check every assumption before the unsafe block. split at mut is the classic example. The borrow checker cannot see that two halves of one slice do not overlap, so it would refuse two &mut borrows. With one assert and two raw slices we can prove it ourselves, and callers get a function they cannot misuse.</div>
+<div class="cv-code" data-k="split"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/split.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cvz" data-viz="rsub"></div>
+<div class="walk"><div class="walk-h"><span>Writing unsafe code responsibly</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Keep the unsafe block as small as possible, a few lines.</li><li>Write a SAFETY comment saying why each rule holds.</li><li>Check every input that the safety depends on, with assert or by returning an error.</li><li>Give the outside world a safe function, so callers never need unsafe.</li><li>Run the tests under Miri: <code>rustup +nightly component add miri</code> then <code>cargo +nightly miri test</code>. Miri reports undefined behaviour it sees while running.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Writing unsafe fn does not make its body an unsafe block. Since the 2024 edition the compiler warns about unsafe operations inside an unsafe fn that are not wrapped in their own unsafe block.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ffi" data-l="ffi" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Calling C and other languages</h2>
+<div class="vt-talk" hidden>Huge amounts of useful code are written in C: operating systems, databases, graphics drivers. Rust can call it directly through FFI, the foreign function interface. You declare the C functions in an extern C block. Since the 2024 edition the block itself is written unsafe extern, because you are promising the declarations match the real C code. Functions you know are always safe can be marked safe inside it.</div>
+<div class="cv-code" data-k="ffi"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/ffi.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rust type</th><th>C type</th></tr></thead><tbody><tr><td><code>c_int</code>, <code>i32</code></td><td>int</td></tr><tr><td><code>*const c_char</code></td><td>const char *</td></tr><tr><td><code>CString</code> (owned) and <code>&amp;CStr</code> (borrowed)</td><td>a char array ending in a 0 byte</td></tr><tr><td><code>#[repr(C)] struct</code></td><td>struct with the same field layout</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: The other direction and tools</summary><div class="deep-b"><p>Rust can also be called from C: mark a function <code>#[unsafe(no_mangle)] pub extern "C" fn</code> and build a cdylib or staticlib. bindgen generates Rust declarations from C headers, and cbindgen writes C headers from Rust. PyO3 does the same job for Python, which is how tools like Ruff, Polars and the cryptography package use Rust inside Python.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Mutable statics and unsafe traits</h2>
+<div class="vt-talk" hidden>A static is a global value with one fixed address. Reading an ordinary static is safe. A static mut can be changed from anywhere, so two threads could change it at once, which is a data race. That is why touching it needs unsafe, and why an atomic or a Mutex in a plain static is almost always the better choice. Unsafe traits are traits with a promise the compiler cannot check, Send and Sync being the famous ones.</div>
+<div class="cv-code" data-k="statics"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/statics.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="cv-code" data-k="sendtrait"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-unsafe/sendtrait.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>unsafe unlocks five extra abilities, such as reading raw pointers and calling C. The borrow checker still runs.</p></div><div class="ld-p" data-ld="college" hidden><p>Creating raw pointers is safe, using them is not. Wrap unsafe code in small safe functions with SAFETY comments.</p></div><div class="ld-p" data-ld="masters" hidden><p>FFI calls C through unsafe extern blocks. Prefer atomics to static mut. unsafe impl Send or Sync is a promise you must keep.</p></div><div class="ld-p" data-ld="research" hidden><p>Undefined behaviour includes data races, dangling or unaligned reads, two live &amp;mut to one place, and invalid values like a bool that is 3. Miri and sanitizers help find it. About 20% of crates on crates.io contain some unsafe, mostly for FFI and speed.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>unsafe</b> adds five abilities. It does not turn off borrow checking.</li><li><b>Raw pointers</b> can be made safely. Dereferencing needs unsafe (E0133).</li><li>Wrap unsafe code in a <b>safe function</b> with checks and a SAFETY comment.</li><li><b>FFI</b>: unsafe extern "C" blocks, CString and CStr for text.</li><li>Prefer <b>atomics</b> to static mut. Test unsafe code with <b>Miri</b>.</li></ol><p class="rc-next"><b>Next:</b> Memory and concurrency 3.6: macros.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: read through a raw pointer safely, swap two values with raw pointers, and write your own split_at_mut.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-unsafe/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-unsafe/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rs-async.html" data-topic="rs-async"><small>Previous topic</small><b>Async</b></a><a class="next" href="./rs-macros.html" data-topic="rs-macros"><small>Next topic</small><b>Macros</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-unsafe", "topic": "rs-unsafe", "subject": "rust", "title": "Unsafe Rust and FFI", "codes": {"raw": {"src": "fn main() {\n    let mut num = 5;\n    let r1 = &raw const num;   // making raw pointers is safe\n    let r2 = &raw mut num;\n    println!(\"r1 points to address {}\", if r1.is_null() { \"null\" } else { \"a real place\" });\n    unsafe {\n        println!(\"r1 reads {}\", *r1);   // reading through one needs unsafe\n        *r2 = 10;\n        println!(\"after writing through r2, num is {}\", *r1);\n    }\n    let v = [10, 20, 30];\n    let p = v.as_ptr();\n    let third = unsafe { *p.add(2) };    // pointer maths: we promise 2 is in bounds\n    println!(\"third item through a raw pointer: {third}\");\n}", "stdin": "", "out": "r1 points to address a real place\nr1 reads 5\nafter writing through r2, num is 10\nthird item through a raw pointer: 30"}, "noblock": {"src": "fn main() {\n    let num = 5;\n    let r = &raw const num;\n    println!(\"{}\", *r);\n}", "stdin": "", "out": "error[E0133]: dereference of raw pointer is unsafe and requires unsafe block\n --> main.rs:4:20\n  |\n4 |     println!(\"{}\", *r);\n  |                    ^^ dereference of raw pointer\n  |\n  = note: raw pointers may be null, dangling or unaligned; they can violate aliasing rules and cause data races: all of these are undefined behavior\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0133`.", "fail": true}, "split": {"src": "use std::slice;\n\nfn split_at_mut(values: &mut [i32], mid: usize) -> (&mut [i32], &mut [i32]) {\n    let len = values.len();\n    let ptr = values.as_mut_ptr();\n    assert!(mid <= len, \"mid {mid} is past the end {len}\");   // the check that makes it safe\n    // SAFETY: mid <= len, so both halves are inside the slice and do not overlap.\n    unsafe {\n        (\n            slice::from_raw_parts_mut(ptr, mid),\n            slice::from_raw_parts_mut(ptr.add(mid), len - mid),\n        )\n    }\n}\n\nfn main() {\n    let mut v = vec![1, 2, 3, 4, 5, 6];\n    let (a, b) = split_at_mut(&mut v, 2);\n    a[0] = 100;      // two &mut into one Vec at once, safely\n    b[0] = 300;\n    println!(\"{v:?}\");\n}", "stdin": "", "out": "[100, 2, 300, 4, 5, 6]"}, "ffi": {"src": "use std::ffi::{CStr, CString, c_char, c_int};\n\nunsafe extern \"C\" {\n    safe fn abs(input: c_int) -> c_int;        // we promise this one is always safe to call\n    fn strlen(s: *const c_char) -> usize;      // this one needs a valid C string\n}\n\nfn main() {\n    println!(\"abs(-3) from the C library: {}\", abs(-3));\n    let name = CString::new(\"Ferris\").unwrap();          // adds the 0 byte C expects\n    let n = unsafe { strlen(name.as_ptr()) };\n    println!(\"strlen says {n}\");\n    let back: &CStr = name.as_c_str();\n    println!(\"as a C string with its end byte: {:?}\", back.to_bytes_with_nul());\n}", "stdin": "", "out": "abs(-3) from the C library: 3\nstrlen says 6\nas a C string with its end byte: [70, 101, 114, 114, 105, 115, 0]"}, "statics": {"src": "use std::sync::atomic::{AtomicU32, Ordering};\n\nstatic GREETING: &str = \"hello\";      // immutable statics are safe\nstatic mut CALLS: u32 = 0;            // mutable statics need unsafe\nstatic SAFE_CALLS: AtomicU32 = AtomicU32::new(0);\n\nfn count() {\n    unsafe { CALLS += 1; }            // fine on one thread, a data race on many\n    SAFE_CALLS.fetch_add(1, Ordering::Relaxed);\n}\n\nfn main() {\n    for _ in 0..3 {\n        count();\n    }\n    let calls = unsafe { CALLS };     // copy it out, no reference to a static mut\n    println!(\"{GREETING}: CALLS = {calls}, SAFE_CALLS = {}\", SAFE_CALLS.load(Ordering::Relaxed));\n}", "stdin": "", "out": "hello: CALLS = 3, SAFE_CALLS = 3"}, "sendtrait": {"src": "use std::thread;\n\nstruct Pixels {\n    ptr: *mut u8,      // raw pointers are not Send, so this struct is not Send either\n    len: usize,\n}\n\n// SAFETY: Pixels owns its buffer alone and only one thread uses it at a time.\nunsafe impl Send for Pixels {}\n\nfn main() {\n    let mut data = vec![1u8, 2, 3, 4];\n    let px = Pixels { ptr: data.as_mut_ptr(), len: data.len() };\n    let total = thread::scope(|s| {\n        s.spawn(move || {\n            let px = px;   // move the whole struct in, not just its fields\n            let view = unsafe { std::slice::from_raw_parts(px.ptr, px.len) };\n            view.iter().map(|&b| b as u32).sum::<u32>()\n        })\n        .join()\n        .unwrap()\n    });\n    println!(\"sum computed in another thread: {total}\");\n}", "stdin": "", "out": "sum computed in another thread: 10"}}, "quiz": [{"lv": "e", "q": "Does unsafe switch off the borrow checker?", "o": ["Yes", "No, it only unlocks five extra abilities", "Only for loops", "Only in release mode"], "a": 1, "hint": "No.", "why": "References are still checked."}, {"lv": "e", "q": "Which of these needs an unsafe block?", "o": ["Making a raw pointer", "Reading through a raw pointer", "Making a reference", "Calling println!"], "a": 1, "hint": "Dereference.", "why": "Creating one is safe."}, {"lv": "e", "q": "What may a raw pointer be?", "o": ["Never null", "Null or dangling", "Always valid", "Only on the heap"], "a": 1, "hint": "No promises.", "why": "That is why reading needs unsafe."}, {"lv": "m", "q": "What should go next to every unsafe block?", "o": ["A TODO", "A SAFETY comment explaining why it is sound", "A panic", "Nothing"], "a": 1, "hint": "SAFETY.", "why": "Reviewers check the reasoning."}, {"lv": "m", "q": "Why can split_at_mut not be written with safe code alone?", "o": ["It can", "The borrow checker cannot see the two halves do not overlap", "Slices are unsafe", "It needs C"], "a": 1, "hint": "Two &amp;mut.", "why": "We prove it with an assert."}, {"lv": "m", "q": "How are C functions declared in the 2024 edition?", "o": ["extern \"C\" { }", "unsafe extern \"C\" { }", "use c::*", "ffi! { }"], "a": 1, "hint": "unsafe extern.", "why": "Items can be marked safe."}, {"lv": "m", "q": "What does CString add that a Rust String does not have?", "o": ["Colours", "A 0 byte at the end, as C expects", "A length field", "UTF-16"], "a": 1, "hint": "Nul end.", "why": "Rust strings store their length instead."}, {"lv": "h", "q": "Why does changing a static mut need unsafe?", "o": ["It is slow", "Two threads could change it at once, a data race", "It is on the heap", "It does not"], "a": 1, "hint": "Races.", "why": "Use an atomic or Mutex instead."}, {"lv": "h", "q": "Which tool runs your tests and reports undefined behaviour?", "o": ["Clippy", "Miri", "rustfmt", "cargo doc"], "a": 1, "hint": "Miri.", "why": "cargo +nightly miri test."}, {"lv": "h", "q": "Which of these is undefined behaviour?", "o": ["A panic", "<code>Two live &amp;mut to the same value<\/code>", "An Err result", "An infinite loop with output"], "a": 1, "hint": "Aliasing.", "why": "The compiler assumes &amp;mut is unique."}, {"lv": "x", "q": "Android memory safety bugs fell from 76% in 2019 to what share in 2024?", "o": ["60%", "50%", "24%", "5%"], "a": 2, "hint": "Google, September 2024.", "why": "New code moved to memory safe languages."}], "calc": [{"lv": "e", "q": "In the raw example, v = [10, 20, 30] and we read p.add(2). What is printed?", "ans": "30", "hint": "Index 2.", "steps": ["add(2) moves two items along.", "Items are 10, 20, 30.", "<span class=\"eq\">30<\/span>"]}, {"lv": "e", "q": "An i32 is 4 bytes. p.add(2) on a *const i32 moves how many bytes?", "ans": "8", "hint": "Pointer maths counts items.", "steps": ["2 items × 4 bytes.", "add scales by the type size.", "<span class=\"eq\">8 bytes<\/span>"]}, {"lv": "m", "q": "split_at_mut on a slice of 6 with mid = 2. How long is the right half?", "ans": "4", "hint": "len minus mid.", "steps": ["6 − 2.", "The right half starts at ptr.add(2).", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "CString::new(\"Ferris\") holds how many bytes including the end byte?", "ans": "7", "hint": "Six letters plus one.", "steps": ["F e r r i s = 6.", "Plus the 0 byte.", "<span class=\"eq\">7<\/span>"]}, {"lv": "h", "q": "Android: 76% of bugs were memory bugs in 2019 and 24% in 2024. By how many percentage points did the share fall?", "ans": "52", "hint": "Subtract.", "steps": ["76 − 24.", "Percentage points, not percent.", "<span class=\"eq\">52<\/span>"]}, {"lv": "h", "q": "A *const u64 at address 1000 (decimal). What address does p.add(3) give?", "ans": "1024", "hint": "u64 is 8 bytes.", "steps": ["3 × 8 = 24.", "1000 + 24.", "<span class=\"eq\">1024<\/span>"]}], "assign": [{"id": "peek", "lv": "e", "title": "A safe read through a raw pointer", "task": "<p>Write <code>peek(v: &amp;[i32], i: usize) -&gt; Option&lt;i32&gt;<\/code>. Return None if i is out of bounds. Otherwise read the value through <code>v.as_ptr().add(i)<\/code> inside an unsafe block (with a SAFETY comment).<\/p>", "starter": "fn peek(v: &[i32], i: usize) -> Option<i32> {\n    todo!()\n}\n", "tests": [{"call": "peek(&[4, 5, 6], 1)", "want": "Some(5)"}, {"call": "peek(&[4, 5, 6], 3)", "want": "None"}, {"call": "peek(&[], 0)", "want": "None"}], "solution": "fn peek(v: &[i32], i: usize) -> Option<i32> {\n    if i >= v.len() {\n        return None;\n    }\n    // SAFETY: i < len, so the pointer stays inside the slice.\n    Some(unsafe { *v.as_ptr().add(i) })\n}\n", "hint": "Check i &gt;= v.len() first, then <code>Some(unsafe { *v.as_ptr().add(i) })<\/code>.", "why": "<p>The bounds check is what makes the unsafe read sound. Remove it and peek(&amp;v, 3) reads memory it does not own.<\/p>"}, {"id": "swap", "lv": "m", "title": "Swap with raw pointers", "task": "<p>Write <code>swap_raw(a: &amp;mut i32, b: &amp;mut i32)<\/code> that turns both into raw pointers and swaps the values with <code>std::ptr::swap<\/code> (or by reading and writing). <code>swapped(x, y)<\/code> is given and calls it.<\/p>", "starter": "fn swap_raw(a: &mut i32, b: &mut i32) {\n    todo!()\n}\n\nfn swapped(mut x: i32, mut y: i32) -> (i32, i32) {\n    swap_raw(&mut x, &mut y);\n    (x, y)\n}\n", "tests": [{"call": "swapped(1, 2)", "want": "(2, 1)"}, {"call": "swapped(-5, 9)", "want": "(9, -5)"}], "solution": "fn swap_raw(a: &mut i32, b: &mut i32) {\n    let pa: *mut i32 = a;\n    let pb: *mut i32 = b;\n    // SAFETY: both come from live &mut references, so they are valid and do not overlap.\n    unsafe { std::ptr::swap(pa, pb) }\n}\n\nfn swapped(mut x: i32, mut y: i32) -> (i32, i32) {\n    swap_raw(&mut x, &mut y);\n    (x, y)\n}\n", "hint": "A &amp;mut i32 converts to *mut i32 with a type annotation. Then call std::ptr::swap in unsafe.", "why": "<p>In real code std::mem::swap does this with no unsafe at all. Always prefer the safe version when it exists.<\/p>"}, {"id": "split", "lv": "h", "title": "Your own split_at_mut", "task": "<p>Write <code>my_split(v: &amp;mut [i32], mid: usize) -&gt; Option&lt;(&amp;mut [i32], &amp;mut [i32])&gt;<\/code> using raw pointers and <code>std::slice::from_raw_parts_mut<\/code>. Return None when mid is past the end. <code>sums<\/code> is given.<\/p>", "starter": "fn my_split(v: &mut [i32], mid: usize) -> Option<(&mut [i32], &mut [i32])> {\n    todo!()\n}\n\nfn sums(mut v: Vec<i32>, mid: usize) -> Option<(i32, i32)> {\n    let (a, b) = my_split(&mut v, mid)?;\n    a.iter_mut().for_each(|x| *x += 1);\n    Some((a.iter().sum(), b.iter().sum()))\n}\n", "tests": [{"call": "sums(vec![1, 2, 3, 4], 1)", "want": "Some((2, 9))"}, {"call": "sums(vec![1, 2], 2)", "want": "Some((5, 0))"}, {"call": "sums(vec![1, 2], 3)", "want": "None"}], "solution": "fn my_split(v: &mut [i32], mid: usize) -> Option<(&mut [i32], &mut [i32])> {\n    let len = v.len();\n    if mid > len {\n        return None;\n    }\n    let ptr = v.as_mut_ptr();\n    // SAFETY: mid <= len, so [0, mid) and [mid, len) are inside v and do not overlap.\n    unsafe {\n        Some((\n            std::slice::from_raw_parts_mut(ptr, mid),\n            std::slice::from_raw_parts_mut(ptr.add(mid), len - mid),\n        ))\n    }\n}\n\nfn sums(mut v: Vec<i32>, mid: usize) -> Option<(i32, i32)> {\n    let (a, b) = my_split(&mut v, mid)?;\n    a.iter_mut().for_each(|x| *x += 1);\n    Some((a.iter().sum(), b.iter().sum()))\n}\n", "hint": "Check mid &gt; len, then build two slices from ptr and ptr.add(mid).", "why": "<p>Returning None instead of panicking is another way to keep the safe signature honest.<\/p>"}], "must": [["unsafe", "unsafe unlocks five abilities: raw pointer reads, unsafe calls, static mut, unsafe traits, union fields."], ["Raw pointers", "*const T and *mut T. Making them is safe, dereferencing needs unsafe (E0133)."], ["Safe wrappers", "Keep unsafe blocks tiny, check inputs first, write SAFETY comments, expose a safe API."], ["FFI", "unsafe extern \"C\" blocks declare C functions. CString and CStr carry C text."], ["Tools", "Prefer atomics to static mut. Run cargo +nightly miri test to catch undefined behaviour."]], "summary": "<p>unsafe is a small, checked escape hatch. Raw pointers, C calls and mutable statics live inside tiny blocks with SAFETY comments, wrapped in functions that are safe to call.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"raw": {"steps": [{"l": 2, "ev": "line", "s": ["main()"]}, {"l": 3, "ev": "line", "d": {"L.num": "5"}}, {"l": 4, "ev": "line", "d": {"L.r1": "(raw pointer to 5)"}}, {"l": 5, "ev": "line", "d": {"L.r2": "(raw pointer to 5)"}}, {"l": 7, "ev": "line", "o": "r1 points to address a real place\n"}, {"l": 8, "ev": "line", "o": "r1 reads 5\n"}, {"l": 9, "ev": "line", "d": {"L.r2": "(raw pointer to 10)", "L.r1": "(raw pointer to 10)", "L.num": "10"}}, {"l": 11, "ev": "line", "o": "after writing through r2, num is 10\n"}, {"l": 12, "ev": "line", "d": {"L.v": "[10, 20, 30]"}}, {"l": 13, "ev": "line", "d": {"L.p": "&10"}}, {"l": 14, "ev": "line", "d": {"L.third": "30"}}, {"l": 15, "ev": "line", "d": {"L.third": null, "L.p": null, "L.v": null, "L.r2": null, "L.r1": null, "L.num": null}, "o": "third item through a raw pointer: 30\n"}], "tail": "", "err": null, "cut": false}, "noblock": {"steps": [], "tail": "", "err": null, "cut": false}, "split": {"steps": [{"l": 17, "ev": "line", "s": ["main()"]}, {"l": 18, "ev": "line", "d": {"L.v": "[1, 2, 3, 4, 5, 6]"}}, {"l": 4, "ev": "call", "s": ["main()", "split_at_mut()"], "d": {"L.values": "&[1, 2, 3, 4, 5, 6]", "L.mid": "2", "L.v": null}}, {"l": 5, "ev": "line", "d": {"L.len": "6"}}, {"l": 6, "ev": "line", "d": {"L.ptr": "&1"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.ptr": null, "L.len": null}}, {"l": 19, "ev": "line", "s": ["main()"], "d": {"L.a": "&[1, 2]", "L.b": "&[3, 4, 5, 6]", "L.v": "[1, 2, 3, 4, 5, 6]", "L.values": null, "L.mid": null}}, {"l": 20, "ev": "line", "d": {"L.a": "&[100, 2]", "L.v": "[100, 2, 3, 4, 5, 6]"}}, {"l": 21, "ev": "line", "d": {"L.b": "&[300, 4, 5, 6]", "L.v": "[100, 2, 300, 4, 5, 6]"}}, {"l": 22, "ev": "line", "d": {"L.a": null, "L.b": null, "L.v": null}, "o": "[100, 2, 300, 4, 5, 6]\n"}], "tail": "", "err": null, "cut": false}, "ffi": {"steps": [{"l": 9, "ev": "line", "s": ["main()"]}, {"l": 10, "ev": "line", "o": "abs(-3) from the C library: 3\n"}, {"l": 11, "ev": "line", "d": {"L.name": "CString { inner: Box<[u8], Global> [70, 101, 114, 114, 105, 115, 0]}"}}, {"l": 12, "ev": "line", "d": {"L.n": "6"}}, {"l": 13, "ev": "line", "o": "strlen says 6\n"}, {"l": 14, "ev": "line", "d": {"L.back": "CStr { inner: }"}}, {"l": 15, "ev": "line", "d": {"L.back": null, "L.n": null, "L.name": null}, "o": "as a C string with its end byte: [70, 101, 114, 114, 105, 115, 0]\n"}], "tail": "", "err": null, "cut": false}, "statics": {"steps": [{"l": 13, "ev": "line", "s": ["main()"]}, {"l": 14, "ev": "line"}, {"l": 8, "ev": "call", "s": ["main()", "count()"]}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 14, "ev": "line"}, {"l": 8, "ev": "call", "s": ["main()", "count()"]}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 14, "ev": "line"}, {"l": 8, "ev": "call", "s": ["main()", "count()"]}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 13, "ev": "line", "s": ["main()"]}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line", "d": {"L.calls": "3"}}, {"l": 18, "ev": "line", "d": {"L.calls": null}, "o": "hello: CALLS = 3, SAFE_CALLS = 3\n"}], "tail": "", "err": null, "cut": false}, "sendtrait": {"steps": [], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

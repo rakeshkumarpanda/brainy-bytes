@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages, crates and modules · Rust</title>
+<meta name="description" content="Rust packages, crates, binary crate, library crate, crate root, Cargo.toml dependencies, Cargo.lock, mod, module tree, paths, crate:: super:: self::, pub, privacy E0603, pub struct fields, pub enum, use, as, pub use re-export, nested paths, glob, module files mod.rs, pub(crate) pub(super)">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/rust.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap rsp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rust&amp;p=abs">Rust learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rust&amp;p=abs" target="_top">Rust</a><span>›</span><span>Building abstractions</span><span>›</span><span>Step 1: Organising code</span><span>›</span><span>Modules</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Intermediate</div>
+    <h1>Packages, crates and modules</h1>
+    <p class="lead">How Cargo packages hold crates, how mod and paths organise code, why everything is private until pub, how use and pub use shorten paths, and how modules move into files.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rs-modules" data-topic="cheatsheet" data-h="rs-modules">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#crates" data-l="crates"><span class="n">1</span><span class="t">Packages, crates and Cargo</span></a></li><li><a href="#mods" data-l="mods"><span class="n">2</span><span class="t">Modules and paths</span></a></li><li><a href="#privacy" data-l="privacy"><span class="n">3</span><span class="t">Private by default, pub to share</span></a></li><li><a href="#use" data-l="use"><span class="n">4</span><span class="t">Bringing names in with use</span></a></li><li><a href="#files" data-l="files"><span class="n">5</span><span class="t">Modules in separate files</span></a></li><li><a href="#vis" data-l="vis"><span class="n">6</span><span class="t">Finer visibility</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="crates" data-l="crates" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Packages, crates and Cargo</h2>
+<div class="vt-talk" hidden>As programs grow, you split them into parts. Rust has a few words for the parts. A crate is the smallest unit the compiler builds: either a binary crate, a program with a main function, or a library crate, code for other programs to use. A package is a folder with a Cargo dot toml file that holds one or more crates. Cargo looks for src main dot rs for a binary and src lib dot rs for a library. Those files are called crate roots.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>What it is</th><th>Example</th></tr></thead><tbody><tr><td>Package</td><td>A Cargo.toml plus its crates</td><td>The restaurant folder</td></tr><tr><td>Crate</td><td>One unit the compiler builds</td><td>restaurant (library) and restaurant (binary)</td></tr><tr><td>Crate root</td><td>The file the compiler starts from</td><td>src/lib.rs, src/main.rs</td></tr><tr><td>Module</td><td>A named group of items inside a crate</td><td>front_of_house, hosting</td></tr><tr><td>Path</td><td>The name of an item, step by step</td><td>crate::front_of_house::hosting</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>Rules Cargo follows</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>A package can have at most one library crate.</li><li>It can have any number of binary crates. Extra ones go in <code>src/bin/</code>, one file each.</li><li>It must have at least one crate.</li><li><code>cargo new name</code> makes a binary package, <code>cargo new --lib name</code> a library.</li></ol></div>
+<div class="pl"><div class="pl-h"><span>Cargo.toml with dependencies</span><small>toml</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">[package]</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">name = &quot;restaurant&quot;</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">version = &quot;0.1.0&quot;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">edition = &quot;2024&quot;</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">[dependencies]</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">rand = &quot;0.9&quot;</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }</span></span></pre><ol class="pl-notes"><li><b>Line 7</b> Means any 0.9.x version: Cargo follows semantic versioning, so 0.9 to below 0.10.</li><li><b>Line 8</b> Means 1.x, at least 1.0.0 and below 2.0.0. features turns on optional parts of the crate.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div><code>cargo add rand</code> writes the line for you with the newest version. Cargo.lock records the exact versions picked, so every build of an application uses the same code. Commit Cargo.lock for applications.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mods" data-l="mods" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Modules and paths</h2>
+<div class="vt-talk" hidden>A module groups related code, like rooms in a restaurant. The front of house is where guests are seated and served. The back of house is the kitchen. You write mod and a name, then put functions, structs and other modules inside. To use an item, you give its path. An absolute path starts with the word crate. A relative path starts from where you are. super means go up one level to the parent module, like dot dot in a folder path.</div>
+<div class="cv-code" data-k="restaurant"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-modules/restaurant.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="vs"><div class="vs-h">Path styles</div><div class="tw"><table class="cvt "><thead><tr><th>Starts with</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>crate::</td><td>From the crate root (absolute)</td><td><code>crate::front_of_house::hosting</code></td></tr><tr><td>a name</td><td>From the current module (relative)</td><td><code>front_of_house::hosting</code></td></tr><tr><td>super::</td><td>From the parent module</td><td><code>super::deliver_order()</code></td></tr><tr><td>self::</td><td>From the current module, said clearly</td><td><code>self::circle::area</code></td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Absolute paths keep working when you move the calling code. Relative paths keep working when you move a whole group of modules together.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="privacy" data-l="privacy" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Private by default, pub to share</h2>
+<div class="vt-talk" hidden>Everything in Rust is private by default. Code in a parent module cannot use private items in its child modules, but code in a child can use everything in its parents. Like a restaurant: the kitchen staff can see the dining room, but guests cannot walk into the kitchen. To open a door, add pub. Making a module pub only opens the module itself, its contents stay private until they are marked pub too.</div>
+<div class="cvz" data-viz="rsmod"></div>
+<div class="cv-code" data-k="private"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-modules/private.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="rs-cc"><b>Read the compiler like a teacher</b><div>error E0603: module hosting is private. The note points at the line where hosting is declared without pub. Fix it by writing <code>pub mod hosting</code> and <code>pub fn add_to_waitlist</code>.</div></div>
+<div class="cv-code" data-k="fields"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-modules/fields.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Item</th><th>pub makes public</th><th>Still private</th></tr></thead><tbody><tr><td>pub struct</td><td>The type name</td><td>Every field, until each field gets pub</td></tr><tr><td>pub enum</td><td>The type and all its variants</td><td>Nothing, variants are always public</td></tr><tr><td>pub mod</td><td>The module name</td><td>Its contents, until each item gets pub</td></tr><tr><td>pub fn</td><td>The function</td><td>Nothing</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>A struct with a private field cannot be built with braces from outside its module. That is why Breakfast needs a constructor such as summer. This is how libraries protect rules about their data.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="use" data-l="use" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Bringing names in with use</h2>
+<div class="vt-talk" hidden>Writing long paths every time is tiring. use makes a shortcut, so after use std collections HashMap you can just write HashMap. The habit in Rust is to bring in the parent module for functions, so the call shows where it came from, and the full path for structs and enums. If two names clash, rename one with as. pub use re exports a name, so users of your library can reach it by a shorter path.</div>
+<div class="cv-code" data-k="use"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-modules/use.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Form</th><th>Example</th><th>Effect</th></tr></thead><tbody><tr><td>Plain</td><td><code>use std::collections::HashMap;</code></td><td>HashMap can be used directly</td></tr><tr><td>Rename</td><td><code>use std::io::Result as IoResult;</code></td><td>A new local name</td></tr><tr><td>Nested</td><td><code>use std::{cmp::Ordering, mem};</code></td><td>Several items in one line</td></tr><tr><td>Self in a list</td><td><code>use std::io::{self, Write};</code></td><td>io and io::Write</td></tr><tr><td>Glob</td><td><code>use std::collections::*;</code></td><td>Everything public, mostly for tests and preludes</td></tr><tr><td>Re-export</td><td><code>pub use crate::front_of_house::hosting;</code></td><td>Users can write restaurant::hosting</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="files" data-l="files" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Modules in separate files</h2>
+<div class="vt-talk" hidden>When a module grows, move it into its own file. In the crate root you write mod front of house with a semicolon instead of a block. The compiler then looks for src front of house dot rs. A child module hosting inside it lives in src front of house hosting dot rs. The module tree stays exactly the same, only the code moves.</div>
+<div class="pl pl-t"><div class="pl-h"><span>The file layout</span><small>shell</small></div><pre class="pl-b">restaurant/
+  Cargo.toml
+  src/
+    lib.rs                  mod front_of_house;  pub use ...hosting;
+    main.rs                 fn main() calls restaurant::eat_at_restaurant()
+    front_of_house.rs       pub mod hosting;
+    front_of_house/
+      hosting.rs            pub fn add_to_waitlist()</pre></div>
+<div class="pl"><div class="pl-h"><span>src/lib.rs</span><small>rust</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">mod front_of_house;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">pub use crate::front_of_house::hosting;</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">pub fn eat_at_restaurant() -&gt; String {</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    hosting::add_to_waitlist()</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> A semicolon, not a block: load the module from src/front_of_house.rs.</li><li><b>Line 3</b> Re-export hosting, so main.rs and other crates can write restaurant::hosting.</li></ol></div>
+<div class="pl pl-t"><div class="pl-h"><span>A real run with cargo 1.100.1</span><small>shell</small></div><pre class="pl-b">$ cargo run
+   Compiling restaurant v0.1.0 (/home/you/restaurant)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running `target/debug/restaurant`
+added to the waitlist
+added to the waitlist</pre></div>
+<div class="note note-tip"><b>Remember</b><div>The older style <code>src/front_of_house/mod.rs</code> still works, but mixing both styles for one module is an error. Most new code uses front_of_house.rs next to a front_of_house folder.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="vis" data-l="vis" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Finer visibility</h2>
+<div class="vt-talk" hidden>Sometimes pub is too open and private is too closed. pub crate means visible anywhere in this crate, but not to other crates that use your library. pub super means visible to the parent module only. pub in a path names exactly which module may see it. Big projects use pub crate a lot for helpers that several modules share but users should not touch.</div>
+<div class="cv-code" data-k="vis"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-modules/vis.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A crate is a program or a library. Modules group code inside it, and paths name things. Everything is private until you write pub.</p></div><div class="ld-p" data-ld="college" hidden><p>crate::, super:: and self:: start paths. use makes shortcuts, as renames, pub use re-exports. <code>mod x;</code> loads src/x.rs.</p></div><div class="ld-p" data-ld="masters" hidden><p>pub on a struct does not open its fields. Enum variants are always public. pub(crate) and pub(super) give in between visibility.</p></div><div class="ld-p" data-ld="research" hidden><p>A crate’s public API is everything reachable through pub paths, including re-exports. Tools like cargo-semver-checks compare public APIs between versions to catch breaking changes before you publish.</p></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Package</b> = Cargo.toml + crates. <b>Crate</b> = one binary or library, starting at its crate root.</li><li><b>mod</b> groups items. Paths start with crate::, a name, super:: or self::.</li><li><b>Private by default</b>. pub opens one item. pub struct fields stay private, enum variants do not.</li><li><b>use</b> makes shortcuts, <b>as</b> renames, <b>pub use</b> re-exports.</li><li><b><code>mod x;</code></b> loads src/x.rs, children go in src/x/. pub(crate) and pub(super) fine tune access.</li></ol><p class="rc-next"><b>Next:</b> Building abstractions 2.2: generics, one function for many types.</p>
+<div class="ck-nb"><div class="ck-nb-i">.rs</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Three tasks: fix a module so it compiles, a bank account that protects its balance, and a re-export.</span><small>practice.rs has every assignment with its starter code and tests. solutions.rs has the model answers. Run either one with <code>rustc practice.rs</code> and <code>./practice</code>. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rs-modules/practice.rs" download>Download practice.rs</a><a class="ck-nb-a alt" href="./files/rs-modules/solutions.rs" download>Download solutions.rs</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./rs-generics.html" data-topic="rs-generics"><small>Next topic</small><b>Generics</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rs-modules", "topic": "rs-modules", "subject": "rust", "title": "Packages, crates and modules", "codes": {"restaurant": {"src": "mod front_of_house {\n    pub mod hosting {\n        pub fn add_to_waitlist() -> &'static str {\n            \"added to the waitlist\"\n        }\n        fn seat_at_table() {}          // private: only code inside hosting can call it\n    }\n}\n\nmod back_of_house {\n    pub fn fix_incorrect_order() -> String {\n        cook_order();\n        super::deliver_order()         // super: the parent module, here the crate root\n    }\n    fn cook_order() {}\n}\n\nfn deliver_order() -> String {\n    String::from(\"order fixed and delivered\")\n}\n\npub fn eat_at_restaurant() {\n    // absolute path\n    println!(\"{}\", crate::front_of_house::hosting::add_to_waitlist());\n    // relative path\n    println!(\"{}\", front_of_house::hosting::add_to_waitlist());\n    println!(\"{}\", back_of_house::fix_incorrect_order());\n}\n\nfn main() {\n    eat_at_restaurant();\n}", "stdin": "", "out": "added to the waitlist\nadded to the waitlist\norder fixed and delivered"}, "private": {"src": "mod front_of_house {\n    mod hosting {\n        fn add_to_waitlist() {}\n    }\n}\n\nfn main() {\n    crate::front_of_house::hosting::add_to_waitlist();\n}", "stdin": "", "out": "error[E0603]: module `hosting` is private\n --> main.rs:8:28\n  |\n8 |     crate::front_of_house::hosting::add_to_waitlist();\n  |                            ^^^^^^^  --------------- function `add_to_waitlist` is not publicly re-exported\n  |                            |\n  |                            private module\n  |\nnote: the module `hosting` is defined here\n --> main.rs:2:5\n  |\n2 |     mod hosting {\n  |     ^^^^^^^^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0603`.", "fail": true}, "fields": {"src": "mod back_of_house {\n    pub struct Breakfast {\n        pub toast: String,\n        seasonal_fruit: String,        // private field\n    }\n\n    impl Breakfast {\n        pub fn summer(toast: &str) -> Breakfast {\n            Breakfast {\n                toast: String::from(toast),\n                seasonal_fruit: String::from(\"peaches\"),\n            }\n        }\n        pub fn fruit(&self) -> &str {\n            &self.seasonal_fruit\n        }\n    }\n\n    #[derive(Debug)]\n    pub enum Appetizer {\n        Soup,                          // variants of a pub enum are all pub\n        Salad,\n    }\n}\n\nfn main() {\n    let mut meal = back_of_house::Breakfast::summer(\"Rye\");\n    meal.toast = String::from(\"Wheat\");          // allowed: toast is pub\n    println!(\"I'd like {} toast please, with {}\", meal.toast, meal.fruit());\n    // meal.seasonal_fruit = String::from(\"blueberries\");   // error E0616: field is private\n    let order = (back_of_house::Appetizer::Soup, back_of_house::Appetizer::Salad);\n    println!(\"{order:?}\");\n}", "stdin": "", "out": "I'd like Wheat toast please, with peaches\n(Soup, Salad)"}, "use": {"src": "use std::collections::HashMap;\nuse std::fmt::Result;\nuse std::io::Result as IoResult;               // rename to avoid a clash\nuse std::{cmp::Ordering, mem};                 // nested paths\n\nmod shapes {\n    pub mod circle {\n        pub fn area(r: f64) -> f64 {\n            std::f64::consts::PI * r * r\n        }\n    }\n    pub use self::circle::area as circle_area; // re-export under a new name\n}\n\nuse shapes::circle;                            // bring the module, call circle::area\n\nfn check() -> Result {\n    Ok(())\n}\n\nfn read() -> IoResult<u8> {\n    Ok(7)\n}\n\nfn main() {\n    let mut map = HashMap::new();\n    map.insert(1, 2);\n    println!(\"{map:?}\");\n    println!(\"{:.2} {:.2}\", circle::area(1.0), shapes::circle_area(2.0));\n    println!(\"{:?} {:?} {:?}\", check(), read(), 3.cmp(&5) == Ordering::Less);\n    println!(\"an i64 is {} bytes\", mem::size_of::<i64>());\n}", "stdin": "", "out": "{1: 2}\n3.14 12.57\nOk(()) Ok(7) true\nan i64 is 8 bytes"}, "vis": {"src": "mod library {\n    pub(crate) fn for_this_crate() -> &'static str {\n        \"visible anywhere in this crate\"\n    }\n\n    pub mod shelf {\n        pub(super) fn for_parent() -> &'static str {\n            \"visible in library only\"\n        }\n        pub(in crate::library) fn also_parent() -> &'static str {\n            \"same, written as a path\"\n        }\n    }\n\n    pub fn tour() -> String {\n        format!(\"{} | {}\", shelf::for_parent(), shelf::also_parent())\n    }\n}\n\nfn main() {\n    println!(\"{}\", library::for_this_crate());\n    println!(\"{}\", library::tour());\n}", "stdin": "", "out": "visible anywhere in this crate\nvisible in library only | same, written as a path"}}, "quiz": [{"lv": "e", "q": "Which file is the crate root of a binary crate?", "o": ["Cargo.toml", "src/main.rs", "src/lib.rs", "main.toml"], "a": 1, "hint": "The program starts there.", "why": "src/lib.rs is the library root."}, {"lv": "e", "q": "What is the default visibility of items in a module?", "o": ["Public", "Private", "Crate wide", "Depends on the edition"], "a": 1, "hint": "Closed doors.", "why": "Add pub to open."}, {"lv": "e", "q": "What does <code>super::<\/code> mean in a path?", "o": ["The crate root", "The parent module", "The standard library", "The current function"], "a": 1, "hint": "Up one level.", "why": "Like .. in folders."}, {"lv": "m", "q": "You write <code>pub struct Breakfast<\/code> with no pub fields. Can outside code read meal.toast?", "o": ["Yes", "No, fields stay private until marked pub", "Only with use", "Only in tests"], "a": 1, "hint": "Each field decides.", "why": "Error E0616."}, {"lv": "m", "q": "Are the variants of a pub enum public?", "o": ["No", "Yes, all of them", "Only the first", "Only with derive"], "a": 1, "hint": "Unlike structs.", "why": "An enum with private variants would be useless."}, {"lv": "m", "q": "Where does <code>mod garden;<\/code> in src/lib.rs load the module from?", "o": ["garden.toml", "src/garden.rs (or src/garden/mod.rs)", "Cargo.toml", "crates.io"], "a": 1, "hint": "Same folder.", "why": "Children go in src/garden/."}, {"lv": "m", "q": "What does <code>pub use crate::a::b;<\/code> do?", "o": ["Copies b", "Brings b into scope and re-exports it for others", "Deletes b", "Makes b private"], "a": 1, "hint": "Re-export.", "why": "Shortens public paths."}, {"lv": "h", "q": "Who can see an item marked <code>pub(crate)<\/code>?", "o": ["Everyone", "Any code in the same crate, not other crates", "Only the parent module", "Only tests"], "a": 1, "hint": "Crate wide.", "why": "Good for internal helpers."}, {"lv": "h", "q": "How many library crates can one package have?", "o": ["Any number", "At most one", "Exactly two", "None"], "a": 1, "hint": "One lib.", "why": "Binaries are unlimited."}, {"lv": "h", "q": "What is the idiomatic way to call a function from another module?", "o": ["use the full function path", "use the parent module, then call module::function()", "glob import everything", "copy it"], "a": 1, "hint": "Show where it is from.", "why": "Structs and enums are brought in by full path."}, {"lv": "x", "q": "What does Cargo.lock do for an application?", "o": ["Encrypts the code", "Records the exact dependency versions so every build uses the same code", "Locks the files", "Lists features"], "a": 1, "hint": "Reproducible builds.", "why": "cargo update refreshes it."}], "calc": [{"lv": "e", "q": "The restaurant tree has crate, front_of_house, hosting, serving and back_of_house. How many modules are there under the crate root?", "ans": "4", "hint": "Count the mod lines.", "steps": ["front_of_house, hosting, serving.", "back_of_house.", "<span class=\"eq\">4 modules<\/span>"]}, {"lv": "e", "q": "How many path segments are in <code>crate::front_of_house::hosting::add_to_waitlist<\/code>?", "ans": "4", "hint": "Split at ::.", "steps": ["crate, front_of_house.", "hosting, add_to_waitlist.", "<span class=\"eq\">4 segments<\/span>"]}, {"lv": "m", "q": "To call crate::front_of_house::hosting::add_to_waitlist from eat_at_restaurant, how many items need pub?", "ans": "2", "hint": "Siblings see each other.", "steps": ["front_of_house is a sibling, no pub needed.", "hosting and add_to_waitlist need pub.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "A version range <code>\"0.9\"<\/code> in Cargo.toml accepts which minor version as its highest? Answer the minor number.", "ans": "9", "hint": "Caret rules for 0.x.", "steps": ["For 0.x versions, the minor acts as the major.", "So 0.9.0 up to below 0.10.0.", "<span class=\"eq\">0.9.x only, minor 9<\/span>"]}, {"lv": "h", "q": "A package has src/main.rs, src/lib.rs and three files in src/bin. How many crates does it have?", "ans": "5", "hint": "One per root.", "steps": ["1 binary from main.rs and 1 library.", "3 more binaries from src/bin.", "<span class=\"eq\">5 crates<\/span>"]}, {"lv": "h", "q": "A dependency says <code>\"1.4\"<\/code>. Is 1.9.2 allowed? Answer 1 for yes, 0 for no.", "ans": "1", "hint": "Caret range.", "steps": ["\"1.4\" means at least 1.4.0 and below 2.0.0.", "1.9.2 is in that range.", "<span class=\"eq\">yes<\/span>"]}], "assign": [{"id": "open", "lv": "e", "title": "A child can use its parent", "task": "<p>Finish <code>shop::counter::hello()<\/code> so it returns the text from the private function <code>welcome()<\/code> in its parent module shop, plus \", customer\". Use a <code>super::<\/code> path. welcome stays private: a child module may use private items of its parents.<\/p>", "starter": "mod shop {\n    fn welcome() -> String {\n        String::from(\"hello\")\n    }\n\n    pub mod counter {\n        pub fn hello() -> String {\n            todo!()\n        }\n    }\n}\n\nfn greet() -> String {\n    shop::counter::hello()\n}\n", "tests": [{"call": "greet()", "want": "\"hello, customer\""}], "solution": "mod shop {\n    fn welcome() -> String {\n        String::from(\"hello\")\n    }\n\n    pub mod counter {\n        pub fn hello() -> String {\n            super::welcome() + \", customer\"\n        }\n    }\n}\n\nfn greet() -> String {\n    shop::counter::hello()\n}\n", "hint": "<code>super::welcome()<\/code> returns a String. Add the rest with +.", "why": "<p>Privacy only blocks the outside looking in. counter is inside shop, so it sees shop’s private welcome.<\/p>"}, {"id": "bank", "lv": "m", "title": "Protect the balance", "task": "<p>In module bank, finish <code>Account::open(amount) -&gt; Account<\/code>, <code>deposit(&amp;mut self, amount)<\/code> and <code>balance(&amp;self) -&gt; u32<\/code>. The field balance must stay private, so the test can only change it through deposit. <code>check(a, b)<\/code> opens with a and deposits b.<\/p>", "starter": "mod bank {\n    pub struct Account {\n        balance: u32,\n    }\n\n    impl Account {\n        pub fn open(amount: u32) -> Account {\n            todo!()\n        }\n        pub fn deposit(&mut self, amount: u32) {\n            todo!()\n        }\n        pub fn balance(&self) -> u32 {\n            todo!()\n        }\n    }\n}\n\nfn check(a: u32, b: u32) -> u32 {\n    let mut acc = bank::Account::open(a);\n    acc.deposit(b);\n    acc.balance()\n}\n", "tests": [{"call": "check(100, 50)", "want": "150"}, {"call": "check(0, 0)", "want": "0"}], "solution": "mod bank {\n    pub struct Account {\n        balance: u32,\n    }\n\n    impl Account {\n        pub fn open(amount: u32) -> Account {\n            Account { balance: amount }\n        }\n        pub fn deposit(&mut self, amount: u32) {\n            self.balance += amount;\n        }\n        pub fn balance(&self) -> u32 {\n            self.balance\n        }\n    }\n}\n\nfn check(a: u32, b: u32) -> u32 {\n    let mut acc = bank::Account::open(a);\n    acc.deposit(b);\n    acc.balance()\n}\n", "hint": "Inside the module you may build Account with braces. Outside you may not.", "why": "<p>A field and a method can share the name balance. The getter pattern keeps the data safe from direct changes.<\/p>"}, {"id": "reexp", "lv": "h", "title": "Two functions with the same name", "task": "<p>Modules rect and circle both have a function called area. Add use lines with <code>as<\/code> to bring them in as <code>rect_area<\/code> and <code>circle_area<\/code>, then finish <code>total(w, h, r)<\/code> to return the rectangle area plus the circle area. The circle uses 3.0 in place of PI to keep the numbers simple.<\/p>", "starter": "mod rect {\n    pub fn area(w: f64, h: f64) -> f64 {\n        w * h\n    }\n}\n\nmod circle {\n    pub fn area(r: f64) -> f64 {\n        3.0 * r * r\n    }\n}\n\n// add two use lines here\n\nfn total(w: f64, h: f64, r: f64) -> f64 {\n    todo!()\n}\n", "tests": [{"call": "total(2.0, 3.0, 1.0)", "want": "9.0"}, {"call": "total(0.0, 5.0, 2.0)", "want": "12.0"}], "solution": "mod rect {\n    pub fn area(w: f64, h: f64) -> f64 {\n        w * h\n    }\n}\n\nmod circle {\n    pub fn area(r: f64) -> f64 {\n        3.0 * r * r\n    }\n}\n\nuse circle::area as circle_area;\nuse rect::area as rect_area;\n\nfn total(w: f64, h: f64, r: f64) -> f64 {\n    rect_area(w, h) + circle_area(r)\n}\n", "hint": "<code>use rect::area as rect_area;<\/code> and the same for circle.", "why": "<p>Without as, two use lines bringing in area would clash with error E0252. Writing rect::area and circle::area in full is the other common fix.<\/p>"}], "must": [["Crates", "A package has a Cargo.toml and crates. src/main.rs and src/lib.rs are crate roots."], ["Modules and paths", "mod groups items. Paths start with crate::, a name, super:: or self::."], ["Privacy", "Private by default. pub opens one item. Struct fields need their own pub, enum variants do not."], ["use", "Makes shortcuts. as renames. pub use re-exports. Nested { } and glob * forms exist."], ["Files", "<code>mod x;<\/code> loads src/x.rs, and its children live in src/x/. pub(crate) and pub(super) limit access."]], "summary": "<p>A crate is a program or library, modules group its code, and everything is private until marked pub. use makes short names and pub use shapes the public API.<\/p>", "lang": "rs"}</script>
+<script type="application/json" id="cvtrace">{"restaurant": {"steps": [{"l": 31, "ev": "line", "s": ["main()"]}, {"l": 24, "ev": "call", "s": ["main()", "eat_at_restaurant()"]}, {"l": 5, "ev": "call", "s": ["main()", "eat_at_restaurant()", "front_of_house::hosting::add_to_waitlist()"]}, {"l": 24, "ev": "line", "s": ["main()", "eat_at_restaurant()"]}, {"l": 26, "ev": "line", "o": "added to the waitlist\n"}, {"l": 5, "ev": "call", "s": ["main()", "eat_at_restaurant()", "front_of_house::hosting::add_to_waitlist()"]}, {"l": 26, "ev": "line", "s": ["main()", "eat_at_restaurant()"]}, {"l": 27, "ev": "line", "o": "added to the waitlist\n"}, {"l": 12, "ev": "call", "s": ["main()", "eat_at_restaurant()", "back_of_house::fix_incorrect_order()"]}, {"l": 15, "ev": "call", "s": ["main()", "eat_at_restaurant()", "back_of_house::fix_incorrect_order()", "back_of_house::cook_order()"]}, {"l": 13, "ev": "line", "s": ["main()", "eat_at_restaurant()", "back_of_house::fix_incorrect_order()"]}, {"l": 19, "ev": "call", "s": ["main()", "eat_at_restaurant()", "back_of_house::fix_incorrect_order()", "deliver_order()"]}, {"l": 20, "ev": "line"}, {"l": 14, "ev": "line", "s": ["main()", "eat_at_restaurant()", "back_of_house::fix_incorrect_order()"]}, {"l": 27, "ev": "line", "s": ["main()", "eat_at_restaurant()"]}, {"l": 28, "ev": "line", "o": "order fixed and delivered\n"}, {"l": 32, "ev": "line", "s": ["main()"]}], "tail": "", "err": null, "cut": false}, "private": {"steps": [], "tail": "", "err": null, "cut": false}, "fields": {"steps": [{"l": 27, "ev": "line", "s": ["main()"]}, {"l": 10, "ev": "call", "s": ["main()", "back_of_house::Breakfast::summer()"], "d": {"L.toast": "\"Rye\""}}, {"l": 11, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 28, "ev": "line", "s": ["main()"], "d": {"L.meal": "Breakfast { toast: \"Rye\", seasonal_fruit: \"peaches\"}", "L.toast": null}}, {"l": 29, "ev": "line", "d": {"L.meal": "Breakfast { toast: \"Wheat\", seasonal_fruit: \"peaches\"}"}}, {"l": 15, "ev": "call", "s": ["main()", "back_of_house::Breakfast::fruit()"], "d": {"L.self": "&Breakfast { toast: \"Wheat\", seasonal_fruit: \"peaches\"}", "L.meal": null}}, {"l": 16, "ev": "line"}, {"l": 29, "ev": "line", "s": ["main()"], "d": {"L.meal": "Breakfast { toast: \"Wheat\", seasonal_fruit: \"peaches\"}", "L.self": null}}, {"l": 31, "ev": "line", "o": "I'd like Wheat toast please, with peaches\n"}, {"l": 32, "ev": "line", "d": {"L.order": "(Soup, Salad)"}}, {"l": 33, "ev": "line", "d": {"L.order": null, "L.meal": null}, "o": "(Soup, Salad)\n"}], "tail": "", "err": null, "cut": false}, "use": {"steps": [{"l": 26, "ev": "line", "s": ["main()"]}, {"l": 27, "ev": "line", "d": {"L.map": "{}"}}, {"l": 28, "ev": "line", "d": {"L.map": "{1: 2}"}}, {"l": 29, "ev": "line", "o": "{1: 2}\n"}, {"l": 9, "ev": "call", "s": ["main()", "shapes::circle::area()"], "d": {"L.r": "1", "L.map": null}}, {"l": 10, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.r": "2"}}, {"l": 10, "ev": "line"}, {"l": 29, "ev": "line", "s": ["main()"], "d": {"L.map": "{1: 2}", "L.r": null}}, {"l": 30, "ev": "line", "o": "3.14 12.57\n"}, {"l": 19, "ev": "call", "s": ["main()", "check()"], "d": {"L.map": null}}, {"l": 22, "ev": "line", "s": ["main()", "read()"]}, {"l": 23, "ev": "line"}, {"l": 30, "ev": "line", "s": ["main()"], "d": {"L.map": "{1: 2}"}}, {"l": 31, "ev": "line", "o": "Ok(()) Ok(7) true\n"}, {"l": 32, "ev": "line", "d": {"L.map": null}, "o": "an i64 is 8 bytes\n"}], "tail": "", "err": null, "cut": false}, "vis": {"steps": [{"l": 21, "ev": "line", "s": ["main()"]}, {"l": 4, "ev": "call", "s": ["main()", "library::for_this_crate()"]}, {"l": 21, "ev": "line", "s": ["main()"]}, {"l": 22, "ev": "line", "o": "visible anywhere in this crate\n"}, {"l": 16, "ev": "call", "s": ["main()", "library::tour()"]}, {"l": 9, "ev": "call", "s": ["main()", "library::tour()", "library::shelf::for_parent()"]}, {"l": 12, "ev": "line", "s": ["main()", "library::tour()", "library::shelf::also_parent()"]}, {"l": 16, "ev": "line", "s": ["main()", "library::tour()"]}, {"l": 17, "ev": "line"}, {"l": 22, "ev": "line", "s": ["main()"]}, {"l": 23, "ev": "line", "o": "visible in library only | same, written as a path\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/rsplay.js"></script>
+<script src="../../assets/rswidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
