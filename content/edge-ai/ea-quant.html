@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantisation from first principles: scale, zero point and integer maths · Edge AI and Small Models</title>
+<meta name="description" content="quantisation, quantization, INT8, INT4, FP16, BF16, FP8, scale, zero point, affine, symmetric, rounding error, SQNR, integer only inference, int32 accumulator, weight only, W8A8, dynamic, static, QuantizeLinear">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=compress">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=compress" target="_top">Edge AI and Small Models</a><span>›</span><span>Compression</span><span>›</span><span>Step 1: Quantisation</span><span>›</span><span>Quantisation basics</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Compression</div>
+    <h1>Quantisation from first principles: scale, zero point and integer maths</h1>
+    <p class="lead">What quantisation is and the number formats from FP32 to INT4, affine and symmetric quantisation with scale and zero point, how error grows as bits fall, integer only inference with int32 accumulators, and which numbers get quantised where.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-quant" data-topic="cheatsheet" data-h="ea-quant">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What quantisation is</span></a></li><li><a href="#affine" data-l="affine"><span class="n">2</span><span class="t">Scale and zero point</span></a></li><li><a href="#symmetric" data-l="symmetric"><span class="n">3</span><span class="t">Symmetric quantisation and how error grows</span></a></li><li><a href="#integer" data-l="integer"><span class="n">4</span><span class="t">Integer only inference</span></a></li><li><a href="#where" data-l="where"><span class="n">5</span><span class="t">What gets quantised, and where</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What quantisation is</h2>
+<div class="vt-talk" hidden>A trained model stores its weights as 32 bit floating point numbers, each taking four bytes. Quantisation means storing and computing with fewer bits, most often 8 bit integers, sometimes 4 bits or less. It is like a ruler with fewer marks: you can still measure, just less finely. A photo saved as a JPEG works the same way: most of the detail you cannot see is thrown away, and the file is ten times smaller. For neural networks the surprise is how little is lost. Most models keep almost all their accuracy at 8 bits, and many language models work well at 4 bits.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Quantisation maps real numbers to a small set of integer levels, using a scale and a zero point, so weights and activations can be stored and computed with 8, 4 or fewer bits.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Fewer bits means a model four to eight times smaller, less memory traffic, and integer maths that NPUs run far faster and with much less energy.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Pick a range of real values, divide it into 2<sup>bits</sup> evenly spaced levels, round each number to the nearest level, and remember how to map back.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Format</th><th>Bits</th><th>What it is</th><th>Used for</th></tr></thead><tbody><tr><td>FP32</td><td>32</td><td>Normal float: 8 exponent bits, 23 fraction bits</td><td>Training, reference results</td></tr><tr><td>FP16</td><td>16</td><td>Half float: 5 exponent bits, 10 fraction bits</td><td>GPU inference</td></tr><tr><td>BF16</td><td>16</td><td>Brain float: the FP32 range with 7 fraction bits</td><td>Training and inference on modern chips</td></tr><tr><td>FP8 (E4M3, E5M2)</td><td>8</td><td>Tiny floats, defined in 2022</td><td>Data centre GPUs</td></tr><tr><td>INT8</td><td>8</td><td>256 integer levels</td><td>Phones, NPUs, CPUs, the edge workhorse</td></tr><tr><td>INT4</td><td>4</td><td>16 levels</td><td>LLM weights on phones and laptops</td></tr><tr><td>2 bit and 1.58 bit</td><td>2 or less</td><td>4 or 3 levels</td><td>Research, and models trained for it</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="affine" data-l="affine" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Scale and zero point</h2>
+<div class="vt-talk" hidden>The most common recipe is called affine, or asymmetric, quantisation. You choose the smallest and largest value you want to cover. The scale is the size of one step: the range divided by the number of steps. The zero point is the integer that stands for the real value zero, so that zero, which appears everywhere in networks because of padding and ReLU, is stored exactly. To quantise, divide by the scale, round, add the zero point, and clip to the allowed integers. To dequantise, subtract the zero point and multiply by the scale. The rounding error is never more than half a step.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Quantise</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">q = clamp( round( <span class="fr"><span>x</span><span>s</span></span> ) + z, q<sub>min</sub>, q<sub>max</sub> )</div><div class="fx-n">Divide, round, shift, clip.</div></div>
+<div class="fx fx-key"><div class="fx-h"><span>Dequantise</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">x&#770; = s &middot; ( q - z )</div><div class="fx-n">x hat is the value the model really uses.</div></div>
+<div class="fx"><div class="fx-h"><span>Scale and zero point from a range</span></div><div class="fx-b">s = <span class="fr"><span>max - min</span><span>q<sub>max</sub> - q<sub>min</sub></span></span> , z = q<sub>min</sub> - round( <span class="fr"><span>min</span><span>s</span></span> )</div><div class="fx-n">For uint8, q<sub>min</sub> = 0 and q<sub>max</sub> = 255.</div></div>
+<div class="cvz" data-viz="eaquant"></div>
+<div class="cv-code" data-k="affine"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-quant/affine.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 affine.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="symmetric" data-l="symmetric" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Symmetric quantisation and how error grows</h2>
+<div class="vt-talk" hidden>Weights of a trained network are usually spread evenly around zero. So for weights we often use symmetric quantisation: the zero point is simply zero, and the scale is the largest absolute value divided by 127 for int8. This makes the integer maths simpler and faster. Each bit you remove halves the number of levels and doubles the step size. A handy rule says each bit is worth about 6 decibels of signal to noise ratio. Going from 8 to 4 bits costs about 24 decibels, which is why 4 bit models need extra tricks, coming in the LLM chapter.</div>
+<div class="fx"><div class="fx-h"><span>Symmetric int8</span></div><div class="fx-b">s = <span class="fr"><span>max |x|</span><span>127</span></span> , z = 0 , q = clamp( round(x / s), -127, 127 )</div><div class="fx-n">Uses 255 of the 256 levels so the range is balanced.</div></div>
+<div class="fx"><div class="fx-h"><span>Signal to quantisation noise</span></div><div class="fx-b">SQNR &asymp; 6.02 &middot; b + 1.76 dB</div><div class="fx-n">For a full scale uniform signal. Each extra bit adds about 6 dB.</div></div>
+<div class="cv-code" data-k="sym"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-quant/sym.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 sym.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Letting one huge value set the scale. A single outlier weight of 3.0 among weights near 0.05 makes the step so big that almost every normal weight rounds to zero. The next chapter shows how calibration and per channel scales fix this.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="integer" data-l="integer" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Integer only inference</h2>
+<div class="vt-talk" hidden>Smaller files are nice, but the real speed comes from doing the maths in integers. In 2018 Benoit Jacob and colleagues at Google showed how a whole network can run with integer arithmetic only. Two int8 numbers are multiplied, the products are added in a 32 bit integer, called the accumulator, and only at the end is the sum rescaled to the next layer’s scale with one fixed point multiply. A study by Mark Horowitz in 2014 estimated that an 8 bit integer add uses about thirty times less energy than a 32 bit float add, and an 8 bit multiply about eighteen times less than a 32 bit float multiply. That is why NPUs are built around int8.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Integer matrix multiply</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">y &asymp; s<sub>x</sub> s<sub>w</sub> &middot; &Sigma; q<sub>x</sub> q<sub>w</sub></div><div class="fx-n">int8 times int8 summed in int32, then one rescale.</div></div>
+<div class="cv-code" data-k="intmm"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-quant/intmm.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 intmm.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Operation (45 nm chip, Horowitz 2014)</th><th>Energy</th></tr></thead><tbody><tr><td>8 bit integer add</td><td>0.03 pJ</td></tr><tr><td>32 bit float add</td><td>0.9 pJ</td></tr><tr><td>8 bit integer multiply</td><td>0.2 pJ</td></tr><tr><td>32 bit float multiply</td><td>3.7 pJ</td></tr><tr><td>Reading 32 bits from DRAM</td><td>about 640 pJ</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>Reading from main memory costs far more energy than any arithmetic. Quantisation saves energy mostly by moving fewer bytes.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="where" data-l="where" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>What gets quantised, and where</h2>
+<div class="vt-talk" hidden>A model has two kinds of numbers. Weights are fixed after training, so you can study them and quantise them once, offline. Activations are the numbers flowing between layers. They change with every input, so their range must be estimated in advance with sample data, or measured on the fly. Weight only quantisation shrinks the file and memory, which is what language models on phones need most. Quantising both weights and activations, written W8A8, also lets the NPU use integer maths. In ONNX models you will see QuantizeLinear and DequantizeLinear nodes, which carry exactly the scale and zero point from this chapter.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Scheme</th><th>Weights</th><th>Activations</th><th>Main win</th></tr></thead><tbody><tr><td>Weight only (W8A16, W4A16)</td><td>int8 or int4</td><td>float16</td><td>Size and memory traffic, ideal for LLM decoding</td></tr><tr><td>Dynamic (W8A8 dynamic)</td><td>int8, offline</td><td>int8, range measured per input at run time</td><td>Easy, no calibration data, good for CPUs</td></tr><tr><td>Static (W8A8 static)</td><td>int8, offline</td><td>int8, range fixed from calibration data</td><td>Fastest, what NPUs want</td></tr><tr><td>Quantisation aware training</td><td>int8 or lower</td><td>int8 or lower</td><td>Best accuracy at low bits</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Low precision numbers and quantisation</b><span>The GPU Programming subject shows how FP16, BF16 and FP8 are laid out in bits and used on GPUs.</span></div><a class="ck-nb-a" href="../../subject.html?s=cuda&amp;t=number-formats" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows quantisation means fewer bits per number and a smaller model. A student quantises numbers by hand with a scale and zero point. A professional chooses schemes per layer and measures accuracy. An expert designs number formats and kernels.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Store numbers with fewer marks on the ruler. The model gets four times smaller and faster, and stays almost as good.</p></div><div class="ld-p" data-ld="college" hidden><p>q = round(x/s) + z, x&#770; = s(q - z), symmetric versus affine, error at most s/2.</p></div><div class="ld-p" data-ld="masters" hidden><p>Weight only versus W8A8, dynamic versus static, int32 accumulators, QDQ nodes in ONNX.</p></div><div class="ld-p" data-ld="research" hidden><p>Requantisation with fixed point multipliers, new formats such as FP8, MXFP4 and NF4, kernel design.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know what fewer bits means.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Quantise by hand.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design formats and kernels.</div></div></div>
+<details class="deep"><summary>Going deeper: why rounding error behaves like noise</summary><div class="deep-b"><p>If values fall anywhere inside a step, the rounding error is spread evenly between -s/2 and s/2. Its average square is s<sup>2</sup>/12. Many small independent errors in a layer add up like random noise, and networks trained with noise, dropout and augmentation are naturally robust to it. That is the deep reason 8 bit quantisation usually costs so little accuracy.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Quantisation</b>: store and compute with fewer bits. INT8 is the edge workhorse, INT4 for LLM weights.</li><li><b>Affine</b>: q = clamp(round(x/s) + z), x&#770; = s(q - z), s = (max - min)/(q<sub>max</sub> - q<sub>min</sub>).</li><li><b>Symmetric</b>: z = 0, s = max|x|/127. Each bit is about 6 dB of SQNR. Error is at most s/2.</li><li><b>Integer only</b>: int8 multiplies, int32 accumulators, one rescale. Far less energy (Jacob 2018, Horowitz 2014).</li><li><b>Schemes</b>: weight only, dynamic and static W8A8, QAT. ONNX uses QuantizeLinear and DequantizeLinear.</li></ol><p class="rc-next"><b>Next:</b> Compression 1.2: post training quantisation and calibration.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: quantise and dequantise with a scale and zero point, and find the scale for a range.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-quant/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-quant/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ea-ptq.html" data-topic="ea-ptq"><small>Next topic</small><b>Post training quantisation</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-quant", "topic": "ea-quant", "subject": "edge-ai", "title": "Quantisation from first principles: scale, zero point and integer maths", "codes": {"affine": {"src": "# Affine (asymmetric) quantisation of a few weights to unsigned 8 bit integers, and back\nimport numpy as np\n\nx = np.array([-0.62, -0.10, 0.0, 0.31, 0.75, 1.20], dtype=np.float32)\nqmin, qmax = 0, 255\nlo, hi = min(x.min(), 0.0), max(x.max(), 0.0)          # the range must contain 0 so that 0 is exact\nscale = (hi - lo) / (qmax - qmin)\nzero_point = int(round(qmin - lo / scale))\n\nq = np.clip(np.round(x / scale) + zero_point, qmin, qmax).astype(np.uint8)\nback = scale * (q.astype(np.float32) - zero_point)\nprint(\"scale\", round(float(scale), 6), \" zero point\", zero_point)\nprint(\"integers:\", q)\nprint(\"back    :\", np.round(back, 4))\nprint(\"error   :\", np.round(back - x, 4), \" largest\", round(float(np.abs(back - x).max()), 4), \"<= scale/2 =\", round(float(scale / 2), 4))", "stdin": "", "out": "scale 0.007137  zero point 87\nintegers: [  0  73  87 130 192 255]\nback    : [-0.6209 -0.0999  0.      0.3069  0.7494  1.1991]\nerror   : [-0.0009  0.0001  0.     -0.0031 -0.0006 -0.0009]  largest 0.0031 <= scale/2 = 0.0036"}, "sym": {"src": "# Symmetric quantisation to signed int8: zero point is 0, the scale comes from the largest absolute value\nimport numpy as np\n\nrng = np.random.default_rng(0)\nw = rng.normal(0, 0.05, size=1000).astype(np.float32)\nfor bits in (8, 6, 4, 2):\n    qmax = 2 ** (bits - 1) - 1\n    s = np.abs(w).max() / qmax\n    wq = np.clip(np.round(w / s), -qmax, qmax) * s\n    err = w - wq\n    sqnr = 10 * np.log10((w ** 2).mean() / (err ** 2).mean())\n    print(f\"{bits} bits: {2 * qmax + 1:3d} levels, mean abs error {np.abs(err).mean():.5f}, SQNR {sqnr:5.1f} dB\")", "stdin": "", "out": "8 bits: 255 levels, mean abs error 0.00039, SQNR  40.8 dB\n6 bits:  63 levels, mean abs error 0.00156, SQNR  28.7 dB\n4 bits:  15 levels, mean abs error 0.00712, SQNR  15.5 dB\n2 bits:   3 levels, mean abs error 0.03683, SQNR   0.8 dB"}, "intmm": {"src": "# Integer only inference: multiply int8 numbers, add in int32, then rescale once\nimport numpy as np\n\nrng = np.random.default_rng(1)\nx = rng.uniform(-1, 1, size=(1, 16)).astype(np.float32)\nW = rng.uniform(-0.5, 0.5, size=(16, 4)).astype(np.float32)\n\nsx, sw = np.abs(x).max() / 127, np.abs(W).max() / 127\nxq = np.round(x / sx).astype(np.int8)\nWq = np.round(W / sw).astype(np.int8)\nacc = xq.astype(np.int32) @ Wq.astype(np.int32)        # what the NPU does: int8 times int8, summed in int32\ny_int = acc * (sx * sw)                                 # one rescale at the end\nprint(\"float result:\", np.round(x @ W, 4))\nprint(\"int8 result: \", np.round(y_int, 4))\nprint(\"largest int32 sum:\", int(np.abs(acc).max()), \"(fits easily in 32 bits)\")", "stdin": "", "out": "float result: [[-0.0516  0.4072  0.329   0.4685]]\nint8 result:  [[-0.0492  0.4049  0.3252  0.4655]]\nlargest int32 sum: 16121 (fits easily in 32 bits)"}}, "quiz": [{"lv": "e", "q": "Quantisation means", "o": ["Adding more layers", "Storing and computing with fewer bits per number", "Training longer", "Buying memory"], "a": 1, "hint": "Fewer bits.", "why": "Usually 8 or 4."}, {"lv": "e", "q": "From float32 to int8 the weights get about", "o": ["2 times smaller", "4 times smaller", "32 times smaller", "bigger"], "a": 1, "hint": "32 to 8 bits.", "why": "Four bytes become one."}, {"lv": "e", "q": "The zero point is", "o": ["Always 128", "The integer that stands for the real value 0", "The largest value", "The scale"], "a": 1, "hint": "Exact zero.", "why": "Padding and ReLU need an exact zero."}, {"lv": "m", "q": "The largest rounding error of a value inside the range is", "o": ["s", "s/2", "2s", "zero"], "a": 1, "hint": "Half a step.", "why": "Round to the nearest level."}, {"lv": "m", "q": "Symmetric int8 quantisation sets", "o": ["z = 128", "z = 0 and s = max|x|/127", "s = 1", "no scale"], "a": 1, "hint": "Centred.", "why": "Common for weights."}, {"lv": "m", "q": "Integer matrix multiply adds the int8 products in", "o": ["int4", "int8", "int32", "float64"], "a": 2, "hint": "Accumulator.", "why": "Then one rescale."}, {"lv": "m", "q": "Weight only quantisation mainly saves", "o": ["Training time", "Memory and memory traffic", "Screen power", "Network use"], "a": 1, "hint": "Bytes.", "why": "Ideal for LLM decoding."}, {"lv": "h", "q": "Going from 8 to 4 bits lowers SQNR by about", "o": ["6 dB", "24 dB", "0 dB", "100 dB"], "a": 1, "hint": "6 dB per bit.", "why": "4 bits fewer."}, {"lv": "h", "q": "Static W8A8 needs calibration data because", "o": ["Weights change", "Activation ranges must be estimated before running", "The file is bigger", "It trains the model"], "a": 1, "hint": "Activations vary per input.", "why": "Dynamic measures them at run time."}, {"lv": "h", "q": "Most energy saving from int8 comes from", "o": ["Prettier code", "Moving fewer bytes and cheaper integer operations", "More layers", "A bigger battery"], "a": 1, "hint": "Data movement.", "why": "DRAM reads dominate."}, {"lv": "x", "q": "Interview: after int8 quantisation one layer’s outputs are all near zero. Likely cause?", "o": ["A broken GPU", "An outlier set a huge scale so normal values round to zero. Inspect the range, use per channel scales or clip the range with calibration", "Too many bits", "Wrong file name"], "a": 1, "hint": "Outlier and scale.", "why": "Check min and max per channel."}], "calc": [{"lv": "e", "q": "Range -1 to 1 into uint8 (0 to 255). What is the scale? (4 decimals)", "ans": "0.0078", "hint": "Range over 255.", "steps": ["max - min = 2.", "q<sub>max<\/sub> - q<sub>min<\/sub> = 255.", "<span class=\"eq\">2 / 255 &asymp; 0.0078<\/span>"], "tol": 0.0001}, {"lv": "e", "q": "Symmetric int8, largest weight 0.635. What is the scale?", "ans": "0.005", "hint": "max over 127.", "steps": ["127 levels on each side.", "0.635 / 127.", "<span class=\"eq\">= 0.005<\/span>"]}, {"lv": "m", "q": "With s = 0.005 and z = 0, which integer stores x = 0.123?", "ans": "25", "hint": "Round x / s.", "steps": ["0.123 / 0.005 = 24.6.", "Round to the nearest integer.", "<span class=\"eq\">25<\/span>"]}, {"lv": "m", "q": "Dequantise q = 25 with s = 0.005, z = 0. What value comes back?", "ans": "0.125", "hint": "s times q.", "steps": ["x&#770; = s (q - z).", "0.005 &times; 25.", "<span class=\"eq\">= 0.125<\/span>"]}, {"lv": "h", "q": "Range 0 to 6 (ReLU6) into uint8. Scale s and zero point z? Give z.", "ans": "0", "hint": "min is 0.", "steps": ["s = 6 / 255 &asymp; 0.0235.", "z = 0 - round(0 / s).", "<span class=\"eq\">z = 0<\/span>"]}, {"lv": "h", "q": "SQNR rule: what is it at 8 bits, in dB? (1 decimal)", "ans": "49.9", "hint": "6.02 b + 1.76.", "steps": ["6.02 &times; 8 = 48.16.", "Add 1.76.", "<span class=\"eq\">&asymp; 49.9 dB<\/span>"], "tol": 0.05}], "assign": [{"id": "qdq", "lv": "e", "title": "Quantise and dequantise", "task": "<p>Write <code>qdq(x, s, z, qmin, qmax)<\/code> that quantises the number x with q = clamp(round(x / s) + z, qmin, qmax) and returns [q, x&#770;] with x&#770; = s(q - z) rounded to 4 decimals. Use Python round.<\/p>", "starter": "def qdq(x, s, z, qmin, qmax):\n    # your code here\n    pass\n", "tests": [{"call": "qdq(0.123, 0.005, 0, -127, 127)", "want": [25, 0.125]}, {"call": "qdq(10.0, 0.005, 0, -127, 127)", "want": [127, 0.635]}, {"call": "qdq(-0.5, 0.01, 128, 0, 255)", "want": [78, -0.5]}], "solution": "def qdq(x, s, z, qmin, qmax):\n    q = max(qmin, min(qmax, round(x / s) + z))\n    return [q, round(s * (q - z), 4)]\n", "hint": "Round, shift, clip, then map back.", "why": "<p>The clip shows why a range that is too small loses large values.<\/p>"}, {"id": "params", "lv": "m", "title": "Scale and zero point from a range", "task": "<p>Write <code>qparams(lo, hi, qmin, qmax)<\/code>. First widen the range to include 0 (lo = min(lo, 0), hi = max(hi, 0)). Return [s, z] with s = (hi - lo)/(qmax - qmin) rounded to 6 decimals and z = qmin - round(lo / s) using the unrounded s.<\/p>", "starter": "def qparams(lo, hi, qmin, qmax):\n    # your code here\n    pass\n", "tests": [{"call": "qparams(-1.0, 1.0, 0, 255)", "want": [0.007843, 128]}, {"call": "qparams(0.0, 6.0, 0, 255)", "want": [0.023529, 0]}, {"call": "qparams(0.5, 2.0, 0, 255)", "want": [0.007843, 0]}], "solution": "def qparams(lo, hi, qmin, qmax):\n    lo, hi = min(lo, 0.0), max(hi, 0.0)\n    s = (hi - lo) / (qmax - qmin)\n    z = qmin - round(lo / s)\n    return [round(s, 6), z]\n", "hint": "Include zero in the range first.", "why": "<p>A range of 0.5 to 2 still starts at 0, so 0 stays exact.<\/p>"}], "must": [["What", "Map real numbers to 2<sup>b<\/sup> integer levels with a scale s and zero point z. INT8 is standard at the edge, INT4 for LLM weights."], ["Affine", "q = clamp(round(x/s) + z, q<sub>min<\/sub>, q<sub>max<\/sub>), x&#770; = s(q - z), s = (max - min)/(q<sub>max<\/sub> - q<sub>min<\/sub>), error at most s/2."], ["Symmetric", "z = 0, s = max|x|/127 for int8. SQNR about 6.02b + 1.76 dB, so each bit is about 6 dB."], ["Integer only", "int8 times int8 into int32 accumulators, one rescale (Jacob et al. 2018). Energy savings come mostly from moving fewer bytes."], ["Schemes", "Weight only (W4A16), dynamic W8A8, static W8A8 with calibration, QAT. ONNX QuantizeLinear and DequantizeLinear."]], "summary": "<p>Quantisation rounds every number onto a small evenly spaced grid set by a scale and a zero point. Rounding error is at most half a step, and int8 maths saves size, time and energy.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"affine": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.x": "array([-0.62, -0.1 ,  0.  ,  0.31,  0.75,  1.2 ], dtype=float32)"}}, {"l": 6, "ev": "line", "d": {"G.qmin": "0", "G.qmax": "255"}}, {"l": 7, "ev": "line", "d": {"G.lo": "np.float32(-0.62)", "G.hi": "np.float32(1.2)"}}, {"l": 8, "ev": "line", "d": {"G.scale": "np.float32(0.0071372553)"}}, {"l": 10, "ev": "line", "d": {"G.zero_point": "87"}}, {"l": 11, "ev": "line", "d": {"G.q": "array([  0,  73,  87, 130, 192, 255], dtype=uint8)"}}, {"l": 12, "ev": "line", "d": {"G.back": "array([-0.6209412 , -0.09992158,  0.        ,  0.306902  ,  0.7494118 ,\n        1.19905..."}}, {"l": 13, "ev": "line", "o": "scale 0.007137  zero point 87\n"}, {"l": 14, "ev": "line", "o": "integers: [  0  73  87 130 192 255]\n"}, {"l": 15, "ev": "line", "o": "back    : [-0.6209 -0.0999  0.      0.3069  0.7494  1.1991]\n"}, {"l": 15, "ev": "return", "o": "error   : [-0.0009  0.0001  0.     -0.0031 -0.0006 -0.0009]  largest 0.0031 <= scale/2 = 0.0036\n"}], "tail": "", "err": null, "cut": false}, "sym": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7F188E211E00"}}, {"l": 6, "ev": "line", "d": {"G.w": "array([ 6.28651120e-03, -6.60524331e-03,  3.20211314e-02,  5.24500571e-03,\n       -2.67..."}}, {"l": 7, "ev": "line", "d": {"G.bits": "8"}}, {"l": 8, "ev": "line", "d": {"G.qmax": "127"}}, {"l": 9, "ev": "line", "d": {"G.s": "np.float32(0.0015352054)"}}, {"l": 10, "ev": "line", "d": {"G.wq": "array([ 0.00614082, -0.00614082,  0.03223931,  0.00460562, -0.02609849,\n        0.01842..."}}, {"l": 11, "ev": "line", "d": {"G.err": "array([ 1.45689584e-04, -4.64421697e-04, -2.18182802e-04,  6.39389269e-04,\n       -6.84..."}}, {"l": 12, "ev": "line", "d": {"G.sqnr": "np.float32(40.80374)"}}, {"l": 6, "ev": "line", "o": "8 bits: 255 levels, mean abs error 0.00039, SQNR  40.8 dB\n"}, {"l": 7, "ev": "line", "d": {"G.bits": "6"}}, {"l": 8, "ev": "line", "d": {"G.qmax": "31"}}, {"l": 9, "ev": "line", "d": {"G.s": "np.float32(0.00628939)"}}, {"l": 10, "ev": "line", "d": {"G.wq": "array([ 0.00628939, -0.00628939,  0.03144695,  0.00628939, -0.02515756,\n        0.01886..."}}, {"l": 11, "ev": "line", "d": {"G.err": "array([-2.87871808e-06, -3.15853395e-04,  5.74182719e-04, -1.04438420e-03,\n       -1.62..."}}, {"l": 12, "ev": "line", "d": {"G.sqnr": "np.float32(28.662302)"}}, {"l": 6, "ev": "line", "o": "6 bits:  63 levels, mean abs error 0.00156, SQNR  28.7 dB\n"}, {"l": 7, "ev": "line", "d": {"G.bits": "4"}}, {"l": 8, "ev": "line", "d": {"G.qmax": "7"}}, {"l": 9, "ev": "line", "d": {"G.s": "np.float32(0.027853012)"}}, {"l": 10, "ev": "line", "d": {"G.wq": "array([ 0.        , -0.        ,  0.02785301,  0.        , -0.02785301,\n        0.02785..."}}, {"l": 11, "ev": "line", "d": {"G.err": "array([ 6.28651120e-03, -6.60524331e-03,  4.16811928e-03,  5.24500571e-03,\n        1.06..."}}, {"l": 12, "ev": "line", "d": {"G.sqnr": "np.float32(15.536004)"}}, {"l": 6, "ev": "line", "o": "4 bits:  15 levels, mean abs error 0.00712, SQNR  15.5 dB\n"}, {"l": 7, "ev": "line", "d": {"G.bits": "2"}}, {"l": 8, "ev": "line", "d": {"G.qmax": "1"}}, {"l": 9, "ev": "line", "d": {"G.s": "np.float32(0.19497108)"}}, {"l": 10, "ev": "line", "d": {"G.wq": "array([ 0.        , -0.        ,  0.        ,  0.        , -0.        ,\n        0.     ..."}}, {"l": 11, "ev": "line", "d": {"G.err": "array([ 6.28651120e-03, -6.60524331e-03,  3.20211314e-02,  5.24500571e-03,\n       -2.67..."}}, {"l": 12, "ev": "line", "d": {"G.sqnr": "np.float32(0.7868401)"}}, {"l": 6, "ev": "line", "o": "2 bits:   3 levels, mean abs error 0.03683, SQNR   0.8 dB\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}, "intmm": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7F68D5F96CE0"}}, {"l": 6, "ev": "line", "d": {"G.x": "array([[ 0.02364325,  0.90092736, -0.71168077,  0.8972989 , -0.37633708,\n        -0.153..."}}, {"l": 8, "ev": "line", "d": {"G.W": "array([[-0.3659583 , -0.09688701, -0.29654476, -0.23768666],\n       [ 0.25036466, -0.21..."}}, {"l": 9, "ev": "line", "d": {"G.sx": "np.float32(0.0074400143)", "G.sw": "np.float32(0.0038811667)"}}, {"l": 10, "ev": "line", "d": {"G.xq": "array([[   3,  121,  -96,  121,  -51,  -21,   88,  -24,   13, -127,   68,\n          10,..."}}, {"l": 11, "ev": "line", "d": {"G.Wq": "array([[ -94,  -25,  -76,  -61],\n       [  65,  -57,   -4,  124],\n       [ 119,   58,  ..."}}, {"l": 12, "ev": "line", "d": {"G.acc": "array([[-1704, 14021, 11261, 16121]], dtype=int32)"}}, {"l": 13, "ev": "line", "d": {"G.y_int": "array([[-0.04920459,  0.40486948,  0.3251719 ,  0.46550894]])"}}, {"l": 14, "ev": "line", "o": "float result: [[-0.0516  0.4072  0.329   0.4685]]\n"}, {"l": 15, "ev": "line", "o": "int8 result:  [[-0.0492  0.4049  0.3252  0.4655]]\n"}, {"l": 15, "ev": "return", "o": "largest int32 sum: 16121 (fits easily in 32 bits)\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -572,3 +572,388 @@ const EAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Compression 1.1  Affine and symmetric quantisation of a few numbers onto an integer grid
+   ===================================================================================================== */
+(() => {
+  const { trace, nums, D } = MLZ;
+  trace('eaquant', {
+    title: 'Squeeze real numbers onto a small integer grid',
+    sub: 'Type a few weights, choose the bits and the scheme. The trace finds the range, the scale and the zero point, rounds every value to an integer, turns it back into a real number and shows the error.',
+    W: 660, H: 340,
+    params: [
+      { k: 'x', label: 'Values (up to 8)', type: 'text', v: '-1.8 -0.6 0 0.35 1.2 2.9' },
+      { k: 'bits', label: 'Bits', type: 'select', v: '4', num: true, opts: [['2', '2 bits (4 levels)'], ['3', '3 bits (8 levels)'], ['4', '4 bits (16 levels)'], ['8', '8 bits (256 levels)']] },
+      { k: 'm', label: 'Scheme', type: 'select', v: 'asym', opts: [['asym', 'Affine (asymmetric, unsigned)'], ['sym', 'Symmetric (signed, zero point 0)']] }
+    ],
+    tips: [
+      { t: '4 bit affine: watch the zero point.', play: true },
+      { t: '8 bits: the error almost disappears.', set: { bits: '8' }, play: true },
+      { t: 'Symmetric 3 bit: half the grid is wasted on the small negative side.', set: { bits: '3', m: 'sym' }, play: true }
+    ],
+    frames(p) {
+      const x = nums(p.x), b = +p.bits;
+      if (x.length < 2 || x.length > 8) throw new Error('Type between 2 and 8 numbers.');
+      let lo, hi, s, zp, qmin, qmax;
+      if (p.m === 'asym') {
+        lo = Math.min(0, ...x); hi = Math.max(0, ...x); qmin = 0; qmax = 2 ** b - 1;
+        s = (hi - lo) / (qmax - qmin) || 1; zp = Math.round(qmin - lo / s);
+      } else {
+        const a = Math.max(...x.map(Math.abs)); qmax = 2 ** (b - 1) - 1; qmin = -qmax; lo = -a; hi = a;
+        s = a / qmax || 1; zp = 0;
+      }
+      const q = x.map(v => Math.min(qmax, Math.max(qmin, Math.round(v / s) + zp)));
+      const xh = q.map(v => s * (v - zp)), err = x.map((v, i) => xh[i] - v);
+      const mae = err.reduce((a, e) => a + Math.abs(e), 0) / err.length, mx = Math.max(...err.map(Math.abs));
+      const f = (k, say, o = {}) => ({ k, x, b, lo, hi, s, zp, qmin, qmax, q, xh, err, mae, mx, say, ...o });
+      return [
+        f(0, `${x.length} real numbers, to be stored in ${b} bits each, which gives ${2 ** b} possible integers.`),
+        f(1, p.m === 'asym' ? `Range to cover: from ${lo.toFixed(3)} to ${hi.toFixed(3)}. It always includes 0, so zero is stored exactly.` : `Symmetric range: from -${hi.toFixed(3)} to ${hi.toFixed(3)}, set by the largest absolute value.`),
+        f(2, p.m === 'asym' ? `Scale s = (${hi.toFixed(3)} - (${lo.toFixed(3)})) / ${qmax} = ${s.toFixed(4)}. Zero point z = 0 - round(${lo.toFixed(3)} / ${s.toFixed(4)}) = ${zp}.` : `Scale s = ${hi.toFixed(3)} / ${qmax} = ${s.toFixed(4)}. The zero point is 0, and integers go from ${qmin} to ${qmax}.`),
+        f(3, `Quantise: q = clamp(round(x / s) + ${zp}). The integers are ${q.join(', ')}.`),
+        f(4, `Dequantise: x hat = s x (q - ${zp}). The model now uses ${xh.map(v => v.toFixed(3)).join(', ')}.`),
+        f(5, `Mean absolute error ${mae.toFixed(4)}, largest ${mx.toFixed(4)}. Rounding never moves a value more than half a step, s / 2 = ${(s / 2).toFixed(4)}.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, n = f.x.length;
+      MLZ.box(z, 16, 10, z.W - 32, 30, `${f.b} bit ${z.p.m === 'asym' ? 'affine' : 'symmetric'} quantisation of ${n} values`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      const r0 = Math.min(f.lo, ...f.x) - 0.1, r1 = Math.max(f.hi, ...f.x) + 0.1, X = v => 40 + (v - r0) / (r1 - r0) * 580, y = 88;
+      D.line(z.g, 30, y, 630, y, c.line, 1.5);
+      if (f.k >= 2 && f.qmax - f.qmin <= 32) for (let q = f.qmin; q <= f.qmax; q++) D.line(z.g, X(f.s * (q - f.zp)), y - 6, X(f.s * (q - f.zp)), y + 6, c.ink2, 1);
+      if (f.k >= 2 && f.qmax - f.qmin > 32) D.text(z.g, `${f.qmax - f.qmin + 1} grid points, too close to draw`, 330, y + 24, { a: 'center', s: 11, c: c.ink2 });
+      if (f.k >= 1) [f.lo, f.hi].forEach(v => { D.line(z.g, X(v), y - 22, X(v), y + 14, c.red || '#dc2626', 1.6, [4, 3]); D.text(z.g, v.toFixed(2), X(v), y - 26, { a: 'center', s: 11, c: c.ink2 }); });
+      D.line(z.g, X(0), y - 3, X(0), y + 3, c.ink, 2);
+      f.x.forEach(v => D.circle(z.g, X(v), y - 10, 5, { fill: CYP.tint(z, 'blue', 0.85), stroke: c.line }));
+      if (f.k >= 4) f.xh.forEach(v => D.circle(z.g, X(v), y + 10, 5, { fill: CYP.tint(z, 'orange', 0.9), stroke: c.line }));
+      const cw = Math.min(86, (z.W - 126) / n), rows = [['x', f.x, 0, v => v.toFixed(2)], ['q', f.q, 3, v => String(v)], ['x hat', f.xh, 4, v => v.toFixed(3)], ['error', f.err, 5, v => v.toFixed(3)]];
+      rows.forEach(([lab, vals, k, fmt], i) => {
+        if (f.k < k) return;
+        const yy = 130 + i * 42;
+        D.text(z.g, lab, 16, yy + 21, { s: 12.5, b: true, c: c.ink });
+        EAZ.cells(z, vals, 110, yy, cw, 32, { fmt, s: 12, hl: () => k === f.k, hlc: 'orange' });
+      });
+      if (f.k >= 5) MLZ.box(z, 16, 302, z.W - 32, 30, `Mean error ${f.mae.toFixed(4)}, half a step ${(f.s / 2).toFixed(4)}`, { fill: CYP.tint(z, 'green', 0.22), s: 13, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Compression 1.2  Calibration: min max against percentile and MSE ranges when one spike appears
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  const fq = (v, s, qm) => s * Math.max(-qm, Math.min(qm, Math.round(v / s)));
+  trace('eaptq', {
+    title: 'Calibration: how one spike can ruin a min max range',
+    sub: 'A layer produced 2000 activations during calibration. Most sit near zero, two are rare spikes. Choose the spike size, an observer and the bits. The trace picks the clipping range and measures the error. Real tools see millions of values, so they often use 99.99 percent or higher.',
+    W: 660, H: 340,
+    params: [
+      { k: 'sp', label: 'Biggest spike', type: 'range', v: 30, min: 4, max: 80, step: 1 },
+      { k: 'ob', label: 'Observer', type: 'select', v: 'pct', opts: [['pct', 'Percentile 99.9'], ['mse', 'MSE search'], ['mm', 'Min max']] },
+      { k: 'bits', label: 'Bits', type: 'select', v: '4', num: true, opts: [['4', '4 bits'], ['8', '8 bits']] }
+    ],
+    tips: [
+      { t: 'Percentile clipping at 4 bits with a spike of 30.', play: true },
+      { t: 'The MSE observer at 4 bits.', set: { ob: 'mse' }, play: true },
+      { t: 'At 8 bits the steps are already fine, so clipping matters less.', set: { bits: '8' }, play: true }
+    ],
+    frames(p) {
+      const r = rng(7), qm = 2 ** (+p.bits - 1) - 1, N = 2000;
+      const a = [];
+      for (let i = 0; i < N; i++) { const u = Math.max(1e-9, r()), v = r(); a.push(Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)); }
+      a[3] = p.sp; a[777] = -p.sp * 0.45;
+      const mse = c => { const s = c / qm; return a.reduce((t, v) => t + (fq(v, s, qm) - v) ** 2, 0) / N; };
+      const mm = Math.max(...a.map(Math.abs)), srt = a.map(Math.abs).sort((x, y) => x - y), pct = srt[Math.floor(0.999 * (N - 1))];
+      let best = mm, bm = mse(mm);
+      for (let i = 1; i <= 200; i++) { const c = mm * i / 200, e = mse(c); if (e < bm) { bm = e; best = c; } }
+      const ch = p.ob === 'mm' ? mm : p.ob === 'pct' ? pct : best;
+      const eMM = mse(mm), eCh = mse(ch);
+      const nm = { pct: 'percentile 99.9', mse: 'MSE search', mm: 'min max' }[p.ob];
+      const f = (k, say, o = {}) => ({ k, a, mm, ch, eMM, eCh, qm, say, ...o });
+      return [
+        f(0, `2000 activations. Almost all are between -3 and 3, but one spike reaches ${p.sp}.`),
+        f(1, `Min max range: plus or minus ${mm.toFixed(2)}. With ${2 * qm + 1} levels one step is ${(mm / qm).toFixed(4)}.`),
+        f(2, `The ${nm} observer picks plus or minus ${ch.toFixed(2)}. Values outside are clipped to the edge.`),
+        f(3, `Step size now ${(ch / qm).toFixed(4)}, so the crowd near zero gets ${(mm / ch).toFixed(1)} times finer steps.`),
+        f(4, `Mean squared error: min max ${eMM.toExponential(2)}, ${nm} ${eCh.toExponential(2)}.`),
+        f(5, eCh < eMM ? `Clipping a few spikes cut the total error ${(eMM / eCh).toFixed(1)} times. The spikes lose detail, the crowd gains it.` : `Here min max is the better or equal choice. Clipping helps only when spikes are rare and large.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, B = 60, lo = -f.mm, hi = f.mm, h = new Array(B).fill(0);
+      f.a.forEach(v => { h[Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B))]++; });
+      const x0 = 30, w = 600, y0 = 30, hh = 150, mx = Math.max(...h), X = v => x0 + (v - lo) / (hi - lo) * w;
+      D.text(z.g, 'How many activations had each value (height uses a square root so rare values show)', 16, 18, { s: 12, b: true, c: c.ink });
+      h.forEach((n, i) => { if (n) { const bh = Math.max(2, Math.sqrt(n / mx) * hh); MLZ.rr(z.g, x0 + i * w / B + 1, y0 + hh - bh, w / B - 2, bh, 2, { fill: CYP.tint(z, 'blue', 0.6) }); } });
+      D.line(z.g, x0, y0 + hh, x0 + w, y0 + hh, c.line, 1.2);
+      D.text(z.g, lo.toFixed(1), x0, y0 + hh + 16, { s: 11, c: c.ink2 }); D.text(z.g, hi.toFixed(1), x0 + w, y0 + hh + 16, { a: 'right', s: 11, c: c.ink2 });
+      if (f.k >= 1) [lo, hi].forEach(v => D.line(z.g, X(v) + (v < 0 ? 1 : -1), y0 - 4, X(v) + (v < 0 ? 1 : -1), y0 + hh + 4, c.red || '#dc2626', 2, [5, 4]));
+      if (f.k >= 2) [-f.ch, f.ch].forEach(v => D.line(z.g, X(v), y0 - 4, X(v), y0 + hh + 4, CYP.tint(z, 'green', 1), 2.4));
+      if (f.k >= 3) MLZ.box(z, 16, 206, z.W - 32, 28, `Range plus or minus ${f.ch.toFixed(2)}, step ${(f.ch / f.qm).toFixed(4)} (red: min max, green: chosen)`, { fill: c.surf, s: 12.5, b: true });
+      const top = Math.max(f.eMM, f.eCh) * 1.05;
+      if (f.k >= 4) {
+        EAZ.meter(z, 16, 262, z.W - 32, 'Error with min max', f.eMM, top, { txt: f.eMM.toExponential(2), col: CYP.tint(z, 'red', 0.6) });
+        EAZ.meter(z, 16, 306, z.W - 32, 'Error with the chosen range', f.eCh, top, { txt: f.eCh.toExponential(2), col: CYP.tint(z, 'green', 0.7) });
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Compression 1.3  Quantisation aware training: fake quantisation forward, straight through backward
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  trace('eaqat', {
+    title: 'One weight learning with fake quantisation and the straight through estimator',
+    sub: 'A single weight w must make the output match a target. The forward pass uses fq(w), the weight snapped to the grid. The backward pass pretends rounding was not there. Watch the hidden float weight glide while the used weight jumps.',
+    W: 660, H: 340,
+    params: [
+      { k: 't', label: 'Target output', type: 'range', v: 0.6, min: -1.2, max: 1.2, step: 0.05 },
+      { k: 's', label: 'Grid step s', type: 'select', v: '0.25', num: true, opts: [['0.5', '0.5 (coarse, like 2 to 3 bits)'], ['0.25', '0.25'], ['0.1', '0.1 (fine, like 5 bits)']] },
+      { k: 'lr', label: 'Learning rate', type: 'range', v: 0.3, min: 0.05, max: 0.6, step: 0.05 }
+    ],
+    tips: [
+      { t: 'A target between two grid points.', play: true },
+      { t: 'A target right on the grid: the loss reaches zero.', set: { t: 0.5 }, play: true },
+      { t: 'A coarse grid.', set: { s: '0.5', t: 0.7 }, play: true }
+    ],
+    frames(p) {
+      const s = +p.s, qm = Math.floor(1.5 / s + 1e-9), fq = w => s * Math.max(-qm, Math.min(qm, Math.round(w / s)));
+      let w = -0.9;
+      const hist = [], fr = [];
+      for (let i = 0; i <= 8; i++) {
+        const q = fq(w), g = 2 * (q - p.t), L = (q - p.t) ** 2;
+        hist.push({ w, q });
+        const say = i === 0 ? `Start: hidden weight w = ${w.toFixed(3)}, forward uses fq(w) = ${q.toFixed(2)}, loss ${L.toFixed(4)}.`
+          : `Step ${i}: w = ${w.toFixed(3)}, fq(w) = ${q.toFixed(2)}, loss ${L.toFixed(4)}. Straight through gradient ${g.toFixed(3)}, so w moves by ${(-p.lr * g).toFixed(3)}.`;
+        fr.push({ i, w, q, g, L, hist: hist.slice(), say });
+        w -= p.lr * g;
+      }
+      const last = fr[fr.length - 1];
+      last.end = true;
+      const lo = s * Math.floor(p.t / s + 1e-9), hi = lo + s;
+      last.say += last.L < 1e-9 ? ` The target sits on the grid, so the used weight lands on it and the loss is zero.` : ` ${p.t} sits between the grid points ${lo.toFixed(2)} and ${hi.toFixed(2)}, so the hidden weight hovers at the border and the used weight can hop between them. Nagel and colleagues (2022) called this oscillation, and damped or froze such weights late in training.`;
+      last.say += ' The true gradient of round() is zero almost everywhere, so without the straight through trick w would never move.';
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, s = +z.p.s, X = v => 40 + (v + 1.5) / 3 * 580, y = 60;
+      D.text(z.g, 'The number line: grid points, target (green), hidden w (blue), used fq(w) (orange)', 16, 18, { s: 12, b: true, c: c.ink });
+      D.line(z.g, 30, y, 630, y, c.line, 1.4);
+      const qm = Math.floor(1.5 / s + 1e-9), ev = Math.ceil(0.25 / s - 1e-9);
+      for (let q = -qm; q <= qm; q++) { D.line(z.g, X(q * s), y - 7, X(q * s), y + 7, c.ink2, 1); if (q % ev === 0) D.text(z.g, (q * s).toFixed(2), X(q * s), y + 22, { a: 'center', s: 10, c: c.ink2 }); }
+      D.line(z.g, X(z.p.t), y - 18, X(z.p.t), y + 10, CYP.tint(z, 'green', 1), 2.4, [4, 3]);
+      D.circle(z.g, X(Math.max(-1.5, Math.min(1.5, f.w))), y - 12, 6, { fill: CYP.tint(z, 'blue', 0.9), stroke: c.line });
+      D.circle(z.g, X(f.q), y + 2, 7, { fill: CYP.tint(z, 'orange', 0.9), stroke: c.line });
+      const P = MLZ.plot(z, [16, 100, 420, 230], [0, 8], [-1.5, 1.5], { xl: 'training step', yl: 'value' });
+      D.line(z.g, P.X(0), P.Y(z.p.t), P.X(8), P.Y(z.p.t), CYP.tint(z, 'green', 1), 1.6, [5, 4]);
+      f.hist.forEach((h, i) => {
+        if (i) { const g = f.hist[i - 1]; D.line(z.g, P.X(i - 1), P.Y(g.w), P.X(i), P.Y(h.w), CYP.tint(z, 'blue', 0.9), 2); D.line(z.g, P.X(i - 1), P.Y(g.q), P.X(i), P.Y(g.q), CYP.tint(z, 'orange', 0.9), 2); D.line(z.g, P.X(i), P.Y(g.q), P.X(i), P.Y(h.q), CYP.tint(z, 'orange', 0.9), 2); }
+        D.circle(z.g, P.X(i), P.Y(h.w), 3.5, { fill: CYP.tint(z, 'blue', 0.9) });
+      });
+      [['Step', String(f.i)], ['Hidden w', f.w.toFixed(3)], ['Used fq(w)', f.q.toFixed(2)], ['Gradient (STE)', f.g.toFixed(3)], ['Loss', f.L.toFixed(4)]].forEach(([k, v], i) => {
+        D.text(z.g, k, 456, 116 + i * 44, { s: 12, b: true, c: c.ink2 });
+        D.text(z.g, v, 456, 134 + i * 44, { s: 13, mono: true, c: c.ink });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Compression 2.1  Group wise 4 bit quantisation of a weight row with an outlier
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  const run = (w, g, qm) => {
+    const groups = [];
+    for (let i = 0; i < w.length; i += g) {
+      const part = w.slice(i, i + g), s = Math.max(...part.map(Math.abs)) / qm || 1;
+      const q = part.map(v => Math.max(-qm, Math.min(qm, Math.round(v / s))));
+      groups.push({ i, s, q, xh: q.map(v => v * s) });
+    }
+    const xh = groups.flatMap(G => G.xh), err = w.map((v, i) => Math.abs(xh[i] - v));
+    return { groups, xh, err, mae: err.reduce((a, b) => a + b, 0) / w.length };
+  };
+  trace('eallmq', {
+    title: 'Group wise quantisation: one scale per small group',
+    sub: 'A row of 16 weights from a language model layer, sometimes with one outlier. Choose the group size and the bits. Each group gets its own scale, so the outlier only hurts its own group.',
+    W: 660, H: 340,
+    params: [
+      { k: 'g', label: 'Group size', type: 'select', v: '4', num: true, opts: [['16', '16 (one scale for the row)'], ['8', '8'], ['4', '4']] },
+      { k: 'bits', label: 'Bits per weight', type: 'select', v: '4', num: true, opts: [['4', '4 bits'], ['3', '3 bits']] },
+      { k: 'out', label: 'Outlier weight', type: 'select', v: 'yes', opts: [['yes', 'Yes, one weight is 8 times bigger'], ['no', 'No outlier']] }
+    ],
+    tips: [
+      { t: 'Groups of 4 with an outlier.', play: true },
+      { t: 'One scale for the whole row.', set: { g: '16' }, play: true },
+      { t: 'No outlier, one scale.', set: { g: '16', out: 'no' }, play: true }
+    ],
+    frames(p) {
+      const r = rng(11), g = +p.g, qm = 2 ** (+p.bits - 1) - 1;
+      const w = Array.from({ length: 16 }, () => +((r() - 0.5) * 0.5).toFixed(2));
+      if (p.out === 'yes') w[5] = 2.1;
+      const R = run(w, g, qm), one = run(w, 16, qm), bpw = +p.bits + 16 / g;
+      const f = (k, say, o = {}) => ({ k, w, g, R, say, ...o });
+      return [
+        f(0, `16 weights in a row${p.out === 'yes' ? '. Weight 6 is an outlier, 2.1, while the rest stay under 0.25' : ', all small'}.`),
+        f(1, `Split into ${16 / g} group${g === 16 ? '' : 's'} of ${g}. Symmetric ${p.bits} bit integers go from -${qm} to ${qm}.`),
+        f(2, `Each group scale = its largest absolute value / ${qm}: ${R.groups.map(G => G.s.toFixed(4)).join(', ')}.`),
+        f(3, `Integers: ${R.groups.map(G => G.q.join(' ')).join(' | ')}. A big scale turns small weights into 0.`),
+        f(4, `Dequantised and compared. Mean absolute error ${R.mae.toFixed(4)}${g < 16 ? `, against ${one.mae.toFixed(4)} with one scale for the row` : ''}.`),
+        f(5, `Cost: ${p.bits} bits + 16 bit scale / ${g} = ${bpw.toFixed(2)} bits per weight. Smaller groups mean less error but more bits for scales.`, { end: true, bpw })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, cw = 38.5, x0 = 16, cols = ['blue', 'purple', 'green', 'orange'];
+      MLZ.box(z, 16, 6, z.W - 32, 28, `Group size ${f.g}, ${z.p.bits} bit integers`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      if (f.k >= 1) f.R.groups.forEach((G, j) => MLZ.rr(z.g, x0 + G.i * cw - 2, 42, f.g * cw, 248, 8, { fill: CYP.tint(z, cols[j % 4], 0.1), stroke: c.line, w: 1 }));
+      D.text(z.g, 'weights', x0 + 2, 58, { s: 11, b: true, c: c.ink2 });
+      EAZ.cells(z, f.w, x0, 64, cw, 28, { fmt: v => v.toFixed(2), s: 10.5, hl: i => Math.abs(f.w[i]) > 1, hlc: 'red' });
+      if (f.k >= 2) { D.text(z.g, 'scale per group', x0 + 2, 112, { s: 11, b: true, c: c.ink2 }); f.R.groups.forEach(G => D.text(z.g, 's=' + G.s.toFixed(3), x0 + G.i * cw + f.g * cw / 2 - 2, 132, { a: 'center', s: MLZ.fit(z.g, 's=' + G.s.toFixed(3), f.g * cw - 8, 11.5, { mono: true }), mono: true, c: c.ink })); }
+      if (f.k >= 3) { D.text(z.g, 'integers', x0 + 2, 156, { s: 11, b: true, c: c.ink2 }); EAZ.cells(z, f.R.groups.flatMap(G => G.q), x0, 162, cw, 28, { s: 11, hl: i => f.R.groups[Math.floor(i / f.g)].q[i % f.g] === 0, hlc: 'orange' }); }
+      if (f.k >= 4) {
+        D.text(z.g, 'dequantised', x0 + 2, 208, { s: 11, b: true, c: c.ink2 }); EAZ.cells(z, f.R.xh, x0, 214, cw, 28, { fmt: v => v.toFixed(2), s: 10.5 });
+        D.text(z.g, 'error', x0 + 2, 258, { s: 11, b: true, c: c.ink2 });
+        f.R.err.forEach((e, i) => MLZ.rr(z.g, x0 + i * cw + 2, 264, cw - 8, Math.max(2, Math.min(20, e * 120)), 3, { fill: CYP.tint(z, 'red', 0.7) }));
+      }
+      if (f.k >= 5) MLZ.box(z, 16, 300, z.W - 32, 32, `${f.bpw.toFixed(2)} bits per weight, mean error ${f.R.mae.toFixed(4)}`, { fill: CYP.tint(z, 'orange', 0.24), s: 13.5, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Compression 2.2  Pruning a weight matrix: unstructured, 2:4 and whole rows
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  trace('eaprune', {
+    title: 'Prune a weight matrix three ways',
+    sub: 'An 8 by 8 weight matrix. Choose the pruning pattern and the sparsity. The trace scores the weights, sets the least important to zero and tells you whether real hardware can run the result faster.',
+    W: 660, H: 340,
+    params: [
+      { k: 'm', label: 'Pattern', type: 'select', v: 'un', opts: [['un', 'Unstructured (any weight)'], ['nm', '2:4 semi structured'], ['row', 'Structured (whole rows)']] },
+      { k: 'sp', label: 'Sparsity (2:4 is always 50%)', type: 'range', v: 0.5, min: 0.125, max: 0.875, step: 0.125 },
+      { k: 'seed', label: 'Random seed', type: 'range', v: 4, min: 1, max: 20, step: 1 }
+    ],
+    tips: [
+      { t: 'Unstructured, half the weights.', play: true },
+      { t: '2:4: two of every four in a row.', set: { m: 'nm' }, play: true },
+      { t: 'Remove whole rows (output channels).', set: { m: 'row', sp: 0.375 }, play: true }
+    ],
+    frames(p) {
+      const r = rng(p.seed), n = 8;
+      const W = Array.from({ length: n }, (_, i) => Array.from({ length: n }, () => +(((r() - 0.5) * 2) * (0.4 + (i % 3) * 0.4)).toFixed(1)));
+      const keep = W.map(row => row.map(() => true)), sp = p.m === 'nm' ? 0.5 : p.sp;
+      let how;
+      if (p.m === 'un') {
+        const all = W.flat().map(Math.abs).sort((a, b) => a - b), th = all[Math.round(sp * 64) - 1];
+        let cut = Math.round(sp * 64);
+        W.forEach((row, i) => row.forEach((v, j) => { if (Math.abs(v) <= th && cut > 0) { keep[i][j] = false; cut--; } }));
+        how = `Score = |w|. Every weight with |w| up to ${th.toFixed(1)} goes, wherever it is.`;
+      } else if (p.m === 'nm') {
+        W.forEach((row, i) => { for (let b = 0; b < n; b += 4) { const idx = [0, 1, 2, 3].map(t => b + t).sort((x, y) => Math.abs(row[x]) - Math.abs(row[y])); keep[i][idx[0]] = keep[i][idx[1]] = false; } });
+        how = 'In each block of 4 neighbours in a row, the 2 smallest |w| go.';
+      } else {
+        const norm = W.map(row => Math.sqrt(row.reduce((a, v) => a + v * v, 0)));
+        const order = norm.map((v, i) => i).sort((a, b) => norm[a] - norm[b]).slice(0, Math.round(sp * n));
+        order.forEach(i => keep[i].fill(false));
+        how = `Score = size (L2 norm) of each row. Rows ${order.map(i => i + 1).sort((a, b) => a - b).join(', ')} are the weakest.`;
+      }
+      let tot = 0, kept = 0, zeros = 0;
+      W.forEach((row, i) => row.forEach((v, j) => { tot += v * v; if (keep[i][j]) kept += v * v; else zeros++; }));
+      const speed = { un: 'Unstructured zeros are scattered. Dense hardware still multiplies them, so you need sparse kernels and usually above 70 to 90 percent sparsity to gain speed.', nm: '2:4 is the pattern NVIDIA Ampere and newer sparse tensor cores run at up to 2 times the speed.', row: `The matrix simply becomes ${8 - zeros / 8} by 8 and dense. Every chip runs it faster with no special support.` }[p.m];
+      const f = (k, say, o = {}) => ({ k, W, keep, say, ...o });
+      return [
+        f(0, 'The 8 by 8 weights. Darker means bigger in size, blue positive, red negative.'),
+        f(1, how),
+        f(2, `${zeros} of 64 weights set to zero: sparsity ${(zeros / 64 * 100).toFixed(1)}%.`, { show: true }),
+        f(3, `Energy kept (sum of squares of the surviving weights): ${(kept / tot * 100).toFixed(1)}%. Big weights carry most of it.`, { show: true, en: kept / tot }),
+        f(4, speed + ' Then fine tune to win back accuracy.', { show: true, en: kept / tot, end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, cs = 34, x0 = 16, y0 = 20;
+      const M = Math.max(...f.W.flat().map(Math.abs));
+      f.W.forEach((row, i) => row.forEach((v, j) => {
+        const off = f.show && !f.keep[i][j], sel = f.k === 1 && !f.keep[i][j];
+        MLZ.rr(z.g, x0 + j * cs, y0 + i * cs, cs - 3, cs - 3, 4, { fill: off ? c.surf : CYP.tint(z, v >= 0 ? 'blue' : 'red', 0.15 + 0.7 * Math.abs(v) / M), stroke: sel ? (c.red || '#dc2626') : c.line, w: sel ? 2.4 : 1, dash: off ? [3, 3] : undefined });
+        D.text(z.g, off ? '0' : v.toFixed(1), x0 + j * cs + (cs - 3) / 2, y0 + i * cs + cs / 2 + 2, { a: 'center', s: 10, mono: true, c: off ? c.ink2 : c.ink });
+      }));
+      const nm = { un: 'Unstructured', nm: '2:4 semi structured', row: 'Structured rows' }[z.p.m];
+      MLZ.box(z, 310, 20, 334, 30, nm, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      if (f.k >= 2) { const zeros = f.keep.flat().filter(k => !k).length; EAZ.meter(z, 310, 84, 334, 'Sparsity', zeros, 64, { txt: (zeros / 64 * 100).toFixed(1) + '%', col: CYP.tint(z, 'purple', 0.6) }); }
+      if (f.k >= 3) EAZ.meter(z, 310, 138, 334, 'Energy kept', f.en, 1, { txt: (f.en * 100).toFixed(1) + '%' });
+      if (f.k >= 4) EAZ.panel(z, 310, 176, 334, 120, 'Will it run faster?', { un: 'Only with sparse kernels and very high sparsity.', nm: 'Yes, up to 2 times on GPUs with sparse tensor cores.', row: 'Yes, on any chip: the matrix is smaller and dense.' }[z.p.m], z.p.m === 'un' ? 'orange' : 'green');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Compression 2.3  Low rank: singular values, energy kept and the parameter count at rank r
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  const ortho = (r, rows, k) => {
+    const Q = [];
+    for (let j = 0; j < k; j++) {
+      let v = Array.from({ length: rows }, () => r() - 0.5);
+      Q.forEach(q => { const d = q.reduce((a, x, i) => a + x * v[i], 0); v = v.map((x, i) => x - d * q[i]); });
+      const n = Math.sqrt(v.reduce((a, x) => a + x * x, 0)); Q.push(v.map(x => x / n));
+    }
+    return Q;
+  };
+  trace('ealowrank', {
+    title: 'Low rank: keep the strongest directions of a weight matrix',
+    sub: 'A 12 by 8 weight matrix whose singular values fall at the speed you choose. Pick the rank r to keep. The trace shows the energy kept, the rebuilt matrix and the parameter count of the two smaller layers.',
+    W: 660, H: 340,
+    params: [
+      { k: 'dec', label: 'How fast the singular values fall', type: 'range', v: 0.5, min: 0.2, max: 0.95, step: 0.05 },
+      { k: 'r', label: 'Rank r to keep', type: 'range', v: 2, min: 1, max: 8, step: 1 },
+      { k: 'seed', label: 'Random seed', type: 'range', v: 2, min: 1, max: 20, step: 1 }
+    ],
+    tips: [
+      { t: 'Fast falling values, rank 2.', play: true },
+      { t: 'Slowly falling values: rank 2 is not enough.', set: { dec: 0.9 }, play: true },
+      { t: 'Rank 5 saves nothing on such a small matrix.', set: { r: 5 }, play: true }
+    ],
+    frames(p) {
+      const R = rng(p.seed), m = 12, n = 8, U = ortho(R, m, n), V = ortho(R, n, n);
+      const sg = Array.from({ length: n }, (_, i) => 3 * p.dec ** i);
+      const mat = r => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => { let s = 0; for (let k = 0; k < r; k++) s += sg[k] * U[k][i] * V[k][j]; return s; }));
+      const A = mat(n), Ar = mat(p.r), tot = sg.reduce((a, s) => a + s * s, 0), E = sg.slice(0, p.r).reduce((a, s) => a + s * s, 0) / tot;
+      const pr = p.r * (m + n), pd = m * n;
+      const f = (k, say, o = {}) => ({ k, A, Ar, sg, E, pr, pd, say, ...o });
+      return [
+        f(0, 'The original 12 by 8 matrix: 96 numbers. Blue is positive, red negative.'),
+        f(1, `Its singular values, biggest first: ${sg.map(s => s.toFixed(2)).join(', ')}.`),
+        f(2, `Keep the first ${p.r}. They are the ${p.r} strongest directions.`),
+        f(3, `Energy kept E(${p.r}) = ${(E * 100).toFixed(1)}%. The relative error of the rebuilt matrix is the square root of what is lost: ${(Math.sqrt(1 - E) * 100).toFixed(1)}%.`),
+        f(4, `The rank ${p.r} matrix rebuilt from U, the kept values and V. Compare it with the original.`),
+        f(5, `Parameters: ${p.r} x (12 + 8) = ${pr} instead of 12 x 8 = ${pd}. ${pr < pd ? `That saves ${((1 - pr / pd) * 100).toFixed(0)}%.` : 'No saving: the rank is above 96 / 20 = 4.8.'} On a 4096 by 4096 layer, rank 256 keeps only ${(256 * 8192 / 4096 / 4096 * 100).toFixed(1)}% of the parameters.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, cs = 15, M = Math.max(...f.A.flat().map(Math.abs));
+      const heat = (B, x0, y0, lab) => {
+        D.text(z.g, lab, x0, y0 - 6, { s: 12, b: true, c: c.ink });
+        B.forEach((row, i) => row.forEach((v, j) => MLZ.rr(z.g, x0 + j * cs, y0 + i * cs, cs - 1, cs - 1, 2, { fill: CYP.tint(z, v >= 0 ? 'blue' : 'red', Math.min(0.95, 0.05 + 0.9 * Math.abs(v) / M)) })));
+      };
+      heat(f.A, 16, 30, 'Original');
+      if (f.k >= 4) heat(f.Ar, 160, 30, `Rank ${z.p.r}`);
+      if (f.k >= 1) {
+        const x0 = 320, bw = 38, base = 210, mx = f.sg[0];
+        D.text(z.g, 'Singular values', x0, 24, { s: 12, b: true, c: c.ink });
+        f.sg.forEach((s, i) => {
+          const h = Math.max(2, s / mx * 170), on = f.k >= 2 && i < z.p.r;
+          MLZ.rr(z.g, x0 + i * bw, base - h, bw - 8, h, 4, { fill: CYP.tint(z, on ? 'orange' : 'blue', on ? 0.85 : 0.4) });
+          D.text(z.g, s.toFixed(2), x0 + i * bw + (bw - 8) / 2, base + 14, { a: 'center', s: 10, c: c.ink2 });
+        });
+      }
+      if (f.k >= 3) EAZ.meter(z, 16, 254, z.W - 32, 'Energy kept', f.E, 1, { txt: (f.E * 100).toFixed(1) + '%' });
+      if (f.k >= 5) EAZ.meter(z, 16, 306, z.W - 32, `Parameters at rank ${z.p.r} (red line: the full matrix)`, f.pr, Math.max(f.pr, f.pd) * 1.1, { txt: `${f.pr} of ${f.pd}`, limit: f.pd, bad: f.pr >= f.pd });
+    }
+  });
+})();
