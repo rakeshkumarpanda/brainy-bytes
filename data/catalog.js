@@ -16758,6 +16758,67 @@ function rgFoundModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-f2", title: "Meaning as numbers", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "Embeddings, how they are trained and chosen, and how to measure closeness.", topics: [
+      { id: "rg-embed", title: "Embeddings: turning meaning into numbers", emoji: "2.1", page: "content/rag/rg-embed.html",
+        summary: "What embeddings are, how contrastive training makes them, how to choose a model, and Matryoshka dimensions.",
+        keywords: ["embeddings", "contrastive learning", "MTEB", "Matryoshka", "embedding model"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Meaning as a list of numbers", emoji: "", group: "Lesson", keywords: ["embedding", "vector", "meaning", "semantic", "dimensions", "cosine"] },
+        { id: "history", title: "From word vectors to sentence embeddings", emoji: "", group: "Lesson", keywords: ["word2vec", "GloVe", "BERT", "Sentence-BERT", "Dense Passage Retrieval", "transformer", "history"] },
+        { id: "train", title: "How embedding models are trained", emoji: "", group: "Lesson", keywords: ["contrastive learning", "InfoNCE", "temperature", "positives", "negatives", "hard negatives", "in-batch negatives", "bi-encoder", "cross-encoder"] },
+        { id: "models", title: "Choosing an embedding model", emoji: "", group: "Lesson", keywords: ["MTEB", "MMTEB", "all-MiniLM-L6-v2", "BGE-M3", "Qwen3 Embedding", "text-embedding-3", "Gemini Embedding", "Voyage", "Cohere embed", "prefixes", "choosing a model"] },
+        { id: "dims", title: "Dimensions, Matryoshka and cost", emoji: "", group: "Lesson", keywords: ["dimensions", "Matryoshka", "MRL", "truncation", "storage", "float32", "cost"] },
+        { id: "practice", title: "Embeddings in practice", emoji: "", group: "Lesson", keywords: ["best practices", "versioning", "batching", "caching", "multilingual", "embedding inversion", "privacy"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fine tuning embeddings", "setup", "sentence-transformers"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-similar", title: "Similarity and distance: cosine, dot product, Euclidean and Hamming", emoji: "2.2", page: "content/rag/rg-similar.html",
+        summary: "Cosine, dot product, Euclidean, Manhattan and Hamming, why unit vectors agree, and the pgvector distance operators.",
+        keywords: ["cosine similarity", "dot product", "Euclidean distance", "pgvector operators", "Hamming"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What “close” means for vectors", emoji: "", group: "Lesson", keywords: ["similarity", "distance", "nearest neighbour", "metric", "cosine", "Euclidean"] },
+        { id: "measures", title: "Cosine, dot product, Euclidean and Manhattan", emoji: "", group: "Lesson", keywords: ["cosine similarity", "dot product", "inner product", "Euclidean distance", "L2", "Manhattan distance", "L1", "angle"] },
+        { id: "normal", title: "Normalise once, and they all agree", emoji: "", group: "Lesson", keywords: ["normalisation", "unit vector", "L2 normalise", "equivalence", "dot product equals cosine"] },
+        { id: "pgvector", title: "Distance operators in pgvector", emoji: "", group: "Lesson", keywords: ["pgvector operators", "<->", "<=>", "<#>", "<+>", "cosine distance", "negative inner product", "vector_cosine_ops", "operator class"] },
+        { id: "binary", title: "Binary vectors, Hamming and Jaccard", emoji: "", group: "Lesson", keywords: ["binary quantization", "Hamming distance", "Jaccard distance", "bit vectors", "curse of dimensionality"] },
+        { id: "choose", title: "Choosing the measure", emoji: "", group: "Lesson", keywords: ["choosing a metric", "model card", "index operator class", "Pinecone metric", "FAISS metric"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "hubness", "anisotropy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-f3", title: "Your lab", emoji: "3", step: 3, part: "found", level: "Foundations", blurb: "Set up PostgreSQL with pgvector, a local embedding model and starter programs.", topics: [
+      { id: "rg-lab", title: "Set up your RAG lab: pgvector, a local embedding model and starter code", emoji: "3.1", page: "content/rag/rg-lab.html",
+        summary: "Install the tools, start PostgreSQL with pgvector in Docker, pull a local embedding model and run starter programs.",
+        keywords: ["lab setup", "Docker", "pgvector", "Ollama", "psycopg"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What your RAG lab needs", emoji: "", group: "Lesson", keywords: ["lab setup", "local environment", "PGlite", "Pyodide", "offline", "free tools"] },
+        { id: "install", title: "Install the tools", emoji: "", group: "Lesson", keywords: ["uv", "Python install", "Node.js", "Docker", "WSL 2", "versions"] },
+        { id: "postgres", title: "PostgreSQL with pgvector in Docker", emoji: "", group: "Lesson", keywords: ["Docker", "pgvector image", "pgvector/pgvector:pg18", "psql", "CREATE EXTENSION", "PostgreSQL 19", "volume"] },
+        { id: "ollama", title: "A free local embedding model", emoji: "", group: "Lesson", keywords: ["Ollama", "embeddinggemma", "local embeddings", "api/embed", "dimensions mismatch"] },
+        { id: "apps", title: "Starter programs in Python and TypeScript", emoji: "", group: "Lesson", keywords: ["psycopg", "pgvector python", "register_vector", "node-postgres", "pgvector npm", "starter app"] },
+        { id: "cloud", title: "Cloud options and troubleshooting", emoji: "", group: "Lesson", keywords: ["managed PostgreSQL", "Supabase", "Neon", "RDS", "Pinecone free plan", "troubleshooting"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Docker Compose", "migrations", "reproducible"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

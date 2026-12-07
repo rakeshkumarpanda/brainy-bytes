@@ -102,8 +102,12 @@ def _block(title, src, data, notes, lab_html='', buttons=''):
             f'<pre class="pgv-json" hidden>{_h.escape(json.dumps(data, ensure_ascii=False))}</pre></div>')
 
 
+EXT = 'CREATE EXTENSION IF NOT EXISTS vector;\n'   # every example gets pgvector, so a fresh schema never lacks it
+
+
 def pg(title, src, notes=None, setup_sql='', errors=0):
     src = src.strip('\n')
+    setup_sql = EXT + setup_sql
     res = run_sql(src, setup_sql)
     bad = [r for r in res['out'] if 'err' in r]
     if len(bad) != errors:
@@ -115,6 +119,7 @@ def pg(title, src, notes=None, setup_sql='', errors=0):
 
 def pglab(title, task, starter, solution, setup_sql='', ordered=True, hint=''):
     starter, solution = starter.strip('\n'), solution.strip('\n')
+    setup_sql = EXT + setup_sql
     want = run_sql(solution, setup_sql)
     if any('err' in r for r in want['out']):
         raise SystemExit(f'SQL lab "{title}": the model answer fails: {[r for r in want["out"] if "err" in r]}')
