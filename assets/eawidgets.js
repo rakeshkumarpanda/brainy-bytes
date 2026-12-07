@@ -363,3 +363,212 @@ const EAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Small models 1.1  Standard convolution versus depthwise separable: count the multiply adds
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const big = v => v >= 1e9 ? (v / 1e9).toFixed(2) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(2) + ' M' : v >= 1e3 ? (v / 1e3).toFixed(1) + ' K' : String(Math.round(v));
+  trace('eadwsep', {
+    title: 'One convolution layer, two ways: count the work',
+    sub: 'Set the picture size, the channels and the filter size. The trace counts the multiply adds of a normal convolution, then of the depthwise and pointwise steps that replace it.',
+    W: 660, H: 330,
+    params: [
+      { k: 'df', label: 'Picture size (pixels per side)', type: 'range', v: 56, min: 7, max: 224, step: 7 },
+      { k: 'm', label: 'Input channels M', type: 'range', v: 64, min: 1, max: 512, step: 1 },
+      { k: 'n', label: 'Output channels N', type: 'range', v: 64, min: 1, max: 512, step: 1 },
+      { k: 'k', label: 'Filter size', type: 'select', v: '3', num: true, opts: [['3', '3 by 3'], ['5', '5 by 5'], ['7', '7 by 7']] }
+    ],
+    tips: [
+      { t: 'A typical middle layer.', play: true },
+      { t: 'Only 3 input channels, like the first layer: the saving is small.', set: { m: 3, n: 32, df: 112 }, play: true },
+      { t: 'Wide late layer with 5 by 5 filters: the saving is large.', set: { m: 512, n: 512, df: 14, k: '5' }, play: true }
+    ],
+    frames(p) {
+      const K = +p.k, F = p.df * p.df;
+      const std = F * p.m * p.n * K * K, dw = F * p.m * K * K, pw = F * p.m * p.n, sep = dw + pw;
+      const f = (k, say, x = {}) => ({ k, std, dw, pw, sep, say, ...x });
+      return [
+        f(0, `A layer on a ${p.df} by ${p.df} picture with ${p.m} channels in and ${p.n} out, ${K} by ${K} filters.`),
+        f(1, `Standard: every output pixel of every output channel looks at ${K}x${K} pixels in all ${p.m} channels. ${p.df}x${p.df} x ${p.m} x ${p.n} x ${K * K} = ${big(std)} multiply adds.`),
+        f(2, `Depthwise step: one ${K}x${K} filter per input channel, no mixing. ${p.df}x${p.df} x ${p.m} x ${K * K} = ${big(dw)}.`),
+        f(3, `Pointwise step: a 1x1 filter mixes the ${p.m} channels into ${p.n} at each pixel. ${p.df}x${p.df} x ${p.m} x ${p.n} = ${big(pw)}.`),
+        f(4, `Separable total: ${big(dw)} + ${big(pw)} = ${big(sep)}, which is ${(std / sep).toFixed(1)} times less work. The formula 1/N + 1/K squared gives ${(1 / (1 / p.n + 1 / (K * K))).toFixed(1)} times.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, mx = f.std * 1.05;
+      const sq = (x, y, s, n, col) => { for (let i = 0; i < n; i++) MLZ.rr(z.g, x + i * 6, y - i * 6, s, s, 4, { fill: CYP.tint(z, col, 0.25), stroke: c.line, w: 1 }); };
+      if (f.k >= 1) { D.text(z.g, 'Standard', 30, 30, { s: 13, b: true, c: c.ink }); sq(30, 70, 54, 4, 'blue'); D.arrow(z.g, 120, 70, 170, 70, c.line, 1.6); sq(180, 70, 54, 4, 'purple'); }
+      if (f.k >= 2) { D.text(z.g, 'Depthwise, then pointwise', 340, 30, { s: 13, b: true, c: c.ink }); sq(340, 70, 54, 4, 'blue'); D.arrow(z.g, 430, 70, 455, 70, c.line, 1.6); sq(462, 70, 54, 4, 'green'); }
+      if (f.k >= 3) { D.arrow(z.g, 550, 70, 575, 70, c.line, 1.6); MLZ.rr(z.g, 582, 46, 54, 54, 4, { fill: CYP.tint(z, 'purple', 0.25), stroke: c.line }); }
+      if (f.k >= 1) EAZ.meter(z, 16, 160, z.W - 32, 'Standard', f.std, mx, { txt: big(f.std), col: CYP.tint(z, 'red', 0.6) });
+      if (f.k >= 2) EAZ.meter(z, 16, 206, z.W - 32, 'Depthwise', f.dw, mx, { txt: big(f.dw), col: CYP.tint(z, 'green', 0.6) });
+      if (f.k >= 3) EAZ.meter(z, 16, 252, z.W - 32, 'Pointwise', f.pw, mx, { txt: big(f.pw), col: CYP.tint(z, 'purple', 0.6) });
+      if (f.k >= 4) MLZ.box(z, 16, 284, z.W - 32, 34, `Separable: ${big(f.sep)}, ${(f.std / f.sep).toFixed(1)} times less`, { fill: CYP.tint(z, 'orange', 0.22), s: 13.5, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Small models 1.2  Where do the parameters of a small language model go?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  trace('easlm', {
+    title: 'Inside a small language model: embeddings versus layers',
+    sub: 'Set the vocabulary, the hidden size and the number of layers. The trace counts the embedding table and the transformer layers, and shows how much of a small model is just the word table.',
+    W: 660, H: 320,
+    params: [
+      { k: 'v', label: 'Vocabulary (thousands of tokens)', type: 'range', v: 128, min: 16, max: 262, step: 2 },
+      { k: 'd', label: 'Hidden size', type: 'range', v: 2048, min: 256, max: 4096, step: 128 },
+      { k: 'l', label: 'Layers', type: 'range', v: 16, min: 2, max: 48, step: 1 },
+      { k: 'tied', label: 'Tie the input and output tables', type: 'check', v: true },
+      { k: 'gqa', label: 'Grouped query attention (KV heads a quarter of query heads)', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'A Llama 3.2 1B like shape.', play: true },
+      { t: 'A big 262K vocabulary on a small model: the table is a big share.', set: { v: 262, d: 1152, l: 26 }, play: true },
+      { t: 'Untie the tables and see the cost double.', set: { tied: false }, play: true }
+    ],
+    frames(p) {
+      const V = p.v * 1000, d = p.d;
+      const emb = V * d * (p.tied ? 1 : 2);
+      const attn = 2 * d * d + 2 * d * d * (p.gqa ? 0.25 : 1), ffn = 3 * d * 4 * d, per = attn + ffn, body = per * p.l, tot = emb + body;
+      const M = v => (v / 1e6).toFixed(0) + ' M';
+      const f = (k, say, x = {}) => ({ k, emb, body, tot, attn, ffn, say, ...x });
+      return [
+        f(0, `Vocabulary ${V.toLocaleString()} tokens, hidden size ${d}, ${p.l} layers.`),
+        f(1, `Embedding table: ${V.toLocaleString()} x ${d} = ${M(V * d)} parameters${p.tied ? ', shared for input and output' : ', twice because the output table is separate'}: ${M(emb)}.`),
+        f(2, `Attention in one layer: query and output ${M(2 * d * d)}, key and value ${M(2 * d * d * (p.gqa ? 0.25 : 1))}${p.gqa ? ' (smaller thanks to GQA)' : ''}.`),
+        f(3, `Feed forward in one layer (three matrices, 4 times wider): ${M(ffn)}. One layer is ${M(per)}, ${p.l} layers are ${M(body)}.`),
+        f(4, `Total about ${(tot / 1e9).toFixed(2)} billion. The embedding table is ${(emb / tot * 100).toFixed(1)}% of it. In big models it is a few percent, in small ones it can be a quarter or more.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const mx = f.tot * 1.05;
+      MLZ.box(z, 16, 10, z.W - 32, 30, `${z.p.v}K vocabulary, hidden ${z.p.d}, ${z.p.l} layers`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      if (f.k >= 1) EAZ.meter(z, 16, 80, z.W - 32, 'Embedding table', f.emb, mx, { txt: (f.emb / 1e6).toFixed(0) + ' M', col: CYP.tint(z, 'orange', 0.7) });
+      if (f.k >= 2) EAZ.meter(z, 16, 130, z.W - 32, 'Attention, one layer', f.attn, mx, { txt: (f.attn / 1e6).toFixed(1) + ' M', col: CYP.tint(z, 'blue', 0.6) });
+      if (f.k >= 3) EAZ.meter(z, 16, 180, z.W - 32, 'All layers', f.body, mx, { txt: (f.body / 1e6).toFixed(0) + ' M', col: CYP.tint(z, 'purple', 0.6) });
+      if (f.k >= 4) {
+        const w = z.W - 32, e = w * f.emb / f.tot;
+        MLZ.rr(z.g, 16, 222, e, 34, 6, { fill: CYP.tint(z, 'orange', 0.7) });
+        MLZ.rr(z.g, 16 + e, 222, w - e, 34, 6, { fill: CYP.tint(z, 'purple', 0.5) });
+        MLZ.box(z, 16, 268, w, 34, `Embeddings ${(f.emb / f.tot * 100).toFixed(1)}% of ${(f.tot / 1e9).toFixed(2)} B parameters`, { fill: z.col.surf, s: 13.5, b: true });
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Small models 2.1  Distillation: soften the teacher, compare the student, build the loss
+   ===================================================================================================== */
+(() => {
+  const { trace, nums, D } = MLZ;
+  const sm = (z, T) => { const m = Math.max(...z), e = z.map(v => Math.exp((v - m) / T)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
+  const NAMES = ['cat', 'dog', 'fox', 'car', 'bus', 'cup'];
+  trace('eadistill', {
+    title: 'Teacher, temperature and student: the distillation loss step by step',
+    sub: 'Type the teacher and student scores (logits) for the classes, pick a temperature and the mix. The trace softens both, measures the gap with KL divergence and builds the loss. Class 1 is the true label.',
+    W: 660, H: 340,
+    params: [
+      { k: 't', label: 'Teacher logits', type: 'text', v: '6 4 3 -2' },
+      { k: 's', label: 'Student logits', type: 'text', v: '5 3.5 2.5 -1' },
+      { k: 'T', label: 'Temperature T', type: 'range', v: 4, min: 1, max: 10, step: 0.5 },
+      { k: 'a', label: 'Weight of the teacher part (alpha)', type: 'range', v: 0.7, min: 0, max: 1, step: 0.05 }
+    ],
+    tips: [
+      { t: 'A good student, T = 4.', play: true },
+      { t: 'T = 1: the small probabilities almost vanish.', set: { T: 1 }, play: true },
+      { t: 'A poor student that thinks the cat is a car.', set: { s: '3 -1 0 2', T: 4 }, play: true }
+    ],
+    frames(p) {
+      const t = nums(p.t), s = nums(p.s);
+      if (t.length < 2 || t.length > 6 || s.length !== t.length) throw new Error('Give the same number of logits for teacher and student, between 2 and 6.');
+      const pt1 = sm(t, 1), pt = sm(t, p.T), ps = sm(s, p.T), ps1 = sm(s, 1);
+      const kl = pt.reduce((a, v, i) => a + v * Math.log(v / ps[i]), 0), hard = -Math.log(ps1[0]);
+      const loss = p.a * p.T * p.T * kl + (1 - p.a) * hard;
+      const f = (k, say, x = {}) => ({ k, pt1, pt, ps, kl, hard, loss, say, ...x });
+      return [
+        f(1, `Teacher at T = 1: ${pt1.map((v, i) => NAMES[i] + ' ' + v.toFixed(3)).join(', ')}. The small values barely show.`),
+        f(2, `Teacher at T = ${p.T}: ${pt.map((v, i) => NAMES[i] + ' ' + v.toFixed(3)).join(', ')}. Now the student can see which wrong answers are close.`),
+        f(3, `Student at T = ${p.T}: ${ps.map((v, i) => NAMES[i] + ' ' + v.toFixed(3)).join(', ')}.`),
+        f(4, `KL divergence (teacher to student) = ${kl.toFixed(4)}. Zero would mean a perfect copy.`),
+        f(5, `Hard loss with the true label ${NAMES[0]} at T = 1: -ln(${ps1[0].toFixed(3)}) = ${hard.toFixed(4)}.`),
+        f(6, `Loss = ${p.a} x ${p.T}² x ${kl.toFixed(4)} + ${(1 - p.a).toFixed(2)} x ${hard.toFixed(4)} = ${loss.toFixed(4)}.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, n = f.pt.length, x0 = 110, bw = (z.W - x0 - 30) / n;
+      const row = (y, label, ps, col) => {
+        D.text(z.g, label, 16, y + 34, { s: 12.5, b: true, c: c.ink });
+        ps.forEach((v, i) => {
+          const h = Math.max(1, v * 58);
+          MLZ.rr(z.g, x0 + i * bw + 6, y + 60 - h, bw - 12, h, 4, { fill: CYP.tint(z, col, 0.7) });
+          D.text(z.g, v.toFixed(2), x0 + i * bw + bw / 2, y + 60 - h - 4, { a: 'center', s: 11, c: c.ink });
+          D.text(z.g, NAMES[i], x0 + i * bw + bw / 2, y + 74, { a: 'center', s: 11, c: c.ink2 });
+        });
+      };
+      row(4, f.k === 1 ? 'Teacher T=1' : 'Teacher T=' + z.p.T, f.k === 1 ? f.pt1 : f.pt, 'blue');
+      if (f.k >= 3) row(96, 'Student T=' + z.p.T, f.ps, 'green');
+      if (f.k >= 4) MLZ.box(z, 16, 190, z.W - 32, 32, `KL(teacher, student) = ${f.kl.toFixed(4)}`, { fill: c.surf, s: 13, b: true });
+      if (f.k >= 5) MLZ.box(z, 16, 232, z.W - 32, 32, `Hard label loss = ${f.hard.toFixed(4)}`, { fill: c.surf, s: 13, b: true });
+      if (f.k >= 6) MLZ.box(z, 16, 276, z.W - 32, 40, `Distillation loss = ${f.loss.toFixed(4)}`, { fill: CYP.tint(z, 'orange', 0.24), s: 14, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Small models 2.2  A hardware aware search: evolve designs scored by accuracy and measured latency
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  const LUT = { '16,3': 0.21, '16,5': 0.34, '24,3': 0.30, '24,5': 0.52, '32,3': 0.41, '32,5': 0.70 };
+  const CH = []; [1, 2, 3].forEach(d => [16, 24, 32].forEach(w => [3, 5].forEach(k => CH.push([d, w, k]))));
+  const lat = a => a.reduce((s, [d, w, k]) => s + d * LUT[w + ',' + k], 0);
+  const acc = a => 0.6 + 0.2 * (1 - Math.exp(-a.reduce((s, [d, w, k]) => s + d * w * (k === 5 ? 1.3 : 1), 0) / 120));
+  const name = a => a.map(([d, w, k]) => `${d}x${w}k${k}`).join(' ');
+  trace('eanas', {
+    title: 'A tiny hardware aware search with the MnasNet reward',
+    sub: 'Each design has 3 stages of (blocks x width, kernel). Latency comes from a lookup table measured on a phone. Each generation keeps the best four and mutates them. Change the target latency and watch the winner change.',
+    W: 660, H: 340,
+    params: [
+      { k: 'T', label: 'Target latency (ms)', type: 'range', v: 2.5, min: 1, max: 5, step: 0.25 },
+      { k: 'w', label: 'Latency weight w', type: 'select', v: '-0.07', num: true, opts: [['-0.07', '-0.07 (MnasNet, soft)'], ['-0.3', '-0.3 (strict)'], ['0', '0 (ignore speed)']] },
+      { k: 'seed', label: 'Random seed', type: 'range', v: 3, min: 1, max: 20, step: 1 }
+    ],
+    tips: [
+      { t: 'The MnasNet weight with a 2.5 ms target.', play: true },
+      { t: 'Ignore speed: the search grows the model.', set: { w: '0' }, play: true },
+      { t: 'A strict 1.5 ms target.', set: { w: '-0.3', T: 1.5 }, play: true }
+    ],
+    frames(p) {
+      const r = rng(p.seed), pick = () => CH[Math.floor(r() * CH.length)], w = +p.w;
+      const rew = a => acc(a) * Math.pow(lat(a) / p.T, w);
+      let pop = Array.from({ length: 8 }, () => [pick(), pick(), pick()]);
+      const fr = [];
+      for (let g = 0; g < 6; g++) {
+        pop.sort((a, b) => rew(b) - rew(a));
+        const b = pop[0];
+        fr.push({ g, pop: pop.map(a => ({ a, l: lat(a), acc: acc(a), r: rew(a) })), say: `Generation ${g}: best ${name(b)}, accuracy ${(acc(b) * 100).toFixed(1)}%, ${lat(b).toFixed(2)} ms, reward ${rew(b).toFixed(4)}.` });
+        pop = pop.slice(0, 4).concat(pop.slice(0, 4).map(a => { const c = a.slice(); c[Math.floor(r() * 3)] = pick(); return c; }));
+      }
+      fr[fr.length - 1].end = true;
+      fr[fr.length - 1].say += ` ${lat(fr[fr.length - 1].pop[0].a) <= p.T ? 'It meets the target.' : 'It is slower than the target, because w lets accuracy win.'}`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = MLZ.plot(z, [16, 10, 420, 300], [0, 6.5], [0.6, 0.82], { xl: 'latency (ms)', yl: 'accuracy', dy: 2 });
+      D.line(z.g, P.X(z.p.T), P.Y(0.6), P.X(z.p.T), P.Y(0.82), c.red || '#dc2626', 1.6, [5, 4]);
+      f.pop.forEach((q, i) => D.circle(z.g, P.X(Math.min(6.4, q.l)), P.Y(q.acc), i === 0 ? 8 : 5, { fill: i === 0 ? CYP.tint(z, 'orange', 0.9) : i < 4 ? CYP.tint(z, 'blue', 0.6) : CYP.tint(z, 'blue', 0.25), stroke: c.line }));
+      const b = f.pop[0];
+      MLZ.box(z, 450, 20, 194, 30, `Generation ${f.g}`, { fill: CYP.tint(z, 'blue', 0.15), s: 13, b: true });
+      [['Best design', name(b.a)], ['Accuracy', (b.acc * 100).toFixed(1) + '%'], ['Latency', b.l.toFixed(2) + ' ms'], ['Reward', b.r.toFixed(4)]].forEach(([k, v], i) => {
+        D.text(z.g, k, 456, 80 + i * 48, { s: 12, b: true, c: c.ink2 });
+        D.text(z.g, v, 456, 98 + i * 48, { s: MLZ.fit(z.g, v, 186, 13, { mono: true }), mono: true, c: c.ink });
+      });
+    }
+  });
+})();
