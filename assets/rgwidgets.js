@@ -625,3 +625,74 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Inside vector search 2.2  Benchmarks: measure recall and work for every setting, then pick the cheapest that is good enough
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const N = 1500, DIM = 16, NL = 30, PROBES = [1, 2, 3, 4, 6, 8, 12, 16, 30];
+  let DATA = null;
+  /* a real IVF experiment run inside the page: 1,500 points in 16 numbers, 30 lists, 40 questions */
+  function experiment() {
+    if (DATA) return DATA;
+    const r = MLZ.rng(11), gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+    const cs = Array.from({ length: 12 }, () => Array.from({ length: DIM }, () => gauss() * 1.3));
+    const pts = Array.from({ length: N }, (_, i) => cs[i % 12].map(v => v + gauss()));
+    const d2 = (a, b) => { let s = 0; for (let i = 0; i < DIM; i++) s += (a[i] - b[i]) ** 2; return s; };
+    let cen = pts.filter((_, i) => i % 50 === 7).slice(0, NL).map(p => p.slice()), lab = [];
+    for (let round = 0; round < 6; round++) {
+      lab = pts.map(p => { let b = 0, bd = Infinity; cen.forEach((c, j) => { const d = d2(p, c); if (d < bd) { bd = d; b = j; } }); return b; });
+      cen = cen.map((c, j) => { const m = pts.filter((_, i) => lab[i] === j); return m.length ? c.map((_, t) => m.reduce((s, p) => s + p[t], 0) / m.length) : c; });
+    }
+    const qs = Array.from({ length: 40 }, (_, i) => pts[(i * 37 + 5) % N].map(v => v + gauss() * 0.6));
+    DATA = { pts, cen, lab, qs, d2 };
+    return DATA;
+  }
+  function measure(k) {
+    const { pts, cen, lab, qs, d2 } = experiment();
+    return PROBES.map(np => {
+      let hit = 0, work = 0;
+      qs.forEach(q => {
+        const truth = new Set(pts.map((p, i) => [d2(p, q), i]).sort((a, b) => a[0] - b[0]).slice(0, k).map(x => x[1]));
+        const probe = new Set(cen.map((c, j) => [d2(c, q), j]).sort((a, b) => a[0] - b[0]).slice(0, np).map(x => x[1]));
+        const cand = pts.map((p, i) => i).filter(i => probe.has(lab[i]));
+        work += cand.length + NL;
+        cand.map(i => [d2(pts[i], q), i]).sort((a, b) => a[0] - b[0]).slice(0, k).forEach(x => { if (truth.has(x[1])) hit++; });
+      });
+      return { np, recall: hit / (qs.length * k), work: work / qs.length };
+    });
+  }
+  trace('rgbench', {
+    title: 'Benchmark: recall against work for every setting',
+    sub: 'This runs a real IVF search inside the page: 1,500 points with 16 numbers each, 30 lists and 40 questions. Each step tries one nprobe value, measures recall@k against exact search and counts distance checks per question. The last step picks the cheapest setting that meets your target.',
+    W: 660, H: 420,
+    params: [{ k: 'target', label: 'Target recall (percent)', min: 50, max: 100, v: 90 }, { k: 'k', label: 'k, results per question', type: 'select', v: 10, opts: [[1, '1'], [10, '10']] }],
+    tips: [{ t: 'Target 90 percent: watch where the curve crosses the line.', play: true }, { t: 'Target 99 percent costs much more work.', set: { target: 99 }, play: true }, { t: 'k = 1 is easier to get right than k = 10.', set: { k: 1 }, play: true }],
+    frames(p) {
+      const res = measure(+p.k), fr = [];
+      fr.push({ res, n: 0, say: `Exact search checks all ${N} points for every question. That is the ground truth and the most work.` });
+      res.forEach((r, i) => fr.push({ res, n: i + 1, say: `nprobe ${r.np}: recall@${p.k} = <b>${MLZ.f2(r.recall * 100, 1)}%</b>, about ${Math.round(r.work)} distance checks per question.` }));
+      const ok = res.filter(r => r.recall * 100 >= p.target), best = ok[0];
+      fr.push({ res, n: res.length, best, end: true, say: best ? `Cheapest setting that meets ${p.target}%: <b>nprobe ${best.np}</b>, with ${Math.round(best.work)} checks per question, ${MLZ.f2(N / best.work, 1)} times less work than exact search.` : `No setting reaches ${p.target}% except scanning everything. Lower the target or use a better index.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      const lo = Math.max(0, Math.floor(Math.min(z.p.target / 100, ...f.res.map(r => r.recall)) * 10) / 10 - 0.1);
+      const P = MLZ.plot(z, [16, 26, 420, 320], [0, N + NL], [lo, 1.02], { dx: 0, dy: 2, xl: 'distance checks per question' });
+      D.text(g, 'recall@' + z.p.k + ' (up is better), work (left is better)', 16, 18, { s: 11.5, b: true, c: c.ink2 });
+      const ty = P.Y(z.p.target / 100);
+      D.line(g, P.X(0), ty, P.X(N + NL), ty, c.orange || c.red, 1.5, [6, 4]);
+      D.text(g, 'target ' + z.p.target + '%', P.X(N * 0.55), ty - 5, { a: 'center', s: 10.5, b: true, c: c.ink2 });
+      D.circle(g, P.X(N), P.Y(1), 6, { fill: c.ink2 });
+      D.text(g, 'exact search', P.X(N) - 10, P.Y(1) + 18, { a: 'right', s: 10.5, c: c.ink2 });
+      const shown = f.res.slice(0, f.n);
+      for (let i = 1; i < shown.length; i++) D.line(g, P.X(shown[i - 1].work), P.Y(shown[i - 1].recall), P.X(shown[i].work), P.Y(shown[i].recall), c.cv, 2);
+      shown.forEach(r => D.circle(g, P.X(r.work), P.Y(r.recall), f.best === r ? 8 : 5, { fill: f.best === r ? c.green : c.cv, stroke: c.ink, w: f.best === r ? 2 : 0 }));
+      D.text(g, 'nprobe  recall  checks', 450, 28, { s: 11.5, b: true, mono: true, c: c.ink });
+      shown.forEach((r, i) => D.text(g, `${String(r.np).padStart(4)}   ${MLZ.f2(r.recall * 100, 1).padStart(5)}%  ${String(Math.round(r.work)).padStart(5)}`, 450, 48 + i * 18, { s: 11.5, mono: true, c: f.best === r ? c.green : c.ink2, b: f.best === r }));
+      if (f.end) CYP.banner(z, z.H - 42, f.best ? `Pick nprobe ${f.best.np}: ${MLZ.f2(f.best.recall * 100, 1)}% recall at ${Math.round(f.best.work)} checks` : 'Target not reached: change the index', !!f.best);
+    }
+  });
+})();

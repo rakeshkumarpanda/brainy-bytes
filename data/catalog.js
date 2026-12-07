@@ -16899,6 +16899,25 @@ function rgVecModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-bench", title: "Benchmarks: recall, speed and cost", emoji: "2.2", page: "content/rag/rg-bench.html",
+        summary: "recall@k, latency percentiles, a pgvector recall sweep, public benchmarks and the Pareto front.",
+        keywords: ["benchmark", "recall", "latency", "QPS", "Pareto"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What to measure", emoji: "", group: "Lesson", keywords: ["benchmark", "recall@k", "latency", "throughput", "QPS", "build time", "memory"] },
+        { id: "recall", title: "Recall, measured properly", emoji: "", group: "Lesson", keywords: ["recall", "ground truth", "exact search", "test questions", "ANN recall", "retrieval quality"] },
+        { id: "latency", title: "Latency percentiles and throughput", emoji: "", group: "Lesson", keywords: ["latency", "percentile", "p50", "p95", "p99", "throughput", "tail latency", "coordinated omission"] },
+        { id: "pgvector", title: "Benchmark pgvector yourself", emoji: "", group: "Lesson", keywords: ["pgbench", "hnsw.ef_search", "EXPLAIN ANALYZE", "pg_relation_size", "benchmark in SQL", "recall table"] },
+        { id: "public", title: "Public benchmarks and how to read them", emoji: "", group: "Lesson", keywords: ["ANN-Benchmarks", "Big-ANN-Benchmarks", "VectorDBBench", "BEIR", "MTEB", "Pareto front", "vendor benchmarks"] },
+        { id: "pareto", title: "Pick a setting: the Pareto front", emoji: "", group: "Lesson", keywords: ["Pareto front", "trade off", "target recall", "choose settings", "dominated"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
