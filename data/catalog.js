@@ -16879,6 +16879,27 @@ function rgVecModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-v2", title: "Smaller, measured, filtered", emoji: "2", step: 2, part: "vec", level: "Inside vector search", blurb: "Compress vectors, measure recall and speed, and combine vector search with filters.", topics: [
+      { id: "rg-quant", title: "Quantisation: smaller vectors, same answers", emoji: "2.1", page: "content/rag/rg-quant.html",
+        summary: "float16, int8, binary and PQ codes, re-ranking a shortlist, Matryoshka cuts, and halfvec and bit indexes in pgvector.",
+        keywords: ["quantization", "halfvec", "binary", "PQ", "Matryoshka"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why shrink vectors", emoji: "", group: "Lesson", keywords: ["quantisation", "quantization", "memory", "compression", "float16", "int8", "binary"] },
+        { id: "scalar", title: "Scalar quantisation: float16 and int8", emoji: "", group: "Lesson", keywords: ["scalar quantization", "int8", "float16", "halfvec", "min max", "range"] },
+        { id: "binary", title: "Binary quantisation and re-ranking", emoji: "", group: "Lesson", keywords: ["binary quantization", "Hamming distance", "re-ranking", "shortlist", "bit", "two step search"] },
+        { id: "pq", title: "Product quantisation", emoji: "", group: "Lesson", keywords: ["product quantization", "PQ", "codebook", "subvectors", "IVFPQ", "FAISS", "distance tables"] },
+        { id: "pgvector", title: "Quantisation in pgvector", emoji: "", group: "Lesson", keywords: ["halfvec", "bit", "binary_quantize", "bit_hamming_ops", "expression index", "subvector", "re-rank"] },
+        { id: "matryoshka", title: "Shorter vectors: Matryoshka embeddings", emoji: "", group: "Lesson", keywords: ["Matryoshka", "dimensions", "text-embedding-3", "truncation", "shorter embeddings", "normalise"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

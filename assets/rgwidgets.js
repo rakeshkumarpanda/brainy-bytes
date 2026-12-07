@@ -564,3 +564,64 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Inside vector search 2.1  Quantisation: store each number in fewer bits and see what is lost
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const f16 = x => { if (!x) return 0; const e = Math.floor(Math.log2(Math.abs(x))), s = 2 ** (e - 10); return Math.round(x / s) * s; };
+  const KIND = {
+    float32: { bits: 32, name: 'float32 (vector)' },
+    half: { bits: 16, name: 'float16 (halfvec)' },
+    int8: { bits: 8, name: 'int8 scalar' },
+    bin: { bits: 1, name: 'binary (bit)' }
+  };
+  trace('rgquant', {
+    title: 'Quantisation: fewer bits per number',
+    sub: 'Type a short embedding. The trace stores it as float32, float16, int8 or a single bit per number, rebuilds the numbers from what was stored, and shows how far they moved and how much memory one million such vectors of 1,024 numbers would need.',
+    W: 660, H: 420,
+    params: [{ k: 'v', label: 'Embedding (8 numbers between -1 and 1)', type: 'text', v: '0.42 -0.13 0.88 -0.61 0.05 -0.97 0.33 0.71' },
+      { k: 'kind', label: 'Store each number as', type: 'select', v: 'int8', opts: [['float32', 'float32, 4 bytes'], ['half', 'float16 halfvec, 2 bytes'], ['int8', 'int8, 1 byte'], ['bin', 'binary, 1 bit']] }],
+    tips: [{ t: 'int8: four times smaller, tiny error.', play: true }, { t: 'Binary keeps only the sign of each number.', set: { kind: 'bin' }, play: true }, { t: 'float16 halves memory with almost no change.', set: { kind: 'half' }, play: true }],
+    frames(p) {
+      const v = MLZ.nums(p.v);
+      if (v.length !== 8 || v.some(x => x < -1 || x > 1)) throw new Error('Type exactly 8 numbers between -1 and 1.');
+      const k = KIND[p.kind];
+      let stored, back, how;
+      if (p.kind === 'float32') { stored = v.map(x => MLZ.f2(Math.fround(x), 3)); back = v.map(x => Math.fround(x)); how = 'float32 keeps every number almost exactly. This is the plain vector type.'; }
+      else if (p.kind === 'half') { stored = v.map(x => MLZ.f2(f16(x), 4)); back = v.map(f16); how = 'float16 keeps about 3 significant digits. pgvector calls this halfvec.'; }
+      else if (p.kind === 'int8') {
+        const sc = Math.max(...v.map(Math.abs)) / 127 || 1;
+        stored = v.map(x => String(Math.round(x / sc))); back = v.map(x => Math.round(x / sc) * sc);
+        how = `int8: divide every number by the scale ${MLZ.f2(sc, 4)} (the largest size / 127) and round to a whole number from -127 to 127.`;
+      } else { stored = v.map(x => x > 0 ? '1' : '0'); back = v.map(x => x > 0 ? 1 : -1); how = 'Binary keeps one bit: 1 if the number is above zero, 0 otherwise. This is what pgvector binary_quantize does.'; }
+      const err = p.kind === 'bin' ? 1 - RGZ.cos(v, back) : Math.max(...v.map((x, i) => Math.abs(x - back[i])));
+      const mb = 1e6 * 1024 * k.bits / 8 / 2 ** 30;
+      const fr = [{ v, ph: 0, say: `Your vector has 8 numbers. As float32 each number takes 32 bits, so ${8 * 4} bytes in all.` }];
+      fr.push({ v, ph: 1, stored, say: how });
+      fr.push({ v, ph: 2, stored, back, say: p.kind === 'bin' ? `Rebuilt from signs only (+1 or -1). The direction is roughly kept: cosine distance from the original is ${MLZ.f2(err, 3)}.` : `Rebuilt numbers. The biggest change is ${MLZ.f2(err, 5)}.` });
+      fr.push({ v, ph: 3, stored, back, end: true, mb, say: `Memory for 1,000,000 vectors of 1,024 numbers as ${k.name}: about <b>${MLZ.f2(mb, mb < 1 ? 2 : 1)} GiB</b>, ${32 / k.bits} times smaller than float32. ${p.kind === 'bin' ? 'Use it to find candidates fast, then re-rank them with the full vectors.' : ''}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, k = KIND[z.p.kind];
+      const x0 = 30, w = 72, y0 = 40, mid = 150;
+      D.text(g, 'Original (bars) and rebuilt (outlined boxes)', x0, 24, { s: 12.5, b: true, c: c.ink });
+      D.line(g, x0 - 6, mid, x0 + 8 * w, mid, c.line, 1);
+      f.v.forEach((x, i) => {
+        const bx = x0 + i * w + 10, bh = x * 90;
+        MLZ.rr(g, bx, bh > 0 ? mid - bh : mid, 24, Math.abs(bh) || 1, 3, { fill: CYP.tint(z, 'blue', 0.55) });
+        if (f.back) { const rh = Math.max(-1, Math.min(1, f.back[i])) * 90; MLZ.rr(g, bx + 26, rh > 0 ? mid - rh : mid, 24, Math.abs(rh) || 1, 3, { fill: 'transparent', stroke: c.cv, w: 2 }); }
+        D.text(g, MLZ.f2(x, 2), bx + 25, 262, { a: 'center', s: 11, c: c.ink2 });
+        if (f.stored) MLZ.box(z, bx - 6, 272, 62, 24, f.stored[i], { fill: CYP.tint(z, 'green', 0.18), s: 11.5, b: true, mono: true });
+      });
+      D.text(g, 'stored as ' + k.name, x0, 312, { s: 11.5, c: c.ink2 });
+      if (f.ph >= 1) {
+        const bits = 8 * k.bits;
+        MLZ.box(z, 420, 300, 220, 30, `this vector: ${bits} bits = ${bits / 8} bytes`, { fill: c.surf, s: 12, b: true });
+      }
+      if (f.end) CYP.banner(z, z.H - 42, `1M vectors of 1,024 numbers: ${MLZ.f2(f.mb, f.mb < 1 ? 2 : 1)} GiB as ${k.name}`, k.bits <= 8);
+    }
+  });
+})();
