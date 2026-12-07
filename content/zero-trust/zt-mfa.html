@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFA and one time codes: factors, TOTP, push fatigue and assurance levels · Zero Trust and Cloud Identity</title>
+<meta name="description" content="MFA, multi factor authentication, 2FA, factors, SMS, SIM swap, TOTP, HOTP, RFC 6238, RFC 4226, authenticator app, push notification, MFA fatigue, number matching, Uber 2022, phishing resistant MFA, AAL1, AAL2, AAL3">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=authn">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=authn" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Authentication and passkeys</span><span>›</span><span>Step 1: Passwords and codes</span><span>›</span><span>MFA and TOTP</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Authentication and passkeys</div>
+    <h1>MFA and one time codes: factors, TOTP, push fatigue and assurance levels</h1>
+    <p class="lead">The three factor kinds, every MFA method from SMS to security keys, how a TOTP code is made (with the RFC 6238 test values), push fatigue and number matching, and the NIST AAL1, AAL2 and AAL3 levels.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-mfa" data-topic="cheatsheet" data-h="zt-mfa">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Something you know, have or are</span></a></li><li><a href="#kinds" data-l="kinds"><span class="n">2</span><span class="t">The MFA methods, from weakest to strongest</span></a></li><li><a href="#totp" data-l="totp"><span class="n">3</span><span class="t">How a six digit code works</span></a></li><li><a href="#fatigue" data-l="fatigue"><span class="n">4</span><span class="t">Push fatigue and number matching</span></a></li><li><a href="#aal" data-l="aal"><span class="n">5</span><span class="t">Assurance levels: AAL1, AAL2 and AAL3</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Something you know, have or are</h2>
+<div class="vt-talk" hidden>Multi factor authentication, or MFA, means proving who you are with at least two different kinds of proof. There are three kinds, called factors. Something you know, such as a password or a PIN. Something you have, such as your phone or a small security key. Something you are, such as your fingerprint or face. The kinds must be different. A password and a PIN are both things you know, so together they are still single factor. A bank card and its PIN at a cash machine is the everyday example: the card is something you have and the PIN is something you know.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>MFA asks for proof from at least two different factor kinds: know, have, are.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>A stolen password alone stops being enough. Microsoft has reported that MFA blocks well over 99 percent of automated account attacks.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>After the password, the user also shows a phone code, a push approval, a security key or a passkey, often unlocked with a fingerprint or face.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the cash machine</div><p>To take money out you need your card (have) and your PIN (know). If someone sees your PIN, they still need the card. If someone steals the card, they still need the PIN. Two kinds of proof protect you much better than one.</p></div>
+<div class="cv-code" data-k="factors"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-mfa/factors.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 factors.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="kinds" data-l="kinds" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The MFA methods, from weakest to strongest</h2>
+<div class="vt-talk" hidden>Not all second factors are equal. SMS codes are better than nothing, but a criminal can sometimes move your phone number to their own SIM card, which is called SIM swapping, and anyone on a fake login page can ask you for the code. App codes, from apps like Google Authenticator or Microsoft Authenticator, are safer from SIM swaps but can still be typed into a fake page. Push approvals are easy but can be abused by sending many prompts until a tired person taps Approve. Phishing resistant methods, such as passkeys and security keys, are bound to the real website, so a fake site gets nothing useful. NIST says services at AAL2 must offer at least one phishing resistant option, and AAL3 requires one.</div>
+<div class="cvz" data-viz="ztmfa"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>Factor kind</th><th>Main weakness</th><th>Phishing resistant?</th></tr></thead><tbody><tr><td>SMS or voice code</td><td>Have (phone number)</td><td>SIM swap, interception, fake pages</td><td>No</td></tr><tr><td>Email code or link</td><td>Have (mailbox)</td><td>Mailbox takeover, fake pages</td><td>No</td></tr><tr><td>Authenticator app code (TOTP)</td><td>Have (app secret)</td><td>Can be typed into a fake page</td><td>No</td></tr><tr><td>Push approval</td><td>Have (phone)</td><td>Prompt bombing, fake pages</td><td>No, better with number matching</td></tr><tr><td>Passkey (synced or device bound)</td><td>Have plus are or know</td><td>Account recovery paths</td><td>Yes</td></tr><tr><td>Security key (FIDO2) or smart card (PIV)</td><td>Have plus know</td><td>Losing the key</td><td>Yes</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="totp" data-l="totp" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>How a six digit code works</h2>
+<div class="vt-talk" hidden>An authenticator app and the server share a secret, set up once when you scan a QR code. Every 30 seconds, both sides take the current time, count how many 30 second steps have passed since 1 January 1970, and mix that number with the secret using HMAC. Then they cut the result down to a short number. Because both sides have the same secret and the same clock, they get the same code without talking to each other. This is TOTP, the time based one time password from RFC 6238, built on HOTP from RFC 4226. The program below reproduces the official test values from RFC 6238.</div>
+<div class="fx fx-key"><div class="fx-h"><span>TOTP</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">code = Truncate(HMAC(secret, floor(unix time / 30))) mod 10<sup>digits</sup></div><div class="fx-n">The time step is 30 seconds by default and the code is usually 6 digits. Truncate picks 4 bytes from the HMAC using its last 4 bits as the position.</div></div>
+<div class="zt-poly" data-k="totp"><div class="zt-ph"><b>TOTP from RFC 6238, checked against its test vectors</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import hmac, hashlib, struct
+
+def totp(secret, unix_time, digits=8, step=30):
+    counter = struct.pack(&quot;&gt;Q&quot;, unix_time // step)          # 8 byte big endian counter
+    mac = hmac.new(secret, counter, hashlib.sha1).digest()
+    offset = mac[-1] &amp; 0x0F                                  # dynamic truncation
+    number = int.from_bytes(mac[offset:offset + 4], &quot;big&quot;) &amp; 0x7FFFFFFF
+    return str(number % 10 ** digits).zfill(digits)
+
+secret = b&quot;12345678901234567890&quot;                            # the RFC 6238 test secret
+for t in [59, 1111111109, 1234567890, 2000000000]:
+    print(t, totp(secret, t))
+print(&quot;6 digit code at 59:&quot;, totp(secret, 59, digits=6))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">59 94287082
+1111111109 07081804
+1234567890 89005924
+2000000000 69279037
+6 digit code at 59: 287082</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-mfa/totp.py" download>Download totp.py</a><span>Run it with <code>python3 totp.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">async function totp(secret, unixTime, digits = 8, step = 30) {
+  const counter = new Uint8Array(8);
+  let c = Math.floor(unixTime / step);
+  for (let i = 7; i &gt;= 0; i--) { counter[i] = c % 256; c = Math.floor(c / 256); }
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, new TextEncoder().encode(secret), { name: &quot;HMAC&quot;, hash: &quot;SHA-1&quot; }, false, [&quot;sign&quot;]);
+  const mac = new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, counter));
+  const offset = mac[mac.length - 1] &amp; 0x0f;
+  const number = ((mac[offset] &amp; 0x7f) * 2 ** 24) + (mac[offset + 1] &lt;&lt; 16) + (mac[offset + 2] &lt;&lt; 8) + mac[offset + 3];
+  return String(number % 10 ** digits).padStart(digits, &quot;0&quot;);
+}
+
+async function main() {
+  const secret = &quot;12345678901234567890&quot;;
+  for (const t of [59, 1111111109, 1234567890, 2000000000]) console.log(t, await totp(secret, t));
+  console.log(&quot;6 digit code at 59:&quot;, await totp(secret, 59, 6));
+}
+main();</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">59 94287082
+1111111109 07081804
+1234567890 89005924
+2000000000 69279037
+6 digit code at 59: 287082</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-mfa/totp.js" download>Download totp.js</a><span>Run it with <code>node totp.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">async function totp(secret: string, unixTime: number, digits = 8, step = 30): Promise&lt;string&gt; {
+  const counter = new Uint8Array(8);
+  let c = Math.floor(unixTime / step);
+  for (let i = 7; i &gt;= 0; i--) { counter[i] = c % 256; c = Math.floor(c / 256); }
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, new TextEncoder().encode(secret), { name: &quot;HMAC&quot;, hash: &quot;SHA-1&quot; }, false, [&quot;sign&quot;]);
+  const mac = new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, counter));
+  const offset = mac[mac.length - 1] &amp; 0x0f;
+  const number = ((mac[offset] &amp; 0x7f) * 2 ** 24) + (mac[offset + 1] &lt;&lt; 16) + (mac[offset + 2] &lt;&lt; 8) + mac[offset + 3];
+  return String(number % 10 ** digits).padStart(digits, &quot;0&quot;);
+}
+
+async function main(): Promise&lt;void&gt; {
+  const secret = &quot;12345678901234567890&quot;;
+  for (const t of [59, 1111111109, 1234567890, 2000000000]) console.log(t, await totp(secret, t));
+  console.log(&quot;6 digit code at 59:&quot;, await totp(secret, 59, 6));
+}
+main();</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">59 94287082
+1111111109 07081804
+1234567890 89005924
+2000000000 69279037
+6 digit code at 59: 287082</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-mfa/totp.ts" download>Download totp.ts</a><span>Run it with <code>node --experimental-strip-types totp.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div><ol class="pl-notes"><li><b>Line 2</b> RFC 6238 Appendix B lists 94287082, 07081804, 89005924 and 69279037 for these four times with SHA-1 and 8 digits. The output matches them exactly.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>A TOTP code is valid for about 30 seconds, and servers usually also accept one step before and after to allow for clock drift. A code typed into a fake page can be used by the attacker inside that window.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fatigue" data-l="fatigue" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Push fatigue and number matching</h2>
+<div class="vt-talk" hidden>Push approvals are popular because you just tap Approve. Attackers who already have a password learned to abuse this. They trigger prompt after prompt, sometimes late at night, sometimes while pretending to be the help desk on a chat app, until the person taps Approve to make it stop. This is called MFA fatigue or prompt bombing. The fix is number matching: the login page shows a number and you must type it into the app, so you cannot approve a login you are not looking at. Microsoft made number matching mandatory for Authenticator push from 8 May 2023. Apps should also show where the login comes from and limit how many prompts can be sent.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Uber</b><span>September 2022</span></div><div class="zt-case-b"><p>An attacker who had bought a contractor’s stolen password sent repeated push prompts to the contractor’s phone, then messaged them on WhatsApp pretending to be Uber IT and said the prompts would stop if they accepted one. The contractor accepted, and the attacker got into Uber’s internal systems.</p></div><div class="zt-case-l"><b>The identity lesson</b> Push without number matching can be worn down. Use number matching, limit prompts, alert on bursts of denied prompts, and move staff to phishing resistant MFA.</div></div>
+<div class="tw"><table class="cvt zt-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Many push prompts denied in a short time</td><td>IdP MFA logs</td><td>Treat as an attack: reset the password, contact the user by a known channel</td></tr><tr><td>MFA approved after several denials</td><td>IdP MFA logs</td><td>High risk: revoke sessions, investigate the device</td></tr><tr><td>A new MFA method added right after sign in</td><td>IdP audit log</td><td>Confirm with the user. Attackers add their own phone</td></tr><tr><td>MFA from a country the user never visits</td><td>Sign in logs</td><td>Step up or block, check impossible travel</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="aal" data-l="aal" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Assurance levels: AAL1, AAL2 and AAL3</h2>
+<div class="vt-talk" hidden>NIST groups sign in strength into three authenticator assurance levels. AAL1 allows a single factor, such as a password alone. AAL2 needs two factors and the service must offer at least one phishing resistant option. AAL3 needs a phishing resistant, hardware backed authenticator with a key that cannot be copied, such as a security key or a smart card, and it does not allow synced passkeys. The higher the level, the shorter the allowed session: at AAL3 a session must end after at most 12 hours and should end after about 15 minutes of inactivity.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Level</th><th>What it needs</th><th>Examples</th><th>Session limits (SP 800-63B-4)</th></tr></thead><tbody><tr><td>AAL1</td><td>One factor</td><td>Password alone</td><td>Reauthenticate at least every 30 days</td></tr><tr><td>AAL2</td><td>Two factors, phishing resistant option offered</td><td>Password plus app code, or a synced passkey</td><td>Should be at most 24 hours, inactivity about 1 hour</td></tr><tr><td>AAL3</td><td>Phishing resistant, non exportable hardware key</td><td>Security key with PIN, PIV smart card</td><td>At most 12 hours, inactivity about 15 minutes</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Phishing resistant MFA for admins first</td><td>Protects the accounts that can change everything</td><td>IdP conditional access</td></tr><tr><td>Number matching and prompt limits</td><td>Stops push fatigue</td><td>Authenticator settings</td></tr><tr><td>No SMS for high value accounts</td><td>Avoids SIM swap and interception</td><td>IdP method policy</td></tr><tr><td>Strong checks before adding a new method</td><td>Stops attackers registering their own phone</td><td>Security info registration policy</td></tr><tr><td>Alert on MFA anomalies</td><td>Finds attacks in progress</td><td>SIEM rules on IdP logs</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Authentication: passwords, MFA, passkeys and single sign on</b><span>A shorter overview of the same methods in the Cybersecurity subject.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-authn" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner turns on MFA for their own accounts and prefers an app or passkey over SMS. A student explains the factor kinds, TOTP and push fatigue. A professional rolls out MFA to a company with number matching and phishing resistant methods for admins. An expert designs assurance levels across a whole organisation and moves it to passwordless.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Two different kinds of proof. Turn on MFA everywhere.</p></div><div class="ld-p" data-ld="college" hidden><p>Know, have, are. SMS against app against push against passkey. How TOTP works.</p></div><div class="ld-p" data-ld="masters" hidden><p>MFA rollout, number matching, registration policy, AAL mapping, detection rules.</p></div><div class="ld-p" data-ld="research" hidden><p>Phishing resistant MFA at scale, AAL3 for privileged roles, passwordless programmes.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Turn on MFA.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Compute a TOTP code.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Roll out phishing resistant MFA.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>MFA</b>: two different kinds: know, have, are. Two passwords are still one kind.</li><li><b>Methods</b>: SMS, email, TOTP, push, passkeys, security keys. Only the last two are phishing resistant.</li><li><b>TOTP</b>: HMAC of the secret and floor(time / 30), truncated to 6 digits (RFC 6238).</li><li><b>Push fatigue</b>: Uber 2022. Fix with number matching (Microsoft from 8 May 2023) and prompt limits.</li><li><b>AAL1, AAL2, AAL3</b>: one factor, two factors with a phishing resistant option offered, non exportable phishing resistant hardware.</li></ol><p class="rc-next"><b>Next:</b> Authentication 2.1: WebAuthn, the standard behind passkeys.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: count factor kinds and compute a TOTP code.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-mfa/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-mfa/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-passwords.html" data-topic="zt-passwords"><small>Previous topic</small><b>Passwords</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-mfa", "topic": "zt-mfa", "subject": "zero-trust", "title": "MFA and one time codes: factors, TOTP, push fatigue and assurance levels", "codes": {"factors": {"src": "# Count factor TYPES, not factors: two passwords are still one type\nKIND = {\"password\": \"know\", \"PIN\": \"know\", \"security question\": \"know\",\n        \"phone app code\": \"have\", \"security key\": \"have\", \"SMS code\": \"have\",\n        \"fingerprint\": \"are\", \"face\": \"are\"}\n\ndef is_mfa(used):\n    kinds = {KIND[f] for f in used}\n    return len(kinds) >= 2, sorted(kinds)\n\nfor used in [[\"password\"], [\"password\", \"PIN\"], [\"password\", \"phone app code\"], [\"security key\", \"fingerprint\"]]:\n    ok, kinds = is_mfa(used)\n    print(f\"{' + '.join(used):28} kinds={kinds} -> {'MFA' if ok else 'not MFA'}\")", "stdin": "", "out": "password                     kinds=['know'] -> not MFA\npassword + PIN               kinds=['know'] -> not MFA\npassword + phone app code    kinds=['have', 'know'] -> MFA\nsecurity key + fingerprint   kinds=['are', 'have'] -> MFA"}}, "quiz": [{"lv": "e", "q": "Which pair is real MFA?", "o": ["Password and PIN", "Password and a code from a phone app", "Two passwords", "Username and password"], "a": 1, "hint": "Different kinds.", "why": "Know plus have."}, {"lv": "e", "q": "A fingerprint is something you", "o": ["Know", "Have", "Are", "Want"], "a": 2, "hint": "Your body.", "why": "Biometrics are the are factor."}, {"lv": "e", "q": "A TOTP code usually changes every", "o": ["5 seconds", "30 seconds", "1 hour", "1 day"], "a": 1, "hint": "Time step.", "why": "RFC 6238 default step is 30 seconds."}, {"lv": "m", "q": "SIM swapping attacks which method?", "o": ["Security keys", "SMS codes", "Passkeys", "Smart cards"], "a": 1, "hint": "Phone number.", "why": "The code goes to the attacker’s SIM."}, {"lv": "m", "q": "Number matching stops", "o": ["SIM swaps", "Approving a push you are not looking at", "Password reuse", "Clock drift"], "a": 1, "hint": "Prompt bombing.", "why": "You must type the number shown on the real login page."}, {"lv": "m", "q": "Which methods are phishing resistant?", "o": ["SMS and email", "Passkeys and FIDO2 security keys", "TOTP and push", "Security questions"], "a": 1, "hint": "Bound to the real site.", "why": "A fake site gets nothing useful."}, {"lv": "m", "q": "TOTP needs the phone and server to share", "o": ["A password", "A secret and a roughly matching clock", "An internet link at login", "A certificate"], "a": 1, "hint": "Secret plus time.", "why": "No network is needed on the phone."}, {"lv": "h", "q": "AAL3 in SP 800-63B-4 needs", "o": ["Any two factors", "A phishing resistant authenticator with a non exportable key", "SMS", "A long password"], "a": 1, "hint": "Hardware bound.", "why": "Synced passkeys are not allowed at AAL3."}, {"lv": "h", "q": "Why alert when a new MFA method is added right after a sign in?", "o": ["It is slow", "Attackers who get in often add their own phone to keep access", "It costs money", "It breaks TOTP"], "a": 1, "hint": "Persistence.", "why": "Confirm through a known channel."}, {"lv": "h", "q": "In the Uber 2022 breach, what tipped the contractor into approving?", "o": ["A virus", "Repeated prompts plus a WhatsApp message pretending to be IT", "A weak password rule", "A broken app"], "a": 1, "hint": "Fatigue plus social engineering.", "why": "Number matching and phishing resistant MFA help."}, {"lv": "x", "q": "Interview: your company uses SMS codes for everyone. Plan the next 12 months.", "o": ["Keep SMS", "Move admins and high risk roles to security keys or device bound passkeys first, offer passkeys to all staff, move remaining users to app push with number matching, remove SMS where possible, protect method registration, add MFA anomaly alerts, and track coverage monthly", "Turn off MFA", "Use email codes"], "a": 1, "hint": "Phased by risk.", "why": "Admins first is the common winning order."}], "calc": [{"lv": "e", "q": "How many kinds of factor are there?", "ans": "3", "hint": "Know, have, are.", "steps": ["Know.", "Have and are.", "<span class=\"eq\">3 kinds<\/span>"]}, {"lv": "e", "q": "A 6 digit code has how many possible values?", "ans": "1000000", "hint": "10 to the power 6.", "steps": ["10 choices per digit.", "6 digits.", "<span class=\"eq\">1,000,000 values<\/span>"]}, {"lv": "m", "q": "Unix time is 1,111,111,109. What is the TOTP counter with a 30 second step?", "ans": "37037036", "hint": "Divide and drop the remainder.", "steps": ["1,111,111,109 / 30 = 37,037,036.97.", "Floor it.", "<span class=\"eq\">37,037,036<\/span>"]}, {"lv": "m", "q": "A server accepts the current code plus one step before and after. How many codes are valid at once?", "ans": "3", "hint": "Count the windows.", "steps": ["One before.", "Now and one after.", "<span class=\"eq\">3 codes<\/span>"]}, {"lv": "h", "q": "An attacker guesses 6 digit codes and gets 5 tries before lockout. What is the chance of success, as a percent with 4 decimals, if 3 codes are valid?", "ans": "0.0015", "hint": "Valid codes times tries over all codes.", "steps": ["3 valid &times; 5 tries = 15.", "15 / 1,000,000 = 0.000015.", "<span class=\"eq\">0.0015 percent<\/span>"], "tol": 1e-05}, {"lv": "h", "q": "At AAL3 a session may last at most 12 hours. How many times must a user sign in during a 36 hour on call shift (count the first)?", "ans": "3", "hint": "Shift over limit.", "steps": ["36 / 12 = 3 sessions.", "Each starts with a sign in.", "<span class=\"eq\">3 sign ins<\/span>"]}], "assign": [{"id": "mfa", "lv": "e", "title": "Is it MFA?", "task": "<p>Write <code>is_mfa(kinds)<\/code>. kinds is a list of words like \"know\", \"have\", \"are\". Return True if there are at least two different kinds.<\/p>", "starter": "def is_mfa(kinds):\n    # your code here\n    pass\n", "tests": [{"call": "is_mfa([\"know\", \"have\"])", "want": true}, {"call": "is_mfa([\"know\", \"know\"])", "want": false}, {"call": "is_mfa([])", "want": false}, {"call": "is_mfa([\"are\", \"have\", \"have\"])", "want": true}], "solution": "def is_mfa(kinds):\n    return len(set(kinds)) >= 2\n", "hint": "Use a set to remove repeats.", "why": "<p>Counting kinds, not items, is the whole rule.<\/p>"}, {"id": "totp", "lv": "h", "title": "Compute a TOTP code", "task": "<p>Write <code>totp(secret, t, digits)<\/code> with secret as bytes, using HMAC-SHA1, a 30 second step, an 8 byte big endian counter and dynamic truncation, as in the lesson. Return the code as a string padded with zeros.<\/p>", "starter": "import hmac, hashlib, struct\n\ndef totp(secret, t, digits):\n    # your code here\n    pass\n", "tests": [{"call": "totp(b\"12345678901234567890\", 59, 8)", "want": "94287082"}, {"call": "totp(b\"12345678901234567890\", 1111111109, 8)", "want": "07081804"}, {"call": "totp(b\"12345678901234567890\", 59, 6)", "want": "287082"}], "solution": "import hmac, hashlib, struct\n\ndef totp(secret, t, digits):\n    mac = hmac.new(secret, struct.pack(\">Q\", t // 30), hashlib.sha1).digest()\n    o = mac[-1] & 0x0F\n    n = int.from_bytes(mac[o:o + 4], \"big\") & 0x7FFFFFFF\n    return str(n % 10 ** digits).zfill(digits)\n", "hint": "Counter, HMAC, offset from the last byte, 31 bits, modulo.", "why": "<p>Your code now matches RFC 6238 Appendix B.<\/p>"}], "must": [["MFA", "At least two different kinds: something you know, have, are. Two passwords are one kind."], ["Methods by strength", "SMS and email (SIM swap, fake pages), TOTP app, push (fatigue), then phishing resistant passkeys and FIDO2 or PIV keys."], ["TOTP", "RFC 6238 on HOTP (RFC 4226): HMAC-SHA1(secret, floor(time / 30)), dynamic truncation, 6 digits. Test value: 94287082 at time 59."], ["Push fatigue", "Uber Sept 2022: repeated prompts plus fake IT message. Number matching (Microsoft mandatory from 8 May 2023), prompt limits, alerts on denied bursts."], ["AAL levels", "AAL1 one factor. AAL2 two factors and a phishing resistant option must be offered. AAL3 phishing resistant non exportable hardware, sessions at most 12 hours."]], "summary": "<p>Two different kinds of proof. Prefer phishing resistant methods, and never let one tired tap open the door.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"factors": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.KIND": "{'password': 'know', 'PIN': 'know', 'security question': 'know', 'phone app code': 'hav..."}}, {"l": 10, "ev": "line", "d": {"G.is_mfa": "<function is_mfa>"}}, {"l": 11, "ev": "line", "d": {"G.used": "['password']"}}, {"l": 6, "ev": "call", "s": ["module", "is_mfa()"], "d": {"L.used": "['password']"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.f": "'password'"}}, {"l": 8, "ev": "line", "d": {"L.kinds": "{'know'}", "L.f": null}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.ok": "False", "G.kinds": "['know']", "L.used": null, "L.kinds": null}}, {"l": 10, "ev": "line", "o": "password                     kinds=['know'] -> not MFA\n"}, {"l": 11, "ev": "line", "d": {"G.used": "['password', 'PIN']"}}, {"l": 6, "ev": "call", "s": ["module", "is_mfa()"], "d": {"L.used": "['password', 'PIN']"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.f": "'password'"}}, {"l": 7, "ev": "line", "d": {"L.f": "'PIN'"}}, {"l": 8, "ev": "line", "d": {"L.kinds": "{'know'}", "L.f": null}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"L.used": null, "L.kinds": null}}, {"l": 10, "ev": "line", "o": "password + PIN               kinds=['know'] -> not MFA\n"}, {"l": 11, "ev": "line", "d": {"G.used": "['password', 'phone app code']"}}, {"l": 6, "ev": "call", "s": ["module", "is_mfa()"], "d": {"L.used": "['password', 'phone app code']"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.f": "'password'"}}, {"l": 7, "ev": "line", "d": {"L.f": "'phone app code'"}}, {"l": 8, "ev": "line", "d": {"L.kinds": "{'have', 'know'}", "L.f": null}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.ok": "True", "G.kinds": "['have', 'know']", "L.used": null, "L.kinds": null}}, {"l": 10, "ev": "line", "o": "password + phone app code    kinds=['have', 'know'] -> MFA\n"}, {"l": 11, "ev": "line", "d": {"G.used": "['security key', 'fingerprint']"}}, {"l": 6, "ev": "call", "s": ["module", "is_mfa()"], "d": {"L.used": "['security key', 'fingerprint']"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.f": "'security key'"}}, {"l": 7, "ev": "line", "d": {"L.f": "'fingerprint'"}}, {"l": 8, "ev": "line", "d": {"L.kinds": "{'have', 'are'}", "L.f": null}}, {"l": 8, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.kinds": "['are', 'have']", "L.used": null, "L.kinds": null}}, {"l": 10, "ev": "line", "o": "security key + fingerprint   kinds=['are', 'have'] -> MFA\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

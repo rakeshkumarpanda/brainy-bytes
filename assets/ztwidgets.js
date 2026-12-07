@@ -352,3 +352,114 @@ const ZTH = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Authentication 1.1  Checking a password against leaks with k-anonymity
+   ===================================================================================================== */
+const ZTSHA1 = s => {
+  const m = Array.from(new TextEncoder().encode(s)), ml = m.length * 8;
+  m.push(0x80); while (m.length % 64 !== 56) m.push(0);
+  for (let i = 7; i >= 0; i--) m.push(Math.floor(ml / 2 ** (8 * i)) & 255);
+  let h = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+  const rl = (x, n) => (x << n) | (x >>> (32 - n));
+  for (let o = 0; o < m.length; o += 64) {
+    const w = [];
+    for (let i = 0; i < 16; i++) w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
+    for (let i = 16; i < 80; i++) w[i] = rl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+    let [a, b, c, d, e] = h;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (b & c) | (~b & d) : i < 40 ? b ^ c ^ d : i < 60 ? (b & c) | (b & d) | (c & d) : b ^ c ^ d;
+      const k = i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+      const t = (rl(a, 5) + f + e + k + w[i]) | 0;
+      e = d; d = c; c = rl(b, 30); b = a; a = t;
+    }
+    h = h.map((v, i) => (v + [a, b, c, d, e][i]) | 0);
+  }
+  return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('').toUpperCase();
+};
+(() => {
+  const { trace, D } = MLZ;
+  const { actor, msg } = ZTZ;
+  const { banner } = CYP;
+  /* a few famous leaked passwords with their real counts from the range API are not stored here. The counts are
+     made up so the page never claims a live number. */
+  const LEAKED = { 'password123': 251682, 'qwerty': 140000, 'iloveyou': 90000, 'sunflower': 4000 };
+  trace('ztpwned', {
+    title: 'Is this password in a leak? Ask without telling',
+    sub: 'Type a password. The site hashes it with SHA-1 and sends only the first 5 characters. The leak service answers with every hash that starts the same way, and the site checks the rest itself.',
+    W: 640, H: 320,
+    params: [{ k: 'pw', label: 'Password to check (this page only, nothing is sent)', type: 'text', v: 'password123' }],
+    tips: [
+      { t: 'Play it as it is. A very common password is found in the list.', play: true },
+      { t: 'Type a long passphrase of your own invention. The prefix is sent, but no match comes back.', set: { pw: 'purple otter juggles seven lemons' }, play: true }
+    ],
+    frames(p) {
+      const h = ZTSHA1(p.pw), pre = h.slice(0, 5), suf = h.slice(5);
+      const hit = LEAKED[p.pw];
+      return [
+        { n: 1, h, pre, suf, say: `The site turns the password into a SHA-1 hash of 40 characters: <b>${h}</b>. Nothing has left the site yet.` },
+        { n: 2, h, pre, suf, say: `It sends only the first 5 characters, <b>${pre}</b>. About a million different prefixes exist, and each one is shared by hundreds of leaked hashes, so the service cannot tell which password it was.` },
+        { n: 3, h, pre, suf, say: `The service answers with a list of hash endings that start with ${pre}, each with how often it was seen in leaks.` },
+        { n: 4, h, pre, suf, hit, say: hit ? `The site finds <b>${suf.slice(0, 10)}…</b> in the list, seen <b>${hit.toLocaleString('en')}</b> times in this made up example. It refuses the password and asks for another.` : 'The ending is not in the list. This password has not been seen in known leaks, so the site accepts it if it also meets the length rule.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 70, 80, 'The website', 'app', true);
+      actor(z, 570, 80, 'Leak service', 'server', f.n >= 2);
+      MLZ.box(z, 20, 150, 600, 28, f.h.slice(0, 5) + ' | ' + f.h.slice(5), { mono: true, s: 13, fill: c.bg });
+      if (f.n >= 2) msg(z, 100, 540, 70, 'sends only: ' + f.pre, c.accent);
+      if (f.n >= 3) {
+        msg(z, 540, 100, 104, 'hundreds of endings that start with ' + f.pre, c.ink2, true);
+        const rows = ['0018A45C4D1DEF81644B…:1', (f.hit ? f.suf.slice(0, 20) + '…:' + f.hit : '00D4F6E8FA6EECAD2A3A…:2'), '011053FD0102E94D6AE2…:5'];
+        rows.forEach((r, i) => MLZ.box(z, 20 + i * 202, 190, 196, 26, r, { mono: true, s: 10.5, fill: f.n >= 4 && f.hit && i === 1 ? CYP.tint(z, 'red') : c.surf }));
+      }
+      if (f.n >= 4) banner(z, 240, f.hit ? 'Found in leaks: choose another password' : 'Not found in known leaks', !f.hit);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Authentication 1.2  Which second factor survives which attack?
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { gate } = ZTZ;
+  const { banner, face } = CYP;
+  const M = {
+    sms: ['SMS code', { phish: ['bad', 'The fake page asks for the SMS code and passes it to the real site within seconds.'], sim: ['bad', 'The criminal moves the phone number to their own SIM and receives the code.'], bomb: ['ok', 'There is nothing to tap, so prompt bombing does not apply.'], steal: ['ok', 'A stolen password alone is not enough, the code is still needed.'] }],
+    totp: ['App code (TOTP)', { phish: ['bad', 'The fake page asks for the 6 digit code. It is valid for about 30 seconds, long enough to replay.'], sim: ['ok', 'The secret lives in the app, not in the phone number, so a SIM swap does not help.'], bomb: ['ok', 'There is nothing to tap.'], steal: ['ok', 'The password alone is not enough.'] }],
+    push: ['Push approve', { phish: ['bad', 'The fake page signs in for real and the person approves the prompt, thinking it is theirs.'], sim: ['ok', 'Push goes to the registered app, not the phone number.'], bomb: ['bad', 'Prompt after prompt arrives until a tired person taps Approve.'], steal: ['ok', 'The password alone is not enough.'] }],
+    match: ['Push with number matching', { phish: ['ask', 'A careful person sees a number they did not ask for, but a convincing fake page can still show it.'], sim: ['ok', 'Not tied to the phone number.'], bomb: ['ok', 'Approving needs the number from the real screen, so random prompts cannot be approved.'], steal: ['ok', 'The password alone is not enough.'] }],
+    passkey: ['Passkey or security key', { phish: ['ok', 'The browser only uses the key for the real domain. On a fake domain there is nothing to sign.'], sim: ['ok', 'Not tied to the phone number.'], bomb: ['ok', 'There is no prompt to approve from far away.'], steal: ['ok', 'There may be no password at all, and the key never leaves the device.'] }]
+  };
+  const ATT = [['steal', 'Stolen password'], ['sim', 'SIM swap'], ['bomb', 'Prompt bombing'], ['phish', 'Fake login page']];
+  trace('ztmfa', {
+    title: 'Which second factor survives which attack?',
+    sub: 'Pick a second factor. The attacker already has the password and tries four tricks, one per Step.',
+    W: 640, H: 300,
+    params: [{ k: 'm', label: 'Second factor', type: 'select', v: 'sms', opts: Object.entries(M).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'Play SMS codes. Two of the four tricks get through.', play: true },
+      { t: 'Try push without number matching, then with it.', set: { m: 'push' }, play: true },
+      { t: 'Try a passkey. Every trick fails, because the key is bound to the real website.', set: { m: 'passkey' }, play: true }
+    ],
+    frames(p) {
+      const m = M[p.m] || M.sms;
+      const st = {};
+      const fr = [{ st: { ...st }, say: `The attacker already knows the password. The account uses <b>${m[0]}</b> as the second factor.` }];
+      ATT.forEach(([k, name]) => { st[k] = m[1][k][0]; fr.push({ st: { ...st }, say: `<b>${name}.</b> ${m[1][k][1]}` }); });
+      const bad = Object.values(st).filter(v => v === 'bad').length;
+      fr.push({ st: { ...st }, done: true, bad, say: bad ? `<b>${bad} of 4</b> tricks get through. Better than a password alone, but not phishing resistant.` : 'No trick gets through. This is what phishing resistant means.' });
+      return fr;
+    },
+    paint(z, f) {
+      const w = 140, gap = 14, x0 = 16;
+      ATT.forEach(([k, name], i) => {
+        const s = f.st[k];
+        gate(z, x0 + i * (w + gap), 50, w, 110, name, s === 'ok' ? 'Blocked' : s === 'bad' ? 'Gets in' : s === 'ask' ? 'Depends on the person' : '', s);
+      });
+      if (f.done) { banner(z, 210, f.bad ? `${f.bad} of 4 attacks succeed` : 'All 4 attacks blocked', !f.bad); face(z, 600, 190, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
