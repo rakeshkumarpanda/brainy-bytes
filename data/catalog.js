@@ -98,7 +98,7 @@ window.CATALOG = {
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
           blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'agents', 'ai-security', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -687,6 +687,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'agents',
+      title: 'AI Agents and Agentic Workflows',
+      emoji: '🤖',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Build AI agents that plan, use tools and work together in six sections: the agent loop and when to use it, tool use and code sandboxes, the Model Context Protocol, agent design with context, memory and human approval, multi agent systems with the A2A protocol, and evaluating, tracing and running agents in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you see around you, and then goes all the way to the level of a professional agent engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Every Python program runs in your browser and can be stepped through line by line, and every TypeScript program was run with Node when the page was built and opens in the Code Playground with one press. The models inside the programs are small scripted stand ins, so nothing needs an API key. Code that calls a real model or a real SDK is shown with notes for every line and setup steps so you can run it on your own computer. Protocol facts are checked against the official MCP and A2A specifications up to December 2026. The Generative AI subject has a short agents section, and chapters here link to it instead of repeating it.',
+      tags: ['Agent loop', 'ReAct', 'Tool calling', 'Structured output', 'Code sandboxes', 'Computer use', 'MCP', 'Agent Skills', 'Context engineering', 'Memory', 'Human in the loop', 'Durable execution', 'Multi agent', 'A2A', 'LangGraph', 'Agent evals', 'pass^k', 'OpenTelemetry'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What an AI agent is, the agent loop and its harness, choosing between a workflow and an agent, how agents grew, and setting up your agent lab.',
+          intro: 'Start here. You see what turns a chatbot into an agent, step through the loop that every agent runs, learn when a simple workflow is the better choice, and set up Python, TypeScript and a local model on your own computer.' },
+        { id: 'tools', title: 'Tool use', blurb: 'Designing tools models use well, the tool loop with parallel calls, errors and retries, structured output, code execution in sandboxes, and computer and browser use.',
+          intro: 'Tools are the hands of an agent. You design tools with clear names and schemas, run the tool loop safely, get answers in a fixed shape, let agents write and run code in a sandbox, and see how agents use a screen and a browser.' },
+        { id: 'mcp', title: 'Model Context Protocol', blurb: 'MCP architecture, building MCP servers in Python and TypeScript, clients and transports, MCP authorization with OAuth, the stateless 2026-07-28 revision, and Agent Skills with AGENTS.md.',
+          intro: 'One standard plug for every tool. You learn how hosts, clients and servers talk, build your own servers, secure them with OAuth, follow the big 2026 changes to the protocol, and package know how as Agent Skills.' },
+        { id: 'design', title: 'Agent design', blurb: 'Context engineering, short and long term memory, planning and reasoning, workflow patterns in depth, human in the loop approval, and durable execution with checkpoints.',
+          intro: 'Make agents that work on long, real tasks. You manage what goes into the context window, give agents memory, make them plan and check their work, keep people in charge of risky steps, and let agents survive crashes and pauses.' },
+        { id: 'multi', title: 'Multi agent systems', blurb: 'When several agents beat one, orchestrators and supervisors, handoffs, the Agent2Agent (A2A) protocol, and the main agent frameworks compared.',
+          intro: 'Teams of agents. You learn when splitting work across agents helps and when it only adds cost, build orchestrator and handoff designs, let agents from different companies talk with A2A, and pick a framework.' },
+        { id: 'eval', title: 'Evaluation and production', blurb: 'Agent evals with tasks, trials and graders, LLM judges, public benchmarks, tracing with OpenTelemetry, agent security, cost and latency, careers and revision.',
+          intro: 'Prove it works and keep it working. You build eval suites, measure pass@k and pass^k, read benchmarks with care, trace every step, defend agents against injection and misuse, control cost, and revise everything for interviews.' }
+      ],
+      modules: agFoundModules().concat(agToolsModules(), agMcpModules(), agDesignModules(), agMultiModules(), agEvalModules(), sheetModule('agents'), iqModule('agents'))
     },
     {
       id: 'ai-security',
@@ -16676,3 +16701,64 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/agent-build/build.py */
+function agToolsModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/agent-build/build.py */
+function agMcpModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/agent-build/build.py */
+function agDesignModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/agent-build/build.py */
+function agMultiModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/agent-build/build.py */
+function agEvalModules() { return []; }
+
+/* ===== ag-found-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agFoundModules() {
+  return [
+    { id: "ag-f1", title: "What agents are", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What an agent is, the loop every agent runs, and when to use one.", topics: [
+      { id: "ag-intro", title: "What an AI agent is: from chatbot to coworker", emoji: "1.1", page: "content/agents/ag-intro.html",
+        summary: "What an agent is, its six parts, autonomy levels and the agents around you, in Python and TypeScript.",
+        keywords: ["AI agent", "agent parts", "autonomy levels", "harness", "agentic AI"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What an AI agent is", emoji: "", group: "Lesson", keywords: ["AI agent", "agentic AI", "goal", "loop", "tools", "Russell and Norvig", "chatbot vs agent"] },
+        { id: "parts", title: "The six parts of every agent", emoji: "", group: "Lesson", keywords: ["agent parts", "model", "tools", "environment", "harness", "memory", "goal"] },
+        { id: "autonomy", title: "Levels of autonomy", emoji: "", group: "Lesson", keywords: ["autonomy levels", "SAE J3016", "human in the loop", "workflow", "autonomous agent"] },
+        { id: "around", title: "Agents around you today", emoji: "", group: "Lesson", keywords: ["coding agent", "research agent", "support agent", "computer use", "Agentic AI Foundation", "goose", "AGENTS.md"] },
+        { id: "ts", title: "The same agent in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript agent", "union types", "Node", "Code Playground"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "learning path"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-loop", title: "The agent loop and its harness", emoji: "1.2", page: "content/agents/ag-loop.html",
+        summary: "The loop, the harness, content blocks, every stop reason, errors, retries and limits.",
+        keywords: ["agent loop", "harness", "stop_reason", "tool_result", "limits"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "loop", title: "The loop every agent runs", emoji: "", group: "Lesson", keywords: ["agent loop", "ReAct", "think act observe", "turn", "tool request"] },
+        { id: "harness", title: "The harness: the code around the model", emoji: "", group: "Lesson", keywords: ["harness", "scaffold", "message list", "limits", "approval", "logging"] },
+        { id: "blocks", title: "Messages and content blocks", emoji: "", group: "Lesson", keywords: ["content blocks", "tool_use", "tool_result", "tool_use_id", "is_error", "Messages API"] },
+        { id: "stop", title: "Stop reasons: what the harness does next", emoji: "", group: "Lesson", keywords: ["stop_reason", "end_turn", "tool_use", "max_tokens", "pause_turn", "refusal", "model_context_window_exceeded"] },
+        { id: "limits", title: "Errors, retries and limits", emoji: "", group: "Lesson", keywords: ["tool errors", "is_error", "retry", "exponential backoff", "step limit", "budget", "token growth"] },
+        { id: "ts", title: "The harness in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript harness", "discriminated union", "types"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-found-build ===== */

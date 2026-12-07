@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What an AI agent is: from chatbot to coworker · AI Agents and Agentic Workflows</title>
+<meta name="description" content="AI agent, agentic AI, goal, model, tools, environment, harness, memory, autonomy levels, SAE J3016, human approval, coding agent, research agent, support agent, computer use, Agentic AI Foundation, MCP, goose, AGENTS.md, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=found">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=found" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: What agents are</span><span>›</span><span>What an agent is</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Foundations</div>
+    <h1>What an AI agent is: from chatbot to coworker</h1>
+    <p class="lead">What makes an AI an agent, the six parts every agent has, levels of autonomy from chat to fully autonomous, the agents you meet today, and the same small agent in Python and TypeScript.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-intro" data-topic="cheatsheet" data-h="ag-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What an AI agent is</span></a></li><li><a href="#parts" data-l="parts"><span class="n">2</span><span class="t">The six parts of every agent</span></a></li><li><a href="#autonomy" data-l="autonomy"><span class="n">3</span><span class="t">Levels of autonomy</span></a></li><li><a href="#around" data-l="around"><span class="n">4</span><span class="t">Agents around you today</span></a></li><li><a href="#ts" data-l="ts"><span class="n">5</span><span class="t">The same agent in TypeScript</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>What an AI agent is</h2>
+<div class="vt-talk" hidden>Think of the difference between asking a friend a question and giving a friend a job. A question gets one answer. A job, like “find me the cheapest train to Mumbai and book it”, needs many small steps: look up trains, compare prices, check seats, book, and tell you. An AI agent is an AI that can take on a job like that. It is built around a large language model, the same kind of model behind chat assistants, but it runs in a loop and it has tools. Each time round the loop it decides what to do next, uses a tool, looks at what happened, and decides again. Anthropic describes agents as systems where the model directs its own process and its own tool use. The word agent is older than chatbots. In the classic AI textbook by Russell and Norvig, an agent is anything that senses its surroundings and acts on them, from a thermostat to a robot. Today’s AI agents follow that same idea, with a language model as the thinking part.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An AI agent is a language model that works towards a goal in a loop: it decides a step, uses a tool, looks at the result, and repeats until the goal is met or it must stop.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Many real jobs need several steps whose order is not known in advance, such as booking, researching, fixing code or answering a customer with their real account data. One reply cannot do that.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Give a model a goal, tools and rules. Plain code, called the harness, runs the loop: it sends the conversation to the model, runs the tools it asks for, and returns the results.</div></div></div>
+<div class="vs"><div class="vs-h">Chatbot, assistant with tools, and agent</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Chatbot</th><th>Assistant with a tool</th><th>Agent</th></tr></thead><tbody><tr><td>Input</td><td>One message</td><td>One request</td><td>A goal</td></tr><tr><td>Steps</td><td>One reply</td><td>One tool call, then a reply</td><td>Many, chosen as it goes</td></tr><tr><td>Who picks the next step</td><td>Nobody, it just answers</td><td>Mostly fixed</td><td>The model, at run time</td></tr><tr><td>Can change things in the world</td><td>No</td><td>A little</td><td>Yes, through its tools</td></tr><tr><td>Example</td><td>Explain photosynthesis</td><td>What is the weather in Delhi</td><td>Plan and book a weekend trip within 5,000 rupees</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> An agent is not a smarter chatbot. It is a chatbot given a loop, tools and a goal.</p></div>
+<div class="scene"><div class="scene-h">Real world scenario: a new office assistant on their first day</div><p>You tell a new assistant “arrange a team lunch for Friday”. Nobody gives them a script. They check the calendar, count who is free, ring two restaurants, compare menus and prices, ask you to approve the booking, then send the invite. Every step depends on what the step before found out. That is exactly the shape of an AI agent’s work.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="parts" data-l="parts" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The six parts of every agent</h2>
+<div class="vt-talk" hidden>Every agent, from a tiny script to a big coding agent, is made of the same six parts. The goal is what you want done. The model is the brain that decides the next step. The tools are the hands: functions that search, read, write or book. The environment is the world those tools touch, such as a website, a mailbox or a folder of code. The harness is plain code that runs the loop, checks every request, asks you before risky steps and stops at limits. Memory is what the agent keeps: the conversation so far, and notes it saves for later. Play the animation with your own goal and watch the tools and the world change with it. Then run the small Python agent below, which has all six parts in about thirty lines.</div>
+<div class="cvz" data-viz="agparts"></div>
+<div class="cv-code" data-k="parts"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-intro/parts.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 parts.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it is</th><th>In the train example</th></tr></thead><tbody><tr><td>Goal</td><td>What you want done, in plain words</td><td>Cheapest train Pune to Mumbai on Friday</td></tr><tr><td>Model</td><td>The language model that picks the next step</td><td>Decides to search, then to book the cheapest</td></tr><tr><td>Tools</td><td>Functions the model may ask to run</td><td>search_trains, book_ticket</td></tr><tr><td>Environment</td><td>The real system the tools act on</td><td>The booking website and its seats</td></tr><tr><td>Harness</td><td>Code that runs the loop, checks and limits</td><td>Five step limit and a yes before booking</td></tr><tr><td>Memory</td><td>What is kept between steps and sessions</td><td>The list of past steps and results</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>The model never runs a tool itself. It only writes a request such as “please call book_ticket with Intercity”. Your harness decides whether to run it. That is where safety lives.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="autonomy" data-l="autonomy" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Levels of autonomy</h2>
+<div class="vt-talk" hidden>Self driving cars are described with levels from zero to five, set out in the SAE J3016 standard. At level zero you do all the driving, at level two the car steers and brakes while you watch, and at level five no driver is needed at all. AI systems can be described the same way. At the bottom is a chatbot that only answers. Then an assistant that uses one tool when asked. Then a workflow, where your code fixes the steps. Then an agent that plans its own steps but asks you before risky ones. At the top, an agent that acts alone inside strict limits. Higher is not always better. Each level up gives the AI more decisions, which means more things that can go wrong, so you pick the lowest level that does the job well.</div>
+<div class="cv-code" data-k="levels"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-intro/levels.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 levels.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Level</th><th>What the AI does</th><th>What the human does</th><th>Everyday example</th></tr></thead><tbody><tr><td>0 Chat</td><td>Answers one message</td><td>Everything else</td><td>Asking for a recipe</td></tr><tr><td>1 Assistant</td><td>Calls one tool when asked</td><td>Decides every step</td><td>What is my bank balance</td></tr><tr><td>2 Workflow</td><td>Fills in fixed steps</td><td>Designs the steps in code</td><td>Every new invoice is read, checked and filed</td></tr><tr><td>3 Agent with approval</td><td>Plans and acts, pauses for a yes</td><td>Approves risky steps</td><td>A coding agent that asks before it pushes</td></tr><tr><td>4 Autonomous agent</td><td>Plans and acts alone</td><td>Sets limits and reviews logs</td><td>A nightly agent that triages new bug reports</td></tr></tbody></table></div>
+<div class="fx fx-key"><div class="fx-h"><span>Choose the lowest level that works</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">risk grows with the number of decisions the AI makes alone</div><div class="fx-n">More autonomy means more steps where an error can slip through. Add it only when it clearly pays.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="around" data-l="around" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Agents around you today</h2>
+<div class="vt-talk" hidden>You may already have used an agent without calling it that. Coding agents read a project, edit files, run the tests and try again until the tests pass. Research agents search the web for many minutes, read dozens of pages and write a report with sources. Customer support agents look up your order in the company’s systems, follow the refund rules and hand you to a person when they are unsure. Browser and computer use agents look at a screen and click and type like a person would. In December 2025 the Linux Foundation formed the Agentic AI Foundation to look after shared building blocks for agents, starting with the Model Context Protocol from Anthropic, goose from Block and AGENTS.md from OpenAI. That tells you agents have moved from demos to everyday engineering.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind of agent</th><th>What it does</th><th>Tools it uses</th><th>What keeps it safe</th></tr></thead><tbody><tr><td>Coding agent</td><td>Reads code, edits files, runs tests until they pass</td><td>read_file, edit_file, run_command</td><td>A sandbox, tests as the judge, a human reviews the change</td></tr><tr><td>Research agent</td><td>Searches and reads many pages, writes a cited report</td><td>web_search, fetch_page</td><td>Citations, source checks</td></tr><tr><td>Support agent</td><td>Answers customers with their real account data</td><td>lookup_order, refund (with rules)</td><td>Business rules in code, hand over to a person</td></tr><tr><td>Browser or computer use agent</td><td>Clicks and types on screens like a person</td><td>screenshot, click, type</td><td>A separate browser profile, approval for purchases</td></tr><tr><td>Data agent</td><td>Writes and runs SQL or Python to answer questions</td><td>run_sql (read only), run_python</td><td>Read only access, a sandbox</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>The agent loop in the Generative AI subject</b><span>A shorter first look at agents. This subject goes much deeper.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>The same agent in TypeScript</h2>
+<div class="vt-talk" hidden>Agents are built in many languages, but Python and TypeScript are the two most common, because every major model company ships an official software kit for both. Here is the same six part agent in TypeScript. The types make the parts easy to see: an Action is either a tool call or a final answer, and a Tool is a function from arguments to text. The program below ran with Node when this page was built, and its real output is shown under it. Press Try on the listing to step through it line by line in the Code Playground.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>agent_parts.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>32</span></div><pre class="src">// The same six parts in TypeScript. The types make each part easy to see.
+type Action = { tool: string; args: Record&lt;string, string&gt; } | { final: string };
+type Tool = (args: Record&lt;string, string&gt;) =&gt; string;
+
+const fares: Record&lt;string, number&gt; = { &quot;Deccan Express&quot;: 420, Intercity: 375, Pragati: 390 };
+
+const tools: Record&lt;string, Tool&gt; = {
+  search_trains: () =&gt; JSON.stringify(fares),
+  book_ticket: (a) =&gt; &quot;booked &quot; + a.train,
+};
+
+function model(memory: string[]): Action {
+  if (memory.length === 0) return { tool: &quot;search_trains&quot;, args: { day: &quot;Friday&quot; } };
+  if (memory.length === 1) {
+    const all = JSON.parse(memory[0]) as Record&lt;string, number&gt;;
+    const cheapest = Object.keys(all).reduce((a, b) =&gt; (all[a] &lt;= all[b] ? a : b));
+    return { tool: &quot;book_ticket&quot;, args: { train: cheapest } };
+  }
+  return { final: &quot;Done: &quot; + memory[memory.length - 1] };
+}
+
+const memory: string[] = [];
+for (let step = 1; step &lt;= 5; step++) {
+  const act = model(memory);
+  if (&quot;final&quot; in act) {
+    console.log(&quot;final answer:&quot;, act.final);
+    break;
+  }
+  const result = tools[act.tool](act.args);
+  memory.push(result);
+  console.log(`step ${step}: ${act.tool} -&gt; ${result}`);
+}</pre></div><ol class="pl-notes"><li><b>Line 2</b> An Action is either a tool call or a final answer. TypeScript checks every branch.</li><li><b>Line 5</b> The environment: made up fares.</li><li><b>Line 7</b> Tools are plain functions keyed by name.</li><li><b>Line 12</b> The model stand in decides from memory, like a real model would.</li><li><b>Line 23</b> The harness loop with a step limit of 5.</li><li><b>Line 25</b> "final" in act narrows the type to the final answer.</li><li><b>Line 29</b> Run the tool and remember the result.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>step 1: search_trains -&gt; {&quot;Deccan Express&quot;:420,&quot;Intercity&quot;:375,&quot;Pragati&quot;:390}
+step 2: book_ticket -&gt; booked Intercity
+final answer: Done: booked Intercity</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-intro/agent_parts.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx agent_parts.ts</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Real SDK code for both languages comes in Foundations 3.1, once your lab is set up. Until then every program uses a scripted model, so it runs anywhere for free.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can say what makes an agent different from a chatbot and name its six parts. A student can build a small agent with two or three tools and a step limit. A professional designs the tools and the harness with care: approvals, sandboxes, logging, and tests that measure how often the agent succeeds. An expert decides when not to build an agent at all, and builds long running agents that stay reliable, cheap and safe.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>An agent is an AI that keeps working on a goal, step by step, using tools.</p></div><div class="ld-p" data-ld="college" hidden><p>An agent has six parts: goal, model, tools, environment, harness and memory. You can build one with a loop.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pick the right level of autonomy, put approvals and limits in the harness, and measure success on many tasks.</p></div><div class="ld-p" data-ld="research" hidden><p>Design agent systems end to end: tool interfaces, context and memory, evaluation suites and security against injected instructions.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain an agent with an everyday job.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build the six parts in Python or TypeScript.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Choose autonomy and safety rules for a real product.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Spot the agent</b><div>Pick three apps you use every day, such as a maps app, a shopping app and a mail app. For each, write down one feature that is a chatbot, one that is a fixed workflow, and one that could be an agent. For the agent, list its goal, tools, environment and one step that should always need your yes.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Agent</b>: a model that works towards a goal in a loop, choosing steps and using tools until done or stopped.</li><li><b>Six parts</b>: goal, model, tools, environment, harness and memory. The model only asks, the harness runs.</li><li><b>Autonomy levels</b>: chat, assistant, workflow, agent with approval, autonomous. Pick the lowest that works.</li><li><b>Today</b>: coding, research, support, browser and data agents. The Agentic AI Foundation (December 2025) looks after MCP, goose and AGENTS.md.</li><li><b>Languages</b>: Python and TypeScript have official SDKs from every major model company.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: the agent loop and the harness, step by step.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: run a scripted agent with an approval rule, and score the autonomy of a design.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-intro/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-intro/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ag-loop.html" data-topic="ag-loop"><small>Next topic</small><b>Loop and harness</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-intro", "topic": "ag-intro", "subject": "agents", "title": "What an AI agent is: from chatbot to coworker", "codes": {"parts": {"src": "# The six parts of an agent in about 30 lines. The \"model\" is scripted, so this runs anywhere without a key.\ngoal = \"Book the cheapest train from Pune to Mumbai on Friday\"\n\nseats = {\"Deccan Express\": 420, \"Intercity\": 375, \"Pragati\": 390}     # the environment: made up fares\nbooked = []\n\ndef search_trains(day):                    # tool 1: look, change nothing\n    return dict(seats)\n\ndef book_ticket(train):                     # tool 2: changes the world, so it needs a yes\n    booked.append(train)\n    return \"booked \" + train\n\ntools = {\"search_trains\": search_trains, \"book_ticket\": book_ticket}\n\ndef model(memory):                          # the brain: decides the next step from what it has seen\n    if not memory:\n        return (\"search_trains\", {\"day\": \"Friday\"})\n    fares = memory[-1][2]\n    if isinstance(fares, dict):\n        cheapest = min(fares, key=fares.get)\n        return (\"book_ticket\", {\"train\": cheapest})\n    return (\"final\", \"Done: \" + memory[-1][2])\n\nmemory, LIMIT = [], 5                       # the harness: a loop, a step limit and an approval rule\nfor step in range(1, LIMIT + 1):\n    action, arg = model(memory)\n    if action == \"final\":\n        print(\"final answer:\", arg)\n        break\n    if action == \"book_ticket\":\n        print(\"ask the human: may I book\", arg[\"train\"], \"? -> yes\")\n    result = tools[action](**arg)\n    memory.append((action, arg, result))\n    print(\"step\", step, action, arg, \"->\", result)\nprint(\"world now has bookings:\", booked)", "stdin": "", "out": "step 1 search_trains {'day': 'Friday'} -> {'Deccan Express': 420, 'Intercity': 375, 'Pragati': 390}\nask the human: may I book Intercity ? -> yes\nstep 2 book_ticket {'train': 'Intercity'} -> booked Intercity\nfinal answer: Done: booked Intercity\nworld now has bookings: ['Intercity']"}, "levels": {"src": "# How much does the human do, and how much does the AI do? A simple score for five levels of autonomy.\nlevels = [\n    (\"0 chat\", \"answers one message, no tools\"),\n    (\"1 assistant\", \"uses one tool when asked\"),\n    (\"2 workflow\", \"follows steps fixed in code\"),\n    (\"3 agent with approval\", \"plans its own steps, asks before risky ones\"),\n    (\"4 autonomous agent\", \"plans and acts alone inside strict limits\"),\n]\nfor name, what in levels:\n    level = int(name[0])\n    ai_share = level * 25                    # 0, 25, 50, 75, 100 percent of the decisions\n    bar = \"#\" * (ai_share // 10)\n    print(f\"{name:24} {bar:10} AI decides {ai_share:3}%  ({what})\")", "stdin": "", "out": "0 chat                              AI decides   0%  (answers one message, no tools)\n1 assistant              ##         AI decides  25%  (uses one tool when asked)\n2 workflow               #####      AI decides  50%  (follows steps fixed in code)\n3 agent with approval    #######    AI decides  75%  (plans its own steps, asks before risky ones)\n4 autonomous agent       ########## AI decides 100%  (plans and acts alone inside strict limits)"}}, "quiz": [{"lv": "e", "q": "What turns a chatbot into an agent?", "o": ["A bigger model", "A loop, tools and a goal", "A nicer voice", "Longer answers"], "a": 1, "hint": "Think of a job, not a question.", "why": "An agent keeps choosing and taking steps with tools until the goal is met."}, {"lv": "e", "q": "Which part of an agent actually runs a tool?", "o": ["The model", "The harness, your own code", "The user", "The tool runs itself"], "a": 1, "hint": "The model only writes a request.", "why": "The harness reads the request, checks it and runs the function."}, {"lv": "e", "q": "In the train example, what is the environment?", "o": ["The model", "The booking website and its seats", "The step limit", "The goal"], "a": 1, "hint": "The world the tools touch.", "why": "Tools act on the environment."}, {"lv": "e", "q": "Which of these is a goal rather than a question?", "o": ["What is 2 + 2", "Plan and book a weekend trip within 5,000 rupees", "Who wrote Gitanjali", "Define gravity"], "a": 1, "hint": "Needs several steps.", "why": "Booking a trip needs search, comparison and action."}, {"lv": "m", "q": "Why choose the lowest level of autonomy that works?", "o": ["It looks simpler", "Each extra decision by the AI is another place an error can slip through", "Higher levels are illegal", "Models cannot plan"], "a": 1, "hint": "Risk grows with decisions.", "why": "Less autonomy means fewer unchecked steps and lower cost."}, {"lv": "m", "q": "Which step should need a human yes?", "o": ["Searching for trains", "Paying for a ticket", "Reading a fare", "Counting seats"], "a": 1, "hint": "Can it be undone easily?", "why": "Payments, deletes and sending messages change the world."}, {"lv": "m", "q": "Where does the classic definition “an agent senses its environment and acts on it” come from?", "o": ["SAE J3016", "Russell and Norvig’s AI textbook", "The MCP specification", "A2A"], "a": 1, "hint": "A famous textbook.", "why": "Artificial Intelligence: A Modern Approach."}, {"lv": "m", "q": "Which projects started the Agentic AI Foundation in December 2025?", "o": ["React, Vue, Svelte", "MCP, goose and AGENTS.md", "Python, Java, Go", "Docker, Kubernetes, Helm"], "a": 1, "hint": "Anthropic, Block and OpenAI gave one each.", "why": "MCP from Anthropic, goose from Block, AGENTS.md from OpenAI."}, {"lv": "h", "q": "A workflow and an agent both call tools. What is the key difference?", "o": ["Workflows are slower", "In a workflow your code fixes the steps, in an agent the model picks them at run time", "Agents never call tools", "Workflows need no model"], "a": 1, "hint": "Who decides the order?", "why": "Anthropic’s definition: predefined code paths against model directed steps."}, {"lv": "h", "q": "Most of an agent engineer’s work goes into", "o": ["Training the model", "Tools, harness, context and evaluation", "Choosing colours", "Writing longer prompts only"], "a": 1, "hint": "The model is usually bought.", "why": "Reliability comes from tool design, checks, limits and tests."}, {"lv": "x", "q": "Interview: a manager asks for “an autonomous agent” to approve refunds. What do you propose first?", "o": ["Full autonomy at once", "A level 2 or 3 design: fixed rules in code for clear cases, the agent drafts, a human approves the rest, then widen autonomy as measured accuracy grows", "No AI at all", "A bigger model"], "a": 1, "hint": "Earn autonomy with data.", "why": "Start low, measure, then raise autonomy where it is proven safe."}], "calc": [{"lv": "e", "q": "An agent made 6 tool calls and 7 model calls to finish a task. How many calls in total?", "ans": "13", "hint": "Add both kinds.", "steps": ["Tool calls: 6.", "Model calls: 7.", "<span class=\"eq\">6 + 7 = 13 calls<\/span>"]}, {"lv": "e", "q": "Out of 40 test goals, an agent finished 30. What percent is that?", "ans": "75", "hint": "Finished over total, times 100.", "steps": ["30 / 40 = 0.75.", "Times 100.", "<span class=\"eq\">75%<\/span>"]}, {"lv": "m", "q": "Level 3 of 4 means the AI makes 75% of decisions. A task has 20 decisions. How many does the human make?", "ans": "5", "hint": "The rest are human.", "steps": ["AI makes 0.75 &times; 20 = 15.", "Human makes 20 &minus; 15.", "<span class=\"eq\">5 decisions<\/span>"]}, {"lv": "m", "q": "Each model call costs 0.004 dollars and each tool call 0.001 dollars. An agent used 8 model calls and 7 tool calls. Total in dollars?", "ans": "0.039", "hint": "Two parts.", "steps": ["Model: 8 &times; 0.004 = 0.032.", "Tools: 7 &times; 0.001 = 0.007.", "<span class=\"eq\">0.039 dollars<\/span>"]}, {"lv": "h", "q": "Each step is right with chance 0.9. What is the chance that 5 steps are all right? Give 4 decimals.", "ans": "0.5905", "hint": "Multiply the chances.", "steps": ["0.9<sup>5<\/sup>.", "0.9 &times; 0.9 = 0.81, &times; 0.9 = 0.729, &times; 0.9 = 0.6561, &times; 0.9.", "<span class=\"eq\">0.59049, about 0.5905<\/span>"], "tol": 5e-05}, {"lv": "h", "q": "A human approves 1 risky step out of every 10 steps and each approval takes 30 seconds. How many minutes of human time does a 200 step job need?", "ans": "10", "hint": "Count approvals first.", "steps": ["200 / 10 = 20 approvals.", "20 &times; 30 s = 600 s.", "<span class=\"eq\">600 s = 10 minutes<\/span>"]}], "assign": [{"id": "approve", "lv": "e", "title": "An approval rule in the harness", "task": "<p>Write <code>run(plan, risky, approve)<\/code>. plan is a list of tool names the model wants to run in order. risky is a set of names that need a yes. approve(name) returns True or False. Run each step: a safe step is added to \"done\". A risky step is added to \"done\" only if approve(name) is True, otherwise the run stops and \"stopped_at\" is that name. Return a dict with \"done\" (list) and \"stopped_at\" (a name or None).<\/p>", "starter": "def run(plan, risky, approve):\n    # your code here\n    pass\n", "tests": [{"call": "run([\"search\", \"book\"], {\"book\"}, lambda n: True)", "want": {"done": ["search", "book"], "stopped_at": null}}, {"call": "run([\"search\", \"pay\", \"email\"], {\"pay\", \"email\"}, lambda n: n != \"pay\")", "want": {"done": ["search"], "stopped_at": "pay"}}, {"call": "run([], {\"x\"}, lambda n: False)", "want": {"done": [], "stopped_at": null}}], "solution": "def run(plan, risky, approve):\n    done = []\n    for name in plan:\n        if name in risky and not approve(name):\n            return {\"done\": done, \"stopped_at\": name}\n        done.append(name)\n    return {\"done\": done, \"stopped_at\": None}\n", "hint": "Loop over the plan and check risky names before you add them.", "why": "<p>This is the core of human in the loop safety in every agent harness.<\/p>"}, {"id": "autonomy", "lv": "m", "title": "Score a design", "task": "<p>Write <code>level(model_picks_steps, uses_tools, needs_approval)<\/code> that returns the autonomy level 0 to 4 from this chapter: no tools at all gives 0. Tools but the model does not pick steps gives 1 if needs_approval is True (a person drives every call) and 2 otherwise (a workflow). The model picks steps gives 3 if needs_approval is True and 4 otherwise.<\/p>", "starter": "def level(model_picks_steps, uses_tools, needs_approval):\n    # your code here\n    pass\n", "tests": [{"call": "level(False, False, False)", "want": 0}, {"call": "level(False, True, True)", "want": 1}, {"call": "level(False, True, False)", "want": 2}, {"call": "level(True, True, True)", "want": 3}, {"call": "level(True, True, False)", "want": 4}], "solution": "def level(model_picks_steps, uses_tools, needs_approval):\n    if not uses_tools:\n        return 0\n    if not model_picks_steps:\n        return 1 if needs_approval else 2\n    return 3 if needs_approval else 4\n", "hint": "Check tools first, then who picks the steps, then approval.", "why": "<p>Naming the level of a design makes reviews and safety talks much clearer.<\/p>"}], "must": [["Agent", "A model that works towards a goal in a loop, choosing steps and using tools until done or stopped. A chatbot answers once."], ["Six parts", "Goal, model (brain), tools (hands), environment (world), harness (loop, checks, limits), memory. The model asks, the harness runs."], ["Autonomy", "Levels 0 chat, 1 assistant, 2 workflow, 3 agent with approval, 4 autonomous. Choose the lowest level that works."], ["Safety lives in the harness", "Approval for payments, deletes, sends. Step limits. Sandboxed environments. The model can be wrong or tricked."], ["Ecosystem", "Agentic AI Foundation (Linux Foundation, 9 Dec 2025): MCP (Anthropic), goose (Block), AGENTS.md (OpenAI). Python and TypeScript SDKs everywhere."]], "summary": "<p>An agent is a model with a goal, tools and a loop. Your harness runs the tools, asks before risky steps and stops at limits. Pick the lowest autonomy that does the job.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"parts": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.goal": "'Book the cheapest train from Pune to Mumbai on Friday'"}}, {"l": 5, "ev": "line", "d": {"G.seats": "{'Deccan Express': 420, 'Intercity': 375, 'Pragati': 390}"}}, {"l": 7, "ev": "line", "d": {"G.booked": "[]"}}, {"l": 10, "ev": "line", "d": {"G.search_trains": "<function search_trains>"}}, {"l": 14, "ev": "line", "d": {"G.book_ticket": "<function book_ticket>"}}, {"l": 16, "ev": "line", "d": {"G.tools": "{'search_trains': <function search_trains at 0x7f1ce61bfb60>, 'book_ticket': <function ..."}}, {"l": 25, "ev": "line", "d": {"G.model": "<function model>"}}, {"l": 26, "ev": "line", "d": {"G.memory": "[]", "G.LIMIT": "5"}}, {"l": 27, "ev": "line", "d": {"G.step": "1"}}, {"l": 16, "ev": "call", "s": ["module", "model()"], "d": {"L.memory": "[]"}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 28, "ev": "line", "s": ["module"], "d": {"G.action": "'search_trains'", "G.arg": "{'day': 'Friday'}", "L.memory": null}}, {"l": 31, "ev": "line"}, {"l": 33, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "search_trains()"], "d": {"L.day": "'Friday'"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 34, "ev": "line", "s": ["module"], "d": {"G.result": "{'Deccan Express': 420, 'Intercity': 375, 'Pragati': 390}", "L.day": null}}, {"l": 35, "ev": "line", "d": {"G.memory": "[('search_trains', {'day': 'Friday'}, {'Deccan Express': 420, 'Intercity': 375, 'Pragat..."}}, {"l": 26, "ev": "line", "o": "step 1 search_trains {'day': 'Friday'} -> {'Deccan Express': 420, 'Intercity': 375, 'Pragati': 390}\n"}, {"l": 27, "ev": "line", "d": {"G.step": "2"}}, {"l": 16, "ev": "call", "s": ["module", "model()"], "d": {"L.memory": "[('search_trains', {'day': 'Friday'}, {'Deccan Express': 420, 'Intercity': 375, 'Pragat..."}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.fares": "{'Deccan Express': 420, 'Intercity': 375, 'Pragati': 390}"}}, {"l": 21, "ev": "line"}, {"l": 22, "ev": "line", "d": {"L.cheapest": "'Intercity'"}}, {"l": 22, "ev": "return"}, {"l": 28, "ev": "line", "s": ["module"], "d": {"G.action": "'book_ticket'", "G.arg": "{'train': 'Intercity'}", "L.memory": null, "L.fares": null, "L.cheapest": null}}, {"l": 31, "ev": "line"}, {"l": 32, "ev": "line"}, {"l": 33, "ev": "line", "o": "ask the human: may I book Intercity ? -> yes\n"}, {"l": 10, "ev": "call", "s": ["module", "book_ticket()"], "d": {"L.train": "'Intercity'"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.booked": "['Intercity']"}}, {"l": 12, "ev": "return"}, {"l": 34, "ev": "line", "s": ["module"], "d": {"G.result": "'booked Intercity'", "L.train": null}}, {"l": 35, "ev": "line"}, {"l": 26, "ev": "line", "o": "step 2 book_ticket {'train': 'Intercity'} -> booked Intercity\n"}, {"l": 27, "ev": "line", "d": {"G.step": "3"}}, {"l": 16, "ev": "call", "s": ["module", "model()"], "d": {"L.memory": "[('search_trains', {'day': 'Friday'}, {'Deccan Express': 420, 'Intercity': 375, 'Pragat..."}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.fares": "'booked Intercity'"}}, {"l": 23, "ev": "line"}, {"l": 23, "ev": "return"}, {"l": 28, "ev": "line", "s": ["module"], "d": {"G.action": "'final'", "G.arg": "'Done: booked Intercity'", "L.memory": null, "L.fares": null}}, {"l": 29, "ev": "line"}, {"l": 30, "ev": "line", "o": "final answer: Done: booked Intercity\n"}, {"l": 36, "ev": "line"}, {"l": 36, "ev": "return", "o": "world now has bookings: ['Intercity']\n"}], "tail": "", "err": null, "cut": false}, "levels": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 9, "ev": "line", "d": {"G.levels": "[('0 chat', 'answers one message, no tools'), ('1 assistant', 'uses one tool when asked..."}}, {"l": 10, "ev": "line", "d": {"G.name": "'0 chat'", "G.what": "'answers one message, no tools'"}}, {"l": 11, "ev": "line", "d": {"G.level": "0"}}, {"l": 12, "ev": "line", "d": {"G.ai_share": "0"}}, {"l": 13, "ev": "line", "d": {"G.bar": "''"}}, {"l": 9, "ev": "line", "o": "0 chat                              AI decides   0%  (answers one message, no tools)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'1 assistant'", "G.what": "'uses one tool when asked'"}}, {"l": 11, "ev": "line", "d": {"G.level": "1"}}, {"l": 12, "ev": "line", "d": {"G.ai_share": "25"}}, {"l": 13, "ev": "line", "d": {"G.bar": "'##'"}}, {"l": 9, "ev": "line", "o": "1 assistant              ##         AI decides  25%  (uses one tool when asked)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'2 workflow'", "G.what": "'follows steps fixed in code'"}}, {"l": 11, "ev": "line", "d": {"G.level": "2"}}, {"l": 12, "ev": "line", "d": {"G.ai_share": "50"}}, {"l": 13, "ev": "line", "d": {"G.bar": "'#####'"}}, {"l": 9, "ev": "line", "o": "2 workflow               #####      AI decides  50%  (follows steps fixed in code)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'3 agent with approval'", "G.what": "'plans its own steps, asks before risky ones'"}}, {"l": 11, "ev": "line", "d": {"G.level": "3"}}, {"l": 12, "ev": "line", "d": {"G.ai_share": "75"}}, {"l": 13, "ev": "line", "d": {"G.bar": "'#######'"}}, {"l": 9, "ev": "line", "o": "3 agent with approval    #######    AI decides  75%  (plans its own steps, asks before risky ones)\n"}, {"l": 10, "ev": "line", "d": {"G.name": "'4 autonomous agent'", "G.what": "'plans and acts alone inside strict limits'"}}, {"l": 11, "ev": "line", "d": {"G.level": "4"}}, {"l": 12, "ev": "line", "d": {"G.ai_share": "100"}}, {"l": 13, "ev": "line", "d": {"G.bar": "'##########'"}}, {"l": 9, "ev": "line", "o": "4 autonomous agent       ########## AI decides 100%  (plans and acts alone inside strict limits)\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
