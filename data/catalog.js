@@ -16873,6 +16873,42 @@ function ztAuthnModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-passkeys", title: "Passkeys: synced and device bound keys, autofill, hybrid sign in and rollout", emoji: "2.2", page: "content/zero-trust/zt-passkeys.html",
+        summary: "Passkeys, synced and device bound kinds, autofill, hybrid sign in and rollout.",
+        keywords: ["passkey", "synced passkey", "device bound", "hybrid", "rollout"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a passkey is", emoji: "", group: "Lesson", keywords: ["passkey", "what is a passkey", "passwordless", "FIDO", "face unlock", "fingerprint", "screen lock PIN", "password manager"] },
+        { id: "kinds", title: "Synced passkeys and device bound passkeys", emoji: "", group: "Lesson", keywords: ["synced passkey", "device bound passkey", "multi device credential", "single device credential", "security key", "YubiKey", "AAL2", "AAL3", "backup eligible"] },
+        { id: "ux", title: "How people actually use passkeys", emoji: "", group: "Lesson", keywords: ["conditional mediation", "autofill", "hybrid transport", "QR code", "Bluetooth proximity", "cross device sign in", "signal API", "signalUnknownCredential"] },
+        { id: "code", title: "Checking what kind of passkey you got", emoji: "", group: "Lesson", keywords: ["BE flag", "policy", "admin", "step up", "classify passkey"] },
+        { id: "rollout", title: "Rolling out passkeys at a company or on a website", emoji: "", group: "Lesson", keywords: ["passkey rollout", "enrolment", "recovery", "Credential Exchange Protocol", "CXP", "CXF", "password manager", "help desk", "metrics"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-a3", title: "Sessions and recovery", emoji: "3", step: 3, part: "authn", level: "Authentication and passkeys", blurb: "What happens after sign in, and how to get back in safely.", topics: [
+      { id: "zt-sessions", title: "Sessions after sign in: cookies, timeouts, token theft and device binding", emoji: "3.1", page: "content/zero-trust/zt-sessions.html",
+        summary: "Session cookies, timeouts, token theft and device bound sessions.",
+        keywords: ["session", "cookie", "timeout", "token theft", "DBSC"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a session is", emoji: "", group: "Lesson", keywords: ["session", "session ID", "session cookie", "stay signed in", "session hijacking"] },
+        { id: "cookie", title: "Cookie settings that protect a session", emoji: "", group: "Lesson", keywords: ["HttpOnly", "Secure", "SameSite", "__Host- prefix", "Set-Cookie", "CSRF", "XSS", "HSTS"] },
+        { id: "time", title: "How long a session should last", emoji: "", group: "Lesson", keywords: ["session timeout", "idle timeout", "reauthentication", "AAL2 24 hours", "AAL3 12 hours", "step up authentication"] },
+        { id: "theft", title: "When session tokens are stolen", emoji: "", group: "Lesson", keywords: ["session hijacking", "token theft", "info stealer", "cookie theft", "HAR file", "Okta 2023", "pass the cookie"] },
+        { id: "bind", title: "Binding sessions to the device", emoji: "", group: "Lesson", keywords: ["DBSC", "Device Bound Session Credentials", "TPM", "Chrome 146", "session fixation", "log out everywhere", "CAEP", "DPoP"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

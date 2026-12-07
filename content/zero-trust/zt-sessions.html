@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sessions after sign in: cookies, timeouts, token theft and device binding · Zero Trust and Cloud Identity</title>
+<meta name="description" content="session, session cookie, HttpOnly, Secure, SameSite, __Host- prefix, idle timeout, reauthentication, step up, session fixation, token theft, info stealer, HAR file, Okta 2023, DBSC, TPM, CAEP">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=authn">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=authn" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Authentication and passkeys</span><span>›</span><span>Step 3: Sessions and recovery</span><span>›</span><span>Sessions</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Authentication and passkeys</div>
+    <h1>Sessions after sign in: cookies, timeouts, token theft and device binding</h1>
+    <p class="lead">What a session is, the cookie settings that protect it, NIST reauthentication times, real token theft incidents, and how Device Bound Session Credentials make a stolen cookie useless.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-sessions" data-topic="cheatsheet" data-h="zt-sessions">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a session is</span></a></li><li><a href="#cookie" data-l="cookie"><span class="n">2</span><span class="t">Cookie settings that protect a session</span></a></li><li><a href="#time" data-l="time"><span class="n">3</span><span class="t">How long a session should last</span></a></li><li><a href="#theft" data-l="theft"><span class="n">4</span><span class="t">When session tokens are stolen</span></a></li><li><a href="#bind" data-l="bind"><span class="n">5</span><span class="t">Binding sessions to the device</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What a session is</h2>
+<div class="vt-talk" hidden>Signing in happens once. After that, the website needs to remember it is you on every click, without asking for your passkey again. It does this with a session: the server makes a long random ID, stores it with your account, and sends it to your browser in a cookie. Your browser sends the cookie back with every request. Whoever holds that cookie looks like you. That is why strong sign in is only half the job. If someone steals the session cookie, they skip the passkey completely.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A random ID the site gives your browser after sign in, so it remembers you on every page.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Attackers who copy it become you, even if your sign in was a perfect passkey.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Make it long and random, protect the cookie, end it on time, and bind it to the device where possible.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the wristband at a fair</div><p>At a fair, you show your ticket once at the gate and get a wristband. After that, every ride just looks at the wristband. If someone cuts it off and puts it on, the rides let them in too. A good wristband cannot be slipped off, changes colour each day, and only works on the person who got it.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cookie" data-l="cookie" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Cookie settings that protect a session</h2>
+<div class="vt-talk" hidden>Four cookie settings do most of the work. HttpOnly hides the cookie from JavaScript, so a script injected into the page cannot read it. Secure sends it only over HTTPS, so nobody on the café Wi-Fi can see it. SameSite stops the browser from sending it on requests started by other websites, which blocks cross site request forgery. The name prefix __Host- makes the browser refuse the cookie unless it is Secure, set by the same host, and has Path equal to slash with no Domain. The animation lets you switch each setting off and see which attack gets through.</div>
+<div class="cvz" data-viz="ztsession"></div>
+<div class="cv-code" data-k="cookie"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-sessions/cookie.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cookie.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting</th><th>Blocks</th><th>Remember</th></tr></thead><tbody><tr><td>HttpOnly</td><td>Scripts reading the cookie after an XSS bug</td><td>Does not stop the script acting inside the page</td></tr><tr><td>Secure</td><td>Reading the cookie on plain HTTP</td><td>Pair with HSTS</td></tr><tr><td>SameSite=Lax or Strict</td><td>Requests started by other sites (CSRF)</td><td>Lax is the default in modern browsers</td></tr><tr><td>__Host- prefix</td><td>Sub domains planting or overwriting the cookie</td><td>Needs Secure, Path=/ and no Domain</td></tr><tr><td>Short Max-Age plus idle timeout</td><td>Old stolen cookies still working</td><td>Match NIST reauthentication times</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="time" data-l="time" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How long a session should last</h2>
+<div class="vt-talk" hidden>NIST SP 800-63B-4 sets clear limits. At AAL2, a person must sign in again at least every 24 hours, and after 1 hour without activity. At AAL3, every 12 hours, and after 15 minutes without activity. Many consumer apps keep people signed in for weeks on a phone, but they still ask again before sensitive actions, such as changing the email address or sending money. That is called step up. The program checks a session against these limits.</div>
+<div class="zt-poly" data-k="timeout"><div class="zt-ph"><b>Is this session still valid?</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">LIMITS = {&quot;AAL2&quot;: (24 * 60, 60), &quot;AAL3&quot;: (12 * 60, 15)}   # (total minutes, idle minutes)
+
+def status(aal, started, last_active, now):
+    total, idle = LIMITS[aal]
+    if now - started &gt;= total:
+        return &quot;sign in again: session too old&quot;
+    if now - last_active &gt;= idle:
+        return &quot;sign in again: idle too long&quot;
+    return &quot;ok&quot;
+
+for aal, s, a, n in [(&quot;AAL2&quot;, 0, 500, 530), (&quot;AAL2&quot;, 0, 1430, 1440), (&quot;AAL3&quot;, 0, 100, 120), (&quot;AAL3&quot;, 0, 700, 710)]:
+    print(aal, f&quot;started {s}, active {a}, now {n} -&gt;&quot;, status(aal, s, a, n))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">AAL2 started 0, active 500, now 530 -&gt; ok
+AAL2 started 0, active 1430, now 1440 -&gt; sign in again: session too old
+AAL3 started 0, active 100, now 120 -&gt; sign in again: idle too long
+AAL3 started 0, active 700, now 710 -&gt; ok</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-sessions/timeout.py" download>Download timeout.py</a><span>Run it with <code>python3 timeout.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const LIMITS = { AAL2: [24 * 60, 60], AAL3: [12 * 60, 15] }; // [total minutes, idle minutes]
+
+function status(aal, started, lastActive, now) {
+  const [total, idle] = LIMITS[aal];
+  if (now - started &gt;= total) return &quot;sign in again: session too old&quot;;
+  if (now - lastActive &gt;= idle) return &quot;sign in again: idle too long&quot;;
+  return &quot;ok&quot;;
+}
+
+for (const [aal, s, a, n] of [[&quot;AAL2&quot;, 0, 500, 530], [&quot;AAL2&quot;, 0, 1430, 1440], [&quot;AAL3&quot;, 0, 100, 120], [&quot;AAL3&quot;, 0, 700, 710]]) {
+  console.log(aal, `started ${s}, active ${a}, now ${n} -&gt;`, status(aal, s, a, n));
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">AAL2 started 0, active 500, now 530 -&gt; ok
+AAL2 started 0, active 1430, now 1440 -&gt; sign in again: session too old
+AAL3 started 0, active 100, now 120 -&gt; sign in again: idle too long
+AAL3 started 0, active 700, now 710 -&gt; ok</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-sessions/timeout.js" download>Download timeout.js</a><span>Run it with <code>node timeout.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Level = &quot;AAL2&quot; | &quot;AAL3&quot;;
+const LIMITS: Record&lt;Level, [number, number]&gt; = { AAL2: [24 * 60, 60], AAL3: [12 * 60, 15] }; // [total, idle] minutes
+
+function status(aal: Level, started: number, lastActive: number, now: number): string {
+  const [total, idle] = LIMITS[aal];
+  if (now - started &gt;= total) return &quot;sign in again: session too old&quot;;
+  if (now - lastActive &gt;= idle) return &quot;sign in again: idle too long&quot;;
+  return &quot;ok&quot;;
+}
+
+const cases: [Level, number, number, number][] = [[&quot;AAL2&quot;, 0, 500, 530], [&quot;AAL2&quot;, 0, 1430, 1440], [&quot;AAL3&quot;, 0, 100, 120], [&quot;AAL3&quot;, 0, 700, 710]];
+for (const [aal, s, a, n] of cases) {
+  console.log(aal, `started ${s}, active ${a}, now ${n} -&gt;`, status(aal, s, a, n));
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">AAL2 started 0, active 500, now 530 -&gt; ok
+AAL2 started 0, active 1430, now 1440 -&gt; sign in again: session too old
+AAL3 started 0, active 100, now 120 -&gt; sign in again: idle too long
+AAL3 started 0, active 700, now 710 -&gt; ok</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-sessions/timeout.ts" download>Download timeout.ts</a><span>Run it with <code>node --experimental-strip-types timeout.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="theft" data-l="theft" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>When session tokens are stolen</h2>
+<div class="vt-talk" hidden>Criminals now steal sessions more than passwords, because a stolen session already passed MFA. Info stealer malware copies cookies straight out of the browser. In March 2023 the Linus Tech Tips YouTube channels were taken over after a staff member opened a fake sponsorship file, and the malware sent the session tokens away, so no password or second factor was needed. In October 2023 attackers got into Okta’s support case system and took session tokens from browser recording files (HAR files) that customers had uploaded for troubleshooting. 1Password, BeyondTrust and Cloudflare spotted the misuse and reported it.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Okta support system</b><span>October 2023</span></div><div class="zt-case-b">HAR files uploaded to support cases contained live session tokens. Attackers used them to act as customer admins.</div><div class="zt-case-l"><b>The identity lesson</b> Strip cookies and tokens from HAR files before sharing, bind admin sessions to the device and IP, and alert on a session that jumps to a new place.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Linus Tech Tips</b><span>March 2023</span></div><div class="zt-case-b">Malware hidden in a fake sponsor file stole browser session tokens, and the channels were renamed and used for a crypto scam.</div><div class="zt-case-l"><b>The identity lesson</b> Be careful with attachments, use a separate browser profile for admin work, and end all sessions quickly when something looks wrong.</div></div>
+<div class="zt-risk"><b>What is at risk</b><div>Once a session cookie is copied, MFA and passkeys do not help, because the attacker never signs in. Defences must protect and watch the session itself.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bind" data-l="bind" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Binding sessions to the device</h2>
+<div class="vt-talk" hidden>The strongest fix is to make a stolen cookie useless on another computer. Device Bound Session Credentials, or DBSC, does this. When a session starts, the browser makes a key pair whose private key is stored in hardware such as the TPM chip. The server then issues short lived cookies, and the browser must prove it holds the private key to get each new one. Malware can copy the cookie, but not the key, so the copy dies within minutes. Google shipped DBSC in Chrome 146 on Windows in April 2026, and it is being worked on in the W3C Web Application Security group. For APIs, OAuth has a similar idea called DPoP, which you meet in the OAuth section.</div>
+<div class="zt-flow"><div class="zt-flow-h">Device Bound Session Credentials, simplified</div><ol><li><span class="zt-fl-w"><b>Server</b> to <b>Browser</b></span><span class="zt-fl-m">Please start a bound session</span></li><li><span class="zt-fl-w"><b>Browser</b> to <b>TPM</b></span><span class="zt-fl-m">Make a key pair. The private key never leaves the chip</span></li><li><span class="zt-fl-w"><b>Browser</b> to <b>Server</b></span><span class="zt-fl-m">Here is the public key, signed with it</span></li><li><span class="zt-fl-w"><b>Server</b> to <b>Browser</b></span><span class="zt-fl-m">Short lived cookie, for example 10 minutes</span></li><li><span class="zt-fl-w"><b>Browser</b> to <b>Server</b></span><span class="zt-fl-m">Cookie expiring: here is a fresh proof signed by the TPM key</span></li><li><span class="zt-fl-w"><b>Server</b> to <b>Browser</b></span><span class="zt-fl-m">New short cookie. A copied cookie on another PC cannot make this proof</span></li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Other session defences</th><th>What it does</th></tr></thead><tbody><tr><td>New session ID at sign in</td><td>Stops session fixation</td></tr><tr><td>Log out everywhere</td><td>Ends all sessions after a password or passkey change</td></tr><tr><td>Continuous checks (CAEP)</td><td>Identity provider tells apps to end a session when risk changes</td></tr><tr><td>Anomaly alerts</td><td>Same session from two countries, new browser, impossible travel</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A session is a wristband after sign in.</p></div><div class="ld-p" data-ld="college" hidden><p>Cookie settings, timeouts, step up.</p></div><div class="ld-p" data-ld="masters" hidden><p>Token theft, HAR hygiene, session alerts, log out everywhere.</p></div><div class="ld-p" data-ld="research" hidden><p>DBSC, DPoP, CAEP signals, binding high risk sessions to managed devices.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the fair wristband.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Set safe cookie flags and timeouts.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design device bound sessions.</div></div></div>
+<div class="ml-link ga-see"><div><b>Authentication and session defence</b><span>Web app session hardening in more depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=ethical-hacking&amp;t=eh-auth" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Session</b>: a random ID in a cookie. Whoever holds it is treated as you.</li><li><b>Cookie</b>: HttpOnly, Secure, SameSite, __Host- prefix, short lifetime.</li><li><b>Timeouts</b> (NIST 800-63B-4): AAL2 24 hours and 1 hour idle, AAL3 12 hours and 15 minutes idle.</li><li><b>Theft</b>: info stealers and leaked HAR files skip MFA. Okta 2023, Linus Tech Tips 2023.</li><li><b>Binding</b>: DBSC (Chrome 146 on Windows, Apr 2026) ties cookies to a TPM key.</li></ol><p class="rc-next"><b>Next:</b> Authentication 3.2: identity proofing and account recovery.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check cookie flags and decide when to sign in again.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-sessions/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-sessions/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-passkeys.html" data-topic="zt-passkeys"><small>Previous topic</small><b>Passkeys</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-sessions", "topic": "zt-sessions", "subject": "zero-trust", "title": "Sessions after sign in: cookies, timeouts, token theft and device binding", "codes": {"cookie": {"src": "# Build a safe session cookie header, then check one that is missing protections\nGOOD = {\"HttpOnly\", \"Secure\", \"SameSite=Lax\", \"Path=/\"}\n\ndef make(name, value, max_age):\n    parts = [f\"{name}={value}\", \"Path=/\", f\"Max-Age={max_age}\", \"HttpOnly\", \"Secure\", \"SameSite=Lax\"]\n    return \"; \".join(parts)\n\ndef missing(header):\n    have = {p.strip() for p in header.split(\";\")[1:]}\n    have = {h for h in have if not h.startswith(\"Max-Age\")}\n    return sorted(GOOD - have)\n\nsafe = make(\"__Host-sid\", \"k3Jv9...\", 3600)\nweak = \"sid=k3Jv9...; Path=/\"\nprint(\"Set-Cookie:\", safe)\nprint(\"safe is missing:\", missing(safe))\nprint(\"weak is missing:\", missing(weak))\nprint(\"__Host- prefix ok:\", safe.startswith(\"__Host-\") and \"Secure\" in safe and \"Path=/\" in safe and \"Domain\" not in safe)", "stdin": "", "out": "Set-Cookie: __Host-sid=k3Jv9...; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax\nsafe is missing: []\nweak is missing: ['HttpOnly', 'SameSite=Lax', 'Secure']\n__Host- prefix ok: True"}}, "quiz": [{"lv": "e", "q": "What does a session cookie let the website do?", "o": ["Store your password", "Remember it is you on every page after sign in", "Show ads", "Make the page faster"], "a": 1, "hint": "Remember.", "why": "Whoever has it looks like you."}, {"lv": "e", "q": "HttpOnly on a cookie means", "o": ["Only HTTP, no HTTPS", "Page scripts cannot read it", "It never expires", "It is shared"], "a": 1, "hint": "Hidden from JavaScript.", "why": "It limits damage from XSS."}, {"lv": "e", "q": "Secure on a cookie means", "o": ["It is encrypted on disk", "It is only sent over HTTPS", "It needs MFA", "It is a passkey"], "a": 1, "hint": "Transport.", "why": "Pair with HSTS."}, {"lv": "m", "q": "SameSite mainly protects against", "o": ["SQL injection", "Cross site request forgery", "Weak passwords", "Lost phones"], "a": 1, "hint": "Other sites.", "why": "The browser does not attach it to cross site requests."}, {"lv": "m", "q": "NIST AAL2 idle timeout is", "o": ["15 minutes", "1 hour", "24 hours", "Never"], "a": 1, "hint": "AAL2.", "why": "AAL3 is 15 minutes."}, {"lv": "m", "q": "Why issue a new session ID right after sign in?", "o": ["Speed", "To stop session fixation", "Cookies expire", "For logs"], "a": 1, "hint": "Fixation.", "why": "An ID chosen before sign in must not survive."}, {"lv": "m", "q": "Why can stolen session cookies skip MFA?", "o": ["MFA is broken", "The session was created after MFA already passed", "Cookies hold passwords", "They cannot"], "a": 1, "hint": "After the check.", "why": "Protect and watch the session itself."}, {"lv": "h", "q": "In the Okta 2023 incident, tokens came from", "o": ["Phishing", "HAR files uploaded to support cases", "SIM swap", "Guessing"], "a": 1, "hint": "Troubleshooting files.", "why": "Strip tokens before sharing HAR files."}, {"lv": "h", "q": "DBSC makes a stolen cookie useless because", "o": ["It is encrypted", "Refreshing it needs a proof from a private key held in the TPM", "It is longer", "It has no name"], "a": 1, "hint": "Hardware key.", "why": "Short lived cookies plus proof of possession."}, {"lv": "h", "q": "The __Host- prefix requires", "o": ["Domain set", "Secure, Path=/ and no Domain attribute", "SameSite=None", "HttpOnly only"], "a": 1, "hint": "Host only.", "why": "Sub domains cannot plant it."}, {"lv": "x", "q": "Interview: users stay signed in for 30 days on mobile. How do you keep that safe?", "o": ["Remove MFA", "Use refresh with device binding, step up before sensitive actions, revoke on risk signals, and offer log out everywhere", "Make it 1 year", "Store the password"], "a": 1, "hint": "Layers.", "why": "Long sessions need binding and step up."}], "calc": [{"lv": "e", "q": "AAL2 says sign in again at least every 24 hours. How many minutes is that?", "ans": "1440", "hint": "Hours to minutes.", "steps": ["24 &times; 60.", "Multiply.", "<span class=\"eq\">1440 minutes<\/span>"]}, {"lv": "e", "q": "AAL3 sessions last at most 12 hours. How many sign ins does a 36 hour shift need at least?", "ans": "3", "hint": "Divide.", "steps": ["36 / 12.", "Each block needs a sign in.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "A session ID has 128 random bits. Base64url uses 6 bits per character. How many characters, rounded up?", "ans": "22", "hint": "128 / 6.", "steps": ["128 / 6 = 21.33.", "Round up.", "<span class=\"eq\">22 characters<\/span>"]}, {"lv": "m", "q": "Last activity at minute 410, now minute 430, AAL3 idle limit 15. How many minutes over the limit?", "ans": "5", "hint": "Idle time minus limit.", "steps": ["430 - 410 = 20 idle.", "20 - 15.", "<span class=\"eq\">5 minutes over<\/span>"]}, {"lv": "h", "q": "With DBSC, cookies live 10 minutes. How many refresh proofs does an 8 hour day need?", "ans": "48", "hint": "Minutes over lifetime.", "steps": ["8 &times; 60 = 480 minutes.", "480 / 10.", "<span class=\"eq\">48 proofs<\/span>"]}, {"lv": "h", "q": "An attacker steals a DBSC cookie with 7 minutes left. Without the key, how many minutes can they use it at most?", "ans": "7", "hint": "Until it expires.", "steps": ["They cannot refresh it.", "Only the time left.", "<span class=\"eq\">7 minutes<\/span>"]}], "assign": [{"id": "flags", "lv": "e", "title": "Check cookie flags", "task": "<p>Write <code>missing(header)<\/code> for a Set-Cookie value such as <code>sid=x; Path=/; Secure<\/code>. Return a sorted list of which of \"HttpOnly\", \"SameSite\", \"Secure\" are missing. Count any SameSite=... as present.<\/p>", "starter": "def missing(header):\n    # your code here\n    pass\n", "tests": [{"call": "missing(\"sid=x; Path=/; Secure\")", "want": ["HttpOnly", "SameSite"]}, {"call": "missing(\"sid=x; HttpOnly; Secure; SameSite=Lax\")", "want": []}, {"call": "missing(\"sid=x\")", "want": ["HttpOnly", "SameSite", "Secure"]}], "solution": "def missing(header):\n    parts = [p.strip() for p in header.split(\";\")[1:]]\n    have = set()\n    for p in parts:\n        have.add(p.split(\"=\")[0])\n    return sorted(n for n in (\"HttpOnly\", \"SameSite\", \"Secure\") if n not in have)\n", "hint": "Split on semicolon, then on equals.", "why": "<p>Security scanners run this check on every response.<\/p>"}, {"id": "again", "lv": "m", "title": "When to sign in again", "task": "<p>Write <code>again(aal, started, last, now)<\/code> with times in minutes. AAL2 limits are 1440 total and 60 idle, AAL3 are 720 and 15. Return \"old\", \"idle\" or \"ok\", checking total first.<\/p>", "starter": "def again(aal, started, last, now):\n    # your code here\n    pass\n", "tests": [{"call": "again(\"AAL2\", 0, 10, 50)", "want": "ok"}, {"call": "again(\"AAL2\", 0, 1400, 1440)", "want": "old"}, {"call": "again(\"AAL3\", 0, 100, 120)", "want": "idle"}, {"call": "again(\"AAL3\", 0, 700, 710)", "want": "ok"}], "solution": "def again(aal, started, last, now):\n    total, idle = {\"AAL2\": (1440, 60), \"AAL3\": (720, 15)}[aal]\n    if now - started >= total:\n        return \"old\"\n    if now - last >= idle:\n        return \"idle\"\n    return \"ok\"\n", "hint": "A small table, then two comparisons.", "why": "<p>These are the NIST SP 800-63B-4 limits.<\/p>"}], "must": [["Session", "After sign in, a random ID in a cookie stands in for you. Stealing it skips passwords, MFA and passkeys."], ["Cookie flags", "HttpOnly (no script access), Secure (HTTPS only), SameSite (blocks CSRF), __Host- prefix (Secure, Path=/, no Domain)."], ["Timeouts", "NIST SP 800-63B-4: AAL2 every 24 hours and 1 hour idle. AAL3 every 12 hours and 15 minutes idle. Step up before sensitive actions."], ["Token theft", "Info stealers and leaked HAR files. Okta support system (Oct 2023), Linus Tech Tips (Mar 2023)."], ["Binding", "DBSC ties short lived cookies to a TPM key (Chrome 146 on Windows, Apr 2026). New ID at sign in, log out everywhere, CAEP signals."]], "summary": "<p>Strong sign in starts the session. Good cookies, short lifetimes and device binding keep it yours.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"cookie": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.GOOD": "{'Path=/', 'SameSite=Lax', 'Secure', 'HttpOnly'}"}}, {"l": 8, "ev": "line", "d": {"G.make": "<function make>"}}, {"l": 13, "ev": "line", "d": {"G.missing": "<function missing>"}}, {"l": 4, "ev": "call", "s": ["module", "make()"], "d": {"L.name": "'__Host-sid'", "L.value": "'k3Jv9...'", "L.max_age": "3600"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.parts": "['__Host-sid=k3Jv9...', 'Path=/', 'Max-Age=3600', 'HttpOnly', 'Secure', 'SameSite=Lax']"}}, {"l": 6, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"G.safe": "'__Host-sid=k3Jv9...; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax'", "L.name": null, "L.value": null, "L.max_age": null, "L.parts": null}}, {"l": 15, "ev": "line", "d": {"G.weak": "'sid=k3Jv9...; Path=/'"}}, {"l": 16, "ev": "line", "o": "Set-Cookie: __Host-sid=k3Jv9...; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax\n"}, {"l": 8, "ev": "call", "s": ["module", "missing()"], "d": {"L.header": "'__Host-sid=k3Jv9...; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax'"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.p": "' Path=/'"}}, {"l": 9, "ev": "line", "d": {"L.p": "' Max-Age=3600'"}}, {"l": 9, "ev": "line", "d": {"L.p": "' HttpOnly'"}}, {"l": 9, "ev": "line", "d": {"L.p": "' Secure'"}}, {"l": 9, "ev": "line", "d": {"L.p": "' SameSite=Lax'"}}, {"l": 10, "ev": "line", "d": {"L.have": "{'SameSite=Lax', 'Max-Age=3600', 'Path=/', 'Secure', 'HttpOnly'}", "L.p": null}}, {"l": 10, "ev": "line", "d": {"L.h": "'SameSite=Lax'"}}, {"l": 10, "ev": "line", "d": {"L.h": "'Max-Age=3600'"}}, {"l": 10, "ev": "line", "d": {"L.h": "'Path=/'"}}, {"l": 10, "ev": "line", "d": {"L.h": "'Secure'"}}, {"l": 10, "ev": "line", "d": {"L.h": "'HttpOnly'"}}, {"l": 11, "ev": "line", "d": {"L.have": "{'Path=/', 'SameSite=Lax', 'Secure', 'HttpOnly'}", "L.h": null}}, {"l": 11, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.header": null, "L.have": null}, "o": "safe is missing: []\n"}, {"l": 8, "ev": "call", "s": ["module", "missing()"], "d": {"L.header": "'sid=k3Jv9...; Path=/'"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.p": "' Path=/'"}}, {"l": 10, "ev": "line", "d": {"L.have": "{'Path=/'}", "L.p": null}}, {"l": 10, "ev": "line", "d": {"L.h": "'Path=/'"}}, {"l": 11, "ev": "line", "d": {"L.h": null}}, {"l": 11, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"L.header": null, "L.have": null}, "o": "weak is missing: ['HttpOnly', 'SameSite=Lax', 'Secure']\n"}, {"l": 18, "ev": "return", "o": "__Host- prefix ok: True\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -533,3 +533,114 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Authentication 2.2  Synced or device bound: what happens to a passkey in everyday moments
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const EV = {
+    lost: ['Lost phone', {
+      synced: ['ok', 'The passkey is still on the laptop and in the encrypted backup. Ana signs in on the laptop, then sets up a new phone.'],
+      bound: ['ask', 'The only copy sank with the phone. Ana uses her spare security key, or goes through account recovery.'] }],
+    newdev: ['New laptop', {
+      synced: ['ok', 'Ana signs in to her platform account on the new laptop and the passkey appears there, still end to end encrypted.'],
+      bound: ['ok', 'Nothing syncs. Ana plugs in her security key, signs in, and can register the laptop as another passkey.'] }],
+    library: ['Library PC', {
+      synced: ['ok', 'The computer shows a QR code. Ana scans it with her phone, the phone checks the computer is close by Bluetooth, and signs.'],
+      bound: ['ok', 'Ana taps her security key on the reader, or uses the QR flow if the key lives on her phone. Nothing stays on the computer.'] }],
+    phish: ['Fake page', {
+      synced: ['ok', 'The look alike domain has no passkey. The list is empty, so there is nothing to give away.'],
+      bound: ['ok', 'Same result. The key only signs for the real domain.'] }],
+    cloud: ['Cloud hacked', {
+      synced: ['bad', 'Whoever controls the sync account may restore passkeys to a new device. Protect that account with its own passkey or security key.'],
+      bound: ['ok', 'The key never left the hardware, so a cloud account takeover does not copy it.'] }]
+  };
+  const ORDER = ['newdev', 'library', 'phish', 'lost', 'cloud'];
+  trace('ztpasskey', {
+    title: 'Where does a passkey go when life happens?',
+    sub: 'Choose the kind of passkey Ana uses. Each Step brings one everyday moment.',
+    W: 640, H: 250,
+    params: [{ k: 'kind', label: 'Kind of passkey', type: 'select', v: 'synced', opts: [['synced', 'Synced (phone, laptop, backup)'], ['bound', 'Device bound (security key)']] }],
+    tips: [
+      { t: 'Play the synced passkey. Watch the lost phone and the cloud moments.', play: true },
+      { t: 'Switch to a device bound key and compare the same moments.', set: { kind: 'bound' }, play: true }
+    ],
+    frames(p) {
+      const k = p.kind === 'bound' ? 'bound' : 'synced';
+      const st = {};
+      const fr = [{ k, st: { ...st }, say: k === 'synced' ? 'Ana makes a <b>synced passkey</b>. It sits on her phone and laptop and in an end to end encrypted backup.' : 'Ana makes a <b>device bound passkey</b> on a security key. It can never be copied out. She keeps a spare key at home.' }];
+      ORDER.forEach(e => { st[e] = EV[e][1][k][0]; fr.push({ k, st: { ...st }, cur: e, say: `<b>${EV[e][0]}.</b> ${EV[e][1][k][1]}` }); });
+      const bad = Object.values(st).filter(v => v === 'bad').length, ask = Object.values(st).filter(v => v === 'ask').length;
+      fr.push({ k, st: { ...st }, done: true, bad, ask, say: k === 'synced' ? 'Synced passkeys are easy and survive lost devices, so they suit most people at AAL2. Their weak spot is the sync account.' : 'Device bound keys resist cloud takeover and meet AAL3, but losing one needs a spare. They suit admins and high risk roles.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      let x = 16;
+      x += pill(z, x, 14, f.k === 'synced' ? 'Synced passkey' : 'Device bound passkey', f.k === 'synced' ? c.accent : c.purple) + 8;
+      pill(z, x, 14, f.k === 'synced' ? 'BE set, AAL2' : 'BE not set, AAL3 capable', c.ink2);
+      const w = 112, gap = 9;
+      ORDER.forEach((e, i) => {
+        const s = f.st[e];
+        gate(z, 16 + i * (w + gap), 50, w, 120, EV[e][0], s === 'ok' ? 'Still works' : s === 'bad' ? 'At risk' : s === 'ask' ? 'Needs a spare' : '', s);
+        if (f.cur === e) MLZ.rr(z.g, 16 + i * (w + gap) - 3, 47, w + 6, 126, 14, { stroke: c.accent, w: 2.5 });
+      });
+      if (f.done) banner(z, 196, f.bad ? 'Protect the sync account too' : f.ask ? 'Keep a spare key' : 'All good', !f.bad && !f.ask);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Authentication 3.1  Which cookie setting stops which session attack?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const AT = [
+    ['xss', 'Injected script', 'h', 'HttpOnly hides the cookie from page scripts, so document.cookie does not show it.', 'Without HttpOnly, the injected script reads document.cookie and sends the session away.'],
+    ['wifi', 'Café Wi-Fi', 's', 'Secure means the browser only sends the cookie over HTTPS, so nobody on the Wi-Fi sees it.', 'Without Secure, one plain HTTP request leaks the cookie to anyone watching the network.'],
+    ['csrf', 'Forged form', 'ss', 'SameSite keeps the cookie off requests started by other sites, so the forged form arrives signed out.', 'Without SameSite, the browser attaches the cookie and the forged request runs as the person.'],
+    ['steal', 'Info stealer', 'd', 'The copied cookie expires in minutes and only the TPM key can refresh it. The copy dies.', 'Malware copies the cookie file. Without device binding it works on the criminal’s computer for as long as the session lasts.']
+  ];
+  const on = [['on', 'On'], ['off', 'Off']];
+  trace('ztsession', {
+    title: 'Which cookie setting stops which session attack?',
+    sub: 'Switch each protection on or off. Then Step through four ways criminals try to use a session.',
+    W: 640, H: 250,
+    params: [
+      { k: 'h', label: 'HttpOnly', type: 'select', v: 'on', opts: on },
+      { k: 's', label: 'Secure', type: 'select', v: 'on', opts: on },
+      { k: 'ss', label: 'SameSite=Lax', type: 'select', v: 'on', opts: on },
+      { k: 'd', label: 'Device bound (DBSC)', type: 'select', v: 'off', opts: on }
+    ],
+    tips: [
+      { t: 'Play with the usual three flags on. Only the info stealer gets through.', play: true },
+      { t: 'Turn on device binding. Now all four fail.', set: { d: 'on' }, play: true },
+      { t: 'Turn everything off, like an old website.', set: { h: 'off', s: 'off', ss: 'off', d: 'off' }, play: true }
+    ],
+    frames(p) {
+      const st = {};
+      const fr = [{ p, st: { ...st }, say: 'A person is signed in. The session cookie is the only thing the site checks on each click.' }];
+      AT.forEach(([k, name, flag, good, bad]) => { const ok = p[flag] === 'on'; st[k] = ok ? 'ok' : 'bad'; fr.push({ p, st: { ...st }, cur: k, say: `<b>${name}.</b> ${ok ? good : bad}` }); });
+      const n = Object.values(st).filter(v => v === 'bad').length;
+      fr.push({ p, st: { ...st }, done: true, n, say: n ? `<b>${n} of 4</b> attacks can use the session. Each missing setting opens one door.` : 'Every attack fails. Layers together protect the session.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      let x = 16;
+      [['h', 'HttpOnly'], ['s', 'Secure'], ['ss', 'SameSite'], ['d', 'DBSC']].forEach(([k, t]) => { x += pill(z, x, 14, t + (f.p[k] === 'on' ? ' on' : ' off'), f.p[k] === 'on' ? c.green : c.ink2) + 6; });
+      const w = 145, gap = 9;
+      AT.forEach(([k, name], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 50, w, 110, name, s === 'ok' ? 'Blocked' : s === 'bad' ? 'Session stolen' : '', s);
+        if (f.cur === k) MLZ.rr(z.g, 16 + i * (w + gap) - 3, 47, w + 6, 116, 14, { stroke: c.accent, w: 2.5 });
+      });
+      if (f.done) banner(z, 196, f.n ? `${f.n} of 4 attacks succeed` : 'All 4 attacks blocked', !f.n);
+    }
+  });
+})();
