@@ -97,8 +97,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, RAG and vector databases, AI security and responsible AI, AI and MLOps, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'rag', 'ai-security', 'ai', 'mlops', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -687,6 +687,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'rag',
+      title: 'RAG and Vector Databases',
+      emoji: '🔎',
+      color: '#0e7490',
+      layout: 'path',
+      blurb: 'Build search by meaning and retrieval augmented generation in six sections: keyword search, embeddings and similarity, how vector indexes such as HNSW and IVF work inside, pgvector in PostgreSQL and Pinecone, hybrid search with fusion and reranking, building RAG with chunking, citations and evaluation, and running it in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter starts with simple everyday words and real examples, such as how a shop search finds "money back" when the page says "refund", and goes all the way to the level of a search or RAG engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Python programs run in your browser and can be stepped through line by line. TypeScript programs open in the Code Playground. Every SQL example runs in real PostgreSQL with pgvector inside your browser, with Run, Step and checked labs, so nothing needs installing. Facts are checked against official documentation and papers up to December 2026. It pairs with the Generative AI and SQL subjects, and chapters link to them instead of repeating them.',
+      tags: ['RAG', 'Embeddings', 'Cosine similarity', 'BM25', 'HNSW', 'IVF', 'Quantisation', 'pgvector', 'Pinecone', 'Qdrant', 'Hybrid search', 'Reciprocal rank fusion', 'Reranking', 'Chunking', 'RAG evaluation', 'GraphRAG'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What RAG is and why it exists, keyword search with BM25, embeddings, similarity measures and setting up your lab.',
+          intro: 'Start here. You learn why language models need retrieval, how classic keyword search ranks pages, how embeddings turn meaning into numbers and how to measure how close two meanings are.' },
+        { id: 'vec', title: 'Inside vector search', blurb: 'Exact nearest neighbour search, IVF clustering, HNSW graphs, quantisation, recall and latency benchmarks, and filtered search.',
+          intro: 'Open the engine. Every index type is built by hand in small programs and animations, so you can see why it is fast, what it costs in memory and how its settings trade speed for recall.' },
+        { id: 'pgv', title: 'pgvector and vector databases', blurb: 'pgvector types, operators and indexes in PostgreSQL, a Python and TypeScript app, Pinecone, other vector databases and scaling.',
+          intro: 'Use real tools. Every SQL example runs in PostgreSQL with pgvector inside your browser. Then you meet Pinecone and the other main vector databases and learn how to choose and scale one.' },
+        { id: 'hyb', title: 'Hybrid search and ranking', blurb: 'Sparse vectors, hybrid search with reciprocal rank fusion, rerankers, query rewriting and retrieval metrics.',
+          intro: 'Find the right passage, not just a close one. Combine keyword and vector search, rerank the best candidates, rewrite weak questions and measure retrieval with recall, MRR and nDCG.' },
+        { id: 'build', title: 'Building RAG systems', blurb: 'Loading and parsing documents, chunking, the full RAG pipeline with citations, RAG evaluation, and GraphRAG with agentic RAG.',
+          intro: 'Put it together. Turn real documents into clean chunks, build a pipeline that answers with sources, measure faithfulness and relevance, and learn the advanced patterns used by large teams.' },
+        { id: 'prod', title: 'Production and careers', blurb: 'Keeping data fresh, speed and cost, security and access control, monitoring, a capstone project and careers with revision.',
+          intro: 'Run it for real users. Keep embeddings in sync with changing data, control latency and cost, stop data leaks across users, watch quality over time, build a full project and revise for interviews.' }
+      ],
+      modules: rgFoundModules().concat(rgVecModules(), rgPgvModules(), rgHybModules(), rgBuildModules(), rgProdModules())
     },
     {
       id: 'ai-security',
@@ -16676,3 +16701,64 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/rag-build/build.py */
+function rgVecModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rag-build/build.py */
+function rgPgvModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rag-build/build.py */
+function rgHybModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rag-build/build.py */
+function rgBuildModules() { return []; }
+
+/* placeholder until the first chapter of this section is built by tools/rag-build/build.py */
+function rgProdModules() { return []; }
+
+/* ===== rg-found-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgFoundModules() {
+  return [
+    { id: "rg-f1", title: "Why retrieval", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What RAG is, how classic keyword search ranks pages, and why it still matters.", topics: [
+      { id: "rg-intro", title: "What RAG is and why language models need it", emoji: "1.1", page: "content/rag/rg-intro.html",
+        summary: "What retrieval augmented generation is, why models need it, and the indexing and query halves of every system.",
+        keywords: ["RAG", "retrieval augmented generation", "hallucination", "citations", "pipeline"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What RAG is", emoji: "", group: "Lesson", keywords: ["RAG", "retrieval augmented generation", "open book", "retrieve", "generate", "citations", "grounding"] },
+        { id: "why", title: "Why models need retrieval", emoji: "", group: "Lesson", keywords: ["knowledge cutoff", "private data", "hallucination", "Air Canada chatbot", "Mata v. Avianca", "trust", "audit"] },
+        { id: "pipeline", title: "The two halves of every RAG system", emoji: "", group: "Lesson", keywords: ["indexing", "query time", "chunking", "embedding", "vector database", "retrieve", "rerank", "generate"] },
+        { id: "versus", title: "RAG, fine tuning or a long prompt", emoji: "", group: "Lesson", keywords: ["fine tuning", "long context", "cost", "freshness", "lost in the middle", "RAG vs fine tuning"] },
+        { id: "where", title: "Where you meet RAG every day", emoji: "", group: "Lesson", keywords: ["search engines", "support chatbots", "coding assistants", "enterprise search", "REALM", "Lewis 2020", "IBM Watson"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "roadmap", "learning path"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-keyword", title: "Keyword search: inverted indexes, TF-IDF and BM25", emoji: "1.2", page: "content/rag/rg-keyword.html",
+        summary: "Inverted indexes, TF-IDF, BM25 with k1 and b, PostgreSQL full text search, and the vocabulary mismatch problem.",
+        keywords: ["BM25", "TF-IDF", "inverted index", "full text search", "tsvector"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Keyword search: the first retriever", emoji: "", group: "Lesson", keywords: ["keyword search", "lexical search", "full text search", "exact match", "search engine"] },
+        { id: "index", title: "The inverted index", emoji: "", group: "Lesson", keywords: ["inverted index", "posting list", "tokenise", "stemming", "stop words", "normalisation", "Lucene"] },
+        { id: "tfidf", title: "TF-IDF: frequent here, rare elsewhere", emoji: "", group: "Lesson", keywords: ["TF-IDF", "term frequency", "inverse document frequency", "Sparck Jones", "weighting"] },
+        { id: "bm25", title: "BM25: the ranking formula behind search engines", emoji: "", group: "Lesson", keywords: ["BM25", "Okapi", "k1", "b", "saturation", "length normalisation", "Robertson", "Lucene", "Elasticsearch"] },
+        { id: "postgres", title: "Full text search in PostgreSQL", emoji: "", group: "Lesson", keywords: ["PostgreSQL full text search", "tsvector", "tsquery", "websearch_to_tsquery", "ts_rank", "GIN index", "generated column"] },
+        { id: "limits", title: "What keyword search cannot do", emoji: "", group: "Lesson", keywords: ["vocabulary mismatch", "synonyms", "paraphrase", "exact match", "keyword vs vector", "hybrid"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "field boost", "phrase search", "SPLADE"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-found-build ===== */
