@@ -16757,6 +16757,63 @@ function agFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-when", title: "Workflow or agent: choosing the simplest design", emoji: "1.3", page: "content/agents/ag-when.html",
+        summary: "Choosing between one call, a workflow and an agent, compounding errors, cost and hybrids.",
+        keywords: ["workflow vs agent", "reliability", "compounding errors", "design choice"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "simple", title: "Start with the simplest thing that works", emoji: "", group: "Lesson", keywords: ["simplest solution", "workflow", "agent", "Building effective agents", "trade offs"] },
+        { id: "decide", title: "Four questions to choose a design", emoji: "", group: "Lesson", keywords: ["decision", "workflow vs agent", "routing", "approval", "autonomous"] },
+        { id: "reliable", title: "Reliability: why steps multiply risk", emoji: "", group: "Lesson", keywords: ["reliability", "compounding errors", "p to the n", "checks", "gates"] },
+        { id: "cost", title: "Cost, speed and control", emoji: "", group: "Lesson", keywords: ["cost", "latency", "control", "audit", "hybrid"] },
+        { id: "ts", title: "The decision in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "union type", "design review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-f2", title: "History and your lab", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "How agents grew from 1966 to today, and setting up your own agent lab.", topics: [
+      { id: "ag-history", title: "How agents grew: from Shakey to open standards", emoji: "2.1", page: "content/agents/ag-history.html",
+        summary: "Classic planners, learning agents, language model agents and the open standards that connect them.",
+        keywords: ["history of agents", "STRIPS", "ReAct", "MCP", "A2A"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "classic", title: "Classic agents: goals, plans and actions", emoji: "", group: "Lesson", keywords: ["Shakey", "STRIPS", "preconditions", "effects", "BDI agents", "classic planning"] },
+        { id: "rl", title: "Learning agents: rewards and games", emoji: "", group: "Lesson", keywords: ["reinforcement learning", "DQN", "AlphaGo", "reward", "policy"] },
+        { id: "llm", title: "Language model agents: 2022 to 2024", emoji: "", group: "Lesson", keywords: ["ReAct", "Toolformer", "AutoGPT", "function calling", "tool use", "computer use", "SWE-bench"] },
+        { id: "standards", title: "Open standards: 2024 to 2026", emoji: "", group: "Lesson", keywords: ["MCP", "A2A", "Agent Skills", "Agentic AI Foundation", "open standards", "AGENTS.md", "goose"] },
+        { id: "ts", title: "A timeline in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "Map", "timeline"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-lab", title: "Set up your agent lab: Python, TypeScript, keys and local models", emoji: "2.2", page: "content/agents/ag-lab.html",
+        summary: "Install the tools, keep keys safe, make a first real call and run a local model.",
+        keywords: ["agent lab", "uv", "TypeScript", "API key", "Ollama"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "plan", title: "What your agent lab needs", emoji: "", group: "Lesson", keywords: ["agent lab", "uv", "Node.js", "TypeScript", "Ollama", "MCP Inspector", "SDK"] },
+        { id: "python", title: "Set up Python with uv", emoji: "", group: "Lesson", keywords: ["uv", "install Python", "virtual environment", "uv add", "uv run"] },
+        { id: "node", title: "Set up Node.js and TypeScript", emoji: "", group: "Lesson", keywords: ["Node.js", "TypeScript", "tsx", "npm", "interface"] },
+        { id: "keys", title: "API keys and safety", emoji: "", group: "Lesson", keywords: ["API key", "environment variable", ".env", ".gitignore", "secret manager", "spending limit"] },
+        { id: "first", title: "Your first real model call", emoji: "", group: "Lesson", keywords: ["first API call", "model id", "max_tokens", "Ollama", "local model", "OpenAI compatible"] },
+        { id: "inspector", title: "The MCP Inspector and your folders", emoji: "", group: "Lesson", keywords: ["MCP Inspector", "npx", "project layout", "Git"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

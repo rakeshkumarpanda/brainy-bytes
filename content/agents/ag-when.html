@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow or agent: choosing the simplest design · AI Agents and Agentic Workflows</title>
+<meta name="description" content="workflow vs agent, simplest solution, Building effective agents, decision, routing, human approval, autonomous agent, reliability, compounding errors, p to the n, checks, gates, cost, latency, audit, hybrid design, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=found">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=found" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: What agents are</span><span>›</span><span>Workflow or agent</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Foundations</div>
+    <h1>Workflow or agent: choosing the simplest design</h1>
+    <p class="lead">Why the simplest design usually wins, four questions to choose between one call, a workflow and an agent, the maths of compounding errors, cost and control, in Python and TypeScript.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">2 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-when" data-topic="cheatsheet" data-h="ag-when">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#simple" data-l="simple"><span class="n">1</span><span class="t">Start with the simplest thing that works</span></a></li><li><a href="#decide" data-l="decide"><span class="n">2</span><span class="t">Four questions to choose a design</span></a></li><li><a href="#reliable" data-l="reliable"><span class="n">3</span><span class="t">Reliability: why steps multiply risk</span></a></li><li><a href="#cost" data-l="cost"><span class="n">4</span><span class="t">Cost, speed and control</span></a></li><li><a href="#ts" data-l="ts"><span class="n">5</span><span class="t">The decision in TypeScript</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="simple" data-l="simple" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Start with the simplest thing that works</h2>
+<div class="vt-talk" hidden>The most useful advice about agents is to avoid building one until you need it. Anthropic’s guide “Building effective agents”, written from work with dozens of teams, says the most successful systems used simple, composable patterns rather than complex frameworks. Many problems are solved by one good model call with the right information in the prompt. Others need a few fixed steps, which is a workflow. Only problems whose steps cannot be known in advance really need an agent. Agents are slower, cost more and are harder to test, so they must earn their place. A bus follows a fixed route and is cheap and reliable. A taxi goes wherever you need but costs more. You take the taxi only when the bus cannot get you there.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A design choice between one call, a workflow with fixed steps, and an agent that chooses its own steps.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Every step of extra freedom adds cost, delay and new ways to fail. The simplest design is easier to test and to trust.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Ask four questions in order: more than one step? Steps known in advance? Mistakes costly? Then pick the lowest design that answers yes.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: bus or taxi</div><p>A school bus runs the same route every day, cheap and on time. A taxi can go anywhere but costs more and depends on the driver’s choices. If your trip is on the bus route, take the bus. A workflow is the bus. An agent is the taxi.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="decide" data-l="decide" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Four questions to choose a design</h2>
+<div class="vt-talk" hidden>Here is a simple way to decide. First, does the task need more than one step? If not, one model call is enough. Second, can you write the steps down in advance? If yes, build a workflow, where your code runs the steps and calls the model inside them. If the steps are mostly fixed with a few branches, use a workflow with routing. Third, if the steps really cannot be known in advance, you need an agent. Then ask how costly a mistake is. If mistakes cost money, data or trust, the agent must pause for a human yes before risky actions. Only when mistakes are cheap and easy to undo should an agent run alone, and even then inside strict limits. Try the animation with different tasks.</div>
+<div class="cvz" data-viz="agdecide"></div>
+<div class="cv-code" data-k="choose"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-when/choose.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 choose.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="reliable" data-l="reliable" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Reliability: why steps multiply risk</h2>
+<div class="vt-talk" hidden>Here is the maths that every agent builder should know. If each step goes right 95 percent of the time, and the steps are independent, the chance that every step goes right is 0.95 multiplied by itself once per step. For 10 steps that is about 60 percent. For 20 steps it is about 36 percent. Long runs fail often unless you add checks. A check after each step, such as running tests, validating a format or asking a cheap model to review, catches many errors before they spread. A check that catches 80 percent of errors turns 95 percent per step into 99 percent per step, and 10 steps then succeed about 90 percent of the time.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Chance a whole run is right</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">P = p<sup>n</sup></div><div class="fx-n">p is the chance one step is right, n the number of steps. 0.95<sup>10</sup> &asymp; 0.60.</div></div>
+<div class="fx"><div class="fx-h"><span>With a check after each step</span></div><div class="fx-b">P = (p + (1 &minus; p) c)<sup>n</sup></div><div class="fx-n">c is the share of errors the check catches and fixes. With p = 0.95, c = 0.8: 0.99<sup>10</sup> &asymp; 0.90.</div></div>
+<div class="cv-code" data-k="reliable"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-when/reliable.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 reliable.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>This simple model assumes steps fail independently. Real agents can also recover from an error later, or one error can cause many more. Always measure real runs, as the Evaluation section shows.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cost" data-l="cost" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Cost, speed and control</h2>
+<div class="vt-talk" hidden>Agents trade cost and speed for flexibility. A workflow that needs three model calls will usually beat an agent that explores and takes nine calls, as long as the workflow can handle the job. Agents are also harder to control and to explain. When an auditor asks why the system did something, a workflow points to a line of code. An agent points to a long transcript. So a good rule is to build the workflow first, measure where it fails, and use an agent only for those hard cases, or as one step inside the workflow.</div>
+<div class="cv-code" data-k="cost"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-when/cost.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cost.py</code>.</span></div>
+<div class="vs"><div class="vs-h">Workflow against agent</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Workflow</th><th>Agent</th></tr></thead><tbody><tr><td>Steps</td><td>Fixed in code</td><td>Chosen by the model</td></tr><tr><td>Predictability</td><td>High</td><td>Lower</td></tr><tr><td>Cost and delay</td><td>Lower</td><td>Higher</td></tr><tr><td>Testing</td><td>Unit tests per step</td><td>Many end to end trials</td></tr><tr><td>Handles new kinds of cases</td><td>Poorly</td><td>Well</td></tr><tr><td>Audit trail</td><td>Code path</td><td>Transcript of thoughts and tool calls</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Mix them: a workflow for the known path, an agent for the unknown part.</p></div>
+<div class="ml-link ga-see"><div><b>Workflow patterns in depth</b><span>Chaining, routing, parallel calls, orchestrator and workers, evaluator and optimiser.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-patterns" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>The decision in TypeScript</h2>
+<div class="vt-talk" hidden>The same four questions written in TypeScript. A union type lists every design, so the compiler warns if a branch forgets to return one. Writing the decision as code is useful in real teams too: it makes the design review explicit and easy to discuss.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>choose.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span></div><pre class="src">// The same decision in TypeScript. A union type lists every possible design.
+type Design = &quot;single call&quot; | &quot;workflow&quot; | &quot;workflow with routing&quot; | &quot;agent with approval&quot; | &quot;autonomous agent&quot;;
+type Known = &quot;yes&quot; | &quot;mostly&quot; | &quot;no&quot;;
+
+function choose(steps: number, known: Known, costly: boolean): Design {
+  if (steps === 1) return &quot;single call&quot;;
+  if (known === &quot;yes&quot;) return &quot;workflow&quot;;
+  if (known === &quot;mostly&quot;) return &quot;workflow with routing&quot;;
+  return costly ? &quot;agent with approval&quot; : &quot;autonomous agent&quot;;
+}
+
+const cases: [string, number, Known, boolean][] = [
+  [&quot;Summarise one PDF&quot;, 1, &quot;yes&quot;, false],
+  [&quot;Onboard a new employee in 5 systems&quot;, 5, &quot;yes&quot;, true],
+  [&quot;Plan a 3 day trip within budget&quot;, 8, &quot;no&quot;, true],
+];
+for (const [task, n, k, c] of cases) console.log(`${task.padEnd(36)} -&gt; ${choose(n, k, c)}`);</pre></div><ol class="pl-notes"><li><b>Line 2</b> Every possible design as a union of string literals.</li><li><b>Line 5</b> The function must return one of them on every path.</li><li><b>Line 6</b> One step: one call.</li><li><b>Line 9</b> Open ended: an agent, with approval if mistakes are costly.</li><li><b>Line 12</b> A tuple type for each test case.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>Summarise one PDF                    -&gt; single call
+Onboard a new employee in 5 systems  -&gt; workflow
+Plan a 3 day trip within budget      -&gt; agent with approval</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-when/choose.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx choose.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that agents are not always the answer. A student can apply the four questions. A professional measures reliability and cost per task and picks a hybrid. An expert designs systems where autonomy grows only as measured success grows.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Use the simplest tool for the job: a bus before a taxi.</p></div><div class="ld-p" data-ld="college" hidden><p>One call, workflow, routing, agent with approval, autonomous agent: pick with four questions.</p></div><div class="ld-p" data-ld="masters" hidden><p>Measure end to end success and cost per task, add checks between steps, mix workflows and agents.</p></div><div class="ld-p" data-ld="research" hidden><p>Grow autonomy gradually from measured data, with clear audit trails and rollback.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know agents are not always needed.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Choose a design with the four questions.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Prove the choice with measurements.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Redesign a chatbot</b><div>Pick a help desk you know, such as a college fee office. List five common requests. For each, decide single call, workflow, routing or agent, and write one sentence on why. Then estimate the end to end success of the longest one with p<sup>n</sup>.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Simplest first</b>: one call, then a workflow, then an agent only when steps cannot be known in advance.</li><li><b>Four questions</b>: more than one step, steps known, mistakes costly, then pick the design.</li><li><b>Reliability</b>: P = p<sup>n</sup>. Checks raise each step to p + (1 &minus; p)c.</li><li><b>Cost</b>: agents take more calls and time. Use them for the cases workflows cannot handle.</li><li><b>Hybrid</b>: workflow for the known path, an agent for the open ended part.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: how agents grew from 1966 to today.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: choose a design from task facts, and compute end to end success with checks.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-when/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-when/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-loop.html" data-topic="ag-loop"><small>Previous topic</small><b>Loop and harness</b></a><a class="next" href="./ag-history.html" data-topic="ag-history"><small>Next topic</small><b>How agents grew</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-when", "topic": "ag-when", "subject": "agents", "title": "Workflow or agent: choosing the simplest design", "codes": {"reliable": {"src": "# Why fewer, checked steps win: chance a whole run is right\ndef end_to_end(p, steps, check=0.0):\n    per_step = p + (1 - p) * check      # a check catches some errors and fixes them\n    return per_step ** steps\n\nfor steps in (1, 5, 10, 20):\n    print(f\"{steps:2} steps: no checks {end_to_end(0.95, steps):.3f}   \"\n          f\"with checks that catch 80% {end_to_end(0.95, steps, 0.8):.3f}\")", "stdin": "", "out": " 1 steps: no checks 0.950   with checks that catch 80% 0.990\n 5 steps: no checks 0.774   with checks that catch 80% 0.951\n10 steps: no checks 0.599   with checks that catch 80% 0.904\n20 steps: no checks 0.358   with checks that catch 80% 0.818"}, "choose": {"src": "# The four questions as code. Each answer moves you up only when you must.\ndef choose(steps, steps_known, mistake_costly):\n    if steps == 1:\n        return \"single model call\"\n    if steps_known == \"yes\":\n        return \"workflow\"\n    if steps_known == \"mostly\":\n        return \"workflow with routing\"\n    if mistake_costly:\n        return \"agent with human approval\"\n    return \"autonomous agent inside limits\"\n\ncases = [\n    (\"Translate one email\", 1, \"yes\", False),\n    (\"Read invoice, check totals, file it\", 3, \"yes\", True),\n    (\"Answer support tickets of 4 kinds\", 3, \"mostly\", True),\n    (\"Fix any failing test in a code base\", 12, \"no\", True),\n    (\"Collect news links on a topic overnight\", 15, \"no\", False),\n]\nfor name, n, known, costly in cases:\n    print(f\"{name:42} -> {choose(n, known, costly)}\")", "stdin": "", "out": "Translate one email                        -> single model call\nRead invoice, check totals, file it        -> workflow\nAnswer support tickets of 4 kinds          -> workflow with routing\nFix any failing test in a code base        -> agent with human approval\nCollect news links on a topic overnight    -> autonomous agent inside limits"}, "cost": {"src": "# Cost and speed: a fixed workflow against an agent on the same job\ncalls_workflow, calls_agent = 3, 9             # the agent explores, retries and checks\ncost_per_call, seconds_per_call = 0.006, 2.5\nfor name, calls in ((\"workflow\", calls_workflow), (\"agent\", calls_agent)):\n    print(f\"{name:8}: {calls} calls, {calls * cost_per_call:.3f} dollars, {calls * seconds_per_call:.1f} seconds\")\nprint(\"the agent is worth it only if it solves cases the workflow cannot\")", "stdin": "", "out": "workflow: 3 calls, 0.018 dollars, 7.5 seconds\nagent   : 9 calls, 0.054 dollars, 22.5 seconds\nthe agent is worth it only if it solves cases the workflow cannot"}}, "quiz": [{"lv": "e", "q": "What should you try before building an agent?", "o": ["A bigger GPU", "A single model call or a simple workflow", "A second agent", "Nothing"], "a": 1, "hint": "Simplest first.", "why": "Agents must earn their extra cost."}, {"lv": "e", "q": "In a workflow, who decides the steps?", "o": ["The model", "Your code, in advance", "The user", "Random"], "a": 1, "hint": "Fixed path.", "why": "Predefined code paths."}, {"lv": "e", "q": "Which task most needs an agent?", "o": ["Translate one paragraph", "Fix any failing test in an unknown code base", "Add two numbers", "Format a date"], "a": 1, "hint": "Steps unknown in advance.", "why": "Each failure needs different steps."}, {"lv": "e", "q": "Bus and taxi: the workflow is", "o": ["The taxi", "The bus", "Neither", "Both"], "a": 1, "hint": "Fixed route.", "why": "Cheap and predictable."}, {"lv": "m", "q": "With p = 0.95 per step, about how often do 10 steps all go right?", "o": ["95%", "60%", "10%", "99%"], "a": 1, "hint": "0.95<sup>10<\/sup>.", "why": "About 0.599."}, {"lv": "m", "q": "Steps are mostly fixed with a few branches. Best design?", "o": ["Autonomous agent", "Workflow with routing", "No AI", "Multi agent"], "a": 1, "hint": "Predictable plus a choice.", "why": "A model picks the branch, code runs it."}, {"lv": "m", "q": "Open ended and costly mistakes. Best design?", "o": ["Autonomous agent", "Agent with human approval for risky steps", "Single call", "Workflow"], "a": 1, "hint": "Humans guard risk.", "why": "Pause before payments, deletes and sends."}, {"lv": "m", "q": "A check catches 80% of errors. Per step success goes from 0.95 to", "o": ["0.96", "0.99", "0.80", "1.0"], "a": 1, "hint": "p + (1 &minus; p)c.", "why": "0.95 + 0.05 &times; 0.8 = 0.99."}, {"lv": "h", "q": "Why are agents harder to audit than workflows?", "o": ["They are slower", "Their path is in a long transcript, not a line of code", "They have no logs", "They are secret"], "a": 1, "hint": "Explain a decision.", "why": "Workflows point to code paths."}, {"lv": "h", "q": "Which is a sensible hybrid?", "o": ["Agent for everything", "Workflow for known cases, agent only for the unusual ones", "Two models voting forever", "No checks"], "a": 1, "hint": "Mix strengths.", "why": "Cheap and predictable where possible, flexible where needed."}, {"lv": "x", "q": "Interview: your agent succeeds 55% of the time on 12 step tasks. First fix to try?", "o": ["A bigger model only", "Add checks between steps and cut steps by moving known parts into a workflow", "Remove the step limit", "Raise temperature"], "a": 1, "hint": "Fewer and checked steps.", "why": "Both raise p<sup>n<\/sup> directly."}], "calc": [{"lv": "e", "q": "Each step is right with chance 0.9. Chance 2 steps both right?", "ans": "0.81", "hint": "Multiply.", "steps": ["0.9 &times; 0.9.", "Independent steps multiply.", "<span class=\"eq\">0.81<\/span>"]}, {"lv": "e", "q": "A workflow needs 3 calls at 0.006 dollars each. Cost?", "ans": "0.018", "hint": "Calls times price.", "steps": ["3 calls.", "0.006 each.", "<span class=\"eq\">0.018 dollars<\/span>"]}, {"lv": "m", "q": "p = 0.98 per step, 20 steps. End to end success? Give 3 decimals.", "ans": "0.668", "hint": "Power.", "steps": ["0.98<sup>20<\/sup>.", "ln: 20 &times; ln 0.98 = &minus;0.404.", "<span class=\"eq\">e<sup>&minus;0.404<\/sup> &asymp; 0.668<\/span>"], "tol": 0.0005}, {"lv": "m", "q": "p = 0.9 and a check catches half of the errors. New per step success?", "ans": "0.95", "hint": "p + (1 &minus; p)c.", "steps": ["1 &minus; p = 0.1.", "0.1 &times; 0.5 = 0.05.", "<span class=\"eq\">0.9 + 0.05 = 0.95<\/span>"]}, {"lv": "h", "q": "An agent takes 9 calls of 2.5 seconds, a workflow 3 calls. How many seconds slower is the agent?", "ans": "15", "hint": "Difference in calls times time.", "steps": ["Agent: 9 &times; 2.5 = 22.5 s.", "Workflow: 3 &times; 2.5 = 7.5 s.", "<span class=\"eq\">22.5 &minus; 7.5 = 15 s<\/span>"]}, {"lv": "h", "q": "You need 90% end to end success over 10 steps. What per step success p is needed? Give 4 decimals.", "ans": "0.9895", "hint": "p = 0.9<sup>1/10<\/sup>.", "steps": ["p<sup>10<\/sup> = 0.9.", "p = 0.9<sup>0.1<\/sup> = e<sup>0.1 ln 0.9<\/sup>.", "<span class=\"eq\">e<sup>&minus;0.010536<\/sup> &asymp; 0.9895<\/span>"], "tol": 5e-05}], "assign": [{"id": "choose", "lv": "e", "title": "Choose a design", "task": "<p>Write <code>choose(steps, known, costly)<\/code>. Return \"single call\" if steps is 1. Else \"workflow\" if known is \"yes\", \"routing\" if known is \"mostly\". Else \"agent with approval\" if costly, otherwise \"autonomous agent\".<\/p>", "starter": "def choose(steps, known, costly):\n    # your code here\n    pass\n", "tests": [{"call": "choose(1, \"no\", True)", "want": "single call"}, {"call": "choose(4, \"yes\", True)", "want": "workflow"}, {"call": "choose(4, \"mostly\", False)", "want": "routing"}, {"call": "choose(9, \"no\", True)", "want": "agent with approval"}, {"call": "choose(9, \"no\", False)", "want": "autonomous agent"}], "solution": "def choose(steps, known, costly):\n    if steps == 1:\n        return \"single call\"\n    if known == \"yes\":\n        return \"workflow\"\n    if known == \"mostly\":\n        return \"routing\"\n    return \"agent with approval\" if costly else \"autonomous agent\"\n", "hint": "Ask the questions in the order of the chapter.", "why": "<p>This is the decision every agent project should write down first.<\/p>"}, {"id": "needed", "lv": "m", "title": "Per step success you need", "task": "<p>Write <code>needed(target, steps)<\/code> that returns the per step success p with p<sup>steps<\/sup> = target, rounded to 4 decimals.<\/p>", "starter": "def needed(target, steps):\n    # your code here\n    pass\n", "tests": [{"call": "needed(0.9, 10)", "want": 0.9895}, {"call": "needed(0.5, 1)", "want": 0.5}, {"call": "needed(0.81, 2)", "want": 0.9}, {"call": "needed(1.0, 7)", "want": 1.0}], "solution": "def needed(target, steps):\n    return round(target ** (1 / steps), 4)\n", "hint": "Take the steps-th root: raise to the power 1 / steps.", "why": "<p>This tells you how good each step must be before you build a long agent.<\/p>"}], "must": [["Simplest first", "One call, then workflow, then routing, then agent with approval, then autonomous. Anthropic: simple composable patterns win."], ["Four questions", "More than one step? Steps known in advance? Mostly known? Mistakes costly? Stop at the first design that fits."], ["Reliability", "P = p<sup>n<\/sup>. 0.95<sup>10<\/sup> &asymp; 0.60. With checks catching c: (p + (1 &minus; p)c)<sup>n<\/sup>. Needed p = target<sup>1/n<\/sup>."], ["Cost and control", "Agents take more calls, time and money and leave transcripts, not code paths. Use them where workflows fail."], ["Hybrid", "Workflow for the known path, agent for the open part, humans for costly actions."]], "summary": "<p>Pick the simplest design that works. Long runs multiply risk, so add checks, keep known steps in code and give agents only the open ended part.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"reliable": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.end_to_end": "<function end_to_end>"}}, {"l": 7, "ev": "line", "d": {"G.steps": "1"}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "1", "L.check": "0.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.95"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "1", "L.check": "0.8"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.99"}}, {"l": 4, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 6, "ev": "line", "o": " 1 steps: no checks 0.950   with checks that catch 80% 0.990\n"}, {"l": 7, "ev": "line", "d": {"G.steps": "5"}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "5", "L.check": "0.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.95"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "5", "L.check": "0.8"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.99"}}, {"l": 4, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 6, "ev": "line", "o": " 5 steps: no checks 0.774   with checks that catch 80% 0.951\n"}, {"l": 7, "ev": "line", "d": {"G.steps": "10"}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "10", "L.check": "0.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.95"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "10", "L.check": "0.8"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.99"}}, {"l": 4, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 6, "ev": "line", "o": "10 steps: no checks 0.599   with checks that catch 80% 0.904\n"}, {"l": 7, "ev": "line", "d": {"G.steps": "20"}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "20", "L.check": "0.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.95"}}, {"l": 4, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 2, "ev": "call", "s": ["module", "end_to_end()"], "d": {"L.p": "0.95", "L.steps": "20", "L.check": "0.8"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.per_step": "0.99"}}, {"l": 4, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.steps": null, "L.check": null, "L.per_step": null}}, {"l": 6, "ev": "line", "o": "20 steps: no checks 0.358   with checks that catch 80% 0.818\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}, "choose": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 13, "ev": "line", "d": {"G.choose": "<function choose>"}}, {"l": 20, "ev": "line", "d": {"G.cases": "[('Translate one email', 1, 'yes', False), ('Read invoice, check totals, file it', 3, '..."}}, {"l": 21, "ev": "line", "d": {"G.name": "'Translate one email'", "G.n": "1", "G.known": "'yes'", "G.costly": "False"}}, {"l": 2, "ev": "call", "s": ["module", "choose()"], "d": {"L.steps": "1", "L.steps_known": "'yes'", "L.mistake_costly": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.steps": null, "L.steps_known": null, "L.mistake_costly": null}, "o": "Translate one email                        -> single model call\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Read invoice, check totals, file it'", "G.n": "3", "G.costly": "True"}}, {"l": 2, "ev": "call", "s": ["module", "choose()"], "d": {"L.steps": "3", "L.steps_known": "'yes'", "L.mistake_costly": "True"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.steps": null, "L.steps_known": null, "L.mistake_costly": null}, "o": "Read invoice, check totals, file it        -> workflow\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Answer support tickets of 4 kinds'", "G.known": "'mostly'"}}, {"l": 2, "ev": "call", "s": ["module", "choose()"], "d": {"L.steps": "3", "L.steps_known": "'mostly'", "L.mistake_costly": "True"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.steps": null, "L.steps_known": null, "L.mistake_costly": null}, "o": "Answer support tickets of 4 kinds          -> workflow with routing\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Fix any failing test in a code base'", "G.n": "12", "G.known": "'no'"}}, {"l": 2, "ev": "call", "s": ["module", "choose()"], "d": {"L.steps": "12", "L.steps_known": "'no'", "L.mistake_costly": "True"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.steps": null, "L.steps_known": null, "L.mistake_costly": null}, "o": "Fix any failing test in a code base        -> agent with human approval\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Collect news links on a topic overnight'", "G.n": "15", "G.costly": "False"}}, {"l": 2, "ev": "call", "s": ["module", "choose()"], "d": {"L.steps": "15", "L.steps_known": "'no'", "L.mistake_costly": "False"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.steps": null, "L.steps_known": null, "L.mistake_costly": null}, "o": "Collect news links on a topic overnight    -> autonomous agent inside limits\n"}, {"l": 20, "ev": "return"}], "tail": "", "err": null, "cut": false}, "cost": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.calls_workflow": "3", "G.calls_agent": "9"}}, {"l": 4, "ev": "line", "d": {"G.cost_per_call": "0.006", "G.seconds_per_call": "2.5"}}, {"l": 5, "ev": "line", "d": {"G.name": "'workflow'", "G.calls": "3"}}, {"l": 4, "ev": "line", "o": "workflow: 3 calls, 0.018 dollars, 7.5 seconds\n"}, {"l": 5, "ev": "line", "d": {"G.name": "'agent'", "G.calls": "9"}}, {"l": 4, "ev": "line", "o": "agent   : 9 calls, 0.054 dollars, 22.5 seconds\n"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "o": "the agent is worth it only if it solves cases the workflow cannot\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

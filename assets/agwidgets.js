@@ -225,3 +225,160 @@ const AGZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Foundations 1.3  Workflow or agent? Walk the questions and get the simplest design that fits
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, panel, pct } = AGZ;
+  const { banner, face } = CYP;
+  const DES = ['One model\ncall', 'Workflow\n(fixed steps)', 'Agent with\napproval', 'Autonomous\nagent'];
+  trace('agdecide', {
+    title: 'Workflow or agent? Answer four questions',
+    sub: 'Describe the task with the four controls. The trace asks the questions from Anthropic’s “Building effective agents” in order and stops at the simplest design that can do the job. It also shows how likely a run is to succeed end to end.',
+    W: 680, H: 400,
+    params: [
+      { k: 'steps', label: 'How many steps does the task need?', min: 1, max: 20, v: 6 },
+      { k: 'known', label: 'Can you write the steps down in advance?', type: 'select', v: 'no', opts: [['yes', 'Yes, always the same steps'], ['mostly', 'Mostly, with a few branches'], ['no', 'No, each case is different']] },
+      { k: 'risk', label: 'Cost of a mistake', type: 'select', v: 'high', opts: [['low', 'Low (a draft, a search)'], ['high', 'High (money, data, customers)']] },
+      { k: 'p', label: 'Chance each step is right', min: 0.8, max: 0.99, step: 0.01, v: 0.95 }
+    ],
+    tips: [
+      { t: 'Play it: an open ended, risky task needs an agent with approval.', play: true },
+      { t: 'Steps known in advance: a workflow wins.', set: { known: 'yes' }, play: true },
+      { t: 'One step only: a single model call is enough.', set: { steps: 1, known: 'yes' }, play: true },
+      { t: 'Open ended but low risk: an autonomous agent inside limits.', set: { steps: 10, known: 'no', risk: 'low' }, play: true }
+    ],
+    frames(p) {
+      const n = +p.steps, ok = Math.pow(+p.p, n), fr = [];
+      fr.push({ at: -1, say: `Task: about ${n} step${n > 1 ? 's' : ''}. If each step is right ${pct(+p.p)} of the time, all ${n} are right ${pct(ok)} of the time (p to the power n).`, ok });
+      if (n === 1) { fr.push({ at: 0, end: true, ok, say: 'Question 1: does it need more than one step? No. A single well prompted model call, maybe with retrieval, is the simplest and cheapest answer.' }); return fr; }
+      fr.push({ at: 0, off: [0], ok, say: 'Question 1: does it need more than one step? Yes, so one call is not enough.' });
+      if (p.known === 'yes') { fr.push({ at: 1, end: true, ok, off: [0], say: 'Question 2: can the steps be written in advance? Yes. A workflow: your code runs fixed steps and calls the model inside them. Predictable, testable and cheaper.' }); return fr; }
+      if (p.known === 'mostly') { fr.push({ at: 1, end: true, ok, off: [0], say: 'Question 2: mostly fixed steps with a few branches. Use a workflow with routing: a model picks the branch, code runs it. Still predictable.' }); return fr; }
+      fr.push({ at: 1, off: [0, 1], ok, say: 'Question 2: can the steps be written in advance? No, each case is different. Only an agent, which picks steps at run time, can handle that.' });
+      if (p.risk === 'high') { fr.push({ at: 2, end: true, ok, off: [0, 1], say: `Question 3: is a mistake costly? Yes. Use an agent that pauses for a human yes before payments, deletes or messages. With ${pct(ok)} end to end success, checks between steps matter.` }); return fr; }
+      fr.push({ at: 3, end: true, ok, off: [0, 1, 2], say: 'Question 3: is a mistake costly? No. An autonomous agent can run alone, inside step, time and money limits, with logs you review.' });
+      return fr;
+    },
+    paint(z, f) {
+      const st = DES.map((_, i) => (f.off || []).includes(i) ? 'off' : i === f.at ? (f.end ? 'ok' : 'cur') : '');
+      stages(z, DES, 30, st, { h: 64 });
+      const c = z.col;
+      D.text(z.g, 'simpler, cheaper, more predictable', 20, 118, { s: 11, c: c.ink2 });
+      D.text(z.g, 'more flexible, more risk', z.W - 20, 118, { a: 'right', s: 11, c: c.ink2 });
+      D.arrow(z.g, 250, 114, 470, 114, c.line, 1.3);
+      AGZ.meter(z, 20, 150, z.W - 40, 'End to end success', f.ok, 1, f.ok > 0.8 ? c.green : f.ok > 0.5 ? c.orange : c.red, pct(f.ok));
+      if (f.end) {
+        const k = f.at;
+        panel(z, 20, 190, z.W - 40, 72, 'Pick: ' + DES[k].replace('\n', ' '), ['Prompt well, add retrieval if facts are needed, and measure answer quality.', 'Write the steps as code. Add gates (code checks) between model calls.', 'Let the model plan, but every risky tool waits for a person. Log every step.', 'Strict limits on steps, time and money, a sandbox, and regular log reviews.'][k], k < 2 ? 'green' : k === 2 ? 'orange' : 'purple');
+        banner(z, z.H - 42, 'Use the simplest design that does the job', true); face(z, z.W - 40, z.H - 66, 13, 'happy');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 2.1  How agents grew: a timeline from Shakey to the Agentic AI Foundation
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel } = AGZ;
+  const { banner } = CYP;
+  const EV = [
+    [1966, 'Shakey robot (SRI)', 'The first mobile robot that planned its own actions to reach a goal.', 'classic'],
+    [1971, 'STRIPS planner', 'Fikes and Nilsson describe actions by preconditions and effects. Planners still use the idea.', 'classic'],
+    [1995, 'BDI agents', 'Rao and Georgeff: agents with beliefs, desires and intentions.', 'classic'],
+    [2015, 'DQN plays Atari', 'A deep reinforcement learning agent learns games from pixels (Nature, 2015).', 'rl'],
+    [2016, 'AlphaGo', 'An agent beats a top Go player, Lee Sedol, 4 games to 1.', 'rl'],
+    [2022, 'ReAct paper', 'Yao and colleagues: language models that reason and act with tools in a loop.', 'llm'],
+    [2023, 'Function calling', 'Model APIs let models ask for functions with JSON arguments (OpenAI, June 2023). AutoGPT shows the hype and the limits.', 'llm'],
+    [2023.8, 'SWE-bench', 'Agents judged on fixing real GitHub issues, checked by the project’s own tests.', 'llm'],
+    [2024.4, 'Tool use for Claude', 'Anthropic makes tool use generally available (May 2024).', 'llm'],
+    [2024.8, 'Computer use', 'Claude can look at a screen, move the mouse and type (October 2024).', 'llm'],
+    [2024.9, 'MCP', 'Anthropic opens the Model Context Protocol (November 2024): one standard plug for tools.', 'std'],
+    [2025.3, 'A2A', 'Google announces Agent2Agent for agents talking to agents (April 2025). The Linux Foundation takes it in June 2025.', 'std'],
+    [2025.9, 'Agentic AI Foundation', 'The Linux Foundation forms AAIF (9 December 2025) with MCP, goose and AGENTS.md.', 'std'],
+    [2026.2, 'A2A v1.0', 'The first stable A2A version (March 2026), with signed Agent Cards.', 'std'],
+    [2026.6, 'Stateless MCP', 'MCP revision 2026-07-28 removes sessions and the initialize handshake.', 'std']
+  ];
+  const ERA = { classic: ['Classic AI agents', 'purple'], rl: ['Learning agents', 'orange'], llm: ['Language model agents', 'blue'], std: ['Open standards', 'green'] };
+  trace('agtime', {
+    title: 'How agents grew, one milestone at a time',
+    sub: 'Pick a starting year. Each step adds one milestone to the timeline and says why it mattered. Colours show the four eras: classic planning agents, learning agents, language model agents and open standards.',
+    W: 680, H: 380,
+    params: [{ k: 'from', label: 'Start from', type: 'select', v: 1966, opts: [[1966, '1966 (Shakey)'], [2015, '2015 (deep RL)'], [2022, '2022 (ReAct)'], [2024, '2024 (tools and MCP)']] }],
+    tips: [
+      { t: 'Play the whole story from 1966.', play: true },
+      { t: 'Start at 2022 to see only the language model era.', set: { from: 2022 }, play: true }
+    ],
+    frames(p) {
+      const list = EV.filter(e => e[0] >= +p.from), fr = [];
+      list.forEach((e, i) => fr.push({ list, i, say: `<b>${Math.floor(e[0])}: ${e[1]}</b>. ${e[2]}` }));
+      fr.push({ list, i: list.length - 1, end: true, say: 'The ideas are old: goals, plans and actions. What changed is that language models made the thinking part general, and open standards made tools plug in everywhere.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, L = f.list, x0 = 30, x1 = z.W - 30, y = 120;
+      const lo = L[0][0], hi = L[L.length - 1][0] + 0.01;
+      const X = t => x0 + (t - lo) / (hi - lo || 1) * (x1 - x0);
+      D.line(z.g, x0, y, x1, y, c.line, 2);
+      D.text(z.g, String(Math.floor(lo)), x0, y + 84, { a: 'center', s: 11, c: c.ink2 });
+      D.text(z.g, String(Math.floor(hi)), x1, y + 84, { a: 'center', s: 11, c: c.ink2 });
+      L.slice(0, f.i + 1).forEach((e, k) => {
+        const cur = k === f.i, col = ERA[e[3]][1], up = k % 2 === 0;
+        D.circle(z.g, X(e[0]), y, cur ? 7 : 5, { fill: CYP.tint(z, col, 0.95), stroke: c.ink, w: 1 });
+        if (cur || k === f.i - 1 || L.length <= 8) {
+          const ly = L.length > 8 ? (cur ? y - 26 : y + 34) : up ? y - 18 - (k % 4 === 0 ? 22 : 0) : y + 28 + (k % 4 === 1 ? 22 : 0);
+          D.line(z.g, X(e[0]), y + (up ? -6 : 6), X(e[0]), ly + (up ? 4 : -12), c.line, 1);
+          const t = `${Math.floor(e[0])} ${e[1]}`, w = MLZ.tw(z.g, t, { s: 11, b: cur }) + 10;
+          const lx = Math.max(6, Math.min(z.W - w - 6, X(e[0]) - w / 2));
+          MLZ.rr(z.g, lx, ly - 12, w, 17, 6, { fill: cur ? CYP.tint(z, col, 0.35) : c.surf, stroke: c.line, w: 1 });
+          D.text(z.g, t, lx + w / 2, ly + 1, { a: 'center', s: 11, b: cur, c: c.ink });
+        }
+      });
+      const e = L[f.i];
+      panel(z, 20, 210, z.W - 40, 90, `${Math.floor(e[0])}  ${e[1]}  (${ERA[e[3]][0]})`, e[2], ERA[e[3]][1]);
+      if (f.end) banner(z, z.H - 42, 'Old ideas, new brains, shared plugs', true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Foundations 3.1  Where should the API key live? Follow the key from your keyboard to the model
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages, panel } = AGZ;
+  const { banner, face } = CYP;
+  const W = {
+    code: { st: ['ok', 'hit', 'hit', 'hit'], name: 'Typed into the code', path: ['You', 'agent.py', 'Git commit', 'Public repo'], say: ['You paste the key into agent.py so it works quickly.', 'The key is now part of the source file.', 'git commit saves it in history forever, even if you delete the line later.', 'Pushed to GitHub. Bots scan public repos for keys within minutes. Revoke the key at once.'] },
+    env: { st: ['ok', 'ok', 'ok', 'warn'], name: '.env file listed in .gitignore', path: ['You', '.env file', '.gitignore', 'Your laptop only'], say: ['You write ANTHROPIC_API_KEY=... into a file called .env.', 'Your program loads .env at start, so the code never contains the key.', '.gitignore lists .env, so git never commits it.', 'Safe for learning. Anyone with your laptop can still read it, so keep personal keys low limit.'] },
+    shell: { st: ['ok', 'ok', 'ok', 'ok'], name: 'Environment variable in your shell', path: ['You', 'export KEY', 'os.environ', 'SDK reads it'], say: ['You set the key in your terminal or in your shell profile.', 'export ANTHROPIC_API_KEY=... (setx on Windows).', 'The program reads os.environ or process.env. Nothing is in the code.', 'The official SDKs read ANTHROPIC_API_KEY and OPENAI_API_KEY by themselves.'] },
+    vault: { st: ['ok', 'ok', 'ok', 'ok'], name: 'Secret manager (production)', path: ['Admin', 'Secret manager', 'Short lived token', 'Agent server'], say: ['An admin stores the key once in a secret manager such as AWS Secrets Manager or Vault.', 'Access is logged and limited to the agent’s service account.', 'The server fetches it at start, often as a short lived credential.', 'Keys can be rotated without touching code. This is the production way.'] }
+  };
+  trace('agkeys', {
+    title: 'Where should your API key live?',
+    sub: 'Pick where you put the key. The trace follows it from you to the program and shows where it is safe and where it leaks.',
+    W: 680, H: 330,
+    params: [{ k: 'w', label: 'Where the key goes', type: 'select', v: 'code', opts: Object.entries(W).map(([k, v]) => [k, v.name]) }],
+    tips: [
+      { t: 'Play the bad habit: a key typed into code.', play: true },
+      { t: 'Now the learning set up: a .env file ignored by git.', set: { w: 'env' }, play: true },
+      { t: 'The production way: a secret manager.', set: { w: 'vault' }, play: true }
+    ],
+    frames(p) {
+      const S = W[p.w];
+      const fr = S.say.map((s, i) => ({ i, say: s }));
+      fr.push({ i: 3, end: true, say: p.w === 'code' ? 'Never put keys in code. Use an environment variable or a secret manager, and set a spending limit on every key.' : 'Good. Also set a monthly spending limit on the key in the provider console.' });
+      return fr;
+    },
+    paint(z, f) {
+      const S = W[z.p.w], st = S.path.map((_, i) => i <= f.i ? S.st[i] : '');
+      stages(z, S.path, 40, st, { h: 62 });
+      panel(z, 20, 130, z.W - 40, 90, S.name, S.say[Math.min(f.i, 3)], S.st[f.i] === 'hit' ? 'red' : S.st[f.i] === 'warn' ? 'orange' : 'green');
+      if (f.end) { const bad = z.p.w === 'code'; banner(z, z.H - 42, bad ? 'Leaked: revoke the key now' : 'The key stays out of your code', !bad); face(z, z.W - 40, z.H - 66, 13, bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

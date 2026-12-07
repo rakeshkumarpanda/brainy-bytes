@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How agents grew: from Shakey to open standards · AI Agents and Agentic Workflows</title>
+<meta name="description" content="history of agents, Shakey, STRIPS, preconditions, effects, BDI, reinforcement learning, DQN, AlphaGo, ReAct, Toolformer, AutoGPT, function calling, SWE-bench, tool use, computer use, MCP, A2A, Agent Skills, Agentic AI Foundation, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=found">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=found" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: History and your lab</span><span>›</span><span>How agents grew</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Foundations</div>
+    <h1>How agents grew: from Shakey to open standards</h1>
+    <p class="lead">The long story of AI agents: classic planners like STRIPS, learning agents like AlphaGo, language model agents from ReAct to computer use, and the open standards MCP and A2A, with a working STRIPS planner.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-history" data-topic="cheatsheet" data-h="ag-history">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#classic" data-l="classic"><span class="n">1</span><span class="t">Classic agents: goals, plans and actions</span></a></li><li><a href="#rl" data-l="rl"><span class="n">2</span><span class="t">Learning agents: rewards and games</span></a></li><li><a href="#llm" data-l="llm"><span class="n">3</span><span class="t">Language model agents: 2022 to 2024</span></a></li><li><a href="#standards" data-l="standards"><span class="n">4</span><span class="t">Open standards: 2024 to 2026</span></a></li><li><a href="#ts" data-l="ts"><span class="n">5</span><span class="t">A timeline in TypeScript</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="classic" data-l="classic" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Classic agents: goals, plans and actions</h2>
+<div class="vt-talk" hidden>The idea of an AI agent is much older than chatbots. From 1966 to 1972 researchers at SRI in California built Shakey, a robot on wheels that could look around a room, make a plan and push boxes to reach a goal. To plan, it used STRIPS, published by Fikes and Nilsson in 1971. In STRIPS every action has preconditions, the things that must be true before it, and effects, the things it makes true or false. A planner searches for a chain of actions from the start to the goal. In 1995 Rao and Georgeff described BDI agents, with beliefs about the world, desires or goals, and intentions, the plans they commit to. These ideas, goals, plans, actions and checks, are exactly what modern agents still do. What changed is the brain doing the planning.</div>
+<div class="cvz" data-viz="agtime"></div>
+<div class="cv-code" data-k="strips"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-history/strips.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 strips.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Run the STRIPS planner and read its answer: walk to the box, pick it up, walk to the door, put it down. A breadth first search found the shortest plan.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rl" data-l="rl" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Learning agents: rewards and games</h2>
+<div class="vt-talk" hidden>A second line of work taught agents by trial and error, which is reinforcement learning. The agent tries actions, gets a reward or a penalty, and slowly learns what works. In 2015 DeepMind published DQN in the journal Nature: one agent learned to play many Atari games from the screen pixels alone. In March 2016 AlphaGo beat Lee Sedol, one of the world’s best Go players, by four games to one. These agents were brilliant inside one game, but each was trained for one narrow world. They could not read your email or book a train.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind of agent</th><th>How it decides</th><th>Strength</th><th>Limit</th></tr></thead><tbody><tr><td>Classic planner (STRIPS, BDI)</td><td>Searches over hand written actions</td><td>Exact, explainable plans</td><td>Someone must write every action</td></tr><tr><td>Reinforcement learning (DQN, AlphaGo)</td><td>Learns a policy from rewards</td><td>Superhuman in one game</td><td>Narrow, needs huge practice</td></tr><tr><td>Language model agent (ReAct and after)</td><td>A language model reads and writes steps</td><td>General, works from plain language</td><td>Can be wrong, costly, needs checks</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="llm" data-l="llm" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Language model agents: 2022 to 2024</h2>
+<div class="vt-talk" hidden>In October 2022 Yao and colleagues posted the ReAct paper, showing that a language model could alternate short reasoning with tool actions such as a search, and do better than reasoning alone. In early 2023 Toolformer showed a model could learn when to call tools. AutoGPT went viral in March 2023 and showed both the excitement and the problems: agents that looped, forgot their goal and ran up bills. In June 2023 OpenAI added function calling to its API, so a model could ask for a function with JSON arguments, and other providers followed. Anthropic made tool use generally available for Claude in May 2024, and in October 2024 released computer use, where the model looks at screenshots and controls a mouse and keyboard. In late 2023 the SWE-bench benchmark began judging agents on real GitHub issues, which pushed coding agents forward fast.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>When</th><th>What happened</th><th>Why it mattered</th></tr></thead><tbody><tr><td>Oct 2022</td><td>ReAct paper</td><td>Reason and act in one loop</td></tr><tr><td>Mar 2023</td><td>AutoGPT goes viral</td><td>Showed loops, drift and cost problems</td></tr><tr><td>Jun 2023</td><td>Function calling in model APIs</td><td>Tools as structured JSON requests</td></tr><tr><td>Oct 2023</td><td>SWE-bench</td><td>Agents judged by real tests on real issues</td></tr><tr><td>May 2024</td><td>Claude tool use generally available</td><td>Tool loops become everyday engineering</td></tr><tr><td>Oct 2024</td><td>Claude computer use</td><td>Agents use screens like people</td></tr><tr><td>Dec 2024</td><td>“Building effective agents”</td><td>Simple patterns over heavy frameworks</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="standards" data-l="standards" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Open standards: 2024 to 2026</h2>
+<div class="vt-talk" hidden>Once every company had agents, the next problem was connecting them. Every tool had to be wired into every app by hand. In November 2024 Anthropic released the Model Context Protocol, MCP, an open standard so that one tool server works with any app that speaks MCP, much like a USB C port works with many devices. In April 2025 Google announced Agent2Agent, A2A, so agents from different companies can hand work to each other, and in June 2025 the Linux Foundation took it over. On 9 December 2025 the Linux Foundation formed the Agentic AI Foundation, with MCP from Anthropic, goose from Block and AGENTS.md from OpenAI as its first projects. A2A reached its first stable version, 1.0, in March 2026. The MCP revision of 28 July 2026 made the protocol stateless, which makes servers much easier to run at scale. You will study each of these in this subject.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>When</th><th>Standard</th><th>What it connects</th></tr></thead><tbody><tr><td>Nov 2024</td><td>MCP (Anthropic)</td><td>Apps and agents to tools and data</td></tr><tr><td>Apr 2025</td><td>A2A (Google, Linux Foundation from Jun 2025)</td><td>Agents to other agents</td></tr><tr><td>Oct 2025</td><td>Agent Skills (Anthropic, open standard Dec 2025)</td><td>Agents to packaged know how</td></tr><tr><td>Dec 2025</td><td>Agentic AI Foundation</td><td>A neutral home for MCP, goose, AGENTS.md</td></tr><tr><td>Mar 2026</td><td>A2A v1.0</td><td>Stable agent to agent protocol</td></tr><tr><td>Jul 2026</td><td>MCP 2026-07-28</td><td>Stateless MCP, easier to scale</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>MCP architecture</b><span>Hosts, clients, servers, tools, resources and prompts.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-mcp" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>A timeline in TypeScript</h2>
+<div class="vt-talk" hidden>A small TypeScript program groups the milestones by era with a Map. It is a gentle warm up for the typed data you will write in the tools chapters.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>timeline.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></div><pre class="src">// A tiny timeline in TypeScript: group milestones by era and count them.
+type Era = &quot;classic&quot; | &quot;learning&quot; | &quot;llm&quot; | &quot;standards&quot;;
+const events: { year: number; name: string; era: Era }[] = [
+  { year: 1971, name: &quot;STRIPS&quot;, era: &quot;classic&quot; },
+  { year: 1995, name: &quot;BDI agents&quot;, era: &quot;classic&quot; },
+  { year: 2015, name: &quot;DQN Atari&quot;, era: &quot;learning&quot; },
+  { year: 2022, name: &quot;ReAct&quot;, era: &quot;llm&quot; },
+  { year: 2024, name: &quot;MCP&quot;, era: &quot;standards&quot; },
+  { year: 2025, name: &quot;A2A&quot;, era: &quot;standards&quot; },
+  { year: 2025, name: &quot;Agentic AI Foundation&quot;, era: &quot;standards&quot; },
+];
+const byEra = new Map&lt;Era, string[]&gt;();
+for (const e of events) byEra.set(e.era, [...(byEra.get(e.era) ?? []), `${e.year} ${e.name}`]);
+for (const [era, list] of byEra) console.log(era.padEnd(10), list.join(&quot;, &quot;));</pre></div><ol class="pl-notes"><li><b>Line 2</b> The four eras as a union type.</li><li><b>Line 3</b> An array of typed records.</li><li><b>Line 12</b> A Map from era to a list of labels.</li><li><b>Line 13</b> The ?? operator gives an empty list the first time an era is seen.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>classic    1971 STRIPS, 1995 BDI agents
+learning   2015 DQN Atari
+llm        2022 ReAct
+standards  2024 MCP, 2025 A2A, 2025 Agentic AI Foundation</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-history/timeline.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx timeline.ts</code>.</span></div>
+<div class="cv-code" data-k="then_now"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-history/then_now.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 then_now.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows agents are an old idea with a new brain. A student can explain STRIPS style planning and the ReAct loop. A professional knows which standards connect agents and tools today. An expert reads new papers and specifications, tells hype from real progress, and knows which old ideas, such as preconditions and verified plans, solve new problems.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Agents have been around since robots like Shakey. Language models gave them a general brain.</p></div><div class="ld-p" data-ld="college" hidden><p>STRIPS actions, reinforcement learning, ReAct and function calling are the main steps.</p></div><div class="ld-p" data-ld="masters" hidden><p>MCP, A2A, Agent Skills and the Agentic AI Foundation shape how agents are built today.</p></div><div class="ld-p" data-ld="research" hidden><p>Old planning ideas such as preconditions, effects and verification make modern agents safer.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Tell the story of agents.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Explain each era’s method.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Use old ideas to fix new problems.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Add preconditions to a tool</b><div>Take the STRIPS program. Add an action open_door that needs door_closed and makes door_open, and make walk_to_door need door_open. Run the planner again. Now think how a modern agent’s book_ticket tool could check its own preconditions, such as seat available and user approved, before it runs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Classic</b>: Shakey (1966 to 1972), STRIPS actions with preconditions and effects (1971), BDI agents (1995).</li><li><b>Learning</b>: DQN on Atari (2015), AlphaGo beats Lee Sedol 4 to 1 (2016). Strong but narrow.</li><li><b>Language model agents</b>: ReAct (2022), function calling (2023), Claude tool use (May 2024) and computer use (Oct 2024).</li><li><b>Standards</b>: MCP (Nov 2024), A2A (Apr 2025), Agentic AI Foundation (9 Dec 2025), A2A v1.0 (Mar 2026), stateless MCP (Jul 2026).</li><li><b>Lesson</b>: old ideas (goals, plans, checks) plus a general brain plus shared plugs.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: set up your own agent lab.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check STRIPS preconditions, and sort milestones by year.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-history/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-history/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-when.html" data-topic="ag-when"><small>Previous topic</small><b>Workflow or agent</b></a><a class="next" href="./ag-lab.html" data-topic="ag-lab"><small>Next topic</small><b>Your agent lab</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-history", "topic": "ag-history", "subject": "agents", "title": "How agents grew: from Shakey to open standards", "codes": {"strips": {"src": "# STRIPS (1971) in miniature: actions have preconditions and effects, a planner searches for a path to the goal\nfrom collections import deque\n\nACTIONS = {\n    \"pick_up_box\":  ({\"hand_empty\", \"at_box\"}, {\"holding_box\"}, {\"hand_empty\"}),\n    \"walk_to_box\":  ({\"at_door\"}, {\"at_box\"}, {\"at_door\"}),\n    \"walk_to_door\": ({\"at_box\"}, {\"at_door\"}, {\"at_box\"}),\n    \"put_down_box\": ({\"holding_box\", \"at_door\"}, {\"box_at_door\", \"hand_empty\"}, {\"holding_box\"}),\n}\n\ndef plan(start, goal):\n    queue, seen = deque([(frozenset(start), [])]), set()\n    while queue:\n        state, path = queue.popleft()\n        if goal <= state:\n            return path\n        if state in seen:\n            continue\n        seen.add(state)\n        for name, (pre, add, delete) in ACTIONS.items():\n            if pre <= state:\n                queue.append((frozenset((state - delete) | add), path + [name]))\n\nprint(plan({\"at_door\", \"hand_empty\"}, {\"box_at_door\"}))", "stdin": "", "out": "['walk_to_box', 'pick_up_box', 'walk_to_door', 'put_down_box']"}, "then_now": {"src": "# Then and now: the same goal handled by a fixed planner and by a language model agent\nthen = {\"plans with\": \"hand written actions\", \"understands\": \"only symbols it was given\",\n        \"new task\": \"a programmer adds actions\"}\nnow = {\"plans with\": \"a language model\", \"understands\": \"plain language goals and documents\",\n       \"new task\": \"give it a new tool and a description\"}\nfor key in then:\n    print(f\"{key:12} | 1971: {then[key]:30} | today: {now[key]}\")", "stdin": "", "out": "plans with   | 1971: hand written actions           | today: a language model\nunderstands  | 1971: only symbols it was given      | today: plain language goals and documents\nnew task     | 1971: a programmer adds actions      | today: give it a new tool and a description"}}, "quiz": [{"lv": "e", "q": "What was Shakey?", "o": ["A chatbot", "A robot that planned its own actions", "A programming language", "A game"], "a": 1, "hint": "SRI, 1966 to 1972.", "why": "It planned and pushed boxes."}, {"lv": "e", "q": "In STRIPS an action has", "o": ["A colour", "Preconditions and effects", "Only a name", "A reward"], "a": 1, "hint": "Before and after.", "why": "What must be true before, and what changes after."}, {"lv": "e", "q": "Which year did MCP launch?", "o": ["2019", "2024", "2026", "2015"], "a": 1, "hint": "November.", "why": "Anthropic released it in November 2024."}, {"lv": "e", "q": "A2A connects", "o": ["Apps to databases", "Agents to other agents", "Phones to chargers", "GPUs"], "a": 1, "hint": "Agent to agent.", "why": "Agents from different companies hand work to each other."}, {"lv": "m", "q": "What did ReAct show?", "o": ["Bigger models win", "Alternating reasoning and tool actions beats reasoning alone", "Agents need no tools", "Games are easy"], "a": 1, "hint": "Reason plus act.", "why": "Yao and colleagues, 2022."}, {"lv": "m", "q": "Why were DQN and AlphaGo not general assistants?", "o": ["Too slow", "Each was trained for one narrow world", "They had no rewards", "They used text"], "a": 1, "hint": "Narrow.", "why": "Brilliant in one game, nothing outside it."}, {"lv": "m", "q": "Which three projects started the Agentic AI Foundation?", "o": ["MCP, goose, AGENTS.md", "A2A, LangGraph, CrewAI", "Python, Node, Go", "BDI, STRIPS, DQN"], "a": 0, "hint": "Anthropic, Block, OpenAI.", "why": "9 December 2025."}, {"lv": "m", "q": "What did AutoGPT’s 2023 fame show?", "o": ["Agents were solved", "Both excitement and problems such as loops and drift", "Nobody cared", "Tools are useless"], "a": 1, "hint": "Hype and limits.", "why": "It looped, forgot goals and cost a lot."}, {"lv": "h", "q": "Which old idea maps to checking a tool’s inputs before running it?", "o": ["Rewards", "Preconditions", "Pixels", "Go openings"], "a": 1, "hint": "STRIPS.", "why": "A precondition must hold before an action."}, {"lv": "h", "q": "What did the MCP 2026-07-28 revision change most?", "o": ["Added images", "Made the protocol stateless, removing sessions and the initialize handshake", "Removed tools", "Renamed MCP"], "a": 1, "hint": "Stateless.", "why": "Easier to run servers at scale."}, {"lv": "x", "q": "Interview: why do standards like MCP matter for agent teams?", "o": ["Marketing", "One tool server works with many apps, so you write each integration once", "They make models smarter", "They are required by law"], "a": 1, "hint": "N times M problem.", "why": "Without a standard, every app wires every tool by hand."}], "calc": [{"lv": "e", "q": "How many years from STRIPS (1971) to ReAct (2022)?", "ans": "51", "hint": "Subtract.", "steps": ["2022 &minus; 1971.", "Count the years.", "<span class=\"eq\">51 years<\/span>"]}, {"lv": "e", "q": "AlphaGo won 4 of 5 games. What percent?", "ans": "80", "hint": "Wins over games.", "steps": ["4 / 5 = 0.8.", "Times 100.", "<span class=\"eq\">80%<\/span>"]}, {"lv": "m", "q": "Without a standard, 5 apps each wire 8 tools by hand. How many integrations?", "ans": "40", "hint": "Every pair.", "steps": ["Each app needs each tool.", "5 &times; 8.", "<span class=\"eq\">40 integrations<\/span>"]}, {"lv": "m", "q": "With a standard, each app speaks it once and each tool speaks it once. Same 5 apps and 8 tools?", "ans": "13", "hint": "Add instead of multiply.", "steps": ["5 app sides.", "8 tool sides.", "<span class=\"eq\">5 + 8 = 13<\/span>"]}, {"lv": "h", "q": "With 20 apps and 50 tools, how many integrations does a standard save?", "ans": "930", "hint": "M &times; N minus (M + N).", "steps": ["Without: 20 &times; 50 = 1,000.", "With: 20 + 50 = 70.", "<span class=\"eq\">1,000 &minus; 70 = 930<\/span>"]}, {"lv": "h", "q": "A STRIPS planner explores states breadth first. With 3 actions possible in every state, how many plans of length 4 are there at most?", "ans": "81", "hint": "Branching to the power depth.", "steps": ["3 choices at each of 4 steps.", "3<sup>4<\/sup>.", "<span class=\"eq\">81 plans<\/span>"]}], "assign": [{"id": "pre", "lv": "e", "title": "Check preconditions", "task": "<p>Write <code>apply(state, pre, add, delete)<\/code>. state, pre, add and delete are sets of facts. If every fact in pre is in state, return the new state (state minus delete, plus add) as a sorted list. Otherwise return None.<\/p>", "starter": "def apply(state, pre, add, delete):\n    # your code here\n    pass\n", "tests": [{"call": "apply({\"a\", \"b\"}, {\"a\"}, {\"c\"}, {\"a\"})", "want": ["b", "c"]}, {"call": "apply({\"a\"}, {\"b\"}, {\"c\"}, set())", "want": null}, {"call": "apply(set(), set(), {\"x\"}, set())", "want": ["x"]}], "solution": "def apply(state, pre, add, delete):\n    if not pre <= state:\n        return None\n    return sorted((state - delete) | add)\n", "hint": "pre <= state checks that pre is a subset of state.", "why": "<p>Modern tools can check their own preconditions the same way before they act.<\/p>"}, {"id": "era", "lv": "m", "title": "Sort and count milestones", "task": "<p>Write <code>by_era(events)<\/code>. events is a list of [year, name, era]. Return a dict from era to the list of names in that era, sorted by year (and by name for equal years).<\/p>", "starter": "def by_era(events):\n    # your code here\n    pass\n", "tests": [{"call": "by_era([[2024, \"MCP\", \"std\"], [1971, \"STRIPS\", \"classic\"], [2025, \"A2A\", \"std\"]])", "want": {"std": ["MCP", "A2A"], "classic": ["STRIPS"]}}, {"call": "by_era([])", "want": {}}, {"call": "by_era([[2025, \"B\", \"x\"], [2025, \"A\", \"x\"]])", "want": {"x": ["A", "B"]}}], "solution": "def by_era(events):\n    out = {}\n    for year, name, era in sorted(events):\n        out.setdefault(era, []).append(name)\n    return out\n", "hint": "Sort the whole list first, then group with setdefault.", "why": "<p>Grouping records is a common job for agents that read logs and reports.<\/p>"}], "must": [["Classic", "Shakey (SRI, 1966 to 1972), STRIPS (1971): actions with preconditions and effects, search for a plan. BDI (1995): beliefs, desires, intentions."], ["Learning", "Reinforcement learning: rewards. DQN Atari (Nature 2015), AlphaGo 4 to 1 against Lee Sedol (2016). Narrow."], ["LLM agents", "ReAct (Oct 2022), AutoGPT (Mar 2023), function calling (Jun 2023), SWE-bench (2023), Claude tool use GA (May 2024), computer use (Oct 2024)."], ["Standards", "MCP (Nov 2024), A2A (Apr 2025, Linux Foundation Jun 2025), AAIF (9 Dec 2025: MCP, goose, AGENTS.md), A2A v1.0 (Mar 2026), MCP 2026-07-28 stateless."], ["Why standards", "Without: M &times; N integrations. With: M + N."]], "summary": "<p>Goals, plans and actions are old ideas. Language models gave agents a general brain, and open standards gave them shared plugs.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"strips": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.deque": "<type deque>"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.ACTIONS": "{'pick_up_box': ({'hand_empty', 'at_box'}, {'holding_box'}, {'hand_empty'}), 'walk_to_b..."}}, {"l": 24, "ev": "line", "d": {"G.plan": "<function plan>"}}, {"l": 11, "ev": "call", "s": ["module", "plan()"], "d": {"L.start": "{'hand_empty', 'at_door'}", "L.goal": "{'box_at_door'}"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.queue": "deque([(frozenset({'hand_empty', 'at_door'}), [])])", "L.seen": "set()"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([])", "L.state": "frozenset({'hand_empty', 'at_door'})", "L.path": "[]"}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.seen": "{frozenset({'hand_empty', 'at_door'})}"}}, {"l": 21, "ev": "line", "d": {"L.name": "'pick_up_box'", "L.pre": "{'hand_empty', 'at_box'}", "L.add": "{'holding_box'}", "L.delete": "{'hand_empty'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_box'", "L.pre": "{'at_door'}", "L.add": "{'at_box'}", "L.delete": "{'at_door'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.queue": "deque([(frozenset({'hand_empty', 'at_box'}), ['walk_to_box'])])"}}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_door'", "L.pre": "{'at_box'}", "L.add": "{'at_door'}", "L.delete": "{'at_box'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'put_down_box'", "L.pre": "{'at_door', 'holding_box'}", "L.add": "{'hand_empty', 'box_at_door'}", "L.delete": "{'holding_box'}"}}, {"l": 20, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([])", "L.state": "frozenset({'hand_empty', 'at_box'})", "L.path": "['walk_to_box']"}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.seen": "{frozenset({'hand_empty', 'at_box'}), frozenset({'hand_empty', 'at_door'})}"}}, {"l": 21, "ev": "line", "d": {"L.name": "'pick_up_box'", "L.pre": "{'hand_empty', 'at_box'}", "L.add": "{'holding_box'}", "L.delete": "{'hand_empty'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.queue": "deque([(frozenset({'at_box', 'holding_box'}), ['walk_to_box', 'pick_up_box'])])"}}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_box'", "L.pre": "{'at_door'}", "L.add": "{'at_box'}", "L.delete": "{'at_door'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_door'", "L.pre": "{'at_box'}", "L.add": "{'at_door'}", "L.delete": "{'at_box'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.queue": "deque([(frozenset({'at_box', 'holding_box'}), ['walk_to_box', 'pick_up_box']), (frozens..."}}, {"l": 21, "ev": "line", "d": {"L.name": "'put_down_box'", "L.pre": "{'at_door', 'holding_box'}", "L.add": "{'hand_empty', 'box_at_door'}", "L.delete": "{'holding_box'}"}}, {"l": 20, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([(frozenset({'hand_empty', 'at_door'}), ['walk_to_box', 'walk_to_door'])])", "L.state": "frozenset({'at_box', 'holding_box'})", "L.path": "['walk_to_box', 'pick_up_box']"}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.seen": "{frozenset({'at_box', 'holding_box'}), frozenset({'hand_empty', 'at_box'}), frozenset({..."}}, {"l": 21, "ev": "line", "d": {"L.name": "'pick_up_box'", "L.pre": "{'hand_empty', 'at_box'}", "L.add": "{'holding_box'}", "L.delete": "{'hand_empty'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_box'", "L.pre": "{'at_door'}", "L.add": "{'at_box'}", "L.delete": "{'at_door'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_door'", "L.pre": "{'at_box'}", "L.add": "{'at_door'}", "L.delete": "{'at_box'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.queue": "deque([(frozenset({'hand_empty', 'at_door'}), ['walk_to_box', 'walk_to_door']), (frozen..."}}, {"l": 21, "ev": "line", "d": {"L.name": "'put_down_box'", "L.pre": "{'at_door', 'holding_box'}", "L.add": "{'hand_empty', 'box_at_door'}", "L.delete": "{'holding_box'}"}}, {"l": 20, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([(frozenset({'at_door', 'holding_box'}), ['walk_to_box', 'pick_up_box', 'walk_to_...", "L.state": "frozenset({'hand_empty', 'at_door'})", "L.path": "['walk_to_box', 'walk_to_door']"}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([])", "L.state": "frozenset({'at_door', 'holding_box'})", "L.path": "['walk_to_box', 'pick_up_box', 'walk_to_door']"}}, {"l": 17, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'pick_up_box'", "L.pre": "{'hand_empty', 'at_box'}", "L.add": "{'holding_box'}", "L.delete": "{'hand_empty'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_box'", "L.pre": "{'at_door'}", "L.add": "{'at_box'}", "L.delete": "{'at_door'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line", "d": {"L.queue": "deque([(frozenset({'at_box', 'holding_box'}), ['walk_to_box', 'pick_up_box', 'walk_to_d..."}}, {"l": 21, "ev": "line", "d": {"L.name": "'walk_to_door'", "L.pre": "{'at_box'}", "L.add": "{'at_door'}", "L.delete": "{'at_box'}"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"L.name": "'put_down_box'", "L.pre": "{'at_door', 'holding_box'}", "L.add": "{'hand_empty', 'box_at_door'}", "L.delete": "{'holding_box'}"}}, {"l": 22, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([(frozenset({'hand_empty', 'at_door', 'box_at_door'}), ['walk_to_box', 'pick_up_b...", "L.state": "frozenset({'at_box', 'holding_box'})", "L.path": "['walk_to_box', 'pick_up_box', 'walk_to_door', 'walk_to_box']"}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.queue": "deque([])", "L.state": "frozenset({'hand_empty', 'at_door', 'box_at_door'})", "L.path": "['walk_to_box', 'pick_up_box', 'walk_to_door', 'put_down_box']"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 24, "ev": "return", "s": ["module"], "d": {"L.start": null, "L.goal": null, "L.queue": null, "L.seen": null, "L.state": null, "L.path": null, "L.name": null, "L.pre": null, "L.add": null, "L.delete": null}, "o": "['walk_to_box', 'pick_up_box', 'walk_to_door', 'put_down_box']\n"}], "tail": "", "err": null, "cut": false}, "then_now": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.then": "{'plans with': 'hand written actions', 'understands': 'only symbols it was given', 'new..."}}, {"l": 5, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.now": "{'plans with': 'a language model', 'understands': 'plain language goals and documents',..."}}, {"l": 7, "ev": "line", "d": {"G.key": "'plans with'"}}, {"l": 6, "ev": "line", "o": "plans with   | 1971: hand written actions           | today: a language model\n"}, {"l": 7, "ev": "line", "d": {"G.key": "'understands'"}}, {"l": 6, "ev": "line", "o": "understands  | 1971: only symbols it was given      | today: plain language goals and documents\n"}, {"l": 7, "ev": "line", "d": {"G.key": "'new task'"}}, {"l": 6, "ev": "line", "o": "new task     | 1971: a programmer adds actions      | today: give it a new tool and a description\n"}, {"l": 6, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
