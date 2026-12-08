@@ -9,6 +9,7 @@
     sdk(title, src, notes, lang)
                                 a listing that uses a real SDK or calls a real model (gakit.api). The browser cannot
                                 run it, so it has no Try button, and the page says how to run it at home
+    local(title, src, notes)    a listing that uses a real SDK but needs no model or key (an MCP server, a client)
     flow(rows)                  a protocol exchange table: rows are (who sends, message, what it carries)
     setup, lab, stack           from gakit (software setup steps, a hands on lab, a table of real tools)
 
@@ -113,6 +114,12 @@ def write_ts(out_dir, only=None):
 
 def sdk(title, src, notes=None, lang='python'):
     return f'<div data-no-try>{api(title, src, notes, lang)}</div>'
+
+
+def local(title, src, notes=None, lang='python', how='Run this one on your own computer. It needs the SDK installed (see the setup box), and it was tested with the real SDK when this page was written.'):
+    """A listing that uses a real SDK but no model and no API key, such as an MCP server. No Try button."""
+    from pykit import show
+    return f'<div data-no-try>{show(title, src, notes, lang)}<div class="py-local"><b>On your computer.</b> {how}</div></div>'
 
 
 def flow(rows):

@@ -659,3 +659,451 @@ const AGZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   MCP 1.1  Why MCP: M times N connectors become M plus N, then one tools/list and tools/call exchange
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { graph, cards } = AGZ;
+  const { banner, face } = CYP;
+  const APPS = ['Chat app', 'Code editor', 'IDE plugin', 'Support bot', 'Phone app', 'Notes app'];
+  const TOOLS = ['GitHub', 'Calendar', 'Database', 'Drive', 'Weather', 'Slack', 'Jira', 'Maps'];
+  const TOOL = {
+    weather: ['get_forecast', 'Rain chance for a city tomorrow', '{"city": "CITY"}', '{"rain_chance": 70}'],
+    calendar: ['list_events', 'Meetings on a given day', '{"day": "CITY"}', '[{"time": "10:00", "title": "Team sync"}]'],
+    files: ['search_files', 'Find files whose name matches words', '{"query": "CITY"}', '["CITY notes.txt"]']
+  };
+  trace('agmcp', {
+    title: 'Why MCP exists, and what one tool call looks like on the wire',
+    sub: 'Choose how many AI apps and how many tools a company has. The first steps count the custom connectors needed without a standard and with MCP. Then the trace zooms into one app and one server and shows the JSON-RPC messages they exchange.',
+    W: 680, H: 430,
+    params: [
+      { k: 'apps', label: 'AI apps (hosts)', min: 1, max: 6, v: 4 },
+      { k: 'tools', label: 'Tools and data sources', min: 1, max: 8, v: 6 },
+      { k: 'tool', label: 'Server to call', type: 'select', v: 'weather', opts: [['weather', 'Weather server'], ['calendar', 'Calendar server'], ['files', 'Files server']] },
+      { k: 'arg', label: 'Argument the model fills in', type: 'text', v: 'Kochi' }
+    ],
+    tips: [
+      { t: 'Play it with 4 apps and 6 tools: 24 connectors become 10.', play: true },
+      { t: 'A big company: 6 apps and 8 tools.', set: { apps: 6, tools: 8 }, play: true },
+      { t: 'Call the calendar server instead.', set: { tool: 'calendar', arg: 'Friday' }, play: true }
+    ],
+    frames(p) {
+      const M = +p.apps, N = +p.tools, T = TOOL[p.tool], arg = String(p.arg).replace(/"/g, '').slice(0, 24) || 'Kochi';
+      const call = T[2].replace('CITY', arg), res = T[3].replace('CITY', arg), fr = [];
+      fr.push({ mode: 'mesh', M, N, say: `Without a standard, every app needs its own connector to every tool: ${M} &times; ${N} = <b>${M * N}</b> pieces of glue code, each one built, tested and fixed separately.` });
+      fr.push({ mode: 'hub', M, N, say: `With MCP, each app speaks MCP once (an MCP client) and each tool is wrapped once (an MCP server): ${M} + ${N} = <b>${M + N}</b>. Like one USB-C port that fits many devices.` });
+      const msgs = [];
+      fr.push({ mode: 'wire', hot: [0], msgs: [], say: 'Zoom in. The <b>host</b> is the app you use. Inside it, one <b>MCP client</b> keeps a connection to one <b>MCP server</b>. A host with three servers runs three clients.' });
+      msgs.push({ who: 'client to server', text: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}', col: 'blue', mono: true });
+      fr.push({ mode: 'wire', hot: [1, 2], live: [1], msgs: msgs.slice(), say: 'The client asks which tools exist. Every MCP message is JSON-RPC 2.0: a method name, an id, and params.' });
+      msgs.push({ who: 'server to client', text: `{"tools":[{"name":"${T[0]}","description":"${T[1]}"...}]}`, col: 'green', mono: true });
+      fr.push({ mode: 'wire', hot: [2], live: [1], msgs: msgs.slice(), say: `The server answers with each tool’s name, a description written for the model, and an inputSchema. Here: <code>${T[0]}</code>.` });
+      fr.push({ mode: 'wire', hot: [0, 3], live: [0], msgs: msgs.slice(), say: 'The host passes those tool definitions to the model, exactly like the tools you wrote by hand in the Tool use section. The model decides to call one.' });
+      msgs.push({ who: 'client to server', text: `{"method":"tools/call","params":{"name":"${T[0]}","arguments":${call}}}`, col: 'blue', mono: true });
+      fr.push({ mode: 'wire', hot: [1, 2], live: [1], msgs: msgs.slice(), say: 'The client sends tools/call with the name and the arguments the model filled in. The server checks them against its schema.' });
+      msgs.push({ who: 'server to client', text: `{"content":[{"type":"text","text":"${res.replace(/"/g, "'")}"}],"isError":false}`, col: 'green', mono: true });
+      fr.push({ mode: 'wire', hot: [2, 1], live: [1, 2], msgs: msgs.slice(), say: 'The server runs the real code and returns content blocks. The host gives them to the model as a tool result, and the loop goes on.' });
+      fr.push({ mode: 'wire', end: true, msgs: msgs.slice(), say: 'Same agent loop as before. MCP only standardises how tools are found and called, so any app can use any server.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      if (f.mode !== 'wire') {
+        const ya = i => 30 + (f.M === 1 ? 120 : i * 240 / (f.M - 1)), yt = i => 30 + (f.N === 1 ? 120 : i * 240 / (f.N - 1));
+        for (let i = 0; i < f.M; i++) for (let j = 0; j < f.N; j++) if (f.mode === 'mesh') D.line(z.g, 150, ya(i), 530, yt(j), c.orange, 1);
+        if (f.mode === 'hub') {
+          MLZ.rr(z.g, 300, 20, 80, 270, 12, { fill: CYP.tint(z, 'green', 0.25), stroke: c.green, w: 2 });
+          D.text(z.g, 'MCP', 340, 160, { a: 'center', s: 16, b: true, c: c.ink });
+          for (let i = 0; i < f.M; i++) D.line(z.g, 150, ya(i), 300, ya(i) * 0.3 + 108, c.green, 1.6);
+          for (let j = 0; j < f.N; j++) D.line(z.g, 380, yt(j) * 0.3 + 108, 530, yt(j), c.green, 1.6);
+        }
+        for (let i = 0; i < f.M; i++) { MLZ.rr(z.g, 30, ya(i) - 13, 120, 26, 8, { fill: CYP.tint(z, 'blue', 0.2), stroke: c.line, w: 1 }); D.text(z.g, APPS[i], 90, ya(i) + 4, { a: 'center', s: 11.5, b: true, c: c.ink }); }
+        for (let j = 0; j < f.N; j++) { MLZ.rr(z.g, 530, yt(j) - 13, 120, 26, 8, { fill: CYP.tint(z, 'purple', 0.2), stroke: c.line, w: 1 }); D.text(z.g, TOOLS[j], 590, yt(j) + 4, { a: 'center', s: 11.5, b: true, c: c.ink }); }
+        const n = f.mode === 'mesh' ? f.M * f.N : f.M + f.N;
+        D.text(z.g, (f.mode === 'mesh' ? 'Custom connectors: ' : 'MCP pieces: ') + n, z.W / 2, 320, { a: 'center', s: 15, b: true, c: f.mode === 'mesh' ? c.orange : c.green });
+        return;
+      }
+      const N = [{ t: 'Model', x: 110, y: 46, w: 120 }, { t: 'Host app\nMCP client', x: 110, y: 140, w: 140, h: 48 }, { t: 'MCP server', x: 560, y: 140, w: 140 }, { t: 'Real service', x: 560, y: 46, w: 130 }];
+      const E = [[1, 0, 'tool defs'], [1, 2, 'JSON-RPC'], [2, 3, 'calls']];
+      graph(z, N, E, { hot: new Set(f.hot || []), live: new Set(f.live || []) });
+      cards(z, f.msgs, 16, 190, z.W - 32, { rh: 32, lw: 128 });
+      if (f.end) { banner(z, z.H - 42, 'Find tools with tools/list, use them with tools/call', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   MCP 1.2  Building a server: a typed Python function becomes a tool with a schema, then gets called
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { panel, cards } = AGZ;
+  const { banner, face } = CYP;
+  trace('agmcpserver', {
+    title: 'From a Python function to an MCP tool',
+    sub: 'Name a function, its argument and its type, and write the one line description. Step through how the SDK turns the type hint into an input schema and the docstring into the description, then how a call is checked and run. Try a value that does not fit the type.',
+    W: 680, H: 440,
+    params: [
+      { k: 'fn', label: 'Function name', type: 'text', v: 'book_status' },
+      { k: 'arg', label: 'Argument name', type: 'text', v: 'title' },
+      { k: 'ty', label: 'Argument type', type: 'select', v: 'str', opts: [['str', 'str (text)'], ['int', 'int (whole number)'], ['bool', 'bool (true or false)']] },
+      { k: 'doc', label: 'Docstring (the description)', type: 'text', v: 'Tell whether a library book is on the shelf or lent out.' },
+      { k: 'val', label: 'Value the model sends', type: 'text', v: 'Wings of Fire' }
+    ],
+    tips: [
+      { t: 'Play it: a text argument, a text value.', play: true },
+      { t: 'Make the argument an int but send text. The call fails with a clear error the model can fix.', set: { fn: 'copies_left', arg: 'book_id', ty: 'int', doc: 'How many copies of a book are on the shelf.', val: 'Wings of Fire' }, play: true },
+      { t: 'Send a number to the int tool: it works.', set: { fn: 'copies_left', arg: 'book_id', ty: 'int', doc: 'How many copies of a book are on the shelf.', val: '1042' }, play: true }
+    ],
+    frames(p) {
+      const id = s => (String(s).replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, '_$1') || 'x').slice(0, 24);
+      const fn = id(p.fn), arg = id(p.arg), ty = p.ty, doc = String(p.doc).slice(0, 70) || 'No description.', val = String(p.val).slice(0, 30);
+      const js = { str: 'string', int: 'integer', bool: 'boolean' }[ty];
+      const ok = ty === 'str' || (ty === 'int' && /^-?\d+$/.test(val.trim())) || (ty === 'bool' && /^(true|false)$/i.test(val.trim()));
+      const code = ['from mcp.server import MCPServer', 'mcp = MCPServer("Library")', '', '@mcp.tool()', `def ${fn}(${arg}: ${ty}) -> str:`, `    """${doc}"""`, `    return lookup(${arg})`, '', 'mcp.run()  # stdio by default'];
+      const schema = ['{', `  "name": "${fn}",`, `  "description": "${doc.slice(0, 34)}${doc.length > 34 ? '...' : ''}",`, '  "inputSchema": {', '    "type": "object",', '    "properties": {', `      "${arg}": {"type": "${js}"}`, '    },', `    "required": ["${arg}"]`, '  }', '}'];
+      const sent = ty === 'str' || !ok ? `"${val}"` : val.trim().toLowerCase();
+      const fr = [], base = { code, schema };
+      fr.push({ ...base, hl: [0, 1], sh: 0, msgs: [], say: 'Create the server object. In the Python SDK version 2 (stable since 28 July 2026) the class is <code>MCPServer</code>. In version 1 it was called FastMCP.' });
+      fr.push({ ...base, hl: [3, 4], sh: 2, msgs: [], say: `<code>@mcp.tool()</code> registers <code>${fn}</code> as a tool. Its name becomes the tool name the model sees.` });
+      fr.push({ ...base, hl: [4], sh: 11, msgs: [], say: `The type hint <code>${arg}: ${ty}</code> becomes a JSON Schema property of type <b>${js}</b>, and it is required because it has no default. You never write the schema by hand.` });
+      fr.push({ ...base, hl: [5], sh: 11, msgs: [], say: 'The docstring becomes the description. The model reads it to decide when to use the tool, so write it for a smart newcomer: what it does and when to use it.' });
+      const m = [{ who: 'model wants', text: `${fn}({"${arg}": ${sent}})`, col: 'purple', mono: true }];
+      fr.push({ ...base, hl: [], sh: 11, msgs: m.slice(), say: `A client lists the tools, the model picks <code>${fn}</code> and fills in <code>${MLZ.esc(arg)}</code> = ${MLZ.esc(sent)}.` });
+      if (!ok) {
+        m.push({ who: 'server says', text: `isError: true. ${arg}: Input should be a valid ${ty === 'int' ? 'integer' : 'boolean'}`, col: 'red', mono: true });
+        fr.push({ ...base, hl: [4], sh: 11, bad: true, msgs: m.slice(), say: 'The SDK checks the arguments against the schema before your code runs. The value does not fit, so the server returns a tool error with isError true. The model reads the message and can try again with a proper value.' });
+        fr.push({ ...base, hl: [], sh: 11, bad: true, end: true, msgs: m.slice(), say: 'Your function never ran with bad input. Types give you checking for free, and clear error text lets the model fix its own mistake.' });
+        return fr;
+      }
+      m.push({ who: 'server says', text: `content: [{"type": "text", "text": "${ty === 'int' ? '3 copies' : ty === 'bool' ? 'ok' : 'on shelf'}"}]`, col: 'green', mono: true });
+      fr.push({ ...base, hl: [6], sh: 11, msgs: m.slice(), say: 'The value fits, so the SDK calls your function and wraps the return value in a text content block.' });
+      fr.push({ ...base, hl: [8], sh: 11, end: true, msgs: m.slice(), say: '<code>mcp.run()</code> serves it over stdio. Test it with <code>mcp dev server.py</code>, which opens the MCP Inspector, before you connect a real host.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.rr(z.g, 16, 14, 330, 226, 10, { fill: c.surf, stroke: c.line, w: 1.2 });
+      D.text(z.g, 'server.py', 28, 32, { s: 11.5, b: true, c: c.ink2 });
+      f.code.forEach((ln, i) => {
+        const y = 52 + i * 20;
+        if (f.hl.includes(i)) MLZ.rr(z.g, 22, y - 14, 318, 19, 4, { fill: CYP.tint(z, f.bad ? 'red' : 'blue', 0.3) });
+        D.text(z.g, ln, 28, y, { s: MLZ.fit(z.g, ln, 306, 11.5, { mono: true }), mono: true, c: c.ink });
+      });
+      MLZ.rr(z.g, 360, 14, z.W - 376, 226, 10, { fill: c.surf, stroke: c.line, w: 1.2 });
+      D.text(z.g, 'What tools/list shows', 372, 32, { s: 11.5, b: true, c: c.ink2 });
+      f.schema.slice(0, f.sh).forEach((ln, i) => D.text(z.g, ln, 372, 52 + i * 17, { s: MLZ.fit(z.g, ln, z.W - 400, 11.5, { mono: true }), mono: true, c: c.ink }));
+      if (!f.sh) panel(z, 372, 60, z.W - 400, 60, '', 'Nothing yet. Register a tool first.');
+      cards(z, f.msgs, 16, 256, z.W - 32, { rh: 32, lw: 110 });
+      if (f.end) { banner(z, z.H - 42, f.bad ? 'Bad input stopped by the schema' : 'A typed function became a tool', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'wow' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   MCP 1.3  Transports: stdio (a child process) or Streamable HTTP (one POST per request)
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { graph, cards } = AGZ;
+  const { banner, face } = CYP;
+  trace('agmcpclient', {
+    title: 'How a client reaches a server: stdio or Streamable HTTP',
+    sub: 'Pick the transport. stdio runs the server as a child process on your own computer. Streamable HTTP reaches a server over the network with one POST per request. Turn on a slow tool to see progress messages stream back, and break the connection to see what the client must do.',
+    W: 680, H: 430,
+    params: [
+      { k: 'tr', label: 'Transport', type: 'select', v: 'stdio', opts: [['stdio', 'stdio (local child process)'], ['http', 'Streamable HTTP (remote)']] },
+      { k: 'slow', label: 'Slow tool that sends progress', type: 'check', v: false },
+      { k: 'drop', label: 'Connection drops mid call (HTTP)', type: 'check', v: false },
+      { k: 'oops', label: 'Server prints a debug line to stdout (stdio)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play stdio: the host starts the server itself.', play: true },
+      { t: 'A careless print to stdout breaks stdio.', set: { tr: 'stdio', oops: true }, play: true },
+      { t: 'Streamable HTTP with a slow tool: progress streams back.', set: { tr: 'http', oops: false, slow: true }, play: true },
+      { t: 'HTTP, and the connection drops. The client sends the request again with a new id.', set: { tr: 'http', slow: true, drop: true }, play: true }
+    ],
+    frames(p) {
+      const fr = [], m = [];
+      const add = (who, text, col) => m.push({ who, text, col, mono: true });
+      if (p.tr === 'stdio') {
+        fr.push({ msgs: [], hot: [0], say: 'The host reads its config, such as <code>"command": "python", "args": ["server.py"]</code>, and starts the server as a <b>child process</b>. Nothing goes over the network.' });
+        add('stdin', '{"jsonrpc":"2.0","id":7,"method":"tools/call",...}', 'blue');
+        fr.push({ msgs: m.slice(), hot: [0, 1], live: [0], say: 'The client writes each JSON-RPC message as one line to the server’s standard input.' });
+        if (p.oops) {
+          add('stdout', 'DEBUG: looking up book...', 'red');
+          fr.push({ msgs: m.slice(), hot: [1], bad: [1], live: [0], say: 'The server printed a debug line to standard output. stdout is reserved for protocol messages, so the client tries to read it as JSON and fails.' });
+          fr.push({ msgs: m.slice(), bad: [1], end: true, fail: true, say: 'Rule for stdio servers: write logs to <b>stderr</b>, never to stdout. In Python, <code>print(..., file=sys.stderr)</code> or the logging module.' });
+          return fr;
+        }
+        if (p.slow) { add('stdout', '{"method":"notifications/progress","params":{"progress":50,"total":100}}', 'orange'); fr.push({ msgs: m.slice(), hot: [1], live: [0], say: 'A slow tool can send progress notifications before the result, if the request asked for them with a progress token.' }); }
+        add('stdout', '{"jsonrpc":"2.0","id":7,"result":{"content":[...]}}', 'green');
+        fr.push({ msgs: m.slice(), hot: [1, 0], live: [0], say: 'The answer comes back as one line on standard output, matched to the request by its id 7.' });
+        add('stderr', 'INFO lookup took 12 ms', 'purple');
+        fr.push({ msgs: m.slice(), hot: [1, 2], live: [1], say: 'Logs go to standard error, which the host can save to a log file. They never mix with protocol messages.' });
+        fr.push({ msgs: m.slice(), end: true, say: 'stdio: simple, private and fast, for tools on your own machine. When the host closes, it closes stdin and the server process ends.' });
+        return fr;
+      }
+      fr.push({ msgs: [], hot: [0], http: true, say: 'The server runs somewhere else at one URL, such as <code>https://mcp.example.com/mcp</code>. Many users and hosts can share it.' });
+      add('POST /mcp', 'Mcp-Method: tools/call  Mcp-Name: book_status  Authorization: Bearer ...', 'blue');
+      fr.push({ msgs: m.slice(), hot: [0, 1], live: [0], http: true, say: 'Each request is one HTTP POST. In revision 2026-07-28 the headers <code>Mcp-Method</code> and <code>Mcp-Name</code> repeat the method and tool name, so gateways can route and filter without reading the body. Remote servers also need a token.' });
+      if (p.slow) {
+        add('200 SSE', 'event: notifications/progress  50 of 100', 'orange');
+        fr.push({ msgs: m.slice(), hot: [1], live: [0], http: true, say: 'For a slow tool the server answers with <code>Content-Type: text/event-stream</code> and streams progress events on the same response.' });
+        if (p.drop) {
+          add('broken', 'connection reset before the result', 'red');
+          fr.push({ msgs: m.slice(), bad: [1], http: true, say: 'The connection drops. In revision 2026-07-28 there is no resuming a broken stream, so the in flight request is lost.' });
+          add('POST /mcp', 'same tools/call, new id 8', 'blue');
+          fr.push({ msgs: m.slice(), hot: [0, 1], live: [0], http: true, say: 'The client must send the request again as a new request with a new id. This is why tools that change things should be safe to repeat, for example with an idempotency key.' });
+        }
+      }
+      add('200 OK', '{"jsonrpc":"2.0","result":{"resultType":"complete","content":[...]}}', 'green');
+      fr.push({ msgs: m.slice(), hot: [1, 0], live: [0], http: true, say: 'The final result arrives. A quick tool can reply with plain JSON instead of a stream. Every result now says <code>resultType</code>.' });
+      fr.push({ msgs: m.slice(), end: true, http: true, say: 'Streamable HTTP: one URL, many clients, works through normal load balancers. The old HTTP+SSE transport is deprecated.' });
+      return fr;
+    },
+    paint(z, f) {
+      const N = f.http ? [{ t: 'Host\nMCP client', x: 110, y: 70, w: 140, h: 48 }, { t: 'Remote server\n/mcp', x: 560, y: 70, w: 150, h: 48 }, { t: 'stderr', x: 560, y: 70, w: 1, h: 1 }]
+        : [{ t: 'Host\nMCP client', x: 110, y: 70, w: 140, h: 48 }, { t: 'Child process\nserver.py', x: 560, y: 70, w: 150, h: 48 }, { t: 'log file\n(stderr)', x: 560, y: 160, w: 120, h: 44 }];
+      const E = f.http ? [[0, 1, 'HTTPS POST and reply']] : [[0, 1, 'stdin and stdout'], [1, 2, 'stderr']];
+      const nodes = f.http ? N.slice(0, 2) : N;
+      graph(z, nodes, E, { hot: new Set(f.hot || []), bad: new Set(f.bad || []), live: new Set(f.live || []) });
+      cards(z, f.msgs, 16, f.http ? 120 : 200, z.W - 32, { rh: 30, lw: 100, gap: 4 });
+      if (f.end) { banner(z, z.H - 42, f.fail ? 'Logs on stdout break stdio' : f.http ? 'Streamable HTTP: one POST per request' : 'stdio: one JSON line per message', !f.fail); face(z, z.W - 40, z.H - 66, 13, f.fail ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   MCP 2.1  Authorization for remote servers: OAuth 2.1 with discovery, PKCE, resource indicators and iss
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const COL = [['MCP client', 80], ['You (browser)', 240], ['MCP server', 420], ['Auth server', 600]];
+  trace('agmcpauth', {
+    title: 'How a client gets a token for a remote MCP server',
+    sub: 'A remote MCP server is an OAuth 2.1 resource server. Step through discovery, client registration, sign in with PKCE, the issuer check and the token call. Then switch on an attack and watch which check stops it.',
+    W: 680, H: 440,
+    params: [
+      { k: 'reg', label: 'How the client is registered', type: 'select', v: 'cimd', opts: [['cimd', 'Client ID Metadata Document (recommended)'], ['pre', 'Pre-registered client id'], ['dcr', 'Dynamic Client Registration (deprecated)']] },
+      { k: 'mix', label: 'Attack: the code comes back from a different issuer', type: 'check', v: false },
+      { k: 'aud', label: 'Attack: a token made for another server is sent', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play the whole happy path.', play: true },
+      { t: 'Mix-up attack: the iss check stops it before the code is used.', set: { mix: true }, play: true },
+      { t: 'Wrong audience: the MCP server refuses the token.', set: { mix: false, aud: true }, play: true },
+      { t: 'Use the older Dynamic Client Registration.', set: { reg: 'dcr', mix: false, aud: false }, play: true }
+    ],
+    frames(p) {
+      const S = [], fr = [];
+      const go = (a, b, label, say, bad) => { S.push([a, b, label, bad]); fr.push({ S: S.slice(), say }); };
+      go(0, 2, 'POST /mcp (no token)', 'The client calls the server without a token.');
+      go(2, 0, '401 + resource_metadata URL', 'The server answers 401 Unauthorized. Its WWW-Authenticate header points to its Protected Resource Metadata (RFC 9728).');
+      go(0, 2, 'GET /.well-known/oauth-protected-resource', 'The client reads that metadata. It names the authorization server that guards this MCP server, and the scopes it supports.');
+      go(0, 3, 'GET authorization server metadata', 'The client fetches the authorization server metadata (RFC 8414 or OpenID Connect discovery) to learn the authorize and token endpoints, and records the issuer.');
+      if (p.reg === 'cimd') go(3, 0, 'reads client_id URL (CIMD)', 'Registration with a Client ID Metadata Document: the client id is an HTTPS URL, and the authorization server fetches the JSON document at that URL to learn the client’s name and redirect URLs. No signup step is needed.');
+      else if (p.reg === 'pre') go(0, 3, 'uses a client id set up earlier', 'Pre-registration: an admin created the client id with this authorization server beforehand. Simple inside one company.');
+      else go(0, 3, 'POST /register (DCR)', 'Dynamic Client Registration (RFC 7591) creates a client id on the fly. Revision 2026-07-28 deprecates it in favour of Client ID Metadata Documents, but keeps it for older servers.');
+      go(0, 1, 'open /authorize + PKCE + resource', 'The client opens the browser at the authorize endpoint with a PKCE code challenge (S256), a state value and resource = the MCP server’s URL (RFC 8707).');
+      go(1, 3, 'sign in and consent', 'You sign in and agree to the scopes. Your password goes only to the authorization server, never to the client or the MCP server.');
+      if (p.mix) {
+        go(3, 0, 'code + iss = evil.example', 'The redirect brings back a code, but its iss parameter names a different issuer than the one the client recorded. This is the sign of a mix-up attack.', true);
+        fr.push({ S: S.slice(), end: true, fail: 'mix', say: 'The client MUST compare iss with the recorded issuer before redeeming the code (RFC 9207, required by MCP 2026-07-28). They differ, so the client throws the code away. Attack stopped.' });
+        return fr;
+      }
+      go(3, 0, 'redirect: code + state + iss', 'The browser comes back with an authorization code, the same state, and iss. The client checks that iss matches the issuer it recorded. It does.');
+      go(0, 3, 'POST /token code + verifier + resource', 'The client swaps the code for a token, sending the PKCE code verifier and the resource again. A stolen code is useless without the verifier.');
+      go(3, 0, 'access token (aud = this server)', 'The token is bound to this MCP server as its audience, carries only the scopes you agreed to, and expires soon.');
+      if (p.aud) {
+        go(0, 2, 'Bearer token for other.example', 'Now suppose a token issued for a different server is sent here.', true);
+        go(2, 0, '401 invalid audience', 'The MCP server checks the audience and refuses it. Servers must only accept tokens issued for themselves.', true);
+        fr.push({ S: S.slice(), end: true, fail: 'aud', say: 'Audience checks stop token reuse. And an MCP server must never pass a client’s token on to another API. It gets its own token for that.' });
+        return fr;
+      }
+      go(0, 2, 'POST /mcp + Bearer token', 'Every request now carries the token in the Authorization header. The server validates signature, expiry, audience and scope.');
+      go(2, 0, '200 OK, tool result', 'Access granted. When the token expires, the client uses its refresh token, not your password.');
+      fr.push({ S: S.slice(), end: true, say: 'Discovery, registration, PKCE, iss check, audience bound token. Each step closes a known hole.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, top = 40, bottom = 368;
+      COL.forEach(([n, x]) => {
+        MLZ.rr(z.g, x - 62, 10, 124, 26, 8, { fill: CYP.tint(z, 'blue', 0.2), stroke: c.line, w: 1.1 });
+        D.text(z.g, n, x, 27, { a: 'center', s: 11.5, b: true, c: c.ink });
+        D.line(z.g, x, top, x, bottom, c.line, 1);
+      });
+      f.S.forEach(([a, b, label, bad], i) => {
+        const y = 60 + i * 25, xa = COL[a][1], xb = COL[b][1], cur = i === f.S.length - 1;
+        const col = bad ? c.red : cur ? c.cv : c.ink2;
+        D.arrow(z.g, xa + (xb > xa ? 3 : -3), y, xb + (xb > xa ? -3 : 3), y, col, cur ? 2.2 : 1.2);
+        const lx = Math.min(xa, xb), w = Math.abs(xb - xa) - 8;
+        const fs = MLZ.fit(z.g, label, w, 10.5, { b: cur }), tw = MLZ.tw(z.g, label, { s: fs, b: cur }) + 8;
+        MLZ.rr(z.g, lx + 4 + w / 2 - tw / 2, y - 16, tw, 14, 5, { fill: c.bg || c.surf });
+        D.text(z.g, label, lx + 4 + w / 2, y - 5, { a: 'center', s: fs, b: cur, c: bad ? c.red : c.ink });
+      });
+      if (f.end) { banner(z, z.H - 42, f.fail === 'mix' ? 'Wrong issuer: code thrown away' : f.fail === 'aud' ? 'Wrong audience: token refused' : 'Token bound to this server', true); face(z, z.W - 40, z.H - 66, 13, f.fail ? 'wow' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   MCP 2.2  Revision 2026-07-28: sessions removed, any replica can answer, input_required round trips
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { cards } = AGZ;
+  const { banner, face } = CYP;
+  trace('agmcpnew', {
+    title: 'Sessions or stateless: the same calls under two MCP revisions',
+    sub: 'Pick the protocol revision and how many copies (replicas) of the server run behind a load balancer. The trace sends three calls. With sessions every call must reach the same copy. Stateless calls can go to any copy. Turn on a tool that needs your confirmation to see the new input_required round trip.',
+    W: 680, H: 450,
+    params: [
+      { k: 'ver', label: 'Protocol revision', type: 'select', v: 'new', opts: [['old', '2025-11-25 (sessions)'], ['new', '2026-07-28 (stateless)']] },
+      { k: 'reps', label: 'Server replicas', min: 1, max: 4, v: 3 },
+      { k: 'crash', label: 'Replica 1 restarts after the first call', type: 'check', v: false },
+      { k: 'ask', label: 'Tool needs the user’s confirmation', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play the stateless revision: calls spread over replicas.', play: true },
+      { t: 'Old revision with sessions, and replica 1 restarts.', set: { ver: 'old', crash: true }, play: true },
+      { t: 'Stateless with a restart: nothing is lost.', set: { ver: 'new', crash: true }, play: true },
+      { t: 'A tool that needs confirmation: input_required, then a retry.', set: { ver: 'new', crash: false, ask: true }, play: true }
+    ],
+    frames(p) {
+      const R = +p.reps, old = p.ver === 'old', fr = [], m = [];
+      const add = (who, text, col) => m.push({ who, text, col, mono: true });
+      let down = -1;
+      if (old) {
+        add('POST', 'initialize  (version, capabilities)', 'blue');
+        fr.push({ to: 0, msgs: m.slice(), say: 'Revision 2025-11-25 starts with an <b>initialize</b> handshake. The client and server agree on a version and capabilities.' });
+        add('reply', 'Mcp-Session-Id: a81f...', 'green');
+        fr.push({ to: 0, msgs: m.slice(), say: 'Replica 1 creates a session and returns <code>Mcp-Session-Id</code>. The session lives in that replica’s memory, so the load balancer must send every later call to replica 1 (sticky sessions).' });
+        for (let i = 1; i <= 2; i++) {
+          if (p.crash && i === 2) {
+            down = 0; add('POST', 'tools/call with Mcp-Session-Id a81f...', 'blue'); add('reply', '404 session not found', 'red');
+            fr.push({ to: 0, down, bad: true, msgs: m.slice(), say: 'Replica 1 restarted, so its sessions are gone. The call fails and the client must start over with a new initialize.' });
+            fr.push({ to: 0, down, end: true, bad: true, msgs: m.slice(), say: 'Sessions make scaling and restarts hard. This is the main reason revision 2026-07-28 removed them.' });
+            return fr;
+          }
+          add('POST', `tools/call #${i} with Mcp-Session-Id a81f...`, 'blue');
+          fr.push({ to: 0, msgs: m.slice(-4), say: `Call ${i} carries the session id and must reach replica 1, even if ${R > 1 ? 'the other replicas are idle' : 'it is busy'}.` });
+        }
+        fr.push({ to: 0, end: true, msgs: m.slice(-4), say: 'It works, but every user is pinned to one replica.' });
+        return fr;
+      }
+      add('POST', 'server/discover  (optional)', 'blue');
+      fr.push({ to: 0, msgs: m.slice(), say: 'Revision 2026-07-28 has no handshake. A client may call <b>server/discover</b> first to learn the supported versions and capabilities, but it does not have to.' });
+      for (let i = 1; i <= 3; i++) {
+        const to = (i - 1) % R;
+        if (p.crash && i === 2) down = 0;
+        const t = down === to && R > 1 ? (to + 1) % R : to;
+        if (down === 0 && R === 1 && i > 1) { add('POST', `tools/call #${i}`, 'orange'); fr.push({ to: 0, down: -1, msgs: m.slice(-4), say: 'With one replica, the call waits until it is back up. Nothing is lost because there was no session to lose.' }); continue; }
+        add('POST', `tools/call #${i}  _meta: protocolVersion, clientCapabilities`, 'blue');
+        fr.push({ to: t, down, msgs: m.slice(-4), say: `Call ${i} carries everything the server needs in <code>_meta</code>: the protocol version and the client capabilities. The load balancer can send it to replica ${t + 1}.${down === 0 && i === 2 ? ' Replica 1 restarted, and nobody noticed.' : ''}` });
+        if (p.ask && i === 2) {
+          add('reply', 'resultType: input_required  inputRequests: confirm delete?', 'orange');
+          fr.push({ to: t, down, msgs: m.slice(-4), say: 'This tool needs your confirmation. Instead of the server sending its own request to the client, it returns <code>resultType: "input_required"</code> with the question in <code>inputRequests</code>.' });
+          const t2 = (t + 1) % R;
+          add('POST', 'tools/call #2 again + inputResponses: yes', 'blue');
+          fr.push({ to: t2, down, msgs: m.slice(-4), say: `The client asks you, then retries the same call with your answer in <code>inputResponses</code>. Any replica can take the retry, here replica ${t2 + 1}. This is the Multi Round-Trip Request pattern.` });
+        }
+        add('reply', 'resultType: complete', 'green');
+      }
+      fr.push({ to: -1, down, end: true, msgs: m.slice(-4), say: 'No session, no sticky routing, restarts are harmless. State the server really needs, such as a shopping cart, is passed as an explicit handle in tool arguments.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, R = +z.p.reps;
+      MLZ.rr(z.g, 20, 90, 130, 48, 9, { fill: CYP.tint(z, 'blue', 0.22), stroke: c.line, w: 1.2 });
+      D.text(z.g, 'MCP client', 85, 119, { a: 'center', s: 12, b: true, c: c.ink });
+      MLZ.rr(z.g, 220, 90, 130, 48, 9, { fill: c.surf, stroke: c.line, w: 1.2 });
+      D.text(z.g, 'Load balancer', 285, 119, { a: 'center', s: 12, b: true, c: c.ink });
+      D.arrow(z.g, 152, 114, 218, 114, c.cv, 2);
+      for (let i = 0; i < R; i++) {
+        const y = 20 + i * 48 + (4 - R) * 24, on = i === f.to, dn = i === f.down;
+        MLZ.rr(z.g, 450, y, 180, 38, 9, { fill: dn ? CYP.tint(z, 'red', 0.25) : on ? CYP.tint(z, f.bad ? 'red' : 'green', 0.3) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2.4 : 1.2, dash: dn ? [5, 4] : undefined });
+        D.text(z.g, `Replica ${i + 1}${dn ? ' (restarted)' : ''}`, 540, y + 24, { a: 'center', s: 12, b: true, c: c.ink });
+        D.arrow(z.g, 352, 114, 448, y + 19, on ? c.cv : c.line, on ? 2.2 : 1);
+      }
+      cards(z, f.msgs, 16, 222, z.W - 32, { rh: 30, lw: 70, gap: 4 });
+      if (f.end) { banner(z, z.H - 42, f.bad ? 'Session lost with the replica' : 'Stateless: any replica can answer', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   MCP 2.3  Agent Skills: progressive disclosure keeps many skills cheap until one is needed
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { meter, panel, words } = AGZ;
+  const { banner, face } = CYP;
+  const SK = [
+    ['xlsx-charts', 'Charts from spreadsheets', ['spreadsheet', 'excel', 'xlsx', 'chart', 'csv']],
+    ['pdf-forms', 'Fill in PDF forms', ['pdf', 'form']],
+    ['brand-voice', 'Emails in company tone', ['email', 'post', 'tone', 'brand']],
+    ['release-notes', 'Release notes from PRs', ['release', 'changelog', 'notes']],
+    ['sql-review', 'Review SQL queries', ['sql', 'query', 'database']],
+    ['slide-deck', 'Slide decks from outlines', ['slides', 'deck', 'presentation']]
+  ];
+  trace('agskills', {
+    title: 'How an agent loads skills only when it needs them',
+    sub: 'Type a task and choose how many skills are installed. Each skill is a folder with a SKILL.md file and optional scripts. The trace shows the three levels of progressive disclosure and how many tokens the context holds at each step, compared with loading everything at the start.',
+    W: 680, H: 440,
+    params: [
+      { k: 'task', label: 'Task for the agent', type: 'text', v: 'Turn this sales spreadsheet into a monthly chart' },
+      { k: 'n', label: 'Skills installed', min: 6, max: 60, v: 20 },
+      { k: 'ref', label: 'Task needs a reference file too', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: the spreadsheet skill is found and loaded.', play: true },
+      { t: 'A task about PDF forms, with a reference file.', set: { task: 'Fill in the visa PDF form with my details', ref: true }, play: true },
+      { t: 'A task no skill matches: nothing extra is loaded.', set: { task: 'What is the capital of Peru', ref: false }, play: true },
+      { t: '60 skills installed: discovery stays cheap.', set: { task: 'Turn this sales spreadsheet into a monthly chart', n: 60 }, play: true }
+    ],
+    frames(p) {
+      const W = words(p.task), N = +p.n, meta = 100, body = 2500, refT = 3000, outT = 150;
+      let hit = -1, best = 0;
+      SK.forEach((s, i) => { const sc = s[2].filter(k => W.some(w => w.startsWith(k))).length; if (sc > best) { best = sc; hit = i; } });
+      const all = N * (meta + body), fr = [];
+      let t = N * meta;
+      fr.push({ lv: 1, t, all, hit: -1, say: `<b>Level 1, discovery.</b> At start the agent loads only the name and description from the top of each SKILL.md: about ${meta} tokens each, so ${N} skills cost about ${t.toLocaleString()} tokens.` });
+      if (hit < 0) {
+        fr.push({ lv: 1, t, all, hit: -1, end: true, none: true, say: 'No description matches this task, so no skill is loaded. The agent answers normally. Installed skills cost almost nothing when unused.' });
+        return fr;
+      }
+      fr.push({ lv: 1, t, all, hit, say: `The model compares the task with every description. “${SK[hit][1]}” fits, so it picks <b>${SK[hit][0]}</b>. A clear description is what makes a skill get used.` });
+      t += body;
+      fr.push({ lv: 2, t, all, hit, say: `<b>Level 2, activation.</b> Only now is the body of ${SK[hit][0]}/SKILL.md read: the step by step instructions, about ${body.toLocaleString()} tokens. Keep this file short and focused.` });
+      t += outT;
+      fr.push({ lv: 3, t, all, hit, say: '<b>Level 3, execution.</b> The instructions say to run <code>scripts/build.py</code>. The script runs in the sandbox. Its code never enters the context, only its short output.' });
+      if (p.ref) { t += refT; fr.push({ lv: 3, t, all, hit, ref: true, say: 'The task needs details from <code>references/rules.md</code>, so that one file is read now, and only now.' }); }
+      fr.push({ lv: 3, t, all, hit, ref: p.ref, end: true, say: `Total about ${t.toLocaleString()} tokens. Loading every skill in full at the start would cost about ${all.toLocaleString()}. Progressive disclosure is what lets an agent carry many skills.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      SK.forEach((s, i) => {
+        const y = 16 + i * 30, on = i === f.hit;
+        MLZ.rr(z.g, 16, y, 300, 26, 7, { fill: on ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2.2 : 1 });
+        D.text(z.g, s[0], 26, y + 17, { s: 11.5, b: true, mono: true, c: c.ink });
+        D.text(z.g, s[1], 132, y + 17, { s: MLZ.fit(z.g, s[1], 178, 10.5), c: c.ink2 });
+      });
+      D.text(z.g, `+ ${+z.p.n - SK.length} more skills, name and description only`, 16, 210, { s: 11, c: c.ink2 });
+      const L = ['1  name + description of every skill', '2  SKILL.md body of the chosen skill', '3  scripts run, references read on demand'];
+      L.forEach((ln, i) => {
+        const y = 16 + i * 46, on = f.lv > i;
+        MLZ.rr(z.g, 336, y, z.W - 352, 38, 8, { fill: on ? CYP.tint(z, ['blue', 'purple', 'orange'][i], 0.28) : c.surf, stroke: on ? c.cv : c.line, w: on && f.lv === i + 1 ? 2.2 : 1, dash: on ? undefined : [5, 4] });
+        D.text(z.g, ln, 348, y + 24, { s: MLZ.fit(z.g, ln, z.W - 376, 12, { b: true }), b: true, c: on ? c.ink : c.ink2 });
+      });
+      if (f.hit >= 0 && f.lv >= 2) panel(z, 336, 158, z.W - 352, 62, SK[f.hit][0] + '/', 'SKILL.md   scripts/build.py   ' + (f.ref ? 'references/rules.md (read)' : 'references/ (not read)'), 'green');
+      meter(z, 16, 240, z.W - 32, 'Context used', f.t, f.all, c.cv, f.t.toLocaleString() + ' tokens');
+      meter(z, 16, 268, z.W - 32, 'Everything up front', f.all, f.all, c.orange, f.all.toLocaleString() + ' tokens');
+      if (f.end) { banner(z, z.H - 42, f.none ? 'No match: nothing extra loaded' : 'Load a little first, the rest on demand', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
