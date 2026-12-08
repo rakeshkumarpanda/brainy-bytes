@@ -1483,3 +1483,57 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Practice 1.2  What does a stolen password reach: VPN or ZTNA?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { pill } = ZTZ;
+  const { banner } = CYP;
+  const APPS = [['mail', 'Mail', 150, 70], ['wiki', 'Wiki', 300, 70], ['payroll', 'Payroll', 450, 70], ['backup', 'Backup server', 150, 150], ['dc', 'Domain controller', 300, 150], ['db', 'Customer DB', 450, 150]];
+  const ANA = ['mail', 'wiki'];
+  trace('ztzna', {
+    title: 'What does a stolen password reach: VPN or ZTNA?',
+    sub: 'A criminal has Ana’s password. Choose how the company does remote access and Step through.',
+    W: 640, H: 260,
+    params: [
+      { k: 'm', label: 'Remote access', type: 'select', v: 'vpn', opts: [['vpn', 'Classic VPN'], ['ztna', 'ZTNA (identity aware proxy)']] },
+      { k: 'mfa', label: 'Phishing resistant MFA', type: 'select', v: 'no', opts: [['no', 'No'], ['yes', 'Yes']] }
+    ],
+    tips: [
+      { t: 'Classic VPN without MFA: one password, the whole network.', play: true },
+      { t: 'ZTNA: the same password reaches only Ana’s two apps.', set: { m: 'ztna' }, play: true },
+      { t: 'ZTNA plus a passkey: the password alone reaches nothing.', set: { m: 'ztna', mfa: 'yes' }, play: true }
+    ],
+    frames(p) {
+      const vpn = p.m === 'vpn', mfa = p.mfa === 'yes';
+      const fr = [{ reach: [], say: 'The criminal bought Ana’s password from a leak and tries to connect from home.' }];
+      if (mfa) {
+        fr.push({ reach: [], stop: true, say: 'The sign in asks for Ana’s passkey, which is on her phone. The criminal cannot pass.' });
+        fr.push({ reach: [], done: true, n: 0, say: 'Nothing is reached. A password alone is no longer enough.' });
+        return fr;
+      }
+      if (vpn) {
+        fr.push({ reach: ['mail', 'wiki'], say: 'The VPN accepts the password and puts the laptop on the network. Ana’s apps answer.' });
+        fr.push({ reach: APPS.map(a => a[0]), say: 'So does everything else that is routable: payroll, the backup server, the domain controller, the customer database. The criminal can scan and move sideways.' });
+        fr.push({ reach: APPS.map(a => a[0]), done: true, n: APPS.length, say: `<b>${APPS.length} systems</b> in reach from one password.` });
+      } else {
+        fr.push({ reach: ['mail'], say: 'The broker checks identity and device for each app. Mail is one of Ana’s apps, so one connection opens to Mail only.' });
+        fr.push({ reach: ANA, say: 'The wiki is also hers. Payroll, backup, the domain controller and the database are not on her list, and they are not even visible.' });
+        fr.push({ reach: ANA, done: true, n: ANA.length, say: `<b>${ANA.length} apps</b> in reach, and a device check could still stop the criminal’s own laptop.` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      pill(z, 16, 12, 'Criminal with Ana’s password', c.red);
+      APPS.forEach(([k, name, x, y]) => {
+        const on = f.reach.includes(k);
+        MLZ.box(z, x - 62, y - 18, 124, 36, name, { s: 12, b: true, fill: on ? CYP.tint(z, ANA.includes(k) ? 'orange' : 'red') : c.surf, stroke: on ? c.red : c.line, w: on ? 2 : 1 });
+      });
+      if (f.stop) MLZ.box(z, 520, 100, 100, 36, 'Passkey needed', { s: 11.5, b: true, fill: CYP.tint(z, 'green') });
+      if (f.done) banner(z, 210, f.n ? `${f.n} reachable from one stolen password` : 'Nothing reachable', f.n <= 2);
+    }
+  });
+})();

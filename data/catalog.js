@@ -17196,6 +17196,22 @@ function ztArchModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-ztna", title: "Zero trust network access: from VPNs to per app access, SASE and microsegmentation", emoji: "1.2", page: "content/zero-trust/zt-ztna.html",
+        summary: "VPN risks, ZTNA, SASE and microsegmentation.",
+        keywords: ["ZTNA", "VPN", "BeyondCorp", "SASE", "microsegmentation"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "vpn", title: "What is wrong with the old VPN", emoji: "", group: "Lesson", keywords: ["VPN", "castle and moat", "flat network", "Colonial Pipeline", "Ivanti Connect Secure", "CVE-2023-46805", "CVE-2024-21887", "CISA ED 24-01"] },
+        { id: "ztna", title: "Zero trust network access: one app at a time", emoji: "", group: "Lesson", keywords: ["ZTNA", "zero trust network access", "identity aware proxy", "BeyondCorp", "Operation Aurora", "Google IAP", "Entra Private Access", "Cloudflare Access", "Zscaler Private Access", "connector"] },
+        { id: "sase", title: "SASE, SSE and microsegmentation", emoji: "", group: "Lesson", keywords: ["SASE", "SSE", "SWG", "CASB", "SD-WAN", "microsegmentation", "east west traffic", "lateral movement"] },
+        { id: "move", title: "Moving off the VPN", emoji: "", group: "Lesson", keywords: ["VPN migration", "identity aware proxy setup", "connector", "SSH", "RDP", "remote access"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
