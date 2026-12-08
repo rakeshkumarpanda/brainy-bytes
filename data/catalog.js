@@ -17213,6 +17213,24 @@ function ztArchModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-z2", title: "Policy and data", emoji: "2", step: 2, part: "arch", level: "Zero trust in practice", blurb: "The engine that decides, and protecting the data itself.", topics: [
+      { id: "zt-policy", title: "The policy engine: PEP, PE, PA, trust algorithms and continuous evaluation", emoji: "2.1", page: "content/zero-trust/zt-policy.html",
+        summary: "PEP, PE, PA, trust algorithms and continuous evaluation.",
+        keywords: ["policy engine", "PEP", "trust algorithm", "CAEP", "continuous evaluation"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "parts", title: "The parts of a zero trust decision", emoji: "", group: "Lesson", keywords: ["policy engine", "policy administrator", "policy enforcement point", "PE", "PA", "PEP", "NIST SP 800-207", "data sources", "signals"] },
+        { id: "algo", title: "Trust algorithms: rules or scores", emoji: "", group: "Lesson", keywords: ["trust algorithm", "criteria based", "score based", "singular", "contextual", "risk score", "Uber 2022", "MFA fatigue", "step up"] },
+        { id: "continuous", title: "Continuous evaluation", emoji: "", group: "Lesson", keywords: ["continuous evaluation", "Shared Signals Framework", "CAEP", "RISC", "Continuous Access Evaluation", "session revoked", "credential change", "real time"] },
+        { id: "build", title: "Building a policy layer that lasts", emoji: "", group: "Lesson", keywords: ["report only mode", "decision logs", "fail open", "fail closed", "policy owner", "policy testing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

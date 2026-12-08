@@ -1537,3 +1537,64 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Practice 2.1  One request through PEP, PE and PA
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, pill } = ZTZ;
+  const { banner } = CYP;
+  const W8 = { passkey: 40, dev: 25, loc: 15, hist: 20 };
+  const NEED = { wiki: 50, mail: 60, payroll: 85 };
+  const yn = [['yes', 'Yes'], ['no', 'No']];
+  trace('ztpe', {
+    title: 'One request through the guard, the judge and the messenger',
+    sub: 'Ana opens an app. Set her signals and the app, then Step through how the policy engine decides.',
+    W: 640, H: 290,
+    params: [
+      { k: 'app', label: 'App', type: 'select', v: 'payroll', opts: [['wiki', 'Wiki (needs 50)'], ['mail', 'Mail (needs 60)'], ['payroll', 'Payroll (needs 85)']] },
+      { k: 'passkey', label: 'Signed in with a passkey (40)', type: 'select', v: 'yes', opts: yn },
+      { k: 'dev', label: 'Compliant device (25)', type: 'select', v: 'yes', opts: yn },
+      { k: 'loc', label: 'Usual location (15)', type: 'select', v: 'no', opts: yn },
+      { k: 'hist', label: 'No recent failed pushes (20)', type: 'select', v: 'yes', opts: yn }
+    ],
+    tips: [
+      { t: 'Payroll while travelling: 85 is just enough.', play: true },
+      { t: 'Also an unmanaged laptop: step up or deny.', set: { dev: 'no' }, play: true },
+      { t: 'The wiki needs less, so the same signals pass.', set: { dev: 'no', app: 'wiki' }, play: true }
+    ],
+    frames(p) {
+      const s = Object.entries(W8).reduce((t, [k, w]) => t + (p[k] === 'yes' ? w : 0), 0);
+      const need = NEED[p.app] || 85, ok = s >= need;
+      return [
+        { n: 0, s, need, ok, say: `Ana opens <b>${p.app}</b>. The <b>PEP</b>, an identity aware proxy, holds the request and asks the engine.` },
+        { n: 1, s, need, ok, say: 'The <b>policy engine</b> gathers signals from the identity provider, device management and recent activity.' },
+        { n: 2, s, need, ok, say: `It adds the weights: score <b>${s}</b>. ${p.app} needs <b>${need}</b>.` },
+        { n: 3, s, need, ok, end: true, say: ok ? 'The <b>policy administrator</b> tells the PEP to open a session to this one app.' : (s >= need - 20 ? 'The administrator tells the PEP to ask for a step up, such as a fresh passkey check from a compliant device.' : 'The administrator tells the PEP to deny and logs the reason.') }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 60, 70, 'Ana', 'user', true);
+      actor(z, 230, 70, 'PEP (proxy)', 'app', true);
+      actor(z, 420, 70, 'Policy engine', 'idp', f.n >= 1);
+      actor(z, 580, 70, 'App', 'server', true);
+      msg(z, 85, 205, 40, 'open app', c.ink2);
+      if (f.n >= 1) msg(z, 255, 395, 40, 'decide?', c.ink2);
+      if (f.n >= 2) {
+        const pct = Math.min(1, f.s / 100), x0 = 330, w = 280;
+        MLZ.box(z, x0, 140, w, 22, '', { fill: c.surf });
+        MLZ.box(z, x0, 140, w * pct, 22, '', { fill: f.ok ? c.green : c.orange, stroke: 'transparent' });
+        MLZ.D.line(z.g, x0 + w * f.need / 100, 132, x0 + w * f.need / 100, 170, c.red, 2.5);
+        MLZ.D.text(z.g, `score ${f.s}, needs ${f.need}`, x0 + w / 2, 186, { a: 'center', s: 12, b: true, c: c.ink });
+      }
+      if (f.end) {
+        msg(z, 395, 255, 124, f.ok ? 'allow' : (f.s >= f.need - 20 ? 'step up' : 'deny'), f.ok ? c.green : c.red);
+        if (f.ok) msg(z, 255, 555, 210, 'session to this app only', c.green);
+        banner(z, 240, f.ok ? 'Allowed' : f.s >= f.need - 20 ? 'Step up needed' : 'Denied', f.ok);
+      }
+      pill(z, 16, 140, 'Signals: IdP, MDM, history', c.ink2);
+    }
+  });
+})();
