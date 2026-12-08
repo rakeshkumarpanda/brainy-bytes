@@ -1216,3 +1216,61 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 2.1  How far does an Azure role assignment reach?
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { pill } = ZTZ;
+  const { banner } = CYP;
+  const N = [
+    ['mg', 'Management group: School', 320, 34, null],
+    ['sub', 'Subscription: Production', 320, 86, 'mg'],
+    ['rg1', 'school-rg', 170, 138, 'sub'],
+    ['rg2', 'hr-rg', 470, 138, 'sub'],
+    ['vm', 'VM web1', 90, 190, 'rg1'],
+    ['st', 'Storage lessons', 250, 190, 'rg1'],
+    ['db', 'Database payroll', 470, 190, 'rg2']
+  ];
+  const parent = Object.fromEntries(N.map(n => [n[0], n[4]]));
+  const depth = k => (parent[k] ? 1 + depth(parent[k]) : 0);
+  const under = (k, top) => (k === top ? true : parent[k] ? under(parent[k], top) : false);
+  trace('ztazscope', {
+    title: 'How far does an Azure role assignment reach?',
+    sub: 'Choose where Contributor is assigned to Ben. Step to watch it flow down the tree.',
+    W: 640, H: 270,
+    params: [{ k: 'at', label: 'Assign Contributor at', type: 'select', v: 'rg1', opts: N.map(n => [n[0], n[1]]) }],
+    tips: [
+      { t: 'Assign at school-rg. Ben can change the VM and storage, not payroll.', play: true },
+      { t: 'Assign at the subscription. Now payroll is in reach too.', set: { at: 'sub' }, play: true },
+      { t: 'Assign on the VM only. The smallest scope that does the job.', set: { at: 'vm' }, play: true }
+    ],
+    frames(p) {
+      const top = p.at in parent ? p.at : 'rg1';
+      const d0 = depth(top);
+      const maxD = 3;
+      const fr = [{ lvl: -1, top, say: `Ben gets <b>Contributor</b> at <b>${N.find(n => n[0] === top)[1]}</b>.` }];
+      for (let d = d0; d <= maxD; d++) {
+        const got = N.filter(n => under(n[0], top) && depth(n[0]) <= d).length;
+        fr.push({ lvl: d, top, say: d === d0 ? 'The assignment applies at its own scope.' : `It flows down one more level. Ben now reaches <b>${got}</b> item${got > 1 ? 's' : ''}.` });
+      }
+      const cnt = N.filter(n => under(n[0], top) && depth(n[0]) === 3).length;
+      fr.push({ lvl: maxD, top, done: true, cnt, say: `Ben can change <b>${cnt}</b> of 3 resources. ` + (under('db', top) ? 'That includes the payroll database, which he does not need.' : 'Payroll is out of reach.') });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      N.forEach(([k, name, x, y, par]) => {
+        if (par) { const P = N.find(n => n[0] === par); MLZ.D.line(z.g, P[2], P[3] + 14, x, y - 14, c.line, 1.5); }
+      });
+      N.forEach(([k, name, x, y]) => {
+        const on = under(k, f.top) && depth(k) <= f.lvl;
+        const w = Math.min(200, MLZ.tw(z.g, name, { s: 11.5, b: true }) + 24);
+        MLZ.box(z, x - w / 2, y - 14, w, 28, name, { s: 11.5, b: true, fill: on ? CYP.tint(z, k === 'db' ? 'red' : 'green') : c.surf, stroke: k === f.top ? c.accent : c.line, w: k === f.top ? 2.5 : 1.2 });
+      });
+      pill(z, 16, 10, 'Ben: Contributor', c.accent);
+      if (f.done) banner(z, 236, under('db', f.top) ? 'Too broad: payroll in reach' : 'Scoped well', !under('db', f.top));
+    }
+  });
+})();

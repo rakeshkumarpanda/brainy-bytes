@@ -17108,6 +17108,24 @@ function ztIamModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-i2", title: "Azure and Google Cloud", emoji: "2", step: 2, part: "iam", level: "Cloud IAM", blurb: "How Microsoft Entra ID and Google Cloud decide who may do what.", topics: [
+      { id: "zt-azure", title: "Microsoft Entra ID and Azure RBAC: roles, scopes, Conditional Access and PIM", emoji: "2.1", page: "content/zero-trust/zt-azure.html",
+        summary: "Entra roles, Azure RBAC scopes, Conditional Access, PIM and managed identities.",
+        keywords: ["Entra ID", "Azure RBAC", "Conditional Access", "PIM", "managed identity"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "entra", title: "Microsoft Entra ID: the identity behind Azure and Microsoft 365", emoji: "", group: "Lesson", keywords: ["Microsoft Entra ID", "Azure AD", "tenant", "Entra roles", "Global Administrator", "Azure RBAC", "app registration", "service principal"] },
+        { id: "scope", title: "Azure RBAC scopes and inheritance", emoji: "", group: "Lesson", keywords: ["Azure RBAC", "scope", "management group", "subscription", "resource group", "inheritance", "Owner", "Contributor", "Reader", "deny assignment"] },
+        { id: "ca", title: "Conditional Access and PIM", emoji: "", group: "Lesson", keywords: ["Conditional Access", "signals", "grant controls", "authentication strength", "PIM", "Privileged Identity Management", "eligible assignment", "mandatory MFA Azure"] },
+        { id: "mi", title: "Managed identities and a cross tenant lesson", emoji: "", group: "Lesson", keywords: ["managed identity", "system assigned", "user assigned", "CVE-2025-55241", "Actor tokens", "Azure AD Graph", "az role assignment list", "Azure CLI"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
