@@ -16997,6 +16997,26 @@ function rgPgvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-p2", title: "Vector databases", emoji: "2", step: 2, part: "pgv", level: "pgvector and vector databases", blurb: "Pinecone, the wider vector database landscape, and scaling vector search.", topics: [
+      { id: "rg-pinecone", title: "Pinecone: a managed vector database", emoji: "4.1", page: "content/rag/rg-pinecone.html",
+        summary: "Pinecone document indexes, namespaces, filters, built in embedding, BM25 and RRF, in Python and TypeScript.",
+        keywords: ["Pinecone", "namespaces", "serverless", "RRF", "filters"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A database made only for vectors", emoji: "", group: "Lesson", keywords: ["Pinecone", "managed vector database", "serverless", "document index", "namespaces"] },
+        { id: "concepts", title: "Indexes, namespaces, records and filters", emoji: "", group: "Lesson", keywords: ["index", "namespace", "record", "document", "_id", "metadata", "filter operators", "score_by"] },
+        { id: "python", title: "Pinecone from Python", emoji: "", group: "Lesson", keywords: ["Pinecone Python", "SchemaBuilder", "indexes.create", "documents.upsert", "documents.search", "llama-text-embed-v2", "dense_vector"] },
+        { id: "ts", title: "Pinecone from TypeScript, and hybrid search", emoji: "", group: "Lesson", keywords: ["Pinecone TypeScript", "scoreBy", "hybrid search", "BM25", "reciprocal rank fusion", "RRF"] },
+        { id: "ops", title: "Running Pinecone well", emoji: "", group: "Lesson", keywords: ["API key", "namespaces per tenant", "batch upsert", "legacy index", "data residency", "pgvector versus Pinecone"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

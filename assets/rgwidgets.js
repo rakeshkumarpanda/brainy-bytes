@@ -922,3 +922,52 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   pgvector and vector databases 4.1  A Pinecone style document index: namespaces, filters and top_k
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { terms, card } = RGZ;
+  const DOCS = [
+    ['acme', 'a1', 'Refunds are paid back within 7 days.', 'policy'], ['acme', 'a2', 'Our office opens at 9 am.', 'faq'],
+    ['acme', 'a3', 'Refunds for gift cards are not allowed.', 'policy'], ['bolt', 'b1', 'Refunds take 14 days for bolt orders.', 'policy'],
+    ['bolt', 'b2', 'Bolt ships to 40 countries.', 'faq'], ['bolt', 'b3', 'Track every bolt parcel in the app.', 'faq']
+  ];
+  trace('rgns', {
+    title: 'A document index: namespaces, filters and top_k',
+    sub: 'Two customers, acme and bolt, share one index, each in its own namespace. Pick the namespace a request is allowed to use, a metadata filter and a question. The trace searches only that namespace, applies the filter and keeps the top_k matches. Scoring here counts shared words, a stand in for the embedding score.',
+    W: 660, H: 420,
+    params: [{ k: 'ns', label: 'namespace', type: 'select', v: 'acme', opts: [['acme', 'acme'], ['bolt', 'bolt']] }, { k: 'q', label: 'Question', type: 'text', v: 'How long do refunds take?' },
+      { k: 'cat', label: 'filter: category', type: 'select', v: 'any', opts: [['any', 'no filter'], ['policy', '$eq policy'], ['faq', '$eq faq']] }, { k: 'k', label: 'top_k', min: 1, max: 3, v: 2 }],
+    tips: [{ t: 'acme asks about refunds: only acme documents are searched.', play: true }, { t: 'Same question in the bolt namespace.', set: { ns: 'bolt' }, play: true }, { t: 'Filter to faq: the refund policies drop out.', set: { cat: 'faq' }, play: true }],
+    frames(p) {
+      const q = terms(p.q);
+      if (!q.length) throw new Error('Type a question with at least one real word.');
+      const inNs = DOCS.map((d, i) => i).filter(i => DOCS[i][0] === p.ns);
+      const pass = inNs.filter(i => p.cat === 'any' || DOCS[i][3] === p.cat);
+      const sc = DOCS.map(d => terms(d[2]).filter(w => q.includes(w)).length);
+      const top = pass.slice().sort((a, b) => sc[b] - sc[a] || a - b).slice(0, p.k).filter(i => sc[i] > 0);
+      return [
+        { ph: 0, inNs: [], pass: [], top: [], sc, say: `The index holds ${DOCS.length} documents in two namespaces. The request may only use namespace <b>${p.ns}</b>.` },
+        { ph: 1, inNs, pass: inNs, top: [], sc, say: `Search only namespace ${p.ns}: ${inNs.length} documents. The other customer’s documents are never read.` },
+        { ph: 2, inNs, pass, top: [], sc, say: p.cat === 'any' ? 'No metadata filter, so all of them stay.' : `Filter {category: {$eq: "${p.cat}"}} keeps ${pass.length} of them.` },
+        { ph: 3, inNs, pass, top: [], sc, say: `Score each remaining document against the question: ${pass.map(i => DOCS[i][1] + ' = ' + sc[i]).join(', ')}.` },
+        { ph: 4, inNs, pass, top, sc, end: true, say: top.length ? `Return the top ${top.length}: ${top.map(i => DOCS[i][1]).join(', ')}, each with its _id, score and fields.` : 'Nothing matches. An empty result is the honest answer.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      ['acme', 'bolt'].forEach((ns, n) => {
+        const x = 16 + n * 322, on = z.p.ns === ns && f.ph >= 1;
+        MLZ.rr(g, x, 14, 306, 300, 10, { fill: on ? CYP.tint(z, 'blue', 0.08) : c.surf, stroke: on ? c.cv : c.line, w: on ? 2.4 : 1, dash: on ? undefined : [5, 4] });
+        D.text(g, 'namespace ' + ns, x + 12, 34, { s: 13, b: true, c: on ? c.cv : c.ink2 });
+        DOCS.filter(d => d[0] === ns).forEach((d, j) => {
+          const i = DOCS.indexOf(d), kept = f.pass.includes(i), top = f.top.includes(i);
+          card(z, x + 10, 46 + j * 88, 286, 78, `${d[1]}  ·  category: ${d[3]}`, d[2], { on: top, dim: f.ph >= 2 && !kept, score: f.ph >= 3 && kept ? 'score ' + f.sc[i] : undefined, dash: f.ph >= 1 && !f.inNs.includes(i) ? [4, 4] : undefined });
+        });
+      });
+      if (f.end) CYP.banner(z, z.H - 42, f.top.length ? `${f.top.length} result${f.top.length > 1 ? 's' : ''} from namespace ${z.p.ns} only` : 'No match in this namespace', f.top.length > 0);
+    }
+  });
+})();
