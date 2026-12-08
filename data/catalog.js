@@ -17125,6 +17125,22 @@ function ztIamModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-gcp", title: "Google Cloud IAM: hierarchy, roles, deny policies and service accounts", emoji: "2.2", page: "content/zero-trust/zt-gcp.html",
+        summary: "GCP hierarchy, roles, deny policies and service accounts.",
+        keywords: ["Google Cloud IAM", "deny policy", "service account", "basic roles", "hierarchy"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "tree", title: "The resource hierarchy and inherited policies", emoji: "", group: "Lesson", keywords: ["Google Cloud IAM", "resource hierarchy", "organization", "folder", "project", "allow policy", "binding", "inheritance"] },
+        { id: "roles", title: "Roles, conditions and deny policies", emoji: "", group: "Lesson", keywords: ["basic roles", "Editor role", "predefined roles", "custom roles", "IAM Conditions", "deny policy", "principal access boundary", "role recommendations", "Policy Intelligence"] },
+        { id: "sa", title: "Service accounts: identities for workloads", emoji: "", group: "Lesson", keywords: ["service account", "service account key", "user managed keys", "impersonation", "Service Account Token Creator", "default compute service account", "secure by default organization", "iam.managed.disableServiceAccountKeyCreation"] },
+        { id: "practice", title: "Putting Google Cloud IAM into practice", emoji: "", group: "Lesson", keywords: ["groups", "least privilege", "gcloud projects get-iam-policy", "admin activity audit logs", "recommender", "organization policy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

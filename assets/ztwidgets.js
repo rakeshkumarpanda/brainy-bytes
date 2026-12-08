@@ -1274,3 +1274,55 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 2.2  Google Cloud: allow flows down, deny is checked first
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const LV = [['org', 'Organization'], ['folder', 'Folder: School'], ['project', 'Project: grades'], ['bucket', 'Bucket: exams']];
+  const idx = k => LV.findIndex(l => l[0] === k);
+  trace('ztgcp', {
+    title: 'Google Cloud: allow flows down, deny is checked first',
+    sub: 'Ana asks to read or delete an object in the exams bucket. Choose where her allow role and a deny policy sit.',
+    W: 640, H: 250,
+    params: [
+      { k: 'act', label: 'Ana tries to', type: 'select', v: 'delete', opts: [['get', 'Read an object (storage.objects.get)'], ['delete', 'Delete an object (storage.objects.delete)']] },
+      { k: 'allow', label: 'storage.objectAdmin granted at', type: 'select', v: 'folder', opts: [['none', 'Nowhere']].concat(LV.map(l => [l[0], l[1]])) },
+      { k: 'deny', label: 'Deny storage.objects.delete at', type: 'select', v: 'none', opts: [['none', 'Nowhere']].concat(LV.slice(0, 3).map(l => [l[0], l[1]])) }
+    ],
+    tips: [
+      { t: 'Allow at the folder, no deny. Ana can delete.', play: true },
+      { t: 'Add a deny on the project. The folder grant cannot override it.', set: { deny: 'project' }, play: true },
+      { t: 'Reading is still fine, because the deny only names delete.', set: { deny: 'project', act: 'get' }, play: true }
+    ],
+    frames(p) {
+      const perm = p.act === 'get' ? 'storage.objects.get' : 'storage.objects.delete';
+      const ai = p.allow === 'none' ? -1 : idx(p.allow), di = p.deny === 'none' ? -1 : idx(p.deny);
+      const denyHit = di >= 0 && p.act === 'delete';
+      const fr = [{ ai, di, ph: 0, say: `Ana asks for <b>${perm}</b> on the exams bucket. Google Cloud walks the path from the organization down.` }];
+      fr.push({ ai, di, ph: 1, say: denyHit ? `<b>Deny policies first.</b> A deny on <b>${LV[di][1]}</b> names this permission. The answer is already no.` : `<b>Deny policies first.</b> ${di >= 0 ? 'The deny only names delete, so it does not match.' : 'No deny policy on the path.'}` });
+      if (!denyHit) fr.push({ ai, di, ph: 2, say: ai >= 0 ? `<b>Allow policies next.</b> storage.objectAdmin on <b>${LV[ai][1]}</b> flows down to the bucket and includes this permission.` : '<b>Allow policies next.</b> No binding on the path gives this permission.' });
+      const ok = !denyHit && ai >= 0;
+      fr.push({ ai, di, ph: 3, done: true, ok, say: ok ? '<b>Allowed.</b>' : '<b>Denied.</b>' + (denyHit && ai >= 0 ? ' Even though a role higher up allows it.' : '') });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 146, gap = 8;
+      LV.forEach(([k, name], i) => {
+        const x = 16 + i * (w + gap);
+        let st = '';
+        let note = '';
+        if (i === f.di) { note = 'deny: objects.delete'; if (f.ph >= 1) st = 'bad'; }
+        if (i === f.ai) { note = (note ? note + ' · ' : '') + 'allow: objectAdmin'; if (f.ph >= 2 && i !== f.di) st = 'ok'; }
+        if (f.ai >= 0 && i > f.ai && f.ph >= 2 && !st) st = 'ok';
+        gate(z, x, 50, w, 90, name, note || (st === 'ok' ? 'inherited allow' : ''), st);
+        if (i < 3) MLZ.D.arrow(z.g, x + w, 95, x + w + gap, 95, c.ink2, 1.5, 5);
+      });
+      pill(z, 16, 12, 'Ana', c.accent);
+      if (f.done) banner(z, 190, f.ok ? 'Allowed' : 'Denied', true);
+    }
+  });
+})();
