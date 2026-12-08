@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workload identity: federation, SPIFFE and life without stored secrets · Zero Trust and Cloud Identity</title>
+<meta name="description" content="workload identity, non human identity, workload identity federation, GitHub Actions OIDC, sub claim, AssumeRoleWithWebIdentity, federated identity credential, SPIFFE, SPIRE, SVID, mutual TLS, tj-actions, CVE-2025-30066, transaction tokens">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=iam">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=iam" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Cloud IAM</span><span>›</span><span>Step 3: Machines and lifecycle</span><span>›</span><span>Workload identity</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 1 · Cloud IAM</div>
+    <h1>Workload identity: federation, SPIFFE and life without stored secrets</h1>
+    <p class="lead">Why stored secrets keep leaking (tj-actions, 2025), how OIDC federation trades a platform token for short lived cloud credentials, exact trust conditions, SPIFFE and SPIRE for services, and a plan to make secrets the exception.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-workload" data-topic="cheatsheet" data-h="zt-workload">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Machines need identities too</span></a></li><li><a href="#fed" data-l="fed"><span class="n">2</span><span class="t">Federation: trading a platform token for cloud credentials</span></a></li><li><a href="#spiffe" data-l="spiffe"><span class="n">3</span><span class="t">SPIFFE and SPIRE: identity for services everywhere</span></a></li><li><a href="#practice" data-l="practice"><span class="n">4</span><span class="t">Making secrets the exception</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Machines need identities too</h2>
+<div class="vt-talk" hidden>Programs talk to programs all day: a web app reads a database, a build pipeline deploys to the cloud, a nightly job sends invoices. Each of them needs to prove who it is. The old way was a secret, such as an API key or a password, pasted into a config file or a CI variable. Secrets leak through logs, repositories, laptops and backups, and they rarely expire. In March 2025, the popular GitHub Action tj-actions/changed-files, used by over 23,000 repositories, was tampered with so that it printed CI secrets into workflow logs. Every stored secret in those pipelines became a risk. Workload identity replaces stored secrets with short lived credentials that the platform proves on the workload’s behalf.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: tj-actions/changed-files</b><span>March 2025 (CVE-2025-30066)</span></div><div class="zt-case-b">A compromised GitHub Action printed CI secrets into build logs, which are public for public repositories.</div><div class="zt-case-l"><b>The identity lesson</b> Pin actions to a full commit SHA, use OIDC federation instead of stored cloud keys, and rotate any secret that might have been printed.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school bus pass</div><p>A pupil does not carry a key to the bus depot. The school vouches for them each morning with a pass that only works that day, on that route. Workload identity is the school vouching: the platform says this is the grades service, and the cloud hands out a pass that expires in an hour.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fed" data-l="fed" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Federation: trading a platform token for cloud credentials</h2>
+<div class="vt-talk" hidden>Workload identity federation lets code that runs somewhere else, such as GitHub Actions, Kubernetes or another cloud, get cloud credentials without any stored key. The platform gives the job a signed OIDC token that says exactly what it is, for example repo school/grades on branch main. The cloud’s security token service checks the token’s issuer, audience and subject against a trust policy, and returns credentials that last minutes. AWS calls this AssumeRoleWithWebIdentity, Google Cloud calls it Workload Identity Federation, and Microsoft Entra uses federated identity credentials. The animation shows why the subject condition must be exact.</div>
+<div class="cvz" data-viz="ztwif"></div>
+<div class="zt-poly" data-k="trust"><div class="zt-ph"><b>Check a GitHub Actions OIDC token against a trust condition</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import re
+
+def to_regex(pattern):
+    return &quot;^&quot; + re.escape(pattern).replace(r&quot;\*&quot;, &quot;.*&quot;) + &quot;$&quot;
+
+def trusted(claims, cond):
+    if claims[&quot;iss&quot;] != &quot;https://token.actions.githubusercontent.com&quot;:
+        return &quot;reject: issuer&quot;
+    if claims[&quot;aud&quot;] != cond[&quot;aud&quot;]:
+        return &quot;reject: audience&quot;
+    if not re.match(to_regex(cond[&quot;sub&quot;]), claims[&quot;sub&quot;]):
+        return &quot;reject: subject &quot; + claims[&quot;sub&quot;]
+    return &quot;issue 1 hour credentials&quot;
+
+cond = {&quot;aud&quot;: &quot;sts.amazonaws.com&quot;, &quot;sub&quot;: &quot;repo:school/grades:ref:refs/heads/main&quot;}
+base = {&quot;iss&quot;: &quot;https://token.actions.githubusercontent.com&quot;, &quot;aud&quot;: &quot;sts.amazonaws.com&quot;}
+for sub in [&quot;repo:school/grades:ref:refs/heads/main&quot;, &quot;repo:school/grades:ref:refs/heads/test&quot;, &quot;repo:evil/grades:ref:refs/heads/main&quot;]:
+    print(sub, &quot;-&gt;&quot;, trusted({**base, &quot;sub&quot;: sub}, cond))
+print(&quot;wildcard repo:*:&quot;, trusted({**base, &quot;sub&quot;: &quot;repo:evil/x:ref:refs/heads/main&quot;}, {**cond, &quot;sub&quot;: &quot;repo:*&quot;}))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">repo:school/grades:ref:refs/heads/main -&gt; issue 1 hour credentials
+repo:school/grades:ref:refs/heads/test -&gt; reject: subject repo:school/grades:ref:refs/heads/test
+repo:evil/grades:ref:refs/heads/main -&gt; reject: subject repo:evil/grades:ref:refs/heads/main
+wildcard repo:*: issue 1 hour credentials</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-workload/trust.py" download>Download trust.py</a><span>Run it with <code>python3 trust.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function toRegex(pattern) {
+  return new RegExp(&quot;^&quot; + pattern.replace(/[.+?^${}()|[\]\\]/g, &quot;\\$&amp;&quot;).replace(/\*/g, &quot;.*&quot;) + &quot;$&quot;);
+}
+
+function trusted(claims, cond) {
+  if (claims.iss !== &quot;https://token.actions.githubusercontent.com&quot;) return &quot;reject: issuer&quot;;
+  if (claims.aud !== cond.aud) return &quot;reject: audience&quot;;
+  if (!toRegex(cond.sub).test(claims.sub)) return &quot;reject: subject &quot; + claims.sub;
+  return &quot;issue 1 hour credentials&quot;;
+}
+
+const cond = { aud: &quot;sts.amazonaws.com&quot;, sub: &quot;repo:school/grades:ref:refs/heads/main&quot; };
+const base = { iss: &quot;https://token.actions.githubusercontent.com&quot;, aud: &quot;sts.amazonaws.com&quot; };
+for (const sub of [&quot;repo:school/grades:ref:refs/heads/main&quot;, &quot;repo:school/grades:ref:refs/heads/test&quot;, &quot;repo:evil/grades:ref:refs/heads/main&quot;]) {
+  console.log(sub, &quot;-&gt;&quot;, trusted({ ...base, sub }, cond));
+}
+console.log(&quot;wildcard repo:*:&quot;, trusted({ ...base, sub: &quot;repo:evil/x:ref:refs/heads/main&quot; }, { ...cond, sub: &quot;repo:*&quot; }));</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">repo:school/grades:ref:refs/heads/main -&gt; issue 1 hour credentials
+repo:school/grades:ref:refs/heads/test -&gt; reject: subject repo:school/grades:ref:refs/heads/test
+repo:evil/grades:ref:refs/heads/main -&gt; reject: subject repo:evil/grades:ref:refs/heads/main
+wildcard repo:*: issue 1 hour credentials</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-workload/trust.js" download>Download trust.js</a><span>Run it with <code>node trust.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">interface Claims { iss: string; aud: string; sub: string }
+interface Cond { aud: string; sub: string }
+
+function toRegex(pattern: string): RegExp {
+  return new RegExp(&quot;^&quot; + pattern.replace(/[.+?^${}()|[\]\\]/g, &quot;\\$&amp;&quot;).replace(/\*/g, &quot;.*&quot;) + &quot;$&quot;);
+}
+
+function trusted(claims: Claims, cond: Cond): string {
+  if (claims.iss !== &quot;https://token.actions.githubusercontent.com&quot;) return &quot;reject: issuer&quot;;
+  if (claims.aud !== cond.aud) return &quot;reject: audience&quot;;
+  if (!toRegex(cond.sub).test(claims.sub)) return &quot;reject: subject &quot; + claims.sub;
+  return &quot;issue 1 hour credentials&quot;;
+}
+
+const cond: Cond = { aud: &quot;sts.amazonaws.com&quot;, sub: &quot;repo:school/grades:ref:refs/heads/main&quot; };
+const base = { iss: &quot;https://token.actions.githubusercontent.com&quot;, aud: &quot;sts.amazonaws.com&quot; };
+for (const sub of [&quot;repo:school/grades:ref:refs/heads/main&quot;, &quot;repo:school/grades:ref:refs/heads/test&quot;, &quot;repo:evil/grades:ref:refs/heads/main&quot;]) {
+  console.log(sub, &quot;-&gt;&quot;, trusted({ ...base, sub }, cond));
+}
+console.log(&quot;wildcard repo:*:&quot;, trusted({ ...base, sub: &quot;repo:evil/x:ref:refs/heads/main&quot; }, { ...cond, sub: &quot;repo:*&quot; }));</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">repo:school/grades:ref:refs/heads/main -&gt; issue 1 hour credentials
+repo:school/grades:ref:refs/heads/test -&gt; reject: subject repo:school/grades:ref:refs/heads/test
+repo:evil/grades:ref:refs/heads/main -&gt; reject: subject repo:evil/grades:ref:refs/heads/main
+wildcard repo:*: issue 1 hour credentials</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-workload/trust.ts" download>Download trust.ts</a><span>Run it with <code>node --experimental-strip-types trust.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="zt-risk"><b>What is at risk</b><div>A trust policy that matches repo:* or omits the subject lets any GitHub repository in the world, including an attacker’s, assume your cloud role. Always pin the organisation, repository and branch or environment.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="spiffe" data-l="spiffe" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>SPIFFE and SPIRE: identity for services everywhere</h2>
+<div class="vt-talk" hidden>Inside a company, hundreds of services call each other. SPIFFE, the Secure Production Identity Framework For Everyone, gives each workload a name such as spiffe://school.example/ns/prod/sa/grades-api, and a short lived document proving it, called an SVID, either an X.509 certificate for mutual TLS or a JWT. SPIRE is the reference software that checks what a workload really is, using facts from the node and the container, before issuing its SVID, and it rotates them automatically. Both are graduated CNCF projects, and service meshes such as Istio use the same ID format. The program checks callers against an allow list.</div>
+<div class="cv-code" data-k="spiffe"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-workload/spiffe.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 spiffe.py</code>.</span></div>
+<div class="zt-flow"><div class="zt-flow-h">How SPIRE gives a workload its identity</div><ol><li><span class="zt-fl-w"><b>SPIRE agent</b> to <b>SPIRE server</b></span><span class="zt-fl-m">Prove this node is a real cluster node (node attestation)</span></li><li><span class="zt-fl-w"><b>Workload</b> to <b>SPIRE agent</b></span><span class="zt-fl-m">Who am I? (over a local socket, no secret needed)</span></li><li><span class="zt-fl-w"><b>SPIRE agent</b> to <b>SPIRE agent</b></span><span class="zt-fl-m">Check the process: namespace, service account, image (workload attestation)</span></li><li><span class="zt-fl-w"><b>SPIRE agent</b> to <b>Workload</b></span><span class="zt-fl-m">X.509 SVID for spiffe://school.example/ns/prod/sa/grades-api, valid for about an hour</span></li><li><span class="zt-fl-w"><b>Workload</b> to <b>Other service</b></span><span class="zt-fl-m">Mutual TLS with the SVID. The other side checks the SPIFFE ID</span></li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="practice" data-l="practice" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Making secrets the exception</h2>
+<div class="vt-talk" hidden>Start with an inventory of every non human identity: service accounts, API keys, CI variables, bots and AI agents. Give each an owner. Replace cloud keys in CI with OIDC federation, keys on servers with attached roles or managed identities, and service to service passwords with mutual TLS from SPIFFE or a mesh. Where a secret must remain, keep it in a vault, rotate it automatically and alert on its use from unexpected places. For calls that pass through many services, the IETF is working on transaction tokens, short lived tokens that carry the original user and request context safely from hop to hop.</div>
+<div class="ga-setup"><b>Set it up: Federate GitHub Actions to a cloud without stored keys</b><ol><li><b>Workflow permission</b> In the workflow, set <code>permissions: id-token: write</code> and <code>contents: read</code>.</li><li><b>Pin actions</b> Use full commit SHAs for third party actions, not tags.</li><li><b>Cloud trust</b> Create a role or provider that trusts issuer https://token.actions.githubusercontent.com with audience and an exact sub such as repo:org/repo:environment:prod.</li><li><b>Use it</b> Call the cloud’s official login action with the role or provider name. No key in secrets.</li><li><b>Check</b> Remove the old long lived key from repository secrets and from the cloud.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Machines need identities, not shared passwords.</p></div><div class="ld-p" data-ld="college" hidden><p>OIDC tokens traded for short lived cloud credentials.</p></div><div class="ld-p" data-ld="masters" hidden><p>Exact trust conditions, SPIFFE IDs, mutual TLS, inventories with owners.</p></div><div class="ld-p" data-ld="research" hidden><p>SPIRE at scale, transaction tokens, identities for AI agents.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the bus pass.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write an exact trust condition.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Remove stored secrets from an estate.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Problem</b>: stored secrets leak (tj-actions/changed-files, March 2025, over 23,000 repositories).</li><li><b>Federation</b>: platform OIDC token, cloud STS checks iss, aud and an exact sub, returns short lived credentials.</li><li><b>SPIFFE and SPIRE</b>: named workloads with short lived X.509 or JWT SVIDs, attested and rotated.</li><li><b>Practice</b>: inventory with owners, federation in CI, roles and managed identities, vault for leftovers.</li></ol><p class="rc-next"><b>Next:</b> Cloud IAM 3.2: identity governance and the joiner, mover, leaver process.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: match a subject condition and validate a SPIFFE ID.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-workload/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-workload/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-gcp.html" data-topic="zt-gcp"><small>Previous topic</small><b>Google Cloud IAM</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-workload", "topic": "zt-workload", "subject": "zero-trust", "title": "Workload identity: federation, SPIFFE and life without stored secrets", "codes": {"spiffe": {"src": "# A SPIFFE ID names a workload. A service only talks to callers whose ID it expects\nfrom urllib.parse import urlparse\n\nALLOWED_CALLERS = {\"spiffe://school.example/ns/prod/sa/grades-api\"}\n\ndef check(spiffe_id):\n    u = urlparse(spiffe_id)\n    if u.scheme != \"spiffe\":\n        return \"reject: not a SPIFFE ID\"\n    if u.netloc != \"school.example\":\n        return \"reject: other trust domain \" + u.netloc\n    return \"accept\" if spiffe_id in ALLOWED_CALLERS else \"reject: not on the allow list\"\n\nfor caller in [\"spiffe://school.example/ns/prod/sa/grades-api\",\n               \"spiffe://school.example/ns/dev/sa/grades-api\",\n               \"spiffe://other.example/ns/prod/sa/grades-api\"]:\n    print(caller.split(\"//\")[1], \"->\", check(caller))", "stdin": "", "out": "school.example/ns/prod/sa/grades-api -> accept\nschool.example/ns/dev/sa/grades-api -> reject: not on the allow list\nother.example/ns/prod/sa/grades-api -> reject: other trust domain other.example"}}, "quiz": [{"lv": "e", "q": "Why are stored secrets risky for workloads?", "o": ["They are slow", "They leak through logs, repos and laptops and rarely expire", "They are free", "They need MFA"], "a": 1, "hint": "Leaks.", "why": "Short lived credentials expire by themselves."}, {"lv": "e", "q": "Workload identity federation gives", "o": ["A permanent key", "Short lived cloud credentials in exchange for a platform token", "A password", "A cookie"], "a": 1, "hint": "Trade.", "why": "No key is stored."}, {"lv": "e", "q": "GitHub Actions OIDC tokens are issued by", "o": ["Your cloud", "https://token.actions.githubusercontent.com", "Google", "The user"], "a": 1, "hint": "Issuer.", "why": "The cloud trusts this issuer."}, {"lv": "m", "q": "Which claim names the repository and branch?", "o": ["aud", "sub", "exp", "iat"], "a": 1, "hint": "Subject.", "why": "Such as repo:org/repo:ref:refs/heads/main."}, {"lv": "m", "q": "A trust condition of repo:* means", "o": ["Only your repos", "Any GitHub repository can assume the role", "No repos", "Only main"], "a": 1, "hint": "Too wide.", "why": "Pin org, repo and branch."}, {"lv": "m", "q": "A SPIFFE ID looks like", "o": ["https://a.example", "spiffe://trust-domain/path", "user@domain", "arn:aws:iam"], "a": 1, "hint": "Scheme spiffe.", "why": "Names a workload."}, {"lv": "m", "q": "An SVID is", "o": ["A password", "A short lived X.509 certificate or JWT proving a SPIFFE ID", "A VPN", "A role"], "a": 1, "hint": "Identity document.", "why": "Rotated automatically."}, {"lv": "h", "q": "The tj-actions/changed-files compromise exposed secrets by", "o": ["Emailing them", "Printing them into workflow logs", "Changing DNS", "SIM swap"], "a": 1, "hint": "Logs.", "why": "Public repos have public logs."}, {"lv": "h", "q": "SPIRE checks a workload before issuing an SVID by", "o": ["Asking a password", "Node and workload attestation using platform facts", "Guessing", "Email"], "a": 1, "hint": "Attestation.", "why": "No bootstrap secret needed."}, {"lv": "h", "q": "Transaction tokens are meant to", "o": ["Replace passwords", "Carry user and request context safely across service hops", "Encrypt disks", "Sign SAML"], "a": 1, "hint": "Context across hops.", "why": "An IETF draft."}, {"lv": "x", "q": "Interview: your CI deploys to AWS with an access key in repository secrets. Improve it.", "o": ["Rotate yearly", "Use GitHub OIDC with an IAM role whose trust policy pins issuer, audience and an exact sub for the repo and environment, pin actions to SHAs, delete the key", "Make the repo private", "Base64 the key"], "a": 1, "hint": "Federation.", "why": "No stored key left to leak."}], "calc": [{"lv": "e", "q": "A federated credential lasts 1 hour. A pipeline runs 30 minutes. Is it long enough? 1 yes, 0 no.", "ans": "1", "hint": "Compare.", "steps": ["60 minutes.", "More than 30.", "<span class=\"eq\">1<\/span>"]}, {"lv": "e", "q": "A leaked key works until rotated. It is rotated every 90 days. Worst case days of exposure?", "ans": "90", "hint": "Full period.", "steps": ["Leak right after rotation.", "Lasts until next.", "<span class=\"eq\">90 days<\/span>"]}, {"lv": "m", "q": "A company has 40 pipelines with 3 stored keys each. How many keys does federation remove?", "ans": "120", "hint": "Multiply.", "steps": ["40 &times; 3.", "Keys.", "<span class=\"eq\">120<\/span>"]}, {"lv": "m", "q": "SVIDs last 1 hour and renew at half life. How many renewals a day per workload?", "ans": "48", "hint": "24 hours, every 30 minutes.", "steps": ["Renew every 30 minutes.", "24 &times; 2.", "<span class=\"eq\">48<\/span>"]}, {"lv": "h", "q": "23000 repositories used the action. If 2 percent had cloud keys in secrets, how many repos?", "ans": "460", "hint": "Percent.", "steps": ["23000 &times; 0.02.", "Repos.", "<span class=\"eq\">460<\/span>"]}, {"lv": "h", "q": "Non human identities outnumber people 45 to 1 in this made up company of 800 staff. How many machine identities?", "ans": "36000", "hint": "Multiply.", "steps": ["800 &times; 45.", "Identities.", "<span class=\"eq\">36000<\/span>"]}], "assign": [{"id": "sub", "lv": "e", "title": "Exact subject match", "task": "<p>Write <code>ok_sub(sub, allowed)<\/code> where allowed is a list of exact subject strings. Return True only for an exact match.<\/p>", "starter": "def ok_sub(sub, allowed):\n    # your code here\n    pass\n", "tests": [{"call": "ok_sub(\"repo:a/b:ref:refs/heads/main\", [\"repo:a/b:ref:refs/heads/main\"])", "want": true}, {"call": "ok_sub(\"repo:a/b:ref:refs/heads/dev\", [\"repo:a/b:ref:refs/heads/main\"])", "want": false}, {"call": "ok_sub(\"repo:a/bc:ref:refs/heads/main\", [\"repo:a/b:ref:refs/heads/main\"])", "want": false}], "solution": "def ok_sub(sub, allowed):\n    return sub in allowed\n", "hint": "Exact membership.", "why": "<p>Exact matches are the safest trust condition.<\/p>"}, {"id": "spid", "lv": "m", "title": "Validate a SPIFFE ID", "task": "<p>Write <code>parse(spiffe_id, domain)<\/code>. If it does not start with \"spiffe://\" return None. Split the rest at the first \"/\" into trust domain and path. If the trust domain is not domain, return None. Otherwise return the path starting with \"/\".<\/p>", "starter": "def parse(spiffe_id, domain):\n    # your code here\n    pass\n", "tests": [{"call": "parse(\"spiffe://a.example/ns/p/sa/x\", \"a.example\")", "want": "/ns/p/sa/x"}, {"call": "parse(\"https://a.example/x\", \"a.example\")", "want": null}, {"call": "parse(\"spiffe://b.example/x\", \"a.example\")", "want": null}], "solution": "def parse(spiffe_id, domain):\n    if not spiffe_id.startswith(\"spiffe://\"):\n        return None\n    rest = spiffe_id[len(\"spiffe://\"):]\n    td, _, path = rest.partition(\"/\")\n    if td != domain:\n        return None\n    return \"/\" + path\n", "hint": "partition splits once.", "why": "<p>Real SPIFFE libraries also check allowed characters.<\/p>"}], "must": [["Why", "Stored secrets leak and rarely expire. tj-actions/changed-files (Mar 2025, CVE-2025-30066, over 23,000 repos) printed CI secrets into logs."], ["Federation", "Platform OIDC token (GitHub issuer token.actions.githubusercontent.com) traded at the cloud STS for short lived credentials. Check iss, aud and an exact sub."], ["Cloud names", "AWS AssumeRoleWithWebIdentity and IAM Roles Anywhere, Google Cloud Workload Identity Federation, Entra federated identity credentials."], ["SPIFFE and SPIRE", "spiffe://trust-domain/path IDs, X.509 or JWT SVIDs, node and workload attestation, automatic rotation. CNCF graduated."], ["Practice", "Inventory every non human identity with an owner, federate CI, pin actions to SHAs, vault and rotate leftovers, transaction tokens for multi hop context."]], "summary": "<p>Let the platform vouch for the code, trade that proof for an hour of access, and store no keys.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"spiffe": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.urlparse": "<function urlparse>"}}, {"l": 6, "ev": "line", "d": {"G.ALLOWED_CALLERS": "{'spiffe://school.example/ns/prod/sa/grades-api'}"}}, {"l": 14, "ev": "line", "d": {"G.check": "<function check>"}}, {"l": 17, "ev": "line", "d": {"G.caller": "'spiffe://school.example/ns/prod/sa/grades-api'"}}, {"l": 6, "ev": "call", "s": ["module", "check()"], "d": {"L.spiffe_id": "'spiffe://school.example/ns/prod/sa/grades-api'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.u": "ParseResult(scheme='spiffe', netloc='school.example', path='/ns/prod/sa/grades-api', pa..."}}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.spiffe_id": null, "L.u": null}, "o": "school.example/ns/prod/sa/grades-api -> accept\n"}, {"l": 17, "ev": "line", "d": {"G.caller": "'spiffe://school.example/ns/dev/sa/grades-api'"}}, {"l": 6, "ev": "call", "s": ["module", "check()"], "d": {"L.spiffe_id": "'spiffe://school.example/ns/dev/sa/grades-api'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.u": "ParseResult(scheme='spiffe', netloc='school.example', path='/ns/dev/sa/grades-api', par..."}}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.spiffe_id": null, "L.u": null}, "o": "school.example/ns/dev/sa/grades-api -> reject: not on the allow list\n"}, {"l": 17, "ev": "line", "d": {"G.caller": "'spiffe://other.example/ns/prod/sa/grades-api'"}}, {"l": 6, "ev": "call", "s": ["module", "check()"], "d": {"L.spiffe_id": "'spiffe://other.example/ns/prod/sa/grades-api'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.u": "ParseResult(scheme='spiffe', netloc='other.example', path='/ns/prod/sa/grades-api', par..."}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.spiffe_id": null, "L.u": null}, "o": "other.example/ns/prod/sa/grades-api -> reject: other trust domain other.example\n"}, {"l": 14, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

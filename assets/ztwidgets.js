@@ -1326,3 +1326,58 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 3.1  GitHub Actions to the cloud with no stored key
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { actor, msg, gate } = ZTZ;
+  const { banner } = CYP;
+  const RUN = {
+    main: ['school/grades, branch main', 'repo:school/grades:ref:refs/heads/main', false],
+    test: ['school/grades, branch test', 'repo:school/grades:ref:refs/heads/test', false],
+    evil: ['evil/copycat, branch main', 'repo:evil/copycat:ref:refs/heads/main', true]
+  };
+  const COND = {
+    exact: 'repo:school/grades:ref:refs/heads/main',
+    repo: 'repo:school/grades:*',
+    any: 'repo:*'
+  };
+  const match = (pat, s) => new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(s);
+  trace('ztwif', {
+    title: 'GitHub Actions to the cloud with no stored key',
+    sub: 'Choose which workflow runs and the cloud trust condition on the subject. Step through the token exchange.',
+    W: 640, H: 300,
+    params: [
+      { k: 'run', label: 'Workflow that runs', type: 'select', v: 'main', opts: Object.entries(RUN).map(([k, v]) => [k, v[0]]) },
+      { k: 'cond', label: 'Trust condition on sub', type: 'select', v: 'exact', opts: Object.entries(COND).map(([k, v]) => [k, v]) }
+    ],
+    tips: [
+      { t: 'Play the main branch with an exact condition.', play: true },
+      { t: 'Run from a stranger’s repository against the exact condition.', set: { run: 'evil' }, play: true },
+      { t: 'Same stranger, but the condition is repo:*. This is the classic mistake.', set: { run: 'evil', cond: 'any' }, play: true }
+    ],
+    frames(p) {
+      const r = RUN[p.run] || RUN.main, cond = COND[p.cond] || COND.exact;
+      const ok = match(cond, r[1]);
+      return [
+        { n: 0, r, cond, say: `A workflow in <b>${r[0]}</b> starts. It has <b>id-token: write</b> permission and no cloud keys at all.` },
+        { n: 1, r, cond, say: `GitHub signs an OIDC token. iss is token.actions.githubusercontent.com, aud is sts.amazonaws.com, and sub is <b>${r[1]}</b>.` },
+        { n: 2, r, cond, say: 'The job sends the token to the cloud security token service and asks for the deploy role.' },
+        { n: 3, r, cond, ok, chk: true, say: `The STS checks the issuer and audience, which pass, then the subject against <b>${cond}</b>: ${ok ? 'it matches.' : 'it does not match.'}` },
+        { n: 4, r, cond, ok, chk: true, end: true, say: ok ? (r[2] ? '<b>The stranger’s workflow gets your deploy role.</b> A wildcard on the subject trusts every repository on GitHub.' : 'Credentials valid for one hour are returned. When the job ends, nothing is left to steal.') : 'The request is refused. Only the workflows named in the condition can assume the role.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 70, 60, 'Workflow job', f.r[2] ? 'bad' : 'app', true);
+      actor(z, 320, 60, 'GitHub OIDC', 'idp', true);
+      actor(z, 570, 60, 'Cloud STS', 'server', true);
+      if (f.n >= 1) { msg(z, 290, 100, 120, 'signed token', c.accent); MLZ.box(z, 20, 132, 300, 24, 'sub ' + f.r[1], { mono: true, s: 10.5, fill: c.surf }); }
+      if (f.n >= 2) msg(z, 100, 540, 176, 'token, please give deploy role', c.ink2);
+      if (f.chk) gate(z, 330, 190, 294, 60, 'sub must match', f.cond, f.ok ? (f.r[2] ? 'bad' : 'ok') : 'ok');
+      if (f.end) banner(z, 266, f.ok ? (f.r[2] ? 'Stranger gets your role' : '1 hour credentials issued') : 'Refused: subject does not match', !(f.ok && f.r[2]));
+    }
+  });
+})();

@@ -17142,6 +17142,24 @@ function ztIamModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-i3", title: "Machines and lifecycle", emoji: "3", step: 3, part: "iam", level: "Cloud IAM", blurb: "Identities for code, and keeping access right as people join, move and leave.", topics: [
+      { id: "zt-workload", title: "Workload identity: federation, SPIFFE and life without stored secrets", emoji: "3.1", page: "content/zero-trust/zt-workload.html",
+        summary: "Workload federation, SPIFFE and removing stored secrets.",
+        keywords: ["workload identity", "federation", "SPIFFE", "OIDC", "secrets"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Machines need identities too", emoji: "", group: "Lesson", keywords: ["workload identity", "non human identity", "machine identity", "secrets sprawl", "API key", "tj-actions", "CVE-2025-30066", "CI secrets"] },
+        { id: "fed", title: "Federation: trading a platform token for cloud credentials", emoji: "", group: "Lesson", keywords: ["workload identity federation", "GitHub Actions OIDC", "token.actions.githubusercontent.com", "sub claim", "AssumeRoleWithWebIdentity", "federated identity credential", "trust policy", "STS"] },
+        { id: "spiffe", title: "SPIFFE and SPIRE: identity for services everywhere", emoji: "", group: "Lesson", keywords: ["SPIFFE", "SPIRE", "SVID", "X.509 SVID", "JWT SVID", "trust domain", "node attestation", "workload attestation", "mutual TLS", "service mesh"] },
+        { id: "practice", title: "Making secrets the exception", emoji: "", group: "Lesson", keywords: ["non human identity inventory", "secret rotation", "vault", "id-token: write", "pin actions to SHA", "transaction tokens", "AI agent identity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
