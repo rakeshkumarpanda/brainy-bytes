@@ -762,3 +762,51 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   pgvector 3.1  How big is one row? Value size by type, the 2 kB TOAST line and rows per 8 kB page
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const TYPES = { vector: ['vector', d => 4 * d + 8], halfvec: ['halfvec', d => 2 * d + 8], bit: ['bit', d => Math.ceil(d / 8) + 8], sparse: ['sparsevec (100 non zero)', () => 8 * 100 + 16] };
+  trace('rgrow', {
+    title: 'How much space does one embedding take in PostgreSQL',
+    sub: 'Pick a model size and a column type. The trace works out the bytes for one value with the formulas from the pgvector reference, checks it against the 2 kB line where PostgreSQL starts to compress or move values out of the row (TOAST), and estimates how many rows fit in one 8 kB page and how big the table gets.',
+    W: 660, H: 400,
+    params: [{ k: 'dims', label: 'Dimensions of the model', type: 'select', v: 1536, opts: [[384, '384 (small models)'], [768, '768 (embeddinggemma, BGE base)'], [1024, '1,024 (BGE-M3, Voyage)'], [1536, '1,536 (text-embedding-3-small)'], [3072, '3,072 (text-embedding-3-large, Gemini)']] },
+      { k: 'type', label: 'Column type', type: 'select', v: 'vector', opts: [['vector', 'vector (4 bytes per number)'], ['halfvec', 'halfvec (2 bytes)'], ['bit', 'bit (1 bit)'], ['sparse', 'sparsevec, 100 non zero']] },
+      { k: 'rows', label: 'Rows (millions)', min: 1, max: 50, v: 10 }],
+    tips: [{ t: '1,536 numbers as vector: over the 2 kB line.', play: true }, { t: 'halfvec of 768 numbers stays inside the row.', set: { dims: 768, type: 'halfvec' }, play: true }, { t: '3,072 numbers as vector cannot be indexed with HNSW.', set: { dims: 3072 }, play: true }],
+    frames(p) {
+      const d = +p.dims, [name, fn] = TYPES[p.type], val = fn(d), row = val + 40;
+      const toast = row > 2032, perPage = Math.max(1, Math.floor(8160 / row));
+      const idxMax = { vector: 2000, halfvec: 4000, bit: 64000, sparse: Infinity }[p.type];
+      const gib = p.type === 'sparse' || !toast ? p.rows * 1e6 / perPage * 8192 / 2 ** 30 : p.rows * 1e6 * row / 2 ** 30;
+      const fr = [{ ph: 0, val, row, say: `One ${name} value of ${d} numbers takes <b>${val} bytes</b> (${p.type === 'vector' ? '4 &times; dims + 8' : p.type === 'halfvec' ? '2 &times; dims + 8' : p.type === 'bit' ? 'dims / 8 + 8' : '8 &times; non zero + 16'}).` }];
+      fr.push({ ph: 1, val, row, toast, say: `With an id and the row header the row is about ${row} bytes. ${toast ? 'That is over the 2 kB line, so PostgreSQL compresses the value or moves it to a side table (TOAST). Reading it back costs extra work. STORAGE PLAIN keeps it in the row.' : 'That is under the 2 kB line, so the value stays inside the row.'}` });
+      const chunks = Math.ceil(val / 1996);
+      fr.push({ ph: 2, val, row, toast, perPage, chunks, say: toast ? `The row keeps a small pointer and the value is cut into ${chunks} chunks of about 2 kB in the TOAST table. Every search that reads the vector has to fetch and join those chunks.` : `About <b>${perPage}</b> row${perPage === 1 ? '' : 's'} fit in one 8 kB page.` });
+      fr.push({ ph: 3, val, row, toast, perPage, chunks, gib, idxMax, end: true, say: `${p.rows} million rows need roughly <b>${MLZ.f2(gib, 1)} GiB</b> for the table alone. ${d > idxMax ? `An HNSW or IVFFlat index on ${name} supports up to ${idxMax.toLocaleString('en')} dimensions, so ${d} needs halfvec, binary quantisation or a shorter vector.` : `The ${name} type can be indexed at ${d} dimensions.`}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, X0 = 30, W = 600, sc = W / 8192;
+      D.text(g, 'One 8 kB page', X0, 30, { s: 13, b: true, c: c.ink });
+      MLZ.rr(g, X0, 40, W, 60, 6, { fill: c.surf, stroke: c.line, w: 1.2 });
+      const n = f.perPage || 1, w = Math.min(W - 8, f.row * sc);
+      if (f.ph >= 1) for (let i = 0; i < Math.min(n, 40); i++) { const x = X0 + 4 + i * (w + 1); if (x + w > X0 + W) break; MLZ.rr(g, x, 46, Math.max(2, w - 1), 48, 3, { fill: f.toast && f.ph >= 1 ? CYP.tint(z, 'orange', 0.5) : CYP.tint(z, 'blue', 0.45) }); }
+      const tx = X0 + 2032 * sc;
+      D.line(g, tx, 34, tx, 108, c.red, 2, [5, 4]);
+      D.text(g, '2 kB TOAST line', tx + 4, 120, { s: 11, b: true, c: c.red });
+      MLZ.box(z, X0, 140, 180, 44, `value: ${f.val} bytes`, { fill: CYP.tint(z, 'blue', 0.15), s: 13, b: true });
+      if (f.ph >= 1) MLZ.box(z, X0 + 200, 140, 180, 44, `row: about ${f.row} bytes`, { fill: CYP.tint(z, f.toast ? 'orange' : 'green', 0.25), s: 13, b: true });
+      if (f.ph >= 2) MLZ.box(z, X0 + 400, 140, 200, 44, f.toast ? `${f.chunks} TOAST chunks` : `${f.perPage} rows per page`, { fill: c.surf, s: 13, b: true });
+      if (f.ph >= 3) {
+        MLZ.box(z, X0, 200, 290, 44, `${z.p.rows} M rows: about ${MLZ.f2(f.gib, 1)} GiB`, { fill: c.surf, s: 13, b: true });
+        const ok = +z.p.dims <= f.idxMax;
+        MLZ.box(z, X0 + 310, 200, 290, 44, ok ? 'index: supported' : `index: max ${f.idxMax.toLocaleString('en')} dims`, { fill: CYP.tint(z, ok ? 'green' : 'orange', 0.25), s: 13, b: true });
+        CYP.banner(z, z.H - 42, ok ? (f.toast ? 'Fits an index, but values are TOASTed: consider halfvec or STORAGE PLAIN' : 'Compact rows that can be indexed') : 'Too many dimensions for this index type', ok && !f.toast);
+      }
+    }
+  });
+})();
