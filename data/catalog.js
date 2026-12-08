@@ -17091,6 +17091,22 @@ function ztIamModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-aws", title: "AWS IAM: principals, policies, evaluation logic and guard rails", emoji: "1.2", page: "content/zero-trust/zt-aws.html",
+        summary: "AWS principals, policies, evaluation and hardening.",
+        keywords: ["AWS IAM", "SCP", "RCP", "IMDSv2", "roles"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "basics", title: "The pieces of AWS IAM", emoji: "", group: "Lesson", keywords: ["AWS IAM", "principal", "root user", "IAM user", "IAM role", "IAM Identity Center", "policy", "ARN", "Effect", "Action", "Resource", "Condition"] },
+        { id: "eval", title: "How AWS decides: the evaluation logic", emoji: "", group: "Lesson", keywords: ["policy evaluation logic", "explicit deny", "implicit deny", "SCP", "service control policy", "RCP", "resource control policy", "permissions boundary", "session policy", "resource based policy"] },
+        { id: "capone", title: "Capital One and the instance metadata lesson", emoji: "", group: "Lesson", keywords: ["Capital One", "SSRF", "instance metadata service", "IMDSv1", "IMDSv2", "EC2 role", "S3 bucket"] },
+        { id: "harden", title: "Hardening an AWS organisation", emoji: "", group: "Lesson", keywords: ["root MFA", "centralized root access", "IAM Access Analyzer", "unused access", "credential report", "AWS CLI", "aws configure sso", "guard rails", "data perimeter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

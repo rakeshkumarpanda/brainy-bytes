@@ -1155,3 +1155,64 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 1.2  How AWS decides one request, layer by layer (simplified)
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const yn = [['yes', 'Yes'], ['no', 'No']];
+  const L = [
+    ['deny', 'Explicit Deny?', 'Any Deny statement that matches ends the decision.'],
+    ['scp', 'SCP allows?', 'The organisation’s service control policies cap what principals in this account may do.'],
+    ['rcp', 'RCP allows?', 'Resource control policies cap what anyone may do to resources in this account.'],
+    ['id', 'Identity allows?', 'A policy on the role must Allow s3:GetObject on this bucket.'],
+    ['pb', 'Boundary allows?', 'A permissions boundary on the role can only narrow, never add.']
+  ];
+  trace('ztawseval', {
+    title: 'How AWS decides one request',
+    sub: 'The role report-reader calls s3:GetObject on reports/q3.pdf. Set each layer, then Step through the evaluation.',
+    W: 640, H: 240,
+    params: [
+      { k: 'deny', label: 'A matching explicit Deny exists', type: 'select', v: 'no', opts: yn },
+      { k: 'scp', label: 'SCPs allow the action', type: 'select', v: 'yes', opts: yn },
+      { k: 'rcp', label: 'RCPs allow the action', type: 'select', v: 'yes', opts: yn },
+      { k: 'id', label: 'Identity policy allows', type: 'select', v: 'yes', opts: yn },
+      { k: 'pb', label: 'Permissions boundary', type: 'select', v: 'none', opts: [['none', 'None set'], ['yes', 'Set, allows it'], ['no', 'Set, does not allow it']] }
+    ],
+    tips: [
+      { t: 'Play with every layer allowing.', play: true },
+      { t: 'Add an explicit Deny. Nothing else matters.', set: { deny: 'yes' }, play: true },
+      { t: 'The identity policy allows, but the SCP does not.', set: { deny: 'no', scp: 'no' }, play: true },
+      { t: 'A boundary that does not include the action.', set: { deny: 'no', scp: 'yes', pb: 'no' }, play: true }
+    ],
+    frames(p) {
+      const st = {};
+      const fr = [{ st: {}, say: 'Every request starts as <b>deny</b>. Each layer is checked in turn.' }];
+      let res = 'ALLOW', why = 'Every layer allows. AWS returns the object.';
+      for (const [k, name, info] of L) {
+        let s;
+        if (k === 'deny') s = p.deny === 'yes' ? 'bad' : 'ok';
+        else if (k === 'pb') s = p.pb === 'none' ? 'skip' : p.pb === 'yes' ? 'ok' : 'bad';
+        else s = p[k] === 'yes' ? 'ok' : 'bad';
+        st[k] = s;
+        fr.push({ st: { ...st }, cur: k, say: `<b>${name}</b> ${info} ` + (s === 'ok' ? 'Passes.' : s === 'skip' ? 'No boundary is set, so it does not limit anything.' : '<b>This ends it with Deny.</b>') });
+        if (s === 'bad') { res = 'DENY'; why = k === 'deny' ? 'An explicit Deny always wins.' : `${name.replace('?', '')} does not allow it, so the request is denied even though other layers might.`; break; }
+      }
+      fr.push({ st: { ...st }, done: true, res, say: `<b>${res}.</b> ${why}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 114, gap = 7;
+      pill(z, 16, 12, 'report-reader  s3:GetObject  reports/q3.pdf', c.accent);
+      L.forEach(([k, name], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 48, w, 90, name, s === 'ok' ? 'Passes' : s === 'bad' ? 'Deny' : s === 'skip' ? 'Not set' : '', s === 'skip' ? '' : s || '');
+        if (f.cur === k) MLZ.rr(z.g, 16 + i * (w + gap) - 3, 45, w + 6, 96, 14, { stroke: c.accent, w: 2.5 });
+      });
+      if (f.done) banner(z, 180, f.res === 'ALLOW' ? 'ALLOW' : 'DENY', true);
+    }
+  });
+})();
