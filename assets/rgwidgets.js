@@ -874,3 +874,51 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   pgvector 3.3  One question through a RAG app: where the time goes
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  trace('rgflow', {
+    title: 'One question through a RAG app: where the time goes',
+    sub: 'Set how long each stage takes in your app. The trace sends one question through embedding, the pgvector query, prompt building and the language model, draws the timeline, and shows what a cache for repeated questions and a streamed answer change for the user.',
+    W: 660, H: 400,
+    params: [{ k: 'emb', label: 'Embed the question (ms)', min: 5, max: 400, v: 60 }, { k: 'db', label: 'pgvector search (ms)', min: 1, max: 300, v: 15 },
+      { k: 'llm', label: 'Model writes the answer (ms)', min: 200, max: 6000, v: 2400 }, { k: 'ttft', label: 'Time to the first word (ms)', min: 50, max: 2000, v: 400 },
+      { k: 'cache', label: 'Question is in the embedding cache', type: 'check', v: false }, { k: 'stream', label: 'Stream the answer word by word', type: 'check', v: true }],
+    tips: [{ t: 'Play the default: the model is the slow part.', play: true }, { t: 'A cached question skips the embedding call.', set: { cache: true }, play: true }, { t: 'Without streaming the user waits for the whole answer.', set: { stream: false }, play: true }],
+    frames(p) {
+      const st = [['Embed question', p.cache ? 1 : p.emb, p.cache ? 'Cache hit: the embedding of this exact question was saved earlier.' : 'The app sends the question to the embedding model and gets back one vector.'],
+        ['pgvector search', p.db, 'SELECT ... ORDER BY embedding <=> $1 LIMIT 5 on a pooled connection.'],
+        ['Build prompt', 2, 'Put the instructions, numbered chunks and the question together.'],
+        ['Model answers', p.llm, 'The language model reads the prompt and writes the answer.']];
+      let t = 0; const bars = [];
+      const fr = [{ bars: [], say: 'A user asks a question. The clock starts.' }];
+      st.forEach(([n, ms, why]) => { bars.push([n, t, ms]); t += ms; fr.push({ bars: bars.slice(), say: `${n}: ${ms} ms. ${why}` }); });
+      const first = t - p.llm + Math.min(p.ttft, p.llm);
+      const seen = p.stream ? first : t;
+      fr.push({ bars: bars.slice(), end: true, total: t, seen, say: `Total ${t} ms. The user sees the first words after <b>${seen} ms</b>${p.stream ? ' because the answer is streamed' : ', because nothing shows until the whole answer is ready'}. Retrieval is ${MLZ.f2((bars[0][2] + bars[1][2]) / t * 100, 0)}% of the time.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, x0 = 150, w = 480, tot = Math.max(1, (z.p.cache ? 1 : z.p.emb) + z.p.db + 2 + z.p.llm), X = v => x0 + v / tot * w;
+      D.text(g, 'Timeline of one question', 16, 26, { s: 13, b: true, c: c.ink });
+      const cols = ['blue', 'green', 'purple', 'orange'];
+      f.bars.forEach(([n, s, ms], i) => {
+        const y = 46 + i * 44;
+        D.text(g, n, 16, y + 20, { s: 12.5, b: true, c: c.ink });
+        MLZ.rr(g, X(s), y + 4, Math.max(3, X(s + ms) - X(s)), 26, 5, { fill: CYP.tint(z, cols[i], 0.6) });
+        D.text(g, ms + ' ms', Math.min(X(s + ms) + 6, 600), y + 21, { s: 11.5, c: c.ink2 });
+      });
+      if (f.end) {
+        const sx = X(f.seen);
+        D.line(g, sx, 40, sx, 230, c.red, 2, [5, 4]);
+        D.text(g, `user sees words at ${f.seen} ms`, Math.min(sx + 4, 470), 248, { s: 11.5, b: true, c: c.red });
+        MLZ.box(z, 16, 270, 300, 40, `total ${f.total} ms`, { fill: c.surf, s: 13, b: true });
+        MLZ.box(z, 330, 270, 300, 40, `first words after ${f.seen} ms`, { fill: CYP.tint(z, f.seen < 1000 ? 'green' : 'orange', 0.25), s: 13, b: true });
+        CYP.banner(z, z.H - 42, f.seen < 1000 ? 'Feels fast: words appear in under a second' : 'Feels slow: stream the answer or use a faster model', f.seen < 1000);
+      }
+    }
+  });
+})();

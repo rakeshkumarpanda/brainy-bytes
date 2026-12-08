@@ -16978,6 +16978,24 @@ function rgPgvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-pgapp", title: "A RAG app on pgvector in Python and TypeScript", emoji: "3.3", page: "content/rag/rg-pgapp.html",
+        summary: "Ingest and ask programs, a document schema with permissions, Python and TypeScript code, and habits of a solid app.",
+        keywords: ["RAG app", "psycopg", "node-postgres", "FastAPI", "streaming"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "The shape of a RAG app", emoji: "", group: "Lesson", keywords: ["RAG app", "ingest", "ask", "architecture", "streaming", "latency"] },
+        { id: "schema", title: "A schema for documents and chunks", emoji: "", group: "Lesson", keywords: ["schema", "documents table", "chunks table", "foreign key", "ON DELETE CASCADE", "permission filter", "transaction"] },
+        { id: "python", title: "The Python app", emoji: "", group: "Lesson", keywords: ["psycopg", "pgvector-python", "register_vector", "COPY", "FastAPI", "ConnectionPool", "Ollama"] },
+        { id: "ts", title: "The TypeScript app", emoji: "", group: "Lesson", keywords: ["node-postgres", "pgvector npm", "registerTypes", "toSql", "TypeScript", "streaming", "parameters"] },
+        { id: "good", title: "Habits of a solid app", emoji: "", group: "Lesson", keywords: ["best practices", "pooling", "parameterised queries", "logging", "model version", "retries"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
