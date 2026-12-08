@@ -16960,6 +16960,24 @@ function rgPgvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-pgindex", title: "Building and running pgvector indexes", emoji: "3.2", page: "content/rag/rg-pgindex.html",
+        summary: "HNSW builds, build settings, when queries use the index, SET LOCAL tuning, maintenance and concurrent builds.",
+        keywords: ["pgvector index", "HNSW", "EXPLAIN", "CONCURRENTLY", "ef_search"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "From a table to an index", emoji: "", group: "Lesson", keywords: ["CREATE INDEX", "HNSW build", "ef_construction", "m", "operator class", "index"] },
+        { id: "build", title: "Build it right", emoji: "", group: "Lesson", keywords: ["maintenance_work_mem", "parallel workers", "build time", "m", "ef_construction", "load then index"] },
+        { id: "used", title: "Will my query use the index", emoji: "", group: "Lesson", keywords: ["EXPLAIN", "index not used", "ORDER BY", "operator class", "enable_seqscan", "planner"] },
+        { id: "run", title: "Running indexes day to day", emoji: "", group: "Lesson", keywords: ["SET LOCAL", "hnsw.ef_search", "VACUUM", "REINDEX", "dead tuples", "empty table"] },
+        { id: "prod", title: "Building indexes in production", emoji: "", group: "Lesson", keywords: ["CREATE INDEX CONCURRENTLY", "pg_stat_progress_create_index", "invalid index", "production", "locks", "parallel build"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

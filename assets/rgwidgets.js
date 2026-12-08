@@ -810,3 +810,67 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   pgvector 3.2  Building an HNSW graph: insert points one at a time, link each to M neighbours found with ef_construction
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = RGP.cloud(26, 52, 4);
+  function insertAll(M, efc) {
+    const nb = PTS.map(() => []), steps = [];
+    const d = (a, b) => RGP.dist(PTS[a], PTS[b]);
+    for (let i = 0; i < PTS.length; i++) {
+      if (i === 0) { steps.push({ i, cand: [], links: [], checks: 0 }); continue; }
+      /* beam search from point 0 over the graph built so far, keeping efc candidates */
+      const seen = new Set([0]); let found = [0], frontier = [0], checks = 1;
+      while (frontier.length) {
+        const cur = frontier.sort((a, b) => d(a, i) - d(b, i)).shift();
+        const worst = found.length >= efc ? d(found[found.length - 1], i) : Infinity;
+        if (d(cur, i) > worst) break;
+        nb[cur].forEach(j => {
+          if (seen.has(j)) return; seen.add(j); checks++;
+          if (found.length < efc || d(j, i) < d(found[found.length - 1], i)) { found.push(j); found.sort((a, b) => d(a, i) - d(b, i)); if (found.length > efc) found.pop(); frontier.push(j); }
+        });
+      }
+      const links = found.slice(0, M);
+      links.forEach(j => { nb[i].push(j); nb[j].push(i); if (nb[j].length > 2 * M) nb[j] = nb[j].sort((a, b) => d(a, j) - d(b, j)).slice(0, 2 * M); });
+      const truth = PTS.slice(0, i).map((_, j) => j).sort((a, b) => d(a, i) - d(b, i)).slice(0, M);
+      steps.push({ i, cand: found.slice(), links, truth, checks, nb: nb.map(x => x.slice()) });
+    }
+    return steps;
+  }
+  trace('rgbuild', {
+    title: 'Building an HNSW graph, one row at a time',
+    sub: 'Each new row searches the graph built so far, keeping ef_construction candidates, and links to the M closest of them. Bigger ef_construction finds better neighbours but checks more points, which is why builds get slower. This shows the bottom layer only.',
+    W: 660, H: 420,
+    params: [{ k: 'M', label: 'm, links per new row', min: 1, max: 6, v: 3 }, { k: 'efc', label: 'ef_construction, candidates while inserting', min: 1, max: 16, v: 4 }, { k: 'show', label: 'Rows to insert', min: 4, max: 26, v: 26 }],
+    tips: [{ t: 'Watch the graph grow.', play: true }, { t: 'ef_construction 1 links greedily and misses true neighbours.', set: { efc: 1 }, play: true }, { t: 'm 1 makes a thin graph that is easy to get lost in.', set: { M: 1 }, play: true }],
+    frames(p) {
+      const all = insertAll(p.M, Math.max(p.efc, p.M)), use = all.slice(0, p.show), fr = [];
+      let good = 0, tot = 0, checks = 0;
+      use.forEach(s => {
+        if (s.i === 0) { fr.push({ upto: 0, s, say: 'Row 1 arrives. The graph is empty, so it becomes the entry point.' }); return; }
+        const ok = s.links.filter(j => s.truth.includes(j)).length; good += ok; tot += s.links.length; checks += s.checks;
+        fr.push({ upto: s.i, s, say: `Row ${s.i + 1}: searched with ef_construction ${Math.max(p.efc, p.M)} (${s.checks} distance checks), linked to rows ${s.links.map(j => j + 1).join(', ')}. ${ok} of ${s.links.length} are its true nearest earlier rows.` });
+      });
+      const last = use[use.length - 1];
+      fr.push({ upto: last.i, s: last, end: true, q: tot ? good / tot : 1, checks, say: `Built: ${MLZ.f2((tot ? good / tot : 1) * 100, 0)}% of links go to true nearest neighbours, after ${checks} distance checks in all. Higher ef_construction raises this, and build time with it.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, F = RGP.field(z, 16, 16, 360), nb = f.s.nb || PTS.map(() => []);
+      for (let i = 0; i <= f.upto; i++) (nb[i] || []).forEach(j => { if (j < i && j <= f.upto) D.line(g, F.X(PTS[i][0]), F.Y(PTS[i][1]), F.X(PTS[j][0]), F.Y(PTS[j][1]), c.line, 1); });
+      if (!f.end && f.s.cand) f.s.cand.forEach(j => D.circle(g, F.X(PTS[j][0]), F.Y(PTS[j][1]), 9, { fill: CYP.tint(z, 'orange', 0.35) }));
+      if (!f.end && f.s.links) f.s.links.forEach(j => D.line(g, F.X(PTS[f.s.i][0]), F.Y(PTS[f.s.i][1]), F.X(PTS[j][0]), F.Y(PTS[j][1]), c.cv, 2.6));
+      PTS.forEach((pt, i) => { if (i <= f.upto) D.circle(g, F.X(pt[0]), F.Y(pt[1]), i === f.s.i && !f.end ? 7 : 4.5, { fill: i === f.s.i && !f.end ? c.red : i === 0 ? c.green : c.ink2 }); });
+      D.text(g, 'Legend', 400, 36, { s: 13, b: true, c: c.ink });
+      MLZ.wrap(g, 'Red: the row being inserted. Orange halo: candidates found with ef_construction. Thick lines: the new links. Green: entry point.', 400, 56, 240, { s: 11.5, c: c.ink2, lh: 15 });
+      MLZ.box(z, 400, 140, 240, 30, `rows in the graph: ${f.upto + 1}`, { fill: c.surf, s: 12.5, b: true });
+      if (f.end) {
+        ASZ.panel(z, 400, 186, 240, 100, `${MLZ.f2(f.q * 100, 0)}% good links`, `${f.checks} distance checks to build. More candidates, better graph, slower build.`, f.q > 0.85 ? 'green' : 'orange');
+        CYP.banner(z, z.H - 42, f.q > 0.85 ? 'A well connected graph' : 'A rough graph: raise ef_construction or m', f.q > 0.85);
+      }
+    }
+  });
+})();
