@@ -16918,6 +16918,24 @@ function rgVecModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-filter", title: "Filtered search: nearest, but only these", emoji: "2.3", page: "content/rag/rg-filter.html",
+        summary: "Post and pre filtering, pgvector 0.8 iterative scans, partial indexes, partitions and filter aware vector databases.",
+        keywords: ["filtering", "iterative scan", "partial index", "partitioning", "metadata"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Search with a condition", emoji: "", group: "Lesson", keywords: ["filtered search", "WHERE clause", "metadata filter", "conditions", "permissions", "category"] },
+        { id: "post", title: "Post filtering and the missing rows", emoji: "", group: "Lesson", keywords: ["post filtering", "ef_search", "selectivity", "too few results", "missing rows"] },
+        { id: "iterative", title: "Iterative index scans in pgvector 0.8", emoji: "", group: "Lesson", keywords: ["iterative scan", "strict_order", "relaxed_order", "hnsw.max_scan_tuples", "ivfflat.max_probes", "materialized CTE", "pgvector 0.8"] },
+        { id: "other", title: "Pre filtering, partial indexes and partitions", emoji: "", group: "Lesson", keywords: ["pre filtering", "partial index", "B-tree", "partitioning", "multitenancy", "tenant isolation"] },
+        { id: "vdb", title: "Filters in vector databases", emoji: "", group: "Lesson", keywords: ["metadata filtering", "Pinecone filter", "namespaces", "Qdrant", "filterable HNSW", "ACORN", "permissions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -696,3 +696,69 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Inside vector search 2.3  Filters: post filtering can return too few rows, iterative scans keep going
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = RGP.cloud(60, 33, 5);
+  const r = MLZ.rng(9);
+  const CAT = PTS.map(() => { const v = r(); return v < 0.15 ? 2 : v < 0.55 ? 1 : 0; });
+  const NAMES = ['shoes', 'shirts', 'hats'];
+  trace('rgfilter', {
+    title: 'Filtered vector search: when, not just what',
+    sub: 'Find the k nearest products that are also in one category. Post filtering takes the ef nearest from the index first and then drops the wrong category. Pre filtering keeps only that category and scans it exactly. An iterative scan takes another batch of ef from the index whenever too few rows survive.',
+    W: 660, H: 430,
+    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '5 5' },
+      { k: 'cat', label: 'Only this category', type: 'select', v: 2, opts: [[0, 'shoes (about 45%)'], [1, 'shirts (about 40%)'], [2, 'hats (about 15%)']] },
+      { k: 'mode', label: 'Strategy', type: 'select', v: 'post', opts: [['post', 'Post filter (index, then filter)'], ['pre', 'Pre filter (filter, then exact scan)'], ['iter', 'Iterative scan (pgvector 0.8)']] },
+      { k: 'ef', label: 'ef, rows taken from the index per batch', min: 4, max: 20, v: 8 }, { k: 'k', label: 'k, results wanted', min: 1, max: 8, v: 5 }],
+    tips: [{ t: 'Post filter with the rare category returns too few rows.', play: true }, { t: 'Iterative scan keeps going until it has k rows.', set: { mode: 'iter' }, play: true }, { t: 'Pre filter is exact but scans every hat.', set: { mode: 'pre' }, play: true }],
+    frames(p) {
+      const q = RGP.query(p.q), cat = +p.cat, d = i => RGP.dist(PTS[i], q);
+      const order = PTS.map((_, i) => i).sort((a, b) => d(a) - d(b));
+      const want = order.filter(i => CAT[i] === cat).slice(0, p.k);
+      const fr = [{ q, seen: [], got: [], say: `We want the ${p.k} nearest <b>${NAMES[cat]}</b>. ${PTS.filter((_, i) => CAT[i] === cat).length} of the ${PTS.length} products are ${NAMES[cat]}.` }];
+      if (p.mode === 'pre') {
+        const pool = order.filter(i => CAT[i] === cat);
+        fr.push({ q, seen: pool, got: [], say: `Pre filter: keep only the ${pool.length} ${NAMES[cat]} (a B-tree index on the category finds them), then measure each one.` });
+        fr.push({ q, seen: pool, got: want, end: true, n: want.length, work: pool.length, say: `Exact answer with ${want.length} rows after ${pool.length} distance checks. Great when the filter keeps few rows, slow when it keeps millions.` });
+        return fr;
+      }
+      let seen = [], got = [], batch = 0;
+      while (true) {
+        const next = order.slice(batch * p.ef, (batch + 1) * p.ef);
+        if (!next.length) break;
+        batch++;
+        seen = seen.concat(next);
+        got = seen.filter(i => CAT[i] === cat).slice(0, p.k);
+        fr.push({ q, seen: seen.slice(), got: got.slice(), say: `Batch ${batch}: the index hands over the next ${next.length} nearest products. After dropping other categories, ${got.length} ${NAMES[cat]} remain.` });
+        if (p.mode === 'post' || got.length >= p.k) break;
+      }
+      const short = got.length < p.k;
+      fr.push({ q, seen, got, end: true, n: got.length, work: seen.length, say: short ? `Post filtering returned only <b>${got.length} of ${p.k}</b> rows. The index stopped after ef = ${p.ef} candidates and ${got.length ? 'most' : 'none'} of them were ${got.length ? 'not ' : ''}${NAMES[cat]}.` : `Returned all ${p.k} rows after looking at ${seen.length} candidates${p.mode === 'iter' ? ` in ${batch} batches` : ''}.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, F = RGP.field(z, 16, 16, 340), cat = +z.p.cat;
+      PTS.forEach((pt, i) => {
+        const seen = f.seen.includes(i), got = f.got.includes(i);
+        const x = F.X(pt[0]), y = F.Y(pt[1]), col = MLZ.klass(z, CAT[i]);
+        if (CAT[i] === 0) D.circle(g, x, y, got ? 7 : 5, { fill: seen ? col : CYP.tint(z, 'blue', 0.1), stroke: got ? c.ink : col, w: got ? 2.5 : 1.2 });
+        else if (CAT[i] === 1) MLZ.rr(g, x - 5, y - 5, 10, 10, 2, { fill: seen ? col : CYP.tint(z, 'blue', 0.1), stroke: got ? c.ink : col, w: got ? 2.5 : 1.2 });
+        else { g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 7, y + 5); g.lineTo(x - 7, y + 5); g.closePath(); g.fillStyle = seen ? col : CYP.tint(z, 'blue', 0.1); g.fill(); g.lineWidth = got ? 2.5 : 1.2; g.strokeStyle = got ? c.ink : col; g.stroke(); }
+      });
+      const qx = F.X(f.q[0]), qy = F.Y(f.q[1]);
+      D.line(g, qx - 8, qy - 8, qx + 8, qy + 8, c.red, 3); D.line(g, qx - 8, qy + 8, qx + 8, qy - 8, c.red, 3);
+      D.text(g, 'Legend', 380, 36, { s: 13, b: true, c: c.ink });
+      ['circle: shoes', 'square: shirts', 'triangle: hats'].forEach((t, i) => D.text(g, t, 380, 58 + i * 20, { s: 12, c: i === cat ? c.ink : c.ink2, b: i === cat }));
+      MLZ.wrap(g, 'Filled shapes were looked at. A dark outline marks a returned row.', 380, 120, 260, { s: 11, c: c.ink2, lh: 14 });
+      MLZ.box(z, 380, 150, 260, 30, `looked at ${f.seen.length}, returned ${f.got.length} of ${z.p.k}`, { fill: c.surf, s: 12.5, b: true });
+      if (f.end) {
+        ASZ.panel(z, 380, 196, 260, 100, f.n < z.p.k ? 'Too few rows' : 'Enough rows', f.n < z.p.k ? 'Raise ef, turn on iterative scans, or pre filter with a B-tree or a partial index.' : `Work: ${f.work} distance checks.`, f.n < z.p.k ? 'orange' : 'green');
+        CYP.banner(z, z.H - 42, f.n < z.p.k ? `Only ${f.n} of ${z.p.k} results: the filter ran after the index` : `${f.n} of ${z.p.k} results returned`, f.n >= z.p.k);
+      }
+    }
+  });
+})();
