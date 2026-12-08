@@ -1108,3 +1108,60 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Hybrid search 5.2  Two ranked lists, keyword and meaning, fused with RRF or a weighted sum
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { terms, cos, card } = RGZ;
+  const DOCS = [
+    ['XJ-4471 battery replacement guide', [0.1, 0.9, 0.1]], ['How to get your money back for a faulty phone', [0.9, 0.2, 0.1]],
+    ['Refund rules for damaged devices', [0.85, 0.3, 0.1]], ['Battery care tips for all phones', [0.2, 0.8, 0.3]],
+    ['XJ-4471 refund and return form', [0.6, 0.5, 0.1]]
+  ];
+  const Q = { a: ['refund XJ-4471', [0.8, 0.4, 0.1]], b: ['money back for a broken phone', [0.92, 0.2, 0.1]], c: ['XJ-4471 battery', [0.15, 0.85, 0.15]] };
+  trace('rghybrid', {
+    title: 'Hybrid search: fuse keyword and meaning rankings',
+    sub: 'Keyword search ranks the five help pages by shared words. Meaning search ranks them by cosine similarity of small made up embeddings. Fusion merges the two rankings: RRF uses only positions, a weighted sum mixes normalised scores with a weight alpha for meaning.',
+    W: 660, H: 430,
+    params: [{ k: 'q', label: 'Question', type: 'select', v: 'a', opts: [['a', 'refund XJ-4471'], ['b', 'money back for a broken phone'], ['c', 'XJ-4471 battery']] },
+      { k: 'how', label: 'Fusion', type: 'select', v: 'rrf', opts: [['rrf', 'Reciprocal rank fusion (k = 60)'], ['wsum', 'Weighted sum of normalised scores']] },
+      { k: 'alpha', label: 'alpha, weight on meaning (weighted sum only)', min: 0, max: 10, v: 5 }],
+    tips: [{ t: 'A code plus a word: both lists help.', play: true }, { t: 'No shared words: only meaning search finds it.', set: { q: 'b' }, play: true }, { t: 'Weighted sum, leaning on keywords.', set: { how: 'wsum', alpha: 2 }, play: true }],
+    frames(p) {
+      const [qt, qv] = Q[p.q], qw = terms(qt.replace('-', ' '));
+      const kw = DOCS.map((d, i) => ({ i, s: terms(d[0].replace('-', ' ')).filter(w => qw.includes(w)).length })).filter(x => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i);
+      const se = DOCS.map((d, i) => ({ i, s: cos(d[1], qv) })).sort((a, b) => b.s - a.s);
+      const fused = {};
+      if (p.how === 'rrf') {
+        kw.forEach((x, r) => { fused[x.i] = (fused[x.i] || 0) + 1 / (61 + r); });
+        se.forEach((x, r) => { fused[x.i] = (fused[x.i] || 0) + 1 / (61 + r); });
+      } else {
+        const a = p.alpha / 10, mk = Math.max(1, ...kw.map(x => x.s)), smin = Math.min(...se.map(x => x.s)), smax = Math.max(...se.map(x => x.s));
+        DOCS.forEach((_, i) => { const k = (kw.find(x => x.i === i) || { s: 0 }).s / mk, s = (se.find(x => x.i === i).s - smin) / ((smax - smin) || 1); fused[i] = a * s + (1 - a) * k; });
+      }
+      const out = Object.keys(fused).map(Number).sort((a, b) => fused[b] - fused[a] || a - b);
+      return [
+        { kw, se, ph: 1, say: `Keyword list: ${kw.length ? kw.map(x => '#' + (x.i + 1)).join(', ') : 'no page shares a word'} (shared words with "${qt}").` },
+        { kw, se, ph: 2, say: `Meaning list: ${se.map(x => '#' + (x.i + 1)).join(', ')} (cosine similarity, highest first).` },
+        { kw, se, ph: 3, fused, out, end: true, say: p.how === 'rrf' ? `RRF gives every page 1 / (60 + rank) from each list it is in. Final order: ${out.map(i => '#' + (i + 1)).join(', ')}.` : `Weighted sum with alpha ${p.alpha / 10}: ${p.alpha / 10} &times; meaning + ${MLZ.f2(1 - p.alpha / 10, 1)} &times; keyword, both scaled to 0..1. Final order: ${out.map(i => '#' + (i + 1)).join(', ')}.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      const col = (x, title, list, val) => {
+        D.text(g, title, x, 24, { s: 13, b: true, c: c.ink });
+        list.forEach((it, r) => MLZ.box(z, x, 34 + r * 46, 200, 38, `${r + 1}. #${it.i + 1} ${DOCS[it.i][0]}`, { fill: CYP.tint(z, 'blue', 0.1), s: 10.5 }));
+        list.forEach((it, r) => D.text(g, val(it), x + 196, 34 + r * 46 + 48 - 12, { a: 'right', s: 10, c: c.ink2 }));
+      };
+      col(16, 'Keyword (BM25 style)', f.kw, it => it.s + ' shared');
+      if (f.ph >= 2) col(228, 'Meaning (embeddings)', f.se, it => 'cos ' + MLZ.f2(it.s, 3));
+      if (f.ph >= 3) {
+        D.text(g, 'Fused', 440, 24, { s: 13, b: true, c: c.cv });
+        f.out.forEach((i, r) => MLZ.box(z, 440, 34 + r * 46, 204, 38, `${r + 1}. #${i + 1} ${DOCS[i][0]}`, { fill: r === 0 ? CYP.tint(z, 'green', 0.35) : CYP.tint(z, 'green', 0.12), s: 10.5, b: r === 0 }));
+        CYP.banner(z, z.H - 42, 'Top result: #' + (f.out[0] + 1) + ' ' + DOCS[f.out[0]][0], true);
+      }
+    }
+  });
+})();

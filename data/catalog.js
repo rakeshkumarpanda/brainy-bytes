@@ -17074,6 +17074,23 @@ function rgHybModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-hybrid", title: "Hybrid search: keywords and meaning together", emoji: "5.2", page: "content/rag/rg-hybrid.html",
+        summary: "Keyword plus vector search, PostgreSQL full text search, RRF in SQL and tuned weighted fusion.",
+        keywords: ["hybrid search", "RRF", "full text search", "tsvector", "alpha"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why two searches beat one", emoji: "", group: "Lesson", keywords: ["hybrid search", "keyword search", "vector search", "fusion", "blind spots"] },
+        { id: "fts", title: "The keyword half in PostgreSQL", emoji: "", group: "Lesson", keywords: ["full text search", "tsvector", "GIN index", "websearch_to_tsquery", "ts_rank_cd", "pg_search", "ParadeDB"] },
+        { id: "rrf", title: "Fusion with RRF", emoji: "", group: "Lesson", keywords: ["reciprocal rank fusion", "RRF", "k = 60", "FULL OUTER JOIN", "CTE", "hybrid SQL"] },
+        { id: "weighted", title: "Weighted fusion and tuning alpha", emoji: "", group: "Lesson", keywords: ["weighted sum", "convex combination", "alpha", "min max normalisation", "Weaviate alpha", "tuning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
