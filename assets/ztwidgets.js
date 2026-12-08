@@ -1101,3 +1101,57 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 1.1  One request, three access models
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const yn = [['yes', 'Yes'], ['no', 'No']];
+  trace('ztabac', {
+    title: 'One request, three access models',
+    sub: 'Ana wants to open the Year 9 exam paper. Set the facts, pick a model, and Step through how it decides.',
+    W: 640, H: 250,
+    params: [
+      { k: 'm', label: 'Access model', type: 'select', v: 'rbac', opts: [['rbac', 'RBAC (roles)'], ['abac', 'ABAC (attributes and context)'], ['rebac', 'ReBAC (relationships)']] },
+      { k: 'role', label: 'Ana has the teacher role', type: 'select', v: 'yes', opts: yn },
+      { k: 'dev', label: 'On a managed school laptop', type: 'select', v: 'no', opts: yn },
+      { k: 'rel', label: 'Ana is editor of the Year 9 folder', type: 'select', v: 'no', opts: yn }
+    ],
+    tips: [
+      { t: 'RBAC: any teacher may open any exam, even from a home tablet.', play: true },
+      { t: 'ABAC adds context: the unmanaged device is refused.', set: { m: 'abac' }, play: true },
+      { t: 'ReBAC: only editors of the Year 9 folder get in.', set: { m: 'rebac', rel: 'yes' }, play: true }
+    ],
+    frames(p) {
+      const role = p.role === 'yes', dev = p.dev === 'yes', rel = p.rel === 'yes';
+      const Q = {
+        rbac: [['Does Ana hold a role with exams.read?', role, role ? 'Yes, the teacher role includes exams.read.' : 'No role gives exams.read.']],
+        abac: [['Is the role or department right?', role, role ? 'Ana is a teacher in the exams department.' : 'Ana is not a teacher.'], ['Is the device managed?', dev, dev ? 'The laptop is managed and healthy.' : 'The device is not managed, so context fails.']],
+        rebac: [['Is Ana linked to this file?', rel, rel ? 'Ana is editor of the Year 9 folder, which contains the exam.' : 'No link joins Ana to this file or its folder.']]
+      }[p.m] || [];
+      const st = [];
+      const fr = [{ st: [], Q, say: `Request: <b>Ana</b> wants <b>read</b> on <b>Year 9 exam paper</b>. Model: <b>${{ rbac: 'RBAC', abac: 'ABAC', rebac: 'ReBAC' }[p.m]}</b>.` }];
+      let ok = true;
+      for (const [q, v, why] of Q) { st.push(v ? 'ok' : 'bad'); fr.push({ st: st.slice(), Q, say: `${q} ${why}` }); if (!v) { ok = false; break; } }
+      const note = p.m === 'rbac' && ok && !dev ? ' Note: RBAC never looked at the device.' : '';
+      fr.push({ st: st.slice(), Q, done: true, ok, say: (ok ? '<b>Permit.</b>' : '<b>Deny</b>, by default.') + note });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      let x = 16;
+      x += pill(z, x, 12, 'Ana', c.accent) + 6;
+      x += pill(z, x, 12, 'read', c.ink2) + 6;
+      pill(z, x, 12, 'Year 9 exam paper', c.purple);
+      const w = 296;
+      f.Q.forEach(([q], i) => {
+        const s = f.st[i];
+        gate(z, 16 + i * (w + 16), 50, w, 90, q, s === 'ok' ? 'Yes' : s === 'bad' ? 'No' : '', s || '');
+      });
+      if (f.done) banner(z, 190, f.ok ? 'Permit' : 'Deny', true);
+    }
+  });
+})();
