@@ -1381,3 +1381,55 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Cloud IAM 3.2  Joiner, mover, leaver: watch access grow or stay right
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { pill } = ZTZ;
+  const { banner } = CYP;
+  const yn = [['yes', 'Yes'], ['no', 'No']];
+  trace('ztjml', {
+    title: 'Joiner, mover, leaver: watch access grow or stay right',
+    sub: 'Ben joins the office, moves to teaching, then leaves. Choose what the company automates.',
+    W: 640, H: 220,
+    params: [
+      { k: 'mv', label: 'Old access removed when Ben moves', type: 'select', v: 'no', opts: yn },
+      { k: 'lv', label: 'Everything disabled on his last day', type: 'select', v: 'no', opts: yn }
+    ],
+    tips: [
+      { t: 'Play with no automation. Access piles up, then outlives the job.', play: true },
+      { t: 'Automate both steps.', set: { mv: 'yes', lv: 'yes' }, play: true }
+    ],
+    frames(p) {
+      const mv = p.mv === 'yes', lv = p.lv === 'yes';
+      const office = ['email', 'payroll', 'suppliers'], teach = ['email', 'lms', 'grades'];
+      const after = mv ? teach : Array.from(new Set(office.concat(teach)));
+      return [
+        { st: 'Joiner', has: office, say: 'Ben <b>joins</b> the office team. He gets email, payroll and suppliers, exactly what the job needs.' },
+        { st: 'Mover', has: after, need: teach, say: mv ? 'Ben <b>moves</b> to teaching. He gains LMS and grades, and payroll and suppliers are removed.' : 'Ben <b>moves</b> to teaching. He gains LMS and grades, but nobody removes payroll and suppliers. <b>Privilege creep.</b>' },
+        { st: 'Leaver', has: lv ? [] : after, need: [], say: lv ? 'Ben <b>leaves</b>. HR records his last day, and every account is disabled and every session revoked that day.' : `Ben <b>leaves</b>, but his accounts stay active. He still has <b>${after.length}</b> kinds of access.` },
+        { st: 'Review', has: lv ? [] : after, need: [], done: true, bad: !lv || !mv, say: !lv ? 'An access review months later finds an active account for someone who left. This is how the Cisco and Cash App cases happened.' : !mv ? 'Leaving was handled, but during his teaching years Ben could approve payroll changes he had no reason to touch.' : 'Access matched the job at every step. Nothing to clean up.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      const stages = ['Joiner', 'Mover', 'Leaver', 'Review'];
+      stages.forEach((s, i) => {
+        const x = 20 + i * 152;
+        const cur = s === f.st;
+        MLZ.box(z, x, 14, 140, 28, s, { s: 13, b: true, fill: cur ? CYP.tint(z, 'green') : c.surf, stroke: cur ? c.accent : c.line, w: cur ? 2.4 : 1 });
+        if (i < 3) MLZ.D.arrow(z.g, x + 140, 28, x + 152, 28, c.ink2, 1.5, 5);
+      });
+      MLZ.D.text(z.g, 'Ben holds (green: needed for the job, red: not needed):', 20, 70, { s: 12.5, b: true, c: c.ink });
+      let x = 20;
+      if (!f.has.length) MLZ.D.text(z.g, 'nothing', 20, 96, { s: 12, c: c.ink2 });
+      f.has.forEach(a => {
+        const extra = f.need && !f.need.includes(a);
+        x += pill(z, x, 84, a, extra ? c.red : c.green) + 6;
+      });
+      if (f.done) banner(z, 160, f.bad ? 'Access outlived the job' : 'Access always matched the job', !f.bad);
+    }
+  });
+})();

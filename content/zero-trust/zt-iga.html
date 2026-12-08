@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity governance: joiners, movers, leavers, SCIM and access reviews · Zero Trust and Cloud Identity</title>
+<meta name="description" content="identity governance, IGA, joiner mover leaver, privilege creep, offboarding, orphaned accounts, SCIM, RFC 7643, RFC 7644, reconciliation, access review, certification, separation of duties, Cisco WebEx, Cash App">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=iam">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=iam" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Cloud IAM</span><span>›</span><span>Step 3: Machines and lifecycle</span><span>›</span><span>Identity governance</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Cloud IAM</div>
+    <h1>Identity governance: joiners, movers, leavers, SCIM and access reviews</h1>
+    <p class="lead">Following each person from joining to leaving, why movers and leavers cause real breaches (Cisco 2018, Cash App 2022), automating with HR and SCIM, and access reviews and separation of duties.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-iga" data-topic="cheatsheet" data-h="zt-iga">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#jml" data-l="jml"><span class="n">1</span><span class="t">Joiners, movers and leavers</span></a></li><li><a href="#leavers" data-l="leavers"><span class="n">2</span><span class="t">When leavers keep access</span></a></li><li><a href="#scim" data-l="scim"><span class="n">3</span><span class="t">Automating it: HR as the source and SCIM</span></a></li><li><a href="#reviews" data-l="reviews"><span class="n">4</span><span class="t">Access reviews and separation of duties</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="jml" data-l="jml" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Joiners, movers and leavers</h2>
+<div class="vt-talk" hidden>Identity governance is the boring but vital work of making sure the right people have the right access, all the time. It follows a person’s life at the company. A joiner gets the access for their job on day one. A mover changes jobs and should gain the new access and lose the old. A leaver must lose everything on their last day, quickly. The mover step is the one most often forgotten, so people collect access over the years, which is called privilege creep. The animation follows one person through all three.</div>
+<div class="cvz" data-viz="ztjml"></div>
+<div class="scene"><div class="scene-h">Real world scenario: the library card</div><p>When you join a school you get a library card for the junior section. When you move up a year, you should get the senior section, and the junior card should be swapped, not kept as well. When you leave school, the card should stop working that day. Identity governance is doing this for every card, automatically.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="leavers" data-l="leavers" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>When leavers keep access</h2>
+<div class="vt-talk" hidden>Two real cases show why leaver steps matter. A Cisco engineer left the company in April 2018. In September 2018 he used access that had not been removed to reach Cisco’s AWS account and deleted 456 virtual machines behind the WebEx Teams service, affecting about 16,000 accounts for two weeks. He was sentenced to two years in prison in December 2020. At Block, the owner of Cash App, a former employee downloaded reports with data on 8.2 million current and former customers on 10 December 2021, which the company disclosed in April 2022. In both cases the identity outlived the job.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Cisco WebEx Teams</b><span>September 2018, sentenced December 2020</span></div><div class="zt-case-b">A former engineer used leftover cloud access to delete 456 virtual machines.</div><div class="zt-case-l"><b>The identity lesson</b> Remove cloud access, keys and roles on the last day, from a single source of truth, and review cloud accounts for people who have left.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Block and Cash App</b><span>Accessed 10 December 2021, disclosed April 2022</span></div><div class="zt-case-b">A former employee downloaded reports about 8.2 million customers that should have been out of reach after leaving.</div><div class="zt-case-l"><b>The identity lesson</b> Remove data access at departure and watch for downloads by accounts that are about to leave or have left.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scim" data-l="scim" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Automating it: HR as the source and SCIM</h2>
+<div class="vt-talk" hidden>The reliable way is to let the HR system be the source of truth. When HR records a hire, a job change or a departure, the identity platform creates, changes or disables the account, and then pushes those changes into every app with SCIM, the System for Cross domain Identity Management, defined in RFC 7643 and RFC 7644 in 2015. SCIM is a simple REST API with Users and Groups, so an app learns within minutes that a person has left. The program shows a reconciliation that finds accounts with no matching person in HR.</div>
+<div class="zt-flow"><div class="zt-flow-h">A leaver, automated</div><ol><li><span class="zt-fl-w"><b>HR system</b> to <b>Identity platform</b></span><span class="zt-fl-m">Cara’s last day is 30 June</span></li><li><span class="zt-fl-w"><b>Identity platform</b> to <b>Identity platform</b></span><span class="zt-fl-m">Disable sign in, revoke sessions and refresh tokens</span></li><li><span class="zt-fl-w"><b>Identity platform</b> to <b>Each app (SCIM)</b></span><span class="zt-fl-m">PATCH /Users/cara active=false, then remove from groups</span></li><li><span class="zt-fl-w"><b>Identity platform</b> to <b>Cloud and secrets</b></span><span class="zt-fl-m">Remove role assignments, keys and personal tokens</span></li><li><span class="zt-fl-w"><b>Identity platform</b> to <b>Manager</b></span><span class="zt-fl-m">Transfer files and mailbox, confirm in 30 days</span></li></ol></div>
+<div class="zt-poly" data-k="recon"><div class="zt-ph"><b>Find orphaned accounts by reconciling with HR</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">hr = {&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;}                         # people employed today
+apps = {
+    &quot;payroll&quot;: {&quot;ana&quot;, &quot;cara&quot;},
+    &quot;lms&quot;: {&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;, &quot;eve&quot;},
+    &quot;cloud&quot;: {&quot;ben&quot;, &quot;svc-backup&quot;},
+}
+service_accounts = {&quot;svc-backup&quot;}                 # owned machine identities, reviewed separately
+
+for app, accounts in sorted(apps.items()):
+    orphans = sorted(accounts - hr - service_accounts)
+    print(f&quot;{app:8} orphans: {orphans if orphans else &#x27;none&#x27;}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">cloud    orphans: none
+lms      orphans: [&#x27;eve&#x27;]
+payroll  orphans: [&#x27;cara&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-iga/recon.py" download>Download recon.py</a><span>Run it with <code>python3 recon.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const hr = new Set([&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;]); // people employed today
+const apps = {
+  payroll: new Set([&quot;ana&quot;, &quot;cara&quot;]),
+  lms: new Set([&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;, &quot;eve&quot;]),
+  cloud: new Set([&quot;ben&quot;, &quot;svc-backup&quot;]),
+};
+const serviceAccounts = new Set([&quot;svc-backup&quot;]); // owned machine identities, reviewed separately
+
+for (const app of Object.keys(apps).sort()) {
+  const orphans = [...apps[app]].filter(a =&gt; !hr.has(a) &amp;&amp; !serviceAccounts.has(a)).sort();
+  const shown = orphans.length ? &quot;[&quot; + orphans.map(o =&gt; `&#x27;${o}&#x27;`).join(&quot;, &quot;) + &quot;]&quot; : &quot;none&quot;;
+  console.log(`${app.padEnd(8)} orphans: ${shown}`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">cloud    orphans: none
+lms      orphans: [&#x27;eve&#x27;]
+payroll  orphans: [&#x27;cara&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-iga/recon.js" download>Download recon.js</a><span>Run it with <code>node recon.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const hr = new Set&lt;string&gt;([&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;]); // people employed today
+const apps: Record&lt;string, Set&lt;string&gt;&gt; = {
+  payroll: new Set([&quot;ana&quot;, &quot;cara&quot;]),
+  lms: new Set([&quot;ana&quot;, &quot;ben&quot;, &quot;dev&quot;, &quot;eve&quot;]),
+  cloud: new Set([&quot;ben&quot;, &quot;svc-backup&quot;]),
+};
+const serviceAccounts = new Set&lt;string&gt;([&quot;svc-backup&quot;]); // owned machine identities, reviewed separately
+
+for (const app of Object.keys(apps).sort()) {
+  const orphans = [...apps[app]].filter(a =&gt; !hr.has(a) &amp;&amp; !serviceAccounts.has(a)).sort();
+  const shown = orphans.length ? &quot;[&quot; + orphans.map(o =&gt; `&#x27;${o}&#x27;`).join(&quot;, &quot;) + &quot;]&quot; : &quot;none&quot;;
+  console.log(`${app.padEnd(8)} orphans: ${shown}`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">cloud    orphans: none
+lms      orphans: [&#x27;eve&#x27;]
+payroll  orphans: [&#x27;cara&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-iga/recon.ts" download>Download recon.ts</a><span>Run it with <code>node --experimental-strip-types recon.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="reviews" data-l="reviews" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Access reviews and separation of duties</h2>
+<div class="vt-talk" hidden>Even with automation, access drifts. Access reviews, also called certifications, ask the owner of each app or the person’s manager to confirm, every quarter or half year, that each person still needs each permission. Good reviews show how recently the access was used, so reviewers are not just clicking approve. Separation of duties rules stop one person from holding two powers that together allow fraud, such as creating a supplier and approving payments to it. Standards such as NIST SP 800-53 list these as account management, separation of duties and least privilege controls.</div>
+<div class="cv-code" data-k="review"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-iga/review.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 review.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Control</th><th>What it checks</th></tr></thead><tbody><tr><td>Joiner automation</td><td>Day one access from the job role, nothing extra</td></tr><tr><td>Mover automation</td><td>Old access removed when the job changes</td></tr><tr><td>Leaver automation</td><td>Everything disabled on the last day, sessions revoked</td></tr><tr><td>Access reviews</td><td>Owners confirm with usage data, unused access removed</td></tr><tr><td>Separation of duties</td><td>Toxic combinations blocked or flagged</td></tr><tr><td>Machine identities</td><td>Every service account has an owner and a review date</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Join, move, leave, and the library card.</p></div><div class="ld-p" data-ld="college" hidden><p>Privilege creep, leavers who keep access, HR as the source.</p></div><div class="ld-p" data-ld="masters" hidden><p>SCIM, reconciliation, access reviews with usage data.</p></div><div class="ld-p" data-ld="research" hidden><p>Separation of duties rules, governance for machine identities and AI agents.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the library card.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Find orphaned accounts.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run an identity governance programme.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>JML</b>: joiners get job access, movers lose old access, leavers lose everything on the last day.</li><li><b>Incidents</b>: Cisco 2018 (456 VMs deleted by a former engineer), Block 2021 to 2022 (8.2 million customers).</li><li><b>Automation</b>: HR as source of truth, SCIM (RFC 7643 and 7644) into every app, reconciliation for orphans.</li><li><b>Governance</b>: access reviews with usage data, separation of duties, owners for machine identities.</li></ol><p class="rc-next"><b>Next:</b> Next section: zero trust in practice.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: privilege creep and separation of duties.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-iga/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-iga/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-workload.html" data-topic="zt-workload"><small>Previous topic</small><b>Workload identity</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-iga", "topic": "zt-iga", "subject": "zero-trust", "title": "Identity governance: joiners, movers, leavers, SCIM and access reviews", "codes": {"review": {"src": "# An access review: compare what each person holds with what their current job needs\nneeds = {\"teacher\": {\"lms\", \"email\", \"grades\"}, \"admin-office\": {\"email\", \"payroll\"}}\npeople = [\n    {\"name\": \"ana\", \"job\": \"teacher\", \"holds\": {\"lms\", \"email\", \"grades\"}},\n    {\"name\": \"ben\", \"job\": \"teacher\", \"holds\": {\"lms\", \"email\", \"grades\", \"payroll\"}},   # moved from the office last year\n    {\"name\": \"cara\", \"job\": None, \"holds\": {\"email\", \"lms\"}},                            # left in June\n]\nfor p in people:\n    if p[\"job\"] is None:\n        print(f\"{p['name']:5} LEFT: remove everything {sorted(p['holds'])}\")\n        continue\n    extra = p[\"holds\"] - needs[p[\"job\"]]\n    print(f\"{p['name']:5} {'ok' if not extra else 'remove ' + str(sorted(extra))}\")", "stdin": "", "out": "ana   ok\nben   remove ['payroll']\ncara  LEFT: remove everything ['email', 'lms']"}}, "quiz": [{"lv": "e", "q": "A mover should", "o": ["Keep all old access", "Gain new job access and lose the old", "Lose all access", "Share access"], "a": 1, "hint": "Swap the card.", "why": "Otherwise privilege creep."}, {"lv": "e", "q": "When should a leaver lose access?", "o": ["After a year", "On their last day", "Never", "When they ask"], "a": 1, "hint": "Same day.", "why": "Automate from HR."}, {"lv": "e", "q": "Privilege creep is", "o": ["A bug", "Collecting access over years of job changes", "A virus", "A password rule"], "a": 1, "hint": "Accumulation.", "why": "Mover steps prevent it."}, {"lv": "m", "q": "SCIM is", "o": ["A signing format", "A REST API standard to create, update and remove users in apps", "A firewall", "A database"], "a": 1, "hint": "Provisioning.", "why": "RFC 7643 and RFC 7644."}, {"lv": "m", "q": "The best source of truth for who works here is usually", "o": ["Email", "The HR system", "The wiki", "Badge photos"], "a": 1, "hint": "HR.", "why": "Identity changes follow HR events."}, {"lv": "m", "q": "An orphaned account is", "o": ["A new account", "An account with no current person or owner behind it", "An admin", "A guest"], "a": 1, "hint": "No owner.", "why": "Find by reconciliation."}, {"lv": "m", "q": "Good access reviews show reviewers", "o": ["Nothing", "When each access was last used", "Salaries", "Photos"], "a": 1, "hint": "Usage data.", "why": "Stops rubber stamping."}, {"lv": "h", "q": "The former Cisco engineer deleted", "o": ["Emails", "456 virtual machines behind WebEx Teams", "One file", "Nothing"], "a": 1, "hint": "Cloud access.", "why": "Left in April, acted in September 2018."}, {"lv": "h", "q": "Separation of duties would block", "o": ["Reading email", "One person creating a supplier and approving payments to it", "Printing", "Logging in"], "a": 1, "hint": "Toxic pair.", "why": "Two people for risky combinations."}, {"lv": "h", "q": "The Cash App incident involved", "o": ["A phishing kit", "A former employee downloading reports with data on 8.2 million customers", "Ransomware", "SIM swap"], "a": 1, "hint": "Former employee.", "why": "Disclosed April 2022."}, {"lv": "x", "q": "Interview: how do you prove leavers lose access everywhere within a day?", "o": ["Trust HR", "HR driven automation with SCIM to apps, session and token revocation, cloud key removal, daily reconciliation reports of active accounts without HR records, and audit evidence", "Email IT", "Annual review only"], "a": 1, "hint": "Automate and measure.", "why": "Evidence for auditors too."}], "calc": [{"lv": "e", "q": "A company has 1200 staff and 3 percent leave each month. Leavers a month?", "ans": "36", "hint": "Percent.", "steps": ["1200 &times; 0.03.", "People.", "<span class=\"eq\">36<\/span>"]}, {"lv": "e", "q": "Each person has access to 9 apps. How many app accounts must close for 36 leavers?", "ans": "324", "hint": "Multiply.", "steps": ["36 &times; 9.", "Accounts.", "<span class=\"eq\">324<\/span>"]}, {"lv": "m", "q": "Manual offboarding takes 15 minutes per app. Hours for 324 accounts?", "ans": "81", "hint": "Multiply then divide.", "steps": ["324 &times; 15 = 4860 minutes.", "/ 60.", "<span class=\"eq\">81 hours a month<\/span>"]}, {"lv": "m", "q": "The Cisco engineer left in April and acted in September. How many months later?", "ans": "5", "hint": "Count.", "steps": ["April to September.", "9 - 4.", "<span class=\"eq\">5 months<\/span>"]}, {"lv": "h", "q": "A review covers 5000 grants. 22 percent were unused for 90 days and removed. How many remain?", "ans": "3900", "hint": "78 percent.", "steps": ["5000 &times; 0.78.", "Grants.", "<span class=\"eq\">3900<\/span>"]}, {"lv": "h", "q": "Reviews every quarter, 40 managers, 25 people each. How many person reviews a year?", "ans": "4000", "hint": "Multiply.", "steps": ["40 &times; 25 = 1000 a quarter.", "&times; 4.", "<span class=\"eq\">4000<\/span>"]}], "assign": [{"id": "creep", "lv": "e", "title": "Find privilege creep", "task": "<p>Write <code>extra(holds, needs)<\/code> for two sets. Return a sorted list of what is held but not needed.<\/p>", "starter": "def extra(holds, needs):\n    # your code here\n    pass\n", "tests": [{"call": "extra({\"a\", \"b\", \"c\"}, {\"a\", \"b\"})", "want": ["c"]}, {"call": "extra({\"a\"}, {\"a\", \"b\"})", "want": []}, {"call": "extra(set(), set())", "want": []}], "solution": "def extra(holds, needs):\n    return sorted(holds - needs)\n", "hint": "Set difference.", "why": "<p>This one line is the heart of every access review.<\/p>"}, {"id": "sod", "lv": "m", "title": "Separation of duties", "task": "<p>Write <code>conflicts(perms, rules)<\/code>. perms is a set of a person’s permissions, rules a list of (a, b) pairs that must not be held together. Return the list of pairs (as given) where both are in perms.<\/p>", "starter": "def conflicts(perms, rules):\n    # your code here\n    pass\n", "tests": [{"call": "conflicts({\"create_supplier\", \"approve_payment\"}, [(\"create_supplier\", \"approve_payment\")])", "want": [["create_supplier", "approve_payment"]]}, {"call": "conflicts({\"create_supplier\"}, [(\"create_supplier\", \"approve_payment\")])", "want": []}, {"call": "conflicts({\"a\", \"b\", \"c\"}, [(\"a\", \"b\"), (\"b\", \"c\"), (\"a\", \"d\")])", "want": [["a", "b"], ["b", "c"]]}], "solution": "def conflicts(perms, rules):\n    return [(a, b) for a, b in rules if a in perms and b in perms]\n", "hint": "Check both sides of each pair.", "why": "<p>Run this when roles are assigned, not only at review time.<\/p>"}], "must": [["JML", "Joiner gets job access, mover gains new and loses old, leaver loses everything on the last day. Movers cause privilege creep."], ["Incidents", "Cisco: former engineer deleted 456 VMs (Sep 2018, about 16,000 WebEx Teams accounts, 2 years prison Dec 2020). Block: former employee, 8.2 million Cash App customers (disclosed Apr 2022)."], ["Automation", "HR as source of truth, SCIM 2.0 (RFC 7643, RFC 7644) to apps, revoke sessions and tokens, reconcile for orphaned accounts."], ["Reviews", "Periodic access reviews with last used data. Remove what is unused."], ["Separation of duties", "Block or flag toxic combinations such as create supplier plus approve payment. NIST SP 800-53 AC-2, AC-5, AC-6."]], "summary": "<p>Give the right card on day one, swap it when the job changes, and cancel it on the last day.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"review": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.needs": "{'teacher': {'email', 'lms', 'grades'}, 'admin-office': {'email', 'payroll'}}"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.people": "[{'name': 'ana', 'job': 'teacher', 'holds': {'email', 'lms', 'grades'}}, {'name': 'ben'..."}}, {"l": 9, "ev": "line", "d": {"G.p": "{'name': 'ana', 'job': 'teacher', 'holds': {'email', 'lms', 'grades'}}"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.extra": "set()"}}, {"l": 8, "ev": "line", "o": "ana   ok\n"}, {"l": 9, "ev": "line", "d": {"G.p": "{'name': 'ben', 'job': 'teacher', 'holds': {'email', 'lms', 'grades', 'payroll'}}"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.extra": "{'payroll'}"}}, {"l": 8, "ev": "line", "o": "ben   remove ['payroll']\n"}, {"l": 9, "ev": "line", "d": {"G.p": "{'name': 'cara', 'job': None, 'holds': {'email', 'lms'}}"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "o": "cara  LEFT: remove everything ['email', 'lms']\n"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

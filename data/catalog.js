@@ -17159,6 +17159,22 @@ function ztIamModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-iga", title: "Identity governance: joiners, movers, leavers, SCIM and access reviews", emoji: "3.2", page: "content/zero-trust/zt-iga.html",
+        summary: "JML lifecycle, SCIM automation, reviews and separation of duties.",
+        keywords: ["identity governance", "JML", "SCIM", "access review", "offboarding"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "jml", title: "Joiners, movers and leavers", emoji: "", group: "Lesson", keywords: ["identity governance", "IGA", "joiner mover leaver", "JML", "onboarding", "offboarding", "privilege creep", "birthright access"] },
+        { id: "leavers", title: "When leavers keep access", emoji: "", group: "Lesson", keywords: ["leaver", "offboarding", "orphaned accounts", "insider risk", "Cisco WebEx", "Cash App", "Block 2022"] },
+        { id: "scim", title: "Automating it: HR as the source and SCIM", emoji: "", group: "Lesson", keywords: ["SCIM", "RFC 7643", "RFC 7644", "HR source of truth", "provisioning", "deprovisioning", "reconciliation", "orphaned accounts"] },
+        { id: "reviews", title: "Access reviews and separation of duties", emoji: "", group: "Lesson", keywords: ["access review", "certification", "separation of duties", "toxic combination", "NIST SP 800-53", "AC-2", "AC-5", "AC-6"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
