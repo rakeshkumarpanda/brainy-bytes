@@ -1598,3 +1598,49 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Practice 2.2  A label travels with the file
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const LB = { pub: 'Public', int: 'Internal', conf: 'Confidential', high: 'Highly confidential' };
+  const ACT = [['open', 'Open on school laptop'], ['phone', 'Download to personal phone'], ['share', 'Share outside the school'], ['print', 'Print']];
+  const rule = (lb, a) => {
+    if (lb === 'pub') return ['ok', 'No restriction'];
+    if (a === 'open') return ['ok', 'Allowed for staff'];
+    if (lb === 'int') return a === 'share' ? ['bad', 'Blocked: staff only'] : ['ok', 'Allowed'];
+    if (lb === 'conf') return a === 'share' ? ['ask', 'Warning, reason needed'] : a === 'phone' ? ['bad', 'Blocked: managed devices only'] : ['ok', 'Allowed with watermark'];
+    return a === 'print' ? ['ask', 'Allowed with watermark, logged'] : ['bad', 'Blocked'];
+  };
+  trace('ztlabel', {
+    title: 'A label travels with the file',
+    sub: 'Pick a label for the file grades.xlsx. Step through four things a teacher tries to do with it.',
+    W: 640, H: 230,
+    params: [{ k: 'lb', label: 'Label on the file', type: 'select', v: 'conf', opts: Object.entries(LB) }],
+    tips: [
+      { t: 'Confidential: fine at school, warned or blocked elsewhere.', play: true },
+      { t: 'Highly confidential: almost everything outside the laptop is blocked.', set: { lb: 'high' }, play: true },
+      { t: 'Public: no rules at all.', set: { lb: 'pub' }, play: true }
+    ],
+    frames(p) {
+      const lb = LB[p.lb] ? p.lb : 'conf';
+      const st = {};
+      const fr = [{ lb, st: {}, say: `grades.xlsx carries the label <b>${LB[lb]}</b>${lb === 'pub' ? '' : ', and is encrypted with that label’s rules'}. The rules go wherever the file goes.` }];
+      ACT.forEach(([k, name]) => { st[k] = rule(lb, k); fr.push({ lb, st: { ...st }, say: `<b>${name}.</b> ${st[k][1]}.` }); });
+      fr.push({ lb, st: { ...st }, done: true, say: 'The same file, four places, four answers. The label decides, not where the file happens to be.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 146, gap = 8;
+      pill(z, 16, 12, 'grades.xlsx: ' + LB[f.lb], f.lb === 'high' ? c.red : f.lb === 'conf' ? c.orange : f.lb === 'int' ? c.accent : c.green);
+      ACT.forEach(([k, name], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 48, w, 100, name, s ? s[1] : '', s ? s[0] : '');
+      });
+      if (f.done) banner(z, 180, 'Rules travel with the data', true);
+    }
+  });
+})();

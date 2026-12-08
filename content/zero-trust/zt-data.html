@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protecting data: discovery, labels, encryption keys and watching use · Zero Trust and Cloud Identity</title>
+<meta name="description" content="data security, data pillar, discovery, classification, sensitivity labels, Microsoft Purview, DLP, envelope encryption, KMS, HSM, customer managed keys, Snowflake 2024, UNC5537, exfiltration detection">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 2: Policy and data</span><span>›</span><span>Data protection</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Zero trust in practice</div>
+    <h1>Protecting data: discovery, labels, encryption keys and watching use</h1>
+    <p class="lead">Why zero trust ends at the data (Snowflake customer accounts, 2024), finding and labelling sensitive data, envelope encryption and customer managed keys, DLP, and watching for unusual exports.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-data" data-topic="cheatsheet" data-h="zt-data">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why zero trust ends at the data</span></a></li><li><a href="#label" data-l="label"><span class="n">2</span><span class="t">Find, classify and label</span></a></li><li><a href="#keys" data-l="keys"><span class="n">3</span><span class="t">Encryption and keys</span></a></li><li><a href="#watch" data-l="watch"><span class="n">4</span><span class="t">Watching how data is used</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why zero trust ends at the data</h2>
+<div class="vt-talk" hidden>Every control so far protects the path to the data: the person, the device, the network, the app. But data gets copied, exported, emailed and synced. Zero trust treats the data itself as something that must protect itself, with labels that travel with it, encryption with keys you control, and rules about where it may go. In 2024, criminals logged in to about 165 organisations’ Snowflake data warehouses with passwords stolen years earlier by infostealer malware. The accounts had no MFA and no network allow lists, and huge amounts of customer data were taken, including at AT&T and Ticketmaster. Mandiant published the details on 10 June 2024.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Snowflake customer accounts</b><span>April to June 2024, Mandiant report 10 June 2024</span></div><div class="zt-case-b">Old infostealer credentials, no MFA, no network allow lists, and bulk exports from data warehouses.</div><div class="zt-case-l"><b>The identity lesson</b> MFA and network policies on data platforms, alerts on unusual bulk queries and exports, and rotation of credentials found in infostealer logs.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the diary with a lock</div><p>You can lock your bedroom door, but if someone borrows your diary it goes wherever they go. A diary with its own small lock stays private even when it leaves the room. Labels and encryption are the diary’s own lock.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="label" data-l="label" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Find, classify and label</h2>
+<div class="vt-talk" hidden>You cannot protect what you cannot find. Start with discovery: scan file shares, cloud storage, databases and SaaS apps for sensitive data, such as card numbers, government IDs and health data. Then classify it into a few simple labels, such as Public, Internal, Confidential and Highly confidential. Tools such as Microsoft Purview or Google Cloud Sensitive Data Protection can suggest labels automatically, and people confirm. A label can carry rules: encrypt, add a watermark, block external sharing. The program shows a very simple pattern scan, and the animation lets you try a label against different actions.</div>
+<div class="cv-code" data-k="classify"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-data/classify.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 classify.py</code>.</span></div>
+<div class="cvz" data-viz="ztlabel"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Label</th><th>Example</th><th>Typical rule</th></tr></thead><tbody><tr><td>Public</td><td>Prospectus, website text</td><td>No restriction</td></tr><tr><td>Internal</td><td>Staff handbook</td><td>Staff only, no external sharing</td></tr><tr><td>Confidential</td><td>Customer lists, contracts</td><td>Encrypt, managed devices only, warn on sharing</td></tr><tr><td>Highly confidential</td><td>Card data, health records, keys</td><td>Encrypt, named people only, block download to personal devices</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="keys" data-l="keys" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Encryption and keys</h2>
+<div class="vt-talk" hidden>Cloud services encrypt stored data by default, but who controls the keys matters. With envelope encryption, each piece of data is encrypted with its own data key, and that data key is encrypted with a key encryption key kept in a key management service, or KMS, often backed by a hardware security module. With customer managed keys, you can see every use of the key in logs and switch it off, which makes the data unreadable even to the provider. The program shows envelope encryption with a toy cipher so the idea is easy to see.</div>
+<div class="zt-poly" data-k="envelope"><div class="zt-ph"><b>Envelope encryption, shown with a toy XOR cipher (never use XOR for real data)</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">def xor(data, key):
+    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+
+kek = b&quot;KEK-in-the-KMS-0&quot;                 # never leaves the key service
+dek = b&quot;data-key-1234567&quot;                 # a fresh key for this one file
+secret = b&quot;grades: ana A, ben B&quot;
+
+ciphertext = xor(secret, dek)
+wrapped_dek = xor(dek, kek)              # stored next to the file
+print(&quot;stored file  :&quot;, ciphertext.hex()[:24] + &quot;...&quot;)
+print(&quot;stored key   :&quot;, wrapped_dek.hex()[:24] + &quot;...&quot;)
+
+unwrapped = xor(wrapped_dek, kek)        # only someone allowed to use the KEK can do this
+print(&quot;decrypted    :&quot;, xor(ciphertext, unwrapped).decode())
+print(&quot;KEK disabled :&quot;, &quot;file cannot be read&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">stored file  : 0313150548185f594c5f5313...
+stored key   : 2f243f4c4405480d45541f78...
+decrypted    : grades: ana A, ben B
+KEK disabled : file cannot be read</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-data/envelope.py" download>Download envelope.py</a><span>Run it with <code>python3 envelope.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const dec = new TextDecoder();
+const hex = (b) =&gt; Array.from(b, x =&gt; x.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+
+function xor(data, key) {
+  return data.map((b, i) =&gt; b ^ key[i % key.length]);
+}
+
+const kek = enc.encode(&quot;KEK-in-the-KMS-0&quot;); // never leaves the key service
+const dek = enc.encode(&quot;data-key-1234567&quot;); // a fresh key for this one file
+const secret = enc.encode(&quot;grades: ana A, ben B&quot;);
+
+const ciphertext = xor(secret, dek);
+const wrappedDek = xor(dek, kek); // stored next to the file
+console.log(&quot;stored file  :&quot;, hex(ciphertext).slice(0, 24) + &quot;...&quot;);
+console.log(&quot;stored key   :&quot;, hex(wrappedDek).slice(0, 24) + &quot;...&quot;);
+
+const unwrapped = xor(wrappedDek, kek); // only someone allowed to use the KEK can do this
+console.log(&quot;decrypted    :&quot;, dec.decode(xor(ciphertext, unwrapped)));
+console.log(&quot;KEK disabled :&quot;, &quot;file cannot be read&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">stored file  : 0313150548185f594c5f5313...
+stored key   : 2f243f4c4405480d45541f78...
+decrypted    : grades: ana A, ben B
+KEK disabled : file cannot be read</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-data/envelope.js" download>Download envelope.js</a><span>Run it with <code>node envelope.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const enc = new TextEncoder();
+const dec = new TextDecoder();
+const hex = (b: Uint8Array): string =&gt; Array.from(b, x =&gt; x.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+
+function xor(data: Uint8Array, key: Uint8Array): Uint8Array {
+  return data.map((b, i) =&gt; b ^ key[i % key.length]);
+}
+
+const kek = enc.encode(&quot;KEK-in-the-KMS-0&quot;); // never leaves the key service
+const dek = enc.encode(&quot;data-key-1234567&quot;); // a fresh key for this one file
+const secret = enc.encode(&quot;grades: ana A, ben B&quot;);
+
+const ciphertext = xor(secret, dek);
+const wrappedDek = xor(dek, kek); // stored next to the file
+console.log(&quot;stored file  :&quot;, hex(ciphertext).slice(0, 24) + &quot;...&quot;);
+console.log(&quot;stored key   :&quot;, hex(wrappedDek).slice(0, 24) + &quot;...&quot;);
+
+const unwrapped = xor(wrappedDek, kek); // only someone allowed to use the KEK can do this
+console.log(&quot;decrypted    :&quot;, dec.decode(xor(ciphertext, unwrapped)));
+console.log(&quot;KEK disabled :&quot;, &quot;file cannot be read&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">stored file  : 0313150548185f594c5f5313...
+stored key   : 2f243f4c4405480d45541f78...
+decrypted    : grades: ana A, ben B
+KEK disabled : file cannot be read</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-data/envelope.ts" download>Download envelope.ts</a><span>Run it with <code>node --experimental-strip-types envelope.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Real systems use AES-256-GCM for data and a KMS for keys. XOR here only shows the shape of the idea.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="watch" data-l="watch" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Watching how data is used</h2>
+<div class="vt-talk" hidden>Even allowed users can take too much. Watch for unusual volume, such as a person who normally reads ten records exporting a million, queries from new locations or tools, and exports to personal storage. Data loss prevention can warn or block when labelled data heads to a personal email or USB drive. Data platforms such as Snowflake, BigQuery and Databricks have their own network policies, MFA and query logs, which should feed your detection system. Give data owners a monthly view of who accessed their data.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The diary with its own lock.</p></div><div class="ld-p" data-ld="college" hidden><p>Discovery, labels, simple rules.</p></div><div class="ld-p" data-ld="masters" hidden><p>Envelope encryption, customer managed keys, DLP.</p></div><div class="ld-p" data-ld="research" hidden><p>Data access governance, query anomaly detection, data platform hardening.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the diary lock.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Label and protect a file.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design a data protection programme.</div></div></div>
+<div class="ml-link ga-see"><div><b>The policy engine</b><span>Labels become signals for access decisions.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-policy" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: data travels. Snowflake customer accounts (2024): old infostealer passwords, no MFA, bulk exports.</li><li><b>Find and label</b>: discovery, a few clear labels, rules that travel with the data.</li><li><b>Keys</b>: envelope encryption, KMS and HSM, customer managed keys you can switch off.</li><li><b>Watch</b>: volume anomalies, DLP, data platform logs, owner reviews.</li></ol><p class="rc-next"><b>Next:</b> Practice 3.1: identities for AI agents.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: suggest a label and a DLP decision.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-data/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-data/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-policy.html" data-topic="zt-policy"><small>Previous topic</small><b>Policy engine</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-data", "topic": "zt-data", "subject": "zero-trust", "title": "Protecting data: discovery, labels, encryption keys and watching use", "codes": {"classify": {"src": "# A first pass at finding sensitive data: simple patterns, then a person confirms\nimport re\n\nPATTERNS = {\n    \"email\": r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\",\n    \"card (16 digits)\": r\"\\b(?:\\d{4}[ -]?){3}\\d{4}\\b\",\n    \"india PAN\": r\"\\b[A-Z]{5}[0-9]{4}[A-Z]\\b\",\n}\ndoc = \"Contact ana@school.example. Card 4111 1111 1111 1111 on file. PAN ABCDE1234F.\"\n\nfound = {name: re.findall(p, doc) for name, p in PATTERNS.items()}\nfor name, hits in found.items():\n    print(f\"{name:16} {len(hits)} found\")\nlabel = \"Confidential\" if found[\"card (16 digits)\"] or found[\"india PAN\"] else \"Internal\"\nprint(\"suggested label:\", label)", "stdin": "", "out": "email            1 found\ncard (16 digits) 1 found\nindia PAN        1 found\nsuggested label: Confidential"}}, "quiz": [{"lv": "e", "q": "Why protect the data itself?", "o": ["It is easy", "Data gets copied and moved beyond the original system", "Law forbids networks", "Networks are free"], "a": 1, "hint": "Data travels.", "why": "Labels and encryption go with it."}, {"lv": "e", "q": "The first step in data protection is", "o": ["Buying tools", "Finding where sensitive data is", "Deleting everything", "Encrypting the network"], "a": 1, "hint": "Discovery.", "why": "You cannot protect what you cannot find."}, {"lv": "e", "q": "A sensitivity label can", "o": ["Change colours", "Carry rules such as encrypt or block external sharing", "Speed up Wi-Fi", "Nothing"], "a": 1, "hint": "Rules travel.", "why": "Purview, for example."}, {"lv": "m", "q": "In envelope encryption, the data key is protected by", "o": ["A password", "A key encryption key in a KMS", "Nothing", "A watermark"], "a": 1, "hint": "Wrapped.", "why": "KEKs stay in the KMS or HSM."}, {"lv": "m", "q": "Customer managed keys let you", "o": ["Skip encryption", "See key use and switch the key off", "Share passwords", "Avoid logs"], "a": 1, "hint": "Control.", "why": "Disabled key, unreadable data."}, {"lv": "m", "q": "DLP is used to", "o": ["Speed up", "Warn or block when sensitive data goes where it should not", "Encrypt disks", "Sign tokens"], "a": 1, "hint": "Loss prevention.", "why": "Email, USB, personal cloud."}, {"lv": "m", "q": "Which CISA ZTMM pillar is this chapter?", "o": ["Identity", "Data", "Networks", "Devices"], "a": 1, "hint": "Data.", "why": "Inventory, categorise, encrypt, control access."}, {"lv": "h", "q": "The Snowflake customer attacks used", "o": ["A Snowflake zero day", "Old credentials from infostealer malware on accounts without MFA", "SIM swap", "Phone calls"], "a": 1, "hint": "Credentials.", "why": "Mandiant, 10 June 2024."}, {"lv": "h", "q": "A good signal of data theft is", "o": ["A normal login", "One user exporting far more rows than usual from a new tool", "A password change", "A holiday"], "a": 1, "hint": "Volume anomaly.", "why": "Feed query logs to detection."}, {"lv": "h", "q": "Why should real systems not use XOR as in the example?", "o": ["It is too slow", "XOR with a short repeating key is easy to break. Use AES-256-GCM", "It is illegal", "It uses too much memory"], "a": 1, "hint": "Toy cipher.", "why": "Only the shape of the idea."}, {"lv": "x", "q": "Interview: secure a cloud data warehouse after the Snowflake incidents.", "o": ["Trust the vendor", "SSO with phishing resistant MFA, no password only service users, network allow lists, least privilege roles, customer managed keys where offered, query and export monitoring, and rotation of leaked credentials", "Turn off logging", "Use a VPN only"], "a": 1, "hint": "Layers on data.", "why": "Identity plus data controls."}], "calc": [{"lv": "e", "q": "Mandiant said about 165 organisations were notified. If 20 percent confirmed data theft, how many?", "ans": "33", "hint": "Percent.", "steps": ["165 &times; 0.2.", "Organisations.", "<span class=\"eq\">33<\/span>"]}, {"lv": "e", "q": "4 labels. Each file gets exactly 1. A share has 2000 files. How many labels applied?", "ans": "2000", "hint": "One each.", "steps": ["2000 files.", "1 label each.", "<span class=\"eq\">2000<\/span>"]}, {"lv": "m", "q": "A user normally reads 10 rows a day and today exports 1 million. How many times more?", "ans": "100000", "hint": "Divide.", "steps": ["1000000 / 10.", "Times.", "<span class=\"eq\">100000<\/span>"]}, {"lv": "m", "q": "AES-256 keys have how many bytes?", "ans": "32", "hint": "256 / 8.", "steps": ["256 bits.", "/ 8.", "<span class=\"eq\">32 bytes<\/span>"]}, {"lv": "h", "q": "A scan finds 3 percent of 400000 files are confidential. How many?", "ans": "12000", "hint": "Percent.", "steps": ["400000 &times; 0.03.", "Files.", "<span class=\"eq\">12000<\/span>"]}, {"lv": "h", "q": "Data keys rotate every 30 days, key encryption keys every 365. How many data keys per KEK lifetime, rounded down?", "ans": "12", "hint": "365 / 30.", "steps": ["365 / 30 = 12.2.", "Round down.", "<span class=\"eq\">12<\/span>"]}], "assign": [{"id": "label", "lv": "e", "title": "Suggest a label", "task": "<p>Write <code>label(text)<\/code>. Return \"Highly confidential\" if the text contains a 16 digit run (digits possibly separated by single spaces or dashes in groups of 4), \"Confidential\" if it contains an email address, else \"Internal\".<\/p>", "starter": "import re\n\ndef label(text):\n    # your code here\n    pass\n", "tests": [{"call": "label(\"card 4111 1111 1111 1111\")", "want": "Highly confidential"}, {"call": "label(\"write to ana@school.example\")", "want": "Confidential"}, {"call": "label(\"lunch at noon\")", "want": "Internal"}], "solution": "import re\n\ndef label(text):\n    if re.search(r\"\\b(?:\\d{4}[ -]?){3}\\d{4}\\b\", text):\n        return \"Highly confidential\"\n    if re.search(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\", text):\n        return \"Confidential\"\n    return \"Internal\"\n", "hint": "Two regular expressions.", "why": "<p>Real classifiers also check card number checksums to cut false alarms.<\/p>"}, {"id": "dlp", "lv": "m", "title": "A DLP decision", "task": "<p>Write <code>dlp(label, action, managed)<\/code>. Return \"block\" for \"Highly confidential\" with action \"external_share\" or \"download\" on an unmanaged device. Return \"warn\" for \"Confidential\" with \"external_share\". Otherwise \"allow\".<\/p>", "starter": "def dlp(label, action, managed):\n    # your code here\n    pass\n", "tests": [{"call": "dlp(\"Highly confidential\", \"external_share\", True)", "want": "block"}, {"call": "dlp(\"Highly confidential\", \"download\", False)", "want": "block"}, {"call": "dlp(\"Highly confidential\", \"download\", True)", "want": "allow"}, {"call": "dlp(\"Confidential\", \"external_share\", True)", "want": "warn"}, {"call": "dlp(\"Internal\", \"external_share\", False)", "want": "allow"}], "solution": "def dlp(label, action, managed):\n    if label == \"Highly confidential\":\n        if action == \"external_share\" or (action == \"download\" and not managed):\n            return \"block\"\n    if label == \"Confidential\" and action == \"external_share\":\n        return \"warn\"\n    return \"allow\"\n", "hint": "Most sensitive first.", "why": "<p>Warnings with a reason let people fix honest mistakes.<\/p>"}], "must": [["Why data", "Data travels beyond systems. Snowflake customer accounts (Mandiant, 10 Jun 2024, about 165 organisations): infostealer credentials, no MFA, bulk exports."], ["Labels", "Discover, classify into a few labels, attach rules (encrypt, block external sharing, managed devices only)."], ["Keys", "Envelope encryption: data keys wrapped by KEKs in a KMS or HSM. Customer managed keys can be audited and disabled."], ["Watch", "DLP on email, USB and personal cloud. Alerts on unusual query volume and exports. Owner reviews."], ["Framework", "CISA ZTMM 2.0 Data pillar: inventory, categorisation, availability, access, encryption."]], "summary": "<p>Give the data its own lock, keep the key yourself, and notice when too much leaves.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"classify": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.PATTERNS": "{'email': '[\\\\w.+-]+@[\\\\w-]+\\\\.[\\\\w.]+', 'card (16 digits)': '\\\\b(?:\\\\d{4}[ -]?){3}\\\\d{..."}}, {"l": 11, "ev": "line", "d": {"G.doc": "'Contact ana@school.example. Card 4111 1111 1111 1111 on file. PAN ABCDE1234F.'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.found": "{'email': ['ana@school.example.'], 'card (16 digits)': ['4111 1111 1111 1111'], 'india ..."}}, {"l": 13, "ev": "line", "d": {"G.name": "'email'", "G.hits": "['ana@school.example.']"}}, {"l": 12, "ev": "line", "o": "email            1 found\n"}, {"l": 13, "ev": "line", "d": {"G.name": "'card (16 digits)'", "G.hits": "['4111 1111 1111 1111']"}}, {"l": 12, "ev": "line", "o": "card (16 digits) 1 found\n"}, {"l": 13, "ev": "line", "d": {"G.name": "'india PAN'", "G.hits": "['ABCDE1234F']"}}, {"l": 12, "ev": "line", "o": "india PAN        1 found\n"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.label": "'Confidential'"}}, {"l": 15, "ev": "return", "o": "suggested label: Confidential\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

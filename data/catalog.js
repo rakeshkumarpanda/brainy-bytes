@@ -17230,6 +17230,22 @@ function ztArchModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-data", title: "Protecting data: discovery, labels, encryption keys and watching use", emoji: "2.2", page: "content/zero-trust/zt-data.html",
+        summary: "Data discovery, labels, encryption keys, DLP and monitoring.",
+        keywords: ["data protection", "labels", "DLP", "KMS", "Snowflake"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why zero trust ends at the data", emoji: "", group: "Lesson", keywords: ["data security", "data pillar", "CISA ZTMM data", "Snowflake 2024", "UNC5537", "bulk export", "data exfiltration"] },
+        { id: "label", title: "Find, classify and label", emoji: "", group: "Lesson", keywords: ["data discovery", "classification", "sensitivity labels", "Microsoft Purview", "Sensitive Data Protection", "DLP", "watermark"] },
+        { id: "keys", title: "Encryption and keys", emoji: "", group: "Lesson", keywords: ["envelope encryption", "data encryption key", "key encryption key", "KMS", "HSM", "customer managed keys", "BYOK", "AES-GCM"] },
+        { id: "watch", title: "Watching how data is used", emoji: "", group: "Lesson", keywords: ["data loss prevention", "DLP", "exfiltration detection", "query logs", "data owner", "data access governance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
