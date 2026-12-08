@@ -1433,3 +1433,53 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Practice 1.1  Device signals into an access tier
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate } = ZTZ;
+  const { banner } = CYP;
+  const yn = [['yes', 'Yes'], ['no', 'No']];
+  const S = [['managed', 'Managed'], ['patch', 'OS patched'], ['enc', 'Encrypted'], ['edr', 'EDR running'], ['lock', 'Screen lock']];
+  trace('ztposture', {
+    title: 'Device signals into an access tier',
+    sub: 'Ana signs in with a passkey. Set what her device reports, then Step through the checks.',
+    W: 640, H: 230,
+    params: S.map(([k, l]) => ({ k, label: l, type: 'select', v: 'yes', opts: yn })),
+    tips: [
+      { t: 'A healthy school laptop gets full access.', play: true },
+      { t: 'Turn off EDR. Access is limited until it is fixed.', set: { edr: 'no' }, play: true },
+      { t: 'A personal tablet: not managed, so browser only.', set: { managed: 'no', edr: 'yes' }, play: true }
+    ],
+    frames(p) {
+      const st = {};
+      const fr = [{ st: {}, say: 'Ana passed the passkey check. Now the device reports its health.' }];
+      if (p.managed === 'no') {
+        st.managed = 'ask';
+        fr.push({ st: { ...st }, say: '<b>Managed?</b> No. The company cannot see or fix this device, so the other signals cannot be trusted.' });
+        fr.push({ st: { ...st }, done: true, t: 'Browser only, no downloads', ok: 'ask', say: 'Result: <b>browser only</b>. Ana can read mail in the browser but cannot download files or reach payroll.' });
+        return fr;
+      }
+      let miss = 0;
+      for (const [k, l] of S) {
+        const v = p[k] === 'yes';
+        st[k] = v ? 'ok' : 'bad';
+        if (!v) miss++;
+        fr.push({ st: { ...st }, say: `<b>${l}?</b> ${v ? 'Yes.' : 'No.'}` });
+      }
+      const t = miss === 0 ? 'Full access' : miss === 1 ? 'Limited access until fixed' : 'Blocked until fixed';
+      fr.push({ st: { ...st }, done: true, t, ok: miss === 0 ? 'ok' : miss === 1 ? 'ask' : 'bad', say: `Result: <b>${t.toLowerCase()}</b>.` + (miss ? ' The device management app tells Ana exactly what to fix.' : '') });
+      return fr;
+    },
+    paint(z, f) {
+      const w = 114, gap = 7;
+      S.forEach(([k, l], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 20, w, 90, l, s === 'ok' ? 'Yes' : s === 'bad' ? 'No' : s === 'ask' ? 'Not managed' : '', s || '');
+      });
+      if (f.done) banner(z, 160, f.t, f.ok === 'ok');
+    }
+  });
+})();

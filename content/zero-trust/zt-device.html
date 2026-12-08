@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device trust: posture signals, compliance, personal devices and admin workstations · Zero Trust and Cloud Identity</title>
+<meta name="description" content="device trust, device posture, compliance policy, Intune, Jamf, MDM, UEM, EDR, disk encryption, TPM, attestation, BYOD, app protection, privileged access workstation, LastPass">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 1: Devices and access</span><span>›</span><span>Device trust</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Zero trust in practice</div>
+    <h1>Device trust: posture signals, compliance, personal devices and admin workstations</h1>
+    <p class="lead">Why a healthy device matters as much as a strong sign in (LastPass, 2022), the signals device management collects, how compliance feeds access policy, and safe paths for personal phones and admin work.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">4 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-device" data-topic="cheatsheet" data-h="zt-device">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why the device matters as much as the person</span></a></li><li><a href="#signals" data-l="signals"><span class="n">2</span><span class="t">Device signals and compliance</span></a></li><li><a href="#byod" data-l="byod"><span class="n">3</span><span class="t">Personal devices and privileged access workstations</span></a></li><li><a href="#recap" data-l="recap"><span class="n">4</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 4</div><h2>Why the device matters as much as the person</h2>
+<div class="vt-talk" hidden>A strong passkey proves the right person is signing in. It does not prove their computer is healthy. If the laptop runs old software with a known hole, or a keylogger is hidden on it, the attacker rides along on a perfectly good sign in. In 2022, attackers broke into the home computer of a LastPass DevOps engineer through an outdated third party media program, installed a keylogger, captured the engineer’s master password after they had signed in with MFA, and reached encrypted customer vault backups. LastPass described this in its March 2023 update. Zero trust therefore checks the device, every time, as well as the person.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: LastPass</b><span>Aug to Oct 2022, detailed 1 March 2023</span></div><div class="zt-case-b">A personal home computer used for work was compromised through vulnerable media software, and a keylogger took the master password.</div><div class="zt-case-l"><b>The identity lesson</b> Only managed, healthy devices for privileged work, separate admin workstations, and device posture checks in access policy.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the visitor sticker and the health check</div><p>At a hospital, staff badges get you through the door, but before entering the clean room you must wash your hands and put on a gown. Your badge says who you are. The wash says you are safe to enter. Device checks are the hand wash.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="signals" data-l="signals" hidden><div class="cv-lno">Lesson 2 of 4</div><h2>Device signals and compliance</h2>
+<div class="vt-talk" hidden>Device management tools, such as Microsoft Intune, Jamf for Apple devices, or Google endpoint management, enrol devices and report signals: is the operating system up to date, is the disk encrypted, is a screen lock set, is the endpoint detection and response agent running, is the device jailbroken. A compliance policy turns those signals into compliant or not. The identity provider reads that result in its access policy, so a sign in from a non compliant laptop can be refused or limited. Hardware helps prove the signals are honest: a TPM chip can sign a health report that malware cannot fake. The animation lets you change the signals.</div>
+<div class="cvz" data-viz="ztposture"></div>
+<div class="cv-code" data-k="signals"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-device/signals.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 signals.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Signal</th><th>Why it matters</th></tr></thead><tbody><tr><td>Managed or enrolled</td><td>The company can see and fix it</td></tr><tr><td>OS patched</td><td>Known holes are closed</td></tr><tr><td>Disk encrypted</td><td>A lost laptop does not leak data</td></tr><tr><td>EDR running</td><td>Malware can be seen and stopped</td></tr><tr><td>Screen lock</td><td>An open laptop on a train is not an open door</td></tr><tr><td>Hardware attestation (TPM, Secure Enclave)</td><td>The report itself can be trusted</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="byod" data-l="byod" hidden><div class="cv-lno">Lesson 3 of 4</div><h2>Personal devices and privileged access workstations</h2>
+<div class="vt-talk" hidden>Many people use their own phones and tablets for work, called bring your own device. You cannot fully manage someone’s personal phone, so give it a lighter path: app protection policies that keep work data inside managed apps, browser only access, or a virtual desktop. For the most powerful accounts, go the other way: a privileged access workstation, a dedicated, locked down device used only for admin work, with no email or web browsing. The program shows a policy that combines person, device and app.</div>
+<div class="zt-poly" data-k="decide"><div class="zt-ph"><b>Combine person, device and app into one decision</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">def decide(person_mfa, device, app):
+    if not person_mfa:
+        return &quot;deny: sign in again&quot;
+    if app == &quot;admin-portal&quot;:
+        return &quot;allow&quot; if device == &quot;paw&quot; else &quot;deny: admin only from a privileged workstation&quot;
+    if device in (&quot;managed&quot;, &quot;paw&quot;):
+        return &quot;allow&quot;
+    if device == &quot;personal&quot;:
+        return &quot;allow in browser, no downloads&quot; if app != &quot;payroll&quot; else &quot;deny: payroll needs a managed device&quot;
+    return &quot;deny: unknown device&quot;
+
+for mfa, dev, app in [(True, &quot;managed&quot;, &quot;mail&quot;), (True, &quot;personal&quot;, &quot;mail&quot;), (True, &quot;personal&quot;, &quot;payroll&quot;), (True, &quot;managed&quot;, &quot;admin-portal&quot;), (True, &quot;paw&quot;, &quot;admin-portal&quot;)]:
+    print(f&quot;{dev:8} {app:12} -&gt; {decide(mfa, dev, app)}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">managed  mail         -&gt; allow
+personal mail         -&gt; allow in browser, no downloads
+personal payroll      -&gt; deny: payroll needs a managed device
+managed  admin-portal -&gt; deny: admin only from a privileged workstation
+paw      admin-portal -&gt; allow</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-device/decide.py" download>Download decide.py</a><span>Run it with <code>python3 decide.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function decide(personMfa, device, app) {
+  if (!personMfa) return &quot;deny: sign in again&quot;;
+  if (app === &quot;admin-portal&quot;) return device === &quot;paw&quot; ? &quot;allow&quot; : &quot;deny: admin only from a privileged workstation&quot;;
+  if (device === &quot;managed&quot; || device === &quot;paw&quot;) return &quot;allow&quot;;
+  if (device === &quot;personal&quot;) return app !== &quot;payroll&quot; ? &quot;allow in browser, no downloads&quot; : &quot;deny: payroll needs a managed device&quot;;
+  return &quot;deny: unknown device&quot;;
+}
+
+for (const [mfa, dev, app] of [[true, &quot;managed&quot;, &quot;mail&quot;], [true, &quot;personal&quot;, &quot;mail&quot;], [true, &quot;personal&quot;, &quot;payroll&quot;], [true, &quot;managed&quot;, &quot;admin-portal&quot;], [true, &quot;paw&quot;, &quot;admin-portal&quot;]]) {
+  console.log(`${dev.padEnd(8)} ${app.padEnd(12)} -&gt; ${decide(mfa, dev, app)}`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">managed  mail         -&gt; allow
+personal mail         -&gt; allow in browser, no downloads
+personal payroll      -&gt; deny: payroll needs a managed device
+managed  admin-portal -&gt; deny: admin only from a privileged workstation
+paw      admin-portal -&gt; allow</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-device/decide.js" download>Download decide.js</a><span>Run it with <code>node decide.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Device = &quot;managed&quot; | &quot;personal&quot; | &quot;paw&quot; | &quot;unknown&quot;;
+
+function decide(personMfa: boolean, device: Device, app: string): string {
+  if (!personMfa) return &quot;deny: sign in again&quot;;
+  if (app === &quot;admin-portal&quot;) return device === &quot;paw&quot; ? &quot;allow&quot; : &quot;deny: admin only from a privileged workstation&quot;;
+  if (device === &quot;managed&quot; || device === &quot;paw&quot;) return &quot;allow&quot;;
+  if (device === &quot;personal&quot;) return app !== &quot;payroll&quot; ? &quot;allow in browser, no downloads&quot; : &quot;deny: payroll needs a managed device&quot;;
+  return &quot;deny: unknown device&quot;;
+}
+
+const cases: [boolean, Device, string][] = [[true, &quot;managed&quot;, &quot;mail&quot;], [true, &quot;personal&quot;, &quot;mail&quot;], [true, &quot;personal&quot;, &quot;payroll&quot;], [true, &quot;managed&quot;, &quot;admin-portal&quot;], [true, &quot;paw&quot;, &quot;admin-portal&quot;]];
+for (const [mfa, dev, app] of cases) {
+  console.log(`${dev.padEnd(8)} ${app.padEnd(12)} -&gt; ${decide(mfa, dev, app)}`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">managed  mail         -&gt; allow
+personal mail         -&gt; allow in browser, no downloads
+personal payroll      -&gt; deny: payroll needs a managed device
+managed  admin-portal -&gt; deny: admin only from a privileged workstation
+paw      admin-portal -&gt; allow</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-device/decide.ts" download>Download decide.ts</a><span>Run it with <code>node --experimental-strip-types decide.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The device must be healthy, not just the person.</p></div><div class="ld-p" data-ld="college" hidden><p>Signals, compliance policies, access tiers.</p></div><div class="ld-p" data-ld="masters" hidden><p>BYOD paths, privileged access workstations, hardware attestation.</p></div><div class="ld-p" data-ld="research" hidden><p>Continuous posture, CISA ZTMM devices pillar at the optimal stage.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the hospital hand wash.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Turn signals into an access tier.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design device trust for a company.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 4 of 4</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: a healthy person on an unhealthy device is still a risk. LastPass 2022.</li><li><b>Signals</b>: managed, patched, encrypted, EDR, screen lock, hardware attestation.</li><li><b>Compliance</b> results feed the identity provider’s access policy.</li><li><b>Personal devices</b> get lighter paths. <b>Admins</b> use privileged access workstations.</li></ol><p class="rc-next"><b>Next:</b> Practice 1.2: replacing the VPN with zero trust network access.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: posture score and access tier.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-device/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-device/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-device", "topic": "zt-device", "subject": "zero-trust", "title": "Device trust: posture signals, compliance, personal devices and admin workstations", "codes": {"signals": {"src": "# Turn device signals into an access tier\ndef tier(d):\n    if not d[\"managed\"]:\n        return \"browser only, no downloads\"\n    missing = [k for k in (\"os_patched\", \"disk_encrypted\", \"edr_running\", \"screen_lock\") if not d[k]]\n    if not missing:\n        return \"full access\"\n    if missing == [\"os_patched\"] and d[\"days_behind\"] <= 7:\n        return \"full access, patch reminder\"\n    return \"limited: fix \" + \", \".join(missing)\n\ndevices = {\n    \"school laptop\": {\"managed\": True, \"os_patched\": True, \"disk_encrypted\": True, \"edr_running\": True, \"screen_lock\": True, \"days_behind\": 0},\n    \"late patch\": {\"managed\": True, \"os_patched\": False, \"disk_encrypted\": True, \"edr_running\": True, \"screen_lock\": True, \"days_behind\": 21},\n    \"home tablet\": {\"managed\": False, \"os_patched\": True, \"disk_encrypted\": True, \"edr_running\": False, \"screen_lock\": True, \"days_behind\": 0},\n}\nfor name, d in devices.items():\n    print(f\"{name:13} -> {tier(d)}\")", "stdin": "", "out": "school laptop -> full access\nlate patch    -> limited: fix os_patched\nhome tablet   -> browser only, no downloads"}}, "quiz": [{"lv": "e", "q": "Why check the device as well as the person?", "o": ["For fun", "A healthy person on an infected laptop still lets an attacker ride along", "It is faster", "Law says so"], "a": 1, "hint": "Two checks.", "why": "LastPass 2022."}, {"lv": "e", "q": "Disk encryption protects against", "o": ["Phishing", "Data leaking from a lost or stolen laptop", "Slow Wi-Fi", "Spam"], "a": 1, "hint": "Lost device.", "why": "A common compliance signal."}, {"lv": "e", "q": "EDR stands for", "o": ["Email Delivery Report", "Endpoint Detection and Response", "Easy Device Reset", "Edge Data Router"], "a": 1, "hint": "Endpoint.", "why": "It spots and stops malware."}, {"lv": "m", "q": "A compliance policy turns signals into", "o": ["A password", "Compliant or not compliant", "An IP address", "A role"], "a": 1, "hint": "Yes or no.", "why": "Used by access policies."}, {"lv": "m", "q": "Hardware attestation helps because", "o": ["It is faster", "A TPM signed health report is hard for malware to fake", "It removes MFA", "It is cheaper"], "a": 1, "hint": "Trustworthy signals.", "why": "Malware can lie in software."}, {"lv": "m", "q": "A good path for a personal phone is", "o": ["Full admin", "App protection or browser only access", "No checks", "VPN to everything"], "a": 1, "hint": "Lighter path.", "why": "Keep work data in managed apps."}, {"lv": "m", "q": "A privileged access workstation is", "o": ["A gaming PC", "A dedicated locked down device used only for admin work", "A server", "A phone"], "a": 1, "hint": "Admin only.", "why": "No email or browsing."}, {"lv": "h", "q": "In the LastPass case the master password was captured by", "o": ["Phishing", "A keylogger on a compromised home computer", "SIM swap", "Guessing"], "a": 1, "hint": "Device.", "why": "MFA had already passed."}, {"lv": "h", "q": "Which CISA ZTMM pillar covers this chapter?", "o": ["Identity", "Devices", "Data", "Networks"], "a": 1, "hint": "Devices.", "why": "One of five pillars."}, {"lv": "h", "q": "A device is 21 days behind on patches. A sensible policy is", "o": ["Full access", "Limited access until patched", "Delete the device", "Ignore"], "a": 1, "hint": "Limit.", "why": "Grace periods are short."}, {"lv": "x", "q": "Interview: admins sign in to cloud consoles from personal laptops. Fix it.", "o": ["Ask them to be careful", "Require privileged access workstations through Conditional Access device filters, phishing resistant MFA, PIM activation, and block admin portals from unmanaged devices", "Use a VPN", "Ban admins"], "a": 1, "hint": "Device plus identity.", "why": "Admins are the top target."}], "calc": [{"lv": "e", "q": "A company has 800 laptops and 760 are compliant. How many are not?", "ans": "40", "hint": "Subtract.", "steps": ["800 - 760.", "Laptops.", "<span class=\"eq\">40<\/span>"]}, {"lv": "e", "q": "What percent are compliant?", "ans": "95", "hint": "760 / 800.", "steps": ["0.95.", "&times; 100.", "<span class=\"eq\">95 percent<\/span>"]}, {"lv": "m", "q": "Patches must be applied within 14 days. A laptop is 21 days behind. Days over?", "ans": "7", "hint": "Subtract.", "steps": ["21 - 14.", "Days.", "<span class=\"eq\">7<\/span>"]}, {"lv": "m", "q": "5 signals are checked, each passes with chance 0.98. Chance a device passes all, percent rounded?", "ans": "90", "hint": "0.98 to the 5.", "steps": ["0.98 to the 5 = 0.904.", "&times; 100.", "<span class=\"eq\">about 90 percent<\/span>"]}, {"lv": "h", "q": "30 admins need privileged workstations costing 1200 each. Total cost?", "ans": "36000", "hint": "Multiply.", "steps": ["30 &times; 1200.", "Cost.", "<span class=\"eq\">36000<\/span>"]}, {"lv": "h", "q": "A posture check runs every 4 hours. How many checks per device per week?", "ans": "42", "hint": "168 / 4.", "steps": ["24 &times; 7 = 168.", "168 / 4.", "<span class=\"eq\">42<\/span>"]}], "assign": [{"id": "score", "lv": "e", "title": "Posture score", "task": "<p>Write <code>score(d)<\/code>. d is a dict of booleans for \"os_patched\", \"disk_encrypted\", \"edr_running\", \"screen_lock\". Return how many are True.<\/p>", "starter": "def score(d):\n    # your code here\n    pass\n", "tests": [{"call": "score({\"os_patched\": True, \"disk_encrypted\": True, \"edr_running\": True, \"screen_lock\": True})", "want": 4}, {"call": "score({\"os_patched\": False, \"disk_encrypted\": True, \"edr_running\": False, \"screen_lock\": True})", "want": 2}], "solution": "def score(d):\n    return sum(1 for k in (\"os_patched\", \"disk_encrypted\", \"edr_running\", \"screen_lock\") if d[k])\n", "hint": "Count Trues.", "why": "<p>Real compliance is all or nothing per rule, but a score helps dashboards.<\/p>"}, {"id": "tier", "lv": "m", "title": "Access tier", "task": "<p>Write <code>tier(managed, score)<\/code>. Unmanaged devices get \"browser\". Managed with score 4 get \"full\". Managed with score 3 get \"limited\". Otherwise \"blocked\".<\/p>", "starter": "def tier(managed, score):\n    # your code here\n    pass\n", "tests": [{"call": "tier(False, 4)", "want": "browser"}, {"call": "tier(True, 4)", "want": "full"}, {"call": "tier(True, 3)", "want": "limited"}, {"call": "tier(True, 1)", "want": "blocked"}], "solution": "def tier(managed, score):\n    if not managed:\n        return \"browser\"\n    if score == 4:\n        return \"full\"\n    if score == 3:\n        return \"limited\"\n    return \"blocked\"\n", "hint": "Managed first.", "why": "<p>Tiers keep people working while devices get fixed.<\/p>"}], "must": [["Why devices", "Identity proves the person, posture proves the device. LastPass 2022: keylogger on a home computer took the master password after MFA."], ["Signals", "Managed, OS patched, disk encrypted, EDR running, screen lock, no jailbreak, hardware attestation via TPM or Secure Enclave."], ["Compliance", "MDM or UEM (Intune, Jamf) marks devices compliant. The identity provider uses that in access policy."], ["Paths", "Personal devices: app protection, browser only, virtual desktop. Admins: privileged access workstations."], ["Frameworks", "NIST SP 800-207 tenet on device posture. CISA ZTMM 2.0 Devices pillar."]], "summary": "<p>Check the badge and the hand wash: the right person on a healthy device.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"signals": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 13, "ev": "line", "d": {"G.tier": "<function tier>"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 17, "ev": "line", "d": {"G.devices": "{'school laptop': {'managed': True, 'os_patched': True, 'disk_encrypted': True, 'edr_ru..."}}, {"l": 18, "ev": "line", "d": {"G.name": "'school laptop'", "G.d": "{'managed': True, 'os_patched': True, 'disk_encrypted': True, 'edr_running': True, 'scr..."}}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.d": "{'managed': True, 'os_patched': True, 'disk_encrypted': True, 'edr_running': True, 'scr..."}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.k": "'os_patched'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'disk_encrypted'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'edr_running'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'screen_lock'"}}, {"l": 6, "ev": "line", "d": {"L.missing": "[]", "L.k": null}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.d": null, "L.missing": null}, "o": "school laptop -> full access\n"}, {"l": 18, "ev": "line", "d": {"G.name": "'late patch'", "G.d": "{'managed': True, 'os_patched': False, 'disk_encrypted': True, 'edr_running': True, 'sc..."}}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.d": "{'managed': True, 'os_patched': False, 'disk_encrypted': True, 'edr_running': True, 'sc..."}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.k": "'os_patched'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'disk_encrypted'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'edr_running'"}}, {"l": 5, "ev": "line", "d": {"L.k": "'screen_lock'"}}, {"l": 6, "ev": "line", "d": {"L.missing": "['os_patched']", "L.k": null}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.d": null, "L.missing": null}, "o": "late patch    -> limited: fix os_patched\n"}, {"l": 18, "ev": "line", "d": {"G.name": "'home tablet'", "G.d": "{'managed': False, 'os_patched': True, 'disk_encrypted': True, 'edr_running': False, 's..."}}, {"l": 2, "ev": "call", "s": ["module", "tier()"], "d": {"L.d": "{'managed': False, 'os_patched': True, 'disk_encrypted': True, 'edr_running': False, 's..."}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.d": null}, "o": "home tablet   -> browser only, no downloads\n"}, {"l": 17, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
