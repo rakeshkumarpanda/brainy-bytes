@@ -1240,3 +1240,303 @@ const EAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Deploying on devices 1.1  A camera frame from sensor to screen against the frame budget
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const MODEL = { cpu32: ['float32 on the CPU', 42], cpu8: ['int8 on the CPU', 16], gpu16: ['float16 on the GPU', 9], npu8: ['int8 on the NPU', 4.5] };
+  trace('eamobile', {
+    title: 'One camera frame from sensor to screen',
+    sub: 'Choose where the model runs, the frame rate and where the resize happens. The trace adds every step of the frame and compares it with the budget. Times are example values for a mid range phone, so measure your own.',
+    W: 660, H: 340,
+    params: [
+      { k: 'm', label: 'Model', type: 'select', v: 'cpu8', opts: Object.entries(MODEL).map(([k, v]) => [k, `${v[0]} (${v[1]} ms)`]) },
+      { k: 'fps', label: 'Target frames per second', type: 'select', v: '30', num: true, opts: [['15', '15'], ['30', '30'], ['60', '60']] },
+      { k: 'pre', label: 'Resize and normalise on', type: 'select', v: 'cpu', opts: [['cpu', 'The CPU (6 ms)'], ['gpu', 'The GPU (1.5 ms)']] }
+    ],
+    tips: [
+      { t: 'int8 on the CPU at 30 fps.', play: true },
+      { t: 'float32 on the CPU: far too slow.', set: { m: 'cpu32' }, play: true },
+      { t: 'NPU and GPU resize at 60 fps.', set: { m: 'npu8', fps: '60', pre: 'gpu' }, play: true }
+    ],
+    frames(p) {
+      const steps = [['Camera frame', 1], ['Resize and normalise', p.pre === 'cpu' ? 6 : 1.5], ['Model: ' + MODEL[p.m][0], MODEL[p.m][1]], ['Decode outputs', 2], ['Draw on screen', 4]];
+      const B = 1000 / p.fps;
+      let acc = 0;
+      const fr = steps.map(([n, ms], i) => { acc += ms; return { i, steps, acc, B, say: `${n}: ${ms} ms. Running total ${acc.toFixed(1)} ms of a ${B.toFixed(1)} ms budget.` }; });
+      const ok = acc <= B;
+      fr.push({ i: 5, steps, acc, B, end: true, ok, say: ok ? `Total ${acc.toFixed(1)} ms fits in ${B.toFixed(1)} ms, with ${(B - acc).toFixed(1)} ms to spare for the rest of the app.` : `Total ${acc.toFixed(1)} ms misses the ${B.toFixed(1)} ms budget. The app can only reach ${(1000 / acc).toFixed(0)} frames per second, or must skip frames.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 16, w = z.W - 32, sc = w / Math.max(f.B, f.acc) * 0.95, cols = ['blue', 'purple', 'orange', 'green', 'blue'];
+      MLZ.box(z, 16, 8, z.W - 32, 30, `${MODEL[z.p.m][0]} at ${z.p.fps} frames per second`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      let x = x0;
+      f.steps.forEach(([n, ms], i) => {
+        if (i > f.i) return;
+        const ww = ms * sc;
+        MLZ.rr(z.g, x, 80, Math.max(3, ww - 2), 44, 5, { fill: CYP.tint(z, cols[i], i === f.i ? 0.8 : 0.5) });
+        D.text(z.g, n.replace('Model: ', ''), 16, 160 + i * 22, { s: 12, b: i === f.i, c: c.ink });
+        D.text(z.g, ms + ' ms', 330, 160 + i * 22, { s: 12, mono: true, c: c.ink2 });
+        MLZ.rr(z.g, 400, 150 + i * 22, 14, 14, 3, { fill: CYP.tint(z, cols[i], 0.6) });
+        x += ww;
+      });
+      const bx = x0 + f.B * sc;
+      D.line(z.g, bx, 66, bx, 136, c.red || '#dc2626', 2.2, [5, 4]);
+      D.text(z.g, `budget ${f.B.toFixed(1)} ms`, Math.min(bx, z.W - 70), 60, { a: 'center', s: 11.5, b: true, c: c.red || '#dc2626' });
+      if (f.end) MLZ.box(z, 16, 288, z.W - 32, 36, f.ok ? `Fits: ${f.acc.toFixed(1)} of ${f.B.toFixed(1)} ms` : `Misses: ${f.acc.toFixed(1)} ms, about ${(1000 / f.acc).toFixed(0)} fps`, { fill: CYP.tint(z, f.ok ? 'green' : 'red', 0.25), s: 14, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Deploying on devices 1.2  A local chat reply: prefill, then token by token decode, and the KV cache
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const DEV = { phone: ['Flagship phone', 60, 10], laptop: ['Laptop', 120, 30], mac: ['Mac with fast unified memory', 400, 30] };
+  trace('eallmrun', {
+    title: 'A local chat reply: read the prompt, then write token by token',
+    sub: 'Choose a model size, bits per weight, prompt length and device. The trace estimates prefill from compute, decode from memory bandwidth, and shows the KV cache growing. These are upper limit estimates, real engines are slower.',
+    W: 660, H: 340,
+    params: [
+      { k: 'b', label: 'Parameters (billions)', type: 'select', v: '4', num: true, opts: [['1', '1'], ['4', '4'], ['8', '8']] },
+      { k: 'bpw', label: 'Bits per weight', type: 'select', v: '4.89', num: true, opts: [['16', '16 (F16)'], ['8.5', '8.5 (Q8_0)'], ['4.89', '4.89 (Q4_K_M)']] },
+      { k: 'pt', label: 'Prompt tokens', type: 'range', v: 500, min: 50, max: 4000, step: 50 },
+      { k: 'd', label: 'Device', type: 'select', v: 'laptop', opts: Object.entries(DEV).map(([k, v]) => [k, `${v[0]} (${v[1]} GB/s, ${v[2]} TOPS)`]) }
+    ],
+    tips: [
+      { t: 'A 4B model at Q4_K_M on a laptop.', play: true },
+      { t: 'The same model in F16: twice slower or worse.', set: { bpw: '16' }, play: true },
+      { t: 'An 8B model on a Mac.', set: { b: '8', d: 'mac' }, play: true }
+    ],
+    frames(p) {
+      const D0 = DEV[p.d], wgb = p.b * p.bpw / 8, tps = D0[1] / wgb, pre = 2 * p.b * 1e9 * p.pt / (D0[2] * 1e12);
+      const layers = p.b <= 1 ? 16 : p.b <= 4 ? 34 : 32, kvTok = 2 * layers * 8 * 128 * 2, out = 200;
+      const f = (k, say, o = {}) => ({ k, wgb, tps, pre, kv0: kvTok * p.pt / 1e9, kv1: kvTok * (p.pt + out) / 1e9, say, ...o });
+      return [
+        f(0, `${p.b}B parameters at ${p.bpw} bits: weights ${wgb.toFixed(2)} GB.`),
+        f(1, `Prefill: ${p.pt} prompt tokens need about 2 x ${p.b}e9 x ${p.pt} operations. At ${D0[2]} TOPS that is at least ${pre.toFixed(2)} s before the first word.`),
+        f(2, `The KV cache now holds ${p.pt} tokens: about ${(kvTok * p.pt / 1e9).toFixed(2)} GB.`),
+        f(3, `Decode: each new token reads all ${wgb.toFixed(2)} GB. ${D0[1]} / ${wgb.toFixed(2)} = at most ${tps.toFixed(1)} tokens per second.`),
+        f(4, `A 200 token answer takes at least ${(out / tps).toFixed(1)} s and grows the cache to ${(kvTok * (p.pt + out) / 1e9).toFixed(2)} GB.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.box(z, 16, 8, z.W - 32, 30, `${z.p.b}B at ${z.p.bpw} bits on a ${DEV[z.p.d][0]}`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      EAZ.meter(z, 16, 70, z.W - 32, 'Weights read for every token', f.wgb, 17, { txt: f.wgb.toFixed(2) + ' GB', col: CYP.tint(z, 'blue', 0.6) });
+      if (f.k >= 1) EAZ.meter(z, 16, 120, z.W - 32, 'Prefill time (compute bound)', f.pre, Math.max(1, f.pre * 1.2), { txt: f.pre.toFixed(2) + ' s', col: CYP.tint(z, 'purple', 0.6) });
+      if (f.k >= 2) EAZ.meter(z, 16, 170, z.W - 32, 'KV cache', f.k >= 4 ? f.kv1 : f.kv0, Math.max(0.5, f.kv1 * 1.2), { txt: (f.k >= 4 ? f.kv1 : f.kv0).toFixed(2) + ' GB', col: CYP.tint(z, 'orange', 0.6) });
+      if (f.k >= 3) {
+        D.text(z.g, 'Decode: one token at a time', 16, 215, { s: 12, b: true, c: c.ink });
+        const n = Math.min(24, Math.max(1, Math.round(f.tps / 2)));
+        for (let i = 0; i < n; i++) MLZ.rr(z.g, 16 + i * 26, 224, 22, 22, 4, { fill: CYP.tint(z, 'green', 0.4 + 0.5 * (i / n)) });
+        D.text(z.g, `${f.tps.toFixed(1)} tokens/s (one square = 2 tokens in one second)`, 16, 266, { s: 11.5, c: c.ink2 });
+      }
+      if (f.k >= 4) MLZ.box(z, 16, 284, z.W - 32, 36, `200 tokens in about ${(200 / f.tps).toFixed(1)} s after ${f.pre.toFixed(2)} s of prefill`, { fill: CYP.tint(z, 'orange', 0.22), s: 13.5, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Deploying on devices 2.1  A microcontroller memory map: flash for code and weights, RAM for the arena
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const BOARD = { nano: ['Arduino Nano 33 BLE Sense', 1024, 256], esp: ['ESP32-S3 (no PSRAM)', 8192, 512], small: ['A small Cortex-M0+ board', 256, 32] };
+  trace('eatiny', {
+    title: 'Does the model fit on the microcontroller?',
+    sub: 'Choose a board, the model size and its peak activation memory. The trace fills flash with firmware and weights, and RAM with the stack, buffers and tensor arena, then says whether it fits.',
+    W: 660, H: 340,
+    params: [
+      { k: 'b', label: 'Board', type: 'select', v: 'nano', opts: Object.entries(BOARD).map(([k, v]) => [k, `${v[0]} (${v[1]} KB flash, ${v[2]} KB RAM)`]) },
+      { k: 'w', label: 'Model weights (KB, int8)', type: 'range', v: 60, min: 10, max: 900, step: 10 },
+      { k: 'act', label: 'Peak activations (KB)', type: 'range', v: 16, min: 2, max: 400, step: 2 },
+      { k: 'fmt', label: 'Number format', type: 'select', v: 'int8', opts: [['int8', 'int8'], ['f32', 'float32 (4 times bigger)']] }
+    ],
+    tips: [
+      { t: 'A keyword spotting model on the Nano.', play: true },
+      { t: 'The same model in float32.', set: { fmt: 'f32' }, play: true },
+      { t: 'A small vision model on a tiny board.', set: { b: 'small', w: 250, act: 96 }, play: true }
+    ],
+    frames(p) {
+      const B = BOARD[p.b], m = p.fmt === 'f32' ? 4 : 1, fw = 120, wt = p.w * m, stack = 8, buf = 12, arena = Math.ceil(p.act * m * 1.2);
+      const flash = fw + wt, ram = stack + buf + arena;
+      const f = (k, say, o = {}) => ({ k, B, fw, wt, stack, buf, arena, flash, ram, say, ...o });
+      return [
+        f(0, `${B[0]}: ${B[1]} KB of flash and ${B[2]} KB of RAM.`),
+        f(1, `Flash: firmware and runtime about ${fw} KB, plus weights ${wt} KB = ${flash} KB of ${B[1]} KB.`),
+        f(2, `RAM: stack ${stack} KB and audio or image buffers ${buf} KB.`),
+        f(3, `Tensor arena: peak activations ${p.act * m} KB plus 20 percent for scratch = ${arena} KB. RAM total ${ram} KB of ${B[2]} KB.`),
+        f(4, flash <= B[1] && ram <= B[2] ? 'It fits. Measure AllocateTensors on the board and trim the arena.' : `It does not fit: ${flash > B[1] ? 'flash' : ''}${flash > B[1] && ram > B[2] ? ' and ' : ''}${ram > B[2] ? 'RAM' : ''} overflow. Use int8, a smaller model, or a bigger board.`, { end: true, ok: flash <= B[1] && ram <= B[2] })
+      ];
+    },
+    paint(z, f) {
+      const B = f.B;
+      MLZ.box(z, 16, 8, z.W - 32, 30, B[0], { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      if (f.k >= 1) {
+        EAZ.meter(z, 16, 76, z.W - 32, 'Flash: firmware', f.fw, Math.max(B[1], f.flash) * 1.05, { txt: f.fw + ' KB', limit: B[1], col: CYP.tint(z, 'purple', 0.6) });
+        EAZ.meter(z, 16, 124, z.W - 32, 'Flash: firmware + weights (red line: flash size)', f.flash, Math.max(B[1], f.flash) * 1.05, { txt: `${f.flash} of ${B[1]} KB`, limit: B[1], bad: f.flash > B[1] });
+      }
+      if (f.k >= 2) EAZ.meter(z, 16, 180, z.W - 32, 'RAM: stack + buffers', f.stack + f.buf, Math.max(B[2], f.ram) * 1.05, { txt: (f.stack + f.buf) + ' KB', limit: B[2], col: CYP.tint(z, 'purple', 0.6) });
+      if (f.k >= 3) EAZ.meter(z, 16, 228, z.W - 32, 'RAM: + tensor arena (red line: RAM size)', f.ram, Math.max(B[2], f.ram) * 1.05, { txt: `${f.ram} of ${B[2]} KB`, limit: B[2], bad: f.ram > B[2] });
+      if (f.k >= 4) MLZ.box(z, 16, 276, z.W - 32, 40, f.ok ? 'Fits on this board' : 'Does not fit', { fill: CYP.tint(z, f.ok ? 'green' : 'red', 0.25), s: 14, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Deploying on devices 2.2  Non maximum suppression on a handful of boxes, step by step
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const BOX = [[60, 60, 180, 200, 0.92], [75, 70, 195, 215, 0.85], [68, 72, 172, 206, 0.6], [300, 90, 420, 230, 0.8], [315, 100, 440, 245, 0.75], [470, 150, 560, 250, 0.35]];
+  const iou = (a, b) => { const w = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), h = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), i = w * h; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
+  trace('eanms', {
+    title: 'Non maximum suppression: one box per object',
+    sub: 'A detector gave six boxes for two cats and a faint shape. Choose the score threshold and the IoU threshold. Each step keeps the best remaining box and removes boxes that overlap it too much.',
+    W: 660, H: 340,
+    params: [
+      { k: 'iou', label: 'IoU threshold', type: 'range', v: 0.5, min: 0.1, max: 0.95, step: 0.05 },
+      { k: 'sc', label: 'Score threshold', type: 'range', v: 0.3, min: 0.1, max: 0.9, step: 0.05 }
+    ],
+    tips: [
+      { t: 'The usual IoU of 0.5.', play: true },
+      { t: 'IoU 0.9: duplicates survive.', set: { iou: 0.9 }, play: true },
+      { t: 'Score 0.5: the faint shape goes first.', set: { sc: 0.5 }, play: true }
+    ],
+    frames(p) {
+      const st = BOX.map(b => (b[4] < p.sc ? 'low' : 'open'));
+      const fr = [{ st: st.slice(), say: `${BOX.length} boxes. ${st.filter(s => s === 'low').length} are below the score threshold ${p.sc} and are dropped first.` }];
+      while (st.includes('open')) {
+        let best = -1;
+        st.forEach((s, i) => { if (s === 'open' && (best < 0 || BOX[i][4] > BOX[best][4])) best = i; });
+        st[best] = 'keep';
+        const gone = [];
+        st.forEach((s, i) => { if (s === 'open' && iou(BOX[best], BOX[i]) >= p.iou) { st[i] = 'gone'; gone.push(`${i + 1} (IoU ${iou(BOX[best], BOX[i]).toFixed(2)})`); } });
+        fr.push({ st: st.slice(), cur: best, say: `Keep box ${best + 1} (score ${BOX[best][4]}). ${gone.length ? 'Remove ' + gone.join(', ') + '.' : 'No other box overlaps it enough.'}` });
+      }
+      const last = fr[fr.length - 1];
+      last.end = true;
+      last.say += ` Result: ${st.filter(s => s === 'keep').length} boxes kept.`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.rr(z.g, 16, 16, 628, 262, 8, { fill: c.surf, stroke: c.line, w: 1 });
+      BOX.forEach((b, i) => {
+        const s = f.st[i], col = s === 'keep' ? 'green' : s === 'gone' ? 'red' : s === 'low' ? 'grey' : 'blue';
+        MLZ.rr(z.g, b[0], b[1], b[2] - b[0], b[3] - b[1], 4, { fill: 'transparent', stroke: col === 'grey' ? c.line : CYP.tint(z, col, 1), w: i === f.cur ? 3.4 : 2, dash: s === 'gone' || s === 'low' ? [5, 4] : undefined });
+        const ty = i === 2 ? b[3] - 24 : i === 1 || i === 4 ? b[3] + 14 : b[1] - 6, tx = i === 2 ? b[0] + 6 : i === 1 || i === 4 ? b[2] : b[0];
+        D.text(z.g, `${i + 1}: ${b[4]}`, tx, ty, { a: i === 1 || i === 4 ? 'right' : 'left', s: 11.5, b: true, c: c.ink });
+      });
+      const keep = f.st.filter(s => s === 'keep').length, gone = f.st.filter(s => s === 'gone').length, low = f.st.filter(s => s === 'low').length;
+      MLZ.box(z, 16, 290, z.W - 32, 32, `kept ${keep}, removed by overlap ${gone}, below score ${low}`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Deploying on devices 3.1  CPU, GPU or NPU: time and energy for one model
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const U = { cpu: ['CPU', 2, 15], gpu: ['GPU', 20, 25], npu: ['NPU', 45, 4] };
+  trace('eapc', {
+    title: 'CPU, GPU or NPU: which runs this model best?',
+    sub: 'Type the work of one run and how much of the NPU’s peak the model reaches, and choose whether some operators fall back to the CPU. Example peaks and powers: CPU 2 TOPS at 15 W (50 percent use), GPU 20 TOPS at 25 W (30 percent), NPU 45 TOPS at 4 W.',
+    W: 660, H: 340,
+    params: [
+      { k: 'g', label: 'Billions of operations per run', type: 'range', v: 8, min: 1, max: 60, step: 1 },
+      { k: 'use', label: 'Share of NPU peak reached', type: 'range', v: 0.25, min: 0.05, max: 0.8, step: 0.05 },
+      { k: 'fb', label: 'Operators the NPU lacks', type: 'select', v: 'none', opts: [['none', 'None'], ['some', '10 percent of the work falls back to the CPU, with 2 copies of 1 ms']] }
+    ],
+    tips: [
+      { t: 'A model that fits the NPU well.', play: true },
+      { t: 'The same model with CPU fallback.', set: { fb: 'some' }, play: true },
+      { t: 'A big model with poor NPU use.', set: { g: 40, use: 0.1 }, play: true }
+    ],
+    frames(p) {
+      const t = (g, tops, use) => g * 1e9 / (tops * 1e12 * use) * 1000;
+      const cpu = t(p.g, 2, 0.5), gpu = t(p.g, 20, 0.3);
+      let npu = t(p.g, 45, p.use), extra = 0;
+      if (p.fb === 'some') { extra = t(p.g * 0.1, 2, 0.5) + 2; npu = t(p.g * 0.9, 45, p.use) + extra; }
+      const E = { cpu: cpu * 15, gpu: gpu * 25, npu: p.fb === 'some' ? (npu - extra) * 4 + (extra - 2) * 15 + 2 * 4 : npu * 4 };
+      const T = { cpu, gpu, npu };
+      const fast = Object.keys(T).reduce((a, b) => (T[a] < T[b] ? a : b)), green = Object.keys(E).reduce((a, b) => (E[a] < E[b] ? a : b));
+      const f = (k, say, o = {}) => ({ k, T, E, fast, green, say, ...o });
+      return [
+        f(1, `CPU: ${p.g} billion operations at 2 TOPS x 50% = ${cpu.toFixed(2)} ms, ${E.cpu.toFixed(1)} mJ at 15 W.`),
+        f(2, `GPU: at 20 TOPS x 30% = ${gpu.toFixed(2)} ms, ${E.gpu.toFixed(1)} mJ at 25 W.`),
+        f(3, `NPU: at 45 TOPS x ${Math.round(p.use * 100)}% = ${npu.toFixed(2)} ms${p.fb === 'some' ? ' including CPU fallback and copies' : ''}, ${E.npu.toFixed(1)} mJ.`),
+        f(4, `Fastest: ${U[fast][0]}. Least energy: ${U[green][0]}. Measure on the real machine before you decide.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const keys = ['cpu', 'gpu', 'npu'], mt = Math.max(...keys.map(k => f.T[k])) * 1.1, me = Math.max(...keys.map(k => f.E[k])) * 1.1;
+      keys.forEach((k, i) => {
+        if (f.k < i + 1) return;
+        EAZ.meter(z, 16, 40 + i * 50, 300, `${U[k][0]} time`, f.T[k], mt, { txt: f.T[k].toFixed(2) + ' ms', col: CYP.tint(z, 'blue', 0.6) });
+        EAZ.meter(z, 344, 40 + i * 50, 300, `${U[k][0]} energy`, f.E[k], me, { txt: f.E[k].toFixed(1) + ' mJ', col: CYP.tint(z, 'green', 0.65) });
+      });
+      if (f.k >= 4) {
+        EAZ.panel(z, 16, 200, 300, 110, 'Fastest', `${U[f.fast][0]}: ${f.T[f.fast].toFixed(2)} ms per run.`, 'blue');
+        EAZ.panel(z, 344, 200, 300, 110, 'Least energy', `${U[f.green][0]}: ${f.E[f.green].toFixed(1)} mJ per run.`, 'green');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Deploying on devices 3.2  Ten minutes of steady use: warm up, throttling and the latency tail
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  trace('eabench', {
+    title: 'Ten minutes on a phone: warm up, heat and the slow tail',
+    sub: 'A model runs steadily for ten minutes. Choose the cooling and how often background work interrupts. Each step adds one minute and the trace keeps the median, the p99 and the temperature. The phone is simulated.',
+    W: 660, H: 340,
+    params: [
+      { k: 'cool', label: 'Device', type: 'select', v: 'phone', opts: [['phone', 'Phone, no fan'], ['case', 'Phone in a thick case'], ['fan', 'Board with a fan']] },
+      { k: 'hic', label: 'Interruptions (percent of runs)', type: 'range', v: 2, min: 0, max: 10, step: 1 },
+      { k: 'seed', label: 'Random seed', type: 'range', v: 1, min: 1, max: 20, step: 1 }
+    ],
+    tips: [
+      { t: 'A phone with no fan.', play: true },
+      { t: 'In a thick case: hotter, sooner.', set: { cool: 'case' }, play: true },
+      { t: 'A board with a fan and no interruptions.', set: { cool: 'fan', hic: 0 }, play: true }
+    ],
+    frames(p) {
+      const r = rng(p.seed), heat = { phone: 3, case: 4.5, fan: 0.8 }[p.cool];
+      let temp = 30, base = 9;
+      const hist = [], fr = [];
+      for (let m = 0; m <= 10; m++) {
+        if (temp > 42) base *= 1.1;
+        const runs = Array.from({ length: 1000 }, () => base + (r() - 0.5) * 0.8 + (r() * 100 < p.hic ? 5 + r() * 10 : 0)).sort((a, b) => a - b);
+        const med = runs[500], p99 = runs[990];
+        hist.push({ m, temp, med, p99 });
+        fr.push({ hist: hist.slice(), say: m === 0 ? `Minute 0 after warm up: median ${med.toFixed(1)} ms, p99 ${p99.toFixed(1)} ms, ${temp.toFixed(0)} C.` : `Minute ${m}: ${temp.toFixed(1)} C, median ${med.toFixed(1)} ms, p99 ${p99.toFixed(1)} ms${temp > 42 ? ', the chip is throttling' : ''}.` });
+        temp = Math.min(48, temp + heat * (temp < 44 ? 1 : 0.1));
+      }
+      const L = hist[hist.length - 1], F = hist[0];
+      fr[fr.length - 1].end = true;
+      fr[fr.length - 1].say += ` After 10 minutes the median is ${(L.med / F.med).toFixed(2)} times the first minute. Report this sustained number, not the first one.`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = MLZ.plot(z, [16, 10, 440, 300], [0, 10], [0, 35], { xl: 'minutes', yl: 'ms per run' });
+      const line = (k, col, w) => f.hist.forEach((h, i) => { if (i) D.line(z.g, P.X(f.hist[i - 1].m), P.Y(Math.min(35, f.hist[i - 1][k])), P.X(h.m), P.Y(Math.min(35, h[k])), col, w); D.circle(z.g, P.X(h.m), P.Y(Math.min(35, h[k])), 3, { fill: col }); });
+      D.line(z.g, P.X(0), P.Y(16.7), P.X(10), P.Y(16.7), c.red || '#dc2626', 1.4, [5, 4]);
+      line('med', CYP.tint(z, 'blue', 0.95), 2.2);
+      line('p99', CYP.tint(z, 'orange', 0.95), 2.2);
+      const h = f.hist[f.hist.length - 1];
+      [['Minute', String(h.m)], ['Temperature', h.temp.toFixed(1) + ' C'], ['Median (blue)', h.med.toFixed(1) + ' ms'], ['p99 (orange)', h.p99.toFixed(1) + ' ms'], ['Red line', '16.7 ms (60 fps)']].forEach(([k, v], i) => {
+        D.text(z.g, k, 474, 40 + i * 52, { s: 12, b: true, c: c.ink2 });
+        D.text(z.g, v, 474, 58 + i * 52, { s: 13, mono: true, c: c.ink });
+      });
+    }
+  });
+})();

@@ -157,7 +157,7 @@ K.lesson('measure', 'Measuring speed honestly', f'''
     'Time a few hundred runs one by one.',
     'Report the median and the 90th or 99th percentile, and the device and settings.',
     'Repeat after the device cools down to check the numbers hold.'])}
-{see('edge-ai', 'ea-bench', 'Benchmarking on real devices', 'Deploying on devices 3.3 measures latency, memory and energy on phones and boards.')}
+{see('edge-ai', 'ea-bench', 'Benchmarking on real devices', 'Deploying on devices 3.2 measures latency, memory and energy on phones and boards.')}
 ''', kw=['latency', 'warm up', 'median', 'percentile', 'p99', 'profiling', 'enable_profiling', 'thermal throttling'])
 
 K.lesson('mobile', 'ORT on phones: the ORT format and small builds', f'''

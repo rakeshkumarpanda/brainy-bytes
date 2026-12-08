@@ -190,7 +190,7 @@ K.calc('e', 'Python and NumPy 0.3 GB, ONNX tools 0.2 GB, PyTorch 1.5 GB. Total G
 K.calc('e', 'x = [1, 2, 3] and the first column of W is [0.5, 1.5, -0.5]. What is x times that column?', '2', 'Dot product.', ['1 &times; 0.5 = 0.5.', '2 &times; 1.5 = 3 and 3 &times; -0.5 = -1.5.', eq('0.5 + 3 - 1.5 = 2')], check=2)
 K.calc('m', 'Add the bias 0.1 to that result. What is the first output y?', '2.1', 'Plus bias.', ['The dot product was 2.', 'The bias is 0.1.', eq('2 + 0.1 = 2.1')], check=2.1)
 K.calc('m', 'A 3 by 2 weight matrix and a bias of 2 in float32. How many bytes of weights?', '32', '8 numbers of 4 bytes.', ['3 &times; 2 = 6 weights.', 'Plus 2 biases = 8 numbers.', eq('8 &times; 4 = 32 bytes')], check=32)
-K.calc('h', 'Two outputs differ by 0.00003. Is that within a tolerance of 1e-4? Answer 1 for yes, 0 for no.', '1', 'Compare.', ['0.00003 = 3 &times; 10<sup>-5</sup>.', '1e-4 = 10 &times; 10<sup>-5</sup>.', eq('3e-5 &lt; 1e-4, so yes: 1')], check=1)
+K.calc('h', 'Two outputs differ by 0.00003. Is that within a tolerance of 1e-4? Answer 1 for yes, 0 for no.', '1', 'Compare.', ['0.00003 = 3 &times; 10<sup>-5</sup>.', '1e-4 = 10 &times; 10<sup>-5</sup>.', eq('3e-5 is below 1e-4, so yes: 1')], check=1)
 K.calc('h', 'A layer has 4 inputs and 8 outputs with a bias. How many parameters?', '40', 'Weights plus biases.', ['4 &times; 8 = 32 weights.', '8 biases.', eq('32 + 8 = 40')], check=40)
 
 K.assign('close', 'e', 'Do two outputs match?',

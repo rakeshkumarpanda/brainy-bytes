@@ -67,7 +67,7 @@ K.lesson('idea', 'Low rank: a big matrix from two thin ones', f'''
 {wwh('Low rank factorisation replaces a weight matrix W of size m by n with the product of two thin matrices A (m by r) and B (r by n), with r much smaller than m and n.',
      'It cuts both parameters and multiply adds, works on any hardware as two ordinary dense layers, and needs no special kernels.',
      'Use the singular value decomposition to find the best rank r approximation, replace the layer by two layers, then fine tune.')}
-{fx('Parameters of a rank r factorisation', 'r (m + n) instead of m &middot; n', 'Saves memory and work when r &lt; mn / (m + n).', key=True)}
+{fx('Parameters of a rank r factorisation', 'r (m + n) instead of m &middot; n', 'Saves memory and work when r is below mn / (m + n).', key=True)}
 {fx('Best rank r approximation (Eckart and Young, 1936)', 'W &asymp; U<sub>r</sub> &Sigma;<sub>r</sub> V<sub>r</sub><sup>T</sup>', 'Keep the r largest singular values and their vectors.')}
 ''', kw=['low rank', 'factorisation', 'matrix rank', 'SVD', 'singular values', 'Eckart Young'])
 
@@ -137,7 +137,7 @@ K.quiz('m', 'A 1000 by 1000 matrix at rank 100 needs how many numbers?', ['1,000
 K.quiz('m', 'Energy kept at rank r is', ['The battery', 'The share of the sum of squared singular values kept', 'The file size', 'The latency'], 1, 'Squared strengths.', 'Pick r for 90 to 99 percent.')
 K.quiz('m', 'A 4 bit palette has how many shared values?', ['4', '16', '256', '2'], 1, '2 to the 4.', 'Each weight stores a 4 bit index.')
 K.quiz('m', 'Why can a palette beat uniform int4 on accuracy?', ['It uses more bits', 'Its values can crowd where most weights are', 'It is newer', 'It skips layers'], 1, 'Non uniform levels.', 'k-means places them.')
-K.quiz('h', 'For a square n by n matrix, low rank saves parameters only when', ['r &gt; n', 'r &lt; n/2', 'r = n', 'always'], 1, '2nr &lt; n&sup2;.', 'Real speed needs smaller r.')
+K.quiz('h', 'For a square n by n matrix, low rank saves parameters only when', ['r above n', 'r below n/2', 'r = n', 'always'], 1, '2nr must be below n squared.', 'Real speed needs smaller r.')
 K.quiz('h', 'Why are LoRA adapters attractive on phones?', ['They make the base model bigger', 'One shared base model plus small swappable adapters per feature', 'They remove the need for a model', 'They train on the phone only'], 1, 'Small and swappable.', 'A few MB each.')
 K.quiz('h', 'A depthwise separable convolution is related to low rank because', ['It is random', 'It splits a full convolution into cheaper factors', 'It uses SVD at run time', 'It has no weights'], 1, 'Factorised by design.', 'Spatial and channel parts.')
 K.quiz('x', 'Interview: a speech model’s large dense layers dominate latency on a CPU. Which tool, and how?', ['Bigger CPU', 'SVD each large layer, pick the smallest rank with about 95 percent energy, replace by two layers, fine tune, then quantise, measuring latency and word error rate after each step', 'Palettise to 1 bit', 'Remove the layers'], 1, 'Low rank plus fine tuning.', 'It speeds up any hardware.')
