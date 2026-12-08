@@ -66,7 +66,6 @@ const EAZ = (() => {
     return ortP;
   }
   const base = () => new URL('./models/', location.href).href;
-  const median = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
   const kb = b => (b / 1024).toFixed(1) + ' KB';
 
   function mountDigits(el, mode) {
@@ -117,11 +116,13 @@ const EAZ = (() => {
       for (const nm of names) {
         const s = sess[nm], feeds = { pixels: new window.ort.Tensor('float32', p, [1, 64]) };
         await s.run(feeds);   // a warm up run, never timed
-        const ts = [];
+        /* browsers round performance.now() to about 0.1 ms, so time the whole loop and divide */
         let probs;
-        for (let i = 0; i < reps; i++) { const t0 = performance.now(); probs = (await s.run(feeds)).probs.data; ts.push(performance.now() - t0); }
+        const t0 = performance.now();
+        for (let i = 0; i < reps; i++) probs = (await s.run(feeds)).probs.data;
+        const avg = (performance.now() - t0) / reps;
         const best = probs.indexOf(Math.max(...probs));
-        txt += `${nm.toUpperCase()} model (${kb(info[nm + '_bytes'])}): says ${best} with ${(probs[best] * 100).toFixed(1)}% confidence. Median time ${median(ts).toFixed(3)} ms over ${reps} runs. Test accuracy ${(info[nm + '_acc'] * 100).toFixed(1)}% on ${info.test_n} images.\n`;
+        txt += `${nm.toUpperCase()} model (${kb(info[nm + '_bytes'])}): says ${best} with ${(probs[best] * 100).toFixed(1)}% confidence. Average time ${avg.toFixed(3)} ms over ${reps} runs. Test accuracy ${(info[nm + '_acc'] * 100).toFixed(1)}% on ${info.test_n} images.\n`;
         if (!shown) shown = probs;
       }
       bars.innerHTML = Array.from(shown).map((v, i) => `<span>${i}</span><i style="width:${Math.max(1, v * 100)}%"></i><span>${(v * 100).toFixed(1)}%</span>`).join('');
@@ -954,6 +955,288 @@ const EAZ = (() => {
       }
       if (f.k >= 3) EAZ.meter(z, 16, 254, z.W - 32, 'Energy kept', f.E, 1, { txt: (f.E * 100).toFixed(1) + '%' });
       if (f.k >= 5) EAZ.meter(z, 16, 306, z.W - 32, `Parameters at rank ${z.p.r} (red line: the full matrix)`, f.pr, Math.max(f.pr, f.pd) * 1.1, { txt: `${f.pr} of ${f.pd}`, limit: f.pd, bad: f.pr >= f.pd });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ONNX and runtimes 1.1  Graph optimisation passes: fold constants, drop no-ops, fuse patterns
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const G = {
+    cnn: ['Conv', 'BatchNorm', 'Relu', 'Dropout', 'Conv', 'BatchNorm', 'Relu', 'GlobalAvgPool', 'Flatten', 'Transpose (weight)', 'Gemm'],
+    tf: ['ReduceMean', 'Sub', 'Pow', 'ReduceMean', 'Add', 'Sqrt', 'Div', 'Mul', 'Add', 'MatMul', 'Add', 'Div', 'Erf', 'Add', 'Mul', 'Mul', 'Identity']
+  };
+  const PASS = {
+    cnn: [['basic', 'Constant folding', 'single', ['Transpose (weight)'], null, 'The Transpose only touches a weight, so it is computed once now and stored.'],
+           ['basic', 'Remove no-ops', 'single', ['Dropout', 'Identity'], null, 'Dropout does nothing at inference time, so it is removed.'],
+           ['basic', 'Fuse Conv + BatchNorm', 'seq', ['Conv', 'BatchNorm'], 'Conv', 'BatchNorm is folded into the Conv weights and bias.'],
+           ['extended', 'Fuse Conv + Relu', 'seq', ['Conv', 'Relu'], 'Conv+Relu', 'The Relu is applied inside the Conv kernel, saving one trip through memory.']],
+    tf: [['basic', 'Remove no-ops', 'single', ['Identity'], null, 'Identity copies its input, so it is removed.'],
+         ['basic', 'Fuse MatMul + Add', 'seq', ['MatMul', 'Add'], 'Gemm', 'A matrix multiply followed by adding a bias becomes one Gemm.'],
+         ['extended', 'Fuse layer norm', 'seq', ['ReduceMean', 'Sub', 'Pow', 'ReduceMean', 'Add', 'Sqrt', 'Div', 'Mul', 'Add'], 'LayerNorm', 'Nine small nodes that compute layer normalisation become one LayerNormalization kernel.'],
+         ['extended', 'Fuse GELU', 'seq', ['Div', 'Erf', 'Add', 'Mul', 'Mul'], 'Gelu', 'Five nodes of the GELU formula become one Gelu kernel.']]
+  };
+  function find(list, kind, pat) {
+    const hit = [];
+    if (kind === 'single') list.forEach((n, i) => { if (pat.includes(n)) hit.push([i]); });
+    else for (let i = 0; i + pat.length <= list.length; i++) if (pat.every((p, k) => list[i + k] === p) && !hit.some(h => h.includes(i))) { hit.push(pat.map((_, k) => i + k)); i += pat.length - 1; }
+    return hit;
+  }
+  trace('eagraph', {
+    title: 'Watch a runtime shrink a graph before it runs',
+    sub: 'Choose a small network and an optimisation level. Each pass first marks the nodes it will change, then rewrites them. Fewer nodes means fewer trips through memory.',
+    W: 660, H: 340,
+    params: [
+      { k: 'm', label: 'Network', type: 'select', v: 'cnn', opts: [['cnn', 'A small CNN block'], ['tf', 'A transformer layer norm, linear and GELU']] },
+      { k: 'lv', label: 'Optimisation level', type: 'select', v: 'extended', opts: [['basic', 'Basic'], ['extended', 'Extended (includes basic)']] }
+    ],
+    tips: [
+      { t: 'The CNN at the extended level.', play: true },
+      { t: 'The transformer at the basic level.', set: { m: 'tf', lv: 'basic' }, play: true },
+      { t: 'The transformer at the extended level.', set: { m: 'tf', lv: 'extended' }, play: true }
+    ],
+    frames(p) {
+      let list = G[p.m].slice();
+      const n0 = list.length, fr = [{ list: list.slice(), mark: [], say: `The exported graph has ${n0} nodes.`, pass: 'As exported' }];
+      PASS[p.m].filter(q => p.lv === 'extended' || q[0] === 'basic').forEach(([lv, name, kind, pat, to, why]) => {
+        const hits = find(list, kind, pat);
+        if (!hits.length) return;
+        fr.push({ list: list.slice(), mark: hits.flat(), say: `${name} (${lv}): ${hits.length} match${hits.length > 1 ? 'es' : ''}. ${why}`, pass: name });
+        const drop = new Set(hits.flat());
+        const out = [];
+        list.forEach((n, i) => { const h = hits.find(x => x[0] === i); if (h && to) out.push(to); else if (!drop.has(i)) out.push(n); });
+        list = out;
+        fr.push({ list: list.slice(), mark: [], fresh: to, say: `After ${name.toLowerCase()}: ${list.length} nodes.`, pass: name });
+      });
+      const last = fr[fr.length - 1];
+      last.end = true;
+      last.say += ` From ${n0} to ${list.length} nodes, and the answers stay the same.`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cols = 5, w = 120, h = 34, gx = 6, gy = 12;
+      MLZ.box(z, 16, 8, z.W - 32, 30, `${f.pass}: ${f.list.length} nodes`, { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      f.list.forEach((n, i) => {
+        const r = Math.floor(i / cols), cc = i % cols, x = 16 + cc * (w + gx), y = 54 + r * (h + gy);
+        const mk = f.mark.includes(i), nw = f.fresh && n === f.fresh;
+        MLZ.rr(z.g, x, y, w, h, 8, { fill: mk ? CYP.tint(z, 'red', 0.3) : nw ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: mk ? (c.red || '#dc2626') : c.line, w: mk ? 2 : 1.1 });
+        D.text(z.g, n, x + w / 2, y + h / 2 + 4, { a: 'center', s: MLZ.fit(z.g, n, w - 10, 12, { b: true }), b: true, c: c.ink });
+        if (cc < cols - 1 && i < f.list.length - 1) D.arrow(z.g, x + w, y + h / 2, x + w + gx, y + h / 2, c.line, 1.2);
+      });
+      const n0 = G[z.p.m].length;
+      EAZ.meter(z, 16, 314, z.W - 32, 'Nodes left (red line: as exported)', f.list.length, n0 * 1.05, { txt: `${f.list.length} of ${n0}`, limit: n0, col: CYP.tint(z, 'green', 0.7) });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ONNX and runtimes 1.2  Execution providers: how a graph is split between an accelerator and the CPU
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const NODES = ['Conv', 'Relu', 'Conv', 'Resize', 'Conv', 'Relu', 'MatMul', 'Softmax', 'TopK', 'NonMaxSuppression'];
+  const EP = {
+    big: ['An NPU provider with many operators', ['Conv', 'Relu', 'Resize', 'MatMul', 'Softmax', 'TopK']],
+    small: ['An older NPU with few operators', ['Conv', 'Relu', 'MatMul']],
+    cpu: ['CPU only', []]
+  };
+  trace('eaep', {
+    title: 'Who runs which node? Partitioning a graph between providers',
+    sub: 'A detection model with 10 nodes. Pick a provider and whether to move the last step out of the model into app code. The trace assigns nodes, finds the pieces and adds up an example cost: 0.5 ms per node on the accelerator, 2 ms on the CPU, 1 ms per copy between them.',
+    W: 660, H: 340,
+    params: [
+      { k: 'ep', label: 'Accelerator provider', type: 'select', v: 'small', opts: Object.entries(EP).map(([k, v]) => [k, v[0]]) },
+      { k: 'cut', label: 'NonMaxSuppression', type: 'select', v: 'in', opts: [['in', 'Inside the model'], ['out', 'Moved to app code after the model']] }
+    ],
+    tips: [
+      { t: 'An older NPU: the graph is cut into many pieces.', play: true },
+      { t: 'A richer NPU provider.', set: { ep: 'big' }, play: true },
+      { t: 'The richer NPU, with the last step moved out.', set: { ep: 'big', cut: 'out' }, play: true }
+    ],
+    frames(p) {
+      const nodes = p.cut === 'out' ? NODES.slice(0, -1) : NODES.slice();
+      const sup = EP[p.ep][1], on = nodes.map(n => sup.includes(n) ? 'acc' : 'cpu');
+      const pieces = []; on.forEach((o, i) => { if (!i || o !== on[i - 1]) pieces.push([o, i, i]); else pieces[pieces.length - 1][2] = i; });
+      const sw = pieces.length - 1, acc = on.filter(o => o === 'acc').length, cpu = on.length - acc;
+      const t = acc * 0.5 + cpu * 2 + sw, tcpu = nodes.length * 2;
+      const f = (k, say, o = {}) => ({ k, nodes, on, pieces, sw, t, tcpu, say, ...o });
+      return [
+        f(0, `${nodes.length} nodes in order. The providers are asked in order: ${p.ep === 'cpu' ? 'only the CPU' : 'the accelerator first, then the CPU'}.`),
+        f(1, p.ep === 'cpu' ? 'Every node goes to the CPU provider.' : `The accelerator takes ${acc} nodes it supports. The CPU catches the other ${cpu}.`),
+        f(2, `That makes ${pieces.length} piece${pieces.length > 1 ? 's' : ''} and ${sw} switch${sw === 1 ? '' : 'es'}, and each switch copies a tensor between memories.`),
+        f(3, `Example cost: ${acc} x 0.5 + ${cpu} x 2 + ${sw} x 1 = ${t.toFixed(1)} ms, against ${tcpu} ms on the CPU alone.${p.cut === 'out' ? ' The app then runs NonMaxSuppression itself on a few boxes.' : ''}`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, n = f.nodes.length, gap = 6, w = (z.W - 32 - gap * (n - 1)) / n, y = 70;
+      MLZ.box(z, 16, 8, z.W - 32, 30, EP[z.p.ep][0], { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      f.nodes.forEach((nm, i) => {
+        const x = 16 + i * (w + gap), who = f.k >= 1 ? f.on[i] : '';
+        MLZ.rr(z.g, x, y, w, 56, 8, { fill: who === 'acc' ? CYP.tint(z, 'green', 0.35) : who === 'cpu' ? CYP.tint(z, 'orange', 0.35) : c.surf, stroke: c.line, w: 1.1 });
+        const lines = nm === 'NonMaxSuppression' ? ['NonMax', 'Suppr.'] : [nm];
+        lines.forEach((ln, k) => D.text(z.g, ln, x + w / 2, y + 26 + k * 14 - (lines.length - 1) * 7, { a: 'center', s: MLZ.fit(z.g, ln, w - 6, 11.5, { b: true }), b: true, c: c.ink }));
+        if (f.k >= 1) D.text(z.g, who === 'acc' ? 'ACC' : 'CPU', x + w / 2, y + 74, { a: 'center', s: 11, b: true, c: c.ink2 });
+      });
+      if (f.k >= 2) f.pieces.forEach(([o, a, b], j) => {
+        const x0 = 16 + a * (w + gap), x1 = 16 + b * (w + gap) + w;
+        MLZ.rr(z.g, x0, y + 86, x1 - x0, 22, 6, { fill: CYP.tint(z, o === 'acc' ? 'green' : 'orange', 0.6) });
+        D.text(z.g, `piece ${j + 1}`, (x0 + x1) / 2, y + 101, { a: 'center', s: MLZ.fit(z.g, `piece ${j + 1}`, x1 - x0 - 4, 11, { b: true }), b: true, c: c.ink });
+        if (j) D.text(z.g, 'copy', x0 - gap / 2, y + 124, { a: 'center', s: 10, c: c.red || '#dc2626' });
+      });
+      if (f.k >= 3) {
+        const mx = Math.max(f.t, f.tcpu) * 1.1;
+        EAZ.meter(z, 16, 248, z.W - 32, 'With this split (example cost)', f.t, mx, { txt: f.t.toFixed(1) + ' ms', col: CYP.tint(z, f.t < f.tcpu ? 'green' : 'red', 0.65) });
+        EAZ.meter(z, 16, 298, z.W - 32, 'CPU alone', f.tcpu, mx, { txt: f.tcpu + ' ms', col: CYP.tint(z, 'orange', 0.6) });
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ONNX and runtimes 2.1  QDQ: from a float graph with Q and DQ marks to a fused integer kernel
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages } = EAZ;
+  trace('eaqdq', {
+    title: 'How a runtime turns QDQ marks into an integer kernel',
+    sub: 'Type an input value and a scale. The trace quantises and dequantises it as the Q and DQ nodes would, then shows what the runtime does with the pattern on a provider that has an int8 Conv and on one that does not.',
+    W: 660, H: 340,
+    params: [
+      { k: 'x', label: 'Input value x', type: 'range', v: 0.7, min: -2, max: 2, step: 0.01 },
+      { k: 's', label: 'Scale s (zero point 0, int8)', type: 'select', v: '0.02', num: true, opts: [['0.02', '0.02'], ['0.05', '0.05'], ['0.1', '0.1']] },
+      { k: 'ep', label: 'Provider', type: 'select', v: 'int8', opts: [['int8', 'Has an int8 Conv kernel'], ['none', 'Has no int8 Conv kernel']] }
+    ],
+    tips: [
+      { t: 'A provider with int8 kernels.', play: true },
+      { t: 'A provider without them.', set: { ep: 'none' }, play: true },
+      { t: 'A value outside the int8 range at scale 0.01 to 0.02.', set: { x: 2 }, play: true }
+    ],
+    frames(p) {
+      const s = +p.s, q = Math.max(-128, Math.min(127, Math.round(p.x / s))), xh = q * s;
+      const f = (k, say, o = {}) => ({ k, q, xh, say, ...o });
+      const fused = p.ep === 'int8';
+      return [
+        f(0, 'The float graph: input, Conv, Relu, output. Everything is float32.'),
+        f(1, 'The quantiser adds QuantizeLinear (Q) and DequantizeLinear (DQ) around the Conv input, its weight and its output.'),
+        f(2, `Q: round(${p.x} / ${s}) = ${q}${Math.abs(p.x / s) > 127.5 ? ', clipped to the int8 range' : ''}. DQ: ${q} x ${s} = ${xh.toFixed(3)}. Without fusion the Conv still sees a float, now on the grid.`),
+        f(3, fused ? 'The provider spots the pattern DQ, Conv, Q and replaces it with one integer Conv. Values stay int8 between the layers.' : 'The provider has no int8 Conv, so it runs DQ, a float Conv and Q one after another.'),
+        f(4, fused ? 'Result: an int8 kernel, about 4 times less memory traffic than float32, and Relu merged into it.' : 'Result: the same float work as before plus the Q and DQ steps, so it can be slower than the plain float model. Check which provider you got.', { end: true, fused })
+      ];
+    },
+    paint(z, f) {
+      const st = f.k >= 3 ? (f.fused ? ['ok', 'ok', 'ok'] : ['warn', 'hit', 'warn']) : [];
+      MLZ.box(z, 16, 8, z.W - 32, 30, z.p.ep === 'int8' ? 'Provider with int8 kernels' : 'Provider without int8 kernels', { fill: CYP.tint(z, 'blue', 0.14), s: 13, b: true });
+      stages(z, ['input', 'Conv', 'Relu', 'output'], 52, f.k === 0 ? ['', 'cur', 'cur', ''] : []);
+      if (f.k >= 1) stages(z, ['Q', 'DQ', 'Conv\n(float)', 'Q', 'DQ'], 132, f.k === 2 ? ['cur', 'cur', '', '', ''] : []);
+      if (f.k >= 3) stages(z, f.fused ? ['int8 in', 'QLinearConv\n+ Relu', 'int8 out'] : ['DQ', 'float Conv', 'Q'], 212, st);
+      if (f.k >= 2) MLZ.box(z, 16, 290, z.W - 32, 34, `x = ${z.p.x} becomes q = ${f.q}, and DQ gives ${f.xh.toFixed(3)}`, { fill: CYP.tint(z, 'orange', 0.2), s: 13.5, b: true, mono: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ONNX and runtimes 2.2  The browser AI stack: download, cache, backend and hardware
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages } = EAZ;
+  const HW = { wasm: ['WebAssembly', 'CPU (SIMD)'], webgpu: ['WebGPU', 'GPU'], webnn: ['WebNN', 'OS AI stack: CPU, GPU or NPU'] };
+  trace('eawebstack', {
+    title: 'What happens when a page runs a model',
+    sub: 'Choose the model size, the connection, the backend and whether the visitor came before. The trace walks from the page down to the hardware and works out the download wait. The runtime itself is counted as about 15 MB.',
+    W: 660, H: 340,
+    params: [
+      { k: 'mb', label: 'Model size (MB)', type: 'select', v: '14', num: true, opts: [['0.01', '0.01 (the digits demo)'], ['14', '14 (small vision model)'], ['120', '120'], ['700', '700 (1B language model, 4 bit)']] },
+      { k: 'mbps', label: 'Connection (Mbit/s)', type: 'range', v: 20, min: 2, max: 500, step: 2 },
+      { k: 'be', label: 'Backend', type: 'select', v: 'wasm', opts: Object.entries(HW).map(([k, v]) => [k, v[0]]) },
+      { k: 'seen', label: 'Visitor', type: 'select', v: 'new', opts: [['new', 'First visit'], ['back', 'Came back (files cached)']] }
+    ],
+    tips: [
+      { t: 'A small vision model, first visit.', play: true },
+      { t: 'A language model on WebGPU, first visit.', set: { mb: '700', be: 'webgpu' }, play: true },
+      { t: 'The same visitor comes back.', set: { mb: '700', be: 'webgpu', seen: 'back' }, play: true }
+    ],
+    frames(p) {
+      const tot = p.mb + 15, dl = p.seen === 'new' ? tot * 8 / p.mbps : 0;
+      const H = HW[p.be];
+      const f = (k, say, o = {}) => ({ k, dl, tot, say, ...o });
+      return [
+        f(0, 'The page asks for the runtime and the model file.'),
+        f(1, p.seen === 'new' ? `Download ${tot.toFixed(2)} MB at ${p.mbps} Mbit/s: ${tot.toFixed(2)} x 8 / ${p.mbps} = ${dl.toFixed(1)} s.` : 'Both files come from the Cache API on the device: no network wait.'),
+        f(2, `The session is created on ${H[0]}. ${p.be === 'webgpu' ? 'Shaders are compiled for this GPU on the first run.' : p.be === 'webnn' ? 'The graph is handed to the operating system, which plans it for its hardware.' : 'The WebAssembly code is compiled once.'}`),
+        f(3, `Each run goes from JavaScript through ONNX Runtime Web to ${H[1]}. Your inputs never leave the device.`),
+        f(4, dl > 10 ? `A ${dl.toFixed(0)} s wait needs a progress bar and a cache, or a smaller, more quantised model.` : 'The wait is short. Cache the files anyway so the next visit starts at once.', { end: true })
+      ];
+    },
+    paint(z, f) {
+      const H = HW[z.p.be];
+      const st = ['', '', '', ''];
+      if (f.k >= 1) st[0] = 'ok';
+      if (f.k >= 2) st[1] = st[2] = 'cur';
+      if (f.k >= 3) st[3] = 'cur';
+      stages(z, ['Web page\n(JavaScript)', 'ONNX Runtime\nWeb', H[0], H[1]], 12, st, { h: 64 });
+      if (f.k >= 1) EAZ.meter(z, 16, 120, z.W - 32, z.p.seen === 'new' ? 'Download wait on the first visit (red line: 10 s)' : 'Download wait (cached)', f.dl, Math.max(12, f.dl * 1.1), { txt: f.dl.toFixed(1) + ' s', limit: 10, bad: f.dl > 10 });
+      if (f.k >= 2) EAZ.panel(z, 16, 160, 300, 120, 'Start up', z.p.be === 'webgpu' ? 'First run compiles shaders. Warm up before timing.' : z.p.be === 'webnn' ? 'WebNN is new. Check support and keep a Wasm fallback.' : 'Works on every device. Threads need cross origin isolation.', 'blue');
+      if (f.k >= 3) EAZ.panel(z, 330, 160, 314, 120, 'Privacy', 'The picture, voice or text stays on this device. Only the model files were downloaded.', 'green');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   ONNX and runtimes 2.3  From framework to hardware: a first guess at the runtime path
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { stages } = EAZ;
+  const PATH = {
+    'android,vision': ['LiteRT (.tflite)', 'GPU or NPU delegate', 'Or ExecuTorch with the QNN backend, or ONNX Runtime with QNN.'],
+    'android,llm': ['LiteRT-LM or llama.cpp', 'GPU or CPU', 'Gemma class models at 4 bits are the usual choice.'],
+    'ios,vision': ['Core ML (.mlpackage)', 'Neural Engine', 'Or ExecuTorch with the Core ML backend.'],
+    'ios,llm': ['Core ML, llama.cpp or MLC LLM', 'GPU and Neural Engine', 'Apple’s own on device model is another option for apps.'],
+    'pc,vision': ['ONNX Runtime / Windows ML', 'NPU, GPU or CPU', 'OpenVINO on Intel machines.'],
+    'pc,llm': ['llama.cpp or ONNX Runtime GenAI', 'GPU or NPU', 'GGUF or ONNX with MatMulNBits weights.'],
+    'jetson,vision': ['TensorRT engine', 'NVIDIA GPU', 'Build the engine on the same Jetson and version.'],
+    'jetson,llm': ['TensorRT-LLM or llama.cpp', 'NVIDIA GPU', 'Watch memory: the GPU shares it with the CPU.'],
+    'browser,vision': ['ONNX Runtime Web', 'WebGPU or Wasm', 'Cache the model file.'],
+    'browser,llm': ['Transformers.js or WebLLM', 'WebGPU', 'Downloads of hundreds of MB: show progress.'],
+    'mcu,vision': ['LiteRT for Microcontrollers', 'Arm Cortex-M or Ethos-U NPU', 'Or ExecuTorch with Arm Ethos-U. int8 only, kilobytes of RAM.'],
+    'mcu,llm': ['Not realistic', 'none', 'Language models need far more memory than a microcontroller has. Use a small classifier instead.']
+  };
+  trace('earuntime', {
+    title: 'From your framework to the chip: pick a runtime path',
+    sub: 'Choose where the model must run, what kind of model it is and which framework trained it. The trace builds the usual path and the format at each step. Treat it as a first guess to check by measuring.',
+    W: 660, H: 340,
+    params: [
+      { k: 't', label: 'Target', type: 'select', v: 'android', opts: [['android', 'Android phone'], ['ios', 'iPhone or iPad'], ['pc', 'Windows or Linux PC'], ['jetson', 'NVIDIA Jetson'], ['browser', 'Web browser'], ['mcu', 'Microcontroller']] },
+      { k: 'm', label: 'Model', type: 'select', v: 'vision', opts: [['vision', 'Vision or audio model'], ['llm', 'Language model']] },
+      { k: 'fw', label: 'Trained in', type: 'select', v: 'pytorch', opts: [['pytorch', 'PyTorch'], ['tf', 'TensorFlow or Keras']] }
+    ],
+    tips: [
+      { t: 'A PyTorch vision model on Android.', play: true },
+      { t: 'A language model on a PC.', set: { t: 'pc', m: 'llm' }, play: true },
+      { t: 'A vision model on a microcontroller.', set: { t: 'mcu' }, play: true }
+    ],
+    frames(p) {
+      const P = PATH[p.t + ',' + p.m], fw = p.fw === 'pytorch' ? 'PyTorch' : 'TensorFlow';
+      const ex = P[0].startsWith('ONNX') || P[0].startsWith('TensorRT') ? 'ONNX file' : P[0].startsWith('ExecuTorch') ? '.pte' : P[0].startsWith('Core ML') ? 'coremltools' : P[0].startsWith('LiteRT') ? (fw === 'PyTorch' ? 'convert to .tflite' : 'TFLite converter') : P[0].includes('llama') ? 'GGUF' : 'export';
+      const f = (k, say, o = {}) => ({ k, P, fw, ex, say, ...o });
+      return [
+        f(0, `Start: a ${p.m === 'llm' ? 'language' : 'vision or audio'} model trained in ${fw}.`),
+        f(1, `Export step: ${ex}.`),
+        f(2, `Runtime: ${P[0]}.`),
+        f(3, `Hardware: ${P[1]}.`),
+        f(4, `${P[2]} Then check the answers match the original model and measure on the slowest real device.`, { end: true })
+      ];
+    },
+    paint(z, f) {
+      const st = [0, 1, 2, 3].map(i => i < f.k ? 'ok' : i === f.k ? 'cur' : '');
+      if (f.P[0] === 'Not realistic' && f.k >= 2) st[2] = st[3] = 'hit';
+      stages(z, [f.fw, f.k >= 1 ? f.ex : '?', f.k >= 2 ? f.P[0] : '?', f.k >= 3 ? f.P[1] : '?'], 30, st, { h: 70 });
+      if (f.k >= 4) EAZ.panel(z, 16, 130, z.W - 32, 110, 'Notes', f.P[2], f.P[0] === 'Not realistic' ? 'red' : 'green');
+      if (f.k >= 4) EAZ.panel(z, 16, 254, z.W - 32, 70, 'Before you commit', 'Convert, compare outputs, measure latency, memory and energy on real devices.', 'blue');
     }
   });
 })();
