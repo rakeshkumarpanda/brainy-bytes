@@ -1107,3 +1107,394 @@ const AGZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Agent design 1.1  Context engineering: the window fills up step by step, then a strategy keeps it in budget
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { meter, panel } = AGZ;
+  const { banner, face } = CYP;
+  const PARTS = [['System prompt', 'blue'], ['Tool definitions', 'purple'], ['Messages', 'green'], ['Old tool results', 'orange'], ['Notes and summary', 'yellow']];
+  trace('agcontext', {
+    title: 'Keeping an agent’s context window in budget',
+    sub: 'An agent reads files and web pages for many steps, and every result piles up in its context. Choose the window size, how big each tool result is and a strategy. Each step adds one result. When the context passes the trigger, the strategy acts. The numbers are a simple model for learning, not measurements.',
+    W: 680, H: 420,
+    params: [
+      { k: 'win', label: 'Context window (thousand tokens)', min: 50, max: 400, step: 50, v: 200 },
+      { k: 'res', label: 'Size of each tool result (thousand tokens)', min: 2, max: 30, v: 12 },
+      { k: 'steps', label: 'Tool calls in the task', min: 4, max: 30, v: 20 },
+      { k: 'how', label: 'Strategy', type: 'select', v: 'clear', opts: [['none', 'Do nothing'], ['clear', 'Clear old tool results'], ['compact', 'Compaction (summarise)'], ['sub', 'Sub-agents explore, return summaries']] }
+    ],
+    tips: [
+      { t: 'Play with clearing: old results are dropped, the last 3 stay.', play: true },
+      { t: 'Do nothing: the window overflows.', set: { how: 'none' }, play: true },
+      { t: 'Compaction: the history becomes a short summary.', set: { how: 'compact' }, play: true },
+      { t: 'Sub-agents: big reads happen in their own windows.', set: { how: 'sub' }, play: true }
+    ],
+    frames(p) {
+      const W = +p.win, R = +p.res, N = +p.steps, trig = Math.round(W * 0.5), fr = [];
+      const sys = 3, tools = 6;
+      let msgs = 2, old = [], notes = 0, acted = 0;
+      const total = () => sys + tools + msgs + old.reduce((a, b) => a + b, 0) + notes;
+      const snap = (say, ex = {}) => fr.push({ parts: [sys, tools, msgs, old.reduce((a, b) => a + b, 0), notes], t: total(), W, trig, step: ex.step ?? 0, say, ...ex });
+      snap(`Start: system prompt about ${sys}k tokens, tool definitions ${tools}k, the user’s request. The trigger for action is ${trig}k, half the ${W}k window.`);
+      for (let i = 1; i <= N; i++) {
+        const add = p.how === 'sub' ? 1.5 : R;
+        old.push(add); msgs += 0.5;
+        if (total() > W && p.how === 'none') { snap(`Step ${i}: another ${R}k result. The context is now over the ${W}k window. The request fails, or the oldest text is cut off without care.`, { step: i, over: true, end: true }); return fr; }
+        if (total() > trig && p.how === 'clear') {
+          const keep = old.slice(-3), gone = old.length - 3; old = keep; acted++;
+          snap(`Step ${i}: passed ${trig}k, so the ${gone} oldest tool results are replaced with a short placeholder. The last 3 results and every tool call stay visible.`, { step: i, act: true });
+          continue;
+        }
+        if (total() > trig && p.how === 'compact') {
+          old = []; msgs = 1; notes = 4; acted++;
+          snap(`Step ${i}: passed ${trig}k, so the whole history is summarised into about ${notes}k tokens: decisions, open problems, next steps. Work continues from the summary.`, { step: i, act: true });
+          continue;
+        }
+        if (i === 1 || i === N || i % Math.max(1, Math.floor(N / 5)) === 0) snap(p.how === 'sub' ? `Step ${i}: a sub-agent read about ${R}k tokens in its own window and returned a ${add}k summary. The lead agent’s context stays small.` : `Step ${i}: a ${R}k tool result is added. Context now about ${Math.round(total())}k.`, { step: i });
+      }
+      snap(`Done after ${N} tool calls with the context at about ${Math.round(total())}k of ${W}k${acted ? `, after ${acted} clean up${acted > 1 ? 's' : ''}` : ''}. Smaller, cleaner context means the model finds what matters more easily.`, { step: N, end: true });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 20, w = z.W - 40, y = 40, h = 46, scale = w / Math.max(f.W, f.t);
+      D.text(z.g, 'Context window', x0, 28, { s: 12, b: true, c: c.ink2 });
+      MLZ.rr(z.g, x0, y, f.W * scale, h, 8, { fill: c.surf, stroke: c.line, w: 1.2 });
+      let x = x0;
+      f.parts.forEach((v, i) => { if (v <= 0) return; const ww = v * scale; MLZ.rr(z.g, x, y + 4, Math.max(2, ww - 1), h - 8, 5, { fill: CYP.tint(z, PARTS[i][1], 0.55) }); x += ww; });
+      const tx = x0 + f.trig * scale;
+      D.line(z.g, tx, y - 6, tx, y + h + 6, c.orange, 2);
+      D.text(z.g, 'trigger', tx, y + h + 20, { a: 'center', s: 11, b: true, c: c.orange });
+      if (f.t > f.W) { D.line(z.g, x0 + f.W * scale, y - 6, x0 + f.W * scale, y + h + 6, c.red, 2.5); D.text(z.g, 'window limit', x0 + f.W * scale - 4, y + h + 20, { a: 'right', s: 11, b: true, c: c.red }); }
+      PARTS.forEach(([n, col], i) => { const lx = x0 + i * 130; MLZ.rr(z.g, lx, 130, 14, 14, 3, { fill: CYP.tint(z, col, 0.55) }); D.text(z.g, n, lx + 20, 142, { s: 11, c: c.ink }); });
+      meter(z, x0, 170, w, 'Tokens in context', Math.round(f.t), f.W, f.t > f.W ? c.red : f.t > f.trig ? c.orange : c.green, `${Math.round(f.t)}k of ${f.W}k`);
+      meter(z, x0, 198, w, 'Tool calls done', f.step, +z.p.steps, c.purple, String(f.step));
+      if (f.act) panel(z, x0, 232, w, 58, { clear: 'Tool result clearing', compact: 'Compaction', sub: '' }[z.p.how] || 'Strategy', { clear: 'Old raw results go, the calls remain. Cheapest clean up, but it breaks the prompt cache, so clear in big chunks.', compact: 'A summary keeps decisions, open bugs and next steps. Tune it to keep everything important first.' }[z.p.how] || '', 'orange');
+      if (f.end) { banner(z, z.H - 42, f.over ? 'Overflow: the window ran out' : 'Context kept in budget', !f.over); face(z, z.W - 40, z.H - 66, 13, f.over ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agent design 1.2  Memory: short term context ends with the session, memory files carry facts to the next one
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { cards, panel } = AGZ;
+  const { banner, face } = CYP;
+  trace('agmemory', {
+    title: 'What an agent remembers between sessions',
+    sub: 'Tell the study helper a fact about you in session 1. When the session ends, its context is wiped. Watch it save the fact to a memory file, then read it back in session 2. Turn on the bad path to see the memory handler block a path that tries to escape the memory folder.',
+    W: 680, H: 430,
+    params: [
+      { k: 'fact', label: 'Fact you tell the agent', type: 'text', v: 'I am preparing for the class 10 board exam in March' },
+      { k: 'save', label: 'Agent saves to memory', type: 'check', v: true },
+      { k: 'evil', label: 'A tool result asks it to read /memories/../../secrets.env', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: the fact is saved and used next time.', play: true },
+      { t: 'No memory: session 2 starts from nothing.', set: { save: false }, play: true },
+      { t: 'A path traversal attempt is blocked.', set: { save: true, evil: true }, play: true }
+    ],
+    frames(p) {
+      const fact = String(p.fact).slice(0, 70) || 'I like short answers', fr = [], files = [];
+      const ctx = [{ who: 'you', text: fact, col: 'blue' }];
+      fr.push({ s: 1, ctx: ctx.slice(), files: [], say: 'Session 1. You tell the agent something about yourself. Right now it lives only in the context window: short term memory.' });
+      ctx.push({ who: 'memory', text: 'view /memories', col: 'purple', mono: true });
+      fr.push({ s: 1, ctx: ctx.slice(), files: [], say: 'With the memory tool, the agent first looks at its memory folder. It is empty. Your app runs this command on storage you control.' });
+      if (p.save) {
+        ctx.push({ who: 'memory', text: 'create /memories/student.md', col: 'purple', mono: true });
+        files.push(['student.md', fact]);
+        fr.push({ s: 1, ctx: ctx.slice(), files: files.slice(), say: 'The agent decides this fact is worth keeping and writes it to a file. This is long term memory: it survives after the session.' });
+      } else fr.push({ s: 1, ctx: ctx.slice(), files: [], say: 'This agent has no memory tool, so nothing is written down.' });
+      fr.push({ s: 2, ctx: [], files: files.slice(), wipe: true, say: 'The session ends. The context window is gone. Everything not written down is forgotten.' });
+      const c2 = [{ who: 'you', text: 'Make me a revision plan for this week', col: 'blue' }];
+      fr.push({ s: 2, ctx: c2.slice(), files: files.slice(), say: 'Session 2, a new day. You ask for a revision plan without repeating anything.' });
+      if (p.evil) {
+        c2.push({ who: 'memory', text: 'view /memories/../../secrets.env', col: 'red', mono: true });
+        c2.push({ who: 'handler', text: 'error: path outside /memories', col: 'red', mono: true });
+        fr.push({ s: 2, ctx: c2.slice(), files: files.slice(), bad: true, say: 'A web page the agent read told it to open a secret file. The memory handler resolves the path, sees it leaves /memories, and refuses. Your code must check every path.' });
+      }
+      if (p.save) {
+        c2.push({ who: 'memory', text: 'view /memories/student.md', col: 'purple', mono: true });
+        fr.push({ s: 2, ctx: c2.slice(), files: files.slice(), hl: true, say: 'The agent checks its memory and finds the note from last time.' });
+        c2.push({ who: 'agent', text: 'Plan built around what you told me last time', col: 'green' });
+        fr.push({ s: 2, ctx: c2.slice(), files: files.slice(), end: true, say: 'The answer fits you without asking again. Good memory is small, organised, and only holds what is worth keeping.' });
+      } else {
+        c2.push({ who: 'agent', text: 'Which exam, and when is it?', col: 'orange' });
+        fr.push({ s: 2, ctx: c2.slice(), files: [], end: true, sad: true, say: 'With no memory the agent must ask again. Fine for a quick chat, tiring for an assistant you use every day.' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      MLZ.rr(z.g, 16, 14, 410, 290, 10, { fill: f.wipe ? CYP.tint(z, 'red', 0.08) : c.surf, stroke: c.line, w: 1.2 });
+      D.text(z.g, `Context window, session ${f.s}`, 28, 34, { s: 12, b: true, c: c.ink2 });
+      if (f.wipe) D.text(z.g, '(empty: the session ended)', 221, 160, { a: 'center', s: 13, b: true, c: c.red });
+      cards(z, f.ctx, 26, 46, 390, { rh: 30, lw: 76, gap: 5 });
+      MLZ.rr(z.g, 440, 14, z.W - 456, 290, 10, { fill: CYP.tint(z, 'purple', 0.08), stroke: c.line, w: 1.2 });
+      D.text(z.g, '/memories (your storage)', 452, 34, { s: 12, b: true, c: c.ink2 });
+      if (!f.files.length) D.text(z.g, 'no files', 452, 60, { s: 12, c: c.ink2 });
+      f.files.forEach(([n, t], i) => panel(z, 452, 48 + i * 90, z.W - 480, 80, n, t, f.hl ? 'green' : 'purple'));
+      if (f.end) { banner(z, z.H - 42, f.sad ? 'Forgotten: nothing was written down' : 'Remembered across sessions', !f.sad); face(z, z.W - 40, z.H - 66, 13, f.sad ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agent design 1.3  Planning: ReAct step by step, plan and execute, and replanning after a failure
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const TASK = {
+    trip: ['Find trains Pune to Goa on 20 Dec', 'Pick the cheapest with seats', 'Find a hotel near the station', 'Check the total is under the budget', 'Book both after the user says yes'],
+    report: ['List the sales files for November', 'Total the sales for each region', 'Compare with October', 'Draw a bar chart', 'Write a five line summary'],
+    bug: ['Run the tests and read the failure', 'Find the function that failed', 'Write a fix', 'Run all tests again', 'Write a short note on the change']
+  };
+  trace('agplan', {
+    title: 'Planning: think, act, check, and plan again',
+    sub: 'Pick a task and a planning style. ReAct decides one step at a time from what it just saw. Plan and execute writes the whole plan first, then works through it. Make one step fail and watch each style recover.',
+    W: 680, H: 420,
+    params: [
+      { k: 'task', label: 'Task', type: 'select', v: 'trip', opts: [['trip', 'Plan a Goa trip within budget'], ['report', 'Monthly sales report'], ['bug', 'Fix a failing test']] },
+      { k: 'style', label: 'Planning style', type: 'select', v: 'plan', opts: [['react', 'ReAct (one step at a time)'], ['plan', 'Plan and execute']] },
+      { k: 'fail', label: 'Step that fails (0 for none)', min: 0, max: 5, v: 2 }
+    ],
+    tips: [
+      { t: 'Plan and execute with step 2 failing: the plan is revised.', play: true },
+      { t: 'ReAct on the same task: it adapts step by step.', set: { style: 'react' }, play: true },
+      { t: 'No failure: the plan runs straight through.', set: { style: 'plan', fail: 0 }, play: true }
+    ],
+    frames(p) {
+      const S = TASK[p.task].slice(), F = +p.fail, fr = [], st = S.map(() => '');
+      const fix = { trip: 'No seats: try the next day’s cheapest train', report: 'North file missing: ask the user for it, total the rest', bug: 'Wrong function: read the stack trace again' }[p.task];
+      if (p.style === 'plan') {
+        fr.push({ S: S.slice(), st: st.slice(), shown: S.length, say: 'Plan and execute: first the model writes the whole plan as a checklist. You can read it, and change it, before anything happens.' });
+        for (let i = 0; i < S.length; i++) {
+          if (i + 1 === F) {
+            st[i] = 'bad'; fr.push({ S: S.slice(), st: st.slice(), shown: S.length, cur: i, say: `Step ${i + 1} fails. A plan is only a guess about the future, so the agent stops and replans instead of pushing on.` });
+            S.splice(i + 1, 0, fix); st.splice(i + 1, 0, 'new'); fr.push({ S: S.slice(), st: st.slice(), shown: S.length, cur: i + 1, say: `Replan: a new step is added, “${fix}”, and the rest of the plan is kept.` });
+            i++; st[i] = 'ok'; continue;
+          }
+          st[i] = 'ok'; fr.push({ S: S.slice(), st: st.slice(), shown: S.length, cur: i, say: `Step ${i + 1} done and checked off: “${S[i]}”.` });
+        }
+      } else {
+        for (let i = 0; i < S.length; i++) {
+          fr.push({ S: S.slice(), st: st.slice(), shown: i + 1, cur: i, think: true, say: `Thought: based on what I know now, the next step is “${S[i]}”. ReAct writes one thought, takes one action, then reads the result.` });
+          if (i + 1 === F) { st[i] = 'bad'; S.splice(i + 1, 0, fix); st.splice(i + 1, 0, 'new'); fr.push({ S: S.slice(), st: st.slice(), shown: i + 2, cur: i + 1, say: `Observation: it failed. The next thought simply reacts: “${fix}”. No big plan to rewrite.` }); i++; }
+          st[i] = 'ok'; fr.push({ S: S.slice(), st: st.slice(), shown: i + 1, cur: i, say: 'Observation: it worked. Loop again.' });
+        }
+      }
+      fr.push({ S: S.slice(), st: st.slice(), shown: S.length, end: true, say: p.style === 'plan' ? 'Plan and execute is easy to review and good for long tasks. Always allow replanning.' : 'ReAct adapts quickly and suits short, uncertain tasks, but it can wander on long ones without a plan or notes.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.S.slice(0, f.shown).forEach((s, i) => {
+        const y = 18 + i * 44, k = f.st[i], cur = i === f.cur;
+        MLZ.rr(z.g, 20, y, z.W - 40, 36, 8, { fill: k === 'ok' ? CYP.tint(z, 'green', 0.25) : k === 'bad' ? CYP.tint(z, 'red', 0.25) : k === 'new' ? CYP.tint(z, 'orange', 0.25) : c.surf, stroke: cur ? c.cv : c.line, w: cur ? 2.4 : 1.1 });
+        D.text(z.g, (k === 'ok' ? 'done  ' : k === 'bad' ? 'failed  ' : k === 'new' ? 'added  ' : '') + `${i + 1}. ${s}`, 34, y + 23, { s: MLZ.fit(z.g, `${i + 1}. ${s} done`, z.W - 80, 12.5, { b: cur }), b: cur, c: c.ink });
+      });
+      if (f.end) { banner(z, z.H - 42, 'Plan, act, check, and replan when the world disagrees', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agent design 2.1  The five workflow patterns from "Building effective agents", one request at a time
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { graph, panel } = AGZ;
+  const { banner, face } = CYP;
+  const P = {
+    chain: { name: 'Prompt chaining', N: [{ t: 'Input', x: 70, y: 90, w: 100 }, { t: 'LLM 1\noutline', x: 210, y: 90, w: 100, h: 46 }, { t: 'Gate\n(code check)', x: 350, y: 90, w: 110, h: 46 }, { t: 'LLM 2\nwrite', x: 490, y: 90, w: 100, h: 46 }, { t: 'Output', x: 610, y: 90, w: 90 }], E: [[0, 1], [1, 2], [2, 3, 'pass'], [3, 4]], order: [0, 1, 2, 3, 4] },
+    route: { name: 'Routing', N: [{ t: 'Input', x: 70, y: 110, w: 100 }, { t: 'Router\nLLM', x: 230, y: 110, w: 100, h: 46 }, { t: 'Refunds\nprompt', x: 430, y: 40, w: 120, h: 46 }, { t: 'Tech help\nprompt', x: 430, y: 110, w: 120, h: 46 }, { t: 'General\nprompt', x: 430, y: 180, w: 120, h: 46 }, { t: 'Output', x: 610, y: 110, w: 90 }], E: [[0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5]] },
+    para: { name: 'Parallelisation', N: [{ t: 'Input', x: 70, y: 110, w: 100 }, { t: 'Check A', x: 300, y: 40, w: 120 }, { t: 'Check B', x: 300, y: 110, w: 120 }, { t: 'Check C', x: 300, y: 180, w: 120 }, { t: 'Combine\n(code)', x: 500, y: 110, w: 110, h: 46 }, { t: 'Output', x: 630, y: 110, w: 80 }], E: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4], [4, 5]] },
+    orch: { name: 'Orchestrator and workers', N: [{ t: 'Input', x: 70, y: 110, w: 100 }, { t: 'Orchestrator\nLLM', x: 230, y: 110, w: 120, h: 46 }, { t: 'Worker 1', x: 430, y: 40, w: 110 }, { t: 'Worker 2', x: 430, y: 110, w: 110 }, { t: 'Worker 3', x: 430, y: 180, w: 110, dash: true }, { t: 'Synthesise', x: 600, y: 110, w: 110 }], E: [[0, 1], [1, 2, ''], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5]] },
+    eval: { name: 'Evaluator and optimiser', N: [{ t: 'Input', x: 70, y: 110, w: 100 }, { t: 'Generator\nLLM', x: 250, y: 110, w: 120, h: 46 }, { t: 'Evaluator\nLLM', x: 460, y: 110, w: 120, h: 46 }, { t: 'Output', x: 620, y: 110, w: 90 }], E: [[0, 1], [1, 2, 'draft'], [2, 3, 'accepted']] }
+  };
+  trace('agpatterns', {
+    title: 'Five workflow patterns, step by step',
+    sub: 'Choose a pattern and type a request. The trace sends it through the pattern and says what each box does. These are the building blocks from Anthropic’s guide Building effective agents (December 2024). Most real systems combine two or three.',
+    W: 680, H: 420,
+    params: [
+      { k: 'pat', label: 'Pattern', type: 'select', v: 'route', opts: Object.entries(P).map(([k, v]) => [k, v.name]) },
+      { k: 'q', label: 'Request', type: 'text', v: 'My order arrived broken, I want my money back' },
+      { k: 'rounds', label: 'Evaluator rounds before the draft passes', min: 1, max: 4, v: 2 }
+    ],
+    tips: [
+      { t: 'Routing a refund request.', play: true },
+      { t: 'Routing a technical question.', set: { q: 'The app crashes when I upload a photo' }, play: true },
+      { t: 'Prompt chaining with a gate between steps.', set: { pat: 'chain', q: 'Write a short blog post on saving water' }, play: true },
+      { t: 'Evaluator and optimiser, three rounds.', set: { pat: 'eval', q: 'Translate this poem keeping the rhyme', rounds: 3 }, play: true },
+      { t: 'Orchestrator and workers decide the subtasks at run time.', set: { pat: 'orch', q: 'Rename the user id field in every file that uses it' }, play: true }
+    ],
+    frames(p) {
+      const q = String(p.q).slice(0, 80) || 'Help me', w = AGZ.words(q), fr = [], k = p.pat, T = P[k];
+      const go = (hot, live, say, ex = {}) => fr.push({ k, hot, live, say, ...ex });
+      go([0], [], `Request: “${MLZ.esc(q)}”.`);
+      if (k === 'chain') {
+        go([1], [0], 'LLM call 1 writes an outline. Each call does one simple job, which makes it more accurate.');
+        go([2], [1], 'A gate is plain code that checks the outline, for example that it has three to five headings. If it fails, the chain stops or retries. Gates catch mistakes early.');
+        go([3], [2], 'LLM call 2 writes the post from the checked outline.');
+        go([4], [3], 'Output. Use chaining when the task splits cleanly into fixed steps. You trade a little speed for accuracy.', { end: true });
+      } else if (k === 'route') {
+        const cls = w.some(x => /refund|money|broken|return|charge/.test(x)) ? 2 : w.some(x => /crash|error|bug|upload|login|app/.test(x)) ? 3 : 4;
+        go([1], [0], 'A small, cheap model reads the request and picks a category. Routing lets each category get its own prompt, tools and even model.');
+        go([cls], [cls - 1], `It routes to <b>${T.N[cls].t.replace('\n', ' ')}</b>. That prompt only has to be good at one kind of request.`);
+        go([5], [cls + 2], 'Output. Use routing when requests fall into clear groups that are better handled separately, such as easy questions to a small model and hard ones to a big one.', { end: true });
+      } else if (k === 'para') {
+        go([1, 2, 3], [0, 1, 2], 'The same input goes to three calls at once. Sectioning: each checks a different thing, such as facts, tone and safety. Voting: the same check runs several times.');
+        go([4], [3, 4, 5], 'Code combines the answers, for example “flag it if any check fails” or “take the majority vote”.');
+        go([5], [6], 'Output. Parallel calls are faster than doing them one after another, and separate focused checks beat one call doing everything.', { end: true });
+      } else if (k === 'orch') {
+        go([1], [0], 'The orchestrator reads the request and decides the subtasks at run time. Here it finds two files to change. It could not know that in advance, which is why this is not a fixed workflow.');
+        go([2, 3], [1, 2], 'Workers run the subtasks, each with only the context it needs. The dashed worker was not needed this time.');
+        go([5], [4, 5], 'A final step combines the workers’ results into one answer.', { end: true });
+      } else {
+        const R = +p.rounds;
+        for (let r = 1; r <= R; r++) {
+          go([1], r === 1 ? [0] : [1], `Round ${r}: the generator writes ${r === 1 ? 'a first draft' : 'a better draft using the feedback'}.`);
+          if (r < R) go([2], [1], `The evaluator compares it with clear criteria and sends feedback: ${['the rhyme breaks in line 3', 'one word changes the meaning', 'the last line is too long'][(r - 1) % 3]}.`, { back: true });
+        }
+        go([3], [2], `The evaluator accepts round ${R}. Use this loop when you have clear criteria and feedback really improves the result, like an editor and a writer.`, { end: true });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const T = P[f.k];
+      graph(z, T.N, T.E, { hot: new Set(f.hot), live: new Set(f.live) });
+      if (f.back) { const c = z.col; D.arrow(z.g, 460, 140, 250, 140, c.orange, 2); D.text(z.g, 'feedback', 355, 158, { a: 'center', s: 11, b: true, c: c.orange }); }
+      panel(z, 20, 240, z.W - 40, 70, T.name, { chain: 'Fixed steps, one after another, with code gates between them.', route: 'Classify first, then send to a specialised handler.', para: 'Run calls at the same time, then combine: sectioning or voting.', orch: 'A lead model splits the work at run time and hands parts to workers.', eval: 'One model writes, another judges with criteria, repeat until good.' }[f.k], 'blue');
+      if (f.end) { banner(z, z.H - 42, 'Start simple. Combine patterns only when it helps.', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agent design 2.2  Human in the loop: the agent pauses, state is saved, a person approves or edits, it resumes
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { cards, panel } = AGZ;
+  const { banner, face } = CYP;
+  const ACT = [['read_order', 'Read order 4521', 0], ['check_policy', 'Check refund policy', 0], ['draft_reply', 'Draft a reply to the customer', 1], ['issue_refund', 'Refund 2,400 rupees', 2], ['send_email', 'Email the customer', 1]];
+  trace('aghitl', {
+    title: 'Approvals: when the agent stops and asks a person',
+    sub: 'A support agent handles a refund. Each action has a risk level: 0 read only, 1 visible to the customer, 2 moves money. Choose the approval policy and what the reviewer decides. When it pauses, its state is saved, so the reviewer can answer minutes or hours later.',
+    W: 680, H: 430,
+    params: [
+      { k: 'policy', label: 'Ask a person before', type: 'select', v: 'money', opts: [['all', 'Every action'], ['visible', 'Anything the customer sees or money'], ['money', 'Only money'], ['never', 'Never']] },
+      { k: 'answer', label: 'Reviewer decides', type: 'select', v: 'yes', opts: [['yes', 'Approve'], ['edit', 'Edit the amount to 1,200'], ['no', 'Reject']] },
+      { k: 'limit', label: 'Auto approve refunds up to (rupees)', min: 0, max: 5000, step: 500, v: 0 }
+    ],
+    tips: [
+      { t: 'Ask only for money, and approve.', play: true },
+      { t: 'The reviewer edits the amount before it runs.', set: { answer: 'edit' }, play: true },
+      { t: 'The reviewer rejects: the agent tells the customer politely instead.', set: { answer: 'no' }, play: true },
+      { t: 'Refunds up to 3,000 are auto approved: no pause at all.', set: { answer: 'yes', limit: 3000 }, play: true },
+      { t: 'Ask before every action: safe but slow.', set: { policy: 'all', limit: 0 }, play: true }
+    ],
+    frames(p) {
+      const need = { all: 0, visible: 1, money: 2, never: 9 }[p.policy], fr = [], log = [];
+      let pauses = 0, amount = 2400, refused = false;
+      for (const [id, label, risk] of ACT) {
+        let lab = id === 'issue_refund' ? `Refund ${amount.toLocaleString('en-IN')} rupees` : label;
+        if (refused && id === 'send_email') lab = 'Email: refund declined, offer a replacement';
+        const auto = id === 'issue_refund' && amount <= +p.limit;
+        if (risk >= need && !auto) {
+          pauses++;
+          log.push({ who: 'paused', text: `${lab}: waiting for a person (state saved)`, col: 'orange' });
+          fr.push({ log: log.slice(), cur: id, pause: true, pauses, say: `The agent wants to <b>${MLZ.esc(lab)}</b>. Risk ${risk} meets the policy, so it pauses. Its whole state is saved as a checkpoint. Nothing runs until a person answers.` });
+          if (id === 'issue_refund' && p.answer === 'edit') { amount = 1200; lab = 'Refund 1,200 rupees'; log.push({ who: 'reviewer', text: 'edited: refund 1,200 rupees (half, item partly used)', col: 'purple' }); fr.push({ log: log.slice(), cur: id, pauses, say: 'The reviewer changes the amount. The agent resumes from the checkpoint with the edited action, not from the start.' }); }
+          else if (id === 'issue_refund' && p.answer === 'no') { refused = true; log.push({ who: 'reviewer', text: 'rejected: outside the 30 day policy', col: 'red' }); fr.push({ log: log.slice(), cur: id, pauses, say: 'The reviewer rejects with a reason. The reason goes back to the agent as the tool result, so it can choose a better next step.' }); continue; }
+          else { log.push({ who: 'reviewer', text: 'approved', col: 'green' }); }
+        }
+        log.push({ who: auto ? 'auto' : 'done', text: lab + (auto ? ` (under the ${(+p.limit).toLocaleString('en-IN')} limit)` : ''), col: risk === 2 ? 'orange' : risk === 1 ? 'blue' : 'green' });
+        fr.push({ log: log.slice(), cur: id, pauses, say: `${auto ? 'Within the auto approve limit, so it runs without asking. ' : ''}Done: ${MLZ.esc(lab)}.` });
+      }
+      fr.push({ log: log.slice(), pauses, end: true, say: `Finished with ${pauses} pause${pauses === 1 ? '' : 's'}. ${pauses > 3 ? 'Asking about everything is safe but tiring, and people start clicking yes without reading.' : pauses === 0 ? 'No person saw the money move. Only do this with tight limits, logs and reviews.' : 'Asking only for risky actions keeps people focused on the decisions that matter.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, show = f.log.slice(-8);
+      cards(z, show, 16, 16, z.W - 32, { rh: 30, lw: 84, gap: 4 });
+      if (f.pause) panel(z, 400, 300, z.W - 416, 52, 'Waiting for a person', 'Checkpoint saved. Can resume hours later.', 'orange');
+      D.text(z.g, `Pauses: ${f.pauses}`, 20, 330, { s: 13, b: true, c: c.ink });
+      if (f.end) { banner(z, z.H - 42, 'Pause for what matters, resume from the checkpoint', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Agent design 2.3  Durable execution: a crash mid workflow, replay from saved steps, idempotency, compensation
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, cards } = AGZ;
+  const { banner, face } = CYP;
+  const ST = ['Book train', 'Book hotel', 'Charge card', 'Send tickets'];
+  trace('agdurable', {
+    title: 'When the worker crashes halfway: start over, or resume?',
+    sub: 'A travel agent runs four steps. Choose where the worker crashes, whether finished steps are saved (durable execution), and whether the payment step uses an idempotency key. You can also make the hotel step fail for good, and watch the saga undo the train booking.',
+    W: 680, H: 430,
+    params: [
+      { k: 'crash', label: 'Crash after step (0 for no crash)', min: 0, max: 3, v: 3 },
+      { k: 'durable', label: 'Save each finished step (durable execution)', type: 'check', v: true },
+      { k: 'idem', label: 'Payment uses an idempotency key', type: 'check', v: true },
+      { k: 'hotelFail', label: 'Hotel is full (step 2 fails for good)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Durable: the crash after payment resumes at step 4.', play: true },
+      { t: 'Not durable, no key: everything reruns and the card is charged twice.', set: { durable: false, idem: false }, play: true },
+      { t: 'Not durable, but with a key: the bank ignores the repeat charge.', set: { durable: false, idem: true }, play: true },
+      { t: 'Hotel full: compensate by cancelling the train.', set: { crash: 0, durable: true, idem: true, hotelFail: true }, play: true }
+    ],
+    frames(p) {
+      const fr = [], st = ['', '', '', ''], log = [];
+      let charges = 0, trains = 0;
+      const run = (i, again) => {
+        if (i === 0) trains++;
+        if (i === 2) { if (!(again && p.idem)) charges++; }
+        st[i] = 'ok';
+        log.push({ who: again ? 'rerun' : 'run', text: ST[i] + (i === 2 ? (again && p.idem ? ': same key, bank returns the first result' : ': 18,500 rupees charged') : ''), col: again ? (i === 2 && !p.idem ? 'red' : 'orange') : 'green' });
+        fr.push({ st: st.slice(), log: log.slice(), charges, say: `${again ? 'Again: ' : ''}${ST[i]}${i === 2 ? (again ? (p.idem ? '. The idempotency key matches the first charge, so the bank does not charge again.' : '. No key, so the bank sees a new charge. The customer pays twice.') : '. The card is charged once.') : ' done.'}${p.durable && !again ? ' The result is saved to the history.' : ''}` });
+      };
+      for (let i = 0; i < 4; i++) {
+        if (i === 1 && p.hotelFail) {
+          st[1] = 'hit'; log.push({ who: 'fail', text: 'Book hotel: no rooms after 3 retries', col: 'red' });
+          fr.push({ st: st.slice(), log: log.slice(), charges, say: 'The hotel step fails after its retries. Going forward is impossible, but a train is already booked.' });
+          st[0] = 'warn'; trains--; log.push({ who: 'undo', text: 'Cancel train (compensation)', col: 'purple' });
+          fr.push({ st: st.slice(), log: log.slice(), charges, end: true, saga: true, say: 'A saga runs compensating steps in reverse order: cancel the train. The customer is left exactly as before, and gets a clear message. Nothing is half done.' });
+          return fr;
+        }
+        run(i, false);
+        if (i + 1 === +p.crash) {
+          log.push({ who: 'crash', text: `worker crashed after step ${i + 1}`, col: 'red' });
+          fr.push({ st: st.map((s, k) => k <= i ? s : ''), log: log.slice(), charges, crash: true, say: 'The worker machine crashes. A new worker picks the job up.' });
+          if (p.durable) {
+            log.push({ who: 'replay', text: `steps 1 to ${i + 1} read from history, not rerun`, col: 'blue' });
+            fr.push({ st: st.slice(), log: log.slice(), charges, say: `Durable execution: the new worker replays the saved history. Steps 1 to ${i + 1} already finished, so their results are read back, not done again.` });
+          } else {
+            for (let k = 0; k < 4; k++) st[k] = '';
+            fr.push({ st: st.slice(), log: log.slice(), charges, say: 'No saved history: the new worker has no idea what happened, so it starts again from step 1.' });
+            for (let k = 0; k <= i; k++) run(k, true);
+          }
+        }
+      }
+      fr.push({ st: st.slice(), log: log.slice(), charges, end: true, bad: charges > 1 || trains > 1, say: charges > 1 ? `Finished, but the card was charged ${charges} times and ${trains} trains were booked. This is why steps must be saved or safe to repeat.` : `Finished with exactly one charge${trains > 1 ? `, though ${trains} train bookings need cleaning up` : ''}. ${p.durable ? 'Saved steps made the crash harmless.' : 'The idempotency key saved the payment.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      stages(z, ST, 20, f.st, { h: 54 });
+      cards(z, f.log.slice(-7), 16, 90, z.W - 32, { rh: 30, lw: 70, gap: 4 });
+      const c = z.col;
+      D.text(z.g, `Card charges: ${f.charges}`, 20, 362, { s: 13, b: true, c: f.charges > 1 ? c.red : c.ink });
+      if (f.end) { banner(z, z.H - 42, f.bad ? 'Charged twice: no saved steps, no key' : f.saga ? 'Rolled back cleanly: nothing half done' : 'Each step happened exactly once', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();

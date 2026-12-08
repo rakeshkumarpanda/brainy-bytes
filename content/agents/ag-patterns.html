@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow patterns · AI Agents and Agentic Workflows</title>
+<meta name="description" content="workflow patterns, Building effective agents, workflow vs agent, prompt chaining, gate, routing, classifier, parallelisation, sectioning, voting, orchestrator workers, evaluator optimiser, frameworks, simplest solution, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=design">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=design" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Agent design</span><span>›</span><span>Step 2: Patterns, people and reliability</span><span>›</span><span>Workflow patterns</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 1 · Agent design</div>
+    <h1>Workflow patterns</h1>
+    <p class="lead">The five patterns from Building effective agents: prompt chaining with gates, routing, parallelisation by sectioning and voting, orchestrator and workers, and evaluator and optimiser, plus how to choose between them and when to build a real agent.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-patterns" data-topic="cheatsheet" data-h="ag-patterns">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Workflows before agents</span></a></li><li><a href="#chain" data-l="chain"><span class="n">2</span><span class="t">Prompt chaining and routing</span></a></li><li><a href="#para" data-l="para"><span class="n">3</span><span class="t">Parallelisation and orchestrator workers</span></a></li><li><a href="#eval" data-l="eval"><span class="n">4</span><span class="t">Evaluator and optimiser</span></a></li><li><a href="#when" data-l="when"><span class="n">5</span><span class="t">Choosing, and when to use an agent</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Workflows before agents</h2>
+<div class="vt-talk" hidden>In December 2024 Anthropic published a short guide called Building effective agents, based on work with many teams. Its main advice is surprising: the most successful systems were not built on complex frameworks, but on simple, composable patterns. It separates workflows, where your code decides the path and calls the model at fixed points, from agents, where the model decides its own path. Workflows are more predictable and cheaper, so use them whenever the steps are known. The guide names five workflow patterns. Play each one in the animation with your own request.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Five reusable shapes for systems built from model calls: chaining, routing, parallelisation, orchestrator and workers, evaluator and optimiser.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Most tasks do not need a free roaming agent. A known shape is easier to test, cheaper and safer.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Pick the simplest pattern that fits, combine patterns when needed, and move to an agent only when the steps cannot be known in advance.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a restaurant kitchen</div><p>A restaurant kitchen uses all five patterns. Orders go in sequence from chopping to cooking to plating (chaining). The head waiter sends desserts to the pastry chef and curries to the main kitchen (routing). Three cooks prepare starters at once (parallelisation). The head chef splits a big banquet order among cooks (orchestrator and workers). And the head chef tastes each dish and sends it back until it is right (evaluator and optimiser).</p></div>
+<div class="cvz" data-viz="agpatterns"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="chain" data-l="chain" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Prompt chaining and routing</h2>
+<div class="vt-talk" hidden>Prompt chaining splits a task into fixed steps, and each model call does one simple job with the output of the last. Between steps you can add a gate: plain code that checks the result before going on, such as counting headings in an outline. Routing classifies the input first and sends it to a specialised prompt, tool set or model. A common trick is to route easy questions to a small, cheap model and hard ones to a large model. Step through both programs.</div>
+<div class="cv-code" data-k="chain"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-patterns/chain.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 chain.py</code>.</span></div>
+<div class="cv-code" data-k="route"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-patterns/route.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 route.py</code>.</span></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>router.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">client = anthropic.Anthropic()</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">CATEGORIES = [&quot;refund&quot;, &quot;tech&quot;, &quot;general&quot;]</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">def classify(text: str) -&gt; str:</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    reply = client.messages.create(</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">        model=&quot;claude-haiku-5-5&quot;,                    # small, fast model for routing</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">        max_tokens=5,</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">        system=&quot;Classify the customer message as exactly one word: refund, tech or general.&quot;,</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text}],</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    )</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    label = reply.content[0].text.strip().lower()</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    return label if label in CATEGORIES else &quot;general&quot;      # never trust the label blindly</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">print(classify(&quot;My order arrived broken, I want my money back&quot;))</span></span></pre><ol class="pl-notes"><li><b>Line 8</b> A small, fast model is enough for picking a category.</li><li><b>Line 9</b> Only a word is needed, so max_tokens is tiny.</li><li><b>Line 14</b> Check the label against the list. Fall back safely if it is odd.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="para" data-l="para" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Parallelisation and orchestrator workers</h2>
+<div class="vt-talk" hidden>Parallelisation runs several model calls at the same time and combines them in code. In sectioning, each call handles a different part, such as one checking facts and another checking tone. In voting, the same task runs several times and the answers are combined, for example flagging content if any reviewer flags it. Orchestrator and workers looks similar but is decided at run time: a lead model reads the task, decides what subtasks exist, and hands each to a worker. A coding change that touches an unknown number of files is the classic example.</div>
+<div class="vs"><div class="vs-h">Parallel or orchestrated</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>Parallelisation</th><th>Orchestrator and workers</th></tr></thead><tbody><tr><td>Subtasks decided</td><td>In advance, by your code</td><td>At run time, by a model</td></tr><tr><td>Good for</td><td>Guardrails, several checks, voting</td><td>Coding across files, research with many sources</td></tr><tr><td>Combining results</td><td>Plain code (any, all, majority)</td><td>A model synthesises them</td></tr><tr><td>Predictability</td><td>High</td><td>Medium</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> If you can list the subtasks today, use parallelisation. If only the model can, use an orchestrator.</p></div>
+<div class="ml-link ga-see"><div><b>Orchestrators in depth</b><span>The Multi agent section builds a full orchestrator.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-orch" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="eval" data-l="eval" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Evaluator and optimiser</h2>
+<div class="vt-talk" hidden>The last pattern pairs two roles. A generator writes a draft. An evaluator checks it against clear criteria and gives feedback, and the generator tries again. It works when you can say clearly what good looks like, and when feedback really improves the result, like a writer and an editor. Literary translation and code that must pass checks are good fits. Always cap the number of rounds, so a picky evaluator cannot loop forever.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>evaluator_optimiser.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div><pre class="src">// Evaluator and optimiser: a generator drafts, an evaluator checks clear criteria, repeat until it passes.
+type Verdict = { pass: boolean; feedback: string[] };
+
+function generate(round: number, feedback: string[]): string {
+  const base = &quot;Save water: turn off the tap while brushing&quot;;
+  const extra = feedback.includes(&quot;add a number&quot;) ? &quot; and save up to 6 litres a minute&quot; : &quot;&quot;;
+  const end = feedback.includes(&quot;end with an action&quot;) ? &quot;. Try it tonight!&quot; : &quot;.&quot;;
+  return round === 1 ? base + &quot;.&quot; : base + extra + end;
+}
+
+function evaluate(text: string): Verdict {
+  const feedback: string[] = [];
+  if (!/\d/.test(text)) feedback.push(&quot;add a number&quot;);
+  if (!text.endsWith(&quot;!&quot;)) feedback.push(&quot;end with an action&quot;);
+  if (text.length &gt; 90) feedback.push(&quot;make it shorter&quot;);
+  return { pass: feedback.length === 0, feedback };
+}
+
+let draft = &quot;&quot;, verdict: Verdict = { pass: false, feedback: [] };
+for (let round = 1; round &lt;= 3 &amp;&amp; !verdict.pass; round++) {
+  draft = generate(round, verdict.feedback);
+  verdict = evaluate(draft);
+  console.log(`round ${round}: ${verdict.pass ? &quot;PASS&quot; : &quot;fix: &quot; + verdict.feedback.join(&quot;, &quot;)} | ${draft}`);
+}</pre></div><ol class="pl-notes"><li><b>Line 2</b> The evaluator returns pass or fail with specific feedback.</li><li><b>Line 6</b> The generator uses the feedback in later rounds.</li><li><b>Line 13</b> Clear, checkable criteria. Vague criteria make a vague loop.</li><li><b>Line 20</b> Cap the rounds. Three is plenty for most tasks.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>round 1: fix: add a number, end with an action | Save water: turn off the tap while brushing.
+round 2: fix: make it shorter | Save water: turn off the tap while brushing and save up to 6 litres a minute. Try it tonight!
+round 3: fix: add a number, end with an action | Save water: turn off the tap while brushing.</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-patterns/evaluator_optimiser.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx evaluator_optimiser.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="when" data-l="when" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Choosing, and when to use an agent</h2>
+<div class="vt-talk" hidden>Start with one well prompted model call, maybe with retrieval. If that is not enough, add a workflow pattern. Only when the number and order of steps truly depend on the input, and mistakes can be caught, move to an agent that plans for itself. The guide also warns about frameworks: they help you start fast, but can hide the exact prompts and responses, which makes debugging hard. If you use one, make sure you understand what it does underneath.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>If the task...</th><th>Try</th></tr></thead><tbody><tr><td>Is one clear step</td><td>A single model call</td></tr><tr><td>Has fixed steps you can write down</td><td>Prompt chaining with gates</td></tr><tr><td>Has distinct kinds of input</td><td>Routing</td></tr><tr><td>Needs several independent checks or views</td><td>Parallelisation</td></tr><tr><td>Splits into parts only known at run time</td><td>Orchestrator and workers</td></tr><tr><td>Has clear quality criteria and benefits from revision</td><td>Evaluator and optimiser</td></tr><tr><td>Is open ended with unknown steps and checkable results</td><td>An agent</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Workflow or agent?</b><span>The decision walk from the Foundations section.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-when" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can name the five patterns. A student builds chaining and routing with gates and fallbacks. A professional combines patterns, measures each against a single call, and keeps prompts visible. An expert knows the costs and failure modes of each pattern well enough to pick the right one quickly, and resists building an agent when a workflow will do.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Chaining, routing, parallelisation, orchestrator and workers, evaluator and optimiser.</p></div><div class="ld-p" data-ld="college" hidden><p>Builds chains with code gates and routers with safe fallbacks.</p></div><div class="ld-p" data-ld="masters" hidden><p>Combines patterns, measures them against a baseline, keeps prompts visible.</p></div><div class="ld-p" data-ld="research" hidden><p>Picks the right shape fast, knows the failure modes, avoids needless agents.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Name the patterns.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build two.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Choose and measure.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Redesign a messy prompt</b><div>Take one long prompt you use, such as “read this report, find problems, write a summary and an email”. Split it into a chain of three calls with one code gate. Write down which pattern each part is, and what the gate checks. Run both versions on three examples and compare.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Workflows</b>: your code decides the path. <b>Agents</b>: the model decides. Prefer workflows when steps are known.</li><li><b>Chaining</b> with code gates. <b>Routing</b> to specialised prompts or models.</li><li><b>Parallelisation</b>: sectioning or voting, combined by code.</li><li><b>Orchestrator and workers</b>: subtasks decided at run time. <b>Evaluator and optimiser</b>: draft, judge, revise, with a round cap.</li><li><b>Start simple</b>: add complexity only when it clearly helps. Know what frameworks hide.</li></ol><p class="rc-next"><b>Next:</b> Agent design 2.2: humans in the loop.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a gate check, and majority voting.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-patterns/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-patterns/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-plan.html" data-topic="ag-plan"><small>Previous topic</small><b>Planning</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-patterns", "topic": "ag-patterns", "subject": "agents", "title": "Workflow patterns", "codes": {"chain": {"src": "# Prompt chaining with a gate: step 1 makes an outline, plain code checks it, step 2 writes from it.\ndef llm_outline(topic):                    # stand in for a model call\n    return [\"Why water matters\", \"Where homes waste water\", \"Five easy savings\", \"Teach your family\"]\n\ndef gate(outline):                         # plain code, not a model\n    problems = []\n    if not 3 <= len(outline) <= 5:\n        problems.append(\"need 3 to 5 headings\")\n    if len(set(outline)) != len(outline):\n        problems.append(\"duplicate headings\")\n    return problems\n\ndef llm_write(outline):                    # stand in for a second model call\n    return \" \".join(\"[\" + h + \"]\" for h in outline)\n\noutline = llm_outline(\"saving water at home\")\nissues = gate(outline)\nprint(\"outline:\", outline)\nprint(\"gate:\", \"pass\" if not issues else issues)\nif not issues:\n    print(\"post:\", llm_write(outline))", "stdin": "", "out": "outline: ['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']\ngate: pass\npost: [Why water matters] [Where homes waste water] [Five easy savings] [Teach your family]"}, "route": {"src": "# Routing: a cheap classifier picks a category, each category has its own prompt and model.\nROUTES = {\n    \"refund\": {\"model\": \"large\", \"prompt\": \"Follow refunds.md. Ask before refunds over 2,000 rupees.\"},\n    \"tech\": {\"model\": \"large\", \"prompt\": \"Ask for the app version and steps to reproduce.\"},\n    \"general\": {\"model\": \"small\", \"prompt\": \"Answer briefly and kindly.\"},\n}\n\ndef classify(text):                        # in real life: a small, fast model with a few examples\n    t = text.lower()\n    if any(w in t for w in [\"refund\", \"money back\", \"broken\", \"return\"]):\n        return \"refund\"\n    if any(w in t for w in [\"crash\", \"error\", \"login\", \"upload\"]):\n        return \"tech\"\n    return \"general\"\n\nfor msg in [\"My order arrived broken, I want my money back\", \"The app crashes on upload\", \"What are your opening hours?\"]:\n    r = classify(msg)\n    print(r.ljust(8), ROUTES[r][\"model\"].ljust(6), \"|\", ROUTES[r][\"prompt\"])", "stdin": "", "out": "refund   large  | Follow refunds.md. Ask before refunds over 2,000 rupees.\ntech     large  | Ask for the app version and steps to reproduce.\ngeneral  small  | Answer briefly and kindly."}}, "quiz": [{"lv": "e", "q": "In a workflow, who decides the path?", "o": ["The model", "Your code", "The user only", "Nobody"], "a": 1, "hint": "Predefined.", "why": "Agents let the model decide."}, {"lv": "e", "q": "A gate in prompt chaining is", "o": ["A model", "Plain code that checks a step’s output", "A firewall", "A password"], "a": 1, "hint": "Check.", "why": "Catches mistakes early."}, {"lv": "e", "q": "Sending easy questions to a small model and hard ones to a big model is", "o": ["Voting", "Routing", "Chaining", "Caching"], "a": 1, "hint": "Classify first.", "why": "Saves money."}, {"lv": "e", "q": "Running three checks at the same time is", "o": ["Parallelisation", "Routing", "Reflexion", "Compaction"], "a": 0, "hint": "At once.", "why": "Sectioning or voting."}, {"lv": "m", "q": "Orchestrator and workers differs from parallelisation because", "o": ["It is slower", "Subtasks are decided at run time by a model", "It uses no model", "It is the same"], "a": 1, "hint": "Run time.", "why": "Only the model knows the parts."}, {"lv": "m", "q": "Evaluator and optimiser works best when", "o": ["Criteria are vague", "Good criteria exist and feedback improves results", "There is no time", "Only one try is allowed"], "a": 1, "hint": "Clear criteria.", "why": "Like an editor."}, {"lv": "m", "q": "Why cap evaluator rounds?", "o": ["To save disk", "So a picky evaluator cannot loop forever", "It is required", "For style"], "a": 1, "hint": "Cost and time.", "why": "Three is often plenty."}, {"lv": "m", "q": "A router returns an odd label like “banana”. The code should", "o": ["Crash", "Fall back to a safe default route", "Return banana", "Retry forever"], "a": 1, "hint": "Fallback.", "why": "Never trust labels blindly."}, {"lv": "h", "q": "What did Building effective agents say about frameworks?", "o": ["Always use one", "They help start but can hide prompts, so understand what they do", "Never code", "They are illegal"], "a": 1, "hint": "Visibility.", "why": "Debugging needs the real prompts."}, {"lv": "h", "q": "A content filter flags a post if any of 3 reviewers flags it. This is", "o": ["Sectioning", "Voting with an any rule", "Routing", "Chaining"], "a": 1, "hint": "Same task, many runs.", "why": "Combine with any, all or majority."}, {"lv": "x", "q": "Interview: support tickets are refunds, tech issues or general. Refunds over 2,000 need approval. Design it.", "o": ["One giant autonomous agent", "A router with a small model, a specialised prompt and tools per route, a code gate for refund amounts with human approval, and evaluation per route", "Answer everything with one prompt", "Only humans"], "a": 1, "hint": "Patterns plus gates.", "why": "Simple, testable, safe."}], "calc": [{"lv": "e", "q": "A chain has 3 model calls of 2 seconds each. Total time in seconds?", "ans": "6", "hint": "Add.", "steps": ["One after another.", "3 &times; 2.", "<span class=\"eq\">6 s<\/span>"]}, {"lv": "e", "q": "Three parallel checks of 2 seconds each run at once. Total time?", "ans": "2", "hint": "The slowest one.", "steps": ["All at the same time.", "Max of 2, 2, 2.", "<span class=\"eq\">2 s<\/span>"]}, {"lv": "m", "q": "70% of 1,000 tickets go to a small model at 0.2 rupees, 30% to a large one at 1.5 rupees. Total rupees?", "ans": "590", "hint": "Weighted sum.", "steps": ["700 &times; 0.2 = 140.", "300 &times; 1.5 = 450.", "<span class=\"eq\">590 rupees<\/span>"]}, {"lv": "m", "q": "Sending all 1,000 to the large model would cost how many rupees more than routing?", "ans": "910", "hint": "Subtract.", "steps": ["1,000 &times; 1.5 = 1,500.", "1,500 &minus; 590.", "<span class=\"eq\">910<\/span>"]}, {"lv": "h", "q": "Three independent reviewers each miss a bad post 20% of the time. With the any rule, chance all three miss it? 3 decimals.", "ans": "0.008", "hint": "Multiply.", "steps": ["0.2<sup>3<\/sup>.", "= 0.008.", "<span class=\"eq\">0.008<\/span>"], "tol": 0.0005}, {"lv": "h", "q": "An evaluator loop passes in round 1 with chance 0.5, otherwise round 2 with 0.8 of the rest. Chance it passes within 2 rounds? 2 decimals.", "ans": "0.90", "hint": "Add.", "steps": ["0.5 + 0.5 &times; 0.8.", "= 0.5 + 0.4.", "<span class=\"eq\">0.90<\/span>"], "tol": 0.005}], "assign": [{"id": "gate", "lv": "e", "title": "Write a gate", "task": "<p>Write <code>gate(outline)<\/code>. outline is a list of headings. Return a list of problems: \"too few\" if under 3 headings, \"too many\" if over 5, \"duplicate\" if any heading repeats (ignoring case), and \"too long\" if any heading is over 40 characters. Check in that order. Return an empty list if it passes.<\/p>", "starter": "def gate(outline):\n    # your code here\n    pass\n", "tests": [{"call": "gate([\"A\", \"B\", \"C\"])", "want": []}, {"call": "gate([\"A\", \"a\"])", "want": ["too few", "duplicate"]}, {"call": "gate([\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])", "want": ["too many"]}, {"call": "gate([\"x\" * 41, \"B\", \"C\"])", "want": ["too long"]}], "solution": "def gate(outline):\n    problems = []\n    if len(outline) < 3:\n        problems.append(\"too few\")\n    if len(outline) > 5:\n        problems.append(\"too many\")\n    if len({h.lower() for h in outline}) != len(outline):\n        problems.append(\"duplicate\")\n    if any(len(h) > 40 for h in outline):\n        problems.append(\"too long\")\n    return problems\n", "hint": "A set of lower case headings shows duplicates.", "why": "<p>Cheap code checks between model calls catch many errors early.<\/p>"}, {"id": "vote", "lv": "m", "title": "Combine votes", "task": "<p>Write <code>combine(votes, rule)<\/code>. votes is a list of True (flag) and False. rule is \"any\", \"all\" or \"majority\" (more than half). Return True or False.<\/p>", "starter": "def combine(votes, rule):\n    # your code here\n    pass\n", "tests": [{"call": "combine([False, True, False], \"any\")", "want": true}, {"call": "combine([False, True, False], \"majority\")", "want": false}, {"call": "combine([True, True, False], \"majority\")", "want": true}, {"call": "combine([True, True], \"all\")", "want": true}, {"call": "combine([], \"any\")", "want": false}], "solution": "def combine(votes, rule):\n    if rule == \"any\":\n        return any(votes)\n    if rule == \"all\":\n        return len(votes) > 0 and all(votes)\n    return sum(votes) * 2 > len(votes)\n", "hint": "any() and all() do most of the work. Count True values for the majority.", "why": "<p>Choose the rule by the cost of a miss: any for safety, majority for balance.<\/p>"}], "must": [["Workflows vs agents", "Workflow: code decides the path. Agent: the model decides. Building effective agents (Dec 2024): start simple, prefer workflows when steps are known."], ["Chaining and routing", "Chain fixed steps with code gates between. Route by category to specialised prompts, tools or models (small for easy, large for hard)."], ["Parallelisation", "Sectioning (different parts at once) or voting (same task several times), combined by code: any, all, majority."], ["Orchestrator and evaluator", "Orchestrator splits work at run time for workers. Evaluator and optimiser: draft, judge with clear criteria, revise, cap rounds."], ["Frameworks", "Useful to start, but understand the prompts and calls they hide. Add complexity only when it measurably helps."]], "summary": "<p>Prefer workflows when the steps are known. Chain with gates, route by category, run checks in parallel, orchestrate when parts appear at run time, and revise with an evaluator when criteria are clear.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"chain": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.llm_outline": "<function llm_outline>"}}, {"l": 13, "ev": "line", "d": {"G.gate": "<function gate>"}}, {"l": 16, "ev": "line", "d": {"G.llm_write": "<function llm_write>"}}, {"l": 2, "ev": "call", "s": ["module", "llm_outline()"], "d": {"L.topic": "'saving water at home'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.outline": "['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']", "L.topic": null}}, {"l": 5, "ev": "call", "s": ["module", "gate()"], "d": {"L.outline": "['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.problems": "[]"}}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.issues": "[]", "L.outline": null, "L.problems": null}}, {"l": 19, "ev": "line", "o": "outline: ['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']\n"}, {"l": 20, "ev": "line", "o": "gate: pass\n"}, {"l": 21, "ev": "line"}, {"l": 13, "ev": "call", "s": ["module", "llm_write()"], "d": {"L.outline": "['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']"}}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "call", "s": ["module", "llm_write()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f42313e0700>", "L.outline": null}}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "d": {"L.h": "'Why water matters'"}}, {"l": 14, "ev": "call"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "d": {"L.h": "'Where homes waste water'"}}, {"l": 14, "ev": "call"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "d": {"L.h": "'Five easy savings'"}}, {"l": 14, "ev": "call"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "d": {"L.h": "'Teach your family'"}}, {"l": 14, "ev": "call"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module", "llm_write()"], "d": {"L.outline": "['Why water matters', 'Where homes waste water', 'Five easy savings', 'Teach your family']", "L..0": null, "L.h": null}}, {"l": 21, "ev": "return", "s": ["module"], "d": {"L.outline": null}, "o": "post: [Why water matters] [Where homes waste water] [Five easy savings] [Teach your family]\n"}], "tail": "", "err": null, "cut": false}, "route": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.ROUTES": "{'refund': {'model': 'large', 'prompt': 'Follow refunds.md. Ask before refunds over 2,0..."}}, {"l": 16, "ev": "line", "d": {"G.classify": "<function classify>"}}, {"l": 17, "ev": "line", "d": {"G.msg": "'My order arrived broken, I want my money back'"}}, {"l": 8, "ev": "call", "s": ["module", "classify()"], "d": {"L.text": "'My order arrived broken, I want my money back'"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.t": "'my order arrived broken, i want my money back'"}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'refund'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'My order arrived broken, I want my money back'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'refund'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'money back'"}}, {"l": 10, "ev": "call"}, {"l": 10, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'My order arrived broken, I want my money back'", "L..0": null, "L.w": null}}, {"l": 11, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.r": "'refund'", "L.text": null, "L.t": null}}, {"l": 16, "ev": "line", "o": "refund   large  | Follow refunds.md. Ask before refunds over 2,000 rupees.\n"}, {"l": 17, "ev": "line", "d": {"G.msg": "'The app crashes on upload'"}}, {"l": 8, "ev": "call", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.t": "'the app crashes on upload'"}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'refund'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'refund'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'money back'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'money back'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'broken'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'broken'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'return'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'return'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "d": {"L.w": "'crash'"}}, {"l": 12, "ev": "call"}, {"l": 12, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'The app crashes on upload'", "L..0": null, "L.w": null}}, {"l": 13, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.r": "'tech'", "L.text": null, "L.t": null}}, {"l": 16, "ev": "line", "o": "tech     large  | Ask for the app version and steps to reproduce.\n"}, {"l": 17, "ev": "line", "d": {"G.msg": "'What are your opening hours?'"}}, {"l": 8, "ev": "call", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.t": "'what are your opening hours?'"}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'refund'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'refund'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'money back'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'money back'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'broken'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'broken'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "d": {"L.w": "'return'"}}, {"l": 10, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 10, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'return'", "L.text": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "d": {"L.w": "'crash'"}}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'crash'", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "d": {"L.w": "'error'"}}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'error'", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "d": {"L.w": "'login'"}}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'login'", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "d": {"L.w": "'upload'"}}, {"l": 12, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 12, "ev": "call", "s": ["module", "classify()", "<genexpr>()"], "d": {"L..0": "<tuple_iterator object at 0x7f66e214b5e0>", "L.w": "'upload'", "L.text": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module", "classify()"], "d": {"L.text": "'What are your opening hours?'", "L..0": null, "L.w": null}}, {"l": 14, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.r": "'general'", "L.text": null, "L.t": null}}, {"l": 16, "ev": "line", "o": "general  small  | Answer briefly and kindly.\n"}, {"l": 16, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

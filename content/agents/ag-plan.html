@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning and reasoning · AI Agents and Agentic Workflows</title>
+<meta name="description" content="planning, reasoning, ReAct, thought action observation, chain of thought, plan and execute, to-do list, replanning, Reflexion, Tree of Thoughts, Game of 24, extended thinking, interleaved thinking, think tool, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=design">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=design" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Agent design</span><span>›</span><span>Step 1: Context, memory and planning</span><span>›</span><span>Planning</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Agent design</div>
+    <h1>Planning and reasoning</h1>
+    <p class="lead">How agents decide what to do next: ReAct loops, visible plans and to-do lists, replanning after failures, Reflexion and Tree of Thoughts, and extended thinking and the think tool.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-plan" data-topic="cheatsheet" data-h="ag-plan">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Thinking before and while acting</span></a></li><li><a href="#react" data-l="react"><span class="n">2</span><span class="t">ReAct: reason, act, observe</span></a></li><li><a href="#plan" data-l="plan"><span class="n">3</span><span class="t">Plans you can see and change</span></a></li><li><a href="#reflect" data-l="reflect"><span class="n">4</span><span class="t">Learning from mistakes</span></a></li><li><a href="#think" data-l="think"><span class="n">5</span><span class="t">Thinking models and the think tool</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Thinking before and while acting</h2>
+<div class="vt-talk" hidden>A plan is a guess about the future. Agents need one, because big tasks have many steps, and doing them in a random order wastes time and money. But the world often disagrees with the plan: a train is full, a file is missing, a test still fails. Good agents plan, act, check the result and plan again. There are two broad styles. ReAct thinks one step at a time from what it just saw. Plan and execute writes a list first, then works through it and revises it when something goes wrong. Play both styles on the same task and make a step fail.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Deciding the steps toward a goal, and changing them when results surprise you.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Long tasks without a plan wander, repeat work and miss steps. Plans without checks fail silently.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Reason step by step, keep a visible plan or to-do list, check each result, and replan after failures. Reflect on mistakes before the next try.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: cooking a festival meal</div><p>Before a festival dinner, a cook writes a list: soak the rice, grind the masala, start the dal first because it takes longest. Halfway through, the gas runs out on one burner. A good cook does not follow the list blindly. She moves the dal to the other burner and pushes the sweets to later. Plan, act, check, replan.</p></div>
+<div class="cvz" data-viz="agplan"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="react" data-l="react" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>ReAct: reason, act, observe</h2>
+<div class="vt-talk" hidden>ReAct, from a 2022 paper by Yao and colleagues, mixes reasoning and acting in one loop. The model writes a short thought, picks an action, reads the observation, and writes the next thought. The thought makes the model explain its next step, and the observation keeps it grounded in real results instead of guesses. Today’s tool using agents are ReAct at heart: the model reasons, calls a tool, reads the result. Step through the program, which finds the cheapest train that still has seats.</div>
+<div class="cv-code" data-k="react"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-plan/react.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 react.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>What it is</th><th>In a modern agent</th></tr></thead><tbody><tr><td>Thought</td><td>A short piece of reasoning about what to do next</td><td>Text or thinking before a tool call</td></tr><tr><td>Action</td><td>One tool call with arguments</td><td>A tool_use block</td></tr><tr><td>Observation</td><td>The result of the action</td><td>A tool_result block</td></tr><tr><td>Repeat</td><td>Until the goal is met</td><td>The agent loop, until end_turn</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="plan" data-l="plan" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Plans you can see and change</h2>
+<div class="vt-talk" hidden>For longer work, a written plan helps both the agent and you. Coding agents keep a to-do list as a tool: they write the steps, mark one as in progress, and tick it off when done. You can read the list at any time and correct it before the agent goes down the wrong road. A simple rule keeps the agent focused: only one item in progress at a time. When a step fails, the plan changes, but finished steps stay finished.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>todo_tool.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div><pre class="src">// A to-do list tool, like the one coding agents use to plan: one item in progress at a time.
+type Status = &quot;pending&quot; | &quot;in_progress&quot; | &quot;completed&quot;;
+type Todo = { text: string; status: Status };
+const todos: Todo[] = [];
+
+function plan(items: string[]): void {
+  for (const text of items) todos.push({ text, status: &quot;pending&quot; });
+}
+
+function start(i: number): string {
+  if (todos.some((t) =&gt; t.status === &quot;in_progress&quot;)) return &quot;finish the current item first&quot;;
+  todos[i].status = &quot;in_progress&quot;;
+  return `working on: ${todos[i].text}`;
+}
+
+function done(i: number): void { todos[i].status = &quot;completed&quot;; }
+const show = () =&gt; todos.map((t) =&gt; (t.status === &quot;completed&quot; ? &quot;[x] &quot; : t.status === &quot;in_progress&quot; ? &quot;[&gt;] &quot; : &quot;[ ] &quot;) + t.text).join(&quot;\n&quot;);
+
+plan([&quot;Run the tests&quot;, &quot;Find the failing function&quot;, &quot;Fix it&quot;, &quot;Run the tests again&quot;]);
+console.log(start(0));
+console.log(start(1));
+done(0);
+console.log(start(1));
+console.log(show());</pre></div><ol class="pl-notes"><li><b>Line 2</b> Three states for each item.</li><li><b>Line 11</b> A rule: only one item may be in progress.</li><li><b>Line 16</b> Finishing an item frees the agent to start the next.</li><li><b>Line 21</b> Starting a second item fails while the first is open.</li><li><b>Line 23</b> After done(0), item 1 can start.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>working on: Run the tests
+finish the current item first
+working on: Find the failing function
+[x] Run the tests
+[&gt;] Find the failing function
+[ ] Fix it
+[ ] Run the tests again</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-plan/todo_tool.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx todo_tool.ts</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>A good planning prompt asks the model to</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Restate the goal and what counts as done.</li><li>List the steps, with the riskiest or slowest first.</li><li>Say which steps need the user’s approval.</li><li>After each step, check the result against what was expected.</li><li>If a step fails twice, stop and replan, or ask the user.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="reflect" data-l="reflect" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Learning from mistakes</h2>
+<div class="vt-talk" hidden>Reflexion, a 2023 paper by Shinn and colleagues, adds one idea: after a failed attempt, the agent writes a short lesson in plain words, and the next attempt reads it. No retraining is needed. Coding agents do this naturally when a test fails: they read the error, explain it, and try again with that explanation in mind. Tree of Thoughts goes further and explores several possible next steps, keeping the best. On the Game of 24 puzzle it solved 74 percent of cases where plain step by step prompting solved 4 percent, but it costs many more calls, so it suits hard puzzles more than everyday tasks.</div>
+<div class="cv-code" data-k="reflect"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-plan/reflect.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 reflect.py</code>.</span></div>
+<div class="vs"><div class="vs-h">Reasoning helpers</div><div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>Idea</th><th>Cost</th></tr></thead><tbody><tr><td>Chain of thought</td><td>Write the steps before the answer</td><td>Low</td></tr><tr><td>ReAct</td><td>Interleave thoughts with tool calls and observations</td><td>Low to medium</td></tr><tr><td>Plan and execute</td><td>Write a plan first, follow and revise it</td><td>Medium</td></tr><tr><td>Reflexion</td><td>Write lessons after failures, reuse them</td><td>Medium</td></tr><tr><td>Tree of Thoughts</td><td>Explore and score several branches</td><td>High</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Start with ReAct or a short plan. Add reflection for tasks with clear failure signals, such as tests.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="think" data-l="think" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Thinking models and the think tool</h2>
+<div class="vt-talk" hidden>Many models can now think before they answer. Anthropic added extended thinking to Claude in February 2025: the model writes its reasoning in thinking blocks before the reply, and you choose how much it may spend. In agent loops, thinking can also happen between tool calls, so the model reflects on each result before the next action. Anthropic also described a simple think tool, a tool that does nothing except give the model a place to stop and reason mid task, which helped in long policy heavy tasks. More thinking costs tokens and time, so spend it where decisions are hard.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>When to spend thinking</th><th>When not to</th></tr></thead><tbody><tr><td>Multi step plans with many constraints</td><td>Simple lookups and formatting</td></tr><tr><td>Checking tool results against rules or policy</td><td>Tasks a fixed workflow already handles</td></tr><tr><td>Debugging and maths</td><td>Very high volume, low value requests</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Workflow patterns</b><span>Sometimes a fixed workflow is a better plan than any reasoning.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-patterns" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows agents should plan, act and check. A student writes ReAct loops and visible to-do lists. A professional chooses the planning style per task, adds replanning and reflection, and limits thinking cost. An expert measures which planning method actually raises success on their own tasks, and knows when a fixed workflow beats any plan.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Plan, act, check, plan again.</p></div><div class="ld-p" data-ld="college" hidden><p>ReAct loops and a visible to-do list with one item in progress.</p></div><div class="ld-p" data-ld="masters" hidden><p>Picks styles per task, replans on failure, adds reflection, limits thinking cost.</p></div><div class="ld-p" data-ld="research" hidden><p>Measures planning methods on real tasks, knows when not to plan at all.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know why plans matter.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a ReAct loop.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Choose and measure planning styles.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Watch a plan change</b><div>Ask any AI assistant to plan a one day school trip for 30 students with a budget of 15,000 rupees, as a numbered list. Then tell it the museum is closed that day. Note which steps it keeps, which it changes and whether it checks the budget again. Repeat and ask it to write a short lesson learned before replanning.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Planning</b>: decide steps toward a goal, check results, replan when the world disagrees.</li><li><b>ReAct</b> (2022): thought, action, observation in a loop. The core of tool using agents.</li><li><b>Plan and execute</b>: a visible plan or to-do list, one item in progress, revised after failures.</li><li><b>Reflexion</b> (2023): write a lesson after a failure and reuse it. Tree of Thoughts explores branches at high cost.</li><li><b>Thinking</b>: extended thinking and the think tool help on hard steps. Spend tokens where decisions are hard.</li></ol><p class="rc-next"><b>Next:</b> Agent design 2.1: workflow patterns that often beat free planning.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: run a to-do list, and replan after a failure.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-plan/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-plan/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-memory.html" data-topic="ag-memory"><small>Previous topic</small><b>Memory</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-plan", "topic": "ag-plan", "subject": "agents", "title": "Planning and reasoning", "codes": {"react": {"src": "# ReAct: Thought, Action, Observation, repeated. A scripted \"model\" stands in for the real one.\nTRAINS = {\"Intercity\": {\"price\": 375, \"seats\": 0}, \"Deccan\": {\"price\": 410, \"seats\": 12}, \"Pragati\": {\"price\": 390, \"seats\": 3}}\n\ndef act(action, arg):\n    if action == \"search\":\n        return sorted(TRAINS, key=lambda t: TRAINS[t][\"price\"])\n    if action == \"seats\":\n        return TRAINS[arg][\"seats\"]\n\ndef model(seen):\n    if not seen:\n        return \"I need the trains first.\", \"search\", None\n    ranked = seen[0][2]\n    checked = [arg for a, arg, obs in seen if a == \"seats\"]\n    for t in ranked:\n        if t not in checked:\n            return \"Check seats on the next cheapest: \" + t, \"seats\", t\n        if dict((arg, obs) for a, arg, obs in seen if a == \"seats\")[t] > 0:\n            return \"Found one: \" + t + \" has seats.\", \"finish\", t\n\nseen = []\nwhile True:\n    thought, action, arg = model(seen)\n    print(\"Thought:\", thought)\n    if action == \"finish\":\n        print(\"Answer:\", arg)\n        break\n    obs = act(action, arg)\n    print(\"Action:\", action, arg or \"\", \"| Observation:\", obs)\n    seen.append((action, arg, obs))", "stdin": "", "out": "Thought: I need the trains first.\nAction: search  | Observation: ['Intercity', 'Pragati', 'Deccan']\nThought: Check seats on the next cheapest: Intercity\nAction: seats Intercity | Observation: 0\nThought: Check seats on the next cheapest: Pragati\nAction: seats Pragati | Observation: 3\nThought: Found one: Pragati has seats.\nAnswer: Pragati"}, "reflect": {"src": "# Reflexion: after a failed try, write a short lesson and give it to the next try.\ndef attempt(lessons):\n    # A stand in for the model: without the lesson it slips on 7 x 8, with the lesson it double checks.\n    if any(\"check multiplication\" in lesson for lesson in lessons):\n        return 7 * 8\n    return 54\n\nlessons = []\nfor trial in range(1, 4):\n    got = attempt(lessons)\n    ok = got == 56\n    print(\"trial\", trial, \"answer\", got, \"correct\" if ok else \"wrong\")\n    if ok:\n        break\n    lessons.append(\"check multiplication with a second method\")\n    print(\"  reflection saved:\", lessons[-1])", "stdin": "", "out": "trial 1 answer 54 wrong\n  reflection saved: check multiplication with a second method\ntrial 2 answer 56 correct"}}, "quiz": [{"lv": "e", "q": "ReAct stands for", "o": ["React.js", "Reasoning and acting", "Read and act", "Retry and catch"], "a": 1, "hint": "Two ideas.", "why": "Thoughts plus actions."}, {"lv": "e", "q": "In ReAct, the result of an action is called", "o": ["A thought", "An observation", "A plan", "A prompt"], "a": 1, "hint": "What you see.", "why": "It grounds the next thought."}, {"lv": "e", "q": "A step in the plan fails. A good agent", "o": ["Ignores it", "Replans", "Deletes the plan", "Stops forever"], "a": 1, "hint": "Adapt.", "why": "Keep finished steps, change the rest."}, {"lv": "e", "q": "Why show the plan to the user?", "o": ["It looks nice", "They can correct it before work goes wrong", "It is required by law", "It saves tokens"], "a": 1, "hint": "Early correction.", "why": "Cheap to fix a plan."}, {"lv": "m", "q": "A to-do tool allows one item in progress at a time to", "o": ["Save memory", "Keep the agent focused and the plan honest", "Look tidy", "Speed up the model"], "a": 1, "hint": "Focus.", "why": "No half done items everywhere."}, {"lv": "m", "q": "Reflexion improves the next attempt by", "o": ["Retraining weights", "Giving it a short written lesson from the failure", "Using a bigger model", "Deleting history"], "a": 1, "hint": "Words, not weights.", "why": "Verbal self reflection."}, {"lv": "m", "q": "Tree of Thoughts is best for", "o": ["Every request", "Hard puzzles where exploring branches pays off", "Formatting text", "Greetings"], "a": 1, "hint": "Costly search.", "why": "Many more calls."}, {"lv": "m", "q": "ReAct suits short uncertain tasks. Plan and execute suits", "o": ["Nothing", "Longer tasks where a reviewable plan helps", "Only maths", "Only images"], "a": 1, "hint": "Long tasks.", "why": "Plans can be read and changed."}, {"lv": "h", "q": "Interleaved thinking means", "o": ["Thinking only at the start", "Reasoning between tool calls about each result", "Two models at once", "No thinking"], "a": 1, "hint": "Between calls.", "why": "Reflect on each observation."}, {"lv": "h", "q": "When is extra thinking a waste?", "o": ["Hard multi step plans", "Simple lookups at very high volume", "Debugging", "Policy checks"], "a": 1, "hint": "Easy and many.", "why": "Tokens and time cost money."}, {"lv": "x", "q": "Interview: your coding agent often fixes the wrong file after a test fails. How would you change its planning?", "o": ["Remove tests", "Make it write a short plan, read the failure and explain it before editing, keep one to-do item in progress, rerun tests after each change, and reflect after two failed fixes", "Use a random file", "Turn off tools"], "a": 1, "hint": "Plan, check, reflect.", "why": "Ground each step in the observation."}], "calc": [{"lv": "e", "q": "A plan has 6 steps. 4 are done. What percent is done? Round to a whole number.", "ans": "67", "hint": "Divide.", "steps": ["4 / 6.", "= 0.667.", "<span class=\"eq\">67%<\/span>"], "tol": 0.5}, {"lv": "e", "q": "A ReAct loop uses one model call per thought. 7 thoughts are needed. How many calls?", "ans": "7", "hint": "One each.", "steps": ["7 thoughts.", "7 calls.", "<span class=\"eq\">7<\/span>"]}, {"lv": "m", "q": "Each step succeeds 90% of the time with no checks. Chance a 6 step plan has no failures? 3 decimals.", "ans": "0.531", "hint": "Power.", "steps": ["0.9<sup>6<\/sup>.", "= 0.531.", "<span class=\"eq\">0.531<\/span>"], "tol": 0.0005}, {"lv": "m", "q": "With a check and one retry per step, a step succeeds 0.9 + 0.1 &times; 0.9 of the time. Chance all 6 succeed? 3 decimals.", "ans": "0.941", "hint": "New rate.", "steps": ["0.99 per step.", "0.99<sup>6<\/sup>.", "<span class=\"eq\">&asymp; 0.941<\/span>"], "tol": 0.0005}, {"lv": "h", "q": "Tree of Thoughts tries 5 branches at each of 3 levels and scores each branch with one call. How many scoring calls?", "ans": "15", "hint": "Multiply.", "steps": ["5 per level.", "3 levels.", "<span class=\"eq\">15<\/span>"]}, {"lv": "h", "q": "Game of 24: 100 puzzles. ToT solves 74%, chain of thought 4%. How many more puzzles does ToT solve?", "ans": "70", "hint": "Subtract.", "steps": ["74 &minus; 4.", "Per 100.", "<span class=\"eq\">70<\/span>"]}], "assign": [{"id": "todo", "lv": "e", "title": "Run a to-do list", "task": "<p>Write <code>run(items, fail)<\/code>. items is a list of step names. Go through them in order. If a step name is in the set fail, mark it \"failed\" and stop. Otherwise mark it \"done\". Steps never reached are \"pending\". Return the list of (name, status) pairs.<\/p>", "starter": "def run(items, fail):\n    # your code here\n    pass\n", "tests": [{"call": "run([\"a\", \"b\", \"c\"], set())", "want": [["a", "done"], ["b", "done"], ["c", "done"]]}, {"call": "run([\"a\", \"b\", \"c\"], {\"b\"})", "want": [["a", "done"], ["b", "failed"], ["c", "pending"]]}, {"call": "run([], {\"x\"})", "want": []}], "solution": "def run(items, fail):\n    out, stopped = [], False\n    for name in items:\n        if stopped:\n            out.append((name, \"pending\"))\n        elif name in fail:\n            out.append((name, \"failed\"))\n            stopped = True\n        else:\n            out.append((name, \"done\"))\n    return out\n", "hint": "Keep a flag once a step fails.", "why": "<p>A real agent would replan at the failure.<\/p>"}, {"id": "replan", "lv": "m", "title": "Replan after a failure", "task": "<p>Write <code>replan(plan, failed, fix)<\/code>. plan is a list of steps, failed is the name of a step that failed, fix is a new step. Return a new list where fix is inserted right after failed. If failed is not in the plan, return the plan unchanged. Do not change the original list.<\/p>", "starter": "def replan(plan, failed, fix):\n    # your code here\n    pass\n", "tests": [{"call": "replan([\"search\", \"book\", \"pay\"], \"book\", \"try next day\")", "want": ["search", "book", "try next day", "pay"]}, {"call": "replan([\"a\"], \"z\", \"y\")", "want": ["a"]}, {"call": "replan([\"a\", \"b\"], \"b\", \"c\")", "want": ["a", "b", "c"]}], "solution": "def replan(plan, failed, fix):\n    if failed not in plan:\n        return list(plan)\n    i = plan.index(failed)\n    return plan[:i + 1] + [fix] + plan[i + 1:]\n", "hint": "Slicing builds a new list without changing the old one.", "why": "<p>Keep finished steps, add the fix, keep the rest of the plan.<\/p>"}], "must": [["Planning loop", "Plan, act, check the result, replan when it disagrees. Keep finished steps finished."], ["ReAct", "Yao et al. 2022: thought, action, observation, repeat. The core of tool using agents."], ["Plan and execute", "Write a visible plan or to-do list first, one item in progress, revise after failures. Good for long tasks."], ["Reflexion and ToT", "Reflexion (2023): reuse a written lesson after failure. Tree of Thoughts: explore branches, Game of 24 74% against 4%, high cost."], ["Thinking", "Extended thinking (Feb 2025) and the think tool: spend reasoning on hard steps, between tool calls too. Skip it for easy, high volume work."]], "summary": "<p>Plan, act, check and replan. Use ReAct for short uncertain tasks, a visible plan for long ones, reflection when failures are clear, and thinking where decisions are hard.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"react": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.TRAINS": "{'Intercity': {'price': 375, 'seats': 0}, 'Deccan': {'price': 410, 'seats': 12}, 'Praga..."}}, {"l": 10, "ev": "line", "d": {"G.act": "<function act>"}}, {"l": 21, "ev": "line", "d": {"G.model": "<function model>"}}, {"l": 22, "ev": "line", "d": {"G.seen": "[]"}}, {"l": 23, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "model()"], "d": {"L.seen": "[]"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 24, "ev": "line", "s": ["module"], "d": {"G.thought": "'I need the trains first.'", "G.action": "'search'", "G.arg": "None", "L.seen": null}}, {"l": 25, "ev": "line", "o": "Thought: I need the trains first.\n"}, {"l": 28, "ev": "line"}, {"l": 4, "ev": "call", "s": ["module", "act()"], "d": {"L.action": "'search'", "L.arg": "None"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "call", "s": ["module", "act()", "<lambda>()"], "d": {"L.t": "'Intercity'", "L.action": null, "L.arg": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.t": "'Deccan'"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call", "d": {"L.t": "'Pragati'"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "return", "s": ["module", "act()"], "d": {"L.action": "'search'", "L.arg": "None", "L.t": null}}, {"l": 29, "ev": "line", "s": ["module"], "d": {"G.obs": "['Intercity', 'Pragati', 'Deccan']", "L.action": null, "L.arg": null}}, {"l": 30, "ev": "line", "o": "Action: search  | Observation: ['Intercity', 'Pragati', 'Deccan']\n"}, {"l": 22, "ev": "line", "d": {"G.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan'])]"}}, {"l": 23, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan'])]"}}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.ranked": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 14, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 15, "ev": "line", "d": {"L.checked": "[]", "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 16, "ev": "line", "d": {"L.t": "'Intercity'"}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "return"}, {"l": 24, "ev": "line", "s": ["module"], "d": {"G.thought": "'Check seats on the next cheapest: Intercity'", "G.action": "'seats'", "G.arg": "'Intercity'", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 25, "ev": "line", "o": "Thought: Check seats on the next cheapest: Intercity\n"}, {"l": 28, "ev": "line"}, {"l": 4, "ev": "call", "s": ["module", "act()"], "d": {"L.action": "'seats'", "L.arg": "'Intercity'"}}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 29, "ev": "line", "s": ["module"], "d": {"G.obs": "0", "L.action": null, "L.arg": null}}, {"l": 30, "ev": "line", "o": "Action: seats Intercity | Observation: 0\n"}, {"l": 22, "ev": "line", "d": {"G.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0)]"}}, {"l": 23, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0)]"}}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.ranked": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 14, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 14, "ev": "line", "d": {"L.a": "'seats'", "L.arg": "'Intercity'", "L.obs": "0"}}, {"l": 15, "ev": "line", "d": {"L.checked": "['Intercity']", "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 16, "ev": "line", "d": {"L.t": "'Intercity'"}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "call", "s": ["module", "model()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f5e37110910>", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 18, "ev": "return", "d": {"L.a": "'seats'", "L.arg": "'Intercity'", "L.obs": "0"}}, {"l": 18, "ev": "call"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 15, "ev": "line", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0)]", "L.ranked": "['Intercity', 'Pragati', 'Deccan']", "L.checked": "['Intercity']", "L.t": "'Intercity'", "L..0": null, "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 16, "ev": "line", "d": {"L.t": "'Pragati'"}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "return"}, {"l": 24, "ev": "line", "s": ["module"], "d": {"G.thought": "'Check seats on the next cheapest: Pragati'", "G.arg": "'Pragati'", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 25, "ev": "line", "o": "Thought: Check seats on the next cheapest: Pragati\n"}, {"l": 28, "ev": "line"}, {"l": 4, "ev": "call", "s": ["module", "act()"], "d": {"L.action": "'seats'", "L.arg": "'Pragati'"}}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 29, "ev": "line", "s": ["module"], "d": {"G.obs": "3", "L.action": null, "L.arg": null}}, {"l": 30, "ev": "line", "o": "Action: seats Pragati | Observation: 3\n"}, {"l": 22, "ev": "line", "d": {"G.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0), ('sea..."}}, {"l": 23, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0), ('sea..."}}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.ranked": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 14, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 14, "ev": "line", "d": {"L.a": "'seats'", "L.arg": "'Intercity'", "L.obs": "0"}}, {"l": 14, "ev": "line", "d": {"L.arg": "'Pragati'", "L.obs": "3"}}, {"l": 15, "ev": "line", "d": {"L.checked": "['Intercity', 'Pragati']", "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 16, "ev": "line", "d": {"L.t": "'Intercity'"}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "call", "s": ["module", "model()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f5e37110910>", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 18, "ev": "return", "d": {"L.a": "'seats'", "L.arg": "'Intercity'", "L.obs": "0"}}, {"l": 18, "ev": "call"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return", "d": {"L.arg": "'Pragati'", "L.obs": "3"}}, {"l": 18, "ev": "call"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 15, "ev": "line", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0), ('sea...", "L.ranked": "['Intercity', 'Pragati', 'Deccan']", "L.checked": "['Intercity', 'Pragati']", "L.t": "'Intercity'", "L..0": null, "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 16, "ev": "line", "d": {"L.t": "'Pragati'"}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "call", "s": ["module", "model()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f5e37110910>", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.a": "'search'", "L.arg": "None", "L.obs": "['Intercity', 'Pragati', 'Deccan']"}}, {"l": 18, "ev": "return", "d": {"L.a": "'seats'", "L.arg": "'Intercity'", "L.obs": "0"}}, {"l": 18, "ev": "call"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return", "d": {"L.arg": "'Pragati'", "L.obs": "3"}}, {"l": 18, "ev": "call"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module", "model()"], "d": {"L.seen": "[('search', None, ['Intercity', 'Pragati', 'Deccan']), ('seats', 'Intercity', 0), ('sea...", "L.ranked": "['Intercity', 'Pragati', 'Deccan']", "L.checked": "['Intercity', 'Pragati']", "L.t": "'Pragati'", "L..0": null, "L.a": null, "L.arg": null, "L.obs": null}}, {"l": 19, "ev": "return"}, {"l": 24, "ev": "line", "s": ["module"], "d": {"G.thought": "'Found one: Pragati has seats.'", "G.action": "'finish'", "L.seen": null, "L.ranked": null, "L.checked": null, "L.t": null}}, {"l": 25, "ev": "line", "o": "Thought: Found one: Pragati has seats.\n"}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "o": "Answer: Pragati\n"}, {"l": 27, "ev": "return"}], "tail": "", "err": null, "cut": false}, "reflect": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 8, "ev": "line", "d": {"G.attempt": "<function attempt>"}}, {"l": 9, "ev": "line", "d": {"G.lessons": "[]"}}, {"l": 10, "ev": "line", "d": {"G.trial": "1"}}, {"l": 2, "ev": "call", "s": ["module", "attempt()"], "d": {"L.lessons": "[]"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "call", "s": ["module", "attempt()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7efea9940700>", "L.lessons": null}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module", "attempt()"], "d": {"L.lessons": "[]", "L..0": null}}, {"l": 6, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"G.got": "54", "L.lessons": null}}, {"l": 12, "ev": "line", "d": {"G.ok": "False"}}, {"l": 13, "ev": "line", "o": "trial 1 answer 54 wrong\n"}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"G.lessons": "['check multiplication with a second method']"}}, {"l": 9, "ev": "line", "o": "  reflection saved: check multiplication with a second method\n"}, {"l": 10, "ev": "line", "d": {"G.trial": "2"}}, {"l": 2, "ev": "call", "s": ["module", "attempt()"], "d": {"L.lessons": "['check multiplication with a second method']"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "call", "s": ["module", "attempt()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7efea9940700>", "L.lessons": null}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L.lesson": "'check multiplication with a second method'"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module", "attempt()"], "d": {"L.lessons": "['check multiplication with a second method']", "L..0": null, "L.lesson": null}}, {"l": 5, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"G.got": "56", "L.lessons": null}}, {"l": 12, "ev": "line", "d": {"G.ok": "True"}}, {"l": 13, "ev": "line", "o": "trial 2 answer 56 correct\n"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
