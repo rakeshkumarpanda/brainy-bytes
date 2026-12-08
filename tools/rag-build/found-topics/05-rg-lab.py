@@ -165,7 +165,7 @@ K.lesson('ollama', 'A free local embedding model', f'''
 {setup('Ollama and an embedding model', [
     ['Install', 'Download Ollama from ollama.com (Windows and macOS) or run <code>curl -fsSL https://ollama.com/install.sh | sh</code> on Linux.'],
     ['Pull a model', '<code>ollama pull embeddinggemma</code>'],
-    ['Test it', '<code>curl http://localhost:11434/api/embed -d \'{{"model": "embeddinggemma", "input": "hello"}}\'</code>'],
+    ['Test it', '<code>curl http://localhost:11434/api/embed -d \'{"model": "embeddinggemma", "input": "hello"}\'</code>'],
     ['Look', 'The reply has an embeddings list. Count the numbers in the first vector: that is your column size.']])}
 {run('dims')}
 {note('Other good local choices include nomic-embed-text, mxbai-embed-large and BGE-M3. Each has its own size, so change vector(768) to match.', 'tip')}

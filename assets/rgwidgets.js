@@ -1064,3 +1064,47 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Hybrid search 5.1  Sparse vectors: one weight per word, and learned expansion adds related words
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { terms } = RGZ;
+  /* a tiny made up expansion table, standing in for what a learned sparse model such as SPLADE adds */
+  const EXP = { refund: ['money', 'return'], cancel: ['refund', 'stop'], car: ['vehicle', 'auto'], doctor: ['clinic', 'hospital'], laptop: ['computer', 'notebook'], late: ['delay', 'overdue'], cheap: ['price', 'low'] };
+  /* real BM25 style idf, computed from a small built in set of help desk sentences */
+  const CORPUS = ['how do i get my order', 'get help with my account', 'how to get a new card', 'my order is late', 'need help to cancel my order',
+    'car insurance price', 'get a refund for a late order', 'how long does delivery take'].map(t => new Set(terms(t)));
+  const IDF = w => { const df = CORPUS.filter(d => d.has(w)).length; return Math.log(1 + (CORPUS.length - df + 0.5) / (df + 0.5)); };
+  trace('rgsparse', {
+    title: 'Sparse vectors: a weight for each word',
+    sub: 'A sparse vector has one slot for every word in a vocabulary of thousands, but only a few slots are not zero. Type a sentence. The trace gives each word a weight, as BM25 style scoring does, and with expansion on it also adds related words with smaller weights, which is what learned sparse models such as SPLADE do. The expansion list here is tiny and made up.',
+    W: 660, H: 400,
+    params: [{ k: 's', label: 'Text', type: 'text', v: 'How do I cancel and get a refund' }, { k: 'exp', label: 'Learned expansion (SPLADE style)', type: 'check', v: false }],
+    tips: [{ t: 'Plain word weights.', play: true }, { t: 'Expansion adds money and return.', set: { exp: true }, play: true }, { t: 'Try a car question with expansion.', set: { s: 'my car needs a cheap repair', exp: true }, play: true }],
+    frames(p) {
+      const ws = [...new Set(terms(p.s))];
+      if (!ws.length) throw new Error('Type a sentence with at least one real word.');
+      const w = {};
+      const fr = [{ w: {}, say: `${ws.length} important words. Every other word in the vocabulary gets weight 0, so the vector is almost all zeros.` }];
+      ws.forEach(t => { w[t] = +(IDF(t)).toFixed(2); fr.push({ w: { ...w }, say: `"${t}" appears in ${CORPUS.filter(d => d.has(t)).length} of ${CORPUS.length} help desk sentences, so its weight is ${w[t]}. Rarer words get bigger weights.` }); });
+      if (p.exp) ws.forEach(t => (EXP[t] || []).forEach(e => { if (!(e in w)) { w[e] = +(IDF(t) * 0.4).toFixed(2); fr.push({ w: { ...w }, add: e, say: `Expansion adds "${e}" (weight ${w[e]}) because it is related to "${t}". Now a document that says "${e}" can match.` }); } }));
+      const nz = Object.keys(w).length;
+      fr.push({ w, end: true, say: `Final sparse vector: ${nz} non zero weights out of a 30,000 word vocabulary. In pgvector that is about ${8 * nz + 16} bytes as sparsevec, against 120,008 bytes as a dense vector.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, ks = Object.keys(f.w), max = 3;
+      D.text(g, 'Non zero slots of the sparse vector', 16, 26, { s: 13, b: true, c: c.ink });
+      ks.slice(0, 12).forEach((k, i) => {
+        const y = 40 + i * 24, bw = f.w[k] / max * 360, ex = !terms(z.p.s).includes(k);
+        D.text(g, k, 16, y + 15, { s: 12, b: true, c: ex ? c.cv : c.ink });
+        MLZ.rr(g, 130, y + 3, bw, 16, 4, { fill: ex ? CYP.tint(z, 'purple', 0.6) : CYP.tint(z, 'blue', 0.6) });
+        D.text(g, String(f.w[k]), 136 + bw, y + 15, { s: 11, c: c.ink2 });
+      });
+      MLZ.wrap(g, 'Blue: words in the text. Purple: words added by expansion. All other slots are zero.', 520, 50, 130, { s: 11, c: c.ink2, lh: 14 });
+      if (f.end) CYP.banner(z, z.H - 42, `${ks.length} non zero weights: tiny, readable and exact on words`, true);
+    }
+  });
+})();

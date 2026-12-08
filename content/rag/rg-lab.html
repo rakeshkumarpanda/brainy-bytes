@@ -17,21 +17,6 @@
 <link rel="stylesheet" href="../../assets/aisec.css">
 <link rel="stylesheet" href="../../assets/rag.css">
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -71,7 +56,7 @@ Docker version 28.x.x</pre></div>
 <div class="cv-code" data-k="url"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-lab/url.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 url.py</code>.</span></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ollama" data-l="ollama" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>A free local embedding model</h2>
 <div class="vt-talk" hidden>Next you need an embedding model. Ollama runs open models on your own computer and gives them a simple local web API. After installing Ollama, one pull command downloads an embedding model such as EmbeddingGemma from Google, which returns 768 numbers per text. You then send text to localhost on port 11434 at the path api embed and get back a list of vectors, already normalised to length 1. Nothing leaves your computer and there is no bill. Check that the model’s vector size matches the column size in your table, because a mismatch is the most common first error.</div>
-<div class="ga-setup"><b>Set it up: Ollama and an embedding model</b><ol><li><b>Install</b> Download Ollama from ollama.com (Windows and macOS) or run <code>curl -fsSL https://ollama.com/install.sh | sh</code> on Linux.</li><li><b>Pull a model</b> <code>ollama pull embeddinggemma</code></li><li><b>Test it</b> <code>curl http://localhost:11434/api/embed -d '{{"model": "embeddinggemma", "input": "hello"}}'</code></li><li><b>Look</b> The reply has an embeddings list. Count the numbers in the first vector: that is your column size.</li></ol></div>
+<div class="ga-setup"><b>Set it up: Ollama and an embedding model</b><ol><li><b>Install</b> Download Ollama from ollama.com (Windows and macOS) or run <code>curl -fsSL https://ollama.com/install.sh | sh</code> on Linux.</li><li><b>Pull a model</b> <code>ollama pull embeddinggemma</code></li><li><b>Test it</b> <code>curl http://localhost:11434/api/embed -d '{"model": "embeddinggemma", "input": "hello"}'</code></li><li><b>Look</b> The reply has an embeddings list. Count the numbers in the first vector: that is your column size.</li></ol></div>
 <div class="cv-code" data-k="dims"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-lab/dims.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 dims.py</code>.</span></div>
 <div class="note note-tip"><b>Remember</b><div>Other good local choices include nomic-embed-text, mxbai-embed-large and BGE-M3. Each has its own size, so change vector(768) to match.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="apps" data-l="apps" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Starter programs in Python and TypeScript</h2>
@@ -257,21 +242,6 @@ if __name__ == '__main__':
 <script src="../../assets/rgwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
