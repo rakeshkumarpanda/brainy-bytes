@@ -971,3 +971,96 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   pgvector and vector databases 4.2  Picking a vector store: score each option against your needs
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  /* each option: name, and how well it fits each need from 0 to 2 (rules of thumb from the chapter's table) */
+  const OPTS = [
+    ['pgvector', { pg: 2, ops: 1, big: 1, hybrid: 1, self: 2, embedded: 0 }],
+    ['Pinecone', { pg: 0, ops: 2, big: 2, hybrid: 2, self: 0, embedded: 0 }],
+    ['Qdrant', { pg: 0, ops: 1, big: 2, hybrid: 2, self: 2, embedded: 0 }],
+    ['Weaviate', { pg: 0, ops: 1, big: 2, hybrid: 2, self: 2, embedded: 0 }],
+    ['Milvus', { pg: 0, ops: 1, big: 2, hybrid: 2, self: 2, embedded: 1 }],
+    ['Chroma', { pg: 0, ops: 1, big: 0, hybrid: 1, self: 2, embedded: 2 }],
+    ['LanceDB', { pg: 0, ops: 1, big: 1, hybrid: 1, self: 2, embedded: 2 }],
+    ['OpenSearch', { pg: 0, ops: 1, big: 2, hybrid: 2, self: 2, embedded: 0 }]
+  ];
+  const NEEDS = [['pg', 'Data already in PostgreSQL'], ['ops', 'No servers to run'], ['big', 'Hundreds of millions of vectors'], ['hybrid', 'Keyword plus meaning search'], ['self', 'Must run on our own machines'], ['embedded', 'Runs inside the app, no server']];
+  trace('rgpick', {
+    title: 'Which vector store fits? Score the options against your needs',
+    sub: 'Tick what matters for your project. Each step adds one need and gives every option 0, 1 or 2 points for it, using rough rules of thumb from this chapter. It is a starting point for a shortlist, not a verdict: always test the top two on your own data.',
+    W: 660, H: 430,
+    params: NEEDS.map(([k, label], i) => ({ k, label, type: 'check', v: i === 0 || i === 3 })),
+    tips: [{ t: 'Already on PostgreSQL and want hybrid search.', play: true }, { t: 'A notebook prototype with no server.', set: { pg: false, hybrid: false, embedded: true }, play: true }, { t: 'Huge scale and no servers to run.', set: { pg: false, hybrid: false, ops: true, big: true }, play: true }],
+    frames(p) {
+      const on = NEEDS.filter(([k]) => p[k]);
+      if (!on.length) throw new Error('Tick at least one need.');
+      const score = OPTS.map(() => 0), fr = [{ score: score.slice(), used: [], say: 'Every option starts at 0 points.' }];
+      on.forEach(([k, label], n) => {
+        OPTS.forEach((o, i) => { score[i] += o[1][k]; });
+        fr.push({ score: score.slice(), used: on.slice(0, n + 1).map(x => x[0]), say: `Need: <b>${label}</b>. Strong fits get 2: ${OPTS.filter(o => o[1][k] === 2).map(o => o[0]).join(', ') || 'none'}.` });
+      });
+      const best = Math.max(...score), top = OPTS.filter((_, i) => score[i] === best).map(o => o[0]);
+      fr.push({ score: score.slice(), used: on.map(x => x[0]), end: true, top, say: `Shortlist: <b>${top.join(', ')}</b> with ${best} of ${on.length * 2} points. Benchmark the top two on your own data before you decide.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, max = 12, x0 = 120, w = 500;
+      OPTS.forEach((o, i) => {
+        const y = 20 + i * 40, s = f.score[i], top = f.end && f.top.includes(o[0]);
+        D.text(g, o[0], 16, y + 20, { s: 13, b: true, c: top ? c.cv : c.ink });
+        MLZ.rr(g, x0, y + 6, w, 22, 6, { fill: c.surf, stroke: c.line, w: 1 });
+        if (s) MLZ.rr(g, x0, y + 6, w * s / max, 22, 6, { fill: top ? c.green : CYP.tint(z, 'blue', 0.55) });
+        D.text(g, String(s), x0 + w * s / max + 8, y + 22, { s: 12, b: true, c: c.ink2 });
+      });
+      if (f.end) CYP.banner(z, z.H - 42, 'Shortlist: ' + f.top.join(', '), true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   pgvector and vector databases 4.3  Scaling out: send the question to every shard, merge the top k lists
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const PTS = RGP.cloud(48, 71, 5);
+  trace('rgshard', {
+    title: 'Sharding: ask every shard, then merge',
+    sub: 'The vectors are split across shards by a hash of their id, so each shard holds a random slice. A question goes to every shard, each returns its own top k, and a coordinator merges those short lists into the final top k. The answer matches a single big index, but every shard did only part of the work.',
+    W: 660, H: 420,
+    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '6 4' }, { k: 'shards', label: 'Shards', min: 1, max: 4, v: 3 }, { k: 'k', label: 'k', min: 1, max: 5, v: 3 }],
+    tips: [{ t: 'Three shards answer in parallel.', play: true }, { t: 'One shard is the plain single index.', set: { shards: 1 }, play: true }, { t: 'Four shards, k = 5.', set: { shards: 4, k: 5 }, play: true }],
+    frames(p) {
+      const q = RGP.query(p.q), S = p.shards, shard = i => (i * 7 + 3) % S;
+      const lists = Array.from({ length: S }, (_, s) => PTS.map((_, i) => i).filter(i => shard(i) === s).sort((a, b) => RGP.dist(PTS[a], q) - RGP.dist(PTS[b], q)).slice(0, p.k));
+      const fr = [{ q, lists: [], merged: [], S, shard, say: `${PTS.length} vectors are spread over ${S} shard${S > 1 ? 's' : ''} by a hash of the id. Each colour is one shard.` }];
+      lists.forEach((l, s) => fr.push({ q, lists: lists.slice(0, s + 1), merged: [], S, shard, say: `Shard ${s + 1} searches its ${PTS.filter((_, i) => shard(i) === s).length} vectors and returns its top ${p.k}: ${l.map(i => i + 1).join(', ')}.` }));
+      const merged = lists.flat().sort((a, b) => RGP.dist(PTS[a], q) - RGP.dist(PTS[b], q)).slice(0, p.k);
+      const truth = RGP.exact(PTS, q, p.k);
+      fr.push({ q, lists, merged, S, shard, end: true, ok: merged.every(i => truth.includes(i)), say: `The coordinator merges ${S} lists of ${p.k} and keeps the best ${p.k}: ${merged.map(i => i + 1).join(', ')}. ${merged.every(i => truth.includes(i)) ? 'Same as searching one big index.' : ''}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, F = RGP.field(z, 16, 16, 340);
+      PTS.forEach((pt, i) => {
+        const s = f.shard(i), inL = f.lists.some(l => l.includes(i)), m = f.merged.includes(i);
+        D.circle(g, F.X(pt[0]), F.Y(pt[1]), m ? 7.5 : inL ? 6 : 4.5, { fill: MLZ.klass(z, s), stroke: m ? c.ink : undefined, w: m ? 2.5 : 0 });
+      });
+      const qx = F.X(f.q[0]), qy = F.Y(f.q[1]);
+      D.line(g, qx - 8, qy - 8, qx + 8, qy + 8, c.red, 3); D.line(g, qx - 8, qy + 8, qx + 8, qy - 8, c.red, 3);
+      for (let s = 0; s < f.S; s++) {
+        const y = 24 + s * 52, l = f.lists[s];
+        MLZ.rr(g, 380, y, 260, 42, 8, { fill: c.surf, stroke: MLZ.klass(z, s), w: 2 });
+        D.text(g, `shard ${s + 1}`, 390, y + 17, { s: 12, b: true, c: c.ink });
+        D.text(g, l ? 'top: ' + l.map(i => i + 1).join(', ') : 'waiting', 390, y + 34, { s: 11.5, mono: true, c: c.ink2 });
+      }
+      if (f.end) {
+        MLZ.box(z, 380, 24 + f.S * 52 + 6, 260, 36, 'merged: ' + f.merged.map(i => i + 1).join(', '), { fill: CYP.tint(z, 'green', 0.25), s: 12.5, b: true, mono: true });
+        CYP.banner(z, z.H - 42, f.ok ? 'Merged answer equals one big index' : 'Merged answer differs from exact search', f.ok);
+      }
+    }
+  });
+})();

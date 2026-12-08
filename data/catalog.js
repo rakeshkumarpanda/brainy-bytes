@@ -17016,6 +17016,41 @@ function rgPgvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-vdbs", title: "The vector database landscape", emoji: "4.2", page: "content/rag/rg-vdbs.html",
+        summary: "Vector store families, the main products, a fair selection process and a portable interface.",
+        keywords: ["vector database", "Qdrant", "Weaviate", "Milvus", "Chroma"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Many shops sell the same thing", emoji: "", group: "Lesson", keywords: ["vector database landscape", "choosing a vector database", "shortlist", "comparison"] },
+        { id: "kinds", title: "Four families", emoji: "", group: "Lesson", keywords: ["Qdrant", "Weaviate", "Milvus", "Chroma", "LanceDB", "FAISS", "Elasticsearch", "OpenSearch", "Redis", "MongoDB Atlas"] },
+        { id: "choose", title: "How to choose", emoji: "", group: "Lesson", keywords: ["selection", "requirements", "licence", "data residency", "proof of concept", "trade offs"] },
+        { id: "portable", title: "Stay portable", emoji: "", group: "Lesson", keywords: ["portability", "interface", "adapter", "vendor lock in", "re-index", "model name"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-scale", title: "Scaling vector search", emoji: "4.3", page: "content/rag/rg-scale.html",
+        summary: "Scale up, replicas, partitions, shards, scatter and gather, disk based indexes and a step by step plan.",
+        keywords: ["scaling", "sharding", "replicas", "DiskANN", "partitioning"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "When one machine is not enough", emoji: "", group: "Lesson", keywords: ["scaling", "memory", "replicas", "sharding", "partitioning", "DiskANN"] },
+        { id: "up", title: "Scale up first: memory and compression", emoji: "", group: "Lesson", keywords: ["vertical scaling", "memory planning", "halfvec", "binary quantization", "working set"] },
+        { id: "out", title: "Scale out: replicas, partitions and shards", emoji: "", group: "Lesson", keywords: ["read replicas", "partitioning", "sharding", "Citus", "PgDog", "scatter gather", "Merge Append", "shard key"] },
+        { id: "disk", title: "Indexes that live on disk", emoji: "", group: "Lesson", keywords: ["DiskANN", "SSD", "pgvectorscale", "StreamingDiskANN", "billion scale", "Vamana"] },
+        { id: "plan", title: "A scaling plan", emoji: "", group: "Lesson", keywords: ["scaling plan", "capacity planning", "headroom", "replicas count", "roadmap"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
