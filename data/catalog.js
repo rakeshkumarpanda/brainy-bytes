@@ -17247,6 +17247,40 @@ function ztArchModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-z3", title: "Agents and the roadmap", emoji: "3", step: 3, part: "arch", level: "Zero trust in practice", blurb: "Identity for AI agents and a plan to reach zero trust.", topics: [
+      { id: "zt-agents", title: "Identity for AI agents: delegation, MCP authorization and guardrails", emoji: "3.1", page: "content/zero-trust/zt-agents.html",
+        summary: "Agent identities, token exchange, MCP authorization and guardrails.",
+        keywords: ["AI agents", "MCP", "token exchange", "delegation", "guardrails"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why agents need their own identity", emoji: "", group: "Lesson", keywords: ["AI agent identity", "agentic AI", "non-human identity", "Replit 2025", "Salesloft Drift", "UNC6395", "OAuth token theft", "instructions are not permissions"] },
+        { id: "delegate", title: "On whose behalf: delegation and token exchange", emoji: "", group: "Lesson", keywords: ["delegation", "on behalf of", "token exchange", "RFC 8693", "act claim", "actor claim", "scope intersection", "CIBA"] },
+        { id: "mcp", title: "How MCP handles sign in", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "MCP authorization", "OAuth 2.1", "RFC 9728", "protected resource metadata", "RFC 8707", "resource indicator", "audience", "token passthrough", "Client ID Metadata Document", "insufficient_scope"] },
+        { id: "guard", title: "Guardrails: narrow tokens and a person in the loop", emoji: "", group: "Lesson", keywords: ["prompt injection", "OWASP agentic top 10", "agent goal hijack", "tool misuse", "privilege abuse", "human in the loop", "approval", "kill switch", "least privilege for agents"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-roadmap", title: "The zero trust roadmap: protect surfaces, waves, metrics and people", emoji: "3.2", page: "content/zero-trust/zt-roadmap.html",
+        summary: "Five steps, three waves, metrics and people.",
+        keywords: ["roadmap", "protect surface", "quick wins", "metrics", "maturity"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why a roadmap and not a product", emoji: "", group: "Lesson", keywords: ["zero trust roadmap", "journey", "Change Healthcare", "Citrix", "no MFA", "entry points", "prioritise"] },
+        { id: "steps", title: "The five step method", emoji: "", group: "Lesson", keywords: ["NSTAC", "five step", "protect surface", "transaction flows", "Kipling method", "Kindervag", "backlog ranking"] },
+        { id: "phases", title: "A phased plan with quick wins", emoji: "", group: "Lesson", keywords: ["phased plan", "quick wins", "90 days", "legacy authentication", "SSO coverage", "metrics", "board reporting"] },
+        { id: "people", title: "People, budgets and the usual traps", emoji: "", group: "Lesson", keywords: ["executive sponsor", "pilot", "change management", "exceptions", "scorecard", "NIST SP 1800-35", "DoD zero trust strategy", "FY2027"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The zero trust roadmap: protect surfaces, waves, metrics and people · Zero Trust and Cloud Identity</title>
+<meta name="description" content="zero trust roadmap, NSTAC five step, protect surface, transaction flows, phased plan, quick wins, metrics, scorecard, change management, exceptions, Change Healthcare, NIST SP 1800-35, DoD zero trust strategy">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 3: Agents and the roadmap</span><span>›</span><span>Roadmap</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Zero trust in practice</div>
+    <h1>The zero trust roadmap: protect surfaces, waves, metrics and people</h1>
+    <p class="lead">Why zero trust is a journey (Change Healthcare, 2024), the five step method, a phased plan with quick wins, numbers a board understands, and the traps that slow programmes down.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-roadmap" data-topic="cheatsheet" data-h="zt-roadmap">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why a roadmap and not a product</span></a></li><li><a href="#steps" data-l="steps"><span class="n">2</span><span class="t">The five step method</span></a></li><li><a href="#phases" data-l="phases"><span class="n">3</span><span class="t">A phased plan with quick wins</span></a></li><li><a href="#people" data-l="people"><span class="n">4</span><span class="t">People, budgets and the usual traps</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why a roadmap and not a product</h2>
+<div class="vt-talk" hidden>Nobody can buy zero trust in one box. It is a set of changes to identity, devices, networks, apps and data, done in a sensible order over years. The order matters because attackers look for the one corner you have not reached yet. In February 2024 criminals logged in to a Change Healthcare remote access portal with stolen credentials. That portal did not ask for MFA. They spread inside, stole data and launched ransomware that disrupted payments and prescriptions across American healthcare. On 1 May 2024 the parent company’s CEO told the US Senate that the portal lacked MFA. One forgotten door undid the rest. A roadmap is how you find every door and close the worst ones first.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Change Healthcare</b><span>February 2024, US Senate hearing 1 May 2024</span></div><div class="zt-case-b">Stolen credentials on a Citrix remote access portal without MFA, then movement inside, data theft and ransomware across the US healthcare payment system.</div><div class="zt-case-l"><b>The identity lesson</b> Inventory every entry point, put phishing resistant MFA on all remote access first, and check acquired companies before connecting them.</div></div>
+<div class="zt-risk"><b>What is at risk</b><div>Everything that sits behind the weakest entry point you have not yet covered.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the house move</div><p>Moving house takes weeks. You pack the fragile and valuable things first, label every box and keep a list. Nobody moves the sofa before deciding where it goes. A zero trust roadmap is the same: a list, a sensible order, and the most valuable things protected first.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="steps" data-l="steps" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>The five step method</h2>
+<div class="vt-talk" hidden>A report to the US President by the NSTAC, the national security telecommunications advisory committee, in October 2022 describes a simple five step method, first set out by John Kindervag. Step 1, define a protect surface: one small, valuable thing, such as the payroll app and its data. Step 2, map the transaction flows: who and what talks to it, and how. Step 3, build the architecture around it, with an enforcement point as close as possible. Step 4, write the policy in plain words: who, what, when, where, why and how. Step 5, monitor and maintain, and learn. Then pick the next protect surface. The program ranks a backlog by risk removed for each week of effort, a common way to choose what comes first.</div>
+<div class="zt-flow"><div class="zt-flow-h">One protect surface at a time</div><ol><li><span class="zt-fl-w"><b>Team</b> to <b>Protect surface</b></span><span class="zt-fl-m">1. Choose one valuable thing, such as payroll</span></li><li><span class="zt-fl-w"><b>Team</b> to <b>Flows</b></span><span class="zt-fl-m">2. Map who and what talks to it, and how</span></li><li><span class="zt-fl-w"><b>Team</b> to <b>Architecture</b></span><span class="zt-fl-m">3. Put an enforcement point right in front of it</span></li><li><span class="zt-fl-w"><b>Team</b> to <b>Policy</b></span><span class="zt-fl-m">4. Write who, what, when, where, why and how</span></li><li><span class="zt-fl-w"><b>Team</b> to <b>Monitoring</b></span><span class="zt-fl-m">5. Watch, learn, tune, then pick the next surface</span></li></ol></div>
+<div class="cv-code" data-k="backlog"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-roadmap/backlog.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 backlog.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Ranking by risk per week is only a starting point. Some cheap items, such as an inventory, unlock everything after them, so they go first anyway.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="phases" data-l="phases" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>A phased plan with quick wins</h2>
+<div class="vt-talk" hidden>Most programmes run in three waves. In the first 90 days, build the inventory, turn on phishing resistant MFA for administrators and every remote access path, switch off old sign in methods that skip MFA, and remove standing admin rights where you can. In the next 3 to 12 months, bring device health into sign in decisions, move the most used apps behind single sign on and ZTNA, and give workloads their own identities. Over 1 to 3 years, segment the network, label data, add continuous evaluation and automate responses. The animation shows why the order matters even when the end point is the same.</div>
+<div class="cvz" data-viz="ztroad"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Wave</th><th>Typical goals</th><th>Proof it worked</th></tr></thead><tbody><tr><td>0 to 90 days</td><td>Inventory, phishing resistant MFA for admins and remote access, block legacy sign in</td><td>Percent of admins and remote paths covered</td></tr><tr><td>3 to 12 months</td><td>Device compliance in policy, SSO and ZTNA for top apps, just in time admin, workload identity</td><td>Percent of apps behind SSO, VPN users moved</td></tr><tr><td>1 to 3 years</td><td>Segmentation, data labels, continuous evaluation, automated response</td><td>Maturity stage per pillar, mean time to contain</td></tr></tbody></table></div>
+<div class="zt-poly" data-k="cover"><div class="zt-ph"><b>Three numbers a board understands</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">admins, admins_fido = 120, 102
+apps, apps_sso = 340, 221
+devices, managed = 4800, 4416
+
+def pct(part, whole):
+    return round(100 * part / whole)
+
+print(&quot;admins with phishing resistant MFA:&quot;, pct(admins_fido, admins), &quot;percent&quot;)
+print(&quot;apps behind single sign on       :&quot;, pct(apps_sso, apps), &quot;percent&quot;)
+print(&quot;devices managed and healthy      :&quot;, pct(managed, devices), &quot;percent&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">admins with phishing resistant MFA: 85 percent
+apps behind single sign on       : 65 percent
+devices managed and healthy      : 92 percent</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-roadmap/cover.py" download>Download cover.py</a><span>Run it with <code>python3 cover.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const [admins, adminsFido] = [120, 102];
+const [apps, appsSso] = [340, 221];
+const [devices, managed] = [4800, 4416];
+
+function pct(part, whole) {
+  return Math.round(100 * part / whole);
+}
+
+console.log(&quot;admins with phishing resistant MFA:&quot;, pct(adminsFido, admins), &quot;percent&quot;);
+console.log(&quot;apps behind single sign on       :&quot;, pct(appsSso, apps), &quot;percent&quot;);
+console.log(&quot;devices managed and healthy      :&quot;, pct(managed, devices), &quot;percent&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">admins with phishing resistant MFA: 85 percent
+apps behind single sign on       : 65 percent
+devices managed and healthy      : 92 percent</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-roadmap/cover.js" download>Download cover.js</a><span>Run it with <code>node cover.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const [admins, adminsFido]: [number, number] = [120, 102];
+const [apps, appsSso]: [number, number] = [340, 221];
+const [devices, managed]: [number, number] = [4800, 4416];
+
+function pct(part: number, whole: number): number {
+  return Math.round(100 * part / whole);
+}
+
+console.log(&quot;admins with phishing resistant MFA:&quot;, pct(adminsFido, admins), &quot;percent&quot;);
+console.log(&quot;apps behind single sign on       :&quot;, pct(appsSso, apps), &quot;percent&quot;);
+console.log(&quot;devices managed and healthy      :&quot;, pct(managed, devices), &quot;percent&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">admins with phishing resistant MFA: 85 percent
+apps behind single sign on       : 65 percent
+devices managed and healthy      : 92 percent</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-roadmap/cover.ts" download>Download cover.ts</a><span>Run it with <code>node --experimental-strip-types cover.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="people" data-l="people" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>People, budgets and the usual traps</h2>
+<div class="vt-talk" hidden>Zero trust changes how people work, so it needs a sponsor at the top, a clear story for staff, and small pilot groups before everyone. Every exception, such as an old app that cannot use SSO, gets an owner and an end date. Report a few honest numbers each quarter. NIST’s practice guide SP 1800-35, published in June 2025 with 24 industry partners, built 19 different example architectures and found that every zero trust architecture is a custom build. So borrow ideas freely, but plan for your own systems. Big programmes use the frameworks too: the US Department of Defense strategy from November 2022 lists 7 pillars, 45 capabilities and 152 activities, with a target level by financial year 2027.</div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Executive sponsor</td><td>Clears blockers and funds the waves</td><td>Board or leadership team</td></tr><tr><td>Pilot groups</td><td>Try each change on a willing team first</td><td>IT and one business unit</td></tr><tr><td>Exceptions with an end date</td><td>Every gap has an owner and a deadline</td><td>Risk register</td></tr><tr><td>Quarterly scorecard</td><td>Coverage numbers and maturity per pillar</td><td>Security and leadership reports</td></tr><tr><td>Help desk ready</td><td>Scripts and safe recovery before rollout</td><td>Service desk</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Trap</th><th>What it looks like</th><th>Better move</th></tr></thead><tbody><tr><td>Tool first</td><td>Buying a product before knowing the protect surfaces</td><td>Inventory and the five steps first</td></tr><tr><td>Big bang</td><td>Switching everything on for everyone in one weekend</td><td>Pilot, then waves</td></tr><tr><td>Forgotten corners</td><td>An old portal, a test tenant, an acquired company</td><td>Entry point inventory, attack surface scans</td></tr><tr><td>Exceptions forever</td><td>Temporary gaps that never close</td><td>End dates and quarterly review</td></tr><tr><td>No numbers</td><td>Progress nobody can see</td><td>Three coverage numbers and a stage per pillar</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Zero trust models</b><span>CISA, NIST and DoD in detail.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-models" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: zero trust is a journey. Change Healthcare (Feb 2024): one portal without MFA.</li><li><b>Five steps</b>: protect surface, flows, architecture, policy, monitor. One surface at a time.</li><li><b>Waves</b>: 90 day quick wins, then 3 to 12 months, then 1 to 3 years. Biggest risk first.</li><li><b>People</b>: sponsor, pilots, exceptions with end dates, a quarterly scorecard.</li></ol><p class="rc-next"><b>Next:</b> Detection and careers 1.1: identity threat detection and response.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Pack the valuable boxes first.</p></div><div class="ld-p" data-ld="college" hidden><p>Five steps and three waves.</p></div><div class="ld-p" data-ld="masters" hidden><p>Ranking a backlog, coverage metrics, maturity scores.</p></div><div class="ld-p" data-ld="research" hidden><p>Running a multi year programme with leadership and auditors.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the house move.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Rank a backlog.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Write a three year zero trust plan.</div></div></div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: rank a backlog and score coverage.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-roadmap/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-roadmap/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-agents.html" data-topic="zt-agents"><small>Previous topic</small><b>AI agent identity</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-roadmap", "topic": "zt-roadmap", "subject": "zero-trust", "title": "The zero trust roadmap: protect surfaces, waves, metrics and people", "codes": {"backlog": {"src": "# Rank a zero trust backlog by risk removed per week of effort\nbacklog = [\n    (\"Phishing resistant MFA for admins\", 30, 3),\n    (\"Remove remote access without MFA\", 25, 2),\n    (\"Device compliance in sign in policy\", 15, 6),\n    (\"Micro-segment the data centre\", 15, 20),\n    (\"Label sensitive files\", 10, 10),\n]\nranked = sorted(backlog, key=lambda item: item[1] / item[2], reverse=True)\nweek = 0\nfor name, risk, weeks in ranked:\n    week += weeks\n    print(f\"{risk / weeks:5.1f} per week  done by week {week:2}  {name}\")", "stdin": "", "out": " 12.5 per week  done by week  2  Remove remote access without MFA\n 10.0 per week  done by week  5  Phishing resistant MFA for admins\n  2.5 per week  done by week 11  Device compliance in sign in policy\n  1.0 per week  done by week 21  Label sensitive files\n  0.8 per week  done by week 41  Micro-segment the data centre"}}, "quiz": [{"lv": "e", "q": "Can you buy zero trust as one product?", "o": ["Yes", "No, it is a set of changes done in order over time", "Only in the cloud", "Only for banks"], "a": 1, "hint": "A journey.", "why": "Products help with parts."}, {"lv": "e", "q": "How did attackers get into Change Healthcare in 2024?", "o": ["A zero day", "Stolen credentials on a remote access portal without MFA", "A USB stick", "A satellite"], "a": 1, "hint": "No MFA.", "why": "Testimony on 1 May 2024."}, {"lv": "e", "q": "Step 1 of the five step method is", "o": ["Buy a firewall", "Define a protect surface", "Write policy", "Monitor"], "a": 1, "hint": "Protect surface.", "why": "One valuable thing."}, {"lv": "m", "q": "Step 2 is", "o": ["Map the transaction flows", "Hire staff", "Delete data", "Train AI"], "a": 0, "hint": "Flows.", "why": "Who and what talks to it."}, {"lv": "m", "q": "A good 90 day goal is", "o": ["Segment everything", "Phishing resistant MFA for admins and all remote access", "Label every file", "Replace all servers"], "a": 1, "hint": "Quick win.", "why": "High risk, quick to do."}, {"lv": "m", "q": "An exception should always have", "o": ["No owner", "An owner and an end date", "A secret", "A bigger budget"], "a": 1, "hint": "End dates.", "why": "Review each quarter."}, {"lv": "m", "q": "NIST SP 1800-35 (June 2025) built how many example architectures?", "o": ["3", "19", "45", "152"], "a": 1, "hint": "19.", "why": "With 24 collaborators."}, {"lv": "h", "q": "Why do two plans with the same end point differ?", "o": ["They do not", "One carries high risk for longer on the way", "Cost is identical", "Order never matters"], "a": 1, "hint": "Risk carried.", "why": "Biggest risk first."}, {"lv": "h", "q": "The DoD Zero Trust Strategy (Nov 2022) has", "o": ["5 pillars, 10 activities", "7 pillars, 45 capabilities, 152 activities", "3 pillars", "No pillars"], "a": 1, "hint": "DoD.", "why": "Target level by FY2027."}, {"lv": "h", "q": "Which trap is “switch everything on for everyone in one weekend”?", "o": ["Tool first", "Big bang", "No numbers", "Forgotten corners"], "a": 1, "hint": "Big bang.", "why": "Pilot, then waves."}, {"lv": "x", "q": "Interview: you join as the first zero trust lead. What do you do in the first 90 days?", "o": ["Buy a ZTNA product", "Build the inventory of identities, devices, apps and entry points, cover admins and remote access with phishing resistant MFA, block legacy sign in, set a scorecard and a three wave plan with leadership", "Rewrite every app", "Wait for an audit"], "a": 1, "hint": "Inventory and quick wins.", "why": "Then waves."}], "calc": [{"lv": "e", "q": "102 of 120 admins use phishing resistant MFA. What percent?", "ans": "85", "hint": "Divide.", "steps": ["102 / 120 = 0.85.", "Percent.", "<span class=\"eq\">85 percent<\/span>"]}, {"lv": "e", "q": "A plan has 3 waves of 4 quarters each. How many quarters?", "ans": "12", "hint": "Multiply.", "steps": ["3 &times; 4.", "Quarters.", "<span class=\"eq\">12<\/span>"]}, {"lv": "m", "q": "221 of 340 apps are behind SSO. What percent?", "ans": "65", "hint": "Divide.", "steps": ["221 / 340 = 0.65.", "Percent.", "<span class=\"eq\">65 percent<\/span>"]}, {"lv": "m", "q": "An item removes 30 risk points in 3 weeks. Risk per week?", "ans": "10", "hint": "Divide.", "steps": ["30 / 3.", "Per week.", "<span class=\"eq\">10<\/span>"]}, {"lv": "h", "q": "Risk per quarter is 70, 63, 58, 55. Total risk carried?", "ans": "246", "hint": "Add.", "steps": ["70 + 63 + 58 + 55.", "Sum.", "<span class=\"eq\">246<\/span>"]}, {"lv": "h", "q": "The DoD strategy has 152 activities over 45 capabilities. Activities per capability, to one decimal?", "ans": "3.4", "hint": "Divide.", "steps": ["152 / 45 = 3.38.", "Round.", "<span class=\"eq\">3.4<\/span>"]}], "assign": [{"id": "rank", "lv": "e", "title": "Rank a backlog", "task": "<p>Write <code>rank(items)<\/code>. items is a list of tuples (name, risk, weeks). Return the names sorted by risk divided by weeks, highest first.<\/p>", "starter": "def rank(items):\n    # your code here\n    pass\n", "tests": [{"call": "rank([(\"a\", 10, 5), (\"b\", 30, 3), (\"c\", 8, 1)])", "want": ["b", "c", "a"]}, {"call": "rank([(\"x\", 4, 2)])", "want": ["x"]}], "solution": "def rank(items):\n    return [name for name, risk, weeks in sorted(items, key=lambda i: i[1] / i[2], reverse=True)]\n", "hint": "Sort with a key.", "why": "<p>Then adjust by hand for items that unlock others.<\/p>"}, {"id": "carried", "lv": "m", "title": "Risk carried over a year", "task": "<p>Write <code>carried(start, drops)<\/code>. start is the risk today. drops is a list of risk removed in each quarter, in order. Return the sum of the risk left at the end of each quarter.<\/p>", "starter": "def carried(start, drops):\n    # your code here\n    pass\n", "tests": [{"call": "carried(83, [13, 7, 5, 3])", "want": 246}, {"call": "carried(83, [3, 13, 7, 5])", "want": 262}, {"call": "carried(10, [])", "want": 0}], "solution": "def carried(start, drops):\n    total, risk = 0, start\n    for d in drops:\n        risk -= d\n        total += risk\n    return total\n", "hint": "A running total.", "why": "<p>The same drops in a different order give a different total. Biggest first wins.<\/p>"}], "must": [["Journey", "Zero trust is ordered change, not a product. Change Healthcare (Feb 2024): stolen credentials, Citrix portal without MFA."], ["Five steps", "NSTAC report (Oct 2022): protect surface, transaction flows, architecture, policy, monitor and maintain."], ["Waves", "0 to 90 days quick wins, 3 to 12 months core, 1 to 3 years advanced. Biggest risk first lowers risk carried."], ["Numbers", "Coverage of phishing resistant MFA, apps behind SSO, managed devices, plus a CISA stage per pillar."], ["Frameworks", "CISA ZTMM 2.0 (Apr 2023), DoD strategy (Nov 2022: 7 pillars, 45 capabilities, 152 activities, FY2027), NIST SP 1800-35 (Jun 2025: 19 builds)."]], "summary": "<p>Make the list, protect the most valuable things first, and show your numbers every quarter.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"backlog": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 9, "ev": "line", "d": {"G.backlog": "[('Phishing resistant MFA for admins', 30, 3), ('Remove remote access without MFA', 25,..."}}, {"l": 9, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.item": "('Phishing resistant MFA for admins', 30, 3)"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call", "d": {"L.item": "('Remove remote access without MFA', 25, 2)"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call", "d": {"L.item": "('Device compliance in sign in policy', 15, 6)"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call", "d": {"L.item": "('Micro-segment the data centre', 15, 20)"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "call", "d": {"L.item": "('Label sensitive files', 10, 10)"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"G.ranked": "[('Remove remote access without MFA', 25, 2), ('Phishing resistant MFA for admins', 30,...", "L.item": null}}, {"l": 11, "ev": "line", "d": {"G.week": "0"}}, {"l": 12, "ev": "line", "d": {"G.name": "'Remove remote access without MFA'", "G.risk": "25", "G.weeks": "2"}}, {"l": 13, "ev": "line", "d": {"G.week": "2"}}, {"l": 11, "ev": "line", "o": " 12.5 per week  done by week  2  Remove remote access without MFA\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'Phishing resistant MFA for admins'", "G.risk": "30", "G.weeks": "3"}}, {"l": 13, "ev": "line", "d": {"G.week": "5"}}, {"l": 11, "ev": "line", "o": " 10.0 per week  done by week  5  Phishing resistant MFA for admins\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'Device compliance in sign in policy'", "G.risk": "15", "G.weeks": "6"}}, {"l": 13, "ev": "line", "d": {"G.week": "11"}}, {"l": 11, "ev": "line", "o": "  2.5 per week  done by week 11  Device compliance in sign in policy\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'Label sensitive files'", "G.risk": "10", "G.weeks": "10"}}, {"l": 13, "ev": "line", "d": {"G.week": "21"}}, {"l": 11, "ev": "line", "o": "  1.0 per week  done by week 21  Label sensitive files\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'Micro-segment the data centre'", "G.risk": "15", "G.weeks": "20"}}, {"l": 13, "ev": "line", "d": {"G.week": "41"}}, {"l": 11, "ev": "line", "o": "  0.8 per week  done by week 41  Micro-segment the data centre\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
