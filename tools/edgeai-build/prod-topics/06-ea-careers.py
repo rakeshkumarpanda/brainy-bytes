@@ -149,8 +149,8 @@ K.quiz('x', 'Interview: tell us about an edge AI project you are proud of.', ['I
 
 K.calc('e', 'A role needs hardware 5 and you have 2. What is the gap?', '3', 'Subtract.', ['5 − 2.', '= 3.', eq('3')], check=3)
 K.calc('e', 'A 12 week plan has 2 project weeks. How many study weeks?', '10', 'Subtract.', ['12 − 2.', '= 10.', eq('10')], check=10)
-K.calc('m', 'The subject has 33 chapters. At 3 chapters a week, how many weeks? Round up.', '11', 'Divide and round up.', ['33 / 3 = 11.', 'Exactly 11.', eq('11 weeks')], check=11)
-K.calc('m', 'At 40 minutes per chapter, hours for 33 chapters?', '22', '33 &times; 40 / 60.', ['33 &times; 40 = 1,320 minutes.', '/ 60.', eq('22 hours')], check=22)
+K.calc('m', 'The subject has 31 chapters. At 3 chapters a week, how many weeks? Round up.', '11', 'Divide and round up.', ['31 / 3 = 10.33.', 'Round up.', eq('11 weeks')], check=11)
+K.calc('m', 'At 40 minutes per chapter, hours for 31 chapters? Give 2 decimals.', '20.67', '31 &times; 40 / 60.', ['31 &times; 40 = 1,240 minutes.', '/ 60.', eq('20.67 hours')], check=20.67, tol=0.01)
 K.calc('h', 'Role needs (4, 4, 3, 3) and you have (4, 3, 2, 4). Total gap counting only shortfalls?', '2', 'Sum positive differences.', ['4 − 3 = 1, 3 − 2 = 1.', 'Others are not short.', eq('2')], check=2)
 K.calc('h', 'Your project cut latency from 48 ms to 12 ms. How many times faster?', '4', '48 / 12.', ['Old over new.', '48 / 12.', eq('4 times')], check=4)
 
