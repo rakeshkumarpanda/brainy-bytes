@@ -1540,3 +1540,349 @@ const EAZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Production and careers 1.1  A cascade: the device answers when it is sure, the cloud takes the rest
+   ===================================================================================================== */
+(() => {
+  const { trace, rng, D } = MLZ;
+  /* 24 example requests: how sure the small model is, and whether each model would be right */
+  function requests(n, seed) {
+    const r = rng(seed), out = [];
+    for (let i = 0; i < n; i++) {
+      const conf = 1 - 0.65 * Math.pow(r(), 1.6);
+      out.push({ conf, small: r() < conf, big: r() < 0.96 });
+    }
+    return out;
+  }
+  const REQ = requests(24, 5), MANY = requests(10000, 17);
+  function score(list, thr, off) {
+    let loc = 0, right = 0, cloud = 0;
+    list.forEach(q => {
+      const local = q.conf >= thr || off;
+      if (q.conf >= thr) loc++;
+      if (!local) cloud++;
+      right += (local ? q.small : q.big) ? 1 : 0;
+    });
+    return { loc: loc / list.length, acc: right / list.length, cloud };
+  }
+  trace('eahybrid', {
+    title: 'A cascade between a small device model and a big cloud model',
+    sub: 'Each tile is one request, showing how sure the small model is. At or above the threshold the device answers (green). Below it, the request goes to the cloud (blue). A red border marks a wrong answer. The requests are simulated.',
+    W: 660, H: 340,
+    params: [
+      { k: 'thr', label: 'Confidence threshold', type: 'range', v: 0.8, min: 0, max: 1, step: 0.05 },
+      { k: 'net', label: 'Network', type: 'select', v: 'on', opts: [['on', 'Online'], ['off', 'Offline: the device answers everything']] }
+    ],
+    tips: [
+      { t: 'Threshold 0.8, online.', play: true },
+      { t: 'Threshold 0: the device answers everything.', set: { thr: 0 }, play: true },
+      { t: 'Threshold 0.95: most requests go to the cloud.', set: { thr: 0.95 }, play: true },
+      { t: 'No network: the cascade falls back to the device.', set: { net: 'off' }, play: true }
+    ],
+    frames(p) {
+      const off = p.net === 'off', fr = [];
+      for (let row = 0; row < 4; row++) {
+        const sub = REQ.slice(0, (row + 1) * 6), s = score(sub, p.thr, off), part = REQ.slice(row * 6, row * 6 + 6);
+        const nl = part.filter(q => q.conf >= p.thr).length;
+        fr.push({ n: (row + 1) * 6, s, say: `Requests ${row * 6 + 1} to ${row * 6 + 6}: ${nl} are at or above ${p.thr.toFixed(2)} and answered on the device${off ? ', and with no network the other ' + (6 - nl) + ' get the device answer too' : ', ' + (6 - nl) + ' go to the cloud'}. So far ${(s.acc * 100).toFixed(0)} percent are right.` });
+      }
+      const m = score(MANY, p.thr, off);
+      fr.push({ n: 24, s: score(REQ, p.thr, off), m, end: true, say: `Over 10,000 such requests: ${(m.loc * 100).toFixed(1)} percent answered on the device, accuracy ${(m.acc * 100).toFixed(1)} percent, ${off ? 'no cloud calls possible' : m.cloud.toLocaleString('en') + ' cloud calls'}. Move the threshold to trade accuracy against cost and speed.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, off = z.p.net === 'off';
+      D.text(z.g, `Threshold ${z.p.thr.toFixed(2)}${off ? ', offline' : ''}`, 16, 24, { s: 13, b: true, c: c.ink });
+      REQ.slice(0, f.n).forEach((q, i) => {
+        const x = 16 + (i % 6) * 58, y = 40 + Math.floor(i / 6) * 58, local = q.conf >= z.p.thr, used = local || off;
+        const right = used ? q.small : q.big;
+        MLZ.rr(z.g, x, y, 52, 48, 7, { fill: CYP.tint(z, local ? 'green' : off ? 'orange' : 'blue', 0.3), stroke: right ? c.line : (c.red || '#dc2626'), w: right ? 1.2 : 2.6 });
+        D.text(z.g, q.conf.toFixed(2), x + 26, y + 21, { a: 'center', s: 13, mono: true, b: true, c: c.ink });
+        D.text(z.g, local ? 'device' : off ? 'device*' : 'cloud', x + 26, y + 39, { a: 'center', s: 10.5, c: c.ink2 });
+      });
+      EAZ.meter(z, 384, 58, 260, 'Answered on the device', f.s.loc, 1, { txt: (f.s.loc * 100).toFixed(0) + '%', col: CYP.tint(z, 'green', 0.65) });
+      EAZ.meter(z, 384, 118, 260, 'Right answers', f.s.acc, 1, { txt: (f.s.acc * 100).toFixed(0) + '%', col: CYP.tint(z, 'blue', 0.6) });
+      EAZ.meter(z, 384, 178, 260, 'Cloud calls', f.s.cloud, 24, { txt: String(f.s.cloud), col: CYP.tint(z, 'purple', 0.55) });
+      if (f.end) EAZ.panel(z, 384, 214, 260, 104, 'On 10,000 requests', `${(f.m.loc * 100).toFixed(1)}% on device, ${(f.m.acc * 100).toFixed(1)}% right, ${off ? 'no cloud' : f.m.cloud.toLocaleString('en') + ' cloud calls'}.`, 'green');
+      D.text(z.g, off ? 'device* means the device answered because the cloud was unreachable' : 'Green: device. Blue: cloud. Red border: wrong.', 16, 288, { s: 11.5, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Production and careers 1.2  Federated averaging: local training on each phone, then a weighted average
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const N = [80, 30, 120, 50], H = [1.0, 2.5, 0.6, 1.5], NAME = ['A', 'B', 'C', 'D'];
+  const OPT = { noniid: [[1, 3.8], [4.2, 4], [3.8, 1.2], [1.2, 1]], iid: [[2.1, 2.8], [2.9, 2.7], [2.8, 2.0], [2.0, 2.1]] };
+  const DIR = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  trace('eafedavg', {
+    title: 'Federated averaging on four phones',
+    sub: 'Each phone has its own data, so its own best weights (squares). Each round, every phone trains from the global weights for some local steps, then the server averages the results, weighted by how much data each phone has. The ring marks the best weights for all the data together.',
+    W: 660, H: 340,
+    params: [
+      { k: 'data', label: 'Data on the phones', type: 'select', v: 'noniid', opts: [['noniid', 'Different on each phone (non IID)'], ['iid', 'Similar on every phone (IID)']] },
+      { k: 'E', label: 'Local training steps per round', type: 'select', v: '5', num: true, opts: [['1', '1'], ['5', '5'], ['20', '20']] }
+    ],
+    tips: [
+      { t: 'Different data, 5 local steps.', play: true },
+      { t: '1 local step: slow but steady.', set: { E: '1' }, play: true },
+      { t: '20 local steps: fast, but the phones drift.', set: { E: '20' }, play: true },
+      { t: 'Similar data: easy.', set: { data: 'iid' }, play: true }
+    ],
+    frames(p) {
+      const O = OPT[p.data], lr = 0.1, wt = N.map((n, i) => n * H[i]), sw = wt.reduce((a, b) => a + b, 0);
+      const best = [0, 1].map(d => O.reduce((a, o, i) => a + wt[i] * o[d], 0) / sw);
+      const dist = w => Math.hypot(w[0] - best[0], w[1] - best[1]);
+      let w = [0.4, 4.6];
+      const trail = [w.slice()], fr = [{ w, trail: trail.slice(), best, loc: null, say: `Round 0: the server starts with weights (${w.map(v => v.toFixed(2)).join(', ')}), ${dist(w).toFixed(2)} away from the best weights for everyone.` }];
+      for (let r = 1; r <= 5; r++) {
+        const loc = O.map((o, i) => { const k = Math.pow(1 - lr * H[i], p.E); return [o[0] + (w[0] - o[0]) * k, o[1] + (w[1] - o[1]) * k]; });
+        fr.push({ w, from: w, trail: trail.slice(), best, loc, say: `Round ${r}: each phone trains ${p.E} step${p.E > 1 ? 's' : ''} on its own data and moves toward its own square. Only these weights are sent, never the data.` });
+        const tot = N.reduce((a, b) => a + b, 0), from = w;
+        w = [0, 1].map(d => loc.reduce((a, l, i) => a + N[i] * l[d], 0) / tot);
+        trail.push(w.slice());
+        fr.push({ w, from, trail: trail.slice(), best, loc, say: `Round ${r}: the server averages, weighting by data size (${N.join(', ')} examples). New global weights (${w.map(v => v.toFixed(2)).join(', ')}), ${dist(w).toFixed(2)} from the best.` });
+      }
+      const L = fr[fr.length - 1];
+      L.end = true;
+      L.say += dist(w) > 0.25 && p.E >= 20 ? ' With many local steps each phone runs all the way to its own square, so the average settles at the wrong place. This is client drift, which FedProx tackles.' : dist(w) > 0.25 ? ' Still on its way: more rounds are needed.' : ' Close to the best weights without collecting any data.';
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = MLZ.plot(z, [16, 10, 400, 320], [0, 5], [0, 5], { xl: 'weight 1', yl: 'weight 2' });
+      const O = OPT[z.p.data];
+      O.forEach((o, i) => {
+        const col = MLZ.klass(z, i);
+        MLZ.rr(z.g, P.X(o[0]) - 6, P.Y(o[1]) - 6, 12, 12, 2, { fill: col });
+        D.text(z.g, 'Phone ' + NAME[i], P.X(o[0]) + DIR[i][0] * 10, P.Y(o[1]) + (DIR[i][1] < 0 ? -10 : 20), { a: DIR[i][0] < 0 ? 'right' : 'left', s: 11.5, b: true, c: col });
+      });
+      D.circle(z.g, P.X(f.best[0]), P.Y(f.best[1]), 10, { stroke: c.ink, w: 2.2 });
+      for (let i = 1; i < f.trail.length; i++) D.line(z.g, P.X(f.trail[i - 1][0]), P.Y(f.trail[i - 1][1]), P.X(f.trail[i][0]), P.Y(f.trail[i][1]), c.ink2, 1.6, [4, 3]);
+      if (f.loc) f.loc.forEach((l, i) => { D.line(z.g, P.X(f.from[0]), P.Y(f.from[1]), P.X(l[0]), P.Y(l[1]), MLZ.klass(z, i), 1.2); D.circle(z.g, P.X(l[0]), P.Y(l[1]), 5, { fill: MLZ.klass(z, i), stroke: c.line }); });
+      D.circle(z.g, P.X(f.w[0]), P.Y(f.w[1]), 8, { fill: c.ink, stroke: c.surf });
+      const d = Math.hypot(f.w[0] - f.best[0], f.w[1] - f.best[1]);
+      D.text(z.g, 'Phones', 432, 30, { s: 12.5, b: true, c: c.ink });
+      N.forEach((n, i) => D.text(z.g, `${NAME[i]}: ${n} examples`, 432, 52 + i * 20, { s: 12, c: MLZ.klass(z, i) }));
+      EAZ.meter(z, 432, 160, 212, 'Distance to the best', d, 4, { txt: d.toFixed(2), col: CYP.tint(z, d > 0.25 ? 'orange' : 'green', 0.7) });
+      EAZ.panel(z, 432, 200, 212, 120, 'Legend', 'Squares: each phone’s best. Dots: weights after local training. Black dot: global. Ring: best for all.', 'blue');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Production and careers 2.1  A staged rollout that halts itself
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const FLEET = 1000000, STAGES = [0.01, 0.05, 0.2, 0.5, 1], BASE = { crash: 0.002, ms: 18 };
+  const LIM = { crash: BASE.crash * 1.5, ms: BASE.ms * 1.1 };
+  trace('earollout', {
+    title: 'Rolling out a new model to a million devices',
+    sub: 'The old model crashes on 0.20 percent of devices a day and has a median of 18 ms. The rules, set in advance: halt if the crash rate passes 0.30 percent or the median passes 19.8 ms. Choose how the new model really behaves.',
+    W: 660, H: 340,
+    params: [
+      { k: 'crash', label: 'New model crash rate', type: 'select', v: '0.0025', num: true, opts: [['0.002', '0.20 percent (same as now)'], ['0.0025', '0.25 percent (a little worse)'], ['0.009', '0.90 percent (much worse)']] },
+      { k: 'ms', label: 'New model median ms', type: 'range', v: 18.5, min: 16, max: 24, step: 0.5 }
+    ],
+    tips: [
+      { t: 'A healthy model goes all the way.', play: true },
+      { t: 'A crashing model stops at 1 percent.', set: { crash: '0.009' }, play: true },
+      { t: 'A slower model is caught too.', set: { ms: 21 }, play: true }
+    ],
+    frames(p) {
+      const fr = [];
+      for (let i = 0; i < STAGES.length; i++) {
+        const dev = Math.round(STAGES[i] * FLEET), crashes = Math.round(dev * p.crash);
+        const badC = p.crash > LIM.crash, badM = p.ms > LIM.ms, halt = badC || badM;
+        fr.push({ i, halt, dev, crashes, say: `${(STAGES[i] * 100).toFixed(0)} percent of devices (${dev.toLocaleString('en')}): ${crashes.toLocaleString('en')} crashes a day (${(p.crash * 100).toFixed(2)} percent), median ${p.ms} ms. ${halt ? 'Rule broken: ' + (badC ? 'crash rate' : 'median time') + '. Halt and switch these devices back to the old model.' : 'Within the rules, so widen the rollout.'}` });
+        if (halt) break;
+      }
+      const L = fr[fr.length - 1];
+      L.end = true;
+      L.say += L.halt ? ` Only ${L.dev.toLocaleString('en')} devices ever saw the bad model, not a million.` : ' The new model now runs everywhere. Keep watching, since some problems only appear later.';
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const st = STAGES.map((s, i) => i < f.i ? 'ok' : i === f.i ? (f.halt ? 'hit' : f.end ? 'ok' : 'cur') : 'off');
+      EAZ.stages(z, STAGES.map(s => `${(s * 100).toFixed(0)}%\n${(s * FLEET).toLocaleString('en')}`), 20, st, { h: 62 });
+      EAZ.meter(z, 16, 130, 300, 'Crash rate', z.p.crash, 0.01, { txt: (z.p.crash * 100).toFixed(2) + '%', limit: LIM.crash, bad: z.p.crash > LIM.crash });
+      EAZ.meter(z, 344, 130, 300, 'Median time', z.p.ms, 30, { txt: z.p.ms + ' ms', limit: LIM.ms, bad: z.p.ms > LIM.ms });
+      D.text(z.g, 'Red dashed lines are the halt limits.', 16, 180, { s: 11.5, c: c.ink2 });
+      EAZ.panel(z, 16, 196, z.W - 32, 60, `Stage ${f.i + 1} of 5`, `${f.dev.toLocaleString('en')} devices, ${f.crashes.toLocaleString('en')} crashes a day.`, f.halt ? 'red' : 'blue');
+      if (f.end) MLZ.box(z, 16, 274, z.W - 32, 40, f.halt ? `Halted at ${(STAGES[f.i] * 100).toFixed(0)} percent and rolled back` : 'Rolled out to every device', { fill: CYP.tint(z, f.halt ? 'red' : 'green', 0.25), s: 14, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Production and careers 2.2  Guard rails: checks before loading the model and around every answer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const STEPS = ['Download', 'Hash check', 'Signature\ncheck', 'Load model', 'Input check', 'Run model', 'Confidence\ncheck', 'Act'];
+  const CASE = {
+    ok: ['Normal day', [0.05, 0.92, 0.03], 0],
+    corrupt: ['File damaged in download', [0.05, 0.92, 0.03], 1],
+    tamper: ['File and its hash replaced', [0.05, 0.92, 0.03], 2],
+    input: ['Broken camera sends values of 7', [0.05, 0.92, 0.03], 4],
+    unsure: ['A strange picture', [0.4, 0.35, 0.25], 6]
+  };
+  const TXT = [
+    'The app downloads the new model file and its expected SHA-256 hash.',
+    'It hashes the file and compares the result with the expected hash.',
+    'It checks the signature with the public key built into the app. Only the build server holds the private key.',
+    'All checks passed, so the model is loaded, decrypted into memory only if it is encrypted.',
+    'Each input is checked: shape 224 by 224 by 3, finite values between 0 and 1.',
+    'The model runs and gives a probability for each class.',
+    'The top probability is compared with the threshold.',
+    'The app acts on the answer.'
+  ];
+  const FAIL = {
+    1: 'The hash does not match. The file is refused and the old model stays in use.',
+    2: 'The hash matched, because the attacker replaced it too, but the signature does not. Refused.',
+    4: 'Values outside 0 to 1. The input is rejected before the model sees it.'
+  };
+  trace('eaguard', {
+    title: 'Guard rails around an on-device model',
+    sub: 'Choose what happens today and the confidence the app needs before it acts. The trace walks through every check, from download to action, and stops where a check catches the problem.',
+    W: 660, H: 340,
+    params: [
+      { k: 'sc', label: 'What happens', type: 'select', v: 'ok', opts: Object.entries(CASE).map(([k, v]) => [k, v[0]]) },
+      { k: 'thr', label: 'Confidence needed to act', type: 'range', v: 0.8, min: 0.5, max: 0.95, step: 0.05 }
+    ],
+    tips: [
+      { t: 'A normal day: every check passes.', play: true },
+      { t: 'A tampered file is caught by the signature.', set: { sc: 'tamper' }, play: true },
+      { t: 'An unsure answer is passed to a person.', set: { sc: 'unsure' }, play: true }
+    ],
+    frames(p) {
+      const [, probs, failAt] = CASE[p.sc], top = Math.max(...probs), fr = [];
+      for (let i = 0; i < STEPS.length; i++) {
+        let bad = failAt && i === failAt && FAIL[i];
+        let say = TXT[i];
+        if (i === 6) { say += ` Top probability ${top.toFixed(2)} against ${p.thr.toFixed(2)}.`; if (top < p.thr) bad = 'Not sure enough, so the app asks the user or a second check instead of acting.'; }
+        if (i === 7) say = `The app acts on class ${probs.indexOf(top)} with probability ${top.toFixed(2)}.`;
+        fr.push({ i, bad, probs, top, say: bad ? `${say} ${bad}` : say });
+        if (bad) break;
+      }
+      const L = fr[fr.length - 1];
+      L.end = true;
+      L.say += L.bad ? (L.i === 6 ? ' This is a safe outcome too.' : ' The guard did its job.') : ' Every guard passed.';
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const st = i => i < f.i ? 'ok' : i === f.i ? (f.bad ? (f.i === 6 ? 'warn' : 'hit') : f.end ? 'ok' : 'cur') : 'off';
+      D.text(z.g, 'When a new model arrives', 16, 22, { s: 12.5, b: true, c: c.ink2 });
+      EAZ.stages(z, STEPS.slice(0, 4), 32, [0, 1, 2, 3].map(st), { h: 56 });
+      D.text(z.g, 'For every input', 16, 118, { s: 12.5, b: true, c: c.ink2 });
+      EAZ.stages(z, STEPS.slice(4), 128, [4, 5, 6, 7].map(st), { h: 56 });
+      if (f.i >= 5) f.probs.forEach((v, k) => EAZ.meter(z, 16 + k * 214, 220, 196, `class ${k}`, v, 1, { txt: v.toFixed(2), limit: z.p.thr, col: CYP.tint(z, v === f.top ? 'blue' : 'purple', 0.55) }));
+      if (f.end) MLZ.box(z, 16, 268, z.W - 32, 46, f.bad ? (f.i === 6 ? 'Unsure: ask the user or a second check' : 'Stopped at: ' + STEPS[f.i].replace('\n', ' ')) : `Acted on class ${f.probs.indexOf(f.top)}`, { fill: CYP.tint(z, f.bad ? (f.i === 6 ? 'orange' : 'red') : 'green', 0.25), s: 14, b: true });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Production and careers 3.1  Real products read through the five design questions
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const Q = ['Why on device?', 'Which model?', 'Which hardware?', 'What is sent away?', 'How it stays good'];
+  const CASES = {
+    caption: ['Live Caption (Android 10, 2019)', ['Works offline, keeps audio private and shows captions instantly.', 'A compact speech recognition model.', 'The phone itself.', 'Nothing. Audio and captions stay on the phone.', 'Updated with new versions of the phone software.']],
+    gboard: ['Gboard next word suggestions', ['What you type is private.', 'A small language model on the phone.', 'The phone.', 'Model updates, never the text you typed.', 'Federated learning across many phones (Hard et al., 2018).']],
+    faceid: ['Face ID on iPhone', ['Security and speed: unlocking must be instant.', 'Neural networks that compare your face with a stored model.', 'Neural Engine, with face data in the Secure Enclave.', 'Nothing. Face data never leaves the chip.', 'It adapts to changes in your appearance over time.']],
+    wake: ['Smart speaker wake word', ['Privacy and bandwidth: it listens all the time.', 'A tiny keyword spotting model.', 'The speaker’s own chip.', 'Only the request after the wake word.', 'Measured by missed wakes and false wakes.']],
+    studio: ['Windows Studio Effects', ['Video calls need effects on every frame without draining the battery.', 'Vision models for background blur, eye contact and framing.', 'The NPU on Copilot+ PCs.', 'Nothing extra. Effects are applied to the camera stream locally.', 'Updated with Windows and drivers.']],
+    spray: ['See and Spray (John Deere)', ['Decisions in milliseconds at driving speed, in fields with weak networks.', 'Computer vision that tells weeds from crops.', 'Cameras and computers on the sprayer.', 'Nothing is needed to decide. Records can be uploaded later.', 'Measure missed weeds and wasted sprays, not only savings.']]
+  };
+  trace('eacase', {
+    title: 'Five questions for any edge AI product',
+    sub: 'Choose a real product. Each step answers one of the five design questions from this chapter, so you can compare how different products made the same choices.',
+    W: 660, H: 340,
+    params: [{ k: 'c', label: 'Product', type: 'select', v: 'wake', opts: Object.entries(CASES).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'A smart speaker wake word.', play: true },
+      { t: 'Face ID.', set: { c: 'faceid' }, play: true },
+      { t: 'See and Spray on a farm.', set: { c: 'spray' }, play: true }
+    ],
+    frames(p) {
+      const [name, A] = CASES[p.c];
+      const fr = Q.map((q, i) => ({ k: i, say: `${q.replace('?', '')}: ${A[i]}` }));
+      fr[fr.length - 1].end = true;
+      fr[fr.length - 1].say += ` That is ${name} in five answers. Notice the small, focused job on the device.`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, [name, A] = CASES[z.p.c];
+      MLZ.box(z, 16, 8, z.W - 32, 32, name, { fill: CYP.tint(z, 'blue', 0.14), s: 14, b: true });
+      Q.forEach((q, i) => {
+        const y = 52 + i * 56, on = i <= f.k;
+        MLZ.box(z, 16, y, 160, 46, q, { fill: on ? CYP.tint(z, i === f.k ? 'blue' : 'green', i === f.k ? 0.3 : 0.18) : c.surf, s: 12.5, b: true, c: on ? c.ink : c.ink2 });
+        MLZ.rr(z.g, 186, y, z.W - 202, 46, 8, { fill: on ? c.surf : 'transparent', stroke: c.line, w: 1.1, dash: on ? undefined : [4, 4] });
+        if (on) MLZ.wrap(z.g, A[i], 196, y + 19, z.W - 222, { s: 12, c: c.ink, lh: 16 });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Production and careers 3.2  Which edge AI role fits you? Skill gaps for each role
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const SK = ['ml', 'systems', 'hardware', 'mobile'], SKN = { ml: 'Machine learning', systems: 'Systems and code', hardware: 'Hardware sense', mobile: 'Mobile apps' };
+  const STUDY = { ml: 'Small models and Compression', systems: 'ONNX and runtimes, Benchmarking', hardware: 'Hardware, budgets, TinyML and AI PCs', mobile: 'Phones and local language models' };
+  const ROLES = [
+    ['On-device ML engineer', { ml: 4, systems: 4, hardware: 3, mobile: 3 }],
+    ['Embedded ML engineer', { ml: 3, systems: 4, hardware: 5, mobile: 1 }],
+    ['ML compiler or kernel engineer', { ml: 3, systems: 5, hardware: 5, mobile: 1 }],
+    ['Mobile ML developer', { ml: 3, systems: 3, hardware: 2, mobile: 5 }],
+    ['Edge MLOps engineer', { ml: 3, systems: 5, hardware: 2, mobile: 2 }]
+  ];
+  trace('eacareer', {
+    title: 'Which edge AI role fits you best?',
+    sub: 'Rate yourself from 0 to 5 on each skill. Each step compares you with one role and adds up only the skills where you fall short. The smallest gap is a good place to start.',
+    W: 660, H: 340,
+    params: SK.map((k, i) => ({ k, label: SKN[k], type: 'range', v: [4, 3, 2, 4][i], min: 0, max: 5, step: 1 })),
+    tips: [
+      { t: 'A data scientist who builds apps.', play: true },
+      { t: 'An embedded engineer new to ML.', set: { ml: 1, systems: 4, hardware: 5, mobile: 0 }, play: true },
+      { t: 'A backend engineer who runs servers.', set: { ml: 2, systems: 5, hardware: 1, mobile: 1 }, play: true }
+    ],
+    frames(p) {
+      const gaps = ROLES.map(([, need]) => SK.reduce((a, s) => a + Math.max(0, need[s] - p[s]), 0));
+      const fr = ROLES.map(([name, need], i) => {
+        const short = SK.filter(s => need[s] > p[s]).map(s => `${SKN[s].toLowerCase()} by ${need[s] - p[s]}`);
+        return { k: i, gaps, say: `${name}: ${short.length ? 'you are short on ' + short.join(', ') : 'you already meet every need'}. Gap ${gaps[i]}.` };
+      });
+      const best = gaps.indexOf(Math.min(...gaps)), need = ROLES[best][1];
+      const worst = SK.reduce((a, s) => (need[s] - p[s] > need[a] - p[a] ? s : a), SK[0]);
+      const L = fr[fr.length - 1];
+      L.end = true;
+      L.best = best;
+      L.worst = need[worst] > p[worst] ? worst : null;
+      L.say += ` Best start: ${ROLES[best][0]}.${L.worst ? ' To close its biggest gap, study ' + STUDY[worst] + '.' : ' You already meet its needs, so build a measured portfolio project.'}`;
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'You', 16, 24, { s: 13, b: true, c: c.ink });
+      SK.forEach((s, i) => EAZ.meter(z, 16, 52 + i * 48, 200, SKN[s], z.p[s], 5, { txt: String(z.p[s]), col: CYP.tint(z, 'blue', 0.6) }));
+      D.text(z.g, 'Gap for each role (smaller is better)', 244, 24, { s: 13, b: true, c: c.ink });
+      ROLES.forEach(([name], i) => {
+        if (i > f.k) return;
+        const g = f.gaps[i], y = 40 + i * 40, best = f.end && i === f.best;
+        D.text(z.g, name, 244, y + 15, { s: MLZ.fit(z.g, name, 200, 12, { b: best }), b: best, c: c.ink });
+        MLZ.rr(z.g, 450, y + 2, Math.max(4, g * 14), 18, 4, { fill: CYP.tint(z, best ? 'green' : 'orange', 0.6) });
+        D.text(z.g, String(g), 456 + Math.max(4, g * 14), y + 16, { s: 12, b: true, c: c.ink });
+      });
+      if (f.end) EAZ.panel(z, 244, 246, z.W - 260, 78, `Start with: ${ROLES[f.best][0]}`, f.worst ? `Study next: ${STUDY[f.worst]}.` : 'Build a measured portfolio project next.', 'green');
+    }
+  });
+})();

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Securing models on devices: integrity, secrecy and robustness · Edge AI and Small Models</title>
+<meta name="description" content="edge AI security, model theft, tampering, adversarial input, supply chain, hash, signature, model encryption, TrustZone, Secure Enclave, attestation, Play Integrity, input validation, robustness, defence in depth">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=prod">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=prod" target="_top">Edge AI and Small Models</a><span>›</span><span>Production and careers</span><span>›</span><span>Step 2: Operating edge AI</span><span>›</span><span>Securing edge models</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Production and careers</div>
+    <h1>Securing models on devices: integrity, secrecy and robustness</h1>
+    <p class="lead">Defend models that sit on devices: the main risks in plain words, hash and signature checks before loading, encryption with hardware backed keys, attestation and trusted execution, and robust handling of odd inputs and low confidence answers.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-security" data-topic="cheatsheet" data-h="ea-security">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#threats" data-l="threats"><span class="n">1</span><span class="t">What can go wrong when the model sits on the device</span></a></li><li><a href="#protect" data-l="protect"><span class="n">2</span><span class="t">Protecting the model file</span></a></li><li><a href="#device" data-l="device"><span class="n">3</span><span class="t">Trusting the device and the runtime</span></a></li><li><a href="#robust" data-l="robust"><span class="n">4</span><span class="t">Robust behaviour in the real world</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="threats" data-l="threats" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What can go wrong when the model sits on the device</h2>
+<div class="vt-talk" hidden>When a model ships inside an app or a gadget, the attacker can hold a copy in their hand. A 2021 study of tens of thousands of Android apps found that many shipped their models with no protection at all, so the models could simply be copied. Someone might also try to change the file so it gives wrong answers, feed it specially crafted inputs such as a printed patch that confuses a camera, or study its answers to learn about the data it was trained on. We name these risks in plain words so we can defend against them. How to carry out attacks is not taught here.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Risk</th><th>In plain words</th><th>Main defences</th></tr></thead><tbody><tr><td>Model theft</td><td>Someone copies the model file out of the app</td><td>Encryption at rest, keeping key parts server side, licence terms, watermarking</td></tr><tr><td>Tampering</td><td>The file or runtime is changed to give wrong answers</td><td>Signed models, hash checks, integrity checks of the app and device</td></tr><tr><td>Adversarial inputs</td><td>Odd looking inputs, such as a sticker, fool the model</td><td>Robust training, input checks, sensor fusion, human review for high stakes</td></tr><tr><td>Privacy leaks</td><td>Answers reveal facts about training data</td><td>Differential privacy, limit output detail, avoid training on secrets</td></tr><tr><td>Supply chain</td><td>A poisoned pretrained model or library is used</td><td>Trusted sources, hashes, scanning, software bills of materials</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Model extraction and theft</b><span>The AI Security subject covers these threats and their defences in depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-extract" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="protect" data-l="protect" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Protecting the model file</h2>
+<div class="vt-talk" hidden>First, check every model before loading it. A hash tells you the file is not corrupted. A signature, made on your build server with a private key and checked on the device with the public key, tells you nobody changed it. Second, if the model is valuable, encrypt it at rest: Core ML can encrypt models with keys managed by Apple, and on other platforms you can decrypt into memory only. Remember the honest truth: a determined attacker with the device can eventually read anything that runs on it. So keep the most valuable parts, such as the biggest model or the business rules, on the server when that matters, and use legal protection too.</div>
+<div class="cv-code" data-k="verify"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-security/verify.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 verify.py</code>.</span></div>
+<div class="cvz" data-viz="eaguard"></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Hard coding the signing key inside the app. Anyone who unpacks the app gets the key and can sign their own models. Sign on the build server with a private key, and ship only the public key.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="device" data-l="device" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Trusting the device and the runtime</h2>
+<div class="vt-talk" hidden>A checked model on a hacked phone can still be misused. Phones offer hardware help. Trusted execution environments, such as Arm TrustZone on many chips and the Secure Enclave on Apple devices, keep keys in a separate protected area. Attestation services, such as the Play Integrity API on Android, let your server ask whether the app and device look genuine before sending a new model or trusting a result. Keep the runtime updated, because runtimes are software with security fixes like any other.</div>
+<div class="walk"><div class="walk-h"><span>A layered defence for an edge model</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Get models and libraries only from trusted sources, and record their hashes.</li><li>Sign models on the build server, check the signature on the device before loading.</li><li>Encrypt valuable models at rest, keep keys in hardware backed storage.</li><li>Check the app and device with attestation before sending sensitive models.</li><li>Validate inputs, and handle low confidence outputs carefully.</li><li>Update runtimes, and monitor for odd patterns in telemetry.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="robust" data-l="robust" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Robust behaviour in the real world</h2>
+<div class="vt-talk" hidden>Not every odd input is an attack: rain on a lens, a new phone camera or a strange accent can also confuse a model. Good engineering handles both. Check that inputs have the right shape and range. Treat low confidence answers as unsure, and ask the user or a second sensor. For high stakes uses, such as cars or medical devices, never let one model decide alone: combine sensors, add rules, and keep a human in the loop. Robust training with varied and augmented data makes models less fragile.</div>
+<div class="cv-code" data-k="guard"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-security/guard.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 guard.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>Evasion and robustness</b><span>The AI Security subject explains robust training and testing.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-evasion" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that a model in an app can be copied. A student signs and checks model files and validates inputs. A professional builds layered defences with encryption, attestation, secure updates and monitoring, and writes a threat model for each product. An expert researches robust models and hardware security for AI.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Models on devices can be copied, changed or fooled.</p></div><div class="ld-p" data-ld="college" hidden><p>Hashes, signatures, input checks, confidence handling.</p></div><div class="ld-p" data-ld="masters" hidden><p>Encryption with hardware keys, attestation, secure update pipelines, threat models, monitoring.</p></div><div class="ld-p" data-ld="research" hidden><p>Research on robust models, watermarking and secure hardware for AI.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the risks.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Ship protected models.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Research defences.</div></div></div>
+<details class="deep"><summary>Going deeper: why signatures beat secrecy</summary><div class="deep-b"><p>Hiding a model only slows a determined attacker. A signature does not hide anything, but it makes any change detectable, because only the holder of the private key can make a valid signature. Integrity is easier to guarantee than secrecy on a device you do not control.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Risks</b>: theft, tampering, adversarial inputs, privacy leaks, supply chain.</li><li><b>File protection</b>: hash and signature checks before loading, encryption at rest, keys never in the app.</li><li><b>Device trust</b>: TrustZone and Secure Enclave for keys, attestation such as Play Integrity, updated runtimes.</li><li><b>Robustness</b>: input checks, careful low confidence handling, sensor fusion and humans for high stakes.</li></ol><p class="rc-next"><b>Next:</b> Production and careers 3.1: real world case studies.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: verify a hash and gate on confidence.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-security/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-security/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-mlops.html" data-topic="ea-mlops"><small>Previous topic</small><b>Edge MLOps</b></a><a class="next" href="./ea-cases.html" data-topic="ea-cases"><small>Next topic</small><b>Case studies</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-security", "topic": "ea-security", "subject": "edge-ai", "title": "Securing models on devices: integrity, secrecy and robustness", "codes": {"verify": {"src": "# Check a model file before loading it: a hash for corruption, and a keyed signature for tampering\nimport hashlib, hmac\n\nmodel_bytes = b\"ONNX model bytes would be here\" * 100\nkey = b\"secret key kept on the build server\"          # real systems use public key signatures instead\n\nsha = hashlib.sha256(model_bytes).hexdigest()\ntag = hmac.new(key, model_bytes, hashlib.sha256).hexdigest()\n\ndef safe_to_load(data, expected_sha, expected_tag):\n    if hashlib.sha256(data).hexdigest() != expected_sha:\n        return \"refuse: file is corrupted or replaced\"\n    if not hmac.compare_digest(hmac.new(key, data, hashlib.sha256).hexdigest(), expected_tag):\n        return \"refuse: signature does not match\"\n    return \"ok: load the model\"\n\nprint(\"original:   \", safe_to_load(model_bytes, sha, tag))\ntampered = model_bytes[:-1] + b\"X\"\nprint(\"one byte changed:\", safe_to_load(tampered, sha, tag))", "stdin": "", "out": "original:    ok: load the model\none byte changed: refuse: file is corrupted or replaced"}, "guard": {"src": "# Guard rails around the model: check inputs are sane and act carefully on low confidence outputs\nimport numpy as np\n\ndef check_input(img):\n    if img.shape != (224, 224, 3):\n        return \"reject: wrong shape\"\n    if not np.isfinite(img).all() or img.min() < 0 or img.max() > 1:\n        return \"reject: values outside 0 to 1\"\n    return \"ok\"\n\ndef act(probs, thr=0.8):\n    best = int(np.argmax(probs))\n    return f\"class {best}\" if probs[best] >= thr else \"unsure: ask the user or a second check\"\n\nprint(check_input(np.random.default_rng(0).random((224, 224, 3))))\nprint(check_input(np.full((224, 224, 3), 7.0)))\nprint(act(np.array([0.05, 0.92, 0.03])))\nprint(act(np.array([0.40, 0.35, 0.25])))", "stdin": "", "out": "ok\nreject: values outside 0 to 1\nclass 1\nunsure: ask the user or a second check"}}, "quiz": [{"lv": "e", "q": "A model shipped inside an app without protection can be", "o": ["Never seen", "Copied by anyone who unpacks the app", "Only used online", "Deleted by the store"], "a": 1, "hint": "In hand.", "why": "Studies found many unprotected models."}, {"lv": "e", "q": "A hash of a model file helps you detect", "o": ["Slow speed", "Corruption or replacement of the file", "Low battery", "Bad accuracy"], "a": 1, "hint": "Integrity.", "why": "Compare before loading."}, {"lv": "e", "q": "A sticker that fools a camera model is an example of", "o": ["Model theft", "An adversarial input", "Federated learning", "Quantisation"], "a": 1, "hint": "Crafted input.", "why": "Adversarial patch."}, {"lv": "m", "q": "Where should the private signing key live?", "o": ["Inside the app", "On the build server, never shipped", "In the model file", "In a public repo"], "a": 1, "hint": "Secret.", "why": "Ship only the public key."}, {"lv": "m", "q": "Attestation lets your server check", "o": ["The model accuracy", "Whether the app and device look genuine", "The battery level", "The weather"], "a": 1, "hint": "Play Integrity.", "why": "Before trusting."}, {"lv": "m", "q": "TrustZone and Secure Enclave are used to", "o": ["Train models", "Keep keys in protected hardware areas", "Speed up Wi-Fi", "Draw graphics"], "a": 1, "hint": "Hardware security.", "why": "Keys stay safe."}, {"lv": "m", "q": "A low confidence answer in a safety app should", "o": ["Be acted on anyway", "Be treated as unsure and checked another way", "Be hidden", "Crash the app"], "a": 1, "hint": "Careful.", "why": "Ask or double check."}, {"lv": "h", "q": "Why is integrity easier than secrecy on a device?", "o": ["Devices are offline", "Anything that runs can eventually be read, but valid signatures cannot be forged without the private key", "Hashes are secret", "Encryption is illegal"], "a": 1, "hint": "Signatures.", "why": "Detect changes."}, {"lv": "h", "q": "A supply chain defence for pretrained models is", "o": ["Download from any mirror", "Trusted sources, recorded hashes and scanning", "Skip checks to save time", "Rename the file"], "a": 1, "hint": "Provenance.", "why": "Software bills of materials."}, {"lv": "h", "q": "hmac.compare_digest is used because", "o": ["It is faster", "It compares in constant time, so timing does not leak how many characters matched", "It encrypts", "It compresses"], "a": 1, "hint": "Timing safe.", "why": "Good habit."}, {"lv": "x", "q": "Interview: a company ships a valuable on device model and fears copying and tampering. Plan?", "o": ["Do nothing", "Threat model first, sign and verify models, encrypt at rest with hardware backed keys, attestation before delivery, keep the most valuable parts server side, licence terms, monitoring, and accept that full secrecy on a device is not possible", "Hide the file name", "Make the model bigger"], "a": 1, "hint": "Layers, honesty about limits.", "why": "Defence in depth."}], "calc": [{"lv": "e", "q": "A SHA-256 hash has 256 bits. How many hex characters?", "ans": "64", "hint": "256 / 4.", "steps": ["Each hex character is 4 bits.", "256 / 4.", "<span class=\"eq\">64 characters<\/span>"]}, {"lv": "e", "q": "An app has 3 models. Each check needs 1 hash and 1 signature. How many checks per start?", "ans": "6", "hint": "3 &times; 2.", "steps": ["Two checks each.", "3 models.", "<span class=\"eq\">6 checks<\/span>"]}, {"lv": "m", "q": "Hashing runs at 500 MB per second. Time for a 40 MB model in ms?", "ans": "80", "hint": "40 / 500 s.", "steps": ["0.08 s.", "In ms.", "<span class=\"eq\">80 ms, once at start up<\/span>"]}, {"lv": "m", "q": "A threshold of 0.8: probabilities 0.92, 0.40, 0.85, 0.79. How many are acted on?", "ans": "2", "hint": "Count at least 0.8.", "steps": ["0.92 yes, 0.40 no.", "0.85 yes, 0.79 no.", "<span class=\"eq\">2<\/span>"]}, {"lv": "h", "q": "Out of 10,000 answers, 6 percent are unsure and go to a human. How many per day?", "ans": "600", "hint": "10,000 &times; 0.06.", "steps": ["6 percent.", "10,000 &times; 0.06.", "<span class=\"eq\">600 reviews<\/span>"]}, {"lv": "h", "q": "Each review takes 30 seconds. Hours of human work per day?", "ans": "5", "hint": "600 &times; 30 / 3600.", "steps": ["18,000 seconds.", "Divide by 3,600.", "<span class=\"eq\">5 hours<\/span>"]}], "assign": [{"id": "hashok", "lv": "e", "title": "Check a hash", "task": "<p>Write <code>hash_ok(data, expected)<\/code> that returns True if the SHA-256 hex digest of the bytes data equals expected.<\/p>", "starter": "import hashlib\n\ndef hash_ok(data, expected):\n    # your code here\n    pass\n", "tests": [{"call": "hash_ok(b\"abc\", \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\")", "want": true}, {"call": "hash_ok(b\"abd\", \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\")", "want": false}], "solution": "import hashlib\n\ndef hash_ok(data, expected):\n    return hashlib.sha256(data).hexdigest() == expected\n", "hint": "hashlib.sha256(...).hexdigest().", "why": "<p>Run this before every model load.<\/p>"}, {"id": "gateconf", "lv": "m", "title": "Act or ask", "task": "<p>Write <code>decide(probs, thr)<\/code> that returns the index of the largest probability if it is at least thr, else -1 meaning unsure.<\/p>", "starter": "def decide(probs, thr):\n    # your code here\n    pass\n", "tests": [{"call": "decide([0.05, 0.92, 0.03], 0.8)", "want": 1}, {"call": "decide([0.4, 0.35, 0.25], 0.8)", "want": -1}, {"call": "decide([0.8, 0.2], 0.8)", "want": 0}], "solution": "def decide(probs, thr):\n    best = max(range(len(probs)), key=lambda i: probs[i])\n    return best if probs[best] >= thr else -1\n", "hint": "Find the best, then compare.", "why": "<p>Unsure answers go to the user or a second check.<\/p>"}], "must": [["Risks", "Model theft, tampering, adversarial inputs, privacy leaks, supply chain. Many apps ship unprotected models (USENIX Security 2021)."], ["Integrity", "SHA-256 hash and a signature checked before loading. Private key on the build server only. compare_digest for tags."], ["Secrecy", "Encrypt at rest (Core ML encryption), hardware backed keys, keep the most valuable parts server side. Full secrecy on a device is not possible."], ["Device trust", "TrustZone, Secure Enclave, attestation such as Play Integrity, updated runtimes."], ["Robustness", "Validate inputs, treat low confidence as unsure, sensor fusion and humans in the loop for high stakes."]], "summary": "<p>Check every model with a hash and signature, encrypt valuable ones with hardware keys, trust devices through attestation, and handle odd inputs and low confidence carefully.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"verify": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.model_bytes": "b'ONNX model bytes would be hereONNX model bytes would be hereONNX model bytes would be..."}}, {"l": 7, "ev": "line", "d": {"G.key": "b'secret key kept on the build server'"}}, {"l": 8, "ev": "line", "d": {"G.sha": "'3b7df66cfe4dea741db077417612ed2bd8867ee4ba490854695b542fe6202f92'"}}, {"l": 10, "ev": "line", "d": {"G.tag": "'6e6bc5e3475524d0e56a7366543a5ccc78564b25c82de894b97651dca0c6ffa4'"}}, {"l": 17, "ev": "line", "d": {"G.safe_to_load": "<function safe_to_load>"}}, {"l": 10, "ev": "call", "s": ["module", "safe_to_load()"], "d": {"L.data": "b'ONNX model bytes would be hereONNX model bytes would be hereONNX model bytes would be...", "L.expected_sha": "'3b7df66cfe4dea741db077417612ed2bd8867ee4ba490854695b542fe6202f92'", "L.expected_tag": "'6e6bc5e3475524d0e56a7366543a5ccc78564b25c82de894b97651dca0c6ffa4'"}}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"L.data": null, "L.expected_sha": null, "L.expected_tag": null}, "o": "original:    ok: load the model\n"}, {"l": 19, "ev": "line", "d": {"G.tampered": "b'ONNX model bytes would be hereONNX model bytes would be hereONNX model bytes would be..."}}, {"l": 10, "ev": "call", "s": ["module", "safe_to_load()"], "d": {"L.data": "b'ONNX model bytes would be hereONNX model bytes would be hereONNX model bytes would be...", "L.expected_sha": "'3b7df66cfe4dea741db077417612ed2bd8867ee4ba490854695b542fe6202f92'", "L.expected_tag": "'6e6bc5e3475524d0e56a7366543a5ccc78564b25c82de894b97651dca0c6ffa4'"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 19, "ev": "return", "s": ["module"], "d": {"L.data": null, "L.expected_sha": null, "L.expected_tag": null}, "o": "one byte changed: refuse: file is corrupted or replaced\n"}], "tail": "", "err": null, "cut": false}, "guard": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.check_input": "<function check_input>"}}, {"l": 15, "ev": "line", "d": {"G.act": "<function act>"}}, {"l": 4, "ev": "call", "s": ["module", "check_input()"], "d": {"L.img": "array([[[0.63696169, 0.26978671, 0.04097352],\n        [0.01652764, 0.81327024, 0.912755..."}}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.img": null}, "o": "ok\n"}, {"l": 4, "ev": "call", "s": ["module", "check_input()"], "d": {"L.img": "array([[[7., 7., 7.],\n        [7., 7., 7.],\n        [7., 7., 7.],\n        ...,\n        ..."}}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.img": null}, "o": "reject: values outside 0 to 1\n"}, {"l": 11, "ev": "call", "s": ["module", "act()"], "d": {"L.probs": "array([0.05, 0.92, 0.03])", "L.thr": "0.8"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.best": "1"}}, {"l": 13, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"L.probs": null, "L.thr": null, "L.best": null}, "o": "class 1\n"}, {"l": 11, "ev": "call", "s": ["module", "act()"], "d": {"L.probs": "array([0.4 , 0.35, 0.25])", "L.thr": "0.8"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.best": "0"}}, {"l": 13, "ev": "return"}, {"l": 18, "ev": "return", "s": ["module"], "d": {"L.probs": null, "L.thr": null, "L.best": null}, "o": "unsure: ask the user or a second check\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
