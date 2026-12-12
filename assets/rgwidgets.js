@@ -1812,13 +1812,13 @@ const RGP = (() => {
 
   /* ---------- 7.6 careers: skills per role mapped to chapters ---------- */
   const ROLES = {
-    rag: { name: 'AI or RAG engineer', skills: [['Embeddings and similarity', 'Foundations'], ['pgvector or a vector database', 'pgvector and vector databases'], ['Hybrid search and re-ranking', 'Hybrid search and ranking'], ['Chunking and ingestion', 'Building RAG systems'], ['Pipeline with citations', 'Building RAG systems'], ['Evaluation in CI', 'Ranking and building parts']] },
+    rag: { name: 'AI or RAG engineer', skills: [['Embeddings and similarity', 'Foundations'], ['pgvector or a vector database', 'pgvector and vector databases'], ['Hybrid search and re-ranking', 'Hybrid search and ranking'], ['Chunking and ingestion', 'Building RAG systems'], ['Pipeline with citations', 'Building RAG systems'], ['Evaluation in CI', 'Building RAG systems']] },
     search: { name: 'Search relevance engineer', skills: [['Keyword search and BM25', 'Foundations'], ['Vector indexes', 'Inside vector search'], ['Benchmarks and recall', 'Inside vector search'], ['Hybrid fusion', 'Hybrid search and ranking'], ['Ranking metrics', 'Hybrid search and ranking'], ['Query understanding', 'Hybrid search and ranking']] },
     platform: { name: 'ML platform or data engineer', skills: [['PostgreSQL and pgvector operations', 'pgvector and vector databases'], ['Scaling and partitions', 'pgvector and vector databases'], ['Ingestion pipelines', 'Building RAG systems'], ['Freshness and sync', 'Production and careers'], ['Cost and latency', 'Production and careers'], ['Monitoring', 'Production and careers']] }
   };
   trace('rgcareer', {
     title: 'Skills for each job, mapped to this course',
-    sub: 'Pick a role. Each step adds one core skill and the part of this subject that teaches it. Tick the box to mark the skills you already have.',
+    sub: 'Pick a role. Each step adds one core skill and the part of this subject that teaches it. Use the slider to mark the skills you already have.',
     W: 660, H: 420,
     params: [{ k: 'r', label: 'Role', type: 'select', v: 'rag', opts: Object.entries(ROLES).map(([k, v]) => [k, v.name]) }, { k: 'have', label: 'Skills I already have (how many from the top)', min: 0, max: 6, v: 2 }],
     tips: [{ t: 'AI or RAG engineer.', play: true }, { t: 'Search relevance engineer.', set: { r: 'search' }, play: true }, { t: 'Platform engineer, starting from zero.', set: { r: 'platform', have: 0 }, play: true }],

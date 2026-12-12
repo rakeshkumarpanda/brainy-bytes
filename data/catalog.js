@@ -17295,6 +17295,60 @@ function rgProdModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-r2", title: "Watch, build and grow", emoji: "2", step: 2, part: "prod", level: "Production and careers", blurb: "Monitor a live system, build a capstone project and plan your career.", topics: [
+      { id: "rg-observe", title: "Monitoring a live system", emoji: "2.1", page: "content/rag/rg-observe.html",
+        summary: "Traces, daily rates, relative alerts and a weekly review loop.",
+        keywords: ["monitoring", "tracing", "OpenTelemetry", "alerts", "drift"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Knowing it still works tomorrow", emoji: "", group: "Lesson", keywords: ["monitoring", "observability", "silent failure", "dashboards"] },
+        { id: "trace", title: "A trace for every question", emoji: "", group: "Lesson", keywords: ["tracing", "spans", "OpenTelemetry", "GenAI semantic conventions", "Langfuse", "Arize Phoenix"] },
+        { id: "watch", title: "The numbers to watch", emoji: "", group: "Lesson", keywords: ["no answer rate", "thumbs down", "p95 latency", "alerts", "HAVING", "percentile_cont"] },
+        { id: "improve", title: "Closing the loop", emoji: "", group: "Lesson", keywords: ["feedback loop", "weekly review", "golden set growth", "topic drift", "error analysis"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-project", title: "Capstone: Ask the Handbook", emoji: "2.2", page: "content/rag/rg-project.html",
+        summary: "Design, schema, five milestones with proof, and a public write up.",
+        keywords: ["capstone", "RAG project", "portfolio", "schema", "milestones"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Build Ask the Handbook", emoji: "", group: "Lesson", keywords: ["capstone", "project", "portfolio", "end to end"] },
+        { id: "design", title: "The design and the schema", emoji: "", group: "Lesson", keywords: ["design document", "schema", "HNSW", "GIN", "generated column", "ON DELETE CASCADE", "targets"] },
+        { id: "build", title: "Five milestones", emoji: "", group: "Lesson", keywords: ["milestones", "golden set", "hybrid search", "citations", "CI", "dashboard"] },
+        { id: "show", title: "Showing your work", emoji: "", group: "Lesson", keywords: ["README", "portfolio", "demo", "results table", "GitHub"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-careers", title: "Careers and revision", emoji: "2.3", page: "content/rag/rg-careers.html",
+        summary: "Roles, skills, learning sources, interviews and a one page revision.",
+        keywords: ["careers", "AI engineer", "interviews", "system design", "revision"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Jobs that use what you learned", emoji: "", group: "Lesson", keywords: ["careers", "AI engineer", "search relevance engineer", "ML engineer", "jobs"] },
+        { id: "roles", title: "Roles and what they ask for", emoji: "", group: "Lesson", keywords: ["job roles", "skills", "job posts", "skill gaps"] },
+        { id: "sources", title: "Keep learning", emoji: "", group: "Lesson", keywords: ["learning resources", "pgvector README", "MTEB", "BEIR", "DeepLearning.AI", "papers"] },
+        { id: "jobtalk", title: "Interviews", emoji: "", group: "Lesson", keywords: ["interviews", "system design", "RAG design question", "portfolio walkthrough"] },
+        { id: "revise", title: "Revision: the whole subject on one page", emoji: "", group: "Lesson", keywords: ["revision", "summary of subject"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
