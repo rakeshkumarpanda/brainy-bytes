@@ -1498,3 +1498,258 @@ const AGZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Multi agent 3.1  One agent or many: context load, time and tokens for a research task with N parts
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { meter, panel } = AGZ;
+  const { banner, face } = CYP;
+  trace('agmulti', {
+    title: 'One agent or a team of agents?',
+    sub: 'A research task has several parts. Choose how many parts, whether they can be done separately, and how the work is done. Watch each agent’s context window fill up, and compare the time and tokens. The numbers are a small made up model built from the shapes Anthropic reported in June 2025.',
+    W: 680, H: 430,
+    params: [
+      { k: 'parts', label: 'Parts in the task', min: 1, max: 8, v: 5 },
+      { k: 'mode', label: 'Who does the work', type: 'select', v: 'multi', opts: [['single', 'One agent, one context'], ['multi', 'A lead agent plus one helper per part']] },
+      { k: 'dep', label: 'Parts depend on each other (like editing one shared file)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Five separate parts with a team: fast, clean contexts, more tokens.', play: true },
+      { t: 'The same task with one agent: the context fills up.', set: { mode: 'single' }, play: true },
+      { t: 'Parts that depend on each other: helpers clash, one agent is better.', set: { mode: 'multi', dep: true }, play: true },
+      { t: 'A one part task never needs a team.', set: { parts: 1, mode: 'multi', dep: false }, play: true }
+    ],
+    frames(p) {
+      const n = +p.parts, fr = [], per = 22, multi = p.mode === 'multi';
+      const ctx = [];
+      if (!multi) {
+        let used = 6;
+        fr.push({ multi, ctx: [{ name: 'Agent', used }], n, say: `One agent gets the whole task. It starts with ${used}% of its context window used by the instructions and the question.` });
+        for (let i = 1; i <= n; i++) {
+          used = Math.min(100, used + per);
+          fr.push({ multi, ctx: [{ name: 'Agent', used }], n, part: i, say: `Part ${i}: search results, pages and notes for this part pile into the same context (${used}% full).${used >= 100 ? ' It is full. Older facts get squeezed out or summarised, and quality drops.' : used > 70 ? ' Earlier parts are now far back and easier to forget.' : ''}` });
+        }
+        const t = n * 4, tok = 4 * (1 + n);
+        fr.push({ multi, ctx: [{ name: 'Agent', used }], n, end: true, time: t, tok, bad: used >= 100, say: `Done in about ${t} minutes, one part after another, using about ${tok}x the tokens of a chat. ${p.dep ? 'For parts that depend on each other, one agent with one shared context is the right choice.' : n > 3 ? 'For many separate parts, the single context became the bottleneck.' : 'For a small task, one agent is simple and cheap.'}` });
+        return fr;
+      }
+      ctx.push({ name: 'Lead', used: 8 });
+      fr.push({ multi, ctx: ctx.map(c => ({ ...c })), n, say: 'The lead agent reads the task, writes a plan, and splits it into parts. It saves the plan, because its own context may later be trimmed.' });
+      for (let i = 1; i <= n; i++) ctx.push({ name: `Helper ${i}`, used: 0 });
+      fr.push({ multi, ctx: ctx.map(c => ({ ...c })), n, say: `It starts ${n} helper agent${n > 1 ? 's' : ''} at the same time. Each gets a short brief: the goal, the output format, which tools to use, and where its part ends.` });
+      for (let i = 1; i <= n; i++) ctx[i].used = p.dep ? 40 : 30;
+      fr.push({ multi, ctx: ctx.map(c => ({ ...c })), n, clash: p.dep, say: p.dep ? 'The parts depend on each other, but each helper sees only its own brief. Helper 2 decides one thing and helper 3 decides the opposite. Nobody knows, because they do not share context.' : 'Each helper searches in its own fresh context window. Nothing from the other parts gets in the way. They work in parallel.' });
+      ctx[0].used = Math.min(100, 8 + n * 5);
+      fr.push({ multi, ctx: ctx.map(c => ({ ...c })), n, say: `Each helper sends back a short summary, not its whole context. The lead’s context only grows by a few percent per helper (${ctx[0].used}% now).` });
+      const t = 4 + 4 + (p.dep ? 6 : 0), tok = 15 * (n > 1 ? 1 : 0.5);
+      fr.push({ multi, ctx: ctx.map(c => ({ ...c })), n, end: true, time: t, tok, bad: p.dep || n === 1, say: p.dep ? `The lead has to fix the clashes, which takes extra rounds. Dependent work is a poor fit for a team: Anthropic and Cognition both warn about it.` : n === 1 ? 'With one part, the team only adds cost. Use a single agent.' : `Done in about ${t} minutes instead of ${n * 4}, but using about ${tok}x the tokens of a chat. A team pays off when the parts are separate and the answer is worth the cost.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, rows = f.ctx.slice(0, 9);
+      D.text(z.g, 'Context window used', 20, 26, { s: 13, b: true, c: c.ink });
+      rows.forEach((r, i) => meter(z, 20, 40 + i * 26, z.W - 40, r.name, r.used, 100, r.used >= 100 ? c.red : r.used > 70 ? c.orange : c.cv, r.used + '%'));
+      if (f.clash) panel(z, 20, 286, 400, 48, 'Clash', 'Two helpers made opposite choices, unseen by each other.', 'red');
+      if (f.end) {
+        D.text(z.g, `Time: about ${f.time} min    Tokens: about ${f.tok}x a chat`, 20, 360, { s: 13, b: true, c: c.ink });
+        banner(z, z.H - 42, f.bad ? 'Wrong fit: keep it simple' : 'Good fit: separate parts, run in parallel', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'sad' : 'happy');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Multi agent 3.2  Orchestrator and workers: plan, brief, run in parallel, compress, synthesise, cite
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { graph, panel } = AGZ;
+  const { banner, face } = CYP;
+  const TOPICS = ['prices', 'safety record', 'battery life', 'service network', 'resale value', 'user reviews'];
+  trace('agorch', {
+    title: 'An orchestrator and its workers',
+    sub: 'Type a research question. The orchestrator plans, writes a brief for each worker, runs them in parallel, and combines their short reports into one answer with sources. Turn off clear briefs to see why vague instructions waste work.',
+    W: 680, H: 430,
+    params: [
+      { k: 'q', label: 'Question', type: 'text', v: 'Which electric scooter should a college student in Pune buy?' },
+      { k: 'workers', label: 'Workers', min: 1, max: 4, v: 3 },
+      { k: 'brief', label: 'Clear briefs (goal, format, tools, boundaries)', type: 'check', v: true },
+      { k: 'fail', label: 'One worker times out', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Three workers with clear briefs.', play: true },
+      { t: 'Vague briefs: two workers do the same job.', set: { brief: false }, play: true },
+      { t: 'A worker times out: the orchestrator retries just that part.', set: { brief: true, fail: true }, play: true }
+    ],
+    frames(p) {
+      const n = +p.workers, q = MLZ.esc(String(p.q).slice(0, 70) || 'Help me choose'), fr = [];
+      const N = [{ t: 'Orchestrator', x: 120, y: 120, w: 130 }];
+      for (let i = 0; i < n; i++) N.push({ t: `Worker ${i + 1}`, x: 360, y: 40 + i * (200 / Math.max(1, n - 1 || 1)) * (n > 1 ? 1 : 0) + (n === 1 ? 80 : 0), w: 110 });
+      N.push({ t: 'Answer\nwith sources', x: 580, y: 120, w: 130, h: 46 });
+      const E = []; for (let i = 1; i <= n; i++) E.push([0, i]); for (let i = 1; i <= n; i++) E.push([i, n + 1]);
+      const job = i => p.brief ? TOPICS[i % TOPICS.length] : (i < 2 ? 'scooters in general' : TOPICS[i]);
+      const base = { N, E };
+      fr.push({ ...base, hot: [0], live: [], say: `Question: “${q}”. The orchestrator thinks first: what parts does a good answer need, and how many workers is that worth?` });
+      fr.push({ ...base, hot: [0], live: [], brief: true, say: p.brief ? `It writes one brief per worker. Example: “Find on road prices of the top 5 scooters in Pune. Return a table with model, price and source link. Use web search. Do not cover safety, another worker does.”` : 'It writes one vague line per worker, such as “research scooters”. Nobody knows where their job ends.' });
+      fr.push({ ...base, hot: N.slice(1, n + 1).map((_, i) => i + 1), live: E.slice(0, n).map((_, i) => i), say: `${n} worker${n > 1 ? 's' : ''} start at the same time: ${Array.from({ length: n }, (_, i) => `worker ${i + 1} on ${job(i)}`).join(', ')}.${!p.brief && n > 1 ? ' Workers 1 and 2 got the same vague job, so they do the same searches twice.' : ''}` });
+      let bad = new Set();
+      if (p.fail && n > 0) { bad = new Set([n]); fr.push({ ...base, hot: [], live: [], bad: [n], say: `Worker ${n} times out. The orchestrator does not restart everything. It retries only that worker, from its brief.` }); }
+      fr.push({ ...base, done: N.slice(1, n + 1).map((_, i) => i + 1), live: E.slice(n).map((_, i) => n + i), say: 'Each worker returns a short report with sources, not its full search history. This keeps the orchestrator’s context small and clean.' });
+      fr.push({ ...base, hot: [n + 1], done: [0, ...N.slice(1, n + 1).map((_, i) => i + 1)], end: true, dup: !p.brief && n > 1, say: !p.brief && n > 1 ? 'The answer is ready, but one topic is missing and one was researched twice. Vague briefs cost tokens and quality.' : 'The orchestrator combines the reports, checks every claim has a source, and answers. A separate citation step can match each sentence to its source.' });
+      return fr;
+    },
+    paint(z, f) {
+      graph(z, f.N, f.E, { hot: new Set(f.hot || []), live: new Set(f.live || []), done: new Set(f.done || []), bad: new Set(f.bad || []) });
+      if (f.brief) panel(z, 20, 268, z.W - 40, 58, 'A good brief', 'Goal, output format, tools and sources to use, and where the job ends.', 'blue');
+      if (f.end) { banner(z, z.H - 42, f.dup ? 'Vague briefs: duplicated work and gaps' : 'Plan, brief, run in parallel, combine', !f.dup); face(z, z.W - 40, z.H - 66, 13, f.dup ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Multi agent 3.3  Handoffs and agents as tools: a triage agent and two specialists
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { cards, panel } = AGZ;
+  const { banner, face } = CYP;
+  trace('aghandoff', {
+    title: 'Handoff or agent as a tool?',
+    sub: 'A customer writes to a support desk. A triage agent decides who should help. With a handoff, the specialist takes over the conversation. With an agent as a tool, triage stays in charge and only asks the specialist a question. Type your own message.',
+    W: 680, H: 430,
+    params: [
+      { k: 'msg', label: 'Customer message', type: 'text', v: 'I was charged twice for my order 4521' },
+      { k: 'mode', label: 'How triage uses the specialist', type: 'select', v: 'handoff', opts: [['handoff', 'Handoff: specialist takes over'], ['tool', 'Agent as a tool: triage stays in charge']] },
+      { k: 'filter', label: 'Pass only the relevant history', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'A billing question handed off.', play: true },
+      { t: 'A technical question.', set: { msg: 'The app crashes when I open my orders' }, play: true },
+      { t: 'The same billing question, but triage keeps control.', set: { msg: 'I was charged twice for my order 4521', mode: 'tool' }, play: true }
+    ],
+    frames(p) {
+      const m = String(p.msg).slice(0, 70) || 'Hello', w = AGZ.words(m), fr = [], log = [];
+      const spec = w.some(x => /charge|refund|bill|invoice|money|paid|pay|price/.test(x)) ? 'Billing agent' : w.some(x => /crash|error|bug|app|login|slow|open/.test(x)) ? 'Tech agent' : null;
+      log.push({ who: 'Customer', text: m, col: 'blue' });
+      fr.push({ log: log.slice(), who: 'Triage agent', say: 'The triage agent reads the message. Its only job is to understand the request and choose who should handle it.' });
+      if (!spec) { log.push({ who: 'Triage', text: 'Happy to help. Is this about a payment or the app?', col: 'green' }); fr.push({ log: log.slice(), who: 'Triage agent', end: true, say: 'The message fits no specialist, so triage asks a clarifying question instead of guessing.' }); return fr; }
+      const tool = 'transfer_to_' + spec.toLowerCase().replace(' ', '_');
+      if (p.mode === 'handoff') {
+        log.push({ who: 'Triage', text: `calls ${tool}()`, col: 'orange', mono: true });
+        fr.push({ log: log.slice(), who: 'Triage agent', say: `A handoff is just a tool the model can call. The OpenAI Agents SDK names it <code>${tool}</code>. Calling it ends triage’s turn.` });
+        fr.push({ log: log.slice(), who: spec, say: p.filter ? `The ${spec} takes over the conversation. A history filter passes the customer’s messages but drops triage’s internal tool calls, so the new agent starts focused.` : `The ${spec} takes over with the full history, including triage’s internal steps. It works, but it wastes context and can confuse the new agent.` });
+        log.push({ who: spec.split(' ')[0], text: spec[0] === 'B' ? 'I see two charges. Refund of the second started, 3 to 5 days.' : 'Please update to the latest version. Crash fixed there.', col: 'purple' });
+        fr.push({ log: log.slice(), who: spec, end: true, say: `The ${spec} answers the customer directly and stays in charge until it is done or hands off again. Handoffs suit support desks where each specialist has its own tools and instructions.` });
+      } else {
+        log.push({ who: 'Triage', text: `calls ${spec.split(' ')[0].toLowerCase()}_expert(question)`, col: 'orange', mono: true });
+        fr.push({ log: log.slice(), who: 'Triage agent', say: 'Here the specialist is wrapped as a tool. Triage sends it a focused question, and waits for a result.' });
+        log.push({ who: 'tool result', text: spec[0] === 'B' ? 'Two charges found. Second one is a duplicate.' : 'Known crash, fixed in version 5.2.', col: 'purple' });
+        fr.push({ log: log.slice(), who: spec, say: 'The specialist runs in its own context and returns a short result. It never talks to the customer.' });
+        log.push({ who: 'Triage', text: spec[0] === 'B' ? 'Sorry about that. The duplicate charge will be refunded.' : 'Sorry about that. Please update to 5.2, it fixes this.', col: 'green' });
+        fr.push({ log: log.slice(), who: 'Triage agent', end: true, say: 'Triage writes the final reply itself. Agents as tools suit a manager that combines several experts into one voice.' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      cards(z, f.log, 16, 16, z.W - 32, { rh: 34, lw: 100, gap: 6 });
+      panel(z, 16, 292, 300, 48, 'Talking to the customer now', f.who, f.who === 'Triage agent' ? 'green' : 'purple');
+      if (f.end) { banner(z, z.H - 42, 'The right agent, with the right context', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Multi agent 3.4  A2A: discover the Agent Card, check it, send a message, follow the task states
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { stages, cards } = AGZ;
+  const { banner, face } = CYP;
+  const S = ['Card', 'SUBMITTED', 'WORKING', 'INPUT\nREQUIRED', 'COMPLETED'];
+  trace('aga2a', {
+    title: 'Two agents from different companies talk with A2A',
+    sub: 'A travel company’s agent asks a hotel company’s agent to book a room. Neither sees the other’s code, prompts or tools. They meet through the Agent2Agent protocol: an Agent Card describes what the remote agent can do, and a task moves through clear states. Change the settings to see the checks.',
+    W: 680, H: 430,
+    params: [
+      { k: 'city', label: 'City', type: 'text', v: 'Jaipur' },
+      { k: 'ask', label: 'Remote agent needs more input', type: 'check', v: true },
+      { k: 'signed', label: 'Agent Card signature checks out', type: 'check', v: true },
+      { k: 'stream', label: 'Stream progress updates', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The normal flow, with a question back.', play: true },
+      { t: 'A card whose signature fails: stop before sending anything.', set: { signed: false }, play: true },
+      { t: 'Streaming updates instead of polling.', set: { signed: true, stream: true }, play: true }
+    ],
+    frames(p) {
+      const city = MLZ.esc(String(p.city).slice(0, 24) || 'Jaipur'), fr = [], st = ['', '', '', '', ''], log = [];
+      const push = (say, ex = {}) => fr.push({ st: st.slice(), log: log.slice(), say, ...ex });
+      st[0] = 'cur'; log.push({ who: 'GET', text: 'hotels.example/.well-known/agent-card.json', col: 'blue', mono: true });
+      push('The travel agent first fetches the hotel agent’s Agent Card from a well known address. The card lists its name, skills, the URL and protocol to use, and what sign in it needs.');
+      if (!p.signed) { st[0] = 'hit'; log.push({ who: 'check', text: 'signature does not match the card: stop', col: 'red' }); push('A2A 1.0 lets a card carry a signature. This one does not verify, so the card may have been changed. The client stops and sends nothing. Never send customer data to an agent you cannot verify.', { end: true, bad: true }); return fr; }
+      st[0] = 'ok'; log.push({ who: 'check', text: 'signature ok, skill "book_room" found', col: 'green' }); push('The signature checks out and the card has a skill called book_room. The client signs in with the scheme the card names, such as OAuth 2.0.');
+      st[1] = 'cur'; log.push({ who: 'SendMessage', text: `"Book a double room in ${city}, 12 to 14 Jan, under 6,000 a night"`, col: 'blue' }); push(`The client sends a message${p.stream ? ' with SendStreamingMessage, so updates arrive as they happen' : ' with SendMessage'}. The server creates a task with an id, in state SUBMITTED.`);
+      st[1] = 'ok'; st[2] = 'cur'; log.push({ who: 'status', text: 'TASK_STATE_WORKING', col: 'orange', mono: true }); push(p.stream ? 'A streamed status update arrives: WORKING. No need to keep asking.' : 'The client checks with GetTask: WORKING. Long tasks can also send push notifications to a webhook.');
+      if (p.ask) {
+        st[2] = 'ok'; st[3] = 'cur'; log.push({ who: 'status', text: 'TASK_STATE_INPUT_REQUIRED: "Breakfast included? (+400)"', col: 'purple' }); push('The hotel agent needs a decision, so the task moves to INPUT_REQUIRED with a question. The task is not over. It waits.');
+        log.push({ who: 'SendMessage', text: 'same task id: "Yes, with breakfast"', col: 'blue' }); st[3] = 'ok'; push('The client answers in the same task, using its task id. Work continues.');
+      } else { st[2] = 'ok'; st[3] = 'off'; }
+      st[4] = 'ok'; log.push({ who: 'artifact', text: `booking HB-7781, ${city}, 2 nights, ${p.ask ? '6,300' : '5,900'} a night`, col: 'green' }); push('The task reaches COMPLETED and returns an artifact: the booking result. Other end states are FAILED, CANCELED and REJECTED. AUTH_REQUIRED pauses a task when more sign in is needed.', { end: true });
+      return fr;
+    },
+    paint(z, f) {
+      stages(z, S, 16, f.st, { h: 50 });
+      cards(z, f.log.slice(-7), 16, 84, z.W - 32, { rh: 30, lw: 112, gap: 4 });
+      if (f.end) { banner(z, z.H - 42, f.bad ? 'Unverified agent: nothing sent' : 'Discover, verify, send, follow the task', !f.bad); face(z, z.W - 40, z.H - 66, 13, f.bad ? 'sad' : 'happy'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Multi agent 3.5  Choosing a framework: score each option against what your project needs
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { meter } = AGZ;
+  const { banner, face } = CYP;
+  const F = [
+    { n: 'No framework (plain SDK)', lang: 'py ts net', ctrl: 3, fast: 1, ent: 1, multi: 1 },
+    { n: 'LangGraph', lang: 'py ts', ctrl: 3, fast: 1, ent: 2, multi: 2 },
+    { n: 'OpenAI Agents SDK', lang: 'py ts', ctrl: 2, fast: 3, ent: 1, multi: 3 },
+    { n: 'Microsoft Agent Framework', lang: 'py net', ctrl: 2, fast: 2, ent: 3, multi: 3 },
+    { n: 'Google ADK', lang: 'py ts', ctrl: 2, fast: 2, ent: 2, multi: 3 },
+    { n: 'CrewAI', lang: 'py', ctrl: 1, fast: 3, ent: 1, multi: 3 },
+    { n: 'Mastra', lang: 'ts', ctrl: 2, fast: 3, ent: 1, multi: 2 }
+  ];
+  trace('agframeworks', {
+    title: 'Which agent framework fits your project?',
+    sub: 'Pick your language and what matters most. Each framework gets a score from 0 to 3 on each need, a rough summary of its own documentation. There is no single best framework, only a better fit. Step through to see the reasoning.',
+    W: 680, H: 430,
+    params: [
+      { k: 'lang', label: 'Your language', type: 'select', v: 'py', opts: [['py', 'Python'], ['ts', 'TypeScript'], ['net', 'C# / .NET']] },
+      { k: 'need', label: 'What matters most', type: 'select', v: 'ctrl', opts: [['ctrl', 'Exact control of every step'], ['fast', 'Get a prototype working fast'], ['ent', 'Enterprise: Azure, .NET, governance'], ['multi', 'Many agents working together']] }
+    ],
+    tips: [
+      { t: 'Python with full control.', play: true },
+      { t: 'TypeScript, prototype fast.', set: { lang: 'ts', need: 'fast' }, play: true },
+      { t: 'A .NET enterprise team.', set: { lang: 'net', need: 'ent' }, play: true }
+    ],
+    frames(p) {
+      const fr = [], ok = F.filter(f => f.lang.includes(p.lang));
+      fr.push({ rows: [], say: `Step 1: keep only frameworks that support ${({ py: 'Python', ts: 'TypeScript', net: '.NET' })[p.lang]}. ${F.length - ok.length} of ${F.length} drop out.` });
+      const rows = ok.map(f => ({ n: f.n, v: f[p.need] })).sort((a, b) => b.v - a.v);
+      fr.push({ rows, say: 'Step 2: score each one on what matters most to you. Scores are a guide, not a ranking from a benchmark.' });
+      const top = rows.filter(r => r.v === rows[0].v).map(r => r.n);
+      fr.push({ rows, top, end: true, say: `Best fit: ${top.join(' or ')}. Whatever you pick, start with the plain SDK loop you learned in Foundations, so you understand what the framework does for you. Frameworks add layers, and layers can hide prompts and errors.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'Fit for your top need (0 to 3)', 20, 26, { s: 13, b: true, c: c.ink });
+      f.rows.forEach((r, i) => meter(z, 20, 42 + i * 30, z.W - 40, r.n, r.v, 3, f.top && f.top.includes(r.n) ? c.green : c.cv, String(r.v)));
+      if (f.end) { banner(z, z.H - 42, 'Pick for fit, and know what it hides', true); face(z, z.W - 40, z.H - 66, 13, 'happy'); }
+    }
+  });
+})();
