@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lessons from real identity breaches: six cases and the fixes that repeat · Zero Trust and Cloud Identity</title>
+<meta name="description" content="identity breaches, Colonial Pipeline, Uber 2022, MGM Resorts, Scattered Spider, Storm-0558, CSRB, Change Healthcare, Snowflake, UNC5537, MFA fatigue, help desk, forged tokens, dwell time, post incident review">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=ops">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=ops" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Detection and careers</span><span>›</span><span>Step 1: Detect and learn</span><span>›</span><span>Breach lessons</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Detection and careers</div>
+    <h1>Lessons from real identity breaches: six cases and the fixes that repeat</h1>
+    <p class="lead">Colonial Pipeline, Uber, MGM, Storm-0558, Change Healthcare and Snowflake customers, step by step: how each got in, the days inside, and the small set of fixes that would have stopped them.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-breaches" data-topic="cheatsheet" data-h="zt-breaches">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why study other people’s breaches</span></a></li><li><a href="#cases" data-l="cases"><span class="n">2</span><span class="t">Six cases, step by step</span></a></li><li><a href="#dwell" data-l="dwell"><span class="n">3</span><span class="t">Time inside: why detection speed matters</span></a></li><li><a href="#fixes" data-l="fixes"><span class="n">4</span><span class="t">The fixes, ranked</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why study other people’s breaches</h2>
+<div class="vt-talk" hidden>Pilots study crash reports so the same mistake never happens twice. Security teams should do the same. When you line up the big breaches of recent years, a pattern jumps out: almost every one started with an identity. An old account without MFA, a tired user tapping approve, a help desk that reset a login for a stranger, a forged token, a password stolen years ago. The attackers were not wizards. They found the identity door that nobody was watching. This chapter walks through six cases and the control that would have stopped each at the first step.</div>
+<div class="scene"><div class="scene-h">Real world scenario: the crash report</div><p>When a plane has a problem, investigators write a report that every airline reads. The goal is not blame. The goal is that every pilot learns from one pilot’s bad day. Breach reports are crash reports for security teams.</p></div>
+<div class="cv-code" data-k="pattern"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-breaches/pattern.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pattern.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cases" data-l="cases" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Six cases, step by step</h2>
+<div class="vt-talk" hidden>Pick each breach in the animation and step through how the attackers got in, what they did inside and the damage. Notice the first box every time. Then read the short cases below. Each line names the date and the public source, so you can read the full story yourself.</div>
+<div class="cvz" data-viz="ztbreach"></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Colonial Pipeline</b><span>May 2021</span></div><div class="zt-case-b">An old VPN account with no MFA. Its password had appeared in a leak. Ransomware followed and the pipeline was shut for several days.</div><div class="zt-case-l"><b>The identity lesson</b> Remove unused accounts and require MFA on every remote access path.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Uber</b><span>September 2022</span></div><div class="zt-case-b">A contractor’s password was bought, then MFA pushes were sent again and again until one was approved. Admin secrets were found in a script on a file share.</div><div class="zt-case-l"><b>The identity lesson</b> Number matching or passkeys, and secrets kept in a vault, never in scripts.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: MGM Resorts</b><span>September 2023</span></div><div class="zt-case-b">Attackers phoned the help desk pretending to be an employee and got a login reset. They reached identity provider admin rights and launched ransomware. MGM estimated about 100 million dollars of impact.</div><div class="zt-case-l"><b>The identity lesson</b> Strong identity checks for every help desk reset, especially for admins.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Storm-0558</b><span>2023, US Cyber Safety Review Board report 2 April 2024</span></div><div class="zt-case-b">A stolen Microsoft consumer signing key was used to forge tokens that Exchange Online accepted. Mail at about 25 organisations was read. The US State Department spotted it through mail access logs.</div><div class="zt-case-l"><b>The identity lesson</b> Signing keys in hardware, strict token validation by key and audience, and rich audit logs for every customer.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Change Healthcare</b><span>Entry 12 February 2024, ransomware 21 February 2024</span></div><div class="zt-case-b">Stolen credentials on a Citrix remote access portal without MFA. Nine days inside, then ransomware. About 190 million people affected.</div><div class="zt-case-l"><b>The identity lesson</b> Phishing resistant MFA on every remote access path, with an inventory to find them all.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Snowflake customer accounts</b><span>Mandiant report 10 June 2024</span></div><div class="zt-case-b">Passwords stolen by infostealer malware, some years old, on accounts without MFA or network allow lists. Data was stolen at about 165 organisations.</div><div class="zt-case-l"><b>The identity lesson</b> MFA and network policy on data platforms, and rotation of credentials seen in infostealer logs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dwell" data-l="dwell" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Time inside: why detection speed matters</h2>
+<div class="vt-talk" hidden>In many cases the attackers were inside for days before the damage. At Change Healthcare it was nine days between the first login and the ransomware. Every one of those days was a chance to notice a strange login, a new admin or a big data transfer. The program counts the days. The shorter the time from entry to detection, the smaller the damage. That is why the last chapter on identity detection matters so much.</div>
+<div class="zt-poly" data-k="dwell"><div class="zt-ph"><b>Days from the first login to the damage</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">from datetime import date
+
+entry = date(2024, 2, 12)
+ransomware = date(2024, 2, 21)
+days = (ransomware - entry).days
+print(&quot;Change Healthcare: entry&quot;, entry.isoformat(), &quot;ransomware&quot;, ransomware.isoformat())
+print(&quot;days inside before damage:&quot;, days)
+for caught_on in (1, 3, 9):
+    print(f&quot;caught on day {caught_on}: {days - caught_on} days of warning left&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">Change Healthcare: entry 2024-02-12 ransomware 2024-02-21
+days inside before damage: 9
+caught on day 1: 8 days of warning left
+caught on day 3: 6 days of warning left
+caught on day 9: 0 days of warning left</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-breaches/dwell.py" download>Download dwell.py</a><span>Run it with <code>python3 dwell.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const entry = Date.UTC(2024, 1, 12);
+const ransomware = Date.UTC(2024, 1, 21);
+const days = Math.round((ransomware - entry) / 86400000);
+const iso = (t) =&gt; new Date(t).toISOString().slice(0, 10);
+console.log(&quot;Change Healthcare: entry&quot;, iso(entry), &quot;ransomware&quot;, iso(ransomware));
+console.log(&quot;days inside before damage:&quot;, days);
+for (const caughtOn of [1, 3, 9]) {
+  console.log(`caught on day ${caughtOn}: ${days - caughtOn} days of warning left`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">Change Healthcare: entry 2024-02-12 ransomware 2024-02-21
+days inside before damage: 9
+caught on day 1: 8 days of warning left
+caught on day 3: 6 days of warning left
+caught on day 9: 0 days of warning left</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-breaches/dwell.js" download>Download dwell.js</a><span>Run it with <code>node dwell.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const entry: number = Date.UTC(2024, 1, 12);
+const ransomware: number = Date.UTC(2024, 1, 21);
+const days: number = Math.round((ransomware - entry) / 86400000);
+const iso = (t: number): string =&gt; new Date(t).toISOString().slice(0, 10);
+console.log(&quot;Change Healthcare: entry&quot;, iso(entry), &quot;ransomware&quot;, iso(ransomware));
+console.log(&quot;days inside before damage:&quot;, days);
+for (const caughtOn of [1, 3, 9]) {
+  console.log(`caught on day ${caughtOn}: ${days - caughtOn} days of warning left`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">Change Healthcare: entry 2024-02-12 ransomware 2024-02-21
+days inside before damage: 9
+caught on day 1: 8 days of warning left
+caught on day 3: 6 days of warning left
+caught on day 9: 0 days of warning left</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-breaches/dwell.ts" download>Download dwell.ts</a><span>Run it with <code>node --experimental-strip-types dwell.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="note note-tip"><b>Remember</b><div>JavaScript months start at 0, so February is 1. Python’s date uses 2 for February. Small details like this cause real bugs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fixes" data-l="fixes" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>The fixes, ranked</h2>
+<div class="vt-talk" hidden>Put the six cases side by side and the fixes repeat. Phishing resistant MFA on every remote path would have stopped three of them at the door. Strong help desk checks would have stopped one. Protecting signing keys and checking tokens strictly would have stopped another. Removing old accounts and moving secrets out of scripts cut the rest. None of these is new or expensive compared with the damage. The hard part is doing them everywhere, with no forgotten corners.</div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Phishing resistant MFA everywhere</td><td>Stops stolen passwords and push fatigue at the door</td><td>IdP, VPN, remote portals, data platforms</td></tr><tr><td>Help desk verification</td><td>No reset without strong proof, extra care for admins</td><td>Service desk process</td></tr><tr><td>Account hygiene</td><td>Remove unused and old accounts quickly</td><td>Identity governance</td></tr><tr><td>Secrets in a vault</td><td>No passwords or keys in scripts and shares</td><td>Secrets manager, code scanning</td></tr><tr><td>Key protection and token checks</td><td>Keys in HSMs, validate issuer, key and audience</td><td>IdP and every API</td></tr><tr><td>Identity detection</td><td>Catch the days between entry and damage</td><td>SIEM, ITDR</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Breach</th><th>Way in</th><th>Fix at step 1</th></tr></thead><tbody><tr><td>Colonial 2021</td><td>Old VPN account, no MFA</td><td>MFA on remote access, remove old accounts</td></tr><tr><td>Uber 2022</td><td>Push fatigue</td><td>Number matching or passkeys</td></tr><tr><td>MGM 2023</td><td>Help desk call</td><td>Strong caller checks</td></tr><tr><td>Storm-0558 2023</td><td>Forged tokens</td><td>Key protection, strict validation</td></tr><tr><td>Change Healthcare 2024</td><td>Portal without MFA</td><td>MFA on remote access</td></tr><tr><td>Snowflake customers 2024</td><td>Old passwords, no MFA</td><td>MFA, network policy, rotation</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Identity threat detection</b><span>How to catch the days in between.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-itdr" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: breach reports are crash reports. Almost every big breach started with an identity.</li><li><b>Cases</b>: Colonial, Uber, MGM, Storm-0558, Change Healthcare, Snowflake customers.</li><li><b>Time inside</b>: nine days at Change Healthcare. Detection speed shrinks damage.</li><li><b>Fixes</b>: phishing resistant MFA everywhere, help desk checks, account hygiene, vaults, key protection.</li></ol><p class="rc-next"><b>Next:</b> Detection 2.1: digital identity wallets.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Learn from someone else’s bad day.</p></div><div class="ld-p" data-ld="college" hidden><p>Six cases and their ways in.</p></div><div class="ld-p" data-ld="masters" hidden><p>Mapping each case to controls and detections.</p></div><div class="ld-p" data-ld="research" hidden><p>Running blameless reviews and sharing lessons across teams.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the crash report.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Match a breach to its fix.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Lead a post incident review.</div></div></div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: map a breach to its fix and count days inside.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-breaches/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-breaches/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-itdr.html" data-topic="zt-itdr"><small>Previous topic</small><b>ITDR</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-breaches", "topic": "zt-breaches", "subject": "zero-trust", "title": "Lessons from real identity breaches: six cases and the fixes that repeat", "codes": {"pattern": {"src": "# Six breaches, the way in, and the control that would have stopped it\nbreaches = {\n    \"Colonial Pipeline 2021\": (\"old VPN account, no MFA\", \"MFA on all remote access\"),\n    \"Uber 2022\": (\"MFA push fatigue\", \"number matching or passkeys\"),\n    \"MGM Resorts 2023\": (\"help desk reset by phone\", \"strong caller checks\"),\n    \"Storm-0558 2023\": (\"forged tokens from a stolen key\", \"keys in HSMs, strict token checks\"),\n    \"Change Healthcare 2024\": (\"portal with no MFA\", \"MFA on all remote access\"),\n    \"Snowflake customers 2024\": (\"infostealer passwords, no MFA\", \"MFA and network policy\"),\n}\nfixes = {}\nfor name, (way_in, fix) in breaches.items():\n    print(f\"{name:26} in by: {way_in}\")\n    fixes[fix] = fixes.get(fix, 0) + 1\nprint(\"most common fix:\", max(fixes, key=fixes.get))", "stdin": "", "out": "Colonial Pipeline 2021     in by: old VPN account, no MFA\nUber 2022                  in by: MFA push fatigue\nMGM Resorts 2023           in by: help desk reset by phone\nStorm-0558 2023            in by: forged tokens from a stolen key\nChange Healthcare 2024     in by: portal with no MFA\nSnowflake customers 2024   in by: infostealer passwords, no MFA\nmost common fix: MFA on all remote access"}}, "quiz": [{"lv": "e", "q": "Most of the big breaches here started with", "o": ["A broken firewall", "An identity: a password, a push, a reset or a token", "A flood", "A power cut"], "a": 1, "hint": "Identity.", "why": "Attackers log in."}, {"lv": "e", "q": "Colonial Pipeline (2021) was entered through", "o": ["Wi-Fi", "An old VPN account with no MFA", "A USB", "A phone app"], "a": 1, "hint": "Old account.", "why": "Password from a leak."}, {"lv": "e", "q": "MGM (2023) attackers got in by", "o": ["A zero day", "Calling the help desk to reset a login", "Breaking a window", "Email only"], "a": 1, "hint": "Help desk.", "why": "Social engineering."}, {"lv": "m", "q": "Uber (2022) attackers got past MFA by", "o": ["Breaking crypto", "Sending push prompts again and again until one was approved", "Stealing a key", "Guessing"], "a": 1, "hint": "Fatigue.", "why": "Number matching or passkeys stop it."}, {"lv": "m", "q": "Storm-0558 (2023) used", "o": ["Passwords", "Forged tokens signed with a stolen Microsoft key", "A help desk call", "SIM swap"], "a": 1, "hint": "Forged tokens.", "why": "CSRB report, 2 April 2024."}, {"lv": "m", "q": "How was Storm-0558 first spotted?", "o": ["By luck", "The US State Department noticed odd mail access in its audit logs", "A news story", "A ransom note"], "a": 1, "hint": "Logs.", "why": "Rich logging matters."}, {"lv": "m", "q": "Days between entry and ransomware at Change Healthcare?", "o": ["1", "9", "30", "365"], "a": 1, "hint": "12 to 21 February 2024.", "why": "Nine days to detect."}, {"lv": "h", "q": "Which single fix appears most often across the six cases?", "o": ["Bigger firewalls", "Phishing resistant MFA on every remote path", "More antivirus", "Longer passwords"], "a": 1, "hint": "MFA everywhere.", "why": "Three of six at the door."}, {"lv": "h", "q": "At Uber, what helped the attacker move inside?", "o": ["A bug", "Admin credentials stored in a script on a share", "A new laptop", "Nothing"], "a": 1, "hint": "Secrets in scripts.", "why": "Use a vault."}, {"lv": "h", "q": "The goal of a post incident review is", "o": ["Blame a person", "Learn and fix so it cannot happen again", "Hide it", "Buy tools"], "a": 1, "hint": "Blameless.", "why": "Crash report style."}, {"lv": "x", "q": "Interview: what three controls would you push first after reading these six breaches?", "o": ["Firewall, antivirus, VPN", "Phishing resistant MFA on every remote and admin path, strong help desk verification, and identity detection with session revocation", "Longer passwords only", "Nothing"], "a": 1, "hint": "Identity controls.", "why": "Plus account hygiene."}], "calc": [{"lv": "e", "q": "Of 6 breaches, 3 would be stopped by MFA on remote access. What fraction?", "ans": "0.5", "hint": "Divide.", "steps": ["3 / 6.", "Fraction.", "<span class=\"eq\">0.5<\/span>"]}, {"lv": "e", "q": "Change Healthcare: entry 12 Feb, ransomware 21 Feb. Days?", "ans": "9", "hint": "Subtract.", "steps": ["21 - 12.", "Days.", "<span class=\"eq\">9<\/span>"]}, {"lv": "m", "q": "Storm-0558 reached about 25 organisations. The CSRB report came 2 April 2024. Organisations per year if it ran one year?", "ans": "25", "hint": "Divide by 1.", "steps": ["25 / 1.", "Per year.", "<span class=\"eq\">25<\/span>"]}, {"lv": "m", "q": "MGM estimated about 100 million dollars. If MFA reset checks cost 200000 dollars, how many times bigger was the loss?", "ans": "500", "hint": "Divide.", "steps": ["100000000 / 200000.", "Times.", "<span class=\"eq\">500<\/span>"]}, {"lv": "h", "q": "Detection on day 2 of 9 leaves how many days of warning?", "ans": "7", "hint": "Subtract.", "steps": ["9 - 2.", "Days.", "<span class=\"eq\">7<\/span>"]}, {"lv": "h", "q": "About 165 Snowflake customer organisations were notified. If each had 3 service accounts without MFA, how many accounts?", "ans": "495", "hint": "Multiply.", "steps": ["165 &times; 3.", "Accounts.", "<span class=\"eq\">495<\/span>"]}], "assign": [{"id": "fix", "lv": "e", "title": "Map a way in to a fix", "task": "<p>Write <code>fix(way_in)<\/code>. Return \"MFA\" if way_in contains \"no MFA\", \"passkeys\" if it contains \"push\", \"caller checks\" if it contains \"help desk\", else \"review\".<\/p>", "starter": "def fix(way_in):\n    # your code here\n    pass\n", "tests": [{"call": "fix(\"portal with no MFA\")", "want": "MFA"}, {"call": "fix(\"MFA push fatigue\")", "want": "passkeys"}, {"call": "fix(\"help desk reset\")", "want": "caller checks"}, {"call": "fix(\"forged token\")", "want": "review"}], "solution": "def fix(way_in):\n    if \"no MFA\" in way_in:\n        return \"MFA\"\n    if \"push\" in way_in:\n        return \"passkeys\"\n    if \"help desk\" in way_in:\n        return \"caller checks\"\n    return \"review\"\n", "hint": "Check in order.", "why": "<p>Order matters: \"MFA push\" contains MFA but not \"no MFA\".<\/p>"}, {"id": "days", "lv": "m", "title": "Days inside", "task": "<p>Write <code>days_inside(entry, damage)<\/code>. Both are strings like \"2024-02-12\". Return the number of days between them.<\/p>", "starter": "from datetime import date\n\ndef days_inside(entry, damage):\n    # your code here\n    pass\n", "tests": [{"call": "days_inside(\"2024-02-12\", \"2024-02-21\")", "want": 9}, {"call": "days_inside(\"2024-01-01\", \"2024-01-01\")", "want": 0}, {"call": "days_inside(\"2024-02-28\", \"2024-03-01\")", "want": 2}], "solution": "from datetime import date\n\ndef days_inside(entry, damage):\n    return (date.fromisoformat(damage) - date.fromisoformat(entry)).days\n", "hint": "date.fromisoformat.", "why": "<p>2024 is a leap year, so 28 February to 1 March is 2 days.<\/p>"}], "must": [["Pattern", "Almost every big breach started with an identity: old account, push fatigue, help desk reset, forged token, stolen password."], ["Cases", "Colonial 2021, Uber 2022, MGM 2023, Storm-0558 2023 (CSRB 2 Apr 2024), Change Healthcare 2024, Snowflake customers 2024."], ["Time inside", "Change Healthcare: 12 to 21 Feb 2024, nine days. Every day is a chance to detect."], ["Top fix", "Phishing resistant MFA on every remote and admin path. Then help desk checks, account hygiene, vaults, key protection."], ["Reviews", "Blameless post incident reviews, like air crash reports, shared widely."]], "summary": "<p>Read the crash reports, close the same doors, and watch the days in between.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"pattern": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.breaches": "{'Colonial Pipeline 2021': ('old VPN account, no MFA', 'MFA on all remote access'), 'Ub..."}}, {"l": 11, "ev": "line", "d": {"G.fixes": "{}"}}, {"l": 12, "ev": "line", "d": {"G.name": "'Colonial Pipeline 2021'", "G.way_in": "'old VPN account, no MFA'", "G.fix": "'MFA on all remote access'"}}, {"l": 13, "ev": "line", "o": "Colonial Pipeline 2021     in by: old VPN account, no MFA\n"}, {"l": 11, "ev": "line", "d": {"G.fixes": "{'MFA on all remote access': 1}"}}, {"l": 12, "ev": "line", "d": {"G.name": "'Uber 2022'", "G.way_in": "'MFA push fatigue'", "G.fix": "'number matching or passkeys'"}}, {"l": 13, "ev": "line", "o": "Uber 2022                  in by: MFA push fatigue\n"}, {"l": 11, "ev": "line", "d": {"G.fixes": "{'MFA on all remote access': 1, 'number matching or passkeys': 1}"}}, {"l": 12, "ev": "line", "d": {"G.name": "'MGM Resorts 2023'", "G.way_in": "'help desk reset by phone'", "G.fix": "'strong caller checks'"}}, {"l": 13, "ev": "line", "o": "MGM Resorts 2023           in by: help desk reset by phone\n"}, {"l": 11, "ev": "line", "d": {"G.fixes": "{'MFA on all remote access': 1, 'number matching or passkeys': 1, 'strong caller checks..."}}, {"l": 12, "ev": "line", "d": {"G.name": "'Storm-0558 2023'", "G.way_in": "'forged tokens from a stolen key'", "G.fix": "'keys in HSMs, strict token checks'"}}, {"l": 13, "ev": "line", "o": "Storm-0558 2023            in by: forged tokens from a stolen key\n"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.name": "'Change Healthcare 2024'", "G.way_in": "'portal with no MFA'", "G.fix": "'MFA on all remote access'"}}, {"l": 13, "ev": "line", "o": "Change Healthcare 2024     in by: portal with no MFA\n"}, {"l": 11, "ev": "line", "d": {"G.fixes": "{'MFA on all remote access': 2, 'number matching or passkeys': 1, 'strong caller checks..."}}, {"l": 12, "ev": "line", "d": {"G.name": "'Snowflake customers 2024'", "G.way_in": "'infostealer passwords, no MFA'", "G.fix": "'MFA and network policy'"}}, {"l": 13, "ev": "line", "o": "Snowflake customers 2024   in by: infostealer passwords, no MFA\n"}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "o": "most common fix: MFA on all remote access\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

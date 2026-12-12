@@ -1767,3 +1767,198 @@ const ZTSHA1 = s => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Detection 1.1  Catching a stolen session (based on the Okta support case, October 2023)
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill, actor, msg } = ZTZ;
+  const { banner } = CYP;
+  trace('ztitdr', {
+    title: 'Catching a stolen session',
+    sub: 'A support file leaks an admin’s session cookie. Choose the controls, then step through what the attacker tries.',
+    W: 640, H: 250,
+    params: [
+      { k: 'pol', label: 'Admin console needs a managed device', type: 'select', v: 'on', opts: [['on', 'Yes'], ['off', 'No']] },
+      { k: 'api', label: 'Same check on admin API calls', type: 'select', v: 'off', opts: [['off', 'No'], ['on', 'Yes']] },
+      { k: 'itdr', label: 'Identity threat detection watching', type: 'select', v: 'on', opts: [['on', 'Yes'], ['off', 'No']] }
+    ],
+    tips: [
+      { t: 'What happened in 2023: the console was blocked, the API was not, detection caught the new account.', play: true },
+      { t: 'Check the API too: the attacker gets nowhere.', set: { api: 'on' }, play: true },
+      { t: 'No detection and no API check: a hidden admin account stays.', set: { api: 'off', itdr: 'off' }, play: true }
+    ],
+    frames(p) {
+      const pol = p.pol !== 'off', api = p.api === 'on', itdr = p.itdr !== 'off';
+      const st = {};
+      const fr = [{ st: {}, n: 0, say: 'An admin uploads a browser log file to a support case. It contains a live <b>session cookie</b>. The support system is breached and the file is stolen.' }];
+      st.replay = itdr ? ['ask', 'Alert: same session, new network and country'] : ['', 'No one is looking'];
+      fr.push({ st: { ...st }, n: 1, say: `Within 30 minutes the attacker replays the cookie from a VPN address. ${itdr ? 'Detection flags the session: same cookie, new network.' : 'Nothing watches sessions, so nothing is raised.'}` });
+      st.console = pol ? ['ok', 'Blocked: needs Okta Verify on a managed device'] : ['bad', 'Admin console opens'];
+      fr.push({ st: { ...st }, n: 2, say: `The attacker opens the admin console. ${pol ? 'A policy that needs a managed device blocks it.' : 'Nothing stops it.'}` });
+      const through = !pol || !api;
+      st.api = through ? ['bad', 'Admin API works with the cookie'] : ['ok', 'Blocked: API checked like the console'];
+      fr.push({ st: { ...st }, n: 3, say: `The attacker switches to the <b>admin API</b>. ${through ? 'The API accepts the session cookie.' : 'The same device check applies, so the call fails.'}` });
+      if (through) st.acct = itdr ? ['ok', 'svc_network_backup created, then disabled by the defenders'] : ['bad', 'svc_network_backup stays hidden'];
+      else st.acct = ['ok', 'Never created'];
+      fr.push({ st: { ...st }, n: 4, say: through ? `The attacker creates a backdoor account named like a service account. ${itdr ? 'Detection spots a new admin-like account and the team disables it and revokes the session.' : 'Nobody notices.'}` : 'With every door checked there is no account to create.' });
+      const bad = Object.values(st).some(s => s[0] === 'bad') && !itdr;
+      fr.push({ st: { ...st }, n: 5, done: true, bad, say: bad ? 'The stolen cookie became a lasting foothold. Detection on identity activity is what turns a theft into a short story.' : 'Layered checks and identity detection kept the stolen cookie from becoming a foothold.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 146, gap = 8;
+      actor(z, 60, 40, 'Stolen cookie', 'bad', true);
+      actor(z, 300, 40, 'Identity provider', 'idp', true);
+      actor(z, 540, 40, 'Defenders', 'user', f.n >= 1);
+      if (f.n >= 1) msg(z, 84, 276, 40, 'replay session', c.red);
+      if (f.n >= 1 && f.st.replay && f.st.replay[0]) msg(z, 324, 516, 40, 'alert', c.orange);
+      [['replay', 'Replay'], ['console', 'Admin console'], ['api', 'Admin API'], ['acct', 'Backdoor account']].forEach(([k, name], i) => {
+        const s = f.st[k];
+        gate(z, 16 + i * (w + gap), 98, w, 92, name, s ? s[1] : '', s ? s[0] : '');
+      });
+      if (f.done) banner(z, 206, f.bad ? 'A stolen session became a foothold' : 'Caught and closed', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Detection 1.2  Six identity breaches, one pattern
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const B = {
+    colonial: ['Colonial Pipeline, May 2021', ['Old VPN account with no MFA. Its password was in a leak.', 'Reached the IT network', 'Ransomware. Pipeline shut for days.'], 'Remove unused accounts, MFA on every remote path'],
+    uber: ['Uber, September 2022', ['Contractor password, MFA push spam, then a fake IT message', 'Admin secrets in a script on a share', 'Internal tools and Slack'], 'Number matching or passkeys, secrets in a vault'],
+    mgm: ['MGM Resorts, September 2023', ['Phone call to the help desk to reset a login', 'Admin rights in the identity provider', 'Ransomware, about $100 million hit'], 'Strong caller checks at the help desk'],
+    storm: ['Storm-0558, 2023', ['Stolen Microsoft signing key used to forge tokens', 'Forged tokens accepted by Exchange Online', 'Mail read at about 25 organisations'], 'Keys in HSMs, strict token checks, logs for all'],
+    change: ['Change Healthcare, February 2024', ['Citrix portal with stolen credentials and no MFA', 'Nine days inside before ransomware', 'Payments stopped. About 190 million people.'], 'Phishing resistant MFA on all remote access'],
+    snowflake: ['Snowflake customers, 2024', ['Infostealer passwords, no MFA, no allow lists', 'Bulk queries on data warehouses', 'Data stolen at about 165 organisations'], 'MFA and network policy on data platforms']
+  };
+  trace('ztbreach', {
+    title: 'Six identity breaches, one pattern',
+    sub: 'Pick a breach. Step through how they got in, what they did inside and the damage, then the control that would have stopped step 1.',
+    W: 640, H: 250,
+    params: [{ k: 'b', label: 'Breach', type: 'select', v: 'change', opts: Object.entries(B).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'Change Healthcare: one portal without MFA.', play: true },
+      { t: 'MGM: a phone call to the help desk.', set: { b: 'mgm' }, play: true },
+      { t: 'Storm-0558: forged tokens, caught by logs.', set: { b: 'storm' }, play: true }
+    ],
+    frames(p) {
+      const b = B[p.b] ? p.b : 'change', d = B[b];
+      const fr = [{ b, n: 0, say: `<b>${d[0]}</b>. Step through the attack.` }];
+      ['Got in', 'Moved inside', 'Damage'].forEach((t, i) => fr.push({ b, n: i + 1, say: `<b>${t}.</b> ${d[1][i]}.` }));
+      fr.push({ b, n: 4, done: true, say: `<b>Would have stopped step 1:</b> ${d[2]}. In every case the way in was an identity.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, d = B[f.b], w = 196, gap = 10;
+      pill(z, 16, 12, d[0], c.accent);
+      ['Got in', 'Moved inside', 'Damage'].forEach((t, i) => {
+        gate(z, 16 + i * (w + gap), 48, w, 96, t, f.n > i ? d[1][i] : '', f.n > i ? 'bad' : '');
+        if (i < 2 && f.n > i + 1) MLZ.D.arrow(z.g, 16 + i * (w + gap) + w + 1, 96, 16 + (i + 1) * (w + gap) - 1, 96, c.red, 2, 6);
+      });
+      if (f.done) {
+        gate(z, 16, 156, 608, 40, 'Fix: ' + d[2], '', 'ok');
+        banner(z, 212, 'Every one started with an identity', true);
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Detection 2.1  Show only what is needed (selective disclosure)
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { pill, actor, msg } = ZTZ;
+  const { banner } = CYP;
+  const CL = [['name', 'Name: Ana Rao'], ['birth', 'Birth date: 2001-04-09'], ['over18', 'Age over 18: yes'], ['addr', 'Address: 12 Lake Rd'], ['nat', 'Nationality: IN']];
+  const V = { bar: ['Café selling wine', ['over18']], hotel: ['Hotel check in', ['name', 'nat']], bank: ['Opening a bank account', ['name', 'birth', 'addr', 'nat']] };
+  trace('ztwallet', {
+    title: 'Show only what is needed',
+    sub: 'Ana’s wallet holds a signed ID. Pick who asks and how much the wallet shares.',
+    W: 640, H: 250,
+    params: [
+      { k: 'v', label: 'Who asks', type: 'select', v: 'bar', opts: Object.entries(V).map(([k, v]) => [k, v[0]]) },
+      { k: 'm', label: 'What the wallet shares', type: 'select', v: 'min', opts: [['min', 'Only what is asked'], ['all', 'The whole card']] }
+    ],
+    tips: [
+      { t: 'Café: only “over 18” is shown. No name, no birth date.', play: true },
+      { t: 'The same café with a plain photo of the card.', set: { m: 'all' }, play: true },
+      { t: 'A bank needs more, by law, and still gets no more than that.', set: { v: 'bank', m: 'min' }, play: true }
+    ],
+    frames(p) {
+      const v = V[p.v] ? p.v : 'bar', all = p.m === 'all';
+      const need = V[v][1], shown = all ? CL.map(r => r[0]) : need;
+      return [
+        { v, n: 0, shown: [], say: 'The government signs a list of <b>hashes</b>, one per fact, and gives Ana the facts with their salts. The wallet keeps them.' },
+        { v, n: 1, shown: [], say: `<b>${V[v][0]}</b> asks for: ${need.map(k => CL.find(r => r[0] === k)[1].split(':')[0]).join(', ')}.` },
+        { v, n: 2, shown, say: all ? 'The wallet hands over everything, like a photo of the card.' : 'The wallet sends only the asked facts, plus the signed hash list. Ana approves on her phone.' },
+        { v, n: 3, shown, say: 'The verifier hashes each shown fact and finds it in the signed list. The signature proves nobody changed it.' },
+        { v, n: 4, shown, done: true, extra: shown.length - need.length, say: shown.length > need.length ? `${shown.length - need.length} facts were shared that nobody needed. Each is something that can leak later.` : `Shared ${shown.length} of ${CL.length} facts. The rest stay hidden but are still covered by the signature.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col;
+      actor(z, 60, 40, 'Ana’s wallet', 'user', true);
+      actor(z, 560, 40, V[f.v][0], 'server', f.n >= 1);
+      if (f.n >= 1) msg(z, 536, 84, 40, 'please show', c.ink2, true);
+      if (f.n >= 2) msg(z, 84, 536, 62, 'chosen facts + signed hashes', c.accent);
+      CL.forEach(([k, t], i) => {
+        const on = f.shown.includes(k), needed = V[f.v][1].includes(k);
+        const y = 96 + i * 22;
+        MLZ.box(z, 16, y, 200, 18, '', { fill: on ? (needed ? CYP.tint(z, 'green') : CYP.tint(z, 'red')) : c.surf, stroke: on ? (needed ? c.green : c.red) : c.line, r: 5, w: 1.2 });
+        MLZ.D.text(z.g, t, 24, y + 9, { s: 11.5, c: c.ink, bl: 'middle', b: on });
+        if (f.n >= 2) MLZ.D.text(z.g, on ? (f.n >= 3 ? 'shown, hash matches' : 'shown') : 'hidden', 228, y + 9, { s: 11.5, c: on ? c.ink : c.ink2, bl: 'middle' });
+      });
+      pill(z, 400, 104, 'Issuer signature', c.teal);
+      pill(z, 400, 132, f.n >= 3 ? 'Signature valid' : 'Not checked yet', f.n >= 3 ? c.green : c.ink2);
+      if (f.done) banner(z, 212, f.extra > 0 ? 'Over-shared: more facts than needed' : 'Only what was needed', !(f.extra > 0));
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Detection 2.2  Career ladders in identity and zero trust
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { gate, pill } = ZTZ;
+  const { banner } = CYP;
+  const R = {
+    iam: ['IAM engineer', [['Start', 'Help desk or sysadmin. Accounts, groups, MFA resets'], ['Junior', 'SSO set up, SCIM, conditional access rules'], ['Mid', 'OAuth and OIDC apps, PAM, joiner mover leaver'], ['Senior', 'Identity platform owner, cloud IAM at scale']]],
+    arch: ['Zero trust architect', [['Start', 'Network or cloud engineer'], ['Junior', 'ZTNA, device compliance, segmentation'], ['Mid', 'Policy engine design, maturity scoring'], ['Senior', 'Multi year roadmap, board reporting']]],
+    itdr: ['Identity threat analyst', [['Start', 'SOC analyst. Sign in logs and alerts'], ['Junior', 'Detections for MFA fatigue and token replay'], ['Mid', 'Hunting in IdP and cloud audit logs'], ['Senior', 'Lead identity incident response']]],
+    ciam: ['CIAM developer', [['Start', 'Web developer'], ['Junior', 'Login with OIDC and PKCE, passkeys'], ['Mid', 'Token design, consent, account recovery'], ['Senior', 'Customer identity platform, wallets']]]
+  };
+  trace('ztcareer', {
+    title: 'Career ladders in identity and zero trust',
+    sub: 'Pick a role and climb its four rungs.',
+    W: 640, H: 240,
+    params: [{ k: 'r', label: 'Role', type: 'select', v: 'iam', opts: Object.entries(R).map(([k, v]) => [k, v[0]]) }],
+    tips: [
+      { t: 'IAM engineer: the most common way in.', play: true },
+      { t: 'Identity threat analyst: from the SOC.', set: { r: 'itdr' }, play: true },
+      { t: 'CIAM developer: from web development.', set: { r: 'ciam' }, play: true }
+    ],
+    frames(p) {
+      const r = R[p.r] ? p.r : 'iam';
+      const fr = [{ r, n: 0, say: `<b>${R[r][0]}</b>. Four rungs, each about one to three years.` }];
+      R[r][1].forEach(([t, s], i) => fr.push({ r, n: i + 1, done: i === 3, say: `<b>${t}.</b> ${s}.` }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, d = R[f.r][1], w = 146, gap = 8;
+      pill(z, 16, 12, R[f.r][0], c.accent);
+      d.forEach(([t, s], i) => {
+        gate(z, 16 + i * (w + gap), 112 - i * 22, w, 84, t, f.n > i ? s : '', f.n > i ? 'ok' : '');
+      });
+      if (f.done) banner(z, 208, 'Build, then specialise', true);
+    }
+  });
+})();
