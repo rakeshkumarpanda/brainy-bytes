@@ -17319,6 +17319,40 @@ function ztOpsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "zt-d2", title: "What comes next", emoji: "2", step: 2, part: "ops", level: "Detection and careers", blurb: "Digital wallets and careers in identity.", topics: [
+      { id: "zt-wallets", title: "Digital identity wallets: verifiable credentials, SD-JWT and the EU wallet", emoji: "2.1", page: "content/zero-trust/zt-wallets.html",
+        summary: "Wallets, verifiable credentials and selective disclosure.",
+        keywords: ["wallets", "verifiable credentials", "SD-JWT", "eIDAS", "privacy"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "why", title: "Why carry your ID in a wallet app", emoji: "", group: "Lesson", keywords: ["digital identity wallet", "EUDI wallet", "eIDAS 2", "Regulation 2024/1183", "December 2026 deadline", "verifiable credentials", "data minimisation"] },
+        { id: "roles", title: "Issuer, holder, verifier", emoji: "", group: "Lesson", keywords: ["issuer", "holder", "verifier", "OpenID4VCI", "OpenID4VP", "ISO 18013-5", "mDL", "trust list", "key binding"] },
+        { id: "sdjwt", title: "Selective disclosure with SD-JWT", emoji: "", group: "Lesson", keywords: ["SD-JWT", "RFC 9901", "selective disclosure", "disclosure", "salt", "digest", "unlinkability", "key binding JWT"] },
+        { id: "defend", title: "Keeping wallets and verifiers honest", emoji: "", group: "Lesson", keywords: ["wallet security", "device binding", "verifier registration", "status list", "revocation", "EDRi", "privacy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-careers", title: "Careers in identity and zero trust: roles, certificates and proof", emoji: "2.2", page: "content/zero-trust/zt-careers.html",
+        summary: "Roles, certificates and a lab portfolio.",
+        keywords: ["careers", "certifications", "roles", "portfolio", "IAM"],
+        minutes: 30, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "why", title: "Why identity is a good career", emoji: "", group: "Lesson", keywords: ["identity careers", "IAM jobs", "zero trust jobs", "workforce gap", "ISC2 2024"] },
+        { id: "roles", title: "The main roles", emoji: "", group: "Lesson", keywords: ["IAM engineer", "PAM engineer", "zero trust architect", "identity threat analyst", "CIAM developer", "workload identity engineer"] },
+        { id: "certs", title: "Certifications worth knowing", emoji: "", group: "Lesson", keywords: ["certifications", "CIDPRO", "IDPro", "SC-300", "Okta certification", "CCZT", "CyberArk", "SailPoint", "CISSP", "CCSP"] },
+        { id: "portfolio", title: "Building proof: labs and a portfolio", emoji: "", group: "Lesson", keywords: ["portfolio", "home lab", "developer tenant", "write ups", "interview preparation", "community"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
