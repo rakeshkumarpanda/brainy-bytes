@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent loop and its harness · AI Agents and Agentic Workflows</title>
+<meta name="description" content="agent loop, harness, scaffold, ReAct, messages, content blocks, tool_use, tool_result, tool_use_id, is_error, stop_reason, end_turn, max_tokens, pause_turn, refusal, model_context_window_exceeded, retries, exponential backoff, step limit, token growth, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=found">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=found" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: What agents are</span><span>›</span><span>Loop and harness</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 3 · Foundations</div>
+    <h1>The agent loop and its harness</h1>
+    <p class="lead">The loop every agent runs, the harness code around the model, messages and content blocks, every stop reason and what to do with it, errors, retries and limits, in Python and TypeScript.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-loop" data-topic="cheatsheet" data-h="ag-loop">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#loop" data-l="loop"><span class="n">1</span><span class="t">The loop every agent runs</span></a></li><li><a href="#harness" data-l="harness"><span class="n">2</span><span class="t">The harness: the code around the model</span></a></li><li><a href="#blocks" data-l="blocks"><span class="n">3</span><span class="t">Messages and content blocks</span></a></li><li><a href="#stop" data-l="stop"><span class="n">4</span><span class="t">Stop reasons: what the harness does next</span></a></li><li><a href="#limits" data-l="limits"><span class="n">5</span><span class="t">Errors, retries and limits</span></a></li><li><a href="#ts" data-l="ts"><span class="n">6</span><span class="t">The harness in TypeScript</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="loop" data-l="loop" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>The loop every agent runs</h2>
+<div class="vt-talk" hidden>Every agent, however clever it looks, runs one simple loop. The model looks at everything so far and decides what to do. If it wants a tool, it writes a tool request. Your code runs the tool and adds the result. Then the model looks again. This repeats until the model says it is finished, or until your code stops it. Yao and colleagues called this pattern ReAct in 2022, short for reasoning and acting: think, act, observe, and think again. A cook following a new recipe works the same way. Read the step, do it, taste, and decide what to do next. The model is the cook’s judgement. The loop is the habit of checking after every step.</div>
+<div class="walk"><div class="walk-h"><span>One turn of the loop</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Send the whole conversation, the system prompt and the tool list to the model.</li><li>Read the reply and its stop_reason.</li><li>If the model asked for tools, check each request, run it and collect the results.</li><li>Add the model’s reply and the tool results to the conversation.</li><li>Go round again, unless the model finished or a limit was reached.</li></ol></div>
+<div class="scene"><div class="scene-h">Real world scenario: a cook with a new recipe</div><p>Read a step, do it, taste, adjust. If the dal is too thick, add water and taste again. Nobody can write the whole cooking plan in advance, because each taste changes the next step. The agent loop is read, act, check, decide, again and again.</p></div>
+<div class="ml-link ga-see"><div><b>First look at the agent loop</b><span>The Generative AI subject introduces ReAct with a short example.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="harness" data-l="harness" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>The harness: the code around the model</h2>
+<div class="vt-talk" hidden>The model is only one part. The code around it is called the harness, or sometimes the scaffold. Anthropic’s guide to agent evaluations points out that when you test an agent you are really testing the model and the harness together. The harness keeps the list of messages, sends it to the model, runs tools, catches errors, enforces limits, asks people for approval, logs every step and decides when to stop. A good harness can make an ordinary model look very capable, and a careless one can make a great model fail. Step through the animation to see the list of messages grow and how the harness reacts to each stop reason.</div>
+<div class="cvz" data-viz="agloop"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Job of the harness</th><th>Why it matters</th></tr></thead><tbody><tr><td>Keep the message list</td><td>The model has no memory between calls. The list is its memory.</td></tr><tr><td>Send tools and system prompt every call</td><td>The model only knows the tools you list each time.</td></tr><tr><td>Run tools and return results</td><td>The model cannot run anything itself.</td></tr><tr><td>Catch tool errors</td><td>A failed tool becomes a message, not a crash.</td></tr><tr><td>Enforce limits</td><td>Step, time, token and money limits stop runaway loops.</td></tr><tr><td>Ask for approval</td><td>Risky actions wait for a person.</td></tr><tr><td>Log everything</td><td>You can replay and debug any run later.</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="blocks" data-l="blocks" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Messages and content blocks</h2>
+<div class="vt-talk" hidden>Model APIs send structured messages, not plain strings. In the Claude Messages API each message has a role, user or assistant, and a list of content blocks. A text block holds words. When the model wants a tool, its reply holds a tool use block with an id, the tool name and the input. Your harness answers in the next user message with a tool result block that carries the same id in a field called tool use id, plus the output. If the tool failed, you set is error to true. Matching ids matter because a model can ask for several tools at once, and each result must find its request. The program below uses a fake client that returns replies in exactly this shape, so you can step through a real harness without an API key.</div>
+<div class="cv-code" data-k="harness"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-loop/harness.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 harness.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Block</th><th>Who writes it</th><th>Key fields</th></tr></thead><tbody><tr><td>text</td><td>User or model</td><td>text</td></tr><tr><td>tool_use</td><td>Model, in an assistant message</td><td>id, name, input</td></tr><tr><td>tool_result</td><td>Your harness, in the next user message</td><td>tool_use_id, content, is_error</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Always add the model’s whole reply to the list before the tool results, even the parts you do not show. Dropping the tool_use block makes the next call fail, because a tool_result must answer a tool_use the model can see.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stop" data-l="stop" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Stop reasons: what the harness does next</h2>
+<div class="vt-talk" hidden>Every reply tells you why the model stopped writing, in a field called stop reason. The harness must handle each one. End turn means the model finished. Tool use means it is waiting for your tools. Max tokens means the reply hit the length you allowed and was cut off, so it is not a real final answer. Stop sequence means it wrote one of your custom stop markers. Pause turn appears when a tool that runs on the provider’s side, like web search, reached its own step limit, and you continue by sending the reply back. Refusal means the model declined for safety reasons. Model context window exceeded means the conversation filled the whole context window. A harness that only checks for tool use will treat a cut off reply as finished, which is a common bug.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>stop_reason</th><th>Meaning</th><th>What the harness does</th></tr></thead><tbody><tr><td>end_turn</td><td>The model finished naturally</td><td>Return the answer</td></tr><tr><td>tool_use</td><td>The model wants your tools to run</td><td>Run them, append tool_result blocks, call again</td></tr><tr><td>max_tokens</td><td>Hit your max_tokens limit, cut off</td><td>Raise the limit or ask it to continue</td></tr><tr><td>stop_sequence</td><td>Wrote one of your stop_sequences</td><td>Handle as your format says</td></tr><tr><td>pause_turn</td><td>A server side tool loop paused</td><td>Send the reply back as is to continue</td></tr><tr><td>refusal</td><td>The model declined</td><td>Do not loop on the same request, tell the user</td></tr><tr><td>model_context_window_exceeded</td><td>The context window is full</td><td>Trim or summarise, then continue</td></tr></tbody></table></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>stop_reasons.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY from the environment</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">def handle(reply, messages):</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    match reply.stop_reason:</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">        case &quot;tool_use&quot;:</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">            return &quot;run tools, append tool_result blocks, call again&quot;</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">        case &quot;end_turn&quot; | &quot;stop_sequence&quot;:</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">            return &quot;done: show the text to the user&quot;</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        case &quot;max_tokens&quot;:</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">            return &quot;cut off: raise max_tokens or ask the model to continue&quot;</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">        case &quot;pause_turn&quot;:</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">            return &quot;a server tool loop paused: send the reply back as is to continue&quot;</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">        case &quot;refusal&quot;:</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">            return &quot;the model declined: do not retry the same request, explain to the user&quot;</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">        case &quot;model_context_window_exceeded&quot;:</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">            return &quot;context is full: summarise or trim old turns, then continue&quot;</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The official Python SDK.</li><li><b>Line 5</b> match on the stop reason, Python 3.10 and later.</li><li><b>Line 6</b> The common case inside the loop.</li><li><b>Line 10</b> A cut off reply is not finished.</li><li><b>Line 12</b> Only for tools that run on the provider side, such as web search.</li><li><b>Line 14</b> Retrying the same request will not help.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="limits" data-l="limits" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Errors, retries and limits</h2>
+<div class="vt-talk" hidden>Real tools fail. A website times out, an API returns an error, a file is missing. A good harness catches the error and gives it back to the model as a tool result marked as an error, so the model can try another way or explain the problem. It also retries short network hiccups a few times with a growing wait, called exponential backoff. And it always has limits: a maximum number of steps, a maximum time and a budget in tokens or money. Without limits a confused agent can loop forever and run up a bill. Remember that every step resends the whole conversation, so the cost of a long run grows faster than the number of steps.</div>
+<div class="cv-code" data-k="errors"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-loop/errors.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 errors.py</code>.</span></div>
+<div class="cv-code" data-k="growth"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-loop/growth.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 growth.py</code>.</span></div>
+<div class="fx fx-key"><div class="fx-h"><span>Input tokens over n calls</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">total = n &times; F + s &times; n(n &minus; 1) / 2</div><div class="fx-n">F is the fixed part sent every time (system prompt and tools), s is what each step adds. The second term grows with n squared.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>The harness in TypeScript</h2>
+<div class="vt-talk" hidden>Here is the same harness in TypeScript. The content blocks become types, so the compiler checks that every tool result carries a tool use id and that you only read text from a text block. This is a big reason teams like TypeScript for agents: many harness bugs are shape mistakes, and types catch them before the program runs.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>harness.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>32</span></div><pre class="src">// The harness loop in TypeScript with typed content blocks, like the Claude Messages API.
+type TextBlock = { type: &quot;text&quot;; text: string };
+type ToolUse = { type: &quot;tool_use&quot;; id: string; name: string; input: Record&lt;string, string&gt; };
+type ToolResult = { type: &quot;tool_result&quot;; tool_use_id: string; content: string; is_error?: boolean };
+type Reply = { stop_reason: &quot;tool_use&quot; | &quot;end_turn&quot; | &quot;max_tokens&quot;; content: (TextBlock | ToolUse)[] };
+type Message = { role: &quot;user&quot; | &quot;assistant&quot;; content: string | (TextBlock | ToolUse | ToolResult)[] };
+
+const scripted: Reply[] = [
+  { stop_reason: &quot;tool_use&quot;, content: [{ type: &quot;tool_use&quot;, id: &quot;t1&quot;, name: &quot;calculator&quot;, input: { expr: &quot;3*45+2*12&quot; } }] },
+  { stop_reason: &quot;end_turn&quot;, content: [{ type: &quot;text&quot;, text: &quot;The total is 159 rupees.&quot; }] },
+];
+let call = 0;
+const create = (_m: Message[]): Reply =&gt; scripted[call++];
+
+const tools: Record&lt;string, (i: Record&lt;string, string&gt;) =&gt; string&gt; = {
+  calculator: (i) =&gt; String(i.expr.split(&quot;+&quot;).map((t) =&gt; t.split(&quot;*&quot;).map(Number).reduce((a, b) =&gt; a * b)).reduce((a, b) =&gt; a + b)),
+};
+
+const messages: Message[] = [{ role: &quot;user&quot;, content: &quot;Total for 3 notebooks at 45 and 2 pens at 12?&quot; }];
+for (let turn = 1; turn &lt;= 5; turn++) {
+  const reply = create(messages);
+  messages.push({ role: &quot;assistant&quot;, content: reply.content });
+  console.log(`turn ${turn}: stop_reason = ${reply.stop_reason}`);
+  if (reply.stop_reason !== &quot;tool_use&quot;) break;
+  const results: ToolResult[] = [];
+  for (const b of reply.content) {
+    if (b.type === &quot;tool_use&quot;) results.push({ type: &quot;tool_result&quot;, tool_use_id: b.id, content: tools[b.name](b.input) });
+  }
+  messages.push({ role: &quot;user&quot;, content: results });
+}
+const last = messages[messages.length - 1].content;
+if (Array.isArray(last) &amp;&amp; last[0].type === &quot;text&quot;) console.log(&quot;answer:&quot;, last[0].text);</pre></div><ol class="pl-notes"><li><b>Line 2</b> Each block type is a TypeScript type with a literal type field.</li><li><b>Line 5</b> stop_reason is a union of string literals, so a typo is a compile error.</li><li><b>Line 13</b> A scripted stand in for the real API call.</li><li><b>Line 20</b> The loop with a hard limit of 5 model calls.</li><li><b>Line 22</b> Always keep the model’s reply in the list.</li><li><b>Line 24</b> No tool requested: stop.</li><li><b>Line 27</b> Answer each tool_use with a tool_result carrying the same id.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>turn 1: stop_reason = tool_use
+turn 2: stop_reason = end_turn
+answer: The total is 159 rupees.</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-loop/harness.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx harness.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner can describe the think, act, observe loop. A student can write a harness that runs tools and stops on end turn. A professional handles every stop reason, returns tool errors as data, retries with backoff, enforces step, time and money limits and logs every turn. An expert designs the harness for long tasks: trimming and summarising context, resuming after crashes, and measuring how the harness changes success rates.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The agent decides, uses a tool, looks at the result and repeats.</p></div><div class="ld-p" data-ld="college" hidden><p>Keep a message list, run tool_use requests, return tool_result blocks, stop on end_turn.</p></div><div class="ld-p" data-ld="masters" hidden><p>Handle every stop_reason, errors as data, retries, limits, approvals and logs.</p></div><div class="ld-p" data-ld="research" hidden><p>Long running harnesses with context management, checkpoints and measured success rates.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the loop.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a working harness.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Make the harness robust and measured.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Break the harness on purpose</b><div>Take the Python harness above. Make the fake client return stop_reason max_tokens once, then end_turn. Does your loop treat the cut off reply as the answer? Fix it. Then make get_forecast raise an error and return it with is_error true.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>The loop</b>: send everything, read stop_reason, run tools, append results, repeat.</li><li><b>Harness</b>: the code around the model. It keeps messages, runs tools, catches errors, enforces limits, asks for approval and logs.</li><li><b>Blocks</b>: tool_use (id, name, input) from the model, tool_result (tool_use_id, content, is_error) from you.</li><li><b>Stop reasons</b>: end_turn, tool_use, max_tokens, stop_sequence, pause_turn, refusal, model_context_window_exceeded.</li><li><b>Limits</b>: steps, time and money. Input grows as n &times; F + s &times; n(n &minus; 1)/2.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.3: when a workflow is better than an agent.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: route each stop_reason, and compute how many tokens a run sends.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-loop/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-loop/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-intro.html" data-topic="ag-intro"><small>Previous topic</small><b>What an agent is</b></a><a class="next" href="./ag-when.html" data-topic="ag-when"><small>Next topic</small><b>Workflow or agent</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-loop", "topic": "ag-loop", "subject": "agents", "title": "The agent loop and its harness", "codes": {"harness": {"src": "# A real shaped harness. The fake client returns replies in the same shape as the Claude Messages API.\nreplies = iter([\n    {\"stop_reason\": \"tool_use\", \"content\": [{\"type\": \"tool_use\", \"id\": \"t1\", \"name\": \"get_forecast\", \"input\": {\"city\": \"Kochi\"}}]},\n    {\"stop_reason\": \"end_turn\", \"content\": [{\"type\": \"text\", \"text\": \"80% chance of rain. Take an umbrella.\"}]},\n])\n\ndef fake_create(messages):              # stands in for client.messages.create(...)\n    return next(replies)\n\ndef get_forecast(city):\n    return {\"city\": city, \"rain_chance\": 80}\n\nTOOLS = {\"get_forecast\": get_forecast}\nmessages = [{\"role\": \"user\", \"content\": \"Do I need an umbrella in Kochi tomorrow?\"}]\n\nfor turn in range(1, 6):                  # a hard limit on model calls\n    reply = fake_create(messages)\n    messages.append({\"role\": \"assistant\", \"content\": reply[\"content\"]})\n    print(\"turn\", turn, \"stop_reason =\", reply[\"stop_reason\"])\n    if reply[\"stop_reason\"] != \"tool_use\":\n        break\n    results = []\n    for block in reply[\"content\"]:\n        if block[\"type\"] == \"tool_use\":\n            out = TOOLS[block[\"name\"]](**block[\"input\"])\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": block[\"id\"], \"content\": str(out)})\n            print(\"  ran\", block[\"name\"], \"->\", out)\n    messages.append({\"role\": \"user\", \"content\": results})\n\nprint(\"answer:\", messages[-1][\"content\"][0][\"text\"])\nprint(\"messages in the list:\", len(messages))", "stdin": "", "out": "turn 1 stop_reason = tool_use\n  ran get_forecast -> {'city': 'Kochi', 'rain_chance': 80}\nturn 2 stop_reason = end_turn\nanswer: 80% chance of rain. Take an umbrella.\nmessages in the list: 4"}, "errors": {"src": "# Tool errors go back to the model as data. The harness never crashes on them.\ndef flaky_search(query, _calls=[0]):\n    _calls[0] += 1\n    if _calls[0] == 1:\n        raise TimeoutError(\"search took longer than 10 s\")\n    return \"3 results for \" + query\n\ndef run_tool(fn, args):\n    try:\n        return {\"content\": fn(**args), \"is_error\": False}\n    except Exception as e:\n        return {\"content\": type(e).__name__ + \": \" + str(e), \"is_error\": True}\n\nfor attempt in range(1, 4):\n    r = run_tool(flaky_search, {\"query\": \"monsoon dates\"})\n    print(\"attempt\", attempt, r)\n    if not r[\"is_error\"]:\n        break", "stdin": "", "out": "attempt 1 {'content': 'TimeoutError: search took longer than 10 s', 'is_error': True}\nattempt 2 {'content': '3 results for monsoon dates', 'is_error': False}"}, "growth": {"src": "# Every model call resends the whole list. How fast does the input grow?\nfixed = 1500          # system prompt + tool definitions, sent every time\nper_step = 400        # one tool call plus its result\ntotal = 0\nfor step in range(1, 9):\n    sent = fixed + per_step * (step - 1)\n    total += sent\n    print(f\"call {step}: sends {sent:5} tokens, running total {total:6}\")", "stdin": "", "out": "call 1: sends  1500 tokens, running total   1500\ncall 2: sends  1900 tokens, running total   3400\ncall 3: sends  2300 tokens, running total   5700\ncall 4: sends  2700 tokens, running total   8400\ncall 5: sends  3100 tokens, running total  11500\ncall 6: sends  3500 tokens, running total  15000\ncall 7: sends  3900 tokens, running total  18900\ncall 8: sends  4300 tokens, running total  23200"}}, "quiz": [{"lv": "e", "q": "What does stop_reason tool_use mean?", "o": ["The model finished", "The model wants your code to run a tool", "The tool broke", "The context is full"], "a": 1, "hint": "Waiting for you.", "why": "Run the tools and call the model again."}, {"lv": "e", "q": "Where do tool results go?", "o": ["In the system prompt", "In the next user message as tool_result blocks", "Nowhere", "In a file"], "a": 1, "hint": "The model reads them next turn.", "why": "Each result carries the tool_use_id of its request."}, {"lv": "e", "q": "Who actually runs a tool?", "o": ["The model", "The harness", "The API key", "The user"], "a": 1, "hint": "The model only asks.", "why": "Your code runs it and returns the result."}, {"lv": "e", "q": "Why does an agent need a step limit?", "o": ["To look tidy", "To stop runaway loops and bills", "Models need it", "To save memory only"], "a": 1, "hint": "Safety stop.", "why": "A confused agent can loop forever."}, {"lv": "m", "q": "stop_reason is max_tokens. What should the harness do?", "o": ["Show it as the final answer", "Treat it as cut off: raise max_tokens or ask to continue", "Delete the reply", "Run a tool"], "a": 1, "hint": "It is unfinished.", "why": "Treating a cut off reply as final is a common bug."}, {"lv": "m", "q": "A tool times out. Best harness behaviour?", "o": ["Crash", "Return a tool_result with is_error true and the message", "Invent a result", "Remove the tool"], "a": 1, "hint": "Errors are data.", "why": "The model can then retry or explain."}, {"lv": "m", "q": "Why must the model’s tool_use block stay in the message list?", "o": ["For logging only", "A tool_result must answer a tool_use the model can see", "To save tokens", "It does not matter"], "a": 1, "hint": "Matching ids.", "why": "The next call fails without it."}, {"lv": "m", "q": "pause_turn appears when", "o": ["The user pauses", "A server side tool loop reached its iteration limit", "The network drops", "The model refuses"], "a": 1, "hint": "Provider side tools.", "why": "Send the reply back to continue."}, {"lv": "h", "q": "Fixed part 1,500 tokens, each step adds 400. Why does a 20 step run cost much more than 2 times a 10 step run?", "o": ["It does not", "The growing part scales with n squared", "Tools cost extra", "Caching"], "a": 1, "hint": "n(n &minus; 1)/2.", "why": "Each call resends all earlier steps."}, {"lv": "h", "q": "The evals guide says testing an agent tests", "o": ["Only the model", "The model and the harness together", "Only the prompt", "Only the tools"], "a": 1, "hint": "Scaffold matters.", "why": "The same model can score very differently with different harnesses."}, {"lv": "x", "q": "Interview: users report the agent sometimes gives half sentences. Most likely bug?", "o": ["Bad model", "The harness ignores stop_reason max_tokens and returns the cut off text", "Slow network", "Too many tools"], "a": 1, "hint": "Check the stop reasons.", "why": "Handle max_tokens and model_context_window_exceeded explicitly."}], "calc": [{"lv": "e", "q": "A run had 5 model calls. 4 replies had stop_reason tool_use. How many tool_result messages did the harness send?", "ans": "4", "hint": "One per tool_use turn here.", "steps": ["Each tool_use reply gets one user message with results.", "4 tool_use replies.", "<span class=\"eq\">4 messages<\/span>"]}, {"lv": "e", "q": "The message list starts with 1 user message. Each of 3 tool rounds adds 2 messages, and the final answer adds 1. Length at the end?", "ans": "8", "hint": "Count the pieces.", "steps": ["Start: 1.", "Tool rounds: 3 &times; 2 = 6.", "<span class=\"eq\">1 + 6 + 1 = 8 messages<\/span>"]}, {"lv": "m", "q": "F = 1,500 and s = 400. How many input tokens does call number 6 send?", "ans": "3500", "hint": "F + s &times; (n &minus; 1).", "steps": ["n &minus; 1 = 5 earlier steps.", "400 &times; 5 = 2,000.", "<span class=\"eq\">1,500 + 2,000 = 3,500 tokens<\/span>"]}, {"lv": "m", "q": "Same F and s. Total input tokens over 8 calls?", "ans": "23200", "hint": "n &times; F + s &times; n(n &minus; 1)/2.", "steps": ["8 &times; 1,500 = 12,000.", "400 &times; 8 &times; 7 / 2 = 11,200.", "<span class=\"eq\">23,200 tokens<\/span>"]}, {"lv": "h", "q": "Backoff waits 1, 2, 4, 8 seconds before retries 1 to 4. Total wait if all 4 retries happen?", "ans": "15", "hint": "Add the doubling waits.", "steps": ["1 + 2 = 3.", "3 + 4 = 7.", "<span class=\"eq\">7 + 8 = 15 seconds<\/span>"]}, {"lv": "h", "q": "Input costs 3 dollars per million tokens. What does the 8 call run above cost for input, in dollars?", "ans": "0.0696", "hint": "Tokens times price.", "steps": ["23,200 tokens.", "23,200 / 1,000,000 &times; 3.", "<span class=\"eq\">0.0696 dollars<\/span>"]}], "assign": [{"id": "route", "lv": "e", "title": "Route every stop reason", "task": "<p>Write <code>next_step(stop_reason)<\/code> that returns \"run_tools\" for tool_use, \"done\" for end_turn and stop_sequence, \"continue\" for max_tokens and pause_turn, \"tell_user\" for refusal, \"trim\" for model_context_window_exceeded, and \"unknown\" for anything else.<\/p>", "starter": "def next_step(stop_reason):\n    # your code here\n    pass\n", "tests": [{"call": "next_step(\"tool_use\")", "want": "run_tools"}, {"call": "next_step(\"end_turn\")", "want": "done"}, {"call": "next_step(\"stop_sequence\")", "want": "done"}, {"call": "next_step(\"max_tokens\")", "want": "continue"}, {"call": "next_step(\"pause_turn\")", "want": "continue"}, {"call": "next_step(\"refusal\")", "want": "tell_user"}, {"call": "next_step(\"model_context_window_exceeded\")", "want": "trim"}, {"call": "next_step(\"x\")", "want": "unknown"}], "solution": "def next_step(stop_reason):\n    table = {\"tool_use\": \"run_tools\", \"end_turn\": \"done\", \"stop_sequence\": \"done\",\n             \"max_tokens\": \"continue\", \"pause_turn\": \"continue\", \"refusal\": \"tell_user\",\n             \"model_context_window_exceeded\": \"trim\"}\n    return table.get(stop_reason, \"unknown\")\n", "hint": "A dictionary with .get and a default is the cleanest way.", "why": "<p>Every production harness has this switch somewhere.<\/p>"}, {"id": "tokens", "lv": "m", "title": "Tokens sent by a run", "task": "<p>Write <code>sent(fixed, per_step, calls)<\/code> that returns a list with the input tokens of each call (call k sends fixed + per_step &times; (k &minus; 1)) and the total as the last item.<\/p>", "starter": "def sent(fixed, per_step, calls):\n    # your code here\n    pass\n", "tests": [{"call": "sent(100, 10, 3)", "want": [100, 110, 120, 330]}, {"call": "sent(1500, 400, 2)", "want": [1500, 1900, 3400]}, {"call": "sent(5, 5, 0)", "want": [0]}], "solution": "def sent(fixed, per_step, calls):\n    out = [fixed + per_step * k for k in range(calls)]\n    return out + [sum(out)]\n", "hint": "Build the list with a comprehension, then add its sum.", "why": "<p>This is how you predict the cost of a long agent run.<\/p>"}], "must": [["Loop", "Send messages, read stop_reason, run tools, append tool_result, repeat until end_turn or a limit. ReAct: think, act, observe."], ["Harness", "Code around the model: message list, tools every call, error catching, limits, approvals, logs. Agent quality is model plus harness."], ["Blocks", "tool_use {id, name, input} in the assistant turn. tool_result {tool_use_id, content, is_error} in the next user turn. Keep the tool_use in history."], ["Stop reasons", "end_turn, tool_use, max_tokens (cut off), stop_sequence, pause_turn (server tool paused), refusal, model_context_window_exceeded."], ["Limits and cost", "Steps, time, money. Errors as data, retries with backoff 1, 2, 4, 8 s. Input tokens: nF + s n(n &minus; 1)/2."]], "summary": "<p>The harness keeps the message list, runs tools, handles every stop reason, turns errors into data and stops at limits.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"harness": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.replies": "<list_iterator object at 0x7ff180588700>"}}, {"l": 10, "ev": "line", "d": {"G.fake_create": "<function fake_create>"}}, {"l": 13, "ev": "line", "d": {"G.get_forecast": "<function get_forecast>"}}, {"l": 14, "ev": "line", "d": {"G.TOOLS": "{'get_forecast': <function get_forecast at 0x7ff18022bc10>}"}}, {"l": 16, "ev": "line", "d": {"G.messages": "[{'role': 'user', 'content': 'Do I need an umbrella in Kochi tomorrow?'}]"}}, {"l": 17, "ev": "line", "d": {"G.turn": "1"}}, {"l": 7, "ev": "call", "s": ["module", "fake_create()"], "d": {"L.messages": "[{'role': 'user', 'content': 'Do I need an umbrella in Kochi tomorrow?'}]"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.reply": "{'stop_reason': 'tool_use', 'content': [{'type': 'tool_use', 'id': 't1', 'name': 'get_f...", "L.messages": null}}, {"l": 19, "ev": "line", "d": {"G.messages": "[{'role': 'user', 'content': 'Do I need an umbrella in Kochi tomorrow?'}, {'role': 'ass..."}}, {"l": 20, "ev": "line", "o": "turn 1 stop_reason = tool_use\n"}, {"l": 22, "ev": "line"}, {"l": 23, "ev": "line", "d": {"G.results": "[]"}}, {"l": 24, "ev": "line", "d": {"G.block": "{'type': 'tool_use', 'id': 't1', 'name': 'get_forecast', 'input': {'city': 'Kochi'}}"}}, {"l": 25, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "get_forecast()"], "d": {"L.city": "'Kochi'"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 26, "ev": "line", "s": ["module"], "d": {"G.out": "{'city': 'Kochi', 'rain_chance': 80}", "L.city": null}}, {"l": 27, "ev": "line", "d": {"G.results": "[{'type': 'tool_result', 'tool_use_id': 't1', 'content': \"{'city': 'Kochi', 'rain_chanc..."}}, {"l": 23, "ev": "line", "o": "  ran get_forecast -> {'city': 'Kochi', 'rain_chance': 80}\n"}, {"l": 28, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line", "d": {"G.turn": "2"}}, {"l": 7, "ev": "call", "s": ["module", "fake_create()"], "d": {"L.messages": "[{'role': 'user', 'content': 'Do I need an umbrella in Kochi tomorrow?'}, {'role': 'ass..."}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 18, "ev": "line", "s": ["module"], "d": {"G.reply": "{'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': '80% chance of rain. T...", "L.messages": null}}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "o": "turn 2 stop_reason = end_turn\n"}, {"l": 21, "ev": "line"}, {"l": 30, "ev": "line"}, {"l": 31, "ev": "line", "o": "answer: 80% chance of rain. Take an umbrella.\n"}, {"l": 31, "ev": "return", "o": "messages in the list: 4\n"}], "tail": "", "err": null, "cut": false}, "errors": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 8, "ev": "line", "d": {"G.flaky_search": "<function flaky_search>"}}, {"l": 14, "ev": "line", "d": {"G.run_tool": "<function run_tool>"}}, {"l": 15, "ev": "line", "d": {"G.attempt": "1"}}, {"l": 8, "ev": "call", "s": ["module", "run_tool()"], "d": {"L.fn": "<function flaky_search>", "L.args": "{'query': 'monsoon dates'}"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 2, "ev": "call", "s": ["module", "run_tool()", "flaky_search()"], "d": {"L.query": "'monsoon dates'", "L._calls": "[0]", "L.fn": null, "L.args": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L._calls": "[1]"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module", "run_tool()"], "d": {"L.fn": "<function flaky_search>", "L.args": "{'query': 'monsoon dates'}", "L.query": null, "L._calls": null}}, {"l": 12, "ev": "line", "d": {"L.e": "TimeoutError('search took longer than 10 s')"}}, {"l": 12, "ev": "return", "d": {"L.e": null}}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.r": "{'content': 'TimeoutError: search took longer than 10 s', 'is_error': True}", "L.fn": null, "L.args": null}}, {"l": 17, "ev": "line", "o": "attempt 1 {'content': 'TimeoutError: search took longer than 10 s', 'is_error': True}\n"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.attempt": "2"}}, {"l": 8, "ev": "call", "s": ["module", "run_tool()"], "d": {"L.fn": "<function flaky_search>", "L.args": "{'query': 'monsoon dates'}"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 2, "ev": "call", "s": ["module", "run_tool()", "flaky_search()"], "d": {"L.query": "'monsoon dates'", "L._calls": "[1]", "L.fn": null, "L.args": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L._calls": "[2]"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "return", "s": ["module", "run_tool()"], "d": {"L.fn": "<function flaky_search>", "L.args": "{'query': 'monsoon dates'}", "L.query": null, "L._calls": null}}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.r": "{'content': '3 results for monsoon dates', 'is_error': False}", "L.fn": null, "L.args": null}}, {"l": 17, "ev": "line", "o": "attempt 2 {'content': '3 results for monsoon dates', 'is_error': False}\n"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}], "tail": "", "err": null, "cut": false}, "growth": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.fixed": "1500"}}, {"l": 4, "ev": "line", "d": {"G.per_step": "400"}}, {"l": 5, "ev": "line", "d": {"G.total": "0"}}, {"l": 6, "ev": "line", "d": {"G.step": "1"}}, {"l": 7, "ev": "line", "d": {"G.sent": "1500"}}, {"l": 8, "ev": "line", "d": {"G.total": "1500"}}, {"l": 5, "ev": "line", "o": "call 1: sends  1500 tokens, running total   1500\n"}, {"l": 6, "ev": "line", "d": {"G.step": "2"}}, {"l": 7, "ev": "line", "d": {"G.sent": "1900"}}, {"l": 8, "ev": "line", "d": {"G.total": "3400"}}, {"l": 5, "ev": "line", "o": "call 2: sends  1900 tokens, running total   3400\n"}, {"l": 6, "ev": "line", "d": {"G.step": "3"}}, {"l": 7, "ev": "line", "d": {"G.sent": "2300"}}, {"l": 8, "ev": "line", "d": {"G.total": "5700"}}, {"l": 5, "ev": "line", "o": "call 3: sends  2300 tokens, running total   5700\n"}, {"l": 6, "ev": "line", "d": {"G.step": "4"}}, {"l": 7, "ev": "line", "d": {"G.sent": "2700"}}, {"l": 8, "ev": "line", "d": {"G.total": "8400"}}, {"l": 5, "ev": "line", "o": "call 4: sends  2700 tokens, running total   8400\n"}, {"l": 6, "ev": "line", "d": {"G.step": "5"}}, {"l": 7, "ev": "line", "d": {"G.sent": "3100"}}, {"l": 8, "ev": "line", "d": {"G.total": "11500"}}, {"l": 5, "ev": "line", "o": "call 5: sends  3100 tokens, running total  11500\n"}, {"l": 6, "ev": "line", "d": {"G.step": "6"}}, {"l": 7, "ev": "line", "d": {"G.sent": "3500"}}, {"l": 8, "ev": "line", "d": {"G.total": "15000"}}, {"l": 5, "ev": "line", "o": "call 6: sends  3500 tokens, running total  15000\n"}, {"l": 6, "ev": "line", "d": {"G.step": "7"}}, {"l": 7, "ev": "line", "d": {"G.sent": "3900"}}, {"l": 8, "ev": "line", "d": {"G.total": "18900"}}, {"l": 5, "ev": "line", "o": "call 7: sends  3900 tokens, running total  18900\n"}, {"l": 6, "ev": "line", "d": {"G.step": "8"}}, {"l": 7, "ev": "line", "d": {"G.sent": "4300"}}, {"l": 8, "ev": "line", "d": {"G.total": "23200"}}, {"l": 5, "ev": "line", "o": "call 8: sends  4300 tokens, running total  23200\n"}, {"l": 5, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

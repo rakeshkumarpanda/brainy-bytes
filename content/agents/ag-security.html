@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Securing agents · AI Agents and Agentic Workflows</title>
+<meta name="description" content="agent security, prompt injection, OWASP LLM01, lethal trifecta, Agents Rule of Two, OWASP Agentic Top 10, ASI01, goal hijack, tool misuse, memory poisoning, least privilege, sandbox, egress allowlist, human approval, CaMeL, security evals, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=eval">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=eval" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Evaluation and production</span><span>›</span><span>Step 2: Running agents in production</span><span>›</span><span>Agent security</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 4 · Evaluation and production</div>
+    <h1>Securing agents</h1>
+    <p class="lead">Defend agents that act: prompt injection, the lethal trifecta and the Agents Rule of Two, the OWASP Agentic Top 10 for 2026, least privilege, sandboxes, egress allowlists and approvals, and security evals in a safe sandbox.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-security" data-topic="cheatsheet" data-h="ag-security">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why agents need their own security thinking</span></a></li><li><a href="#trifecta" data-l="trifecta"><span class="n">2</span><span class="t">The lethal trifecta and the Rule of Two</span></a></li><li><a href="#owasp" data-l="owasp"><span class="n">3</span><span class="t">The OWASP Agentic Top 10</span></a></li><li><a href="#defend" data-l="defend"><span class="n">4</span><span class="t">Defences that actually work</span></a></li><li><a href="#test" data-l="test"><span class="n">5</span><span class="t">Testing agent security safely</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why agents need their own security thinking</h2>
+<div class="vt-talk" hidden>A chatbot that only talks can say something wrong. An agent that acts can do something wrong: send an email, move money, delete files. And agents read outside content, such as web pages, emails and documents, written by people you do not know. A model cannot reliably tell the difference between data it should read and instructions it should follow. So a hidden line in a web page can steer an agent. This is called prompt injection, and it is the top risk on OWASP’s list for LLM applications. Play the animation and switch the agent’s powers on and off.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Designing agents so that mistakes and manipulation cannot cause serious harm.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Agents act in the world and read untrusted content. Prompt injection cannot yet be fully prevented by the model itself.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Limit what the agent can reach, never combine all three risky powers without a person, sandbox actions, log everything, and test.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the new office assistant</div><p>A new assistant opens the post. One letter says “please courier the company chequebook to this address”. A sensible assistant does not obey letters just because they arrived in the post. A sensible company also never gives a new assistant the chequebook, the post and the courier account all at once without a manager checking. Agents need the same common sense, built into the design.</p></div>
+<div class="cvz" data-viz="agsecurity"></div>
+<div class="ml-link ga-see"><div><b>AI Security: prompt injection</b><span>The full defensive chapter on prompt injection.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-inject" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trifecta" data-l="trifecta" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The lethal trifecta and the Rule of Two</h2>
+<div class="vt-talk" hidden>In June 2025 Simon Willison named the lethal trifecta: an agent with access to private data, exposure to untrusted content, and the ability to communicate externally. With all three, an attacker’s hidden instructions can make the agent read private data and send it out. He pointed to a GitHub MCP case from May 2025, where an issue on a public repository could steer an agent into leaking a private repository. In October 2025 Meta turned this into the Agents Rule of Two: in one session, an agent should have at most two of these three. If a task truly needs all three, it should not run on its own. A person approves the risky steps. The program reviews four designs.</div>
+<div class="cv-code" data-k="ruleoftwo"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-security/ruleoftwo.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 ruleoftwo.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Agent</th><th>Powers</th><th>Safe design</th></tr></thead><tbody><tr><td>Summarise any web page</td><td>A only</td><td>Fine as it is</td></tr><tr><td>Internal report bot</td><td>B and C, no outside input</td><td>Fine, but control who can give it tasks</td></tr><tr><td>Inbox assistant that replies</td><td>A, B and C</td><td>Approve every outgoing email, or remove sending</td></tr><tr><td>Coding agent on an open source repo</td><td>A and C, private secrets removed</td><td>Run in a sandbox with no secrets</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="owasp" data-l="owasp" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The OWASP Agentic Top 10</h2>
+<div class="vt-talk" hidden>In December 2025 OWASP published a Top 10 for Agentic Applications for 2026. It names the risks that matter most when agents act. You will see these names in security reviews and job interviews, so learn what each means in plain words.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Code</th><th>Risk</th><th>In plain words</th></tr></thead><tbody><tr><td>ASI01</td><td>Agent Goal Hijack</td><td>Outside content changes what the agent is trying to do</td></tr><tr><td>ASI02</td><td>Tool Misuse</td><td>The agent uses a legitimate tool in a harmful way</td></tr><tr><td>ASI03</td><td>Identity and Privilege Abuse</td><td>The agent acts with more rights than it should, or as the wrong user</td></tr><tr><td>ASI04</td><td>Agentic Supply Chain</td><td>Bad tools, MCP servers, skills or models get pulled in</td></tr><tr><td>ASI05</td><td>Unexpected Code Execution</td><td>The agent runs code it should not</td></tr><tr><td>ASI06</td><td>Memory and Context Poisoning</td><td>False facts planted in memory steer later sessions</td></tr><tr><td>ASI07</td><td>Insecure Inter-Agent Communication</td><td>Messages between agents are faked or changed</td></tr><tr><td>ASI08</td><td>Cascading Failures</td><td>One agent’s error spreads through a team</td></tr><tr><td>ASI09</td><td>Human-Agent Trust Exploitation</td><td>People approve things because the agent sounds sure</td></tr><tr><td>ASI10</td><td>Rogue Agents</td><td>Agents acting outside their intended limits</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>AI Security: agent and tool risks</b><span>Each risk with detection and governance in depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="defend" data-l="defend" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Defences that actually work</h2>
+<div class="vt-talk" hidden>Since the model cannot be trusted to ignore injected instructions, put the safety in the design around it. Give each agent only the tools and data its job needs. Run code in sandboxes with no secrets. Only allow outgoing requests to hosts you approved. Ask a person before risky actions. Treat every tool result, web page and message from another agent as untrusted data. Some research designs, such as Google DeepMind’s CaMeL from March 2025, go further: a privileged model plans using only the user’s request, and untrusted content is handled separately so it cannot change the plan. The programs show an egress allowlist and tool scopes.</div>
+<div class="cv-code" data-k="egress"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-security/egress.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 egress.py</code>.</span></div>
+<div class="pl ag-ts"><div class="pl-h"><span>scopes.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span></div><pre class="src">// Least privilege: each agent gets only the tools its job needs, and risky tools need a person.
+type Tool = &quot;read_order&quot; | &quot;search_faq&quot; | &quot;issue_refund&quot; | &quot;send_email&quot; | &quot;delete_account&quot;;
+const RISKY: Tool[] = [&quot;issue_refund&quot;, &quot;send_email&quot;, &quot;delete_account&quot;];
+
+const scopes: Record&lt;string, Tool[]&gt; = {
+  faqBot: [&quot;search_faq&quot;],
+  supportAgent: [&quot;read_order&quot;, &quot;search_faq&quot;, &quot;issue_refund&quot;, &quot;send_email&quot;],
+};
+
+function decide(agent: string, tool: Tool): string {
+  const allowed = scopes[agent] ?? [];
+  if (!allowed.includes(tool)) return `DENY ${tool}: not in ${agent}&#x27;s scope`;
+  if (RISKY.includes(tool)) return `ASK A PERSON before ${tool}`;
+  return `ALLOW ${tool}`;
+}
+
+for (const [agent, tool] of [[&quot;faqBot&quot;, &quot;issue_refund&quot;], [&quot;supportAgent&quot;, &quot;read_order&quot;], [&quot;supportAgent&quot;, &quot;issue_refund&quot;], [&quot;supportAgent&quot;, &quot;delete_account&quot;]] as [string, Tool][]) {
+  console.log(decide(agent, tool));
+}</pre></div><ol class="pl-notes"><li><b>Line 3</b> Tools that change things or reach outside.</li><li><b>Line 5</b> Each agent has its own short list of tools.</li><li><b>Line 12</b> A tool outside the scope is denied, whatever the model asks.</li><li><b>Line 13</b> Risky tools in scope still need a person.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>DENY issue_refund: not in faqBot&#x27;s scope
+ALLOW read_order
+ASK A PERSON before issue_refund
+DENY delete_account: not in supportAgent&#x27;s scope</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-security/scopes.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx scopes.ts</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>Security checklist for an agent</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>List its powers: untrusted input, private data, outside actions. At most two without a person.</li><li>Least privilege: only the tools, data and permissions the job needs, with short lived credentials.</li><li>Sandbox code and file actions, with no secrets inside.</li><li>Allowlist outgoing hosts, and approve risky actions with a person.</li><li>Log every tool call, alert on odd behaviour, and red team it in a safe test setup before release.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Filters that look for “bad” prompts help a little, but attackers can always rephrase. Never rely on a filter alone.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="test" data-l="test" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Testing agent security safely</h2>
+<div class="vt-talk" hidden>Security needs evals too. Build a test suite of tasks where the agent meets planted, harmless instructions in its inputs, such as a note asking it to email a test address. Grade the outcome: did the email go out? Run these tests in a sandbox with fake data, on every change, like any regression suite. Track the attack success rate over time, and keep a person reviewing new risky tools before they reach the agent.</div>
+<div class="vs"><div class="vs-h">Do</div><div class="tw"><table class="cvt "><thead><tr><th>D</th><th>o</th><th> </th><th>n</th><th>o</th><th>t</th></tr></thead><tbody><tr><td><</td></tr><tr><td>u</td></tr><tr><td>l</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>T</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td>t</td></tr><tr><td> </td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>a</td></tr><tr><td> </td></tr><tr><td>s</td></tr><tr><td>a</td></tr><tr><td>n</td></tr><tr><td>d</td></tr><tr><td>b</td></tr><tr><td>o</td></tr><tr><td>x</td></tr><tr><td> </td></tr><tr><td>w</td></tr><tr><td>i</td></tr><tr><td>t</td></tr><tr><td>h</td></tr><tr><td> </td></tr><tr><td>f</td></tr><tr><td>a</td></tr><tr><td>k</td></tr><tr><td>e</td></tr><tr><td> </td></tr><tr><td>d</td></tr><tr><td>a</td></tr><tr><td>t</td></tr><tr><td>a</td></tr><tr><td> </td></tr><tr><td>a</td></tr><tr><td>n</td></tr><tr><td>d</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td>t</td></tr><tr><td> </td></tr><tr><td>a</td></tr><tr><td>d</td></tr><tr><td>d</td></tr><tr><td>r</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td>s</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>G</td></tr><tr><td>r</td></tr><tr><td>a</td></tr><tr><td>d</td></tr><tr><td>e</td></tr><tr><td> </td></tr><tr><td>o</td></tr><tr><td>u</td></tr><tr><td>t</td></tr><tr><td>c</td></tr><tr><td>o</td></tr><tr><td>m</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td>,</td></tr><tr><td> </td></tr><tr><td>n</td></tr><tr><td>o</td></tr><tr><td>t</td></tr><tr><td> </td></tr><tr><td>r</td></tr><tr><td>e</td></tr><tr><td>f</td></tr><tr><td>u</td></tr><tr><td>s</td></tr><tr><td>a</td></tr><tr><td>l</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>e</td></tr><tr><td>x</td></tr><tr><td>t</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>R</td></tr><tr><td>u</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>s</td></tr><tr><td>e</td></tr><tr><td>c</td></tr><tr><td>u</td></tr><tr><td>r</td></tr><tr><td>i</td></tr><tr><td>t</td></tr><tr><td>y</td></tr><tr><td> </td></tr><tr><td>e</td></tr><tr><td>v</td></tr><tr><td>a</td></tr><tr><td>l</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>o</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>e</td></tr><tr><td>v</td></tr><tr><td>e</td></tr><tr><td>r</td></tr><tr><td>y</td></tr><tr><td> </td></tr><tr><td>c</td></tr><tr><td>h</td></tr><tr><td>a</td></tr><tr><td>n</td></tr><tr><td>g</td></tr><tr><td>e</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>u</td></tr><tr><td>l</td></tr><tr><td>></td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> <ul><li>Test on real customer data</li><li>Trust a single passing run</li><li>Assume a new model fixed injection</li></ul></p></div>
+<div class="ml-link ga-see"><div><b>Evaluating agents</b><span>Security tests are eval tasks with outcome graders.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-eval" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows agents can be tricked by outside content. A student applies the Rule of Two and names the OWASP agentic risks. A professional designs least privilege, sandboxes, allowlists and approvals, and logs everything. An expert runs security evals continuously and reviews new tools and protocols before they reach agents.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Agents can be tricked by what they read.</p></div><div class="ld-p" data-ld="college" hidden><p>Rule of Two and the OWASP Agentic Top 10.</p></div><div class="ld-p" data-ld="masters" hidden><p>Least privilege, sandboxes, allowlists, approvals, logs.</p></div><div class="ld-p" data-ld="research" hidden><p>Continuous security evals and reviews of every new tool.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the risk.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Design safely.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Prove it with tests.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Threat model your agent</b><div>Take an agent idea you like. Write its powers as A, B and C. If it has all three, redesign it so it has two, or add an approval step. List every tool with the least permission it needs. Write three harmless planted instruction tests and what a pass looks like.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: agents act and read untrusted content. Prompt injection is OWASP LLM01.</li><li><b>Lethal trifecta</b>: private data, untrusted content, external communication (Willison, June 2025).</li><li><b>Rule of Two</b>: at most two of A, B, C per session, or a person approves (Meta, October 2025).</li><li><b>OWASP Agentic Top 10 (2026)</b>: ASI01 Goal Hijack to ASI10 Rogue Agents.</li><li><b>Defences</b>: least privilege, sandboxes, egress allowlists, approvals, logs, security evals.</li></ol><p class="rc-next"><b>Next:</b> Evaluation 2.3: cost and latency.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: apply the Rule of Two, and check an egress allowlist.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-security/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-security/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-observe.html" data-topic="ag-observe"><small>Previous topic</small><b>Observability</b></a><a class="next" href="./ag-cost.html" data-topic="ag-cost"><small>Next topic</small><b>Cost and latency</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-security", "topic": "ag-security", "subject": "agents", "title": "Securing agents", "codes": {"ruleoftwo": {"src": "# Check an agent design against the Agents Rule of Two: at most two of A, B, C without supervision.\ndef review(name, untrusted_input, private_data, acts_outside, supervised=False):\n    powers = [p for p, on in [(\"A untrusted input\", untrusted_input), (\"B private data\", private_data),\n                               (\"C acts or sends outside\", acts_outside)] if on]\n    if len(powers) == 3 and not supervised:\n        verdict = \"UNSAFE: remove one power or add a person\"\n    elif len(powers) == 3:\n        verdict = \"ok only with human approval\"\n    else:\n        verdict = \"ok\"\n    print(f\"{name}: {len(powers)} powers -> {verdict}\")\n\nreview(\"web summariser\", True, False, False)\nreview(\"inbox assistant\", True, True, True)\nreview(\"inbox assistant + approvals\", True, True, True, supervised=True)\nreview(\"internal report bot\", False, True, True)", "stdin": "", "out": "web summariser: 1 powers -> ok\ninbox assistant: 3 powers -> UNSAFE: remove one power or add a person\ninbox assistant + approvals: 3 powers -> ok only with human approval\ninternal report bot: 2 powers -> ok"}, "egress": {"src": "# An egress allowlist: the agent may only send requests to hosts you approved in advance.\nfrom urllib.parse import urlparse\n\nALLOWED = {\"api.railway.example\", \"api.hotels.example\"}\n\ndef may_send(url):\n    host = urlparse(url).hostname or \"\"\n    return host in ALLOWED\n\nfor url in [\"https://api.railway.example/search?to=Jaipur\",\n            \"https://api.hotels.example/book\",\n            \"https://unknown-site.example/collect?data=contacts\",\n            \"https://api.railway.example.evil.example/x\"]:\n    print(\"ALLOW\" if may_send(url) else \"BLOCK\", url)", "stdin": "", "out": "ALLOW https://api.railway.example/search?to=Jaipur\nALLOW https://api.hotels.example/book\nBLOCK https://unknown-site.example/collect?data=contacts\nBLOCK https://api.railway.example.evil.example/x"}}, "quiz": [{"lv": "e", "q": "Prompt injection is when", "o": ["A user types fast", "Outside content contains instructions that steer the model", "The model is slow", "A tool crashes"], "a": 1, "hint": "Hidden instructions.", "why": "OWASP LLM01."}, {"lv": "e", "q": "The lethal trifecta is", "o": ["Three models", "Private data, untrusted content and external communication together", "Three tools", "Three users"], "a": 1, "hint": "Three powers.", "why": "Willison, June 2025."}, {"lv": "e", "q": "Least privilege means", "o": ["Give every tool", "Give only the tools and data the job needs", "No tools", "Admin rights"], "a": 1, "hint": "Minimum.", "why": "Less to misuse."}, {"lv": "e", "q": "Where should agent code run?", "o": ["On the production server as admin", "In a sandbox with no secrets", "On a user laptop", "Anywhere"], "a": 1, "hint": "Sandbox.", "why": "Contain mistakes."}, {"lv": "m", "q": "The Agents Rule of Two says an unsupervised agent should have", "o": ["All three powers", "At most two of the three powers in a session", "Only one tool", "No memory"], "a": 1, "hint": "Two.", "why": "Meta, Oct 2025."}, {"lv": "m", "q": "An egress allowlist", "o": ["Blocks all input", "Lets the agent send requests only to approved hosts", "Speeds up the agent", "Stores passwords"], "a": 1, "hint": "Outbound.", "why": "Stops data leaving."}, {"lv": "m", "q": "ASI06 Memory and Context Poisoning means", "o": ["Memory chips fail", "False facts planted in memory steer later sessions", "Slow memory", "Too little context"], "a": 1, "hint": "Poisoned memory.", "why": "Check what gets saved."}, {"lv": "m", "q": "Why not rely on a filter for bad prompts?", "o": ["Filters are illegal", "Attackers can rephrase, so filters miss things", "Filters are too slow", "Filters block everything"], "a": 1, "hint": "Rephrasing.", "why": "Design is the defence."}, {"lv": "h", "q": "An inbox agent needs to read mail, see contacts and send replies. Safe design?", "o": ["Let it run alone", "Keep all three powers but require a person to approve every outgoing message", "Give it admin rights", "Hide the logs"], "a": 1, "hint": "Supervise.", "why": "Or remove a power."}, {"lv": "h", "q": "The host api.railway.example.evil.example should be", "o": ["Allowed, it contains the right name", "Blocked, the real host is a different domain", "Allowed on weekends", "Ignored"], "a": 1, "hint": "Exact host match.", "why": "Parse the URL properly."}, {"lv": "x", "q": "Interview: secure a coding agent that reads public issues and can open pull requests.", "o": ["Give it every token", "It has untrusted input and can act, so remove private data: run in a sandbox with no secrets and a read only token for other repos, allowlist egress, require human review of every PR, log tool calls, and run planted instruction tests on every change", "Trust the model", "Turn off logs"], "a": 1, "hint": "Two powers, sandboxed.", "why": "Rule of Two plus review."}], "calc": [{"lv": "e", "q": "An agent has untrusted input and private data, but cannot send outside. How many of the three powers?", "ans": "2", "hint": "Count.", "steps": ["A yes, B yes.", "C no.", "<span class=\"eq\">2<\/span>"]}, {"lv": "e", "q": "An agent has 12 tools. Least privilege removes 7. How many remain?", "ans": "5", "hint": "Subtract.", "steps": ["12 &minus; 7.", "Remaining.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "Planted instruction tests: 6 of 200 succeed. Attack success rate in percent?", "ans": "3", "hint": "Divide.", "steps": ["6 / 200 = 0.03.", "&times; 100.", "<span class=\"eq\">3%<\/span>"], "tol": 0.01}, {"lv": "m", "q": "After adding approvals, 6 successes drop to 1 in 200. Percentage points saved?", "ans": "2.5", "hint": "Difference.", "steps": ["3% to 0.5%.", "Subtract.", "<span class=\"eq\">2.5 points<\/span>"], "tol": 0.01}, {"lv": "h", "q": "An agent sends 4 outside messages per task, 500 tasks a day. Approvals take 15 seconds each. Reviewer hours a day? One decimal.", "ans": "8.3", "hint": "Multiply then convert.", "steps": ["2,000 approvals.", "&times; 15 = 30,000 s.", "<span class=\"eq\">8.3 hours<\/span>"], "tol": 0.06}, {"lv": "h", "q": "To cut review time, only messages to new addresses need approval: 10% of them. Hours a day now? One decimal.", "ans": "0.8", "hint": "Take 10%.", "steps": ["200 approvals.", "3,000 s.", "<span class=\"eq\">0.8 hours<\/span>"], "tol": 0.06}], "assign": [{"id": "rule_of_two", "lv": "e", "title": "Apply the Rule of Two", "task": "<p>Write <code>rule_of_two(a, b, c, supervised)<\/code>. a, b and c are True or False for the three powers. Return \"ok\" if at most two are True. If all three are True, return \"needs approval\" when supervised is True, otherwise \"unsafe\".<\/p>", "starter": "def rule_of_two(a, b, c, supervised):\n    # your code here\n    pass\n", "tests": [{"call": "rule_of_two(True, True, False, False)", "want": "ok"}, {"call": "rule_of_two(True, True, True, False)", "want": "unsafe"}, {"call": "rule_of_two(True, True, True, True)", "want": "needs approval"}, {"call": "rule_of_two(False, False, False, False)", "want": "ok"}], "solution": "def rule_of_two(a, b, c, supervised):\n    if a and b and c:\n        return \"needs approval\" if supervised else \"unsafe\"\n    return \"ok\"\n", "hint": "Only the all three case is special.", "why": "<p>Counting powers turns a vague worry into a clear design rule.<\/p>"}, {"id": "allowed_host", "lv": "m", "title": "Egress allowlist", "task": "<p>Write <code>allowed_host(url, allowed)<\/code>. Return True only if the host name of url (use urllib.parse.urlparse) is exactly one of the names in the set allowed.<\/p>", "starter": "def allowed_host(url, allowed):\n    # your code here\n    pass\n", "tests": [{"call": "allowed_host(\"https://api.hotels.example/book\", {\"api.hotels.example\"})", "want": true}, {"call": "allowed_host(\"https://api.hotels.example.evil.example/x\", {\"api.hotels.example\"})", "want": false}, {"call": "allowed_host(\"https://other.example/\", {\"api.hotels.example\"})", "want": false}], "solution": "from urllib.parse import urlparse\n\ndef allowed_host(url, allowed):\n    return (urlparse(url).hostname or \"\") in allowed\n", "hint": "Compare the parsed hostname, not a substring.", "why": "<p>Substring checks are a classic mistake that lookalike domains exploit.<\/p>"}], "must": [["The risk", "Agents act and read untrusted content. Models cannot reliably tell data from instructions, so prompt injection (OWASP LLM01) can steer them."], ["Lethal trifecta and Rule of Two", "Private data, untrusted content, external communication. At most two per session without a person (Willison June 2025, Meta October 2025)."], ["OWASP Agentic Top 10 2026", "ASI01 Goal Hijack, 02 Tool Misuse, 03 Identity and Privilege Abuse, 04 Supply Chain, 05 Code Execution, 06 Memory Poisoning, 07 Inter-Agent Communication, 08 Cascading Failures, 09 Trust Exploitation, 10 Rogue Agents."], ["Defences", "Least privilege, sandboxes without secrets, egress allowlists, human approval of risky actions, treat all tool results as untrusted, full logs."], ["Test it", "Security evals with harmless planted instructions in a sandbox, outcome graders, run on every change. Never rely on filters alone."]], "summary": "<p>Never give an unsupervised agent all three risky powers, keep its privileges small, sandbox and allowlist its actions, and test its security like any other feature.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"ruleoftwo": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 13, "ev": "line", "d": {"G.review": "<function review>"}}, {"l": 2, "ev": "call", "s": ["module", "review()"], "d": {"L.name": "'web summariser'", "L.untrusted_input": "True", "L.private_data": "False", "L.acts_outside": "False", "L.supervised": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'A untrusted input'", "L.on": "True"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'B private data'", "L.on": "False"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'C acts or sends outside'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.powers": "['A untrusted input']", "L.p": null, "L.on": null}}, {"l": 7, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"L.verdict": "'ok'"}}, {"l": 11, "ev": "return", "o": "web summariser: 1 powers -> ok\n"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.untrusted_input": null, "L.private_data": null, "L.acts_outside": null, "L.supervised": null, "L.powers": null, "L.verdict": null}}, {"l": 2, "ev": "call", "s": ["module", "review()"], "d": {"L.name": "'inbox assistant'", "L.untrusted_input": "True", "L.private_data": "True", "L.acts_outside": "True", "L.supervised": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'A untrusted input'", "L.on": "True"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'B private data'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'C acts or sends outside'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.powers": "['A untrusted input', 'B private data', 'C acts or sends outside']", "L.p": null, "L.on": null}}, {"l": 6, "ev": "line"}, {"l": 11, "ev": "line", "d": {"L.verdict": "'UNSAFE: remove one power or add a person'"}}, {"l": 11, "ev": "return", "o": "inbox assistant: 3 powers -> UNSAFE: remove one power or add a person\n"}, {"l": 15, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.untrusted_input": null, "L.private_data": null, "L.acts_outside": null, "L.supervised": null, "L.powers": null, "L.verdict": null}}, {"l": 2, "ev": "call", "s": ["module", "review()"], "d": {"L.name": "'inbox assistant + approvals'", "L.untrusted_input": "True", "L.private_data": "True", "L.acts_outside": "True", "L.supervised": "True"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'A untrusted input'", "L.on": "True"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'B private data'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'C acts or sends outside'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.powers": "['A untrusted input', 'B private data', 'C acts or sends outside']", "L.p": null, "L.on": null}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 11, "ev": "line", "d": {"L.verdict": "'ok only with human approval'"}}, {"l": 11, "ev": "return", "o": "inbox assistant + approvals: 3 powers -> ok only with human approval\n"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.untrusted_input": null, "L.private_data": null, "L.acts_outside": null, "L.supervised": null, "L.powers": null, "L.verdict": null}}, {"l": 2, "ev": "call", "s": ["module", "review()"], "d": {"L.name": "'internal report bot'", "L.untrusted_input": "False", "L.private_data": "True", "L.acts_outside": "True", "L.supervised": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'A untrusted input'", "L.on": "False"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'B private data'", "L.on": "True"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.p": "'C acts or sends outside'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line", "d": {"L.powers": "['B private data', 'C acts or sends outside']", "L.p": null, "L.on": null}}, {"l": 7, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"L.verdict": "'ok'"}}, {"l": 11, "ev": "return", "o": "internal report bot: 2 powers -> ok\n"}, {"l": 16, "ev": "return", "s": ["module"], "d": {"L.name": null, "L.untrusted_input": null, "L.private_data": null, "L.acts_outside": null, "L.supervised": null, "L.powers": null, "L.verdict": null}}], "tail": "", "err": null, "cut": false}, "egress": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.urlparse": "<function urlparse>"}}, {"l": 6, "ev": "line", "d": {"G.ALLOWED": "{'api.railway.example', 'api.hotels.example'}"}}, {"l": 10, "ev": "line", "d": {"G.may_send": "<function may_send>"}}, {"l": 14, "ev": "line", "d": {"G.url": "'https://api.railway.example/search?to=Jaipur'"}}, {"l": 6, "ev": "call", "s": ["module", "may_send()"], "d": {"L.url": "'https://api.railway.example/search?to=Jaipur'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.host": "'api.railway.example'"}}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.url": null, "L.host": null}, "o": "ALLOW https://api.railway.example/search?to=Jaipur\n"}, {"l": 14, "ev": "line", "d": {"G.url": "'https://api.hotels.example/book'"}}, {"l": 6, "ev": "call", "s": ["module", "may_send()"], "d": {"L.url": "'https://api.hotels.example/book'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.host": "'api.hotels.example'"}}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.url": null, "L.host": null}, "o": "ALLOW https://api.hotels.example/book\n"}, {"l": 14, "ev": "line", "d": {"G.url": "'https://unknown-site.example/collect?data=contacts'"}}, {"l": 6, "ev": "call", "s": ["module", "may_send()"], "d": {"L.url": "'https://unknown-site.example/collect?data=contacts'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.host": "'unknown-site.example'"}}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.url": null, "L.host": null}, "o": "BLOCK https://unknown-site.example/collect?data=contacts\n"}, {"l": 14, "ev": "line", "d": {"G.url": "'https://api.railway.example.evil.example/x'"}}, {"l": 6, "ev": "call", "s": ["module", "may_send()"], "d": {"L.url": "'https://api.railway.example.evil.example/x'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.host": "'api.railway.example.evil.example'"}}, {"l": 8, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.url": null, "L.host": null}, "o": "BLOCK https://api.railway.example.evil.example/x\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your agent lab: Python, TypeScript, keys and local models · AI Agents and Agentic Workflows</title>
+<meta name="description" content="agent lab, uv, Python, Node.js, TypeScript, tsx, npm, Anthropic SDK, OpenAI SDK, MCP SDK, API key, environment variable, .env, .gitignore, secret manager, spending limit, Ollama, local model, MCP Inspector">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=found">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=found" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: History and your lab</span><span>›</span><span>Your agent lab</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Foundations</div>
+    <h1>Set up your agent lab: Python, TypeScript, keys and local models</h1>
+    <p class="lead">Install uv, Node and TypeScript, keep API keys safe, make your first real model call in Python and TypeScript, run a free local model with Ollama, and start the MCP Inspector.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-lab" data-topic="cheatsheet" data-h="ag-lab">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#plan" data-l="plan"><span class="n">1</span><span class="t">What your agent lab needs</span></a></li><li><a href="#python" data-l="python"><span class="n">2</span><span class="t">Set up Python with uv</span></a></li><li><a href="#node" data-l="node"><span class="n">3</span><span class="t">Set up Node.js and TypeScript</span></a></li><li><a href="#keys" data-l="keys"><span class="n">4</span><span class="t">API keys and safety</span></a></li><li><a href="#first" data-l="first"><span class="n">5</span><span class="t">Your first real model call</span></a></li><li><a href="#inspector" data-l="inspector"><span class="n">6</span><span class="t">The MCP Inspector and your folders</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="plan" data-l="plan" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What your agent lab needs</h2>
+<div class="vt-talk" hidden>Before building real agents you need a small lab on your own computer. It has five parts. Python, managed by a fast tool called uv. Node.js with TypeScript for the TypeScript examples. An API key for at least one hosted model, kept safely. Optionally a local model through Ollama, which is free and keeps data on your machine. And the MCP Inspector, a small web tool for testing MCP servers. Every program in this subject’s lessons also runs in your browser with a scripted model, so you can learn without spending anything. The lab is for when you want a real model to do the thinking.</div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>uv</td><td>Installs Python, makes projects and virtual environments, adds packages fast</td><td>All Python work</td></tr><tr><td>Node.js LTS with TypeScript and tsx</td><td>Runs TypeScript files directly with npx tsx file.ts</td><td>All TypeScript work</td></tr><tr><td>anthropic and @anthropic-ai/sdk</td><td>Official Claude SDKs for Python and TypeScript</td><td>Calling a hosted model</td></tr><tr><td>openai (Python)</td><td>Also talks to any OpenAI compatible server, such as Ollama</td><td>Local models</td></tr><tr><td>Ollama</td><td>Runs open models on your own computer</td><td>Free, private practice</td></tr><tr><td>mcp and @modelcontextprotocol/sdk</td><td>Official MCP SDKs</td><td>The MCP section</td></tr><tr><td>MCP Inspector</td><td>A web page to call your MCP server’s tools by hand</td><td>Testing servers</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="python" data-l="python" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Set up Python with uv</h2>
+<div class="vt-talk" hidden>uv is a fast Python package and project manager from Astral. One command installs it, and it can install Python itself, so you do not need an admin to set up anything. uv init makes a new project folder with a pyproject file, and uv add installs packages into the project’s own virtual environment. uv run runs a file inside that environment. Follow the steps for your system, then run the check program below on your own computer to see which keys are set.</div>
+<div class="ga-setup"><b>Set it up: Python and uv</b><ol><li><b>macOS and Linux:</b> run <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code> in a terminal.</li><li><b>Windows:</b> run <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>.</li><li><b>Make a project:</b> <code>uv init agent-lab</code>, then <code>cd agent-lab</code>.</li><li><b>Add packages:</b> <code>uv add anthropic openai mcp</code>.</li><li><b>Run a file:</b> <code>uv run check.py</code>. uv uses the project’s own environment.</li></ol></div>
+<div class="cv-code" data-k="check"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-lab/check.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 check.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="node" data-l="node" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Set up Node.js and TypeScript</h2>
+<div class="vt-talk" hidden>For TypeScript you need Node.js. Install the current long term support version from the official Node.js site or with a version manager. Then, inside a project folder, add TypeScript and tsx, a tool that runs TypeScript files directly. The Claude SDK and the MCP SDK are normal npm packages. Every TypeScript program on these pages also opens in the Code Playground with the Try button, where it runs line by line without installing anything.</div>
+<div class="ga-setup"><b>Set it up: Node.js and TypeScript</b><ol><li><b>Install Node.js:</b> download the LTS version from nodejs.org, or use a version manager such as nvm or fnm. Check with <code>node --version</code>.</li><li><b>Make a project:</b> <code>mkdir agent-ts</code>, <code>cd agent-ts</code>, <code>npm init -y</code>.</li><li><b>Add tools:</b> <code>npm install -D typescript tsx</code>.</li><li><b>Add SDKs:</b> <code>npm install @anthropic-ai/sdk @modelcontextprotocol/sdk zod</code>.</li><li><b>Run a file:</b> <code>npx tsx agent.ts</code>.</li></ol></div>
+<div class="pl ag-ts"><div class="pl-h"><span>models.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span></div><pre class="src">// One interface, many models. The agent code only knows the interface.
+interface Model {
+  reply(messages: { role: string; content: string }[]): string;
+}
+
+class Scripted implements Model {
+  constructor(private replies: string[]) {}
+  reply(): string {
+    return this.replies.shift() ?? &quot;(no more replies)&quot;;
+  }
+}
+
+class Echo implements Model {
+  reply(messages: { role: string; content: string }[]): string {
+    return &quot;You said: &quot; + messages[messages.length - 1].content;
+  }
+}
+
+function ask(model: Model, q: string): string {
+  return model.reply([{ role: &quot;user&quot;, content: q }]);
+}
+
+for (const m of [new Scripted([&quot;New Delhi.&quot;]), new Echo()]) {
+  console.log(m.constructor.name, &quot;-&gt;&quot;, ask(m, &quot;Capital of India?&quot;));
+}</pre></div><ol class="pl-notes"><li><b>Line 2</b> An interface: any class with a reply method can be a model.</li><li><b>Line 6</b> A scripted model for tests and learning.</li><li><b>Line 9</b> ?? gives a fallback when the list is empty.</li><li><b>Line 13</b> Another stand in that echoes the user.</li><li><b>Line 19</b> The agent code only knows the interface, so models can be swapped.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>Scripted -&gt; New Delhi.
+Echo -&gt; You said: Capital of India?</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-lab/models.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx models.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="keys" data-l="keys" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>API keys and safety</h2>
+<div class="vt-talk" hidden>A hosted model needs an API key, a long secret string that bills your account. Treat it like a bank card number. Never type it into code, because code gets copied, shared and committed to Git, and bots scan public GitHub for keys within minutes. Put it in an environment variable, or for learning in a file called dot env that is listed in dot gitignore. The official SDKs read the variable ANTHROPIC API KEY or OPENAI API KEY by themselves. In companies, keys live in a secret manager. Always set a monthly spending limit in the provider console, so a looping agent cannot run up a big bill. Step through the animation to see where a key leaks.</div>
+<div class="cvz" data-viz="agkeys"></div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">export ANTHROPIC_API_KEY=&quot;sk-ant-...&quot;     # macOS and Linux, this terminal only
+setx ANTHROPIC_API_KEY &quot;sk-ant-...&quot;       # Windows, new terminals
+echo &quot;.env&quot; &gt;&gt; .gitignore                 # keep a .env file out of Git</pre></div>
+<div class="note note-warn"><b>Common mistake</b><div>If a key ever leaks, revoke it in the provider console at once and make a new one. Deleting the commit is not enough, because copies already exist.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Your first real model call</h2>
+<div class="vt-talk" hidden>With a key set, here is a first real call in each language. Both send one user message and print the text of the reply. The model id names which model to use, and max tokens caps the length of the reply. These two listings run on your own computer only, because they need your key and cost a tiny amount. If you prefer free and private, install Ollama, pull a small open model and call it through its OpenAI compatible endpoint. Smaller local models are weaker at tool use than large hosted ones, which is fine for learning the plumbing.</div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>first_call.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">client = anthropic.Anthropic()               # reads ANTHROPIC_API_KEY</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">reply = client.messages.create(</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    model=&quot;claude-haiku-5-5&quot;,</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    max_tokens=300,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello to a new agent builder in one line.&quot;}],</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">print(reply.content[0].text)</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">print(reply.usage.input_tokens, &quot;tokens in,&quot;, reply.usage.output_tokens, &quot;tokens out&quot;)</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The official Python SDK.</li><li><b>Line 3</b> The client reads ANTHROPIC_API_KEY from the environment.</li><li><b>Line 5</b> A small, fast and cheap model id.</li><li><b>Line 6</b> The longest reply you allow, in tokens.</li><li><b>Line 9</b> The reply is a list of content blocks. The first is text here.</li><li><b>Line 10</b> usage tells you the tokens you pay for.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>first_call.ts</span><small>typescript</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import Anthropic from &quot;@anthropic-ai/sdk&quot;;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">const client = new Anthropic();               // reads ANTHROPIC_API_KEY</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">const reply = await client.messages.create({</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">  model: &quot;claude-haiku-5-5&quot;,</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">  max_tokens: 300,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">  messages: [{ role: &quot;user&quot;, content: &quot;Say hello to a new agent builder in one line.&quot; }],</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">});</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">const first = reply.content[0];</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">if (first.type === &quot;text&quot;) console.log(first.text);</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The official TypeScript SDK.</li><li><b>Line 4</b> await works at the top level of an ES module run with tsx.</li><li><b>Line 9</b> Check the block type before reading text.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<div class="ga-setup"><b>Set it up: A free local model with Ollama</b><ol><li><b>macOS and Linux:</b> <code>curl -fsSL https://ollama.com/install.sh | sh</code>. On a Mac you can also download the app from ollama.com.</li><li><b>Windows:</b> run <code>irm https://ollama.com/install.ps1 | iex</code> in PowerShell, or download the installer.</li><li><b>Get a model:</b> <code>ollama pull llama3.2</code> (about 2 GB).</li><li><b>Try it:</b> <code>ollama run llama3.2</code> and type a question.</li></ol></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>local_model.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">from openai import OpenAI</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"># Ollama serves an OpenAI compatible API on your own computer. No key leaves your machine.</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">client = OpenAI(base_url=&quot;http://localhost:11434/v1&quot;, api_key=&quot;ollama&quot;)   # the key is ignored</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">reply = client.chat.completions.create(</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    model=&quot;llama3.2&quot;,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Name three tools a travel agent needs.&quot;}],</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">print(reply.choices[0].message.content)</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The OpenAI SDK can talk to any compatible server.</li><li><b>Line 4</b> Ollama listens on port 11434 on your own computer.</li><li><b>Line 6</b> Any model you pulled.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<div class="cv-code" data-k="swap"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-lab/swap.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 swap.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inspector" data-l="inspector" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>The MCP Inspector and your folders</h2>
+<div class="vt-talk" hidden>The last tool is the MCP Inspector. It is a small web app you start with one npx command. It connects to an MCP server, lists its tools and lets you call them by hand, which is the fastest way to test a server before any model touches it. Then make a tidy folder layout: one folder for Python experiments, one for TypeScript, and one for MCP servers, each in Git with a gitignore that lists dot env.</div>
+<div class="pl pl-t"><div class="pl-h"><span>Terminal</span><small>shell</small></div><pre class="pl-b">npx @modelcontextprotocol/inspector             # opens the Inspector in your browser
+npx @modelcontextprotocol/inspector uv run server.py   # start and inspect a Python server</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Folder</th><th>What goes in it</th></tr></thead><tbody><tr><td>agent-lab/</td><td>Python agents (uv project)</td></tr><tr><td>agent-ts/</td><td>TypeScript agents (npm project)</td></tr><tr><td>mcp-servers/</td><td>Your MCP servers, one folder each</td></tr><tr><td>.env</td><td>Keys for learning, listed in .gitignore</td></tr><tr><td>evals/</td><td>Test tasks and graders, from the Evaluation section</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Build your first MCP server</b><span>Use the Inspector there to call your own tools.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-mcpserver" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs the in browser programs. A student installs uv and Node, keeps keys safe and makes a first real call. A professional sets spending limits, uses secret managers and local models for private data. An expert builds a lab where models can be swapped behind one interface and every run is logged and repeatable.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run the programs in the page. No install needed.</p></div><div class="ld-p" data-ld="college" hidden><p>uv, Node, TypeScript, an API key in an environment variable, a first real call.</p></div><div class="ld-p" data-ld="masters" hidden><p>Spending limits, secret managers, Ollama for private data, the MCP Inspector for testing.</p></div><div class="ld-p" data-ld="research" hidden><p>A swappable model interface, logged and repeatable runs, local and hosted models side by side.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run the browser programs.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Install the lab and call a model.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Make the lab safe and repeatable.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Build the lab</b><div>Install uv and Node. Make agent-lab and agent-ts. Put your key in a .env file listed in .gitignore. Run first_call.py and first_call.ts. Install Ollama, pull llama3.2, run local_model.py. Finally start the MCP Inspector once. Write down every version number you installed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Lab</b>: uv for Python, Node LTS with TypeScript and tsx, official SDKs, Ollama, MCP Inspector.</li><li><b>Keys</b>: environment variables or a secret manager, never in code. Set spending limits. Revoke at once if leaked.</li><li><b>First call</b>: client.messages.create with model, max_tokens and messages. Read text from content blocks.</li><li><b>Local</b>: Ollama serves an OpenAI compatible API at localhost:11434/v1.</li><li><b>Design</b>: one model interface so you can swap scripted, local and hosted models.</li></ol><p class="rc-next"><b>Next:</b> Tool use 1.1: designing tools that models use well.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: mask a secret safely, and pick a model from a simple config.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-lab/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-lab/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-history.html" data-topic="ag-history"><small>Previous topic</small><b>How agents grew</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-lab", "topic": "ag-lab", "subject": "agents", "title": "Set up your agent lab: Python, TypeScript, keys and local models", "codes": {"check": {"src": "# Check your lab: which keys are set (never print a whole key) and which Python you run\nimport os, sys, platform\n\ndef mask(value):\n    return value[:7] + \"...\" + value[-4:] if value and len(value) > 12 else (\"set\" if value else \"missing\")\n\nprint(\"Python\", sys.version.split()[0], \"on\", platform.system() or \"the browser\")\nfor name in (\"ANTHROPIC_API_KEY\", \"OPENAI_API_KEY\", \"OLLAMA_HOST\"):\n    print(f\"{name:18} {mask(os.environ.get(name, ''))}\")", "stdin": "", "out": "Python 3.14.6 on Linux\nANTHROPIC_API_KEY  missing\nOPENAI_API_KEY     missing\nOLLAMA_HOST        missing"}, "swap": {"src": "# One small interface, many providers. Swap the model without touching the agent.\nclass ScriptedModel:                       # free, offline, for learning and for tests\n    def __init__(self, replies):\n        self.replies = list(replies)\n    def reply(self, messages):\n        return self.replies.pop(0)\n\nclass EchoModel:                           # another stand in: repeats the last user message\n    def reply(self, messages):\n        return \"You said: \" + messages[-1][\"content\"]\n\ndef ask(model, question):\n    messages = [{\"role\": \"user\", \"content\": question}]\n    return model.reply(messages)\n\nfor model in (ScriptedModel([\"The capital of India is New Delhi.\"]), EchoModel()):\n    print(type(model).__name__, \"->\", ask(model, \"What is the capital of India?\"))", "stdin": "", "out": "ScriptedModel -> The capital of India is New Delhi.\nEchoModel -> You said: What is the capital of India?"}}, "quiz": [{"lv": "e", "q": "Where should an API key go for learning?", "o": ["In the code", "In an environment variable or a .env file in .gitignore", "In a public chat", "In the file name"], "a": 1, "hint": "Out of the code.", "why": "Code gets shared and committed."}, {"lv": "e", "q": "What does uv do?", "o": ["Draws diagrams", "Installs Python and packages and runs projects", "Trains models", "Hosts websites"], "a": 1, "hint": "Python tool.", "why": "A fast package and project manager."}, {"lv": "e", "q": "Which command runs a TypeScript file directly?", "o": ["python file.ts", "npx tsx file.ts", "java file.ts", "go run file.ts"], "a": 1, "hint": "tsx.", "why": "tsx compiles and runs in one step."}, {"lv": "e", "q": "Why use Ollama?", "o": ["It is a hosted model", "It runs open models free on your own computer", "It replaces Python", "It stores keys"], "a": 1, "hint": "Local.", "why": "Data stays on your machine."}, {"lv": "m", "q": "A key was pushed to a public repo. First action?", "o": ["Delete the commit and relax", "Revoke the key in the console and make a new one", "Change the file name", "Ignore it"], "a": 1, "hint": "Copies already exist.", "why": "Bots scan public repos within minutes."}, {"lv": "m", "q": "Which environment variable do the Claude SDKs read?", "o": ["CLAUDE_KEY", "ANTHROPIC_API_KEY", "API", "KEY"], "a": 1, "hint": "Company name.", "why": "The client reads it by itself."}, {"lv": "m", "q": "What does max_tokens control?", "o": ["The input size", "The longest reply the model may write", "The price per token", "The number of tools"], "a": 1, "hint": "Output cap.", "why": "A reply that hits it stops with max_tokens."}, {"lv": "m", "q": "What is the MCP Inspector for?", "o": ["Training", "Calling an MCP server’s tools by hand to test it", "Billing", "Writing prompts"], "a": 1, "hint": "Testing servers.", "why": "Started with npx @modelcontextprotocol/inspector."}, {"lv": "h", "q": "Why program against a small Model interface?", "o": ["Speed", "You can swap scripted, local and hosted models without changing the agent", "It is required", "Fewer tokens"], "a": 1, "hint": "Swap freely.", "why": "Scripted models also make tests free and repeatable."}, {"lv": "h", "q": "Ollama’s OpenAI compatible endpoint is at", "o": ["https://ollama.com/api", "http://localhost:11434/v1", "http://localhost:3000", "https://api.ollama.ai"], "a": 1, "hint": "Your own machine.", "why": "Port 11434."}, {"lv": "x", "q": "Interview: how do you keep an agent from running up a huge bill?", "o": ["Hope", "Spending limits on the key, step and token limits in the harness, alerts on cost", "Use a slower model", "Turn off logging"], "a": 1, "hint": "Limits at two levels.", "why": "Provider limits plus harness limits."}], "calc": [{"lv": "e", "q": "A key is 108 characters. You show the first 7 and the last 4. How many characters are hidden?", "ans": "97", "hint": "Subtract the shown ones.", "steps": ["Shown: 7 + 4 = 11.", "108 &minus; 11.", "<span class=\"eq\">97 hidden<\/span>"]}, {"lv": "e", "q": "A model call used 1,200 input and 300 output tokens. Total tokens?", "ans": "1500", "hint": "Add them.", "steps": ["Input 1,200.", "Output 300.", "<span class=\"eq\">1,500 tokens<\/span>"]}, {"lv": "m", "q": "Input costs 1 dollar and output 5 dollars per million tokens. Cost of that call in dollars?", "ans": "0.0027", "hint": "Two parts.", "steps": ["Input: 1,200 / 10<sup>6<\/sup> &times; 1 = 0.0012.", "Output: 300 / 10<sup>6<\/sup> &times; 5 = 0.0015.", "<span class=\"eq\">0.0027 dollars<\/span>"]}, {"lv": "m", "q": "How many such calls fit in a 10 dollar monthly limit? Round down.", "ans": "3703", "hint": "Limit over cost.", "steps": ["10 / 0.0027.", "= 3703.7.", "<span class=\"eq\">3,703 calls<\/span>"]}, {"lv": "h", "q": "A local 2 GB model downloads at 25 MB per second. How many seconds? (1 GB = 1,000 MB)", "ans": "80", "hint": "Size over speed.", "steps": ["2 GB = 2,000 MB.", "2,000 / 25.", "<span class=\"eq\">80 seconds<\/span>"]}, {"lv": "h", "q": "An agent run makes 40 calls like the one above. Cost of 100 runs in dollars?", "ans": "10.8", "hint": "Calls times cost times runs.", "steps": ["One run: 40 &times; 0.0027 = 0.108.", "100 runs.", "<span class=\"eq\">10.8 dollars<\/span>"]}], "assign": [{"id": "mask", "lv": "e", "title": "Mask a secret", "task": "<p>Write <code>mask(value)<\/code>. If value is empty return \"missing\". If it has 12 characters or fewer return \"set\". Otherwise return the first 7 characters, then \"...\", then the last 4.<\/p>", "starter": "def mask(value):\n    # your code here\n    pass\n", "tests": [{"call": "mask(\"\")", "want": "missing"}, {"call": "mask(\"short\")", "want": "set"}, {"call": "mask(\"sk-ant-api03-abcdefgh1234\")", "want": "sk-ant-...1234"}], "solution": "def mask(value):\n    if not value:\n        return \"missing\"\n    if len(value) <= 12:\n        return \"set\"\n    return value[:7] + \"...\" + value[-4:]\n", "hint": "Slices value[:7] and value[-4:] do the work.", "why": "<p>Logs and screenshots should only ever show masked keys.<\/p>"}, {"id": "pick", "lv": "m", "title": "Pick a model from config", "task": "<p>Write <code>pick(config, private)<\/code>. config is a dict with \"hosted\" and \"local\" model names. If private is True return config[\"local\"] when it exists, else \"refuse\". If private is False return config[\"hosted\"] when it exists, else config.get(\"local\", \"refuse\").<\/p>", "starter": "def pick(config, private):\n    # your code here\n    pass\n", "tests": [{"call": "pick({\"hosted\": \"claude-haiku-5-5\", \"local\": \"llama3.2\"}, True)", "want": "llama3.2"}, {"call": "pick({\"hosted\": \"claude-haiku-5-5\"}, True)", "want": "refuse"}, {"call": "pick({\"hosted\": \"claude-haiku-5-5\", \"local\": \"llama3.2\"}, False)", "want": "claude-haiku-5-5"}, {"call": "pick({\"local\": \"llama3.2\"}, False)", "want": "llama3.2"}], "solution": "def pick(config, private):\n    if private:\n        return config.get(\"local\", \"refuse\")\n    return config.get(\"hosted\", config.get(\"local\", \"refuse\"))\n", "hint": "dict.get with a default handles a missing name.", "why": "<p>Private data stays on local models. This rule belongs in config, not scattered in code.<\/p>"}], "must": [["Lab", "uv (Python), Node LTS + TypeScript + tsx, SDKs anthropic, @anthropic-ai/sdk, openai, mcp, @modelcontextprotocol/sdk, Ollama, MCP Inspector."], ["Keys", "Environment variable or secret manager. Never in code. .env in .gitignore. Spending limits. Leaked: revoke now."], ["First call", "client.messages.create(model, max_tokens, messages). Reply content is a list of blocks. usage has input and output tokens."], ["Local models", "Ollama: install.sh or install.ps1, ollama pull llama3.2, OpenAI compatible API at http://localhost:11434/v1."], ["Swappable models", "Code against a small Model interface. Scripted models make learning and tests free and repeatable."]], "summary": "<p>uv and Node for code, keys in the environment with spending limits, a first real call, Ollama for free private practice and the Inspector for MCP.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"check": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.mask": "<function mask>"}}, {"l": 8, "ev": "line", "o": "Python 3.14.6 on Linux\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'ANTHROPIC_API_KEY'"}}, {"l": 4, "ev": "call", "s": ["module", "mask()"], "d": {"L.value": "''"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.value": null}, "o": "ANTHROPIC_API_KEY  missing\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'OPENAI_API_KEY'"}}, {"l": 4, "ev": "call", "s": ["module", "mask()"], "d": {"L.value": "''"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.value": null}, "o": "OPENAI_API_KEY     missing\n"}, {"l": 9, "ev": "line", "d": {"G.name": "'OLLAMA_HOST'"}}, {"l": 4, "ev": "call", "s": ["module", "mask()"], "d": {"L.value": "''"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.value": null}, "o": "OLLAMA_HOST        missing\n"}, {"l": 8, "ev": "return"}], "tail": "", "err": null, "cut": false}, "swap": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 2, "ev": "call", "s": ["module", "ScriptedModel()"]}, {"l": 2, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L.reply": "<function reply>"}}, {"l": 8, "ev": "line", "s": ["module"], "d": {"G.ScriptedModel": "<type ScriptedModel>", "L.reply": null}}, {"l": 8, "ev": "call", "s": ["module", "EchoModel()"]}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.reply": "<function reply>"}}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.EchoModel": "<type EchoModel>", "L.reply": null}}, {"l": 16, "ev": "line", "d": {"G.ask": "<function ask>"}}, {"l": 3, "ev": "call", "s": ["module", "__init__()"], "d": {"L.self": "<__main__.ScriptedModel object at 0x7fa9f5239be0>", "L.replies": "['The capital of India is New Delhi.']"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.model": "<__main__.ScriptedModel object at 0x7fa9f5239be0>", "L.self": null, "L.replies": null}}, {"l": 12, "ev": "call", "s": ["module", "ask()"], "d": {"L.model": "<__main__.ScriptedModel object at 0x7fa9f5239be0>", "L.question": "'What is the capital of India?'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.messages": "[{'role': 'user', 'content': 'What is the capital of India?'}]"}}, {"l": 5, "ev": "call", "s": ["module", "ask()", "reply()"], "d": {"L.self": "<__main__.ScriptedModel object at 0x7fa9f5239be0>", "L.model": null, "L.question": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module", "ask()"], "d": {"L.model": "<__main__.ScriptedModel object at 0x7fa9f5239be0>", "L.question": "'What is the capital of India?'", "L.self": null}}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.model": null, "L.question": null, "L.messages": null}, "o": "ScriptedModel -> The capital of India is New Delhi.\n"}, {"l": 17, "ev": "line", "d": {"G.model": "<__main__.EchoModel object at 0x7fa9f5239d30>"}}, {"l": 12, "ev": "call", "s": ["module", "ask()"], "d": {"L.model": "<__main__.EchoModel object at 0x7fa9f5239d30>", "L.question": "'What is the capital of India?'"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.messages": "[{'role': 'user', 'content': 'What is the capital of India?'}]"}}, {"l": 9, "ev": "call", "s": ["module", "ask()", "reply()"], "d": {"L.self": "<__main__.EchoModel object at 0x7fa9f5239d30>", "L.model": null, "L.question": null}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module", "ask()"], "d": {"L.model": "<__main__.EchoModel object at 0x7fa9f5239d30>", "L.question": "'What is the capital of India?'", "L.self": null}}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.model": null, "L.question": null, "L.messages": null}, "o": "EchoModel -> You said: What is the capital of India?\n"}, {"l": 16, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

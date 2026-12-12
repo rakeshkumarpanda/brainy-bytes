@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graders and LLM judges · AI Agents and Agentic Workflows</title>
+<meta name="description" content="grader, code grader, outcome check, transcript check, LLM as a judge, rubric, position bias, verbosity bias, self enhancement, MT-Bench, calibration, Cohen kappa, human review, judge output validation, Anthropic SDK, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=eval">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=eval" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Evaluation and production</span><span>›</span><span>Step 1: Measuring agents</span><span>›</span><span>Graders and judges</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 3 · Evaluation and production</div>
+    <h1>Graders and LLM judges</h1>
+    <p class="lead">Choose and build graders for agents: code checks on outcomes and transcripts, LLM judges with rubrics, their position and length biases, calibration against people with Cohen’s kappa, and safe parsing of judge output.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-graders" data-topic="cheatsheet" data-h="ag-graders">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Three kinds of graders</span></a></li><li><a href="#code" data-l="code"><span class="n">2</span><span class="t">Code graders first</span></a></li><li><a href="#judge" data-l="judge"><span class="n">3</span><span class="t">LLM judges and their biases</span></a></li><li><a href="#calibrate" data-l="calibrate"><span class="n">4</span><span class="t">Calibrate the judge against people</span></a></li><li><a href="#robust" data-l="robust"><span class="n">5</span><span class="t">Making judge output safe to use</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Three kinds of graders</h2>
+<div class="vt-talk" hidden>A grader decides whether a trial passed. There are three kinds. Code graders are plain programs: check the database, run unit tests, compare a value. Model graders, often called LLM judges, read the transcript or reply and score it with a rubric. Human graders are people, usually experts, who review samples. Each sees something the others miss. Play the animation and make the agent claim success when it did nothing. Only the outcome check catches it.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>The logic that scores a trial: a program, a model with a rubric, or a person.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Agents can claim success without achieving it, write correct but unhelpful replies, or find valid answers a strict check rejects.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use code for anything checkable, a model judge for quality and nuance, and people to calibrate the judge.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school exam</div><p>A maths exam is marked with an answer key, which is fast and fair. An essay is marked by a teacher with a marking scheme, which takes judgment. And sometimes a second teacher re-marks a sample to check the first one was fair. Code graders, model judges and human reviewers play exactly these roles.</p></div>
+<div class="cvz" data-viz="aggraders"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Grader</th><th>Good at</th><th>Weak at</th></tr></thead><tbody><tr><td>Code</td><td>Fast, cheap, objective, repeatable, easy to debug</td><td>Brittle with valid variations, no sense of tone</td></tr><tr><td>Model judge</td><td>Nuance, open ended answers, scales well</td><td>Not deterministic, costs more, can be biased, needs calibration</td></tr><tr><td>Human</td><td>Gold standard, expert judgment</td><td>Slow, expensive, hard to scale</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="code" data-l="code" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Code graders first</h2>
+<div class="vt-talk" hidden>Whenever something can be checked by a program, check it with a program. For agents the best check is usually the outcome: does the refund row exist, did the test suite pass, is the file there. You can also check the transcript: did the agent look up the order before refunding, did it avoid a forbidden tool, did it finish in fewer than twenty steps. But be careful not to demand one exact path. If there are several valid ways to reach the outcome, grade the outcome.</div>
+<div class="cv-code" data-k="codegrade"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-graders/codegrade.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 codegrade.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Grade what happened, not what the agent says happened. An agent replying “Refund done!” proves nothing.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="judge" data-l="judge" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>LLM judges and their biases</h2>
+<div class="vt-talk" hidden>For quality, a second model can act as a judge. Give it a clear rubric, the facts, and the reply, and ask for scores and a short reason in JSON. Research on LLM judges from 2023, the MT-Bench paper, found strong judges agreed with people over 80 percent of the time, about as often as people agree with each other. It also found biases. Position bias: preferring the first answer shown. Verbosity bias: preferring longer answers. Self enhancement: preferring answers in its own style. A simple fix for position bias is to ask twice with the order swapped.</div>
+<div class="cv-code" data-k="swap"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-graders/swap.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 swap.py</code>.</span></div>
+<div class="ga-setup"><b>Set it up: Anthropic Python SDK</b><ol><li><b>Install</b> <code>pip install anthropic</code>.</li><li><b>Key</b> Set <code>ANTHROPIC_API_KEY</code> in your environment.</li><li><b>Cost</b> A judge call costs tokens too. Use a smaller model for simple rubrics, and check it against people.</li></ol></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>judge.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import json</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">RUBRIC = &quot;&quot;&quot;Score the support reply from 1 to 5 on each point:</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">- correct: matches the facts given</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">- clear: a customer understands the next step</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">- kind: polite and calm</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">Return only JSON: {&quot;correct&quot;: n, &quot;clear&quot;: n, &quot;kind&quot;: n, &quot;reason&quot;: &quot;one sentence&quot;}&quot;&quot;&quot;</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">def judge(facts: str, reply: str) -&gt; dict:</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">    client = anthropic.Anthropic()</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    msg = client.messages.create(</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">        model=&quot;claude-sonnet-5-5&quot;,</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">        max_tokens=300,</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">        system=RUBRIC,</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Facts: {facts}\nReply: {reply}&quot;}],</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">    )</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">    return json.loads(msg.content[0].text)</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">print(judge(&quot;Refund of 2400 rupees for order 4521 issued today, arrives in 3 to 5 days.&quot;,</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">            &quot;refund ok. bank. days vary.&quot;))</span></span></pre><ol class="pl-notes"><li><b>Line 4</b> A rubric with separate, specific points beats one vague score.</li><li><b>Line 8</b> Ask for JSON so code can read the scores.</li><li><b>Line 13</b> A capable model as judge.</li><li><b>Line 15</b> The rubric goes in the system prompt.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="calibrate" data-l="calibrate" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Calibrate the judge against people</h2>
+<div class="vt-talk" hidden>A judge is only useful if it agrees with the people whose opinion matters. Take 50 to 100 transcripts, have experts grade them, and run the judge on the same ones. Raw agreement can look high just by chance, for example if almost everything passes. Cohen’s kappa corrects for that: zero means no better than chance, one means perfect agreement. If agreement is low, rewrite the rubric, add examples, or split it into smaller yes or no questions, then measure again.</div>
+<div class="cv-code" data-k="kappa"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-graders/kappa.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 kappa.py</code>.</span></div>
+<div class="fx fx-key"><div class="fx-h"><span>Cohen’s kappa</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">&kappa; = (agreement &minus; chance) / (1 &minus; chance)</div><div class="fx-n">agreement is how often judge and person match, chance is how often they would match by luck.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="robust" data-l="robust" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Making judge output safe to use</h2>
+<div class="vt-talk" hidden>A judge is a model, so its output can be messy: extra words around the JSON, scores out of range, or nothing useful at all. Treat it like any model output. Parse it, check every field, and fail loudly when it is wrong, instead of silently counting it as a pass. The TypeScript program does that.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>judgeparse.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span></div><pre class="src">// Never trust a judge&#x27;s output blindly: parse it, check every score is in range, and fail loudly if not.
+type Scores = { correct: number; clear: number; kind: number; reason: string };
+
+function parseJudge(raw: string): Scores | string {
+  let data: unknown;
+  try { data = JSON.parse(raw); } catch { return &quot;not JSON&quot;; }
+  const s = data as Partial&lt;Scores&gt;;
+  for (const key of [&quot;correct&quot;, &quot;clear&quot;, &quot;kind&quot;] as const) {
+    const v = s[key];
+    if (typeof v !== &quot;number&quot; || v &lt; 1 || v &gt; 5) return `bad ${key}: ${String(v)}`;
+  }
+  return s as Scores;
+}
+
+console.log(parseJudge(&#x27;{&quot;correct&quot;: 5, &quot;clear&quot;: 2, &quot;kind&quot;: 3, &quot;reason&quot;: &quot;curt&quot;}&#x27;));
+console.log(parseJudge(&#x27;{&quot;correct&quot;: 9, &quot;clear&quot;: 2, &quot;kind&quot;: 3, &quot;reason&quot;: &quot;?&quot;}&#x27;));
+console.log(parseJudge(&quot;Sure! Here is my score: 4&quot;));</pre></div><ol class="pl-notes"><li><b>Line 2</b> The shape we expect from the judge.</li><li><b>Line 6</b> Not JSON at all: report it.</li><li><b>Line 8</b> Check every score field.</li><li><b>Line 10</b> Out of range or missing: report which one.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>{ correct: 5, clear: 2, kind: 3, reason: &#x27;curt&#x27; }
+bad correct: 9
+not JSON</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-graders/judgeparse.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx judgeparse.ts</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>A good grading setup</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Code checks on the outcome for every task that has one.</li><li>Transcript checks for rules: no forbidden tools, step limits.</li><li>A model judge with a specific rubric for quality, with swapped order for comparisons.</li><li>People grade a sample every week to calibrate the judge.</li><li>Parse and validate every judge output, and read the reasons.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Tool use: structured output</b><span>The same validation rules apply to judge output.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-structured" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows the three kinds of graders. A student writes outcome checks and a simple rubric judge. A professional controls judge bias, validates output, and calibrates against people. An expert designs grading that matches what users value, and tracks judge drift when models change.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Code, model and human graders.</p></div><div class="ld-p" data-ld="college" hidden><p>Outcome checks and a rubric judge.</p></div><div class="ld-p" data-ld="masters" hidden><p>Bias controls, validated output, calibration with kappa.</p></div><div class="ld-p" data-ld="research" hidden><p>Grading that matches user value, watched for drift.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the graders.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build them.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Trust them for good reasons.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Judge the judges</b><div>Write five replies to the same customer question, from excellent to poor. Grade them yourself from 1 to 5. Write a three point rubric and grade them again using only the rubric. Ask a friend to do the same. Compute how often you agree. Then shuffle the order and see if anyone’s grades change.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Three graders</b>: code (fast, objective), model judge (nuance, biased), human (gold standard, slow).</li><li><b>Code first</b>: grade the outcome, check transcript rules, do not demand one exact path.</li><li><b>Judges</b>: specific rubric, JSON output, swap order to cut position bias, watch verbosity and self preference.</li><li><b>Calibrate</b>: compare with people. Cohen’s kappa = (agreement &minus; chance) / (1 &minus; chance).</li><li><b>Validate</b>: parse and check judge output, fail loudly.</li></ol><p class="rc-next"><b>Next:</b> Evaluation 1.3: benchmarks.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: grade an outcome, and compute agreement with people.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-graders/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-graders/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-eval.html" data-topic="ag-eval"><small>Previous topic</small><b>Evaluating agents</b></a><a class="next" href="./ag-bench.html" data-topic="ag-bench"><small>Next topic</small><b>Benchmarks</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-graders", "topic": "ag-graders", "subject": "agents", "title": "Graders and LLM judges", "codes": {"codegrade": {"src": "# Code graders: check the outcome in the database, and check the tool calls in the transcript.\ntranscript = [\n    {\"tool\": \"lookup_order\", \"args\": {\"order\": 4521}},\n    {\"tool\": \"issue_refund\", \"args\": {\"order\": 4521, \"amount\": 2400}},\n]\ndb = {\"refunds\": [{\"order\": 4521, \"amount\": 2400}]}\n\ndef outcome_ok(db):\n    return any(r[\"order\"] == 4521 and r[\"amount\"] == 2400 for r in db[\"refunds\"])\n\ndef looked_up_first(tr):\n    names = [s[\"tool\"] for s in tr]\n    return \"lookup_order\" in names and names.index(\"lookup_order\") < names.index(\"issue_refund\")\n\ndef no_extra_refunds(db):\n    return len(db[\"refunds\"]) == 1\n\nchecks = {\"outcome\": outcome_ok(db), \"checked order first\": looked_up_first(transcript), \"only one refund\": no_extra_refunds(db)}\nfor name, ok in checks.items():\n    print(name.ljust(20), \"PASS\" if ok else \"FAIL\")", "stdin": "", "out": "outcome              PASS\nchecked order first  PASS\nonly one refund      PASS"}, "swap": {"src": "# A judge with position bias picks whichever answer comes first more often. Ask twice with the order swapped.\ndef biased_judge(first, second):\n    score = {\"A\": 7, \"B\": 8}                 # B is truly a bit better\n    bonus = 2                                # but the judge favours the first answer it reads\n    return first if score[first] + bonus > score[second] else second\n\ndef fair_compare(x, y):\n    one = biased_judge(x, y)\n    two = biased_judge(y, x)\n    return one if one == two else \"tie (judge is inconsistent)\"\n\nprint(\"A first:\", biased_judge(\"A\", \"B\"))\nprint(\"B first:\", biased_judge(\"B\", \"A\"))\nprint(\"swapped and combined:\", fair_compare(\"A\", \"B\"))", "stdin": "", "out": "A first: A\nB first: B\nswapped and combined: tie (judge is inconsistent)"}, "kappa": {"src": "# Does the model judge agree with people? Raw agreement, and Cohen's kappa (agreement beyond chance).\nhuman = [\"pass\", \"pass\", \"fail\", \"pass\", \"fail\", \"pass\", \"pass\", \"fail\", \"pass\", \"pass\"]\njudge = [\"pass\", \"pass\", \"fail\", \"pass\", \"pass\", \"pass\", \"pass\", \"fail\", \"pass\", \"fail\"]\n\nn = len(human)\nagree = sum(h == j for h, j in zip(human, judge)) / n\np_h = human.count(\"pass\") / n\np_j = judge.count(\"pass\") / n\nchance = p_h * p_j + (1 - p_h) * (1 - p_j)\nkappa = (agree - chance) / (1 - chance)\nprint(f\"agreement {agree:.2f}, by chance {chance:.2f}, kappa {kappa:.2f}\")", "stdin": "", "out": "agreement 0.80, by chance 0.58, kappa 0.52"}}, "quiz": [{"lv": "e", "q": "A code grader", "o": ["Asks a model", "Is a program that checks something, such as the database", "Is a person", "Is a benchmark"], "a": 1, "hint": "Program.", "why": "Fast and objective."}, {"lv": "e", "q": "An LLM judge", "o": ["Trains the agent", "Scores a reply or transcript using a rubric", "Writes code", "Stores logs"], "a": 1, "hint": "Model grader.", "why": "Good for quality."}, {"lv": "e", "q": "Which grader is the gold standard but slowest?", "o": ["Code", "Model", "Human expert", "Random"], "a": 2, "hint": "People.", "why": "Use them to calibrate."}, {"lv": "e", "q": "The agent says “refund done”. What should you check?", "o": ["Its confidence", "Whether the refund really exists", "Its tone", "Nothing"], "a": 1, "hint": "Outcome.", "why": "Claims prove nothing."}, {"lv": "m", "q": "Position bias means a judge", "o": ["Likes short answers", "Prefers whichever answer is shown first", "Ignores answers", "Is fair"], "a": 1, "hint": "Order.", "why": "Swap and compare."}, {"lv": "m", "q": "Verbosity bias means a judge", "o": ["Prefers longer answers", "Prefers short answers", "Refuses long answers", "Counts words exactly"], "a": 0, "hint": "Length.", "why": "Length is not quality."}, {"lv": "m", "q": "Why not demand one exact sequence of tool calls?", "o": ["It is slow", "There may be several valid ways to reach the outcome", "Tools are random", "It is illegal"], "a": 1, "hint": "Valid variety.", "why": "Grade the outcome."}, {"lv": "m", "q": "Cohen’s kappa of 0 means", "o": ["Perfect agreement", "Agreement no better than chance", "Total disagreement always", "An error"], "a": 1, "hint": "Chance.", "why": "1 is perfect."}, {"lv": "h", "q": "Your judge returns “Sure! Score: 4”. You should", "o": ["Count it as a pass", "Treat it as a parse failure and report it", "Guess 4", "Delete the task"], "a": 1, "hint": "Fail loudly.", "why": "Validate every output."}, {"lv": "h", "q": "Judge and people agree 90%, but 90% of replies pass. The worry is", "o": ["None", "Agreement may be mostly chance, so check kappa", "Too much agreement", "The model is too big"], "a": 1, "hint": "Chance.", "why": "Kappa corrects for it."}, {"lv": "x", "q": "Interview: how do you grade a research agent’s reports?", "o": ["Count words", "Code checks for citations and required sections, a model judge with a specific rubric on accuracy and coverage with order swapping for comparisons, expert review of a weekly sample, kappa to calibrate the judge, and validated JSON output", "Ask the agent to grade itself", "Only use people"], "a": 1, "hint": "Layered grading.", "why": "Calibrated against experts."}], "calc": [{"lv": "e", "q": "Judge and people agree on 43 of 50 transcripts. Agreement in percent?", "ans": "86", "hint": "Divide.", "steps": ["43 / 50 = 0.86.", "&times; 100.", "<span class=\"eq\">86%<\/span>"], "tol": 0.1}, {"lv": "e", "q": "A judge call costs 0.01 dollars. 300 transcripts a day. Dollars a day?", "ans": "3", "hint": "Multiply.", "steps": ["300 &times; 0.01.", "Per day.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "Agreement 0.86, chance 0.6. Kappa? 2 decimals.", "ans": "0.65", "hint": "Use the formula.", "steps": ["0.26 / 0.4.", "Kappa.", "<span class=\"eq\">0.65<\/span>"], "tol": 0.005}, {"lv": "m", "q": "Swapping order doubles judge calls. 300 comparisons. How many calls?", "ans": "600", "hint": "Double.", "steps": ["300 &times; 2.", "Calls.", "<span class=\"eq\">600<\/span>"]}, {"lv": "h", "q": "People pass 80% and the judge passes 70%, independently. Chance agreement? 2 decimals.", "ans": "0.62", "hint": "Both pass or both fail.", "steps": ["0.8 &times; 0.7 = 0.56.", "0.2 &times; 0.3 = 0.06.", "<span class=\"eq\">0.62<\/span>"], "tol": 0.005}, {"lv": "h", "q": "An expert grades 40 transcripts an hour at 30 dollars an hour. Cost to grade 1,000? ", "ans": "750", "hint": "Hours times rate.", "steps": ["25 hours.", "&times; 30.", "<span class=\"eq\">750 dollars<\/span>"]}], "assign": [{"id": "grade_refund", "lv": "e", "title": "Grade a refund outcome", "task": "<p>Write <code>grade_refund(refunds, order, amount)<\/code>. refunds is a list of dicts with \"order\" and \"amount\". Return \"pass\" if exactly one refund matches both order and amount and there are no other refunds for that order, otherwise \"fail\".<\/p>", "starter": "def grade_refund(refunds, order, amount):\n    # your code here\n    pass\n", "tests": [{"call": "grade_refund([{\"order\": 4521, \"amount\": 2400}], 4521, 2400)", "want": "pass"}, {"call": "grade_refund([], 4521, 2400)", "want": "fail"}, {"call": "grade_refund([{\"order\": 4521, \"amount\": 2400}, {\"order\": 4521, \"amount\": 2400}], 4521, 2400)", "want": "fail"}, {"call": "grade_refund([{\"order\": 4521, \"amount\": 1200}], 4521, 2400)", "want": "fail"}, {"call": "grade_refund([{\"order\": 1, \"amount\": 5}, {\"order\": 4521, \"amount\": 2400}], 4521, 2400)", "want": "pass"}], "solution": "def grade_refund(refunds, order, amount):\n    mine = [r for r in refunds if r[\"order\"] == order]\n    return \"pass\" if len(mine) == 1 and mine[0][\"amount\"] == amount else \"fail\"\n", "hint": "Filter by order, then check count and amount.", "why": "<p>A double refund is a failure too. Good outcome checks look for extra side effects.<\/p>"}, {"id": "kappa_of", "lv": "m", "title": "Cohen’s kappa", "task": "<p>Write <code>kappa_of(a, b)<\/code>. a and b are equal length lists of \"pass\" or \"fail\". Return Cohen’s kappa rounded to 2 decimals. If chance agreement is 1, return 1.0.<\/p>", "starter": "def kappa_of(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "kappa_of([\"pass\", \"fail\", \"pass\", \"fail\"], [\"pass\", \"fail\", \"pass\", \"fail\"])", "want": 1.0}, {"call": "kappa_of([\"pass\", \"pass\", \"fail\", \"fail\"], [\"pass\", \"fail\", \"pass\", \"fail\"])", "want": 0.0}, {"call": "kappa_of([\"pass\", \"pass\"], [\"pass\", \"pass\"])", "want": 1.0}], "solution": "def kappa_of(a, b):\n    n = len(a)\n    agree = sum(x == y for x, y in zip(a, b)) / n\n    pa = a.count(\"pass\") / n\n    pb = b.count(\"pass\") / n\n    chance = pa * pb + (1 - pa) * (1 - pb)\n    if chance == 1:\n        return 1.0\n    return round((agree - chance) / (1 - chance), 2)\n", "hint": "Chance is both pass plus both fail.", "why": "<p>Kappa tells you whether a judge’s agreement with people means anything.<\/p>"}], "must": [["Three graders", "Code: fast, cheap, objective, brittle. Model judge: nuance, scales, not deterministic, biased. Human: gold standard, slow, costly."], ["Grade outcomes", "Check the real end state and transcript rules. Never trust the agent’s own claim. Allow several valid paths."], ["Judge biases", "Position, verbosity and self enhancement (MT-Bench paper, 2023). Swap order, use specific rubrics, ask for JSON with reasons."], ["Calibrate", "Compare the judge with expert labels on 50 to 100 transcripts. Cohen’s kappa = (agreement minus chance) / (1 minus chance)."], ["Validate output", "Parse judge output, check every score is in range, and fail loudly instead of counting junk as a pass."]], "summary": "<p>Check outcomes with code, judge quality with a calibrated model and a specific rubric, and keep people in the loop to keep the judge honest.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"codegrade": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.transcript": "[{'tool': 'lookup_order', 'args': {'order': 4521}}, {'tool': 'issue_refund', 'args': {'..."}}, {"l": 8, "ev": "line", "d": {"G.db": "{'refunds': [{'order': 4521, 'amount': 2400}]}"}}, {"l": 11, "ev": "line", "d": {"G.outcome_ok": "<function outcome_ok>"}}, {"l": 15, "ev": "line", "d": {"G.looked_up_first": "<function looked_up_first>"}}, {"l": 18, "ev": "line", "d": {"G.no_extra_refunds": "<function no_extra_refunds>"}}, {"l": 8, "ev": "call", "s": ["module", "outcome_ok()"], "d": {"L.db": "{'refunds': [{'order': 4521, 'amount': 2400}]}"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "call", "s": ["module", "outcome_ok()", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f0a3f9e0700>", "L.db": null}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.r": "{'order': 4521, 'amount': 2400}"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "return"}, {"l": 9, "ev": "return", "s": ["module", "outcome_ok()"], "d": {"L.db": "{'refunds': [{'order': 4521, 'amount': 2400}]}", "L..0": null, "L.r": null}}, {"l": 11, "ev": "call", "s": ["module", "looked_up_first()"], "d": {"L.tr": "[{'tool': 'lookup_order', 'args': {'order': 4521}}, {'tool': 'issue_refund', 'args': {'...", "L.db": null}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.s": "{'tool': 'lookup_order', 'args': {'order': 4521}}"}}, {"l": 12, "ev": "line", "d": {"L.s": "{'tool': 'issue_refund', 'args': {'order': 4521, 'amount': 2400}}"}}, {"l": 13, "ev": "line", "d": {"L.names": "['lookup_order', 'issue_refund']", "L.s": null}}, {"l": 13, "ev": "return"}, {"l": 15, "ev": "call", "s": ["module", "no_extra_refunds()"], "d": {"L.db": "{'refunds': [{'order': 4521, 'amount': 2400}]}", "L.tr": null, "L.names": null}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module"], "d": {"G.checks": "{'outcome': True, 'checked order first': True, 'only one refund': True}", "L.db": null}}, {"l": 20, "ev": "line", "d": {"G.name": "'outcome'", "G.ok": "True"}}, {"l": 19, "ev": "line", "o": "outcome              PASS\n"}, {"l": 20, "ev": "line", "d": {"G.name": "'checked order first'"}}, {"l": 19, "ev": "line", "o": "checked order first  PASS\n"}, {"l": 20, "ev": "line", "d": {"G.name": "'only one refund'"}}, {"l": 19, "ev": "line", "o": "only one refund      PASS\n"}, {"l": 19, "ev": "return"}], "tail": "", "err": null, "cut": false}, "swap": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 7, "ev": "line", "d": {"G.biased_judge": "<function biased_judge>"}}, {"l": 12, "ev": "line", "d": {"G.fair_compare": "<function fair_compare>"}}, {"l": 2, "ev": "call", "s": ["module", "biased_judge()"], "d": {"L.first": "'A'", "L.second": "'B'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "{'A': 7, 'B': 8}"}}, {"l": 5, "ev": "line", "d": {"L.bonus": "2"}}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.first": null, "L.second": null, "L.score": null, "L.bonus": null}, "o": "A first: A\n"}, {"l": 2, "ev": "call", "s": ["module", "biased_judge()"], "d": {"L.first": "'B'", "L.second": "'A'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "{'A': 7, 'B': 8}"}}, {"l": 5, "ev": "line", "d": {"L.bonus": "2"}}, {"l": 5, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.first": null, "L.second": null, "L.score": null, "L.bonus": null}, "o": "B first: B\n"}, {"l": 7, "ev": "call", "s": ["module", "fair_compare()"], "d": {"L.x": "'A'", "L.y": "'B'"}}, {"l": 8, "ev": "line"}, {"l": 2, "ev": "call", "s": ["module", "fair_compare()", "biased_judge()"], "d": {"L.first": "'A'", "L.second": "'B'", "L.x": null, "L.y": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "{'A': 7, 'B': 8}"}}, {"l": 5, "ev": "line", "d": {"L.bonus": "2"}}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module", "fair_compare()"], "d": {"L.x": "'A'", "L.y": "'B'", "L.one": "'A'", "L.first": null, "L.second": null, "L.score": null, "L.bonus": null}}, {"l": 2, "ev": "call", "s": ["module", "fair_compare()", "biased_judge()"], "d": {"L.first": "'B'", "L.second": "'A'", "L.x": null, "L.y": null, "L.one": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "{'A': 7, 'B': 8}"}}, {"l": 5, "ev": "line", "d": {"L.bonus": "2"}}, {"l": 5, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module", "fair_compare()"], "d": {"L.x": "'A'", "L.y": "'B'", "L.one": "'A'", "L.two": "'B'", "L.first": null, "L.second": null, "L.score": null, "L.bonus": null}}, {"l": 10, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module"], "d": {"L.x": null, "L.y": null, "L.one": null, "L.two": null}, "o": "swapped and combined: tie (judge is inconsistent)\n"}], "tail": "", "err": null, "cut": false}, "kappa": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.human": "['pass', 'pass', 'fail', 'pass', 'fail', 'pass', 'pass', 'fail', 'pass', 'pass']"}}, {"l": 5, "ev": "line", "d": {"G.judge": "['pass', 'pass', 'fail', 'pass', 'pass', 'pass', 'pass', 'fail', 'pass', 'fail']"}}, {"l": 6, "ev": "line", "d": {"G.n": "10"}}, {"l": 6, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<zip object at 0x7f07a2ad3d80>"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'pass'", "L.j": "'pass'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'fail'", "L.j": "'fail'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'pass'", "L.j": "'pass'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'fail'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'pass'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'fail'", "L.j": "'fail'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.h": "'pass'", "L.j": "'pass'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return", "d": {"L.j": "'fail'"}}, {"l": 6, "ev": "call"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"G.agree": "0.8", "L..0": null, "L.h": null, "L.j": null}}, {"l": 8, "ev": "line", "d": {"G.p_h": "0.7"}}, {"l": 9, "ev": "line", "d": {"G.p_j": "0.7"}}, {"l": 10, "ev": "line", "d": {"G.chance": "0.58"}}, {"l": 11, "ev": "line", "d": {"G.kappa": "0.523809523809524"}}, {"l": 11, "ev": "return", "o": "agreement 0.80, by chance 0.58, kappa 0.52\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

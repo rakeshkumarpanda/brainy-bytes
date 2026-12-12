@@ -97,8 +97,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI agents and agentic workflows, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'agents', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security, security operations, defensive ethical hacking, and zero trust with cloud identity, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking', 'zero-trust'] },
@@ -687,6 +687,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'agents',
+      title: 'AI Agents and Agentic Workflows',
+      emoji: '🤖',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Build AI agents that plan, use tools and work together in six sections: the agent loop and when to use it, tool use and code sandboxes, the Model Context Protocol, agent design with context, memory and human approval, multi agent systems with the A2A protocol, and evaluating, tracing and running agents in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you see around you, and then goes all the way to the level of a professional agent engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Every Python program runs in your browser and can be stepped through line by line, and every TypeScript program was run with Node when the page was built and opens in the Code Playground with one press. The models inside the programs are small scripted stand ins, so nothing needs an API key. Code that calls a real model or a real SDK is shown with notes for every line and setup steps so you can run it on your own computer. Protocol facts are checked against the official MCP and A2A specifications up to December 2026. The Generative AI subject has a short agents section, and chapters here link to it instead of repeating it.',
+      tags: ['Agent loop', 'ReAct', 'Tool calling', 'Structured output', 'Code sandboxes', 'Computer use', 'MCP', 'Agent Skills', 'Context engineering', 'Memory', 'Human in the loop', 'Durable execution', 'Multi agent', 'A2A', 'LangGraph', 'Agent evals', 'pass^k', 'OpenTelemetry'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What an AI agent is, the agent loop and its harness, choosing between a workflow and an agent, how agents grew, and setting up your agent lab.',
+          intro: 'Start here. You see what turns a chatbot into an agent, step through the loop that every agent runs, learn when a simple workflow is the better choice, and set up Python, TypeScript and a local model on your own computer.' },
+        { id: 'tools', title: 'Tool use', blurb: 'Designing tools models use well, the tool loop with parallel calls, errors and retries, structured output, code execution in sandboxes, and computer and browser use.',
+          intro: 'Tools are the hands of an agent. You design tools with clear names and schemas, run the tool loop safely, get answers in a fixed shape, let agents write and run code in a sandbox, and see how agents use a screen and a browser.' },
+        { id: 'mcp', title: 'Model Context Protocol', blurb: 'MCP architecture, building MCP servers in Python and TypeScript, clients and transports, MCP authorization with OAuth, the stateless 2026-07-28 revision, and Agent Skills with AGENTS.md.',
+          intro: 'One standard plug for every tool. You learn how hosts, clients and servers talk, build your own servers, secure them with OAuth, follow the big 2026 changes to the protocol, and package know how as Agent Skills.' },
+        { id: 'design', title: 'Agent design', blurb: 'Context engineering, short and long term memory, planning and reasoning, workflow patterns in depth, human in the loop approval, and durable execution with checkpoints.',
+          intro: 'Make agents that work on long, real tasks. You manage what goes into the context window, give agents memory, make them plan and check their work, keep people in charge of risky steps, and let agents survive crashes and pauses.' },
+        { id: 'multi', title: 'Multi agent systems', blurb: 'When several agents beat one, orchestrators and supervisors, handoffs, the Agent2Agent (A2A) protocol, and the main agent frameworks compared.',
+          intro: 'Teams of agents. You learn when splitting work across agents helps and when it only adds cost, build orchestrator and handoff designs, let agents from different companies talk with A2A, and pick a framework.' },
+        { id: 'eval', title: 'Evaluation and production', blurb: 'Agent evals with tasks, trials and graders, LLM judges, public benchmarks, tracing with OpenTelemetry, agent security, cost and latency, careers and revision.',
+          intro: 'Prove it works and keep it working. You build eval suites, measure pass@k and pass^k, read benchmarks with care, trace every step, defend agents against injection and misuse, control cost, and revise everything for interviews.' }
+      ],
+      modules: agFoundModules().concat(agToolsModules(), agMcpModules(), agDesignModules(), agMultiModules(), agEvalModules(), sheetModule('agents'), iqModule('agents'))
     },
     {
       id: 'ai-security',
@@ -1723,6 +1748,7 @@ function sheetModule(sid) {
     'ml-maths': ['content/ml-maths/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from the Maths for ML chapters on one page, from algebra, logs and functions to vectors, matrices, eigenvalues, SVD and PCA, derivatives, gradients, optimisation, probability, distributions, statistics, loss functions and Bayes. Search it, filter it, print it or download the PDF.', ['dot product', 'cosine similarity', 'matrix multiplication', 'eigenvalues', 'SVD', 'PCA', 'chain rule', 'gradient descent', 'Bayes rule', 'normal distribution', 'cross entropy', 'softmax'], 'eight'],
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
+    'agents': ['content/agents/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Agents and Agentic Workflows sections on one page: the agent loop and harness, workflow or agent, tool design and the tool loop, structured output, sandboxes and computer use, MCP servers, clients, OAuth and the 2026-07-28 revision, Agent Skills, context engineering and memory, planning, workflow patterns, human in the loop, durable execution, multi agent teams, handoffs, A2A, frameworks, evals with pass@k and pass^k, LLM judges, benchmarks, OpenTelemetry tracing, the Rule of Two, cost and caching. Search it, filter it, print it or download the PDF.', ['agent loop', 'ReAct', 'tool calling', 'JSON schema', 'sandbox', 'computer use', 'MCP', 'OAuth', 'Agent Skills', 'context engineering', 'memory', 'workflow patterns', 'human in the loop', 'durable execution', 'multi agent', 'handoff', 'A2A', 'LangGraph', 'pass@k', 'pass^k', 'LLM as judge', 'SWE-bench', 'OpenTelemetry', 'Rule of Two', 'prompt caching'], 'fourteen'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
@@ -1803,6 +1829,7 @@ function iqModule(sid) {
     'cuda': ['content/cuda/interview-questions.html', 'GPU and CUDA interview questions for ML engineers, HPC developers and systems roles: the execution model, thread indexing, warps and divergence, occupancy, the memory hierarchy, coalescing, bank conflicts, the roofline, tiling, reductions, atomics, streams, tensor cores, profiling and debugging scenarios.', ['CUDA thread hierarchy', 'warp', 'SIMT', 'occupancy', 'coalescing', 'shared memory', 'bank conflict', '__syncthreads', 'atomicAdd', 'roofline', 'streams', 'pinned memory', 'tensor cores', 'Nsight']],
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
+    'agents': ['content/agents/interview-questions.html', 'AI agent engineering interview questions for AI engineer, agent engineer, evaluation and forward deployed roles: the agent loop, workflows against agents, tool design, structured output, sandboxes, MCP architecture, servers and authorization, context engineering, memory, planning, human in the loop, durable execution, multi agent design, handoffs, A2A, frameworks, evals, graders, benchmarks, tracing, agent security, cost and system design scenarios.', ['agent loop', 'ReAct', 'tool calling', 'MCP', 'MCP authorization', 'Agent Skills', 'context engineering', 'memory', 'planning', 'human in the loop', 'durable execution', 'multi agent', 'orchestrator', 'handoff', 'A2A', 'frameworks', 'evals', 'pass^k', 'LLM as judge', 'benchmarks', 'OpenTelemetry', 'prompt injection', 'Rule of Two', 'prompt caching']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
@@ -16732,6 +16759,686 @@ function rsProModules() {
 /* ===== end of rs-pro-build ===== */
 
 /* ===== ea-found-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+/* ===== ag-found-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agFoundModules() {
+  return [
+    { id: "ag-f1", title: "What agents are", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What an agent is, the loop every agent runs, and when to use one.", topics: [
+      { id: "ag-intro", title: "What an AI agent is: from chatbot to coworker", emoji: "1.1", page: "content/agents/ag-intro.html",
+        summary: "What an agent is, its six parts, autonomy levels and the agents around you, in Python and TypeScript.",
+        keywords: ["AI agent", "agent parts", "autonomy levels", "harness", "agentic AI"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What an AI agent is", emoji: "", group: "Lesson", keywords: ["AI agent", "agentic AI", "goal", "loop", "tools", "Russell and Norvig", "chatbot vs agent"] },
+        { id: "parts", title: "The six parts of every agent", emoji: "", group: "Lesson", keywords: ["agent parts", "model", "tools", "environment", "harness", "memory", "goal"] },
+        { id: "autonomy", title: "Levels of autonomy", emoji: "", group: "Lesson", keywords: ["autonomy levels", "SAE J3016", "human in the loop", "workflow", "autonomous agent"] },
+        { id: "around", title: "Agents around you today", emoji: "", group: "Lesson", keywords: ["coding agent", "research agent", "support agent", "computer use", "Agentic AI Foundation", "goose", "AGENTS.md"] },
+        { id: "ts", title: "The same agent in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript agent", "union types", "Node", "Code Playground"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "learning path"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-loop", title: "The agent loop and its harness", emoji: "1.2", page: "content/agents/ag-loop.html",
+        summary: "The loop, the harness, content blocks, every stop reason, errors, retries and limits.",
+        keywords: ["agent loop", "harness", "stop_reason", "tool_result", "limits"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "loop", title: "The loop every agent runs", emoji: "", group: "Lesson", keywords: ["agent loop", "ReAct", "think act observe", "turn", "tool request"] },
+        { id: "harness", title: "The harness: the code around the model", emoji: "", group: "Lesson", keywords: ["harness", "scaffold", "message list", "limits", "approval", "logging"] },
+        { id: "blocks", title: "Messages and content blocks", emoji: "", group: "Lesson", keywords: ["content blocks", "tool_use", "tool_result", "tool_use_id", "is_error", "Messages API"] },
+        { id: "stop", title: "Stop reasons: what the harness does next", emoji: "", group: "Lesson", keywords: ["stop_reason", "end_turn", "tool_use", "max_tokens", "pause_turn", "refusal", "model_context_window_exceeded"] },
+        { id: "limits", title: "Errors, retries and limits", emoji: "", group: "Lesson", keywords: ["tool errors", "is_error", "retry", "exponential backoff", "step limit", "budget", "token growth"] },
+        { id: "ts", title: "The harness in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript harness", "discriminated union", "types"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-when", title: "Workflow or agent: choosing the simplest design", emoji: "1.3", page: "content/agents/ag-when.html",
+        summary: "Choosing between one call, a workflow and an agent, compounding errors, cost and hybrids.",
+        keywords: ["workflow vs agent", "reliability", "compounding errors", "design choice"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "simple", title: "Start with the simplest thing that works", emoji: "", group: "Lesson", keywords: ["simplest solution", "workflow", "agent", "Building effective agents", "trade offs"] },
+        { id: "decide", title: "Four questions to choose a design", emoji: "", group: "Lesson", keywords: ["decision", "workflow vs agent", "routing", "approval", "autonomous"] },
+        { id: "reliable", title: "Reliability: why steps multiply risk", emoji: "", group: "Lesson", keywords: ["reliability", "compounding errors", "p to the n", "checks", "gates"] },
+        { id: "cost", title: "Cost, speed and control", emoji: "", group: "Lesson", keywords: ["cost", "latency", "control", "audit", "hybrid"] },
+        { id: "ts", title: "The decision in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "union type", "design review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-f2", title: "History and your lab", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "How agents grew from 1966 to today, and setting up your own agent lab.", topics: [
+      { id: "ag-history", title: "How agents grew: from Shakey to open standards", emoji: "2.1", page: "content/agents/ag-history.html",
+        summary: "Classic planners, learning agents, language model agents and the open standards that connect them.",
+        keywords: ["history of agents", "STRIPS", "ReAct", "MCP", "A2A"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "classic", title: "Classic agents: goals, plans and actions", emoji: "", group: "Lesson", keywords: ["Shakey", "STRIPS", "preconditions", "effects", "BDI agents", "classic planning"] },
+        { id: "rl", title: "Learning agents: rewards and games", emoji: "", group: "Lesson", keywords: ["reinforcement learning", "DQN", "AlphaGo", "reward", "policy"] },
+        { id: "llm", title: "Language model agents: 2022 to 2024", emoji: "", group: "Lesson", keywords: ["ReAct", "Toolformer", "AutoGPT", "function calling", "tool use", "computer use", "SWE-bench"] },
+        { id: "standards", title: "Open standards: 2024 to 2026", emoji: "", group: "Lesson", keywords: ["MCP", "A2A", "Agent Skills", "Agentic AI Foundation", "open standards", "AGENTS.md", "goose"] },
+        { id: "ts", title: "A timeline in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "Map", "timeline"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-lab", title: "Set up your agent lab: Python, TypeScript, keys and local models", emoji: "2.2", page: "content/agents/ag-lab.html",
+        summary: "Install the tools, keep keys safe, make a first real call and run a local model.",
+        keywords: ["agent lab", "uv", "TypeScript", "API key", "Ollama"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "plan", title: "What your agent lab needs", emoji: "", group: "Lesson", keywords: ["agent lab", "uv", "Node.js", "TypeScript", "Ollama", "MCP Inspector", "SDK"] },
+        { id: "python", title: "Set up Python with uv", emoji: "", group: "Lesson", keywords: ["uv", "install Python", "virtual environment", "uv add", "uv run"] },
+        { id: "node", title: "Set up Node.js and TypeScript", emoji: "", group: "Lesson", keywords: ["Node.js", "TypeScript", "tsx", "npm", "interface"] },
+        { id: "keys", title: "API keys and safety", emoji: "", group: "Lesson", keywords: ["API key", "environment variable", ".env", ".gitignore", "secret manager", "spending limit"] },
+        { id: "first", title: "Your first real model call", emoji: "", group: "Lesson", keywords: ["first API call", "model id", "max_tokens", "Ollama", "local model", "OpenAI compatible"] },
+        { id: "inspector", title: "The MCP Inspector and your folders", emoji: "", group: "Lesson", keywords: ["MCP Inspector", "npx", "project layout", "Git"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-found-build ===== */
+
+/* ===== ag-tools-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agToolsModules() {
+  return [
+    { id: "ag-t1", title: "Tools and the tool loop", emoji: "1", step: 1, part: "tools", level: "Tool use", blurb: "Designing tools models use well, and running the tool loop safely.", topics: [
+      { id: "ag-tools", title: "Designing tools that models use well", emoji: "1.1", page: "content/agents/ag-tools.html",
+        summary: "Tool labels, how models pick tools, fewer task tools, shaped results and mistake proof inputs.",
+        keywords: ["tool design", "input_schema", "tool description", "poka-yoke"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A tool is a function with a label", emoji: "", group: "Lesson", keywords: ["tool", "tool definition", "name", "description", "input_schema", "JSON Schema", "input_examples"] },
+        { id: "pick", title: "How a model picks a tool", emoji: "", group: "Lesson", keywords: ["tool selection", "ambiguity", "when to use", "namespacing", "strict"] },
+        { id: "fewer", title: "Fewer, better tools", emoji: "", group: "Lesson", keywords: ["consolidate tools", "task oriented tools", "tool search", "defer_loading", "tool count"] },
+        { id: "output", title: "Tool results the model can use", emoji: "", group: "Lesson", keywords: ["tool output", "token efficiency", "pagination", "stable ids", "helpful errors"] },
+        { id: "poka", title: "Mistake proof tools", emoji: "", group: "Lesson", keywords: ["poka-yoke", "mistake proofing", "enum", "validation", "untrusted input", "agent computer interface"] },
+        { id: "ts", title: "A tool registry in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "tool registry", "validation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-toolloop", title: "The tool loop in depth: parallel calls, retries and side effects", emoji: "1.2", page: "content/agents/ag-toolloop.html",
+        summary: "Parallel calls, tool_choice, retries with backoff and jitter, idempotency and caching.",
+        keywords: ["parallel tool use", "tool_choice", "retry", "idempotency"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "parallel", title: "Parallel tool calls", emoji: "", group: "Lesson", keywords: ["parallel tool use", "independent calls", "latency", "tool_use id", "one user message"] },
+        { id: "choice", title: "Controlling tool use: tool_choice", emoji: "", group: "Lesson", keywords: ["tool_choice", "auto", "any", "none", "forced tool use", "disable_parallel_tool_use", "strict tools"] },
+        { id: "errors", title: "Timeouts, retries and backoff", emoji: "", group: "Lesson", keywords: ["timeout", "retry", "exponential backoff", "jitter", "429", "Retry-After", "5xx", "4xx"] },
+        { id: "idem", title: "Side effects and idempotency", emoji: "", group: "Lesson", keywords: ["idempotency", "idempotency key", "side effects", "double booking", "safe retries"] },
+        { id: "cache", title: "Caching and the cost of tools", emoji: "", group: "Lesson", keywords: ["caching", "time to live", "read only tools", "prompt caching", "cost"] },
+        { id: "ts", title: "A retry wrapper in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "retry wrapper", "backoff"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-t2", title: "Structured output, code and screens", emoji: "2", step: 2, part: "tools", level: "Tool use", blurb: "Getting data in an exact shape, running code in a sandbox, and using screens and browsers.", topics: [
+      { id: "ag-structured", title: "Structured output: exact shapes you can trust", emoji: "2.1", page: "content/agents/ag-structured.html",
+        summary: "Structured outputs, strict tools, validation, the repair loop, Pydantic and Zod.",
+        keywords: ["structured output", "JSON Schema", "Pydantic", "Zod", "validation"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why agents need structured output", emoji: "", group: "Lesson", keywords: ["structured output", "JSON", "schema", "forms", "machine readable"] },
+        { id: "ways", title: "Three ways to get a shape", emoji: "", group: "Lesson", keywords: ["output_config", "json_schema", "strict tool use", "prompt for JSON", "tool as form", "limitations"] },
+        { id: "validate", title: "Validate before you act", emoji: "", group: "Lesson", keywords: ["validation", "parse", "required fields", "types", "enum", "additionalProperties"] },
+        { id: "repair", title: "The repair loop", emoji: "", group: "Lesson", keywords: ["repair loop", "retry with feedback", "error messages", "business rules"] },
+        { id: "libs", title: "Pydantic and Zod", emoji: "", group: "Lesson", keywords: ["Pydantic", "Zod", "messages.parse", "parsed_output", "zodOutputFormat", "output_format"] },
+        { id: "ts", title: "A type guard in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "type guard", "unknown", "runtime validation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-sandbox", title: "Letting agents run code safely: sandboxes", emoji: "2.2", page: "content/agents/ag-sandbox.html",
+        summary: "Why agents run code, sandbox layers, allowlists and budgets, and real isolation options.",
+        keywords: ["code execution", "sandbox", "isolation", "allowlist"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why agents run code", emoji: "", group: "Lesson", keywords: ["code execution", "untrusted code", "sandbox", "data analysis agent", "coding agent"] },
+        { id: "layers", title: "Five layers of a sandbox", emoji: "", group: "Lesson", keywords: ["sandbox layers", "defence in depth", "timeouts", "file system jail", "network allowlist", "container", "microVM"] },
+        { id: "check", title: "Layers you can build yourself", emoji: "", group: "Lesson", keywords: ["AST check", "step budget", "allowlist", "eval", "metadata endpoint", "improper output handling"] },
+        { id: "options", title: "Sandbox options in practice", emoji: "", group: "Lesson", keywords: ["Pyodide", "WebAssembly", "Docker", "gVisor", "Firecracker", "code execution tool", "Claude Code sandbox", "bubblewrap", "Seatbelt"] },
+        { id: "ts", title: "A safe calculator in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "parser", "safe calculator", "no eval"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-computer", title: "Computer use and browser agents", emoji: "2.3", page: "content/agents/ag-computer.html",
+        summary: "Screen and browser agents, accessibility trees, the loop, injection defences and benchmarks.",
+        keywords: ["computer use", "browser agent", "accessibility tree", "prompt injection"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Agents that use a screen", emoji: "", group: "Lesson", keywords: ["computer use", "browser agent", "screenshot", "click", "type", "Operator", "no API"] },
+        { id: "see", title: "Pixels or the accessibility tree", emoji: "", group: "Lesson", keywords: ["accessibility tree", "screenshot", "coordinates", "Playwright MCP", "roles and names"] },
+        { id: "loop", title: "The computer use loop in code", emoji: "", group: "Lesson", keywords: ["computer use loop", "virtual machine", "screenshot result", "tool version"] },
+        { id: "risk", title: "Prompt injection on the web", emoji: "", group: "Lesson", keywords: ["prompt injection", "indirect prompt injection", "web content", "approval gate", "untrusted data"] },
+        { id: "bench", title: "How good are computer use agents?", emoji: "", group: "Lesson", keywords: ["WebArena", "OSWorld", "benchmarks", "computer use evaluation"] },
+        { id: "ts", title: "Finding elements in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "getByRole", "strict mode", "Playwright"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-tools-build ===== */
+
+/* ===== ag-mcp-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agMcpModules() {
+  return [
+    { id: "ag-m1", title: "MCP basics", emoji: "1", step: 1, part: "mcp", level: "Model Context Protocol", blurb: "What MCP is, how to build a server, and how clients reach servers over stdio and HTTP.", topics: [
+      { id: "ag-mcp", title: "MCP: one standard plug for tools", emoji: "1.1", page: "content/agents/ag-mcp.html",
+        summary: "What MCP is, its roles and primitives, and the JSON-RPC messages it uses.",
+        keywords: ["MCP", "host client server", "tools resources prompts", "JSON-RPC"],
+        minutes: 40, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "One plug for every tool", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "M times N", "open standard", "USB-C", "Agentic AI Foundation"] },
+        { id: "roles", title: "Hosts, clients and servers", emoji: "", group: "Lesson", keywords: ["host", "client", "server", "one client per server", "isolation"] },
+        { id: "prims", title: "Tools, resources and prompts", emoji: "", group: "Lesson", keywords: ["primitives", "tools", "resources", "prompts", "model controlled", "sampling", "roots", "elicitation"] },
+        { id: "wire", title: "The messages on the wire", emoji: "", group: "Lesson", keywords: ["JSON-RPC 2.0", "request", "response", "id", "error codes", "-32601", "-32602", "tools/call"] },
+        { id: "ts", title: "The same exchange in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript", "JSON-RPC types", "Record"] },
+        { id: "use", title: "Connecting a server to a host", emoji: "", group: "Lesson", keywords: ["configuration", "mcp.json", "claude mcp add", "versions", "revisions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-mcpserver", title: "Building MCP servers in Python and TypeScript", emoji: "1.2", page: "content/agents/ag-mcpserver.html",
+        summary: "Build, test and design MCP servers with the Python and TypeScript SDKs.",
+        keywords: ["MCP server", "MCPServer", "registerTool", "MCP Inspector"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A server is a small program", emoji: "", group: "Lesson", keywords: ["MCP server", "SDK", "decorator", "type hints", "JSON Schema"] },
+        { id: "inside", title: "What the SDK does for you", emoji: "", group: "Lesson", keywords: ["inspect", "signature", "required", "validation", "isError"] },
+        { id: "python", title: "A real server in Python", emoji: "", group: "Lesson", keywords: ["Python SDK", "MCPServer", "FastMCP", "ToolError", "Pydantic", "structured content", "resource", "prompt"] },
+        { id: "ts", title: "A real server in TypeScript", emoji: "", group: "Lesson", keywords: ["TypeScript SDK", "McpServer", "registerTool", "zod", "annotations", "readOnlyHint", "destructiveHint"] },
+        { id: "test", title: "Testing a server before anyone uses it", emoji: "", group: "Lesson", keywords: ["MCP Inspector", "mcp dev", "testing", "in memory client", "pytest"] },
+        { id: "design", title: "Designing good servers", emoji: "", group: "Lesson", keywords: ["tool design", "descriptions", "pagination", "annotations are hints", "permissions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-mcpclient", title: "MCP clients and transports", emoji: "1.3", page: "content/agents/ag-mcpclient.html",
+        summary: "stdio and Streamable HTTP, real clients, and MCP tools in an agent loop.",
+        keywords: ["stdio", "Streamable HTTP", "MCP client", "idempotency"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Two ways to reach a server", emoji: "", group: "Lesson", keywords: ["transport", "stdio", "Streamable HTTP", "child process", "remote server"] },
+        { id: "stdio", title: "stdio in detail", emoji: "", group: "Lesson", keywords: ["stdio", "newline delimited JSON", "stdout", "stderr", "framing", "buffer"] },
+        { id: "http", title: "Streamable HTTP in detail", emoji: "", group: "Lesson", keywords: ["Streamable HTTP", "POST", "Mcp-Method", "Mcp-Name", "event stream", "idempotency key", "HTTP+SSE deprecated"] },
+        { id: "clients", title: "Real clients in Python and TypeScript", emoji: "", group: "Lesson", keywords: ["MCP client", "Client", "StdioServerParameters", "StdioClientTransport", "list_tools", "call_tool"] },
+        { id: "bridge", title: "Plugging MCP tools into an agent loop", emoji: "", group: "Lesson", keywords: ["agent loop", "host", "tool definitions", "forward", "untrusted results"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-m2", title: "Security, the new spec and skills", emoji: "2", step: 2, part: "mcp", level: "Model Context Protocol", blurb: "Signing in to remote servers safely, the stateless 2026-07-28 revision, and Agent Skills.", topics: [
+      { id: "ag-mcpauth", title: "MCP authorization and security", emoji: "2.1", page: "content/agents/ag-mcpauth.html",
+        summary: "OAuth 2.1 for remote MCP servers, the checks that make it safe, and other MCP risks.",
+        keywords: ["MCP authorization", "OAuth 2.1", "PKCE", "token audience"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why remote servers need sign in", emoji: "", group: "Lesson", keywords: ["authorization", "OAuth 2.1", "resource server", "authorization server", "access token", "remote MCP"] },
+        { id: "discover", title: "Discovery and registration", emoji: "", group: "Lesson", keywords: ["Protected Resource Metadata", "RFC 9728", "RFC 8414", "Client ID Metadata Document", "CIMD", "Dynamic Client Registration", "DCR deprecated"] },
+        { id: "pkce", title: "PKCE, iss and the audience", emoji: "", group: "Lesson", keywords: ["PKCE", "S256", "code verifier", "RFC 9207", "iss", "mix-up attack", "RFC 8707", "resource indicator", "audience"] },
+        { id: "server", title: "What the server checks", emoji: "", group: "Lesson", keywords: ["token validation", "insufficient_scope", "step up", "token passthrough", "confused deputy", "least privilege"] },
+        { id: "threats", title: "Other MCP security risks", emoji: "", group: "Lesson", keywords: ["tool poisoning", "rug pull", "prompt injection", "DNS rebinding", "Origin header", "supply chain"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-mcpnew", title: "Stateless MCP: the 2026-07-28 revision", emoji: "2.2", page: "content/agents/ag-mcpnew.html",
+        summary: "The stateless MCP revision, its new request flow, and how to migrate.",
+        keywords: ["2026-07-28", "stateless MCP", "input_required", "migration"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why MCP went stateless", emoji: "", group: "Lesson", keywords: ["2026-07-28", "stateless", "sessions removed", "Mcp-Session-Id", "initialize", "load balancer", "replicas"] },
+        { id: "meta", title: "What each request carries", emoji: "", group: "Lesson", keywords: ["_meta", "protocolVersion", "clientCapabilities", "server/discover", "-32022", "-32021", "traceparent"] },
+        { id: "mrtr", title: "Asking the user without a session", emoji: "", group: "Lesson", keywords: ["Multi Round-Trip Request", "MRTR", "input_required", "inputRequests", "inputResponses", "requestState", "HMAC", "elicitation"] },
+        { id: "more", title: "The other changes", emoji: "", group: "Lesson", keywords: ["ttlMs", "cacheScope", "subscriptions/listen", "tasks extension", "deprecated", "twelve months"] },
+        { id: "migrate", title: "Moving an old server to the new revision", emoji: "", group: "Lesson", keywords: ["migration", "SDK v2", "explicit handles", "sticky sessions", "backward compatible"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-skills", title: "Agent Skills and AGENTS.md", emoji: "2.3", page: "content/agents/ag-skills.html",
+        summary: "Agent Skills, their format and loading, AGENTS.md, and safe use.",
+        keywords: ["Agent Skills", "SKILL.md", "progressive disclosure", "AGENTS.md"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Teaching an agent a skill", emoji: "", group: "Lesson", keywords: ["Agent Skills", "SKILL.md", "know how", "procedures", "open standard", "progressive disclosure"] },
+        { id: "format", title: "The SKILL.md format", emoji: "", group: "Lesson", keywords: ["SKILL.md", "frontmatter", "name rules", "description", "1024 characters", "scripts", "references", "assets", "skills-ref"] },
+        { id: "load", title: "Progressive disclosure in action", emoji: "", group: "Lesson", keywords: ["progressive disclosure", "activation", "tokens", "context budget", "matching"] },
+        { id: "vs", title: "Skills, MCP, AGENTS.md and prompts", emoji: "", group: "Lesson", keywords: ["AGENTS.md", "CLAUDE.md", "MCP and skills", "system prompt", "README for agents"] },
+        { id: "safe", title: "Using skills safely", emoji: "", group: "Lesson", keywords: ["skill security", "trusted sources", "scripts", "sandbox", "supply chain"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-mcp-build ===== */
+
+/* ===== ag-design-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agDesignModules() {
+  return [
+    { id: "ag-d1", title: "Context, memory and planning", emoji: "1", step: 1, part: "design", level: "Agent design", blurb: "What the model sees, what it remembers, and how it plans ahead.", topics: [
+      { id: "ag-context", title: "Context engineering for agents", emoji: "1.1", page: "content/agents/ag-context.html",
+        summary: "Keeping an agent’s context small, focused and within budget over long tasks.",
+        keywords: ["context engineering", "context rot", "compaction", "tool result clearing"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "What the model sees is all it knows", emoji: "", group: "Lesson", keywords: ["context engineering", "context window", "attention budget", "context rot", "tokens"] },
+        { id: "prompt", title: "Prompts and tools at the right altitude", emoji: "", group: "Lesson", keywords: ["system prompt", "right altitude", "tool set", "examples"] },
+        { id: "jit", title: "Load just in time", emoji: "", group: "Lesson", keywords: ["just in time retrieval", "references", "head", "grep", "hybrid"] },
+        { id: "long", title: "Three ways to keep long tasks in budget", emoji: "", group: "Lesson", keywords: ["compaction", "tool result clearing", "structured note taking", "sub-agents", "long horizon"] },
+        { id: "api", title: "Context editing in the Claude API", emoji: "", group: "Lesson", keywords: ["context editing", "clear_tool_uses", "trigger", "keep", "clear_at_least", "prompt cache", "server side compaction"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-memory", title: "Agent memory", emoji: "1.2", page: "content/agents/ag-memory.html",
+        summary: "How agents remember across sessions, safely and usefully.",
+        keywords: ["agent memory", "memory tool", "episodic semantic procedural", "memory poisoning"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Short term and long term memory", emoji: "", group: "Lesson", keywords: ["memory", "short term memory", "long term memory", "session", "context window"] },
+        { id: "kinds", title: "Kinds of long term memory", emoji: "", group: "Lesson", keywords: ["working memory", "episodic memory", "semantic memory", "procedural memory", "CoALA", "recall", "recency"] },
+        { id: "tool", title: "The memory tool in the Claude API", emoji: "", group: "Lesson", keywords: ["memory tool", "memory_20250818", "/memories", "view", "create", "str_replace", "path traversal", "tool runner"] },
+        { id: "design", title: "Deciding what to remember", emoji: "", group: "Lesson", keywords: ["what to remember", "update not duplicate", "expiry", "privacy", "MemGPT", "Letta"] },
+        { id: "risk", title: "Memory poisoning", emoji: "", group: "Lesson", keywords: ["memory poisoning", "OWASP Agentic", "ASI06", "provenance", "user control"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-plan", title: "Planning and reasoning", emoji: "1.3", page: "content/agents/ag-plan.html",
+        summary: "Planning styles for agents and when each one pays off.",
+        keywords: ["planning", "ReAct", "Reflexion", "extended thinking"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Thinking before and while acting", emoji: "", group: "Lesson", keywords: ["planning", "reasoning", "replanning", "ReAct", "plan and execute"] },
+        { id: "react", title: "ReAct: reason, act, observe", emoji: "", group: "Lesson", keywords: ["ReAct", "thought", "action", "observation", "chain of thought", "grounding"] },
+        { id: "plan", title: "Plans you can see and change", emoji: "", group: "Lesson", keywords: ["plan and execute", "to-do list", "visible plan", "one in progress", "replan"] },
+        { id: "reflect", title: "Learning from mistakes", emoji: "", group: "Lesson", keywords: ["Reflexion", "self reflection", "Tree of Thoughts", "Game of 24", "search"] },
+        { id: "think", title: "Thinking models and the think tool", emoji: "", group: "Lesson", keywords: ["extended thinking", "thinking budget", "think tool", "interleaved thinking"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-d2", title: "Patterns, people and reliability", emoji: "2", step: 2, part: "design", level: "Agent design", blurb: "Proven workflow shapes, people in the loop, and agents that survive crashes.", topics: [
+      { id: "ag-patterns", title: "Workflow patterns", emoji: "2.1", page: "content/agents/ag-patterns.html",
+        summary: "Five proven workflow shapes and how to pick the simplest one that works.",
+        keywords: ["workflow patterns", "routing", "orchestrator", "evaluator optimiser"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Workflows before agents", emoji: "", group: "Lesson", keywords: ["workflow patterns", "Building effective agents", "workflow vs agent", "composable"] },
+        { id: "chain", title: "Prompt chaining and routing", emoji: "", group: "Lesson", keywords: ["prompt chaining", "gate", "routing", "classifier", "small model"] },
+        { id: "para", title: "Parallelisation and orchestrator workers", emoji: "", group: "Lesson", keywords: ["parallelisation", "sectioning", "voting", "orchestrator", "workers"] },
+        { id: "eval", title: "Evaluator and optimiser", emoji: "", group: "Lesson", keywords: ["evaluator", "optimiser", "generator", "feedback loop", "criteria"] },
+        { id: "when", title: "Choosing, and when to use an agent", emoji: "", group: "Lesson", keywords: ["choosing a pattern", "simplest solution", "frameworks", "when to use agents"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-hitl", title: "Humans in the loop", emoji: "2.2", page: "content/agents/ag-hitl.html",
+        summary: "When agents should stop and ask, and how to pause, resume and ask well.",
+        keywords: ["human in the loop", "approvals", "interrupt", "excessive agency"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "When the agent should ask", emoji: "", group: "Lesson", keywords: ["human in the loop", "approval", "oversight", "maker checker", "risk"] },
+        { id: "policy", title: "Choosing what needs approval", emoji: "", group: "Lesson", keywords: ["risk levels", "approval policy", "limits", "excessive agency", "OWASP LLM06"] },
+        { id: "pause", title: "Pausing and resuming safely", emoji: "", group: "Lesson", keywords: ["checkpoint", "pause and resume", "LangGraph", "interrupt", "Command resume", "checkpointer", "thread id"] },
+        { id: "ux", title: "Approvals people can actually judge", emoji: "", group: "Lesson", keywords: ["approval UX", "edit before approve", "safe default", "approval fatigue", "trust exploitation", "ASI09"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-durable", title: "Durable agents: surviving crashes", emoji: "2.3", page: "content/agents/ag-durable.html",
+        summary: "How to make long agent tasks survive crashes without repeating real actions.",
+        keywords: ["durable execution", "idempotency", "saga", "Temporal"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Agents that survive a crash", emoji: "", group: "Lesson", keywords: ["durable execution", "crash", "restart", "long running", "exactly once"] },
+        { id: "replay", title: "Recording and replaying steps", emoji: "", group: "Lesson", keywords: ["event history", "replay", "record", "deterministic", "side effects"] },
+        { id: "retry", title: "Retries, backoff and idempotency", emoji: "", group: "Lesson", keywords: ["retry", "exponential backoff", "jitter", "idempotency key", "rate limit"] },
+        { id: "saga", title: "When going forward is impossible: sagas", emoji: "", group: "Lesson", keywords: ["saga", "compensation", "undo", "reverse order", "permanent failure"] },
+        { id: "tools", title: "Durable execution engines", emoji: "", group: "Lesson", keywords: ["Temporal", "activity", "workflow", "RetryPolicy", "LangGraph checkpointer", "Step Functions", "Durable Functions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-design-build ===== */
+
+/* ===== ag-multi-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agMultiModules() {
+  return [
+    { id: "ag-x1", title: "Teams of agents", emoji: "1", step: 1, part: "multi", level: "Multi agent systems", blurb: "When many agents beat one, how a lead agent directs helpers, and how agents pass work to each other.", topics: [
+      { id: "ag-multi", title: "One agent or many", emoji: "1.1", page: "content/agents/ag-multi.html",
+        summary: "When a team of agents beats one agent, and when it only costs more.",
+        keywords: ["multi agent", "subagents", "context window", "token cost"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "One agent or a team of agents", emoji: "", group: "Lesson", keywords: ["multi agent", "subagent", "lead agent", "worker", "team of agents"] },
+        { id: "why", title: "Why a team can beat one agent", emoji: "", group: "Lesson", keywords: ["parallel", "context window", "tokens", "BrowseComp", "90.2 percent", "15 times"] },
+        { id: "whennot", title: "When a team makes things worse", emoji: "", group: "Lesson", keywords: ["shared context", "dependencies", "Cognition", "implicit decisions", "coding"] },
+        { id: "budget", title: "Context windows and the budget", emoji: "", group: "Lesson", keywords: ["context budget", "window", "summary", "overflow"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-orch", title: "Orchestrators and workers", emoji: "1.2", page: "content/agents/ag-orch.html",
+        summary: "A lead agent that plans, briefs workers, runs them in parallel and combines the results.",
+        keywords: ["orchestrator", "workers", "briefs", "supervisor"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "The orchestrator and worker pattern", emoji: "", group: "Lesson", keywords: ["orchestrator", "worker", "supervisor", "lead agent", "delegate"] },
+        { id: "brief", title: "Writing briefs workers can follow", emoji: "", group: "Lesson", keywords: ["brief", "objective", "output format", "boundary", "parallel", "Promise.all"] },
+        { id: "effort", title: "Scaling the effort to the question", emoji: "", group: "Lesson", keywords: ["effort", "scale", "tool calls", "parallel tool calls", "90 percent"] },
+        { id: "shapes", title: "Supervisor, hierarchy and network", emoji: "", group: "Lesson", keywords: ["supervisor", "hierarchical", "network", "topology", "rainbow deployment", "resume"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-handoff", title: "Handoffs and agents as tools", emoji: "1.3", page: "content/agents/ag-handoff.html",
+        summary: "Pass the conversation to a specialist, or ask one as a tool and reply yourself.",
+        keywords: ["handoffs", "agents as tools", "triage", "OpenAI Agents SDK"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Passing work between agents", emoji: "", group: "Lesson", keywords: ["handoff", "agent as tool", "triage", "specialist", "transfer"] },
+        { id: "how", title: "A handoff is just a tool call", emoji: "", group: "Lesson", keywords: ["transfer_to", "tool call", "active agent", "description"] },
+        { id: "history", title: "What history should move with a handoff", emoji: "", group: "Lesson", keywords: ["history filter", "input_filter", "remove_all_tools", "context"] },
+        { id: "sdk", title: "Handoffs with the OpenAI Agents SDK", emoji: "", group: "Lesson", keywords: ["OpenAI Agents SDK", "Agent", "handoffs", "handoff_description", "as_tool", "Runner"] },
+        { id: "loops", title: "Stopping handoff loops", emoji: "", group: "Lesson", keywords: ["loop", "ping pong", "max handoffs", "escalate"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-x2", title: "Agents across companies and frameworks", emoji: "2", step: 2, part: "multi", level: "Multi agent systems", blurb: "The A2A protocol for agents that belong to different companies, and how to choose a framework.", topics: [
+      { id: "ag-a2a", title: "Agent to agent with A2A", emoji: "2.1", page: "content/agents/ag-a2a.html",
+        summary: "How agents from different companies find each other and work on tasks together.",
+        keywords: ["A2A", "Agent Card", "tasks", "interoperability"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Agents that work across companies", emoji: "", group: "Lesson", keywords: ["A2A", "Agent2Agent", "interoperability", "Linux Foundation", "opaque agents"] },
+        { id: "vsmcp", title: "A2A and MCP fit together", emoji: "", group: "Lesson", keywords: ["MCP", "A2A", "tools", "agents", "complementary"] },
+        { id: "card", title: "The Agent Card: how agents find each other", emoji: "", group: "Lesson", keywords: ["Agent Card", "well-known", "agent-card.json", "skills", "protocol binding", "JSON-RPC", "gRPC", "signature"] },
+        { id: "task", title: "Messages, tasks and artifacts", emoji: "", group: "Lesson", keywords: ["SendMessage", "message", "parts", "task", "TaskState", "INPUT_REQUIRED", "artifact", "JSON-RPC"] },
+        { id: "long", title: "Long tasks, streaming and safety", emoji: "", group: "Lesson", keywords: ["streaming", "push notifications", "webhook", "GetTask", "CancelTask", "OAuth", "untrusted", "security"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-frameworks", title: "Choosing an agent framework", emoji: "2.2", page: "content/agents/ag-frameworks.html",
+        summary: "Which agent framework fits, what it hides, and how to stay free to switch.",
+        keywords: ["frameworks", "LangGraph", "Microsoft Agent Framework", "lock in"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "What an agent framework gives you", emoji: "", group: "Lesson", keywords: ["framework", "library", "plumbing", "layers", "Building effective agents"] },
+        { id: "map", title: "The main frameworks at the end of 2026", emoji: "", group: "Lesson", keywords: ["LangGraph", "OpenAI Agents SDK", "Microsoft Agent Framework", "Google ADK", "Claude Agent SDK", "CrewAI", "Pydantic AI", "Mastra", "Vercel AI SDK", "AutoGen"] },
+        { id: "graph", title: "A team as a graph with LangGraph", emoji: "", group: "Lesson", keywords: ["LangGraph", "StateGraph", "node", "edge", "conditional edges", "state", "supervisor"] },
+        { id: "hidden", title: "Know what the framework hides", emoji: "", group: "Lesson", keywords: ["hidden prompts", "tracing", "debugging", "abstraction"] },
+        { id: "lockin", title: "Avoiding lock in", emoji: "", group: "Lesson", keywords: ["lock in", "adapter", "interface", "portability", "MCP", "A2A"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ag-multi-build ===== */
+
+/* ===== ag-eval-build: AI Agents and Agentic Workflows chapters. Generated by tools/agent-build/build.py, edit the topic files instead. ===== */
+function agEvalModules() {
+  return [
+    { id: "ag-e1", title: "Measuring agents", emoji: "1", step: 1, part: "eval", level: "Evaluation and production", blurb: "Evals, graders and judges, and what benchmarks really tell you.", topics: [
+      { id: "ag-eval", title: "Evaluating agents", emoji: "1.1", page: "content/agents/ag-eval.html",
+        summary: "How to measure an agent you cannot test by hand.",
+        keywords: ["evals", "pass@k", "pass^k", "regression"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Why agents need evaluations", emoji: "", group: "Lesson", keywords: ["evaluation", "eval", "non deterministic", "regression", "agent testing"] },
+        { id: "words", title: "The words of agent evaluation", emoji: "", group: "Lesson", keywords: ["task", "trial", "grader", "transcript", "outcome", "harness", "eval suite"] },
+        { id: "passk", title: "pass@k and pass^k", emoji: "", group: "Lesson", keywords: ["pass@k", "pass^k", "trials", "consistency", "tau-bench"] },
+        { id: "suites", title: "Capability and regression suites", emoji: "", group: "Lesson", keywords: ["capability eval", "regression eval", "suite", "tolerance", "20 to 50 tasks"] },
+        { id: "read", title: "Read the transcripts", emoji: "", group: "Lesson", keywords: ["transcripts", "grader bugs", "CORE-Bench", "fair failures"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-graders", title: "Graders and LLM judges", emoji: "1.2", page: "content/agents/ag-graders.html",
+        summary: "Code checks, model judges and people: who grades what, and how to trust them.",
+        keywords: ["graders", "LLM judge", "bias", "calibration"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Three kinds of graders", emoji: "", group: "Lesson", keywords: ["grader", "code grader", "model grader", "LLM judge", "human review"] },
+        { id: "code", title: "Code graders first", emoji: "", group: "Lesson", keywords: ["outcome check", "transcript check", "unit tests", "tool call check"] },
+        { id: "judge", title: "LLM judges and their biases", emoji: "", group: "Lesson", keywords: ["LLM as a judge", "rubric", "position bias", "verbosity bias", "self enhancement", "MT-Bench"] },
+        { id: "calibrate", title: "Calibrate the judge against people", emoji: "", group: "Lesson", keywords: ["calibration", "agreement", "Cohen kappa", "human labels"] },
+        { id: "robust", title: "Making judge output safe to use", emoji: "", group: "Lesson", keywords: ["parse", "validate", "judge output", "fail loudly"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-bench", title: "Benchmarks and what they mean", emoji: "1.3", page: "content/agents/ag-bench.html",
+        summary: "What agent benchmark scores tell you, and what they hide.",
+        keywords: ["benchmarks", "SWE-bench", "error bars", "contamination"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "What a benchmark is, and is not", emoji: "", group: "Lesson", keywords: ["benchmark", "leaderboard", "comparison", "public eval"] },
+        { id: "map", title: "The benchmarks you will hear about", emoji: "", group: "Lesson", keywords: ["SWE-bench Verified", "SWE-Bench Pro", "Terminal-Bench", "tau-bench", "GAIA", "WebArena", "OSWorld", "BrowseComp"] },
+        { id: "limits", title: "Why scores can mislead", emoji: "", group: "Lesson", keywords: ["saturation", "contamination", "scaffold", "held out", "grader bugs"] },
+        { id: "read", title: "Reading a leaderboard fairly", emoji: "", group: "Lesson", keywords: ["leaderboard", "error bar", "cost per task", "fair comparison"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ag-e2", title: "Running agents in production", emoji: "2", step: 2, part: "eval", level: "Evaluation and production", blurb: "Tracing, security, cost and speed, and your career in agent engineering.", topics: [
+      { id: "ag-observe", title: "Observability and tracing", emoji: "2.1", page: "content/agents/ag-observe.html",
+        summary: "Traces, spans and dashboards that show what your agents really do.",
+        keywords: ["tracing", "OpenTelemetry", "spans", "alerts"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Seeing inside a running agent", emoji: "", group: "Lesson", keywords: ["observability", "trace", "span", "production", "debugging"] },
+        { id: "spans", title: "Traces and spans", emoji: "", group: "Lesson", keywords: ["trace", "span", "parent", "attributes", "duration"] },
+        { id: "otel", title: "OpenTelemetry GenAI conventions", emoji: "", group: "Lesson", keywords: ["OpenTelemetry", "GenAI semantic conventions", "invoke_agent", "execute_tool", "gen_ai attributes", "OTLP"] },
+        { id: "metrics", title: "From traces to dashboards and alerts", emoji: "", group: "Lesson", keywords: ["latency", "p95", "error rate", "dashboard", "alerts", "privacy"] },
+        { id: "loop", title: "Closing the loop with evals", emoji: "", group: "Lesson", keywords: ["feedback loop", "production evals", "sampling", "weekly review"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-security", title: "Securing agents", emoji: "2.2", page: "content/agents/ag-security.html",
+        summary: "Keep agents safe when they read untrusted content and act in the world.",
+        keywords: ["security", "prompt injection", "Rule of Two", "least privilege"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Why agents need their own security thinking", emoji: "", group: "Lesson", keywords: ["agent security", "prompt injection", "untrusted content", "OWASP LLM01"] },
+        { id: "trifecta", title: "The lethal trifecta and the Rule of Two", emoji: "", group: "Lesson", keywords: ["lethal trifecta", "Rule of Two", "private data", "external communication", "Simon Willison", "Meta"] },
+        { id: "owasp", title: "The OWASP Agentic Top 10", emoji: "", group: "Lesson", keywords: ["OWASP Agentic Top 10", "ASI01", "goal hijack", "tool misuse", "memory poisoning", "rogue agents"] },
+        { id: "defend", title: "Defences that actually work", emoji: "", group: "Lesson", keywords: ["least privilege", "sandbox", "egress allowlist", "human approval", "CaMeL", "defence in depth"] },
+        { id: "test", title: "Testing agent security safely", emoji: "", group: "Lesson", keywords: ["security evals", "red team", "sandbox", "attack success rate"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-cost", title: "Cost and latency", emoji: "2.3", page: "content/agents/ag-cost.html",
+        summary: "Where an agent’s money and time go, and how to cut both safely.",
+        keywords: ["cost", "latency", "prompt caching", "budgets"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Why agents cost more than chats", emoji: "", group: "Lesson", keywords: ["cost", "tokens", "latency", "agent loop", "context growth"] },
+        { id: "prices", title: "How model pricing works", emoji: "", group: "Lesson", keywords: ["pricing", "per million tokens", "input", "output", "prompt caching", "batch API"] },
+        { id: "caching", title: "Prompt caching for agents", emoji: "", group: "Lesson", keywords: ["prompt caching", "cache read", "cache write", "prefix", "cost per run"] },
+        { id: "route", title: "Right sized models and fewer steps", emoji: "", group: "Lesson", keywords: ["model routing", "small models", "parallel tool calls", "streaming", "fewer steps"] },
+        { id: "budget", title: "Budgets and runaway agents", emoji: "", group: "Lesson", keywords: ["budget", "step limit", "runaway", "loop guard"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ag-careers", title: "Careers and next steps", emoji: "2.4", page: "content/agents/ag-careers.html",
+        summary: "Roles, a portfolio that proves your skills, courses, and a full revision.",
+        keywords: ["careers", "portfolio", "courses", "revision"],
+        minutes: 30, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "what", title: "Jobs in agent engineering", emoji: "", group: "Lesson", keywords: ["careers", "jobs", "agent engineer", "roles"] },
+        { id: "roles", title: "Common roles and what they do", emoji: "", group: "Lesson", keywords: ["AI engineer", "agent engineer", "evaluation engineer", "forward deployed engineer", "security engineer"] },
+        { id: "portfolio", title: "Build a portfolio that proves it", emoji: "", group: "Lesson", keywords: ["portfolio", "projects", "GitHub", "README"] },
+        { id: "courses", title: "Courses and next steps", emoji: "", group: "Lesson", keywords: ["courses", "Hugging Face", "DeepLearning.AI", "Berkeley", "Microsoft", "Google", "Anthropic"] },
+        { id: "revise", title: "Whole subject revision", emoji: "", group: "Lesson", keywords: ["revision", "summary", "interview preparation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
 function eaFoundModules() {
   return [
     { id: "ea-f1", title: "Why edge AI", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What edge AI is, why it matters and the chips it runs on.", topics: [

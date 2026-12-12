@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durable agents: surviving crashes · AI Agents and Agentic Workflows</title>
+<meta name="description" content="durable execution, crash recovery, event history, replay, deterministic workflow, retries, exponential backoff, jitter, idempotency key, saga, compensation, Temporal, activity, RetryPolicy, LangGraph checkpointer, Step Functions, Durable Functions, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=design">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=design" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Agent design</span><span>›</span><span>Step 2: Patterns, people and reliability</span><span>›</span><span>Durable execution</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Agent design</div>
+    <h1>Durable agents: surviving crashes</h1>
+    <p class="lead">Keep long running agents safe through crashes and restarts: record and replay steps, retry with backoff and jitter, make side effects idempotent, undo with sagas, and use durable engines such as Temporal and LangGraph checkpointers.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-durable" data-topic="cheatsheet" data-h="ag-durable">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Agents that survive a crash</span></a></li><li><a href="#replay" data-l="replay"><span class="n">2</span><span class="t">Recording and replaying steps</span></a></li><li><a href="#retry" data-l="retry"><span class="n">3</span><span class="t">Retries, backoff and idempotency</span></a></li><li><a href="#saga" data-l="saga"><span class="n">4</span><span class="t">When going forward is impossible: sagas</span></a></li><li><a href="#tools" data-l="tools"><span class="n">5</span><span class="t">Durable execution engines</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Agents that survive a crash</h2>
+<div class="vt-talk" hidden>Real agent tasks can run for minutes or days: waiting for a person’s approval, calling slow services, retrying flaky ones. During that time machines restart, deployments happen and networks drop. If the agent keeps its progress only in memory, a crash means starting again, and starting again can repeat things that already happened in the world, such as charging a card. Durable execution means every finished step is recorded, so after a crash the work continues from where it stopped, and each real world action happens once. Play the animation with and without saved steps.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Running long workflows so progress is saved after every step and survives crashes and restarts.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Agents call real services. Redoing finished steps after a crash can double book, double charge or double email.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Record each step’s result, replay the record after a crash, retry failures with backoff, make side effects idempotent, and undo with compensations when going forward is impossible.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the courier’s tracking slip</div><p>A courier parcel passes through many hubs. Each hub scans it, so if a truck breaks down, the next truck knows exactly where the parcel is and carries on. Nobody sends a second parcel because the first one’s truck broke. Durable execution gives every agent step that scan.</p></div>
+<div class="cvz" data-viz="agdurable"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="replay" data-l="replay" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Recording and replaying steps</h2>
+<div class="vt-talk" hidden>The core idea is simple. Before doing a step, check the record. If the step already finished, take its saved result and do nothing. If not, do it, then save the result. After a crash, run the whole workflow again from the top: finished steps are skipped in a blink, and work continues at the first unfinished one. The program crashes after the payment step and restarts. Count the real side effects at the end: each step happened once.</div>
+<div class="cv-code" data-k="replay"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-durable/replay.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 replay.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Replay only works if the workflow code makes the same decisions each time. Keep randomness, the clock and network calls inside recorded steps, never in the workflow logic itself.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="retry" data-l="retry" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Retries, backoff and idempotency</h2>
+<div class="vt-talk" hidden>Many failures are temporary: a timeout, a busy server, a rate limit. Retry them, but wait longer each time, which is exponential backoff, and add a little randomness called jitter, so a thousand agents do not all retry in the same second. Cap the number of attempts. A retry is only safe if repeating the action does no harm. Reading is always safe. For actions like payments, send an idempotency key, a unique id for this one action. Payment services such as Stripe remember the key and return the first result instead of charging again.</div>
+<div class="cv-code" data-k="backoff"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-durable/backoff.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 backoff.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Failure</th><th>Retry?</th><th>How</th></tr></thead><tbody><tr><td>Timeout or 503 busy</td><td>Yes</td><td>Backoff with jitter, capped attempts</td></tr><tr><td>429 rate limited</td><td>Yes</td><td>Wait at least as long as the server says</td></tr><tr><td>400 bad input</td><td>No</td><td>Fix the input. Retrying sends the same mistake.</td></tr><tr><td>Payment or email</td><td>Only with an idempotency key</td><td>Same key on every attempt</td></tr><tr><td>Failed for good after retries</td><td>No</td><td>Compensate or ask a person</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="saga" data-l="saga" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>When going forward is impossible: sagas</h2>
+<div class="vt-talk" hidden>Sometimes a step fails for good: the hotel is full, the item is out of stock. You cannot roll back the real world like a database, but you can run compensating steps: cancel the train, refund the card. A saga is a sequence of steps where each one has an undo, and on a permanent failure the undos run in reverse order. The idea comes from a 1987 database paper by Garcia-Molina and Salem, and it fits agents well, because agents touch many separate services.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>saga.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div><pre class="src">// A saga: run steps in order, and if one fails for good, run the compensating steps in reverse.
+type Step = { name: string; run: () =&gt; boolean; undo: () =&gt; string };
+
+function saga(steps: Step[]): string[] {
+  const log: string[] = [];
+  const done: Step[] = [];
+  for (const s of steps) {
+    if (s.run()) { log.push(`done ${s.name}`); done.push(s); continue; }
+    log.push(`FAILED ${s.name}`);
+    for (const d of done.reverse()) log.push(d.undo());
+    return log;
+  }
+  return log;
+}
+
+const hotelFull = true;
+console.log(saga([
+  { name: &quot;book train&quot;, run: () =&gt; true, undo: () =&gt; &quot;undo: cancel train, refund 750&quot; },
+  { name: &quot;book hotel&quot;, run: () =&gt; !hotelFull, undo: () =&gt; &quot;undo: cancel hotel&quot; },
+  { name: &quot;charge card&quot;, run: () =&gt; true, undo: () =&gt; &quot;undo: refund card&quot; },
+]).join(&quot;\n&quot;));</pre></div><ol class="pl-notes"><li><b>Line 2</b> Every step comes with its compensating step.</li><li><b>Line 6</b> Keep a list of steps that finished.</li><li><b>Line 9</b> A permanent failure.</li><li><b>Line 10</b> Undo finished steps in reverse order.</li><li><b>Line 19</b> The hotel is full, so the train is cancelled and nothing is half done.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>done book train
+FAILED book hotel
+undo: cancel train, refund 750</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-durable/saga.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx saga.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Durable execution engines</h2>
+<div class="vt-talk" hidden>You do not have to build all this yourself. Durable execution engines record the history and replay it for you. Temporal is a widely used open source engine: you write a workflow as ordinary code and put every side effect in an activity, which Temporal retries with the policy you set. If the worker crashes, another worker replays the history and carries on. Agent frameworks also persist state: LangGraph saves a checkpoint after every step with a checkpointer, which is also what powers human approvals. Cloud services such as AWS Step Functions and Azure Durable Functions offer the same idea.</div>
+<div class="ga-setup"><b>Set it up: Temporal for Python</b><ol><li><b>Install the CLI</b> from docs.temporal.io, then run <code>temporal server start-dev</code> (a local server on port 7233 with a web UI).</li><li><b>Install the SDK</b> <code>pip install temporalio</code>.</li><li><b>Run</b> save the code as <code>trip.py</code> and run <code>python trip.py</code>. Open the web UI to see the event history.</li><li><b>Try a crash</b> stop the script during an activity and start it again. The workflow continues from its history.</li></ol></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>trip.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import asyncio</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from datetime import timedelta</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from temporalio import activity, workflow</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">from temporalio.common import RetryPolicy</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">from temporalio.client import Client</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">from temporalio.worker import Worker</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">@activity.defn</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">async def book_train(order_id: str) -&gt; str:</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">    return f&quot;PNR-{order_id}&quot;</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">@activity.defn</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">async def charge_card(order_id: str) -&gt; str:</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    # pass an idempotency key to the payment API so a retry never charges twice</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    return f&quot;charged with key charge-{order_id}&quot;</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">@workflow.defn</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">class TripWorkflow:</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">    @workflow.run</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">    async def run(self, order_id: str) -&gt; str:</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">        retry = RetryPolicy(maximum_attempts=5, initial_interval=timedelta(seconds=1), backoff_coefficient=2.0)</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">        pnr = await workflow.execute_activity(book_train, order_id, start_to_close_timeout=timedelta(seconds=30), retry_policy=retry)</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c">        paid = await workflow.execute_activity(charge_card, order_id, start_to_close_timeout=timedelta(seconds=30), retry_policy=retry)</span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">        return f&quot;{pnr}, {paid}&quot;</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c">async def main():</span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">    client = await Client.connect(&quot;localhost:7233&quot;)</span></span><span class="pl-r"><span class="pl-n">28</span><span class="pl-c">    async with Worker(client, task_queue=&quot;trips&quot;, workflows=[TripWorkflow], activities=[book_train, charge_card]):</span></span><span class="pl-r"><span class="pl-n">29</span><span class="pl-c">        print(await client.execute_workflow(TripWorkflow.run, &quot;4521&quot;, id=&quot;trip-4521&quot;, task_queue=&quot;trips&quot;))</span></span><span class="pl-r"><span class="pl-n">30</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">31</span><span class="pl-c">if __name__ == &quot;__main__&quot;:</span></span><span class="pl-r"><span class="pl-n">32</span><span class="pl-c">    asyncio.run(main())</span></span></pre><ol class="pl-notes"><li><b>Line 8</b> An activity holds a side effect. Temporal retries it on failure.</li><li><b>Line 14</b> Pass an idempotency key to the real payment API.</li><li><b>Line 17</b> The workflow: ordinary, deterministic code. Its progress is recorded.</li><li><b>Line 21</b> Retry policy: up to 5 attempts, waiting 1 s, 2 s, 4 s and so on.</li><li><b>Line 22</b> Each finished activity is saved in the history and never rerun on replay.</li><li><b>Line 28</b> A worker runs workflows and activities from a task queue.</li></ol></div><div class="py-local"><b>On your computer.</b> Needs a running Temporal server (temporal server start-dev). The code was checked against temporalio 1.37.0 when this page was written.</div></div>
+<div class="vs"><div class="vs-h">Where to keep agent progress</div><div class="tw"><table class="cvt "><thead><tr><th>Option</th><th>Good for</th><th>Watch out</th></tr></thead><tbody><tr><td>Nothing (memory only)</td><td>Short chats</td><td>Any crash loses everything</td></tr><tr><td>Framework checkpoints (LangGraph)</td><td>Agent graphs, approvals</td><td>Use a real database saver in production</td></tr><tr><td>Durable engine (Temporal and others)</td><td>Long, multi service workflows</td><td>Learn the determinism rules</td></tr><tr><td>Cloud workflows (Step Functions, Durable Functions)</td><td>Teams already on that cloud</td><td>Tied to one provider</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> If a task outlives one process or touches money, save its progress.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows a crash should not make an agent pay twice. A student records steps and replays them, and retries with backoff. A professional uses idempotency keys, sagas and a durable engine or checkpointer for every long task. An expert designs whole agent platforms around durable workflows, with deterministic logic, versioned workflows and clear compensation for every side effect.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A crash must not repeat real world actions.</p></div><div class="ld-p" data-ld="college" hidden><p>Record and replay steps, retry with backoff and jitter.</p></div><div class="ld-p" data-ld="masters" hidden><p>Idempotency keys, sagas, a durable engine or checkpointer.</p></div><div class="ld-p" data-ld="research" hidden><p>Durable agent platforms, versioned deterministic workflows, full compensation.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the danger.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Record and retry.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run durable agents.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Crash it on purpose</b><div>Run the replay program above in the playground. Change <code>crash_after</code> to "hotel", run it, and count side effects. Then delete the line that checks the history, run it again and see what doubles. Write two sentences on which real actions in your life would be bad to double.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Durable execution</b>: save every finished step so crashes and restarts do not lose or repeat work.</li><li><b>Replay</b>: rerun from the top, skip recorded steps. Keep workflow logic deterministic.</li><li><b>Retries</b>: exponential backoff with jitter and a cap. Never retry bad input.</li><li><b>Idempotency keys</b> make payments and emails safe to repeat. <b>Sagas</b> undo finished steps in reverse after a permanent failure.</li><li><b>Engines</b>: Temporal activities and workflows, LangGraph checkpointers, cloud workflow services.</li></ol><p class="rc-next"><b>Next:</b> Multi agent 1.1: when one agent is not enough.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: replay from a history, and run a saga.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-durable/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-durable/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-hitl.html" data-topic="ag-hitl"><small>Previous topic</small><b>Humans in the loop</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-durable", "topic": "ag-durable", "subject": "agents", "title": "Durable agents: surviving crashes", "codes": {"replay": {"src": "# Durable execution by hand: record each finished step, and after a crash replay the record instead of redoing work.\nhistory = {}                                   # survives crashes, for example a database table\nside_effects = []                              # what really happened in the world\n\ndef step(name, fn):\n    if name in history:\n        return history[name]                   # replay: return the saved result, do nothing again\n    result = fn()\n    side_effects.append(name)\n    history[name] = result\n    return result\n\ndef trip(crash_after=None):\n    done = []\n    for name, fn in [(\"train\", lambda: \"PNR 4521\"), (\"hotel\", lambda: \"Room 12\"), (\"charge\", lambda: \"paid 18,500\"), (\"email\", lambda: \"sent\")]:\n        done.append(step(name, fn))\n        if name == crash_after:\n            raise RuntimeError(\"worker crashed after \" + name)\n    return done\n\ntry:\n    trip(crash_after=\"charge\")\nexcept RuntimeError as e:\n    print(e)\nprint(\"result after restart:\", trip())\nprint(\"real side effects:\", side_effects)", "stdin": "", "out": "worker crashed after charge\nresult after restart: ['PNR 4521', 'Room 12', 'paid 18,500', 'sent']\nreal side effects: ['train', 'hotel', 'charge', 'email']"}, "backoff": {"src": "# Retries with exponential backoff and jitter: wait longer after each failure, with a little randomness.\nimport random\n\nrandom.seed(7)\ndef delays(base, factor, cap, attempts):\n    out = []\n    for n in range(attempts):\n        d = min(cap, base * factor ** n)\n        out.append(round(random.uniform(0, d), 2))   # \"full jitter\": spread retries so they do not all hit at once\n    return out\n\nprint(\"no jitter: \", [min(30, 1 * 2 ** n) for n in range(6)])\nprint(\"with jitter:\", delays(1, 2, 30, 6))", "stdin": "", "out": "no jitter:  [1, 2, 4, 8, 16, 30]\nwith jitter: [0.32, 0.3, 2.6, 0.58, 8.57, 10.97]"}}, "quiz": [{"lv": "e", "q": "Durable execution means", "o": ["Faster models", "Progress is saved after each step and survives crashes", "Bigger servers", "No retries"], "a": 1, "hint": "Saved progress.", "why": "Continue where it stopped."}, {"lv": "e", "q": "Why is restarting from scratch dangerous for agents?", "o": ["It is slow only", "It can repeat real actions such as charging a card", "It deletes the model", "It is never dangerous"], "a": 1, "hint": "Side effects.", "why": "Double charges, double emails."}, {"lv": "e", "q": "Waiting longer after each failed try is called", "o": ["Jitter", "Exponential backoff", "Caching", "Routing"], "a": 1, "hint": "Growing waits.", "why": "1, 2, 4, 8 seconds."}, {"lv": "e", "q": "An idempotency key lets a payment service", "o": ["Charge faster", "Recognise a repeat and not charge again", "Skip security", "Change prices"], "a": 1, "hint": "Same key, same result.", "why": "Safe retries."}, {"lv": "m", "q": "Jitter adds randomness to retry waits so that", "o": ["Logs look nice", "Many clients do not all retry at the same moment", "Retries fail", "Keys change"], "a": 1, "hint": "Spread the load.", "why": "No thundering herd."}, {"lv": "m", "q": "Should you retry a 400 bad request?", "o": ["Yes, forever", "No, fix the input", "Only at night", "Only with jitter"], "a": 1, "hint": "Same mistake.", "why": "Retries help temporary failures."}, {"lv": "m", "q": "A saga handles a permanent failure by", "o": ["Ignoring it", "Running compensating steps in reverse order", "Rolling back the database", "Restarting forever"], "a": 1, "hint": "Undo.", "why": "Cancel what already happened."}, {"lv": "m", "q": "In Temporal, side effects belong in", "o": ["Workflow code", "Activities", "Comments", "The UI"], "a": 1, "hint": "Activities.", "why": "Retried by policy, recorded in history."}, {"lv": "h", "q": "Why must workflow logic be deterministic for replay?", "o": ["For speed", "Replay must make the same decisions to match the saved history", "For style", "It need not be"], "a": 1, "hint": "Same path.", "why": "Put clocks and randomness in activities."}, {"lv": "h", "q": "LangGraph checkpointers matter for durability because", "o": ["They draw graphs", "They save state after each step, so runs can resume and pause", "They speed up models", "They replace tools"], "a": 1, "hint": "Saved state.", "why": "Also power interrupts."}, {"lv": "x", "q": "Interview: an agent books travel through 4 services and sometimes double books after deploys. Fix it.", "o": ["Deploy less", "Move it onto a durable workflow (activities for each booking with retries and idempotency keys), add compensations for each booking, keep workflow logic deterministic, and alert on compensations", "Add more servers", "Turn off retries"], "a": 1, "hint": "Durable plus idempotent plus saga.", "why": "Deploys stop causing duplicates."}], "calc": [{"lv": "e", "q": "Backoff starts at 1 second and doubles. Wait before the 4th retry (n = 3)?", "ans": "8", "hint": "Power of 2.", "steps": ["1 &times; 2<sup>3<\/sup>.", "= 8.", "<span class=\"eq\">8 s<\/span>"]}, {"lv": "e", "q": "A 5 step workflow crashes after step 3 and is durable. How many steps run after the restart?", "ans": "2", "hint": "The rest.", "steps": ["5 &minus; 3.", "Replay skips 3.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "Total wait for 5 retries with waits 1, 2, 4, 8, 16 seconds?", "ans": "31", "hint": "Add.", "steps": ["1 + 2 + 4 + 8 + 16.", "Geometric sum.", "<span class=\"eq\">31 s<\/span>"]}, {"lv": "m", "q": "With a cap of 10 seconds per wait, total for those 5 retries?", "ans": "25", "hint": "Cap each.", "steps": ["1 + 2 + 4 + 8 + 10.", "Capped last one.", "<span class=\"eq\">25 s<\/span>"]}, {"lv": "h", "q": "A call fails 20% of the time, independently. With 3 attempts, chance all fail? 3 decimals.", "ans": "0.008", "hint": "Power.", "steps": ["0.2<sup>3<\/sup>.", "= 0.008.", "<span class=\"eq\">0.008<\/span>"], "tol": 0.0005}, {"lv": "h", "q": "Without durability, 2% of 5,000 daily bookings crash after payment and rerun with no key. Double charges per day?", "ans": "100", "hint": "Multiply.", "steps": ["5,000 &times; 0.02.", "Each reruns payment.", "<span class=\"eq\">100<\/span>"]}], "assign": [{"id": "resume", "lv": "e", "title": "Replay from a history", "task": "<p>Write <code>resume(steps, history)<\/code>. steps is a list of step names. history is a dict of finished step names to results. Return a tuple: the list of steps that still need to run (in order), and how many were skipped.<\/p>", "starter": "def resume(steps, history):\n    # your code here\n    pass\n", "tests": [{"call": "resume([\"train\", \"hotel\", \"pay\", \"email\"], {\"train\": 1, \"hotel\": 2})", "want": [["pay", "email"], 2]}, {"call": "resume([\"a\"], {})", "want": [["a"], 0]}, {"call": "resume([\"a\", \"b\"], {\"a\": 1, \"b\": 2})", "want": [[], 2]}], "solution": "def resume(steps, history):\n    todo = [s for s in steps if s not in history]\n    return (todo, len(steps) - len(todo))\n", "hint": "A list comprehension keeps the order.", "why": "<p>Durable engines do this for you on every restart.<\/p>"}, {"id": "saga", "lv": "m", "title": "Run a saga", "task": "<p>Write <code>saga(steps, fails)<\/code>. steps is a list of step names, fails is the name of the step that fails for good (or None). Run steps in order, logging \"done X\". At the failing step log \"failed X\", then log \"undo Y\" for every done step in reverse order, and stop. Return the log.<\/p>", "starter": "def saga(steps, fails):\n    # your code here\n    pass\n", "tests": [{"call": "saga([\"train\", \"hotel\", \"pay\"], \"hotel\")", "want": ["done train", "failed hotel", "undo train"]}, {"call": "saga([\"a\", \"b\", \"c\"], \"c\")", "want": ["done a", "done b", "failed c", "undo b", "undo a"]}, {"call": "saga([\"a\", \"b\"], None)", "want": ["done a", "done b"]}], "solution": "def saga(steps, fails):\n    log, done = [], []\n    for s in steps:\n        if s == fails:\n            log.append(\"failed \" + s)\n            for d in reversed(done):\n                log.append(\"undo \" + d)\n            return log\n        log.append(\"done \" + s)\n        done.append(s)\n    return log\n", "hint": "Keep the finished steps, then walk them backwards with reversed().", "why": "<p>Every step that changes the world should have a planned undo.<\/p>"}], "must": [["Durable execution", "Save every finished step. After a crash, replay the record and continue. Each real world action happens once."], ["Determinism", "Workflow logic must decide the same way on replay. Put clocks, randomness and network calls inside recorded steps (activities)."], ["Retries", "Temporary failures only. Exponential backoff with jitter, capped attempts. Never retry 400 bad input."], ["Idempotency and sagas", "Idempotency keys make payments and emails safe to repeat. Sagas run compensations in reverse after a permanent failure."], ["Engines", "Temporal (workflows, activities, RetryPolicy), LangGraph checkpointers, AWS Step Functions, Azure Durable Functions."]], "summary": "<p>Record every step, replay after crashes, retry only temporary failures with backoff, make side effects idempotent, and plan an undo for every action that changes the world.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"replay": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.history": "{}"}}, {"l": 5, "ev": "line", "d": {"G.side_effects": "[]"}}, {"l": 13, "ev": "line", "d": {"G.step": "<function step>"}}, {"l": 21, "ev": "line", "d": {"G.trip": "<function trip>"}}, {"l": 22, "ev": "line"}, {"l": 13, "ev": "call", "s": ["module", "trip()"], "d": {"L.crash_after": "'charge'"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.done": "[]"}}, {"l": 16, "ev": "line", "d": {"L.name": "'train'", "L.fn": "<function <lambda>>"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "call", "s": ["module", "trip()", "step()", "<lambda>()"], "d": {"L.name": null, "L.fn": null}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module", "trip()", "step()"], "d": {"L.name": "'train'", "L.fn": "<function <lambda>>", "L.result": "'PNR 4521'"}}, {"l": 10, "ev": "line", "d": {"G.side_effects": "['train']"}}, {"l": 11, "ev": "line", "d": {"G.history": "{'train': 'PNR 4521'}"}}, {"l": 11, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "'charge'", "L.done": "['PNR 4521']", "L.result": null}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.name": "'hotel'"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "call", "s": ["module", "trip()", "step()", "<lambda>()"], "d": {"L.name": null, "L.fn": null}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module", "trip()", "step()"], "d": {"L.name": "'hotel'", "L.fn": "<function <lambda>>", "L.result": "'Room 12'"}}, {"l": 10, "ev": "line", "d": {"G.side_effects": "['train', 'hotel']"}}, {"l": 11, "ev": "line", "d": {"G.history": "{'train': 'PNR 4521', 'hotel': 'Room 12'}"}}, {"l": 11, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "'charge'", "L.done": "['PNR 4521', 'Room 12']", "L.result": null}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.name": "'charge'"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "call", "s": ["module", "trip()", "step()", "<lambda>()"], "d": {"L.name": null, "L.fn": null}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module", "trip()", "step()"], "d": {"L.name": "'charge'", "L.fn": "<function <lambda>>", "L.result": "'paid 18,500'"}}, {"l": 10, "ev": "line", "d": {"G.side_effects": "['train', 'hotel', 'charge']"}}, {"l": 11, "ev": "line", "d": {"G.history": "{'train': 'PNR 4521', 'hotel': 'Room 12', 'charge': 'paid 18,500'}"}}, {"l": 11, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "'charge'", "L.done": "['PNR 4521', 'Room 12', 'paid 18,500']", "L.result": null}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 23, "ev": "line", "s": ["module"], "d": {"L.crash_after": null, "L.done": null, "L.name": null, "L.fn": null}}, {"l": 24, "ev": "line", "d": {"G.e": "RuntimeError('worker crashed after charge')"}}, {"l": 25, "ev": "line", "d": {"G.e": null}, "o": "worker crashed after charge\n"}, {"l": 13, "ev": "call", "s": ["module", "trip()"], "d": {"L.crash_after": "None"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.done": "[]"}}, {"l": 16, "ev": "line", "d": {"L.name": "'train'", "L.fn": "<function <lambda>>"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "None", "L.done": "['PNR 4521']"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.name": "'hotel'"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "None", "L.done": "['PNR 4521', 'Room 12']"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.name": "'charge'"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "None", "L.done": "['PNR 4521', 'Room 12', 'paid 18,500']"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line", "d": {"L.name": "'email'"}}, {"l": 5, "ev": "call", "s": ["module", "trip()", "step()"], "d": {"L.crash_after": null, "L.done": null}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "call", "s": ["module", "trip()", "step()", "<lambda>()"], "d": {"L.name": null, "L.fn": null}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module", "trip()", "step()"], "d": {"L.name": "'email'", "L.fn": "<function <lambda>>", "L.result": "'sent'"}}, {"l": 10, "ev": "line", "d": {"G.side_effects": "['train', 'hotel', 'charge', 'email']"}}, {"l": 11, "ev": "line", "d": {"G.history": "{'train': 'PNR 4521', 'hotel': 'Room 12', 'charge': 'paid 18,500', 'email': 'sent'}"}}, {"l": 11, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module", "trip()"], "d": {"L.crash_after": "None", "L.done": "['PNR 4521', 'Room 12', 'paid 18,500', 'sent']", "L.result": null}}, {"l": 15, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 19, "ev": "return"}, {"l": 26, "ev": "line", "s": ["module"], "d": {"L.crash_after": null, "L.done": null, "L.name": null, "L.fn": null}, "o": "result after restart: ['PNR 4521', 'Room 12', 'paid 18,500', 'sent']\n"}, {"l": 26, "ev": "return", "o": "real side effects: ['train', 'hotel', 'charge', 'email']\n"}], "tail": "", "err": null, "cut": false}, "backoff": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.delays": "<function delays>"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "o": "no jitter:  [1, 2, 4, 8, 16, 30]\n"}, {"l": 5, "ev": "call", "s": ["module", "delays()"], "d": {"L.base": "1", "L.factor": "2", "L.cap": "30", "L.attempts": "6"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.out": "[]"}}, {"l": 8, "ev": "line", "d": {"L.n": "0"}}, {"l": 9, "ev": "line", "d": {"L.d": "1"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32]"}}, {"l": 8, "ev": "line", "d": {"L.n": "1"}}, {"l": 9, "ev": "line", "d": {"L.d": "2"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32, 0.3]"}}, {"l": 8, "ev": "line", "d": {"L.n": "2"}}, {"l": 9, "ev": "line", "d": {"L.d": "4"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32, 0.3, 2.6]"}}, {"l": 8, "ev": "line", "d": {"L.n": "3"}}, {"l": 9, "ev": "line", "d": {"L.d": "8"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32, 0.3, 2.6, 0.58]"}}, {"l": 8, "ev": "line", "d": {"L.n": "4"}}, {"l": 9, "ev": "line", "d": {"L.d": "16"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32, 0.3, 2.6, 0.58, 8.57]"}}, {"l": 8, "ev": "line", "d": {"L.n": "5"}}, {"l": 9, "ev": "line", "d": {"L.d": "30"}}, {"l": 7, "ev": "line", "d": {"L.out": "[0.32, 0.3, 2.6, 0.58, 8.57, 10.97]"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 13, "ev": "return", "s": ["module"], "d": {"L.base": null, "L.factor": null, "L.cap": null, "L.attempts": null, "L.out": null, "L.n": null, "L.d": null}, "o": "with jitter: [0.32, 0.3, 2.6, 0.58, 8.57, 10.97]\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
