@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stateless MCP: the 2026-07-28 revision · AI Agents and Agentic Workflows</title>
+<meta name="description" content="MCP 2026-07-28, stateless, sessions removed, Mcp-Session-Id, initialize, _meta, protocolVersion, clientCapabilities, server/discover, Multi Round-Trip Requests, MRTR, input_required, inputRequests, inputResponses, requestState, HMAC, resultType, ttlMs, cacheScope, subscriptions/listen, tasks extension, deprecated, migration, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=mcp">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=mcp" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Model Context Protocol</span><span>›</span><span>Step 2: Security, the new spec and skills</span><span>›</span><span>The stateless revision</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Model Context Protocol</div>
+    <h1>Stateless MCP: the 2026-07-28 revision</h1>
+    <p class="lead">What changed in MCP revision 2026-07-28 and why: no sessions or handshake, per request _meta, server/discover, Multi Round-Trip Requests with signed requestState, caching hints, subscriptions, the tasks extension, deprecations, and how to migrate a server.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-mcpnew" data-topic="cheatsheet" data-h="ag-mcpnew">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why MCP went stateless</span></a></li><li><a href="#meta" data-l="meta"><span class="n">2</span><span class="t">What each request carries</span></a></li><li><a href="#mrtr" data-l="mrtr"><span class="n">3</span><span class="t">Asking the user without a session</span></a></li><li><a href="#more" data-l="more"><span class="n">4</span><span class="t">The other changes</span></a></li><li><a href="#migrate" data-l="migrate"><span class="n">5</span><span class="t">Moving an old server to the new revision</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why MCP went stateless</h2>
+<div class="vt-talk" hidden>Until 2025, every MCP connection began with a handshake called initialize, and remote servers handed out a session id. That session lived in the memory of one server copy. Big services run many copies behind a load balancer, so every request from a user had to reach the same copy, and a restart lost every session on it. Revision 2026-07-28, published on 28 July 2026, removed sessions and the handshake. Each request now carries everything the server needs to answer it alone. Any copy can answer any request, restarts are harmless, and MCP servers scale like ordinary web APIs. Play the animation with both revisions and restart a copy in the middle.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>MCP revision 2026-07-28: each request stands alone, with no handshake and no session.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Sessions pinned users to one server copy and were lost on restarts, which made big deployments hard.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Version and capabilities travel in each request’s _meta, server/discover replaces initialize, and servers ask for input by returning input_required results.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the bank token counter</div><p>At an old bank branch, one clerk would start your work and you had to wait for that same clerk to finish it. If they went on a break, you started again. Modern branches give you a slip with everything written on it, so any free counter can finish your work. Stateless MCP gives every request that slip.</p></div>
+<div class="cvz" data-viz="agmcpnew"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="meta" data-l="meta" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>What each request carries</h2>
+<div class="vt-talk" hidden>Without a handshake, the client puts its protocol version, its capabilities and its name into a field called underscore meta in every request. Servers name themselves in each result the same way. A client may first call server discover to learn which versions and features the server supports, but it does not have to. If the server does not support the version, it returns the error UnsupportedProtocolVersion, now code minus 32022. Underscore meta can also carry OpenTelemetry trace context, so one trace can follow a request from the agent through the MCP server.</div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>a 2026-07-28 tools/call request</span><small>json</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">{</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  &quot;jsonrpc&quot;: &quot;2.0&quot;,</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  &quot;id&quot;: 7,</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  &quot;method&quot;: &quot;tools/call&quot;,</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">  &quot;params&quot;: {</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    &quot;name&quot;: &quot;book_status&quot;,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    &quot;arguments&quot;: { &quot;title&quot;: &quot;Malgudi Days&quot; },</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    &quot;_meta&quot;: {</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">      &quot;io.modelcontextprotocol/protocolVersion&quot;: &quot;2026-07-28&quot;,</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">      &quot;io.modelcontextprotocol/clientCapabilities&quot;: { &quot;elicitation&quot;: {} },</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">      &quot;io.modelcontextprotocol/clientInfo&quot;: { &quot;name&quot;: &quot;study-agent&quot;, &quot;version&quot;: &quot;1.4.0&quot; },</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">      &quot;traceparent&quot;: &quot;00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01&quot;</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    }</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">  }</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 9</b> The protocol version, in every request.</li><li><b>Line 10</b> What this client can do, such as answer elicitation questions.</li><li><b>Line 11</b> Who is calling. Useful in server logs.</li><li><b>Line 12</b> OpenTelemetry trace context, so traces join up across systems.</li></ol></div><div class="py-local"><b>On your computer.</b> Real SDKs fill in _meta for you. This shows what travels on the wire.</div></div>
+<div class="pl ag-ts"><div class="pl-h"><span>per_request_meta.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span></div><pre class="src">// Every 2026-07-28 request carries its own version and capabilities, so any server copy can answer it alone.
+type Meta = { protocolVersion: string; clientCapabilities: { elicitation?: object } };
+type Reply = { result?: { resultType: &quot;complete&quot; | &quot;input_required&quot;; text?: string }; error?: { code: number; message: string } };
+
+const SUPPORTED = [&quot;2025-11-25&quot;, &quot;2026-07-28&quot;];
+
+function handle(tool: string, meta: Meta): Reply {
+  if (!SUPPORTED.includes(meta.protocolVersion)) {
+    return { error: { code: -32022, message: `unsupported version, try one of ${SUPPORTED.join(&quot;, &quot;)}` } };
+  }
+  if (tool === &quot;delete_files&quot; &amp;&amp; !meta.clientCapabilities.elicitation) {
+    return { error: { code: -32021, message: &quot;this tool needs the elicitation capability&quot; } };
+  }
+  return { result: tool === &quot;delete_files&quot; ? { resultType: &quot;input_required&quot; } : { resultType: &quot;complete&quot;, text: &quot;on shelf&quot; } };
+}
+
+console.log(JSON.stringify(handle(&quot;book_status&quot;, { protocolVersion: &quot;2026-07-28&quot;, clientCapabilities: {} })));
+console.log(JSON.stringify(handle(&quot;book_status&quot;, { protocolVersion: &quot;2024-11-05&quot;, clientCapabilities: {} })));
+console.log(JSON.stringify(handle(&quot;delete_files&quot;, { protocolVersion: &quot;2026-07-28&quot;, clientCapabilities: {} })));
+console.log(JSON.stringify(handle(&quot;delete_files&quot;, { protocolVersion: &quot;2026-07-28&quot;, clientCapabilities: { elicitation: {} } })));</pre></div><ol class="pl-notes"><li><b>Line 2</b> Version and capabilities arrive with the request.</li><li><b>Line 3</b> A JSON-RPC reply holds a result or an error, never both.</li><li><b>Line 9</b> Unknown version: -32022 UnsupportedProtocolVersion, with the versions this server knows.</li><li><b>Line 12</b> A tool that needs a missing client capability: -32021.</li><li><b>Line 14</b> The confirmation itself comes back as input_required.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>{&quot;result&quot;:{&quot;resultType&quot;:&quot;complete&quot;,&quot;text&quot;:&quot;on shelf&quot;}}
+{&quot;error&quot;:{&quot;code&quot;:-32022,&quot;message&quot;:&quot;unsupported version, try one of 2025-11-25, 2026-07-28&quot;}}
+{&quot;error&quot;:{&quot;code&quot;:-32021,&quot;message&quot;:&quot;this tool needs the elicitation capability&quot;}}
+{&quot;result&quot;:{&quot;resultType&quot;:&quot;input_required&quot;}}</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpnew/per_request_meta.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx per_request_meta.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mrtr" data-l="mrtr" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Asking the user without a session</h2>
+<div class="vt-talk" hidden>Sometimes a tool needs something from the user in the middle of a call, such as a yes before deleting files. Older revisions let the server send its own request back to the client while the call was open, which needed a live connection to that one server copy. The new Multi Round-Trip Request pattern turns this around. The server returns a result with resultType input required, a map of questions, and an opaque requestState. The client asks the user, then retries the original call with a new id, the answers and the same requestState. Because requestState passes through the client, the server must protect it with a signature, as this program does with HMAC, and reject it if it was changed.</div>
+<div class="cv-code" data-k="mrtr"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpnew/mrtr.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 mrtr.py</code>.</span></div>
+<div class="tw"><table class="cvt ag-flow"><thead><tr><th>Who sends it</th><th>Message</th><th>What it carries</th></tr></thead><tbody><tr><td>Client</td><td>tools/call (id 1)</td><td>The tool name and arguments</td></tr><tr><td>Server</td><td>result, resultType input_required</td><td>inputRequests (keyed questions such as elicitation/create) and requestState</td></tr><tr><td>Client</td><td>(asks the user)</td><td>Nothing on the wire. The first request is finished.</td></tr><tr><td>Client</td><td>tools/call (id 2)</td><td>Same arguments plus inputResponses and the exact requestState</td></tr><tr><td>Server</td><td>result, resultType complete</td><td>The real answer. Any server copy can handle this retry.</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>requestState is attacker controlled input. Sign or encrypt it, include the user and a short expiry inside it, and verify every field on the retry.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The other changes</h2>
+<div class="vt-talk" hidden>A few more changes complete the picture. List and read results now include ttlMs, a freshness hint in milliseconds, and cacheScope, which says whether shared caches may keep the result. Clients reuse a fresh tools list instead of asking again, and servers should list tools in a fixed order so model prompt caches stay warm. Change notifications move to one long lived stream called subscriptions listen. Ping and the logging level method are gone. Long running work moves to an official tasks extension. And several older features are deprecated: Roots, Sampling, Logging, the old HTTP with SSE transport and Dynamic Client Registration. Deprecated features keep working for at least twelve months, so there is time to move.</div>
+<div class="cv-code" data-k="cache"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpnew/cache.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 cache.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Change</th><th>What to do</th></tr></thead><tbody><tr><td>ttlMs and cacheScope on list and read results</td><td>Cache tools/list until it goes stale</td></tr><tr><td>Deterministic tools/list order</td><td>Sort tools so prompt caches keep hitting</td></tr><tr><td>subscriptions/listen replaces the GET stream and resources/subscribe</td><td>Opt in to the notifications you need</td></tr><tr><td>ping and logging/setLevel removed</td><td>Log level goes in _meta per request, logs to stderr or OpenTelemetry</td></tr><tr><td>Tasks moved to io.modelcontextprotocol/tasks</td><td>Poll with tasks/get, send input with tasks/update</td></tr><tr><td>Resource not found is now -32602</td><td>Update error handling</td></tr><tr><td>Roots, Sampling, Logging, HTTP+SSE, DCR deprecated</td><td>Pass folders as arguments, call model APIs directly, use Streamable HTTP and CIMD</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="migrate" data-l="migrate" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Moving an old server to the new revision</h2>
+<div class="vt-talk" hidden>You rarely change the protocol code yourself. The Python and TypeScript SDK version 2 releases speak the new revision and still accept older clients that send initialize. Your work is in the parts that relied on sessions. If a tool kept per session state, such as a shopping cart, return an explicit handle, like a cart id, and pass it back as an ordinary tool argument. Replace server initiated questions with input required results. Make every tool safe to retry. Then test with clients on both revisions before you remove old code.</div>
+<div class="walk"><div class="walk-h"><span>Migration checklist</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Upgrade to an SDK that serves 2026-07-28 (Python mcp 2.x, TypeScript @modelcontextprotocol/server 2.x).</li><li>Find any state kept per session. Move it into explicit handles passed as tool arguments, or into your database.</li><li>Replace server initiated elicitation, sampling and roots with input_required results.</li><li>Sign requestState and check user, expiry and request on every retry.</li><li>Make write tools idempotent, because broken streams are re-sent, not resumed.</li><li>Add ttlMs to list results and sort tools/list.</li><li>Remove the need for sticky sessions at the load balancer, then test old and new clients.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Clients and transports</b><span>Why broken streams are re-sent and tools must be idempotent.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-mcpclient" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows the new revision removed sessions so servers scale. A student can read a request’s underscore meta and the input required flow. A professional migrates servers, signs requestState and uses caching hints. An expert designs servers with no hidden state at all, plans deprecations, and follows the spec process through new proposals.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>2026-07-28 removed sessions and the handshake, so any server copy can answer.</p></div><div class="ld-p" data-ld="college" hidden><p>_meta in every request, server/discover, input_required, resultType.</p></div><div class="ld-p" data-ld="masters" hidden><p>Migrates servers, signs requestState, uses ttlMs, idempotent tools.</p></div><div class="ld-p" data-ld="research" hidden><p>No hidden state anywhere, plans deprecations, reads and writes spec proposals.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know what changed.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Read the new messages.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Migrate a server.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Read the changelog yourself</b><div>Open the MCP specification site and read the Key Changes page for revision 2026-07-28. For each major change, write one sentence saying which problem it solves. Then open the deprecated features page and note the earliest date each deprecated feature could be removed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Stateless</b>: no initialize, no Mcp-Session-Id. Version, capabilities and client info travel in each request’s _meta.</li><li><b>Discovery</b>: server/discover is optional up front. Unsupported versions get -32022.</li><li><b>MRTR</b>: servers return input_required with inputRequests and requestState. Clients retry with a new id and inputResponses.</li><li><b>Other</b>: resultType everywhere, ttlMs and cacheScope, subscriptions/listen, tasks extension, Mcp-Method and Mcp-Name headers.</li><li><b>Deprecated</b>: Roots, Sampling, Logging, HTTP+SSE, Dynamic Client Registration. At least twelve months notice.</li></ol><p class="rc-next"><b>Next:</b> MCP 2.3: Agent Skills, packaged know how that agents load on demand.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check a signed requestState, and decide when a cached list is stale.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-mcpnew/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-mcpnew/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-mcpauth.html" data-topic="ag-mcpauth"><small>Previous topic</small><b>Authorization and security</b></a><a class="next" href="./ag-skills.html" data-topic="ag-skills"><small>Next topic</small><b>Agent Skills</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-mcpnew", "topic": "ag-mcpnew", "subject": "agents", "title": "Stateless MCP: the 2026-07-28 revision", "codes": {"mrtr": {"src": "# Multi Round-Trip Request: the server asks for input by returning a result, then the client retries.\nimport hmac, hashlib, json\n\nSECRET = b\"server-only-key\"      # demo only: real servers load this from a secret store\n\ndef sign(state):\n    body = json.dumps(state, sort_keys=True)\n    return body + \".\" + hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()[:16]\n\ndef unsign(token):\n    body, tag = token.rsplit(\".\", 1)\n    if hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()[:16] != tag:\n        raise ValueError(\"requestState was changed\")\n    return json.loads(body)\n\ndef delete_files(params):\n    answers = params.get(\"inputResponses\", {})\n    if \"confirm\" not in answers:\n        return {\"resultType\": \"input_required\",\n                \"inputRequests\": {\"confirm\": {\"method\": \"elicitation/create\", \"params\": {\"message\": \"Delete 3 files?\"}}},\n                \"requestState\": sign({\"files\": 3, \"user\": \"asha\"})}\n    state = unsign(params[\"requestState\"])\n    if answers[\"confirm\"][\"action\"] != \"accept\":\n        return {\"resultType\": \"complete\", \"content\": \"nothing deleted\"}\n    return {\"resultType\": \"complete\", \"content\": str(state[\"files\"]) + \" files deleted for \" + state[\"user\"]}\n\nfirst = delete_files({\"id\": 1})\nprint(first[\"resultType\"], \"->\", first[\"inputRequests\"][\"confirm\"][\"params\"][\"message\"])\nretry = {\"id\": 2, \"inputResponses\": {\"confirm\": {\"action\": \"accept\"}}, \"requestState\": first[\"requestState\"]}\nprint(delete_files(retry))\ntampered = first[\"requestState\"].replace('\"files\": 3', '\"files\": 300')\ntry:\n    delete_files({\"id\": 3, \"inputResponses\": {\"confirm\": {\"action\": \"accept\"}}, \"requestState\": tampered})\nexcept ValueError as e:\n    print(\"rejected:\", e)", "stdin": "", "out": "input_required -> Delete 3 files?\n{'resultType': 'complete', 'content': '3 files deleted for asha'}\nrejected: requestState was changed"}, "cache": {"src": "# ttlMs: a client may reuse a tools/list result until it goes stale, instead of asking again and again.\nTTL_MS = 60_000                 # the server said: fresh for 60 seconds\nfetched_at = None\nfetches = 0\n\ndef tools_list(now_ms):\n    global fetched_at, fetches\n    if fetched_at is None or now_ms - fetched_at >= TTL_MS:\n        fetches += 1\n        fetched_at = now_ms\n        return \"fetched from server\"\n    return \"from cache, \" + str((TTL_MS - (now_ms - fetched_at)) // 1000) + \" s left\"\n\nfor t in [0, 5_000, 30_000, 59_000, 61_000, 90_000]:\n    print(str(t // 1000).rjust(3), \"s:\", tools_list(t))\nprint(\"server calls:\", fetches, \"out of 6\")", "stdin": "", "out": "  0 s: fetched from server\n  5 s: from cache, 55 s left\n 30 s: from cache, 30 s left\n 59 s: from cache, 1 s left\n 61 s: fetched from server\n 90 s: from cache, 31 s left\nserver calls: 2 out of 6"}}, "quiz": [{"lv": "e", "q": "What did revision 2026-07-28 remove?", "o": ["Tools", "Sessions and the initialize handshake", "JSON", "Servers"], "a": 1, "hint": "Stateless.", "why": "No Mcp-Session-Id."}, {"lv": "e", "q": "Why was that helpful?", "o": ["Prettier logs", "Any server copy can answer any request, so scaling and restarts are easy", "Smaller models", "Fewer tools"], "a": 1, "hint": "No sticky sessions.", "why": "Like ordinary web APIs."}, {"lv": "e", "q": "Where does the protocol version travel now?", "o": ["In the URL", "In each request’s _meta", "In a cookie", "Nowhere"], "a": 1, "hint": "Per request.", "why": "io.modelcontextprotocol/protocolVersion."}, {"lv": "e", "q": "Which method can a client call first to learn what a server supports?", "o": ["server/discover", "ping", "initialize", "hello"], "a": 0, "hint": "Discover.", "why": "Optional, replaces the handshake."}, {"lv": "m", "q": "A tool needs the user’s yes. In 2026-07-28 the server", "o": ["Sends its own request on an open connection", "Returns resultType input_required with inputRequests", "Guesses yes", "Crashes"], "a": 1, "hint": "MRTR.", "why": "The client retries with inputResponses."}, {"lv": "m", "q": "On the retry, the JSON-RPC id must be", "o": ["The same", "Different", "Zero", "Missing"], "a": 1, "hint": "New request.", "why": "They are independent requests."}, {"lv": "m", "q": "Why must requestState be signed?", "o": ["For speed", "It passes through the client, which could change it", "It is required by HTTP", "To make it shorter"], "a": 1, "hint": "Attacker controlled.", "why": "HMAC or AEAD, plus user and expiry."}, {"lv": "m", "q": "What does ttlMs on a tools/list result tell the client?", "o": ["The tool’s speed", "How long the list can be cached", "The token expiry", "The price"], "a": 1, "hint": "Freshness.", "why": "Fewer repeated calls."}, {"lv": "h", "q": "A server kept a cart per session. How should it work in 2026-07-28?", "o": ["Keep sessions secretly", "Return a cart id handle and accept it as a tool argument", "Drop carts", "Use cookies"], "a": 1, "hint": "Explicit handles.", "why": "State becomes visible and portable."}, {"lv": "h", "q": "How long do deprecated features keep working at least?", "o": ["One week", "Twelve months", "Forever", "They stop at once"], "a": 1, "hint": "Lifecycle policy.", "why": "Time to migrate."}, {"lv": "x", "q": "Interview: your MCP server runs 6 copies with sticky sessions and loses users on every deploy. Plan?", "o": ["Add more memory", "Upgrade the SDK to serve 2026-07-28, move session state into explicit handles or the database, switch questions to input_required with signed requestState, make tools idempotent, then drop sticky routing", "Deploy less often", "Use one big server"], "a": 1, "hint": "Stateless design.", "why": "Then deploys and autoscaling stop hurting users."}], "calc": [{"lv": "e", "q": "With 3 replicas and round robin routing, which replica gets request number 7? (Replicas 1 to 3, request 1 goes to replica 1.)", "ans": "1", "hint": "Remainder.", "steps": ["(7 &minus; 1) mod 3 = 0.", "Add 1.", "<span class=\"eq\">Replica 1<\/span>"]}, {"lv": "e", "q": "A user confirms once. How many tools/call requests does an MRTR flow send in total?", "ans": "2", "hint": "First call and retry.", "steps": ["Call 1: input_required.", "Call 2: complete.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "ttlMs is 60,000. A client needs the tool list every 5 seconds for 10 minutes. How many server fetches?", "ans": "10", "hint": "One per minute.", "steps": ["10 minutes.", "Fresh for 1 minute.", "<span class=\"eq\">10 fetches<\/span>"]}, {"lv": "m", "q": "Without caching, how many fetches would that be?", "ans": "120", "hint": "Divide.", "steps": ["600 s / 5 s.", "Every time.", "<span class=\"eq\">120<\/span>"]}, {"lv": "h", "q": "With sticky sessions, one of 4 replicas restarts. If users are spread evenly over 2,000 users, how many lose their session?", "ans": "500", "hint": "One quarter.", "steps": ["2,000 / 4.", "Their sessions lived there.", "<span class=\"eq\">500 users<\/span>"]}, {"lv": "h", "q": "A deprecated feature was deprecated on 28 July 2026. With a twelve month minimum window, in what year is the earliest removal?", "ans": "2027", "hint": "Add one year.", "steps": ["28 July 2026.", "+ 12 months.", "<span class=\"eq\">28 July 2027<\/span>"]}], "assign": [{"id": "verify", "lv": "m", "title": "Check a signed requestState", "task": "<p>Write <code>verify(state, secret, user, now)<\/code>. state is a string \"BODY.TAG\" where BODY is JSON with \"user\" and \"exp\" and TAG is the first 16 hex characters of HMAC SHA 256 of BODY with secret (bytes). Return the dict if the tag matches, the user matches and exp is greater than now. Otherwise return one of \"bad tag\", \"wrong user\" or \"expired\", checked in that order.<\/p>", "starter": "import hmac, hashlib, json\n\ndef verify(state, secret, user, now):\n    # your code here\n    pass\n", "tests": [{"call": "verify('{\"exp\": 100, \"user\": \"asha\"}.' + hmac.new(b\"k\", b'{\"exp\": 100, \"user\": \"asha\"}', hashlib.sha256).hexdigest()[:16], b\"k\", \"asha\", 50)", "want": {"exp": 100, "user": "asha"}}, {"call": "verify('{\"exp\": 100, \"user\": \"asha\"}.0000000000000000', b\"k\", \"asha\", 50)", "want": "bad tag"}, {"call": "verify('{\"exp\": 100, \"user\": \"asha\"}.' + hmac.new(b\"k\", b'{\"exp\": 100, \"user\": \"asha\"}', hashlib.sha256).hexdigest()[:16], b\"k\", \"ravi\", 50)", "want": "wrong user"}, {"call": "verify('{\"exp\": 100, \"user\": \"asha\"}.' + hmac.new(b\"k\", b'{\"exp\": 100, \"user\": \"asha\"}', hashlib.sha256).hexdigest()[:16], b\"k\", \"asha\", 100)", "want": "expired"}], "solution": "import hmac, hashlib, json\n\ndef verify(state, secret, user, now):\n    body, tag = state.rsplit(\".\", 1)\n    good = hmac.new(secret, body.encode(), hashlib.sha256).hexdigest()[:16]\n    if not hmac.compare_digest(good, tag):\n        return \"bad tag\"\n    data = json.loads(body)\n    if data[\"user\"] != user:\n        return \"wrong user\"\n    if data[\"exp\"] <= now:\n        return \"expired\"\n    return data\n", "hint": "Split on the last dot, recompute the tag, compare with hmac.compare_digest.", "why": "<p>These are the checks the MCP spec asks servers to make on every retry.<\/p>"}, {"id": "stale", "lv": "e", "title": "Is the cached list stale?", "task": "<p>Write <code>fetches(times, ttl)<\/code>. times is a sorted list of moments (in ms) when the client needs the tool list. The first need always fetches. Later needs fetch again only if at least ttl ms have passed since the last fetch. Return how many fetches happen.<\/p>", "starter": "def fetches(times, ttl):\n    # your code here\n    pass\n", "tests": [{"call": "fetches([0, 5000, 30000, 59000, 61000, 90000], 60000)", "want": 2}, {"call": "fetches([], 1000)", "want": 0}, {"call": "fetches([0, 10, 20], 10)", "want": 3}], "solution": "def fetches(times, ttl):\n    count, last = 0, None\n    for t in times:\n        if last is None or t - last >= ttl:\n            count += 1\n            last = t\n    return count\n", "hint": "Remember when you last fetched.", "why": "<p>Caching lists with ttlMs saves calls and keeps prompts stable.<\/p>"}], "must": [["Stateless", "2026-07-28 (28 Jul 2026): no initialize handshake, no Mcp-Session-Id. Any server copy can answer any request."], ["_meta", "Each request carries io.modelcontextprotocol/protocolVersion, clientCapabilities, clientInfo. server/discover is optional. Bad version: -32022."], ["MRTR", "Server returns resultType input_required with inputRequests and requestState. Client retries with a new id, inputResponses and the same requestState. Sign requestState."], ["Other changes", "resultType on all results, ttlMs and cacheScope, subscriptions/listen, tasks extension, Mcp-Method and Mcp-Name headers, no stream resuming."], ["Deprecated", "Roots, Sampling, Logging, HTTP+SSE, Dynamic Client Registration. At least twelve months before removal."]], "summary": "<p>Every request now stands alone. Servers ask for input by returning input_required, protect requestState with a signature, publish caching hints, and keep no hidden session state.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"mrtr": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.SECRET": "b'server-only-key'"}}, {"l": 10, "ev": "line", "d": {"G.sign": "<function sign>"}}, {"l": 16, "ev": "line", "d": {"G.unsign": "<function unsign>"}}, {"l": 27, "ev": "line", "d": {"G.delete_files": "<function delete_files>"}}, {"l": 16, "ev": "call", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 1}"}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.answers": "{}"}}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line"}, {"l": 6, "ev": "call", "s": ["module", "delete_files()", "sign()"], "d": {"L.state": "{'files': 3, 'user': 'asha'}", "L.params": null, "L.answers": null}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.body": "'{\"files\": 3, \"user\": \"asha\"}'"}}, {"l": 8, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 1}", "L.answers": "{}", "L.state": null, "L.body": null}}, {"l": 19, "ev": "return"}, {"l": 28, "ev": "line", "s": ["module"], "d": {"G.first": "{'resultType': 'input_required', 'inputRequests': {'confirm': {'method': 'elicitation/c...", "L.params": null, "L.answers": null}}, {"l": 29, "ev": "line", "o": "input_required -> Delete 3 files?\n"}, {"l": 30, "ev": "line", "d": {"G.retry": "{'id': 2, 'inputResponses': {'confirm': {'action': 'accept'}}, 'requestState': '{\"files..."}}, {"l": 16, "ev": "call", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 2, 'inputResponses': {'confirm': {'action': 'accept'}}, 'requestState': '{\"files..."}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.answers": "{'confirm': {'action': 'accept'}}"}}, {"l": 22, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "delete_files()", "unsign()"], "d": {"L.token": "'{\"files\": 3, \"user\": \"asha\"}.09fcfafa06f33542'", "L.params": null, "L.answers": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.body": "'{\"files\": 3, \"user\": \"asha\"}'", "L.tag": "'09fcfafa06f33542'"}}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return"}, {"l": 23, "ev": "line", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 2, 'inputResponses': {'confirm': {'action': 'accept'}}, 'requestState': '{\"files...", "L.answers": "{'confirm': {'action': 'accept'}}", "L.state": "{'files': 3, 'user': 'asha'}", "L.token": null, "L.body": null, "L.tag": null}}, {"l": 25, "ev": "line"}, {"l": 25, "ev": "return"}, {"l": 31, "ev": "line", "s": ["module"], "d": {"L.params": null, "L.answers": null, "L.state": null}, "o": "{'resultType': 'complete', 'content': '3 files deleted for asha'}\n"}, {"l": 32, "ev": "line", "d": {"G.tampered": "'{\"files\": 300, \"user\": \"asha\"}.09fcfafa06f33542'"}}, {"l": 33, "ev": "line"}, {"l": 16, "ev": "call", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 3, 'inputResponses': {'confirm': {'action': 'accept'}}, 'requestState': '{\"files..."}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"L.answers": "{'confirm': {'action': 'accept'}}"}}, {"l": 22, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "delete_files()", "unsign()"], "d": {"L.token": "'{\"files\": 300, \"user\": \"asha\"}.09fcfafa06f33542'", "L.params": null, "L.answers": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.body": "'{\"files\": 300, \"user\": \"asha\"}'", "L.tag": "'09fcfafa06f33542'"}}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 22, "ev": "return", "s": ["module", "delete_files()"], "d": {"L.params": "{'id': 3, 'inputResponses': {'confirm': {'action': 'accept'}}, 'requestState': '{\"files...", "L.answers": "{'confirm': {'action': 'accept'}}", "L.token": null, "L.body": null, "L.tag": null}}, {"l": 34, "ev": "line", "s": ["module"], "d": {"L.params": null, "L.answers": null}}, {"l": 35, "ev": "line", "d": {"G.e": "ValueError('requestState was changed')"}}, {"l": 35, "ev": "return", "d": {"G.e": null}, "o": "rejected: requestState was changed\n"}], "tail": "", "err": null, "cut": false}, "cache": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.TTL_MS": "60000"}}, {"l": 4, "ev": "line", "d": {"G.fetched_at": "None"}}, {"l": 6, "ev": "line", "d": {"G.fetches": "0"}}, {"l": 14, "ev": "line", "d": {"G.tools_list": "<function tools_list>"}}, {"l": 15, "ev": "line", "d": {"G.t": "0"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "0"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.fetches": "1"}}, {"l": 11, "ev": "line", "d": {"G.fetched_at": "0"}}, {"l": 11, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": "  0 s: fetched from server\n"}, {"l": 15, "ev": "line", "d": {"G.t": "5000"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "5000"}}, {"l": 8, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": "  5 s: from cache, 55 s left\n"}, {"l": 15, "ev": "line", "d": {"G.t": "30000"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "30000"}}, {"l": 8, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": " 30 s: from cache, 30 s left\n"}, {"l": 15, "ev": "line", "d": {"G.t": "59000"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "59000"}}, {"l": 8, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": " 59 s: from cache, 1 s left\n"}, {"l": 15, "ev": "line", "d": {"G.t": "61000"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "61000"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.fetches": "2"}}, {"l": 11, "ev": "line", "d": {"G.fetched_at": "61000"}}, {"l": 11, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": " 61 s: fetched from server\n"}, {"l": 15, "ev": "line", "d": {"G.t": "90000"}}, {"l": 6, "ev": "call", "s": ["module", "tools_list()"], "d": {"L.now_ms": "90000"}}, {"l": 8, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.now_ms": null}, "o": " 90 s: from cache, 31 s left\n"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "o": "server calls: 2 out of 6\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

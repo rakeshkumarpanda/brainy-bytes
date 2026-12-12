@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks and what they mean · AI Agents and Agentic Workflows</title>
+<meta name="description" content="benchmark, leaderboard, SWE-bench Verified, SWE-Bench Pro, Terminal-Bench 2.0, Harbor, tau-bench, GAIA, WebArena, OSWorld, BrowseComp, saturation, contamination, scaffold, error bar, cost per task, CORE-Bench, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=eval">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=eval" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Evaluation and production</span><span>›</span><span>Step 1: Measuring agents</span><span>›</span><span>Benchmarks</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Evaluation and production</div>
+    <h1>Benchmarks and what they mean</h1>
+    <p class="lead">Learn the main agent benchmarks (SWE-bench Verified and Pro, Terminal-Bench, tau-bench, GAIA, WebArena, OSWorld, BrowseComp), why scores mislead (saturation, contamination, scaffolds, small size), and how to read a leaderboard with error bars and costs.</p>
+    <div class="cv-chips"><span class="cv-chip">About 35 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-bench" data-topic="cheatsheet" data-h="ag-bench">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a benchmark is, and is not</span></a></li><li><a href="#map" data-l="map"><span class="n">2</span><span class="t">The benchmarks you will hear about</span></a></li><li><a href="#limits" data-l="limits"><span class="n">3</span><span class="t">Why scores can mislead</span></a></li><li><a href="#read" data-l="read"><span class="n">4</span><span class="t">Reading a leaderboard fairly</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What a benchmark is, and is not</h2>
+<div class="vt-talk" hidden>A benchmark is a public eval suite that many teams run, so their results can be compared. News about a new model usually quotes benchmark scores. They are useful for a quick comparison, but they do not tell you how an agent will do on your tasks, with your tools and your users. Treat them like a school’s board exam results: a useful signal, not a promise about your child. Play the animation and see why a small benchmark can not tell two agents apart.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A shared, public set of tasks with fixed grading, used to compare models and agents.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Teams need a common yardstick, and researchers need to measure progress.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use them to shortlist models. Then decide with your own evals on your own tasks.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the cricket average</div><p>A batter’s average over five innings can be wildly lucky or unlucky. Over a hundred innings it starts to mean something. And a batter who scores heavily on flat home pitches may struggle abroad. Benchmark scores have the same two problems: too few tasks, and conditions that may not match yours.</p></div>
+<div class="cvz" data-viz="agbench"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="map" data-l="map" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The benchmarks you will hear about</h2>
+<div class="vt-talk" hidden>Agent benchmarks test different skills. Some fix real code, some use a terminal, some browse websites, some operate a whole computer, and some talk to simulated customers. Here are the ones that appear most often, with their sizes as published.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Benchmark</th><th>Tests</th><th>Size and source</th></tr></thead><tbody><tr><td>SWE-bench Verified</td><td>Fixing real GitHub issues in Python projects</td><td>500 human checked tasks, OpenAI, August 2024</td></tr><tr><td>SWE-Bench Pro</td><td>Harder, longer coding tasks, some from private code</td><td>1,865 tasks in 41 repositories, Scale, September 2025</td></tr><tr><td>Terminal-Bench 2.0</td><td>Hard real tasks in a command line</td><td>Released with the Harbor harness, November 2025</td></tr><tr><td>tau-bench</td><td>Customer service with tools and policies (retail, airline)</td><td>Sierra, June 2024, introduced pass^k</td></tr><tr><td>GAIA</td><td>General assistant questions needing tools and browsing</td><td>466 questions, November 2023</td></tr><tr><td>WebArena</td><td>Tasks on realistic self hosted websites</td><td>812 tasks, 2023</td></tr><tr><td>OSWorld</td><td>Operating a real desktop computer</td><td>369 tasks, 2024</td></tr><tr><td>BrowseComp</td><td>Finding hard to locate facts on the web</td><td>1,266 questions, OpenAI, April 2025</td></tr></tbody></table></div>
+<div class="cv-code" data-k="errorbar"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-bench/errorbar.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 errorbar.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="limits" data-l="limits" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Why scores can mislead</h2>
+<div class="vt-talk" hidden>Benchmarks have known problems. Saturation: once top agents score very high, the benchmark stops separating them. Anthropic noted SWE-bench Verified scores rose from about 40 percent to over 80 percent in a year, and Scale built SWE-Bench Pro partly because of that, where top agents scored only about 23 percent at launch. Contamination: if test tasks leaked into training data, the model may remember answers instead of solving them. Scaffold: the same model can score very differently with a different agent harness. Anthropic reported CORE-Bench going from 42 percent to 95 percent after fixing grading bugs and loosening the scaffold. The program shows a rough contamination check.</div>
+<div class="cv-code" data-k="contam"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-bench/contam.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 contam.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Problem</th><th>What happens</th><th>Defence</th></tr></thead><tbody><tr><td>Saturation</td><td>Everyone scores near the top</td><td>Move to harder benchmarks, use your own evals</td></tr><tr><td>Contamination</td><td>Answers memorised from training data</td><td>Held out or private tasks, newer tasks</td></tr><tr><td>Scaffold differences</td><td>Same model, different harness, different score</td><td>Compare like with like, report the harness</td></tr><tr><td>Small size</td><td>Large error bars</td><td>More tasks, more trials, report error bars</td></tr><tr><td>Grader bugs</td><td>Valid answers marked wrong</td><td>Read transcripts</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="read" data-l="read" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Reading a leaderboard fairly</h2>
+<div class="vt-talk" hidden>When you see a leaderboard, ask four questions. How many tasks, and how big is the error bar? Was every agent run with the same scaffold and step limit? What did each run cost, because a 3 point gain at eight times the price may not be worth it? And are the tasks anything like yours? The TypeScript program adds those notes to each entry.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>leaderboard.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div><pre class="src">// Reading a leaderboard fairly: same scaffold? how many tasks? what did it cost?
+type Entry = { agent: string; score: number; tasks: number; scaffold: string; dollarsPerTask: number };
+
+const board: Entry[] = [
+  { agent: &quot;Agent X&quot;, score: 0.71, tasks: 500, scaffold: &quot;custom, 200 steps&quot;, dollarsPerTask: 2.4 },
+  { agent: &quot;Agent Y&quot;, score: 0.68, tasks: 500, scaffold: &quot;standard, 50 steps&quot;, dollarsPerTask: 0.3 },
+  { agent: &quot;Agent Z&quot;, score: 0.74, tasks: 40, scaffold: &quot;standard, 50 steps&quot;, dollarsPerTask: 0.5 },
+];
+
+const bar = (e: Entry) =&gt; 1.96 * Math.sqrt((e.score * (1 - e.score)) / e.tasks);
+
+for (const e of board) {
+  const notes: string[] = [];
+  if (e.tasks &lt; 100) notes.push(`only ${e.tasks} tasks, +/-${(bar(e) * 100).toFixed(0)} pts`);
+  if (!e.scaffold.startsWith(&quot;standard&quot;)) notes.push(&quot;different scaffold&quot;);
+  notes.push(`${(e.score / e.dollarsPerTask).toFixed(2)} solved per dollar`);
+  console.log(`${e.agent} ${(e.score * 100).toFixed(0)}%: ${notes.join(&quot;, &quot;)}`);
+}</pre></div><ol class="pl-notes"><li><b>Line 2</b> Each entry should report tasks, scaffold and cost, not only the score.</li><li><b>Line 10</b> The error bar from the score and the number of tasks.</li><li><b>Line 14</b> Small benchmarks get a warning.</li><li><b>Line 15</b> Different harnesses are not a fair comparison.</li><li><b>Line 16</b> Score per dollar often matters more than score.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>Agent X 71%: different scaffold, 0.30 solved per dollar
+Agent Y 68%: 2.27 solved per dollar
+Agent Z 74%: only 40 tasks, +/-14 pts, 1.48 solved per dollar</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-bench/leaderboard.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx leaderboard.ts</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Benchmarks shortlist. Your own evals decide.</div></div>
+<div class="ml-link ga-see"><div><b>Evaluating agents</b><span>Build the eval suite that actually decides.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-eval" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows a benchmark is a shared test. A student can name the main agent benchmarks and what they test. A professional reads leaderboards with error bars, scaffolds and costs in mind. An expert knows each benchmark’s weaknesses, runs them with a standard harness, and builds private evals that matter more.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A benchmark is a shared, public test.</p></div><div class="ld-p" data-ld="college" hidden><p>Name the main agent benchmarks and their skills.</p></div><div class="ld-p" data-ld="masters" hidden><p>Read leaderboards with error bars, scaffolds and costs.</p></div><div class="ld-p" data-ld="research" hidden><p>Know each benchmark’s flaws and trust private evals more.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know them.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Read them fairly.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Look past them.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Read a real leaderboard</b><div>Open a public leaderboard for SWE-bench or Terminal-Bench. Pick three entries. For each, write down the number of tasks, the harness or scaffold, and the cost if shown. Compute the error bar for each score. Decide which differences are real.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Benchmarks</b>: shared public evals for comparing models and agents.</li><li><b>Main ones</b>: SWE-bench Verified (500), SWE-Bench Pro (1,865), Terminal-Bench 2.0, tau-bench, GAIA (466), WebArena (812), OSWorld (369), BrowseComp (1,266).</li><li><b>Limits</b>: saturation, contamination, scaffold differences, small size, grader bugs.</li><li><b>Read fairly</b>: error bars, same scaffold, cost per task, task similarity.</li><li><b>Rule</b>: benchmarks shortlist, your evals decide.</li></ol><p class="rc-next"><b>Next:</b> Evaluation 2.1: observability and tracing.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute an error bar, and decide if a gap is real.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-bench/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-bench/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-graders.html" data-topic="ag-graders"><small>Previous topic</small><b>Graders and judges</b></a><a class="next" href="./ag-observe.html" data-topic="ag-observe"><small>Next topic</small><b>Observability</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-bench", "topic": "ag-bench", "subject": "agents", "title": "Benchmarks and what they mean", "codes": {"errorbar": {"src": "# How sure is a benchmark score? A 95% error bar from the number of tasks.\nimport math\n\ndef error_bar(score, n):\n    return 1.96 * math.sqrt(score * (1 - score) / n)\n\nfor n in [50, 500, 1865]:\n    e = error_bar(0.65, n)\n    print(f\"65% on {n:>4} tasks: between {0.65 - e:.3f} and {0.65 + e:.3f}\")\n\na, b, n = 0.62, 0.68, 50\ngap_noise = 1.96 * math.sqrt(a * (1 - a) / n + b * (1 - b) / n)\nprint(f\"gap {b - a:.2f} vs noise {gap_noise:.2f} ->\", \"real\" if b - a > gap_noise else \"too close to call\")", "stdin": "", "out": "65% on   50 tasks: between 0.518 and 0.782\n65% on  500 tasks: between 0.608 and 0.692\n65% on 1865 tasks: between 0.628 and 0.672\ngap 0.06 vs noise 0.19 -> too close to call"}, "contam": {"src": "# A rough contamination check: how many 5 word chunks of a test task also appear in some training text?\ndef chunks(text, n=5):\n    w = text.lower().split()\n    return {\" \".join(w[i:i + n]) for i in range(len(w) - n + 1)}\n\ntask = \"fix the bug where the date parser fails on leap years in the calendar module\"\nseen = \"commit: fix the bug where the date parser fails on leap years, add tests\"\nfresh = \"add a dark mode toggle to the settings page of the mobile app\"\n\nfor name, text in [(\"seen\", seen), (\"fresh\", fresh)]:\n    t, s = chunks(task), chunks(text)\n    overlap = len(t & s) / len(t)\n    print(f\"{name}: {overlap:.0%} of the task's 5 word chunks found\")", "stdin": "", "out": "seen: 55% of the task's 5 word chunks found\nfresh: 0% of the task's 5 word chunks found"}}, "quiz": [{"lv": "e", "q": "A benchmark is", "o": ["A private test", "A shared public set of tasks for comparing models and agents", "A GPU", "A prompt"], "a": 1, "hint": "Shared.", "why": "Common yardstick."}, {"lv": "e", "q": "SWE-bench Verified tests", "o": ["Image drawing", "Fixing real GitHub issues", "Translation", "Chess"], "a": 1, "hint": "Coding.", "why": "500 human checked tasks."}, {"lv": "e", "q": "OSWorld tests agents on", "o": ["Spreadsheets only", "Operating a real desktop computer", "Music", "Phone calls"], "a": 1, "hint": "Computer use.", "why": "369 tasks."}, {"lv": "e", "q": "Benchmarks are best used to", "o": ["Make the final decision", "Shortlist, before your own evals decide", "Replace testing", "Train the model"], "a": 1, "hint": "Shortlist.", "why": "Your tasks differ."}, {"lv": "m", "q": "Saturation means", "o": ["The benchmark is too hard", "Top agents score so high it stops separating them", "Too many tasks", "Slow grading"], "a": 1, "hint": "Ceiling.", "why": "Move to harder tests."}, {"lv": "m", "q": "Contamination means", "o": ["Dirty data centres", "Test tasks leaked into training data", "Wrong labels", "Slow GPUs"], "a": 1, "hint": "Memorised.", "why": "Use held out tasks."}, {"lv": "m", "q": "Why did Scale build SWE-Bench Pro?", "o": ["For fun", "Verified was saturating and contamination was a worry", "To sell GPUs", "Verified had no tasks"], "a": 1, "hint": "Harder and cleaner.", "why": "About 23% top scores at launch."}, {"lv": "m", "q": "Which benchmark introduced pass^k?", "o": ["GAIA", "tau-bench", "OSWorld", "WebArena"], "a": 1, "hint": "tau-bench.", "why": "Consistency for service agents."}, {"lv": "h", "q": "Agent A scores 74% on 40 tasks, B 68% on 500. A is", "o": ["Clearly better", "Not clearly better: 40 tasks give a wide error bar", "Worse", "Equal"], "a": 1, "hint": "Error bars.", "why": "About plus or minus 14 points on 40 tasks."}, {"lv": "h", "q": "The same model scores very differently on two leaderboards. Likely cause?", "o": ["Random", "Different scaffolds, step limits or graders", "Different GPUs", "Weather"], "a": 1, "hint": "Harness.", "why": "Compare like with like."}, {"lv": "x", "q": "Interview: a vendor shows a top benchmark score. How do you evaluate the claim?", "o": ["Accept it", "Ask about task count and error bars, scaffold and step limits, cost per task, contamination and held out results, then run our own eval suite on our tasks before deciding", "Reject all benchmarks", "Ask for a discount"], "a": 1, "hint": "Question, then test.", "why": "Your evals decide."}], "calc": [{"lv": "e", "q": "An agent solves 340 of 500 tasks. Score in percent?", "ans": "68", "hint": "Divide.", "steps": ["340 / 500 = 0.68.", "&times; 100.", "<span class=\"eq\">68%<\/span>"], "tol": 0.1}, {"lv": "e", "q": "Score rose from 40% to 80% in a year. By how many points?", "ans": "40", "hint": "Subtract.", "steps": ["80 &minus; 40.", "Points.", "<span class=\"eq\">40<\/span>"]}, {"lv": "m", "q": "Score 0.5 on 100 tasks. Error bar 1.96 &times; sqrt(0.25/100)? 3 decimals.", "ans": "0.098", "hint": "Compute.", "steps": ["sqrt(0.0025) = 0.05.", "&times; 1.96.", "<span class=\"eq\">0.098<\/span>"], "tol": 0.0006}, {"lv": "m", "q": "How many tasks for an error bar of 0.05 at score 0.5? Use n = (1.96 &times; 0.5 / 0.05)^2, round up.", "ans": "385", "hint": "Compute.", "steps": ["1.96 &times; 0.5 / 0.05 = 19.6.", "19.6^2 = 384.16.", "<span class=\"eq\">385<\/span>"]}, {"lv": "h", "q": "Agent X: 71% at 2.40 dollars a task. Agent Y: 68% at 0.30. Solved per dollar for Y? 2 decimals.", "ans": "2.27", "hint": "Divide.", "steps": ["0.68 / 0.30.", "Per dollar.", "<span class=\"eq\">2.27<\/span>"], "tol": 0.006}, {"lv": "h", "q": "SWE-Bench Pro has 1,865 tasks, 731 public. What percent are not public? One decimal.", "ans": "60.8", "hint": "The rest.", "steps": ["1,134 not public.", "/ 1,865.", "<span class=\"eq\">60.8%<\/span>"], "tol": 0.06}], "assign": [{"id": "error_bar", "lv": "e", "title": "Error bar of a score", "task": "<p>Write <code>error_bar(score, n)<\/code>. Return 1.96 times the square root of score times (1 minus score) divided by n, rounded to 3 decimals.<\/p>", "starter": "def error_bar(score, n):\n    # your code here\n    pass\n", "tests": [{"call": "error_bar(0.5, 100)", "want": 0.098}, {"call": "error_bar(0.65, 500)", "want": 0.042}, {"call": "error_bar(1.0, 50)", "want": 0.0}], "solution": "import math\n\ndef error_bar(score, n):\n    return round(1.96 * math.sqrt(score * (1 - score) / n), 3)\n", "hint": "Import math and use math.sqrt.", "why": "<p>Always report a benchmark score with its error bar.<\/p>"}, {"id": "real_gap", "lv": "m", "title": "Is the gap real?", "task": "<p>Write <code>real_gap(a, b, n)<\/code>. Two agents scored a and b on the same n tasks. The noise is 1.96 times the square root of (a(1 minus a) + b(1 minus b)) / n. Return True if the absolute difference is greater than the noise.<\/p>", "starter": "def real_gap(a, b, n):\n    # your code here\n    pass\n", "tests": [{"call": "real_gap(0.62, 0.68, 50)", "want": false}, {"call": "real_gap(0.62, 0.68, 1000)", "want": true}, {"call": "real_gap(0.5, 0.7, 50)", "want": true}], "solution": "import math\n\ndef real_gap(a, b, n):\n    noise = 1.96 * math.sqrt((a * (1 - a) + b * (1 - b)) / n)\n    return abs(a - b) > noise\n", "hint": "Combine both variances before the square root.", "why": "<p>Small gaps on small benchmarks are usually noise.<\/p>"}], "must": [["Benchmarks", "Shared public eval suites for comparing models and agents. Useful to shortlist, not to decide."], ["The main ones", "SWE-bench Verified 500, SWE-Bench Pro 1,865, Terminal-Bench 2.0, tau-bench (pass^k), GAIA 466, WebArena 812, OSWorld 369, BrowseComp 1,266."], ["Limits", "Saturation, contamination, scaffold differences, small size and grader bugs. CORE-Bench: 42% to 95% after fixes."], ["Error bars", "1.96 times the square root of p(1 minus p)/n. Small benchmarks cannot separate close agents."], ["Read fairly", "Same scaffold and step limit, cost per task, task similarity. Benchmarks shortlist, your evals decide."]], "summary": "<p>Use benchmarks to shortlist, read them with error bars, scaffolds and costs in mind, and decide with your own evals.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"errorbar": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.error_bar": "<function error_bar>"}}, {"l": 8, "ev": "line", "d": {"G.n": "50"}}, {"l": 4, "ev": "call", "s": ["module", "error_bar()"], "d": {"L.score": "0.65", "L.n": "50"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.e": "0.132209228119674", "L.score": null, "L.n": null}}, {"l": 7, "ev": "line", "o": "65% on   50 tasks: between 0.518 and 0.782\n"}, {"l": 8, "ev": "line", "d": {"G.n": "500"}}, {"l": 4, "ev": "call", "s": ["module", "error_bar()"], "d": {"L.score": "0.65", "L.n": "500"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.e": "0.04180822885509502", "L.score": null, "L.n": null}}, {"l": 7, "ev": "line", "o": "65% on  500 tasks: between 0.608 and 0.692\n"}, {"l": 8, "ev": "line", "d": {"G.n": "1865"}}, {"l": 4, "ev": "call", "s": ["module", "error_bar()"], "d": {"L.score": "0.65", "L.n": "1865"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.e": "0.02164748033434231", "L.score": null, "L.n": null}}, {"l": 7, "ev": "line", "o": "65% on 1865 tasks: between 0.628 and 0.672\n"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.n": "50", "G.a": "0.62", "G.b": "0.68"}}, {"l": 13, "ev": "line", "d": {"G.gap_noise": "0.18660188209125866"}}, {"l": 13, "ev": "return", "o": "gap 0.06 vs noise 0.19 -> too close to call\n"}], "tail": "", "err": null, "cut": false}, "contam": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.chunks": "<function chunks>"}}, {"l": 7, "ev": "line", "d": {"G.task": "'fix the bug where the date parser fails on leap years in the calendar module'"}}, {"l": 8, "ev": "line", "d": {"G.seen": "'commit: fix the bug where the date parser fails on leap years, add tests'"}}, {"l": 10, "ev": "line", "d": {"G.fresh": "'add a dark mode toggle to the settings page of the mobile app'"}}, {"l": 11, "ev": "line", "d": {"G.name": "'seen'", "G.text": "'commit: fix the bug where the date parser fails on leap years, add tests'"}}, {"l": 2, "ev": "call", "s": ["module", "chunks()"], "d": {"L.text": "'fix the bug where the date parser fails on leap years in the calendar module'", "L.n": "5"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.w": "['fix', 'the', 'bug', 'where', 'the', 'date', 'parser', 'fails', 'on', 'leap', 'years',..."}}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 4, "ev": "line", "d": {"L.i": "6"}}, {"l": 4, "ev": "line", "d": {"L.i": "7"}}, {"l": 4, "ev": "line", "d": {"L.i": "8"}}, {"l": 4, "ev": "line", "d": {"L.i": "9"}}, {"l": 4, "ev": "line", "d": {"L.i": "10"}}, {"l": 4, "ev": "return", "d": {"L.i": null}}, {"l": 2, "ev": "call", "d": {"L.text": "'commit: fix the bug where the date parser fails on leap years, add tests'", "L.w": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.w": "['commit:', 'fix', 'the', 'bug', 'where', 'the', 'date', 'parser', 'fails', 'on', 'leap..."}}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 4, "ev": "line", "d": {"L.i": "6"}}, {"l": 4, "ev": "line", "d": {"L.i": "7"}}, {"l": 4, "ev": "line", "d": {"L.i": "8"}}, {"l": 4, "ev": "line", "d": {"L.i": "9"}}, {"l": 4, "ev": "return", "d": {"L.i": null}}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.t": "{'fix the bug where the', 'where the date parser fails', 'on leap years in the', 'parse...", "G.s": "{'fix the bug where the', 'where the date parser fails', 'on leap years, add tests', 'c...", "L.text": null, "L.n": null, "L.w": null}}, {"l": 13, "ev": "line", "d": {"G.overlap": "0.5454545454545454"}}, {"l": 10, "ev": "line", "o": "seen: 55% of the task's 5 word chunks found\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'fresh'", "G.text": "'add a dark mode toggle to the settings page of the mobile app'"}}, {"l": 2, "ev": "call", "s": ["module", "chunks()"], "d": {"L.text": "'fix the bug where the date parser fails on leap years in the calendar module'", "L.n": "5"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.w": "['fix', 'the', 'bug', 'where', 'the', 'date', 'parser', 'fails', 'on', 'leap', 'years',..."}}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 4, "ev": "line", "d": {"L.i": "6"}}, {"l": 4, "ev": "line", "d": {"L.i": "7"}}, {"l": 4, "ev": "line", "d": {"L.i": "8"}}, {"l": 4, "ev": "line", "d": {"L.i": "9"}}, {"l": 4, "ev": "line", "d": {"L.i": "10"}}, {"l": 4, "ev": "return", "d": {"L.i": null}}, {"l": 2, "ev": "call", "d": {"L.text": "'add a dark mode toggle to the settings page of the mobile app'", "L.w": null}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.w": "['add', 'a', 'dark', 'mode', 'toggle', 'to', 'the', 'settings', 'page', 'of', 'the', 'm..."}}, {"l": 4, "ev": "line", "d": {"L.i": "0"}}, {"l": 4, "ev": "line", "d": {"L.i": "1"}}, {"l": 4, "ev": "line", "d": {"L.i": "2"}}, {"l": 4, "ev": "line", "d": {"L.i": "3"}}, {"l": 4, "ev": "line", "d": {"L.i": "4"}}, {"l": 4, "ev": "line", "d": {"L.i": "5"}}, {"l": 4, "ev": "line", "d": {"L.i": "6"}}, {"l": 4, "ev": "line", "d": {"L.i": "7"}}, {"l": 4, "ev": "line", "d": {"L.i": "8"}}, {"l": 4, "ev": "return", "d": {"L.i": null}}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.s": "{'mode toggle to the settings', 'the settings page of the', 'to the settings page of', ...", "L.text": null, "L.n": null, "L.w": null}}, {"l": 13, "ev": "line", "d": {"G.overlap": "0.0"}}, {"l": 10, "ev": "line", "o": "fresh: 0% of the task's 5 word chunks found\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

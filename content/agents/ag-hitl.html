@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humans in the loop · AI Agents and Agentic Workflows</title>
+<meta name="description" content="human in the loop, approval, oversight, risk levels, limits, excessive agency, OWASP LLM06, checkpoint, pause and resume, LangGraph, interrupt, Command resume, checkpointer, approval UX, safe default, approval fatigue, ASI09, EU AI Act Article 14, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=design">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=design" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Agent design</span><span>›</span><span>Step 2: Patterns, people and reliability</span><span>›</span><span>Humans in the loop</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Agent design</div>
+    <h1>Humans in the loop</h1>
+    <p class="lead">Decide which agent actions need a person, score risk and set limits, pause with a saved checkpoint and resume later, build approvals people can judge and edit, and avoid approval fatigue and excessive agency.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-hitl" data-topic="cheatsheet" data-h="ag-hitl">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">When the agent should ask</span></a></li><li><a href="#policy" data-l="policy"><span class="n">2</span><span class="t">Choosing what needs approval</span></a></li><li><a href="#pause" data-l="pause"><span class="n">3</span><span class="t">Pausing and resuming safely</span></a></li><li><a href="#ux" data-l="ux"><span class="n">4</span><span class="t">Approvals people can actually judge</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>When the agent should ask</h2>
+<div class="vt-talk" hidden>An agent that can send emails, move money or delete data can also make expensive mistakes, or be tricked into them. Human in the loop means the agent stops at chosen points and waits for a person to approve, edit or reject the next action. The trick is choosing those points well. Ask about everything and people get tired and click yes without reading. Ask about nothing and one bad step can reach a customer. Play the animation with different policies and answers, and watch where the agent pauses.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A design where a person approves, edits or rejects chosen agent actions before they take effect.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Some actions are costly or cannot be undone, and agents can be wrong or manipulated. Laws such as the EU AI Act require human oversight for high risk systems.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Score each action’s risk, pause only for risky ones, save the state while waiting, and resume with the person’s answer.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the bank’s maker and checker</div><p>In a bank, one clerk prepares a large transfer and a second officer checks and approves it before the money moves. Small, routine work goes through without the second check. An agent with approvals copies this old and proven idea: the agent is the maker, a person is the checker for the big actions.</p></div>
+<div class="cvz" data-viz="aghitl"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="policy" data-l="policy" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Choosing what needs approval</h2>
+<div class="vt-talk" hidden>Start by listing every action the agent can take and giving each a risk level. Reading is usually safe. Anything a customer sees, anything that moves money, and anything that cannot be undone deserve a pause. Unknown actions should count as the riskiest. Limits help: small refunds can run on their own, big ones wait for a person, and some actions, such as deleting an account, should not be given to the agent at all. OWASP calls the opposite mistake excessive agency: giving an agent more functions, permissions or freedom than the job needs.</div>
+<div class="cv-code" data-k="policy"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-hitl/policy.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 policy.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Risk</th><th>Examples</th><th>Default</th></tr></thead><tbody><tr><td>Read only</td><td>Search, read an order, check a policy</td><td>Run</td></tr><tr><td>Internal draft</td><td>Draft a reply, propose a plan</td><td>Run, show the result</td></tr><tr><td>Visible to others</td><td>Send an email, post a comment</td><td>Ask, or allowlist trusted cases</td></tr><tr><td>Moves money or data</td><td>Refund, payment, export data</td><td>Ask above a limit</td></tr><tr><td>Cannot be undone</td><td>Delete, close an account, deploy to production</td><td>Ask, or do not give the agent this tool</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pause" data-l="pause" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Pausing and resuming safely</h2>
+<div class="vt-talk" hidden>A person may answer in two minutes or the next morning. The agent cannot keep a program waiting all night, so it saves its full state as a checkpoint, stops, and resumes from that checkpoint when the answer arrives, maybe on a different machine. The first program does this by hand with JSON. LangGraph, a popular agent framework, builds it in: a node calls interrupt, the graph saves its state with a checkpointer, and you continue later by sending Command with resume and the person’s answer.</div>
+<div class="cv-code" data-k="pause"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-hitl/pause.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pause.py</code>.</span></div>
+<div class="ga-setup"><b>Set it up: LangGraph</b><ol><li><b>Install</b> <code>pip install langgraph</code> (Python 3.10 or newer).</li><li><b>Save the code</b> as <code>hitl.py</code> and run <code>python hitl.py</code>. No API key is needed for this example.</li><li><b>In production</b> swap InMemorySaver for a database checkpointer, such as the Postgres one, so pauses survive restarts.</li></ol></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>hitl.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">from typing import TypedDict</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from langgraph.graph import StateGraph, START, END</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from langgraph.checkpoint.memory import InMemorySaver</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">from langgraph.types import interrupt, Command</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">class State(TypedDict):</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    order: str</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">    amount: int</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">    result: str</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">def refund(state: State):</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">    decision = interrupt({&quot;question&quot;: &quot;Approve this refund?&quot;, &quot;order&quot;: state[&quot;order&quot;], &quot;amount&quot;: state[&quot;amount&quot;]})</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    if decision[&quot;action&quot;] == &quot;reject&quot;:</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">        return {&quot;result&quot;: &quot;refund declined: &quot; + decision[&quot;reason&quot;]}</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">    amount = decision.get(&quot;amount&quot;, state[&quot;amount&quot;])</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">    return {&quot;result&quot;: f&quot;refunded {amount} rupees on order {state[&#x27;order&#x27;]}&quot;}</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">builder = StateGraph(State)</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">builder.add_node(&quot;refund&quot;, refund)</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">builder.add_edge(START, &quot;refund&quot;)</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">builder.add_edge(&quot;refund&quot;, END)</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">graph = builder.compile(checkpointer=InMemorySaver())</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;ticket-4521&quot;}}</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c">first = graph.invoke({&quot;order&quot;: &quot;4521&quot;, &quot;amount&quot;: 2400, &quot;result&quot;: &quot;&quot;}, config)</span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c">print(first[&quot;__interrupt__&quot;][0].value)</span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">final = graph.invoke(Command(resume={&quot;action&quot;: &quot;approve&quot;, &quot;amount&quot;: 1200}), config)</span></span><span class="pl-r"><span class="pl-n">28</span><span class="pl-c">print(final[&quot;result&quot;])</span></span></pre><ol class="pl-notes"><li><b>Line 12</b> interrupt pauses here and sends this payload to whoever must decide.</li><li><b>Line 15</b> The answer can edit the amount before anything runs.</li><li><b>Line 22</b> A checkpointer saves state at every step, which is what makes pausing possible.</li><li><b>Line 24</b> Each conversation or ticket gets its own thread id.</li><li><b>Line 26</b> The first call stops at the interrupt and returns its payload.</li><li><b>Line 27</b> Later, resume the same thread with the person’s decision.</li></ol></div><div class="py-local"><b>On your computer.</b> Run it on your computer after installing LangGraph. It was run with langgraph 1.2.25 when this page was written.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ux" data-l="ux" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Approvals people can actually judge</h2>
+<div class="vt-talk" hidden>An approval is only as good as the person’s understanding. Show what the agent wants to do, why, and the exact arguments, not just “approve action?”. Let the person edit the arguments, not only say yes or no. Decide in advance what happens if nobody answers, and make the safe default no. And watch for approval fatigue: if people approve 99 percent of requests in two seconds, the policy is too strict and the checks are no longer real. OWASP’s agentic list warns about agents that win human trust and then exploit it, which is another reason to show the evidence, not just a summary.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>approval_request.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span></div><pre class="src">// An approval request a person can act on: what, why, the exact arguments, and what happens if nobody answers.
+type Approval = { action: string; reason: string; args: Record&lt;string, string | number&gt;; expiresMin: number };
+type Answer = { kind: &quot;approve&quot; } | { kind: &quot;edit&quot;; args: Record&lt;string, string | number&gt; } | { kind: &quot;reject&quot;; why: string } | { kind: &quot;timeout&quot; };
+
+function render(a: Approval): string {
+  const lines = Object.entries(a.args).map(([k, v]) =&gt; `  ${k}: ${v}`);
+  return `${a.action}\nWhy: ${a.reason}\n${lines.join(&quot;\n&quot;)}\nNo answer in ${a.expiresMin} min means NO.`;
+}
+
+function apply(a: Approval, ans: Answer): string {
+  switch (ans.kind) {
+    case &quot;approve&quot;: return `run ${a.action} as shown`;
+    case &quot;edit&quot;: return `run ${a.action} with ${JSON.stringify({ ...a.args, ...ans.args })}`;
+    case &quot;reject&quot;: return `skip ${a.action}, tell the agent: ${ans.why}`;
+    case &quot;timeout&quot;: return `skip ${a.action}: no answer, safe default is no`;
+  }
+}
+
+const req: Approval = { action: &quot;issue_refund&quot;, reason: &quot;Item arrived broken, photo attached&quot;, args: { order: 4521, amount: 2400 }, expiresMin: 60 };
+console.log(render(req));
+console.log(apply(req, { kind: &quot;edit&quot;, args: { amount: 1200 } }));
+console.log(apply(req, { kind: &quot;timeout&quot; }));</pre></div><ol class="pl-notes"><li><b>Line 2</b> Everything a reviewer needs: action, reason, exact arguments, expiry.</li><li><b>Line 3</b> Four possible answers, including silence.</li><li><b>Line 7</b> The request says plainly that silence means no.</li><li><b>Line 13</b> An edit changes only the fields the reviewer touched.</li><li><b>Line 15</b> Timeout: the action is skipped, not run.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>issue_refund
+Why: Item arrived broken, photo attached
+  order: 4521
+  amount: 2400
+No answer in 60 min means NO.
+run issue_refund with {&quot;order&quot;:4521,&quot;amount&quot;:1200}
+skip issue_refund: no answer, safe default is no</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-hitl/approval_request.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx approval_request.ts</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Good approval request</th><th>Poor approval request</th></tr></thead><tbody><tr><td>Refund 2,400 rupees on order 4521. Why: broken item, photo attached.</td><td>Approve tool call?</td></tr><tr><td>Editable amount and message</td><td>Yes or no only</td></tr><tr><td>Expires in 60 minutes, then no</td><td>Waits forever, or defaults to yes</td></tr><tr><td>Shows the evidence the agent used</td><td>Shows only the agent’s summary</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows risky actions should wait for a person. A student builds a risk table and a pause that saves state. A professional designs clear, editable approvals with safe timeouts and limits, and logs every decision. An expert tunes the policy with data, watching approval rates and incidents, and removes dangerous tools from the agent entirely.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Risky actions wait for a person.</p></div><div class="ld-p" data-ld="college" hidden><p>A risk table, and pause and resume with saved state.</p></div><div class="ld-p" data-ld="masters" hidden><p>Clear editable approvals, safe timeouts, limits, full logs.</p></div><div class="ld-p" data-ld="research" hidden><p>Policy tuned with data, approval fatigue watched, dangerous tools removed.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know when to ask.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pause and resume.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design approvals people trust.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Write an approval policy</b><div>Pick an agent you would like at home or school, such as one that manages a class WhatsApp group or orders groceries. List eight actions it could take. Give each a risk level from the table, decide run, ask or never, and add one money or count limit. Then write one approval request in the good style for the riskiest action.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Human in the loop</b>: the agent pauses at chosen points so a person can approve, edit or reject.</li><li><b>Policy</b>: score every action. Read runs, visible or money actions ask above a limit, irreversible ones ask or are not given.</li><li><b>Pause and resume</b>: save a checkpoint, wait as long as needed, resume from it. LangGraph: interrupt, checkpointer, Command(resume=...).</li><li><b>Good approvals</b>: what, why, exact arguments, editable, safe default no on timeout.</li><li><b>Watch</b>: approval fatigue, excessive agency (OWASP LLM06), trust exploitation (ASI09).</li></ol><p class="rc-next"><b>Next:</b> Agent design 2.3: agents that survive crashes.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: decide run, ask or refuse, and apply a reviewer’s answer.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-hitl/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-hitl/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-patterns.html" data-topic="ag-patterns"><small>Previous topic</small><b>Workflow patterns</b></a><a class="next" href="./ag-durable.html" data-topic="ag-durable"><small>Next topic</small><b>Durable execution</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-hitl", "topic": "ag-hitl", "subject": "agents", "title": "Humans in the loop", "codes": {"policy": {"src": "# An approval policy: score each action's risk, then run it, ask a person, or refuse.\nRISK = {\"read_order\": 0, \"draft_reply\": 1, \"send_email\": 2, \"issue_refund\": 3, \"delete_account\": 4}\n\ndef decide(action, amount=0, auto_limit=500):\n    r = RISK.get(action, 4)                 # unknown actions count as the riskiest\n    if r >= 4:\n        return \"refuse: needs an admin, not an agent\"\n    if action == \"issue_refund\" and amount <= auto_limit:\n        return \"run (small refund, under the limit)\"\n    if r >= 2:\n        return \"ask a person\"\n    return \"run\"\n\nfor action, amount in [(\"read_order\", 0), (\"draft_reply\", 0), (\"send_email\", 0), (\"issue_refund\", 300), (\"issue_refund\", 2400), (\"delete_account\", 0), (\"format_disk\", 0)]:\n    print(action.ljust(15), str(amount).rjust(5), \"->\", decide(action, amount))", "stdin": "", "out": "read_order          0 -> run\ndraft_reply         0 -> run\nsend_email          0 -> ask a person\nissue_refund      300 -> run (small refund, under the limit)\nissue_refund     2400 -> ask a person\ndelete_account      0 -> refuse: needs an admin, not an agent\nformat_disk         0 -> refuse: needs an admin, not an agent"}, "pause": {"src": "# Pause and resume: save the agent's state when it needs approval, and continue later from exactly there.\nimport json\n\ndef agent_step(state, decision=None):\n    if state[\"next\"] == \"issue_refund\" and decision is None:\n        state[\"waiting\"] = {\"action\": \"issue_refund\", \"amount\": state[\"amount\"]}\n        return state, \"paused for approval\"\n    if decision is not None:\n        state.pop(\"waiting\", None)\n        if decision[\"action\"] == \"reject\":\n            state[\"next\"] = \"send_apology\"\n            return state, \"rejected: \" + decision[\"reason\"]\n        state[\"amount\"] = decision.get(\"amount\", state[\"amount\"])\n        state[\"next\"] = \"send_email\"\n        return state, \"refunded \" + str(state[\"amount\"]) + \" rupees\"\n    return state, \"nothing to do\"\n\nstate = {\"ticket\": 4521, \"amount\": 2400, \"next\": \"issue_refund\"}\nstate, msg = agent_step(state)\nprint(msg)\nsaved = json.dumps(state)                    # the checkpoint: could sit in a database for hours\nprint(\"checkpoint:\", saved)\n\nlater = json.loads(saved)                    # a reviewer answers, maybe on another machine\nlater, msg = agent_step(later, {\"action\": \"approve\", \"amount\": 1200})\nprint(msg, \"| next:\", later[\"next\"])", "stdin": "", "out": "paused for approval\ncheckpoint: {\"ticket\": 4521, \"amount\": 2400, \"next\": \"issue_refund\", \"waiting\": {\"action\": \"issue_refund\", \"amount\": 2400}}\nrefunded 1200 rupees | next: send_email"}}, "quiz": [{"lv": "e", "q": "Human in the loop means", "o": ["A person types every answer", "The agent pauses so a person can approve, edit or reject chosen actions", "No automation", "A person watches the screen"], "a": 1, "hint": "Chosen points.", "why": "Approve, edit or reject."}, {"lv": "e", "q": "Which action most needs approval?", "o": ["Read an order", "Refund 2,400 rupees", "Search the FAQ", "Draft a reply"], "a": 1, "hint": "Money.", "why": "It moves value."}, {"lv": "e", "q": "If nobody answers an approval request, the safe default is", "o": ["Yes", "No", "Random", "Retry forever"], "a": 1, "hint": "Safe.", "why": "Skip the action."}, {"lv": "e", "q": "An unknown action should be treated as", "o": ["Safe", "The riskiest", "Read only", "Free"], "a": 1, "hint": "Unknown.", "why": "Deny or ask."}, {"lv": "m", "q": "Why save a checkpoint when pausing?", "o": ["To look busy", "So the agent can resume hours later, even on another machine", "To use more memory", "It is not needed"], "a": 1, "hint": "Resume.", "why": "Nothing waits in RAM all night."}, {"lv": "m", "q": "In LangGraph, which call pauses a node for a person?", "o": ["pause()", "interrupt()", "stop()", "wait()"], "a": 1, "hint": "Interrupt.", "why": "Resume with Command(resume=...)."}, {"lv": "m", "q": "People approve 99% of requests in two seconds. This suggests", "o": ["Perfect safety", "Approval fatigue: the checks have become rubber stamps", "A fast network", "Nothing"], "a": 1, "hint": "Fatigue.", "why": "Ask less, show more."}, {"lv": "m", "q": "OWASP LLM06 excessive agency means", "o": ["Too few tools", "More functions, permissions or autonomy than the job needs", "Slow agents", "Short prompts"], "a": 1, "hint": "Too much power.", "why": "Trim tools and permissions."}, {"lv": "h", "q": "What should an approval show?", "o": ["Only Approve?", "The action, the reason, the exact arguments and the evidence", "The model name", "Nothing"], "a": 1, "hint": "Judge with facts.", "why": "And allow edits."}, {"lv": "h", "q": "An agent should never be given a delete account tool because", "o": ["It is slow", "Some actions are too dangerous to automate at all", "Tools must be read only", "Deleting is illegal"], "a": 1, "hint": "Remove the tool.", "why": "The best gate is not having the power."}, {"lv": "x", "q": "Interview: a finance agent pays supplier invoices. Design the human in the loop.", "o": ["Pay everything automatically", "Auto pay only known suppliers under a limit, ask above it with invoice, purchase order and bank details shown, block bank detail changes without a second person, safe timeout no, log every decision, review approval rates monthly", "Ask about every invoice forever", "Let suppliers approve themselves"], "a": 1, "hint": "Limits and evidence.", "why": "Bank detail changes are a classic fraud path."}], "calc": [{"lv": "e", "q": "An agent takes 40 actions. 6 need approval. How many run without asking?", "ans": "34", "hint": "Subtract.", "steps": ["40 total.", "6 asked.", "<span class=\"eq\">34<\/span>"]}, {"lv": "e", "q": "Each approval takes a reviewer 30 seconds. Minutes for 6 approvals?", "ans": "3", "hint": "Multiply.", "steps": ["6 &times; 30 = 180 s.", "/ 60.", "<span class=\"eq\">3 minutes<\/span>"]}, {"lv": "m", "q": "1,000 refunds a day. 85% are under the 500 rupee auto limit. How many need a person?", "ans": "150", "hint": "The rest.", "steps": ["15% of 1,000.", "Above the limit.", "<span class=\"eq\">150<\/span>"]}, {"lv": "m", "q": "At 30 seconds each, how many reviewer hours a day for those 150? One decimal.", "ans": "1.3", "hint": "Convert.", "steps": ["150 &times; 30 = 4,500 s.", "/ 3,600.", "<span class=\"eq\">1.25 &asymp; 1.3 hours<\/span>"], "tol": 0.06}, {"lv": "h", "q": "Without approvals, 0.4% of 1,000 daily refunds are wrong, averaging 1,800 rupees. Daily loss in rupees?", "ans": "7200", "hint": "Multiply.", "steps": ["4 wrong refunds.", "&times; 1,800.", "<span class=\"eq\">7,200 rupees<\/span>"]}, {"lv": "h", "q": "Approvals catch 90% of wrong refunds above the limit, and 70% of wrong ones are above it. Fraction of wrong refunds still paid? 2 decimals.", "ans": "0.37", "hint": "One minus caught.", "steps": ["Caught: 0.7 &times; 0.9 = 0.63.", "1 &minus; 0.63.", "<span class=\"eq\">0.37<\/span>"], "tol": 0.005}], "assign": [{"id": "decide", "lv": "e", "title": "Run, ask or refuse", "task": "<p>Write <code>decide(risk, amount, limit)<\/code>. risk is 0 to 4. Return \"refuse\" if risk is 4 or more, \"run\" if risk is 0 or 1, and for risk 2 or 3 return \"run\" if amount is at most limit, otherwise \"ask\".<\/p>", "starter": "def decide(risk, amount, limit):\n    # your code here\n    pass\n", "tests": [{"call": "decide(0, 0, 500)", "want": "run"}, {"call": "decide(3, 300, 500)", "want": "run"}, {"call": "decide(3, 2400, 500)", "want": "ask"}, {"call": "decide(4, 0, 500)", "want": "refuse"}, {"call": "decide(2, 500, 500)", "want": "run"}], "solution": "def decide(risk, amount, limit):\n    if risk >= 4:\n        return \"refuse\"\n    if risk <= 1:\n        return \"run\"\n    return \"run\" if amount <= limit else \"ask\"\n", "hint": "Check the highest risk first.", "why": "<p>Limits let small, common cases flow and keep people for the big ones.<\/p>"}, {"id": "answer", "lv": "m", "title": "Apply a reviewer’s answer", "task": "<p>Write <code>apply(args, answer)<\/code>. args is a dict of the action’s arguments. answer is a dict with \"kind\": \"approve\" (return (\"run\", args)), \"edit\" with \"changes\" (return (\"run\", args updated with changes, without changing the original dict)), \"reject\" with \"why\" (return (\"skip\", why)), or \"timeout\" (return (\"skip\", \"no answer\")).<\/p>", "starter": "def apply(args, answer):\n    # your code here\n    pass\n", "tests": [{"call": "apply({\"amount\": 2400}, {\"kind\": \"approve\"})", "want": ["run", {"amount": 2400}]}, {"call": "apply({\"amount\": 2400, \"order\": 1}, {\"kind\": \"edit\", \"changes\": {\"amount\": 1200}})", "want": ["run", {"amount": 1200, "order": 1}]}, {"call": "apply({\"amount\": 1}, {\"kind\": \"reject\", \"why\": \"policy\"})", "want": ["skip", "policy"]}, {"call": "apply({}, {\"kind\": \"timeout\"})", "want": ["skip", "no answer"]}], "solution": "def apply(args, answer):\n    kind = answer[\"kind\"]\n    if kind == \"approve\":\n        return (\"run\", args)\n    if kind == \"edit\":\n        return (\"run\", {**args, **answer[\"changes\"]})\n    if kind == \"reject\":\n        return (\"skip\", answer[\"why\"])\n    return (\"skip\", \"no answer\")\n", "hint": "{**a, **b} makes a new dict with b’s values winning.", "why": "<p>Edits beat yes or no: the reviewer fixes the detail instead of blocking the whole task.<\/p>"}], "must": [["Human in the loop", "The agent pauses at chosen points. A person approves, edits or rejects. EU AI Act Article 14 requires oversight for high risk systems."], ["Policy", "Risk table per action. Read runs. Visible, money and irreversible actions ask above limits. Unknown counts as riskiest. Some tools are never given."], ["Pause and resume", "Save a checkpoint, wait, resume from it. LangGraph: interrupt(payload), a checkpointer, graph.invoke(Command(resume=answer), config)."], ["Good approvals", "Show action, reason, exact arguments and evidence. Allow edits. Timeout means no. Log every decision."], ["Risks", "Approval fatigue turns checks into rubber stamps. OWASP LLM06 excessive agency. OWASP ASI09 human-agent trust exploitation."]], "summary": "<p>Give the agent only the power it needs, ask a person before risky actions with clear editable requests, save state while waiting, and treat silence as no.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"policy": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.RISK": "{'read_order': 0, 'draft_reply': 1, 'send_email': 2, 'issue_refund': 3, 'delete_account..."}}, {"l": 14, "ev": "line", "d": {"G.decide": "<function decide>"}}, {"l": 15, "ev": "line", "d": {"G.action": "'read_order'", "G.amount": "0"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'read_order'", "L.amount": "0", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "0"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "read_order          0 -> run\n"}, {"l": 15, "ev": "line", "d": {"G.action": "'draft_reply'"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'draft_reply'", "L.amount": "0", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "1"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "draft_reply         0 -> run\n"}, {"l": 15, "ev": "line", "d": {"G.action": "'send_email'"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'send_email'", "L.amount": "0", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "2"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "send_email          0 -> ask a person\n"}, {"l": 15, "ev": "line", "d": {"G.action": "'issue_refund'", "G.amount": "300"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'issue_refund'", "L.amount": "300", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "3"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "issue_refund      300 -> run (small refund, under the limit)\n"}, {"l": 15, "ev": "line", "d": {"G.amount": "2400"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'issue_refund'", "L.amount": "2400", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "3"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "issue_refund     2400 -> ask a person\n"}, {"l": 15, "ev": "line", "d": {"G.action": "'delete_account'", "G.amount": "0"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'delete_account'", "L.amount": "0", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "4"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "delete_account      0 -> refuse: needs an admin, not an agent\n"}, {"l": 15, "ev": "line", "d": {"G.action": "'format_disk'"}}, {"l": 4, "ev": "call", "s": ["module", "decide()"], "d": {"L.action": "'format_disk'", "L.amount": "0", "L.auto_limit": "500"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.r": "4"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.action": null, "L.amount": null, "L.auto_limit": null, "L.r": null}, "o": "format_disk         0 -> refuse: needs an admin, not an agent\n"}, {"l": 14, "ev": "return"}], "tail": "", "err": null, "cut": false}, "pause": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 18, "ev": "line", "d": {"G.agent_step": "<function agent_step>"}}, {"l": 19, "ev": "line", "d": {"G.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund'}"}}, {"l": 4, "ev": "call", "s": ["module", "agent_step()"], "d": {"L.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund'}", "L.decision": "None"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund', 'waiting': {'action': 'issue_r...", "L.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund', 'waiting': {'action': 'issue_r..."}}, {"l": 7, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"G.msg": "'paused for approval'", "L.state": null, "L.decision": null}}, {"l": 21, "ev": "line", "o": "paused for approval\n"}, {"l": 22, "ev": "line", "d": {"G.saved": "'{\"ticket\": 4521, \"amount\": 2400, \"next\": \"issue_refund\", \"waiting\": {\"action\": \"issue_..."}}, {"l": 24, "ev": "line", "o": "checkpoint: {\"ticket\": 4521, \"amount\": 2400, \"next\": \"issue_refund\", \"waiting\": {\"action\": \"issue_refund\", \"amount\": 2400}}\n"}, {"l": 25, "ev": "line", "d": {"G.later": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund', 'waiting': {'action': 'issue_r..."}}, {"l": 4, "ev": "call", "s": ["module", "agent_step()"], "d": {"L.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund', 'waiting': {'action': 'issue_r...", "L.decision": "{'action': 'approve', 'amount': 1200}"}}, {"l": 5, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.later": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund'}", "L.state": "{'ticket': 4521, 'amount': 2400, 'next': 'issue_refund'}"}}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"G.later": "{'ticket': 4521, 'amount': 1200, 'next': 'issue_refund'}", "L.state": "{'ticket': 4521, 'amount': 1200, 'next': 'issue_refund'}"}}, {"l": 15, "ev": "line", "d": {"G.later": "{'ticket': 4521, 'amount': 1200, 'next': 'send_email'}", "L.state": "{'ticket': 4521, 'amount': 1200, 'next': 'send_email'}"}}, {"l": 15, "ev": "return"}, {"l": 26, "ev": "line", "s": ["module"], "d": {"G.msg": "'refunded 1200 rupees'", "L.state": null, "L.decision": null}}, {"l": 26, "ev": "return", "o": "refunded 1200 rupees | next: send_email\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

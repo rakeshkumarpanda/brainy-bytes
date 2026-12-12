@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tool loop in depth: parallel calls, retries and side effects · AI Agents and Agentic Workflows</title>
+<meta name="description" content="parallel tool use, tool_result, tool_choice, auto, any, none, forced tool use, disable_parallel_tool_use, strict tools, timeout, retry, exponential backoff, jitter, 429, Retry-After, idempotency key, side effects, caching, time to live, prompt caching, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=tools">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=tools" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Tool use</span><span>›</span><span>Step 1: Tools and the tool loop</span><span>›</span><span>The tool loop in depth</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Tool use</div>
+    <h1>The tool loop in depth: parallel calls, retries and side effects</h1>
+    <p class="lead">Parallel tool calls and how to return their results, tool_choice and the newest model rules, timeouts, retries with backoff and jitter, idempotency keys for safe side effects, and caching, in Python and TypeScript.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-toolloop" data-topic="cheatsheet" data-h="ag-toolloop">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#parallel" data-l="parallel"><span class="n">1</span><span class="t">Parallel tool calls</span></a></li><li><a href="#choice" data-l="choice"><span class="n">2</span><span class="t">Controlling tool use: tool_choice</span></a></li><li><a href="#errors" data-l="errors"><span class="n">3</span><span class="t">Timeouts, retries and backoff</span></a></li><li><a href="#idem" data-l="idem"><span class="n">4</span><span class="t">Side effects and idempotency</span></a></li><li><a href="#cache" data-l="cache"><span class="n">5</span><span class="t">Caching and the cost of tools</span></a></li><li><a href="#ts" data-l="ts"><span class="n">6</span><span class="t">A retry wrapper in TypeScript</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="parallel" data-l="parallel" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>Parallel tool calls</h2>
+<div class="vt-talk" hidden>A model does not have to ask for one tool at a time. If you ask “plan my Goa weekend”, it may ask in one reply for the weather, flights and hotels, because none of them depends on the others. That is parallel tool use. Your harness can then run those calls at the same moment, so the wait is as long as the slowest call, not the sum of all of them. All the results then go back together in one user message, each one tied to its request by the tool use id. Think of a waiter who takes the whole table’s order at once instead of walking to the kitchen once per person.</div>
+<div class="cvz" data-viz="agparallel"></div>
+<div class="cv-code" data-k="parallel"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-toolloop/parallel.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 parallel.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Run calls in parallel only when they are independent. If one call needs another’s result, such as booking after searching, they must run in order.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="choice" data-l="choice" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Controlling tool use: tool_choice</h2>
+<div class="vt-talk" hidden>You can steer whether the model uses tools with a setting called tool choice. Auto, the default when you give tools, lets the model decide. None stops it from using tools in this turn, useful when you want a final summary. Any tells it to use some tool, and tool names one exact tool. You can also turn off parallel calls if your system cannot handle them. One important detail as of December 2026: the newest Claude models, such as Opus 5.5 and Sonnet 5.5, reject the forced options any and tool. The documented alternative is auto together with strict tools, which guarantee that any tool call matches its schema, or structured outputs when you need a fixed JSON answer.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>tool_choice</th><th>What it does</th><th>When to use it</th></tr></thead><tbody><tr><td>auto</td><td>The model decides whether to use tools</td><td>Most agent turns (default with tools)</td></tr><tr><td>none</td><td>No tools this turn</td><td>A final summary turn (default without tools)</td></tr><tr><td>any</td><td>Must use one of the tools</td><td>Older models only, forced extraction</td></tr><tr><td>tool (with a name)</td><td>Must use this exact tool</td><td>Older models only, forced single action</td></tr><tr><td>disable_parallel_tool_use: true</td><td>At most one tool per reply</td><td>When your tools must run strictly in order</td></tr></tbody></table></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>tool_loop.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">response = client.messages.create(</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">    model=&quot;claude-sonnet-5-5&quot;,</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">    max_tokens=1024,</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    tools=tools,</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    tool_choice={&quot;type&quot;: &quot;auto&quot;, &quot;disable_parallel_tool_use&quot;: False},</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    messages=messages,</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">)</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">tool_uses = [b for b in response.content if b.type == &quot;tool_use&quot;]</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">results = [run_tool(b) for b in tool_uses]            # run them at the same time if you like</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [         # every result in ONE user message</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">    {&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: b.id, &quot;content&quot;: r.text, &quot;is_error&quot;: r.failed}</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    for b, r in zip(tool_uses, results)</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">]})</span></span></pre><ol class="pl-notes"><li><b>Line 5</b> auto lets the model decide. Parallel calls stay allowed.</li><li><b>Line 9</b> Collect every tool_use block in the reply.</li><li><b>Line 10</b> Run them, in parallel if they are independent.</li><li><b>Line 11</b> Keep the full assistant reply in history.</li><li><b>Line 12</b> All results go back together in one user message.</li><li><b>Line 13</b> Each result names its tool_use id and marks errors.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Timeouts, retries and backoff</h2>
+<div class="vt-talk" hidden>Tools talk to networks and services, and networks fail. Some failures pass on their own: a timeout, a 429 that says slow down, or a 500 or 503 server error. Those are worth retrying after a short wait. Others never pass by waiting: a 400 or 422 means the request itself is wrong, so retrying the same thing just fails again. For those, return the error to the model so it can fix its input. The waits should grow, 1, 2, 4, 8 seconds, called exponential backoff, with some randomness added, called jitter, so that a thousand agents do not all retry in the same second. Always cap the number of tries and the total time.</div>
+<div class="cv-code" data-k="retry"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-toolloop/retry.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 retry.py</code>.</span></div>
+<div class="fx fx-key"><div class="fx-h"><span>Exponential backoff with full jitter</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">wait = random(0, min(cap, base &times; 2<sup>attempt</sup>))</div><div class="fx-n">base about 1 second, cap about 20 seconds. Jitter spreads retries so clients do not all hit at once.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Error</th><th>Retry?</th><th>What to do</th></tr></thead><tbody><tr><td>Timeout, 408</td><td>Yes, with backoff</td><td>Maybe raise the timeout a little</td></tr><tr><td>429 Too Many Requests</td><td>Yes, with backoff</td><td>Respect a Retry-After header if sent</td></tr><tr><td>500, 502, 503, 504</td><td>Yes, a few times</td><td>Then report the failure</td></tr><tr><td>400, 422 bad input</td><td>No</td><td>Return the error so the model fixes the input</td></tr><tr><td>401, 403 not allowed</td><td>No</td><td>Stop and tell a human, permissions are wrong</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="idem" data-l="idem" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>Side effects and idempotency</h2>
+<div class="vt-talk" hidden>Retries are dangerous for actions that change the world. Imagine the booking call succeeded, but the reply got lost on the way back. The harness sees a timeout and retries, and now you have two tickets. The fix is an idempotency key: a unique id for this exact action, such as the run id plus the step number. The service remembers keys it has seen, and a repeat with the same key returns the first result instead of booking again. Payment systems such as Stripe work this way. Combine it with the rule from the last chapter: actions that change the world need a human yes, and read only tools are the only ones you retry freely.</div>
+<div class="cv-code" data-k="idem"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-toolloop/idem.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 idem.py</code>.</span></div>
+<div class="scene"><div class="scene-h">Real world scenario: pressing the lift button twice</div><p>Pressing a lift button five times does not call five lifts. The button is idempotent: the same request again has no extra effect. Booking and payment tools must behave like that button, because agents and networks repeat requests.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cache" data-l="cache" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Caching and the cost of tools</h2>
+<div class="vt-talk" hidden>Agents often ask for the same thing twice: the same file, the same search, the same price. For read only tools whose answers do not change quickly, a small cache saves time and money. Key the cache by the tool name and its exact input, give each entry a time to live, and never cache tools with side effects. On the model side, keep the tool list in the same order every call, so the provider’s prompt cache can reuse the tool definitions, which can cut both cost and delay for long agent runs.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool kind</th><th>Cache it?</th><th>Time to live</th></tr></thead><tbody><tr><td>Exchange rates, weather</td><td>Yes</td><td>Minutes</td></tr><tr><td>Product catalogue, docs</td><td>Yes</td><td>Hours</td></tr><tr><td>Search results</td><td>Yes, briefly</td><td>Minutes</td></tr><tr><td>Account balance, seat availability</td><td>Rarely</td><td>Seconds, or never</td></tr><tr><td>Booking, payment, email</td><td>Never</td><td>These change the world</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ts" data-l="ts" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>A retry wrapper in TypeScript</h2>
+<div class="vt-talk" hidden>Here is a reusable retry wrapper in TypeScript with a fake clock, so the demo finishes instantly. It retries only the status codes that may pass by waiting, doubles the wait each time, and refuses to retry a 422, which means the input itself is wrong.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>retry.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span></div><pre class="src">// Retry with exponential backoff, written as a reusable wrapper. A fake clock keeps the demo instant.
+type Outcome = { status: number; body?: string };
+const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
+let clock = 0;
+
+function withRetry(attempts: Outcome[], maxTries = 4): string {
+  for (let i = 0; i &lt; Math.min(maxTries, attempts.length); i++) {
+    const r = attempts[i];
+    if (r.status === 200) return `ok after ${i + 1} tries at t=${clock}s: ${r.body}`;
+    if (!RETRYABLE.has(r.status)) return `error ${r.status}: fix the request, do not retry`;
+    const wait = Math.min(20, 2 ** i);
+    clock += wait;
+    console.log(`  status ${r.status}, wait ${wait}s`);
+  }
+  return &quot;gave up after retries&quot;;
+}
+
+console.log(withRetry([{ status: 503 }, { status: 429 }, { status: 200, body: &quot;3 hotels&quot; }]));
+console.log(withRetry([{ status: 422 }]));</pre></div><ol class="pl-notes"><li><b>Line 3</b> Status codes worth retrying.</li><li><b>Line 7</b> Never more than maxTries attempts.</li><li><b>Line 10</b> Do not retry errors that waiting cannot fix.</li><li><b>Line 11</b> Exponential backoff with a 20 second cap.</li><li><b>Line 18</b> Two failures, then success.</li><li><b>Line 19</b> 422 means the request is wrong: no retry.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>  status 503, wait 1s
+  status 429, wait 2s
+ok after 3 tries at t=3s: 3 hotels
+error 422: fix the request, do not retry</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-toolloop/retry.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx retry.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows a model can ask for several tools at once. A student returns all results in one message and uses tool choice correctly. A professional retries the right errors with backoff and jitter, protects side effects with idempotency keys and caches read only tools. An expert tunes parallelism, timeouts and caches from traces of real runs.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Independent tools can run at the same time.</p></div><div class="ld-p" data-ld="college" hidden><p>Parallel tool_use blocks, one user message of results, tool_choice auto, none, any, tool.</p></div><div class="ld-p" data-ld="masters" hidden><p>Retry 408, 429, 5xx with backoff and jitter. Idempotency keys. Caches for read only tools.</p></div><div class="ld-p" data-ld="research" hidden><p>Tune timeouts, concurrency and caches from measured latency and failure data.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Spot independent calls.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Return results correctly.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Make retries and side effects safe.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Make a flaky tool safe</b><div>Write a weather tool that fails at random 30% of the time with 503 and 5% with 400. Wrap it with retry and backoff. Then write a book tool with an idempotency key and prove that calling it three times with one key books once.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Parallel</b>: several tool_use blocks in one reply. Run independent ones together. All results in one user message.</li><li><b>tool_choice</b>: auto (default with tools), none, any, tool. Newest models reject any and tool: use strict tools with auto.</li><li><b>Retries</b>: 408, 429, 5xx with exponential backoff and jitter, capped. Never retry 4xx input errors unchanged.</li><li><b>Idempotency</b>: a unique key per action so a retry never books twice.</li><li><b>Caching</b>: read only tools with a time to live. Stable tool order helps prompt caching.</li></ol><p class="rc-next"><b>Next:</b> Tool use 2.1: structured output and validation.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: decide whether to retry, and make a booking tool idempotent.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-toolloop/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-toolloop/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-tools.html" data-topic="ag-tools"><small>Previous topic</small><b>Designing tools</b></a><a class="next" href="./ag-structured.html" data-topic="ag-structured"><small>Next topic</small><b>Structured output</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-toolloop", "topic": "ag-toolloop", "subject": "agents", "title": "The tool loop in depth: parallel calls, retries and side effects", "codes": {"parallel": {"src": "# One reply with three independent tool calls. Compare one by one with all at once (a simulated clock)\ncalls = [(\"t1\", \"weather\", 0.8), (\"t2\", \"flights\", 2.5), (\"t3\", \"hotels\", 1.8)]   # id, tool, seconds\n\nsequential = sum(sec for _, _, sec in calls)\nparallel = max(sec for _, _, sec in calls)\nprint(f\"one by one: {sequential:.1f} s   all at once: {parallel:.1f} s\")\n\n# every result goes back in ONE user message, each tied to its tool_use id\nresults = [{\"type\": \"tool_result\", \"tool_use_id\": cid, \"content\": f\"{tool} ok\"} for cid, tool, _ in calls]\nmessage = {\"role\": \"user\", \"content\": results}\nprint(len(message[\"content\"]), \"tool_result blocks in one message:\", [r[\"tool_use_id\"] for r in results])", "stdin": "", "out": "one by one: 5.1 s   all at once: 2.5 s\n3 tool_result blocks in one message: ['t1', 't2', 't3']"}, "retry": {"src": "# Retry only errors that may pass on their own, with exponential backoff and jitter\nimport random\nrandom.seed(7)\n\nRETRYABLE = {408, 429, 500, 502, 503, 504}\n\ndef backoff(attempt, base=1.0, cap=20.0):\n    wait = min(cap, base * 2 ** attempt)\n    return round(random.uniform(0, wait), 2)          # \"full jitter\" spreads clients apart\n\ndef call_with_retry(responses, max_tries=4):\n    for attempt, status in enumerate(responses[:max_tries]):\n        if status == 200:\n            return f\"ok after {attempt + 1} tries\"\n        if status not in RETRYABLE:\n            return f\"error {status}: do not retry, fix the request\"\n        print(f\"  status {status}, waiting {backoff(attempt)} s\")\n    return \"gave up, report the error to the model\"\n\nprint(call_with_retry([503, 429, 200]))\nprint(call_with_retry([400, 200]))\nprint(call_with_retry([503, 503, 503, 503, 200]))", "stdin": "", "out": "  status 503, waiting 0.32 s\n  status 429, waiting 0.3 s\nok after 3 tries\nerror 400: do not retry, fix the request\n  status 503, waiting 0.65 s\n  status 503, waiting 0.14 s\n  status 503, waiting 2.14 s\n  status 503, waiting 2.93 s\ngave up, report the error to the model"}, "idem": {"src": "# Idempotency: a retried booking must not book twice\ndone = {}                      # idempotency key -> earlier result\nbookings = []\n\ndef book_ticket(train, key):\n    if key in done:\n        return done[key] + \" (repeat, nothing new booked)\"\n    bookings.append(train)\n    done[key] = f\"booked {train}, PNR {4500 + len(bookings)}\"\n    return done[key]\n\nprint(book_ticket(\"Intercity\", key=\"run42-step3\"))\nprint(book_ticket(\"Intercity\", key=\"run42-step3\"))     # the network failed, the harness retried\nprint(\"bookings made:\", len(bookings))", "stdin": "", "out": "booked Intercity, PNR 4501\nbooked Intercity, PNR 4501 (repeat, nothing new booked)\nbookings made: 1"}}, "quiz": [{"lv": "e", "q": "What is parallel tool use?", "o": ["Two models at once", "Several tool calls in one model reply", "A faster GPU", "Tools that run forever"], "a": 1, "hint": "One reply, many calls.", "why": "Independent calls can run together."}, {"lv": "e", "q": "Where do the results of three parallel calls go?", "o": ["Three separate messages", "One user message with three tool_result blocks", "The system prompt", "A log only"], "a": 1, "hint": "Together.", "why": "Each tied to its tool_use id."}, {"lv": "e", "q": "Which tool_choice lets the model decide?", "o": ["none", "auto", "tool", "any"], "a": 1, "hint": "The default.", "why": "auto is the default when tools are given."}, {"lv": "e", "q": "Which error is worth retrying?", "o": ["400 bad request", "503 service unavailable", "403 forbidden", "422 invalid input"], "a": 1, "hint": "Might pass on its own.", "why": "Server and rate errors can pass."}, {"lv": "m", "q": "Three independent tools take 1, 3 and 2 seconds. In parallel the wait is about", "o": ["6 s", "3 s", "1 s", "2 s"], "a": 1, "hint": "The slowest.", "why": "Wall clock is the maximum."}, {"lv": "m", "q": "Why add jitter to backoff?", "o": ["To slow down", "So many clients do not retry at the same moment", "For logs", "It is required"], "a": 1, "hint": "Spread out.", "why": "Avoids waves of retries."}, {"lv": "m", "q": "A booking succeeded but the reply was lost. What prevents a double booking on retry?", "o": ["A bigger timeout", "An idempotency key", "Parallel calls", "tool_choice none"], "a": 1, "hint": "Same key, same result.", "why": "The service returns the first result."}, {"lv": "m", "q": "What do the newest Claude models do with tool_choice any?", "o": ["Speed up", "Return a 400 error, use strict tools with auto instead", "Ignore tools", "Call every tool"], "a": 1, "hint": "Forced use not supported.", "why": "Per the December 2026 docs."}, {"lv": "h", "q": "Which tool result should never be cached?", "o": ["Exchange rates", "A payment", "Product docs", "Weather"], "a": 1, "hint": "Side effects.", "why": "Never cache actions that change the world."}, {"lv": "h", "q": "Why keep tools in the same order every call?", "o": ["Looks nice", "Prompt caching can reuse the tool definitions", "The model needs alphabetical order", "It is faster to type"], "a": 1, "hint": "Cache hits.", "why": "Changes break the cached prefix."}, {"lv": "x", "q": "Interview: the agent sometimes sends two emails. Two fixes?", "o": ["Bigger model and more tools", "Idempotency key per send and a human approval gate before sending", "Remove logging and retries", "Use temperature 0"], "a": 1, "hint": "Safe side effects.", "why": "Dedupe and approve."}], "calc": [{"lv": "e", "q": "Tools take 0.8, 2.5 and 1.8 seconds. Total one by one?", "ans": "5.1", "hint": "Add them.", "steps": ["0.8 + 2.5 = 3.3.", "3.3 + 1.8.", "<span class=\"eq\">5.1 seconds<\/span>"]}, {"lv": "e", "q": "Same tools in parallel. Wall clock time?", "ans": "2.5", "hint": "The slowest one.", "steps": ["max(0.8, 2.5, 1.8).", "The others finish earlier.", "<span class=\"eq\">2.5 seconds<\/span>"]}, {"lv": "m", "q": "Backoff base 1 s doubling, cap 20 s. What are the caps for attempts 0 to 5, summed?", "ans": "55", "hint": "Doubling then capped.", "steps": ["1, 2, 4, 8, 16.", "Attempt 5 would be 32, capped to 20.", "<span class=\"eq\">1 + 2 + 4 + 8 + 16 + 20 = 55<\/span>"]}, {"lv": "m", "q": "A tool fails 20% of the time, independently. With 3 tries, chance all 3 fail?", "ans": "0.008", "hint": "Multiply failures.", "steps": ["0.2 &times; 0.2 = 0.04.", "&times; 0.2.", "<span class=\"eq\">0.008<\/span>"]}, {"lv": "h", "q": "So the chance of success within 3 tries, in percent?", "ans": "99.2", "hint": "One minus all fail.", "steps": ["All fail: 0.008.", "1 &minus; 0.008 = 0.992.", "<span class=\"eq\">99.2%<\/span>"]}, {"lv": "h", "q": "A cache answers 60% of 500 weather calls. Each call costs 0.002 dollars. Dollars saved?", "ans": "0.6", "hint": "Saved calls times price.", "steps": ["60% of 500 = 300 calls.", "300 &times; 0.002.", "<span class=\"eq\">0.6 dollars<\/span>"]}], "assign": [{"id": "retry", "lv": "e", "title": "Should we retry?", "task": "<p>Write <code>should_retry(status, attempt, max_tries)<\/code>. Return False if attempt + 1 &gt;= max_tries. Otherwise return True for 408, 429, 500, 502, 503 and 504, and False for any other status.<\/p>", "starter": "def should_retry(status, attempt, max_tries):\n    # your code here\n    pass\n", "tests": [{"call": "should_retry(503, 0, 4)", "want": true}, {"call": "should_retry(429, 2, 4)", "want": true}, {"call": "should_retry(503, 3, 4)", "want": false}, {"call": "should_retry(400, 0, 4)", "want": false}, {"call": "should_retry(200, 0, 4)", "want": false}], "solution": "def should_retry(status, attempt, max_tries):\n    if attempt + 1 >= max_tries:\n        return False\n    return status in {408, 429, 500, 502, 503, 504}\n", "hint": "Check the try limit first, then the status set.", "why": "<p>Getting this wrong either wastes money or hides real bugs.<\/p>"}, {"id": "idem", "lv": "m", "title": "An idempotent booking tool", "task": "<p>Write a class <code>Booker<\/code> with a method <code>book(train, key)<\/code>. The first call with a new key adds train to <code>self.made<\/code> (a list) and returns \"PNR-\" followed by the number of bookings so far. A call with a key seen before returns the same string as the first time and books nothing. Test call: <code>run_bookings(calls)<\/code> is given, it returns the list of results plus the number of bookings.<\/p>", "starter": "class Booker:\n    def __init__(self):\n        self.made = []\n        # your code here\n\n    def book(self, train, key):\n        # your code here\n        pass\n\ndef run_bookings(calls):\n    b = Booker()\n    out = [b.book(t, k) for t, k in calls]\n    return out + [len(b.made)]\n", "tests": [{"call": "run_bookings([[\"A\", \"k1\"], [\"A\", \"k1\"], [\"B\", \"k2\"]])", "want": ["PNR-1", "PNR-1", "PNR-2", 2]}, {"call": "run_bookings([])", "want": [0]}, {"call": "run_bookings([[\"A\", \"x\"], [\"A\", \"y\"]])", "want": ["PNR-1", "PNR-2", 2]}], "solution": "class Booker:\n    def __init__(self):\n        self.made = []\n        self.seen = {}\n\n    def book(self, train, key):\n        if key in self.seen:\n            return self.seen[key]\n        self.made.append(train)\n        self.seen[key] = \"PNR-\" + str(len(self.made))\n        return self.seen[key]\n\ndef run_bookings(calls):\n    b = Booker()\n    out = [b.book(t, k) for t, k in calls]\n    return out + [len(b.made)]\n", "hint": "Remember each key with its result in a dictionary.", "why": "<p>Every tool with side effects in a real agent should work this way.<\/p>"}], "must": [["Parallel", "Several tool_use blocks per reply. Run independent ones together (wall clock = slowest). All tool_result blocks in one user message."], ["tool_choice", "auto (default with tools), none (default without), any, tool (name). disable_parallel_tool_use. Newest models: forced any/tool give 400, use strict + auto."], ["Retries", "Retry 408, 429, 500, 502, 503, 504 with backoff random(0, min(cap, base 2<sup>n<\/sup>)). Never retry 4xx input errors unchanged. Cap tries."], ["Idempotency", "Unique key per action (run id + step). Repeat key returns the first result. Plus human approval for side effects."], ["Caching", "Read only tools with a time to live, never side effects. Stable tool order helps prompt caching."]], "summary": "<p>Run independent tools together, return every result in one message, retry only what may pass, protect side effects with idempotency keys and cache read only tools.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"parallel": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.calls": "[('t1', 'weather', 0.8), ('t2', 'flights', 2.5), ('t3', 'hotels', 1.8)]"}}, {"l": 4, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fbb86de0700>"}}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L._": "'weather'", "L.sec": "0.8"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L._": "'flights'", "L.sec": "2.5"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return", "d": {"L._": "'hotels'", "L.sec": "1.8"}}, {"l": 4, "ev": "call"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 5, "ev": "line", "s": ["module"], "d": {"G.sequential": "5.1", "L..0": null, "L._": null, "L.sec": null}}, {"l": 5, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fbb86de0700>"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L._": "'weather'", "L.sec": "0.8"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L._": "'flights'", "L.sec": "2.5"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return", "d": {"L._": "'hotels'", "L.sec": "1.8"}}, {"l": 5, "ev": "call"}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 6, "ev": "line", "s": ["module"], "d": {"G.parallel": "2.5", "L..0": null, "L._": null, "L.sec": null}}, {"l": 9, "ev": "line", "o": "one by one: 5.1 s   all at once: 2.5 s\n"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.results": "[{'type': 'tool_result', 'tool_use_id': 't1', 'content': 'weather ok'}, {'type': 'tool_..."}}, {"l": 11, "ev": "line", "d": {"G.message": "{'role': 'user', 'content': [{'type': 'tool_result', 'tool_use_id': 't1', 'content': 'w..."}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "o": "3 tool_result blocks in one message: ['t1', 't2', 't3']\n"}], "tail": "", "err": null, "cut": false}, "retry": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.RETRYABLE": "{500, 408, 502, 503, 504, 429}"}}, {"l": 11, "ev": "line", "d": {"G.backoff": "<function backoff>"}}, {"l": 20, "ev": "line", "d": {"G.call_with_retry": "<function call_with_retry>"}}, {"l": 11, "ev": "call", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 429, 200]", "L.max_tries": "4"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.attempt": "0", "L.status": "503"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "1.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 429, 200]", "L.max_tries": "4", "L.status": "503", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 503, waiting 0.32 s\n"}, {"l": 13, "ev": "line", "d": {"L.attempt": "1", "L.status": "429"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "2.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 429, 200]", "L.max_tries": "4", "L.status": "429", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 429, waiting 0.3 s\n"}, {"l": 13, "ev": "line", "d": {"L.attempt": "2", "L.status": "200"}}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return"}, {"l": 21, "ev": "line", "s": ["module"], "d": {"L.responses": null, "L.max_tries": null, "L.attempt": null, "L.status": null}, "o": "ok after 3 tries\n"}, {"l": 11, "ev": "call", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[400, 200]", "L.max_tries": "4"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.attempt": "0", "L.status": "400"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.responses": null, "L.max_tries": null, "L.attempt": null, "L.status": null}, "o": "error 400: do not retry, fix the request\n"}, {"l": 11, "ev": "call", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 503, 503, 503, 200]", "L.max_tries": "4"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.attempt": "0", "L.status": "503"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "1.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 503, 503, 503, 200]", "L.max_tries": "4", "L.status": "503", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 503, waiting 0.65 s\n"}, {"l": 13, "ev": "line", "d": {"L.attempt": "1"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "2.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 503, 503, 503, 200]", "L.max_tries": "4", "L.status": "503", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 503, waiting 0.14 s\n"}, {"l": 13, "ev": "line", "d": {"L.attempt": "2"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "4.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 503, 503, 503, 200]", "L.max_tries": "4", "L.status": "503", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 503, waiting 2.14 s\n"}, {"l": 13, "ev": "line", "d": {"L.attempt": "3"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 7, "ev": "call", "s": ["module", "call_with_retry()", "backoff()"], "d": {"L.base": "1.0", "L.cap": "20.0", "L.responses": null, "L.max_tries": null, "L.status": null}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.wait": "8.0"}}, {"l": 9, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module", "call_with_retry()"], "d": {"L.responses": "[503, 503, 503, 503, 200]", "L.max_tries": "4", "L.status": "503", "L.base": null, "L.cap": null, "L.wait": null}, "o": "  status 503, waiting 2.93 s\n"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "return"}, {"l": 22, "ev": "return", "s": ["module"], "d": {"L.responses": null, "L.max_tries": null, "L.attempt": null, "L.status": null}, "o": "gave up, report the error to the model\n"}], "tail": "", "err": null, "cut": false}, "idem": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.done": "{}"}}, {"l": 5, "ev": "line", "d": {"G.bookings": "[]"}}, {"l": 12, "ev": "line", "d": {"G.book_ticket": "<function book_ticket>"}}, {"l": 5, "ev": "call", "s": ["module", "book_ticket()"], "d": {"L.train": "'Intercity'", "L.key": "'run42-step3'"}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.bookings": "['Intercity']"}}, {"l": 10, "ev": "line", "d": {"G.done": "{'run42-step3': 'booked Intercity, PNR 4501'}"}}, {"l": 10, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.train": null, "L.key": null}, "o": "booked Intercity, PNR 4501\n"}, {"l": 5, "ev": "call", "s": ["module", "book_ticket()"], "d": {"L.train": "'Intercity'", "L.key": "'run42-step3'"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.train": null, "L.key": null}, "o": "booked Intercity, PNR 4501 (repeat, nothing new booked)\n"}, {"l": 14, "ev": "return", "o": "bookings made: 1\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

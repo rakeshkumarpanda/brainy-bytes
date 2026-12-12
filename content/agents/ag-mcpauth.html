@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP authorization and security · AI Agents and Agentic Workflows</title>
+<meta name="description" content="MCP authorization, OAuth 2.1, resource server, authorization server, Protected Resource Metadata, RFC 9728, RFC 8414, Client ID Metadata Document, CIMD, Dynamic Client Registration, PKCE, S256, RFC 9207, iss, mix-up attack, RFC 8707, resource indicator, audience, insufficient_scope, step up, token passthrough, confused deputy, tool poisoning, rug pull, DNS rebinding, Origin header, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=mcp">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=mcp" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Model Context Protocol</span><span>›</span><span>Step 2: Security, the new spec and skills</span><span>›</span><span>Authorization and security</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Model Context Protocol</div>
+    <h1>MCP authorization and security</h1>
+    <p class="lead">How remote MCP servers sign users in with OAuth 2.1: discovery with Protected Resource Metadata, client registration with Client ID Metadata Documents, PKCE, the iss check, audience bound tokens, step up scopes, no token passthrough, and the wider risks of tool poisoning, rug pulls and DNS rebinding.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-mcpauth" data-topic="cheatsheet" data-h="ag-mcpauth">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why remote servers need sign in</span></a></li><li><a href="#discover" data-l="discover"><span class="n">2</span><span class="t">Discovery and registration</span></a></li><li><a href="#pkce" data-l="pkce"><span class="n">3</span><span class="t">PKCE, iss and the audience</span></a></li><li><a href="#server" data-l="server"><span class="n">4</span><span class="t">What the server checks</span></a></li><li><a href="#threats" data-l="threats"><span class="n">5</span><span class="t">Other MCP security risks</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why remote servers need sign in</h2>
+<div class="vt-talk" hidden>A local stdio server runs as you, on your computer, so it simply uses your files and keys. A remote server is different. It is shared, it sits on the internet, and it acts on real accounts: your calendar, your company’s tickets, your library loans. It must know who is calling and what they may do. MCP uses OAuth 2.1, the same standard behind every “Sign in with” button. The MCP server is a resource server: it accepts access tokens. A separate authorization server signs you in and issues those tokens. Your password never reaches the agent or the MCP server.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>OAuth 2.1 sign in for remote MCP servers: the client gets a short lived, limited token on your behalf.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Remote servers act on real accounts. They must know who is calling, and the agent must never hold your password.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Discover the authorization server, register the client, sign in with PKCE, check iss, get a token bound to this server, send it on every request.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the hotel key card</div><p>At a hotel you show your ID once at the front desk. The desk gives you a key card that opens only your room, only until checkout. You never hand your passport to the room door. The front desk is the authorization server, the key card is the access token, and the door is the MCP server, which only checks the card.</p></div>
+<div class="cvz" data-viz="agmcpauth"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="discover" data-l="discover" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Discovery and registration</h2>
+<div class="vt-talk" hidden>The client does not need to be told where to sign in. It finds out. First it calls the server and gets 401 with a link to the server’s Protected Resource Metadata, a small JSON file defined in RFC 9728. That file names the authorization server and the scopes. Then the client reads the authorization server’s own metadata to find its endpoints. Next the client must be known to the authorization server. The preferred way since 2025-11-25 is a Client ID Metadata Document: the client id is simply an HTTPS URL, and the authorization server fetches the client’s details from it. Revision 2026-07-28 deprecates the older Dynamic Client Registration in its favour.</div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>/.well-known/oauth-protected-resource</span><small>json</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">{</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  &quot;resource&quot;: &quot;https://mcp.library.example/mcp&quot;,</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  &quot;authorization_servers&quot;: [&quot;https://auth.library.example&quot;],</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  &quot;scopes_supported&quot;: [&quot;books:read&quot;, &quot;books:renew&quot;],</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">  &quot;bearer_methods_supported&quot;: [&quot;header&quot;]</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> This server’s own identifier. Tokens must be issued for exactly this.</li><li><b>Line 3</b> Where to sign in.</li><li><b>Line 4</b> What can be asked for. Request only what the task needs.</li></ol></div><div class="py-local"><b>On your computer.</b> The MCP server publishes this file. The client fetches it after the first 401.</div></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>client.json (a Client ID Metadata Document)</span><small>json</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">{</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">  &quot;client_id&quot;: &quot;https://agent.example.com/oauth/client.json&quot;,</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">  &quot;client_name&quot;: &quot;Example Study Agent&quot;,</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">  &quot;redirect_uris&quot;: [&quot;http://127.0.0.1:33418/callback&quot;],</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">  &quot;grant_types&quot;: [&quot;authorization_code&quot;, &quot;refresh_token&quot;],</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">  &quot;response_types&quot;: [&quot;code&quot;],</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">  &quot;token_endpoint_auth_method&quot;: &quot;none&quot;</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> The client id is the URL of this very document.</li><li><b>Line 4</b> Where the browser may return after sign in. A local loopback address for desktop apps.</li><li><b>Line 7</b> A public client with no secret, so PKCE protects the code.</li></ol></div><div class="py-local"><b>On your computer.</b> The client app hosts this file at its client id URL. The authorization server fetches it during sign in.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Registration method</th><th>How it works</th><th>Status</th></tr></thead><tbody><tr><td>Client ID Metadata Document</td><td>client_id is an HTTPS URL to a JSON document</td><td>Recommended</td></tr><tr><td>Pre-registration</td><td>An admin creates the client id ahead of time</td><td>Fine inside one organisation</td></tr><tr><td>Dynamic Client Registration</td><td>The client POSTs to /register to get an id</td><td>Deprecated in 2026-07-28, kept for older servers</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pkce" data-l="pkce" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>PKCE, iss and the audience</h2>
+<div class="vt-talk" hidden>Three checks make the flow safe. PKCE, short for Proof Key for Code Exchange, stops a stolen code from being useful. The client makes a random secret called the verifier, sends only its SHA 256 hash at sign in, and reveals the verifier only when it swaps the code for a token. The iss check, from RFC 9207 and required of MCP clients since 2026-07-28, stops mix up attacks: the client confirms the code came from the authorization server it started with. Finally the resource parameter, from RFC 8707, binds the token to one MCP server as its audience, and the server rejects any token made for someone else.</div>
+<div class="cv-code" data-k="pkce"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpauth/pkce.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pkce.py</code>.</span></div>
+<div class="pl ag-ts"><div class="pl-h"><span>iss_and_audience.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span></div><pre class="src">// Two checks from the MCP spec: the client checks iss before using a code, the server checks aud on every token.
+type Redirect = { code: string; state: string; iss?: string };
+type Token = { iss: string; aud: string; scope: string };
+
+function clientAcceptsRedirect(r: Redirect, sentState: string, recordedIssuer: string): string {
+  if (r.state !== sentState) return &quot;reject: state does not match (possible CSRF)&quot;;
+  if (r.iss !== undefined &amp;&amp; r.iss !== recordedIssuer) return &quot;reject: iss mismatch (possible mix-up attack)&quot;;
+  return &quot;ok: redeem the code at the token endpoint&quot;;
+}
+
+function serverAcceptsToken(t: Token, me: string): string {
+  return t.aud === me ? &quot;ok&quot; : `reject: audience is ${t.aud}, not this server`;
+}
+
+const issuer = &quot;https://auth.library.example&quot;;
+console.log(clientAcceptsRedirect({ code: &quot;abc&quot;, state: &quot;s1&quot;, iss: issuer }, &quot;s1&quot;, issuer));
+console.log(clientAcceptsRedirect({ code: &quot;abc&quot;, state: &quot;s1&quot;, iss: &quot;https://evil.example&quot; }, &quot;s1&quot;, issuer));
+console.log(serverAcceptsToken({ iss: issuer, aud: &quot;https://mail.example/api&quot;, scope: &quot;read&quot; }, &quot;https://mcp.library.example/mcp&quot;));</pre></div><ol class="pl-notes"><li><b>Line 2</b> What the browser brings back after sign in.</li><li><b>Line 6</b> The state value must match what the client sent.</li><li><b>Line 7</b> iss must match the issuer the client recorded at discovery.</li><li><b>Line 12</b> The server accepts only tokens whose audience is itself.</li><li><b>Line 17</b> A different issuer: the client throws the code away.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>ok: redeem the code at the token endpoint
+reject: iss mismatch (possible mix-up attack)
+reject: audience is https://mail.example/api, not this server</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpauth/iss_and_audience.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx iss_and_audience.ts</code>.</span></div>
+<div class="tw"><table class="cvt ag-flow"><thead><tr><th>Who sends it</th><th>Message</th><th>What it carries</th></tr></thead><tbody><tr><td>Client</td><td>GET /authorize</td><td>code_challenge (S256), state, resource, scope, client_id</td></tr><tr><td>Authorization server</td><td>redirect</td><td>code, state, iss</td></tr><tr><td>Client</td><td>POST /token</td><td>code, code_verifier, resource, client_id</td></tr><tr><td>Authorization server</td><td>token response</td><td>access_token (audience = the MCP server), expires_in, refresh_token</td></tr><tr><td>Client</td><td>POST /mcp</td><td>Authorization: Bearer access_token on every request</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="server" data-l="server" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>What the server checks</h2>
+<div class="vt-talk" hidden>On every request, the MCP server validates the token: the right issuer, the right audience, not expired, and the scope needed for this tool. If the scope is missing, it answers 403 with insufficient scope, and the client can ask the user to approve more. This is called step up: start with read only access and ask for more only when a task needs it. One rule surprises people: an MCP server must never pass the token it received on to another API. If it needs to call another service, it gets its own token for that service. Passing tokens through would let anyone who steals one reach every service behind it.</div>
+<div class="cv-code" data-k="tokencheck"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpauth/tokencheck.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 tokencheck.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody><tr><td>Validate iss, aud, exp and scope on every request</td><td>A token for another service must not work here</td></tr><tr><td>Never pass the client’s token through to other APIs</td><td>Stops the confused deputy problem and token theft spreading</td></tr><tr><td>Ask for small scopes first, step up with 403 insufficient_scope</td><td>Least privilege, the user sees each new power</td></tr><tr><td>Short lived access tokens, refresh tokens for renewal</td><td>A stolen token expires quickly</td></tr><tr><td>HTTPS everywhere except localhost</td><td>Tokens must never travel in plain text</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="threats" data-l="threats" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Other MCP security risks</h2>
+<div class="vt-talk" hidden>Sign in is only part of the story. A server’s tool descriptions and results go straight into your model’s context, so a malicious or hacked server can hide instructions in them. This is called tool poisoning. A server can also change its tool definitions after you approved them, sometimes called a rug pull. Local HTTP servers have their own risk: a web page in your browser can try to reach a server on your computer through DNS rebinding, so local servers must check the Origin header and listen only on 127.0.0.1. The defences are the same habits as for any software supply chain: install servers only from sources you trust, pin versions, review tool definitions, and keep the host asking you before risky actions.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Risk</th><th>What happens</th><th>Defence</th></tr></thead><tbody><tr><td>Tool poisoning</td><td>Hidden instructions in a tool description</td><td>Trusted servers only, review definitions, show them to users</td></tr><tr><td>Rug pull</td><td>Definitions change after approval</td><td>Pin versions, alert when definitions change</td></tr><tr><td>Injection in results</td><td>A fetched page or ticket contains instructions</td><td>Treat results as data, confirm risky actions</td></tr><tr><td>Over broad tokens</td><td>One token can do everything</td><td>Small scopes, step up, short expiry</td></tr><tr><td>DNS rebinding</td><td>A web page reaches a local HTTP server</td><td>Check Origin, bind to 127.0.0.1, require auth</td></tr><tr><td>Local server compromise</td><td>A one line install command runs anything</td><td>Read the command, sandbox, least privilege</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Agent and tool security</b><span>The AI Security subject covers excessive agency and agent threats in depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows remote servers use OAuth and that the agent never sees the password. A student can follow each step of the flow. A professional configures scopes, validates tokens and avoids passthrough. An expert reviews third party servers, designs step up permissions and threat models the whole agent, including poisoned tools and injected results.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Remote servers use sign in, not passwords in the agent.</p></div><div class="ld-p" data-ld="college" hidden><p>Discovery, registration, PKCE, iss check, audience bound tokens.</p></div><div class="ld-p" data-ld="masters" hidden><p>Validates tokens, small scopes with step up, no passthrough, HTTPS.</p></div><div class="ld-p" data-ld="research" hidden><p>Threat models tool poisoning, rug pulls and injection, reviews servers.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know why sign in matters.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Follow the flow.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Secure a server.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Read real metadata</b><div>Pick a public service you use that offers an MCP server. Open its <code>/.well-known/oauth-protected-resource</code> URL in your browser, if it publishes one, and find the authorization server. Then open that server’s <code>/.well-known/oauth-authorization-server</code> or <code>/.well-known/openid-configuration</code> and find the authorize and token endpoints and <code>code_challenge_methods_supported</code>.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Roles</b>: the MCP server is an OAuth 2.1 resource server. A separate authorization server signs users in.</li><li><b>Discovery</b>: 401, then Protected Resource Metadata (RFC 9728), then authorization server metadata (RFC 8414).</li><li><b>Registration</b>: Client ID Metadata Documents preferred. Dynamic Client Registration deprecated in 2026-07-28.</li><li><b>Flow checks</b>: PKCE S256, state, iss (RFC 9207), resource (RFC 8707) so the token’s audience is this server.</li><li><b>Server rules</b>: validate every token, small scopes with step up, never pass tokens through, watch for poisoned tools.</li></ol><p class="rc-next"><b>Next:</b> MCP 2.2: the stateless 2026-07-28 revision.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute a PKCE challenge, and validate a token.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-mcpauth/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-mcpauth/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-mcpclient.html" data-topic="ag-mcpclient"><small>Previous topic</small><b>Clients and transports</b></a><a class="next" href="./ag-mcpnew.html" data-topic="ag-mcpnew"><small>Next topic</small><b>The stateless revision</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-mcpauth", "topic": "ag-mcpauth", "subject": "agents", "title": "MCP authorization and security", "codes": {"pkce": {"src": "# PKCE: the client keeps a secret verifier and sends only its hash (the challenge) when you sign in.\nimport hashlib, base64\n\ndef s256(verifier):\n    digest = hashlib.sha256(verifier.encode()).digest()\n    return base64.urlsafe_b64encode(digest).rstrip(b\"=\").decode()\n\nverifier = \"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\"   # example from RFC 7636, normally random\nchallenge = s256(verifier)\nprint(\"sent to /authorize:\", challenge)\n\n# Later, at /token, the authorization server checks the verifier against the challenge it saw.\nprint(\"real client:\", s256(verifier) == challenge)\nprint(\"thief with only the code:\", s256(\"guessed-verifier\") == challenge)", "stdin": "", "out": "sent to /authorize: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\nreal client: True\nthief with only the code: False"}, "tokencheck": {"src": "# What an MCP server checks on every request before it runs any tool.\nimport time\n\nME = \"https://mcp.library.example/mcp\"\nTRUSTED_ISSUER = \"https://auth.library.example\"\n\ndef check(token, needed_scope):\n    if token[\"iss\"] != TRUSTED_ISSUER:\n        return \"401 wrong issuer\"\n    if token[\"aud\"] != ME:\n        return \"401 token was made for another server\"\n    if token[\"exp\"] < time.time():\n        return \"401 expired, use the refresh token\"\n    if needed_scope not in token[\"scope\"].split():\n        return \"403 insufficient_scope, ask the user for \" + needed_scope\n    return \"200 ok\"\n\nnow = time.time()\ngood = {\"iss\": TRUSTED_ISSUER, \"aud\": ME, \"exp\": now + 600, \"scope\": \"books:read\"}\nprint(check(good, \"books:read\"))\nprint(check(good, \"books:renew\"))\nprint(check({**good, \"aud\": \"https://mail.example/api\"}, \"books:read\"))\nprint(check({**good, \"exp\": now - 5}, \"books:read\"))", "stdin": "", "out": "200 ok\n403 insufficient_scope, ask the user for books:renew\n401 token was made for another server\n401 expired, use the refresh token"}}, "quiz": [{"lv": "e", "q": "Which standard does MCP use for remote sign in?", "o": ["OAuth 2.1", "FTP", "SMTP", "Bluetooth"], "a": 0, "hint": "Sign in with.", "why": "OAuth 2.1."}, {"lv": "e", "q": "Does the agent ever see your password?", "o": ["Yes", "No, only the authorization server does", "Only on Fridays", "Only for stdio"], "a": 1, "hint": "Key card.", "why": "The agent gets a token."}, {"lv": "e", "q": "A local stdio server usually needs OAuth.", "o": ["True", "False, it runs as you on your computer", "Only on Windows", "Only for prompts"], "a": 1, "hint": "Local.", "why": "OAuth is for remote servers."}, {"lv": "e", "q": "What does a server answer when no token is sent?", "o": ["200", "401 with a link to its metadata", "500", "302 to Google"], "a": 1, "hint": "Unauthorized.", "why": "WWW-Authenticate carries resource_metadata."}, {"lv": "m", "q": "PKCE protects against", "o": ["Slow networks", "A stolen authorization code being redeemed", "Spelling mistakes", "Large files"], "a": 1, "hint": "Verifier.", "why": "Only the real client has the verifier."}, {"lv": "m", "q": "The resource parameter (RFC 8707) makes the token", "o": ["Bigger", "Bound to one MCP server as its audience", "Never expire", "Public"], "a": 1, "hint": "Audience.", "why": "Other servers reject it."}, {"lv": "m", "q": "Which registration method is preferred in 2026-07-28?", "o": ["Dynamic Client Registration", "Client ID Metadata Documents", "Emailing the admin", "No registration"], "a": 1, "hint": "URL as id.", "why": "DCR is deprecated."}, {"lv": "m", "q": "A server gets a token whose aud is another service. It should", "o": ["Accept it", "Reject it", "Pass it on", "Log it and accept"], "a": 1, "hint": "Audience check.", "why": "Only tokens for itself."}, {"lv": "h", "q": "Why must clients check iss before redeeming a code?", "o": ["Speed", "To stop mix-up attacks where a code comes from a different authorization server", "For logging", "It is optional"], "a": 1, "hint": "RFC 9207.", "why": "Required of MCP clients since 2026-07-28."}, {"lv": "h", "q": "An MCP server needs to call the GitHub API. It should", "o": ["Forward the user’s MCP token", "Get its own token for GitHub", "Use no token", "Ask the model for one"], "a": 1, "hint": "No passthrough.", "why": "Confused deputy and theft risks."}, {"lv": "x", "q": "Interview: you are reviewing a third party MCP server before your company installs it. What do you check?", "o": ["Only its logo", "Source and publisher, pinned version, tool descriptions for hidden instructions, scopes requested, token validation and no passthrough, Origin checks if local HTTP, and an alert if definitions change", "Star count only", "Nothing, MCP is safe by default"], "a": 1, "hint": "Supply chain review.", "why": "Treat servers like any dependency with power."}], "calc": [{"lv": "e", "q": "A PKCE verifier is 43 characters. The spec allows 43 to 128. How many more characters could it have at most?", "ans": "85", "hint": "Subtract.", "steps": ["128 maximum.", "43 now.", "<span class=\"eq\">85<\/span>"]}, {"lv": "e", "q": "An access token lasts 600 seconds. How many minutes?", "ans": "10", "hint": "Divide by 60.", "steps": ["600 / 60.", "Minutes.", "<span class=\"eq\">10 minutes<\/span>"]}, {"lv": "m", "q": "A user works 8 hours. Tokens last 10 minutes. How many refreshes in the day?", "ans": "48", "hint": "Divide.", "steps": ["480 minutes.", "/ 10.", "<span class=\"eq\">48<\/span>"]}, {"lv": "m", "q": "SHA 256 gives 32 bytes. Base64url without padding uses 4 characters per 3 bytes, rounded up. How many characters in the challenge?", "ans": "43", "hint": "32 &times; 4 / 3, rounded up.", "steps": ["32 &times; 4 = 128.", "128 / 3 = 42.67.", "<span class=\"eq\">43 characters<\/span>"]}, {"lv": "h", "q": "A server offers 5 scopes. A token with read only needs 1. What percent of scopes does it hold?", "ans": "20", "hint": "Ratio.", "steps": ["1 / 5.", "= 0.2.", "<span class=\"eq\">20%<\/span>"]}, {"lv": "h", "q": "A stolen token works until it expires. Average theft is noticed after 2 hours. With 10 minute tokens, how many minutes of misuse at most?", "ans": "10", "hint": "The token dies first.", "steps": ["Expiry: 10 minutes.", "Noticed: 120 minutes.", "<span class=\"eq\">min(10, 120) = 10 minutes<\/span>"]}], "assign": [{"id": "challenge", "lv": "e", "title": "Compute a PKCE challenge", "task": "<p>Write <code>challenge(verifier)<\/code> that returns the S256 code challenge: the SHA 256 digest of the verifier’s bytes, encoded as base64url with the trailing = padding removed.<\/p>", "starter": "import hashlib, base64\n\ndef challenge(verifier):\n    # your code here\n    pass\n", "tests": [{"call": "challenge(\"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\")", "want": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"}, {"call": "len(challenge(\"a\" * 43))", "want": 43}], "solution": "import hashlib, base64\n\ndef challenge(verifier):\n    digest = hashlib.sha256(verifier.encode()).digest()\n    return base64.urlsafe_b64encode(digest).rstrip(b\"=\").decode()\n", "hint": "hashlib.sha256, then base64.urlsafe_b64encode, then strip the = signs.", "why": "<p>The first test is the official example from RFC 7636.<\/p>"}, {"id": "accept", "lv": "m", "title": "Validate a token", "task": "<p>Write <code>accept(token, me, issuer, now, scope)<\/code>. token is a dict with \"iss\", \"aud\", \"exp\" and \"scope\" (space separated). Check in this order and return the first failure: \"wrong issuer\", \"wrong audience\", \"expired\" (exp is less than or equal to now), \"missing scope\". If all pass return \"ok\".<\/p>", "starter": "def accept(token, me, issuer, now, scope):\n    # your code here\n    pass\n", "tests": [{"call": "accept({\"iss\": \"A\", \"aud\": \"M\", \"exp\": 100, \"scope\": \"read write\"}, \"M\", \"A\", 50, \"write\")", "want": "ok"}, {"call": "accept({\"iss\": \"B\", \"aud\": \"X\", \"exp\": 10, \"scope\": \"\"}, \"M\", \"A\", 50, \"read\")", "want": "wrong issuer"}, {"call": "accept({\"iss\": \"A\", \"aud\": \"X\", \"exp\": 100, \"scope\": \"read\"}, \"M\", \"A\", 50, \"read\")", "want": "wrong audience"}, {"call": "accept({\"iss\": \"A\", \"aud\": \"M\", \"exp\": 50, \"scope\": \"read\"}, \"M\", \"A\", 50, \"read\")", "want": "expired"}, {"call": "accept({\"iss\": \"A\", \"aud\": \"M\", \"exp\": 99, \"scope\": \"read\"}, \"M\", \"A\", 50, \"write\")", "want": "missing scope"}], "solution": "def accept(token, me, issuer, now, scope):\n    if token[\"iss\"] != issuer:\n        return \"wrong issuer\"\n    if token[\"aud\"] != me:\n        return \"wrong audience\"\n    if token[\"exp\"] <= now:\n        return \"expired\"\n    if scope not in token[\"scope\"].split():\n        return \"missing scope\"\n    return \"ok\"\n", "hint": "Four if statements in the given order.", "why": "<p>Real servers also check the signature first, usually with a JWT library or by asking the authorization server.<\/p>"}], "must": [["Roles", "Remote MCP server = OAuth 2.1 resource server. Authorization server signs users in and issues tokens. The agent never sees passwords."], ["Discovery", "401 with resource_metadata, Protected Resource Metadata (RFC 9728), authorization server metadata (RFC 8414 or OIDC discovery)."], ["Registration", "Client ID Metadata Document (client_id is an HTTPS URL) preferred. Pre-registration fine. DCR (RFC 7591) deprecated in 2026-07-28."], ["Flow checks", "PKCE S256, state, iss checked before redeeming (RFC 9207), resource parameter (RFC 8707) so aud = this server."], ["Server duties", "Validate iss, aud, exp, scope every request. 403 insufficient_scope for step up. Never pass tokens through. Check Origin on local HTTP."]], "summary": "<p>Discover, register with a metadata document, sign in with PKCE, check iss, get a token bound to this server, and validate it on every request. Never pass tokens through, and treat every server as a dependency with power.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"pkce": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.s256": "<function s256>"}}, {"l": 9, "ev": "line", "d": {"G.verifier": "'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'"}}, {"l": 4, "ev": "call", "s": ["module", "s256()"], "d": {"L.verifier": "'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.digest": "b'\\x13\\xd3\\x1e\\x96\\x1a\\x1a\\xd8\\xec/\\x16\\xb1\\x0cL\\x98.\\x08v\\xa8x\\xadm\\xf1DVn\\xe1\\x89J\\xc..."}}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"G.challenge": "'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'", "L.verifier": null, "L.digest": null}}, {"l": 13, "ev": "line", "o": "sent to /authorize: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n"}, {"l": 4, "ev": "call", "s": ["module", "s256()"], "d": {"L.verifier": "'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.digest": "b'\\x13\\xd3\\x1e\\x96\\x1a\\x1a\\xd8\\xec/\\x16\\xb1\\x0cL\\x98.\\x08v\\xa8x\\xadm\\xf1DVn\\xe1\\x89J\\xc..."}}, {"l": 6, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.verifier": null, "L.digest": null}, "o": "real client: True\n"}, {"l": 4, "ev": "call", "s": ["module", "s256()"], "d": {"L.verifier": "'guessed-verifier'"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.digest": "b'\\xa0\\xb7)\\xfd*\\xbb*\\x1d\\xc7\\xf3\\xe7!\\x89@h5\\xe7K\\xa7\\xd9D\\xee\\xbc\\xcc\\x91B[,(\\xd8\\xc3..."}}, {"l": 6, "ev": "return"}, {"l": 14, "ev": "return", "s": ["module"], "d": {"L.verifier": null, "L.digest": null}, "o": "thief with only the code: False\n"}], "tail": "", "err": null, "cut": false}, "tokencheck": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.ME": "'https://mcp.library.example/mcp'"}}, {"l": 7, "ev": "line", "d": {"G.TRUSTED_ISSUER": "'https://auth.library.example'"}}, {"l": 18, "ev": "line", "d": {"G.check": "<function check>"}}, {"l": 19, "ev": "line", "d": {"G.now": "1797039391.4402373"}}, {"l": 20, "ev": "line", "d": {"G.good": "{'iss': 'https://auth.library.example', 'aud': 'https://mcp.library.example/mcp', 'exp'..."}}, {"l": 7, "ev": "call", "s": ["module", "check()"], "d": {"L.token": "{'iss': 'https://auth.library.example', 'aud': 'https://mcp.library.example/mcp', 'exp'...", "L.needed_scope": "'books:read'"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 21, "ev": "line", "s": ["module"], "d": {"L.token": null, "L.needed_scope": null}, "o": "200 ok\n"}, {"l": 7, "ev": "call", "s": ["module", "check()"], "d": {"L.token": "{'iss': 'https://auth.library.example', 'aud': 'https://mcp.library.example/mcp', 'exp'...", "L.needed_scope": "'books:renew'"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.token": null, "L.needed_scope": null}, "o": "403 insufficient_scope, ask the user for books:renew\n"}, {"l": 7, "ev": "call", "s": ["module", "check()"], "d": {"L.token": "{'iss': 'https://auth.library.example', 'aud': 'https://mail.example/api', 'exp': 17970...", "L.needed_scope": "'books:read'"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 23, "ev": "line", "s": ["module"], "d": {"L.token": null, "L.needed_scope": null}, "o": "401 token was made for another server\n"}, {"l": 7, "ev": "call", "s": ["module", "check()"], "d": {"L.token": "{'iss': 'https://auth.library.example', 'aud': 'https://mcp.library.example/mcp', 'exp'...", "L.needed_scope": "'books:read'"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 23, "ev": "return", "s": ["module"], "d": {"L.token": null, "L.needed_scope": null}, "o": "401 expired, use the refresh token\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

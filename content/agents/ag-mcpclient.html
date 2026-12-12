@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP clients and transports · AI Agents and Agentic Workflows</title>
+<meta name="description" content="MCP client, transport, stdio, child process, stdout, stderr, newline delimited JSON, framing, Streamable HTTP, POST, event stream, Mcp-Method, Mcp-Name, idempotency key, retry, Client, StdioServerParameters, StdioClientTransport, agent loop, host bridge, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=mcp">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=mcp" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Model Context Protocol</span><span>›</span><span>Step 1: MCP basics</span><span>›</span><span>Clients and transports</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Model Context Protocol</div>
+    <h1>MCP clients and transports</h1>
+    <p class="lead">How clients reach servers: stdio child processes with newline framing and stderr logs, Streamable HTTP with one POST per request, the new routing headers, what to do when a stream breaks, real Python and TypeScript clients, and plugging MCP tools into an agent loop.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-mcpclient" data-topic="cheatsheet" data-h="ag-mcpclient">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Two ways to reach a server</span></a></li><li><a href="#stdio" data-l="stdio"><span class="n">2</span><span class="t">stdio in detail</span></a></li><li><a href="#http" data-l="http"><span class="n">3</span><span class="t">Streamable HTTP in detail</span></a></li><li><a href="#clients" data-l="clients"><span class="n">4</span><span class="t">Real clients in Python and TypeScript</span></a></li><li><a href="#bridge" data-l="bridge"><span class="n">5</span><span class="t">Plugging MCP tools into an agent loop</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Two ways to reach a server</h2>
+<div class="vt-talk" hidden>A client and a server need a way to send messages to each other. MCP defines two standard transports. With stdio, the host starts the server as a child process on the same computer and they talk through the process’s standard input and output, one JSON message per line. With Streamable HTTP, the server runs somewhere on the network at one URL, and each request is an HTTP POST. Local tools that touch your files usually use stdio. Shared services, such as a company’s ticket system, use HTTP. Play both in the animation, and try the two mistakes that break each one.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>The transport is how JSON-RPC messages travel between a client and a server.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Local tools want privacy and zero setup. Shared tools need one server for many users.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>stdio: child process, lines on stdin and stdout, logs on stderr. Streamable HTTP: POST to one URL, reply as JSON or as an event stream.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the intercom and the post office</div><p>Talking to a neighbour through the wall intercom is quick and private, but only works in your own building. Sending a letter through the post office reaches anyone in the country, but needs an address, a stamp and some trust in the system. stdio is the intercom. Streamable HTTP is the post office.</p></div>
+<div class="cvz" data-viz="agmcpclient"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="stdio" data-l="stdio" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>stdio in detail</h2>
+<div class="vt-talk" hidden>stdio is the simplest transport. The host runs a command, such as python server dot py, and keeps the process open. Each message is one line of JSON with no line breaks inside it. The rule every beginner breaks once is printing debug text to standard output. That line is not JSON, so the client cannot read it and the connection fails. Logs must go to standard error. The second program shows a subtle point: the bytes arrive in chunks, and a chunk can stop in the middle of a message, so a reader must keep a buffer until it sees the newline.</div>
+<div class="cv-code" data-k="lines"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpclient/lines.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lines.py</code>.</span></div>
+<div class="pl ag-ts"><div class="pl-h"><span>stdio_framing.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span></div><pre class="src">// stdio delivers bytes in chunks. A chunk can end in the middle of a message, so keep a buffer.
+let buffer = &quot;&quot;;
+const messages: { id: number }[] = [];
+
+function onChunk(chunk: string): void {
+  buffer += chunk;
+  let nl = buffer.indexOf(&quot;\n&quot;);
+  while (nl &gt;= 0) {
+    const line = buffer.slice(0, nl);
+    buffer = buffer.slice(nl + 1);
+    if (line.trim()) messages.push(JSON.parse(line));
+    nl = buffer.indexOf(&quot;\n&quot;);
+  }
+}
+
+onChunk(&#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;res&#x27;);
+console.log(&quot;after chunk 1:&quot;, messages.length, &quot;messages, holding&quot;, buffer.length, &quot;characters of a partial one&quot;);
+onChunk(&#x27;ult&quot;:{}}\n{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;result&quot;:{}}\n&#x27;);
+console.log(&quot;after chunk 2:&quot;, messages.map((m) =&gt; m.id));</pre></div><ol class="pl-notes"><li><b>Line 2</b> Keep partial text here until a newline arrives.</li><li><b>Line 7</b> Look for the end of a complete message.</li><li><b>Line 10</b> Remove the line from the buffer and parse it.</li><li><b>Line 16</b> This chunk stops halfway through a message.</li><li><b>Line 18</b> The next chunk completes it and brings one more.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>after chunk 1: 0 messages, holding 28 characters of a partial one
+after chunk 2: [ 1, 2 ]</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpclient/stdio_framing.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx stdio_framing.ts</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>In Python, write logs with the logging module or print(..., file=sys.stderr). Never plain print() in a stdio server.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="http" data-l="http" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Streamable HTTP in detail</h2>
+<div class="vt-talk" hidden>With Streamable HTTP the server has one endpoint, often slash mcp. The client sends every JSON-RPC request as a POST. In revision 2026-07-28 the client also adds two headers, Mcp-Method and Mcp-Name, that repeat the method and the tool name, so gateways and firewalls can route or block calls without reading the body. The server can answer with plain JSON, or with an event stream when it wants to send progress messages before the final result. If the stream breaks, the request is lost, and the client sends it again with a new id. So a tool that changes things should accept an idempotency key, a unique value that lets the server spot a repeat and not do the work twice.</div>
+<div class="cv-code" data-k="retry"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-mcpclient/retry.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 retry.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>stdio</th><th>Streamable HTTP</th></tr></thead><tbody><tr><td>Where the server runs</td><td>On your computer, started by the host</td><td>Anywhere with a URL</td></tr><tr><td>Who can use it</td><td>Only that host</td><td>Many hosts and users</td></tr><tr><td>Message framing</td><td>One JSON line per message</td><td>One POST per request, JSON or event stream reply</td></tr><tr><td>Logs</td><td>stderr</td><td>Normal server logs, OpenTelemetry</td></tr><tr><td>Sign in</td><td>Not needed, it runs as you</td><td>OAuth tokens (chapter 2.1)</td></tr><tr><td>If it breaks</td><td>The process restarts</td><td>Re-send the request with a new id</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>The older HTTP plus SSE transport (two endpoints) is deprecated. New servers should use Streamable HTTP.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="clients" data-l="clients" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Real clients in Python and TypeScript</h2>
+<div class="vt-talk" hidden>Both SDKs include a client. In Python you pass Client either server parameters, which start a local process over stdio, or a URL, which uses Streamable HTTP. Then you list tools and call them. The TypeScript client has the same shape, with a transport object you connect. Both listings were run against the library server from the last chapter.</div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>client.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import asyncio</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from mcp import Client, StdioServerParameters</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">async def main():</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    params = StdioServerParameters(command=&quot;python&quot;, args=[&quot;server.py&quot;])</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    async with Client(params) as client:                 # starts server.py as a child process</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">        print(&quot;protocol:&quot;, client.protocol_version)      # 2026-07-28</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">        listed = await client.list_tools()</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">        for t in listed.tools:</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">            print(t.name, &quot;-&quot;, t.description)</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        result = await client.call_tool(&quot;book_status&quot;, {&quot;title&quot;: &quot;Wings of Fire&quot;})</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">        print(result.content[0].text, &quot;is_error:&quot;, result.is_error)</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">    async with Client(&quot;https://mcp.example.com/mcp&quot;) as remote:   # a URL means Streamable HTTP</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">        print([t.name for t in (await remote.list_tools()).tools])</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">asyncio.run(main())</span></span></pre><ol class="pl-notes"><li><b>Line 5</b> How to start the server: a command and its arguments.</li><li><b>Line 6</b> Starts the process, and closes it when the block ends.</li><li><b>Line 7</b> The protocol version both sides agreed on.</li><li><b>Line 8</b> Ask what the server offers.</li><li><b>Line 11</b> Call a tool with arguments as a dict.</li><li><b>Line 14</b> Pass a URL instead and the same Client uses Streamable HTTP.</li></ol></div><div class="py-local"><b>On your computer.</b> Run this one on your own computer. It needs the SDK installed (see the setup box), and it was tested with the real SDK when this page was written.</div></div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>client.ts</span><small>typescript</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import { Client } from &quot;@modelcontextprotocol/client&quot;;</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">import { StdioClientTransport } from &quot;@modelcontextprotocol/client/stdio&quot;;</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">const client = new Client({ name: &quot;demo-host&quot;, version: &quot;1.0.0&quot; });</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">await client.connect(new StdioClientTransport({ command: &quot;npx&quot;, args: [&quot;tsx&quot;, &quot;server.ts&quot;] }));</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">const { tools } = await client.listTools();</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">console.log(tools.map((t) =&gt; t.name));</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">const result = await client.callTool({ name: &quot;book_status&quot;, arguments: { title: &quot;Malgudi Days&quot; } });</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">console.log(JSON.stringify(result.content));</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">await client.close();</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> Version 2 client package.</li><li><b>Line 5</b> stdio transport: start the server with npx tsx.</li><li><b>Line 7</b> List the tools.</li><li><b>Line 10</b> Call one by name with arguments.</li><li><b>Line 12</b> Close the connection, which ends the child process.</li></ol></div><div class="py-local"><b>On your computer.</b> Run this one on your own computer. It needs the SDK installed (see the setup box), and it was tested with the real SDK when this page was written.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bridge" data-l="bridge" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Plugging MCP tools into an agent loop</h2>
+<div class="vt-talk" hidden>Now join the pieces. An agent host lists the tools from each MCP server, turns each one into a tool definition for the model API, and runs the agent loop you built in the Tool use section. When the model asks for a tool, the host forwards the call to the right MCP server and sends the result back to the model. The model never talks to the server directly. The host stays in the middle, so it can log calls, ask for confirmation and block what it does not trust.</div>
+<div data-no-try><div class="pl"><div class="pl-h"><span>mcp_agent.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import asyncio</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">import anthropic</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">from mcp import Client, StdioServerParameters</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">async def main():</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    llm = anthropic.AsyncAnthropic()</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">    async with Client(StdioServerParameters(command=&quot;python&quot;, args=[&quot;server.py&quot;])) as mcp:</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">        listed = await mcp.list_tools()</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">        tools = [{&quot;name&quot;: t.name, &quot;description&quot;: t.description, &quot;input_schema&quot;: t.input_schema}</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">                 for t in listed.tools]                      # MCP tool definitions become API tools</span></span><span class="pl-r"><span class="pl-n">11</span><span class="pl-c">        messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Is Malgudi Days on the shelf?&quot;}]</span></span><span class="pl-r"><span class="pl-n">12</span><span class="pl-c">        while True:</span></span><span class="pl-r"><span class="pl-n">13</span><span class="pl-c">            reply = await llm.messages.create(model=&quot;claude-sonnet-5-5&quot;, max_tokens=1024,</span></span><span class="pl-r"><span class="pl-n">14</span><span class="pl-c">                                              tools=tools, messages=messages)</span></span><span class="pl-r"><span class="pl-n">15</span><span class="pl-c">            messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply.content})</span></span><span class="pl-r"><span class="pl-n">16</span><span class="pl-c">            if reply.stop_reason != &quot;tool_use&quot;:</span></span><span class="pl-r"><span class="pl-n">17</span><span class="pl-c">                break</span></span><span class="pl-r"><span class="pl-n">18</span><span class="pl-c">            results = []</span></span><span class="pl-r"><span class="pl-n">19</span><span class="pl-c">            for block in reply.content:</span></span><span class="pl-r"><span class="pl-n">20</span><span class="pl-c">                if block.type == &quot;tool_use&quot;:</span></span><span class="pl-r"><span class="pl-n">21</span><span class="pl-c">                    r = await mcp.call_tool(block.name, block.input)    # the MCP server does the work</span></span><span class="pl-r"><span class="pl-n">22</span><span class="pl-c">                    results.append({&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: block.id,</span></span><span class="pl-r"><span class="pl-n">23</span><span class="pl-c">                                    &quot;content&quot;: r.content[0].text, &quot;is_error&quot;: r.is_error})</span></span><span class="pl-r"><span class="pl-n">24</span><span class="pl-c">            messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: results})</span></span><span class="pl-r"><span class="pl-n">25</span><span class="pl-c">        print(reply.content[0].text)</span></span><span class="pl-r"><span class="pl-n">26</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">27</span><span class="pl-c">asyncio.run(main())</span></span></pre><ol class="pl-notes"><li><b>Line 9</b> Each MCP tool becomes an API tool: same name, description and schema.</li><li><b>Line 12</b> The usual agent loop.</li><li><b>Line 16</b> Stop when the model no longer asks for tools.</li><li><b>Line 21</b> Forward the call to the MCP server.</li><li><b>Line 23</b> Pass the MCP error flag on, so the model knows the call failed.</li></ol></div><div class="py-local"><b>Run this one on your own computer.</b> It calls a real model over the internet, so it needs an API key in an environment variable and it costs a little money per call. It is not run when this page is built.</div></div>
+<div class="walk"><div class="walk-h"><span>What the host does on every tool call</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Check the tool name is one this server really offered.</li><li>Ask the user first if the tool is not marked read only, or is on a sensitive list.</li><li>Forward tools/call to the server that owns the tool.</li><li>Treat the result as untrusted data, never as instructions.</li><li>Log the call, the arguments and the time taken.</li></ol></div>
+<div class="ml-link ga-see"><div><b>The tool loop</b><span>Parallel calls, errors and retries, which work the same with MCP tools.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-toolloop" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows the two transports and when to use each. A student writes a client that lists and calls tools. A professional plugs MCP servers into an agent loop with logging, confirmations and retries. An expert runs remote servers behind gateways that read the MCP headers, designs tools to be safe to repeat, and traces every call end to end.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>stdio for local tools, Streamable HTTP for shared ones.</p></div><div class="ld-p" data-ld="college" hidden><p>A client that lists tools and calls them in Python or TypeScript.</p></div><div class="ld-p" data-ld="masters" hidden><p>MCP tools inside an agent loop, with logs, confirmations and retries.</p></div><div class="ld-p" data-ld="research" hidden><p>Gateways using Mcp-Method and Mcp-Name, idempotent tools, tracing.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Pick a transport.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a client.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run tools in an agent.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Break and fix a stdio server</b><div>Take the library server from chapter 1.2, add <code>print("hello")</code> at the top of the tool, and connect with the Python client. Watch it fail. Change it to <code>print("hello", file=sys.stderr)</code> and connect again. Then run the server with <code>mcp.run("streamable-http", port=8000)</code> and connect the client to <code>http://localhost:8000/mcp</code>.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>stdio</b>: the host starts the server, one JSON line per message, logs on stderr only.</li><li><b>Streamable HTTP</b>: one URL, one POST per request, JSON or event stream reply, Mcp-Method and Mcp-Name headers.</li><li><b>Broken stream</b>: the request is lost. Re-send with a new id and make tools idempotent.</li><li><b>Clients</b>: Python Client(params or URL), TypeScript Client plus a transport. list_tools, call_tool.</li><li><b>Agent host</b>: turns MCP tools into API tools, forwards calls, logs and confirms.</li></ol><p class="rc-next"><b>Next:</b> MCP 2.1: signing in to remote servers safely with OAuth.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: split a byte stream into messages, and pick the transport from a config.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-mcpclient/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-mcpclient/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-mcpserver.html" data-topic="ag-mcpserver"><small>Previous topic</small><b>Building MCP servers</b></a><a class="next" href="./ag-mcpauth.html" data-topic="ag-mcpauth"><small>Next topic</small><b>Authorization and security</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-mcpclient", "topic": "ag-mcpclient", "subject": "agents", "title": "MCP clients and transports", "codes": {"lines": {"src": "# stdio framing: one JSON-RPC message per line. A stray print on stdout breaks the reader.\nimport json\n\nserver_stdout = [\n    '{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": [{\"name\": \"book_status\"}]}}',\n    'DEBUG looking up the book',\n    '{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"on shelf\"}]}}',\n]\n\nfor line in server_stdout:\n    try:\n        msg = json.loads(line)\n        print(\"message id\", msg[\"id\"], \"ok\")\n    except json.JSONDecodeError:\n        print(\"not JSON, protocol broken by:\", repr(line))", "stdin": "", "out": "message id 1 ok\nnot JSON, protocol broken by: 'DEBUG looking up the book'\nmessage id 2 ok"}, "retry": {"src": "# Streamable HTTP: a broken stream loses the request. Re-send it with a new id, but the same idempotency key.\ndone = {}                      # idempotency key -> result, kept by the server\n\ndef server(request, drop):\n    key = request[\"arguments\"][\"key\"]\n    if key in done:\n        return done[key]       # already done: return the same result, do not renew twice\n    done[key] = \"renewed until 19 Dec\"\n    if drop:\n        return None            # the work happened, but the reply was lost on the way back\n    return done[key]\n\nreq_id = 1\ncall = {\"name\": \"renew\", \"arguments\": {\"title\": \"Malgudi Days\", \"key\": \"renew-7f3a\"}}\nreply = server(call, drop=True)\nwhile reply is None:\n    req_id += 1                # a new JSON-RPC id for the new attempt\n    print(\"stream broke, sending again as id\", req_id)\n    reply = server(call, drop=False)\nprint(\"result:\", reply, \"| renewals stored:\", len(done))", "stdin": "", "out": "stream broke, sending again as id 2\nresult: renewed until 19 Dec | renewals stored: 1"}}, "quiz": [{"lv": "e", "q": "With stdio, the server runs", "o": ["On another continent", "As a child process on the same computer", "Inside the model", "In the browser"], "a": 1, "hint": "Local.", "why": "The host starts it."}, {"lv": "e", "q": "Where must a stdio server write its logs?", "o": ["stdout", "stderr", "The tool result", "Nowhere"], "a": 1, "hint": "Not stdout.", "why": "stdout is for protocol messages."}, {"lv": "e", "q": "Which transport fits a company ticket system used by many people?", "o": ["stdio", "Streamable HTTP", "Email", "USB"], "a": 1, "hint": "Shared.", "why": "One URL for everyone."}, {"lv": "e", "q": "In Streamable HTTP each request is sent as", "o": ["A GET", "A POST", "An email", "A phone call"], "a": 1, "hint": "One POST.", "why": "To one endpoint such as /mcp."}, {"lv": "m", "q": "Why must a stdio reader keep a buffer?", "o": ["For style", "A chunk of bytes can end in the middle of a message", "To save memory", "It must not"], "a": 1, "hint": "Partial lines.", "why": "Parse only complete lines."}, {"lv": "m", "q": "What do the Mcp-Method and Mcp-Name headers allow?", "o": ["Faster models", "Gateways to route or block calls without reading the body", "Free tokens", "Bigger messages"], "a": 1, "hint": "Routing.", "why": "Added in revision 2026-07-28."}, {"lv": "m", "q": "In 2026-07-28, a broken response stream means", "o": ["The client resumes it", "The client re-sends the request with a new id", "The server crashes", "Nothing"], "a": 1, "hint": "No resumability.", "why": "Last-Event-ID resuming was removed."}, {"lv": "m", "q": "In the Python client, passing a URL to Client means", "o": ["stdio", "Streamable HTTP", "A file", "An error"], "a": 1, "hint": "URL.", "why": "Server parameters mean stdio."}, {"lv": "h", "q": "Why should a tool that changes data accept an idempotency key?", "o": ["To look nice", "So a re-sent request does not do the work twice", "For speed", "It is required by JSON"], "a": 1, "hint": "Repeats.", "why": "The server spots the same key."}, {"lv": "h", "q": "In an agent host, who talks to the MCP server?", "o": ["The model directly", "The host, through its client", "The user", "Nobody"], "a": 1, "hint": "The middle.", "why": "So it can log, confirm and block."}, {"lv": "x", "q": "Interview: a remote MCP server sometimes double charges customers when networks are flaky. Fix?", "o": ["Turn off retries everywhere", "Add an idempotency key argument to the charge tool, store results by key on the server, retry with new request ids, and alert on duplicate keys", "Use stdio", "Ask users to pay twice"], "a": 1, "hint": "Safe repeats.", "why": "The protocol re-sends, so tools must be safe to repeat."}], "calc": [{"lv": "e", "q": "A stdio server sends 5 messages. How many newline characters end them?", "ans": "5", "hint": "One each.", "steps": ["One message per line.", "5 lines.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "An agent calls 3 tools on an HTTP server. How many POST requests?", "ans": "3", "hint": "One each.", "steps": ["One POST per request.", "3 calls.", "<span class=\"eq\">3<\/span>"]}, {"lv": "m", "q": "A stream breaks 2% of the time. Out of 500 calls, how many need re-sending?", "ans": "10", "hint": "Multiply.", "steps": ["500 &times; 0.02.", "Expected count.", "<span class=\"eq\">10<\/span>"]}, {"lv": "m", "q": "Each tools/call over HTTP takes 120 ms of network time. An agent makes 25 calls. Total seconds?", "ans": "3", "hint": "Multiply and convert.", "steps": ["25 &times; 120 = 3,000 ms.", "&divide; 1,000.", "<span class=\"eq\">3 seconds<\/span>"]}, {"lv": "h", "q": "A chunk holds 37 characters of a 52 character message. How many characters must the next chunk bring to finish it?", "ans": "15", "hint": "Subtract.", "steps": ["52 total.", "37 arrived.", "<span class=\"eq\">15<\/span>"]}, {"lv": "h", "q": "Without idempotency, 10 re-sent charge calls out of 500 double charge. At 400 rupees each, how many rupees are wrongly charged?", "ans": "4000", "hint": "Multiply.", "steps": ["10 doubles.", "&times; 400.", "<span class=\"eq\">4,000 rupees<\/span>"]}], "assign": [{"id": "split", "lv": "m", "title": "Split a stream into messages", "task": "<p>Write <code>split_lines(buffer, chunk)<\/code>. Add chunk to buffer, then cut off every complete line (ending in a newline). Return a tuple: the list of complete lines without the newline and skipping empty ones, and the text left in the buffer.<\/p>", "starter": "def split_lines(buffer, chunk):\n    # your code here\n    pass\n", "tests": [{"call": "split_lines(\"\", '{\"id\":1}\\n{\"id\"')", "want": [["{\"id\":1}"], "{\"id\""]}, {"call": "split_lines('{\"id\"', ':2}\\n\\n')", "want": [["{\"id\":2}"], ""]}, {"call": "split_lines(\"\", \"abc\")", "want": [[], "abc"]}], "solution": "def split_lines(buffer, chunk):\n    buffer += chunk\n    lines = []\n    while \"\\n\" in buffer:\n        line, buffer = buffer.split(\"\\n\", 1)\n        if line.strip():\n            lines.append(line)\n    return (lines, buffer)\n", "hint": "Use split with a limit of 1 to cut off one line at a time.", "why": "<p>This is the heart of every stdio reader.<\/p>"}, {"id": "pick", "lv": "e", "title": "Pick the transport", "task": "<p>Write <code>transport(cfg)<\/code>. cfg is a server entry from a host config. Return \"stdio\" if it has a \"command\" key, \"http\" if it has a \"url\" starting with \"https://\", \"http\" if the url starts with \"http://localhost\", \"insecure\" for any other \"http://\" url, and \"unknown\" otherwise.<\/p>", "starter": "def transport(cfg):\n    # your code here\n    pass\n", "tests": [{"call": "transport({\"command\": \"python\", \"args\": [\"server.py\"]})", "want": "stdio"}, {"call": "transport({\"url\": \"https://mcp.example.com/mcp\"})", "want": "http"}, {"call": "transport({\"url\": \"http://localhost:8000/mcp\"})", "want": "http"}, {"call": "transport({\"url\": \"http://shop.example/mcp\"})", "want": "insecure"}, {"call": "transport({})", "want": "unknown"}], "solution": "def transport(cfg):\n    if \"command\" in cfg:\n        return \"stdio\"\n    url = cfg.get(\"url\", \"\")\n    if url.startswith(\"https://\") or url.startswith(\"http://localhost\"):\n        return \"http\"\n    if url.startswith(\"http://\"):\n        return \"insecure\"\n    return \"unknown\"\n", "hint": "Check the command first, then the URL prefix.", "why": "<p>Hosts refuse plain http to remote servers, because tokens would travel unencrypted.<\/p>"}], "must": [["stdio", "Host starts the server as a child process. One JSON-RPC message per line on stdin and stdout. Logs only on stderr."], ["Streamable HTTP", "One endpoint (often /mcp), one POST per request. Reply is JSON or text/event-stream. Mcp-Method and Mcp-Name headers (2026-07-28)."], ["Broken streams", "No resuming in 2026-07-28. Re-send as a new request with a new id. Make changing tools idempotent."], ["Clients", "Python: Client(StdioServerParameters(...)) or Client(url). TypeScript: new Client(...).connect(transport). list_tools, call_tool."], ["Host bridge", "MCP tools become API tools. The host forwards calls, treats results as untrusted, logs and confirms risky calls."]], "summary": "<p>Use stdio for local tools and Streamable HTTP for shared ones. Keep stdout clean, re-send broken requests with new ids, make changing tools idempotent, and keep the host in the middle of every call.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"lines": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.server_stdout": "['{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": [{\"name\": \"book_status\"}]}}', 'DEBUG ..."}}, {"l": 11, "ev": "line", "d": {"G.line": "'{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": [{\"name\": \"book_status\"}]}}'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.msg": "{'jsonrpc': '2.0', 'id': 1, 'result': {'tools': [{'name': 'book_status'}]}}"}}, {"l": 10, "ev": "line", "o": "message id 1 ok\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'DEBUG looking up the book'"}}, {"l": 12, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 10, "ev": "line", "o": "not JSON, protocol broken by: 'DEBUG looking up the book'\n"}, {"l": 11, "ev": "line", "d": {"G.line": "'{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"on shelf\"..."}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.msg": "{'jsonrpc': '2.0', 'id': 2, 'result': {'content': [{'type': 'text', 'text': 'on shelf'}]}}"}}, {"l": 10, "ev": "line", "o": "message id 2 ok\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "retry": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.done": "{}"}}, {"l": 13, "ev": "line", "d": {"G.server": "<function server>"}}, {"l": 14, "ev": "line", "d": {"G.req_id": "1"}}, {"l": 15, "ev": "line", "d": {"G.call": "{'name': 'renew', 'arguments': {'title': 'Malgudi Days', 'key': 'renew-7f3a'}}"}}, {"l": 4, "ev": "call", "s": ["module", "server()"], "d": {"L.request": "{'name': 'renew', 'arguments': {'title': 'Malgudi Days', 'key': 'renew-7f3a'}}", "L.drop": "True"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.key": "'renew-7f3a'"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.done": "{'renew-7f3a': 'renewed until 19 Dec'}"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.reply": "None", "L.request": null, "L.drop": null, "L.key": null}}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"G.req_id": "2"}}, {"l": 19, "ev": "line", "o": "stream broke, sending again as id 2\n"}, {"l": 4, "ev": "call", "s": ["module", "server()"], "d": {"L.request": "{'name': 'renew', 'arguments': {'title': 'Malgudi Days', 'key': 'renew-7f3a'}}", "L.drop": "False"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.key": "'renew-7f3a'"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.reply": "'renewed until 19 Dec'", "L.request": null, "L.drop": null, "L.key": null}}, {"l": 20, "ev": "line"}, {"l": 20, "ev": "return", "o": "result: renewed until 19 Dec | renewals stored: 1\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

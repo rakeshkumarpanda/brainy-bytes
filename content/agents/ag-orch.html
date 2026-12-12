@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchestrators and workers · AI Agents and Agentic Workflows</title>
+<meta name="description" content="orchestrator, worker, supervisor, lead agent, brief, objective, output format, boundary, effort rules, parallel, tool calls, 90 percent, hierarchical, network, rainbow deployment, citation, resume, Promise.all, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=multi">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=multi" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Multi agent systems</span><span>›</span><span>Step 1: Teams of agents</span><span>›</span><span>Orchestrators and workers</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 3 · Multi agent systems</div>
+    <h1>Orchestrators and workers</h1>
+    <p class="lead">Build the most common team design: a lead agent that plans, writes clear four part briefs, runs workers in parallel, scales effort to the question and combines sourced reports, and learn the supervisor, hierarchy and network shapes.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-orch" data-topic="cheatsheet" data-h="ag-orch">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">The orchestrator and worker pattern</span></a></li><li><a href="#brief" data-l="brief"><span class="n">2</span><span class="t">Writing briefs workers can follow</span></a></li><li><a href="#effort" data-l="effort"><span class="n">3</span><span class="t">Scaling the effort to the question</span></a></li><li><a href="#shapes" data-l="shapes"><span class="n">4</span><span class="t">Supervisor, hierarchy and network</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>The orchestrator and worker pattern</h2>
+<div class="vt-talk" hidden>The most common multi agent design has one orchestrator, also called the lead or the supervisor, and several workers. The orchestrator never does the detailed work itself. It reads the request, decides what parts the answer needs, writes a brief for each worker, starts them, and combines what they send back. Workers know nothing about each other. Play the animation, then switch off clear briefs and watch two workers waste effort on the same job.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A lead agent that plans and delegates to worker agents, then combines their results.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>The parts of the job are only known after reading the request, and they can run in parallel.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Plan, write one clear brief per worker, run them at the same time, collect short reports, combine, and check sources.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the newspaper editor</div><p>On election night a newspaper editor sends one reporter to each constituency. Each reporter gets a clear brief: which seat, what to find, how many words, and deadline 10 pm. Nobody covers two seats, and nobody writes the front page except the editor, who combines the reports into one story.</p></div>
+<div class="cvz" data-viz="agorch"></div>
+<div class="cv-code" data-k="orchestrate"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-orch/orchestrate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 orchestrate.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="brief" data-l="brief" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Writing briefs workers can follow</h2>
+<div class="vt-talk" hidden>Anthropic found that their early lead agent wrote short, vague tasks like research the chip shortage. Workers then repeated each other’s searches or left gaps. The fix was to teach the lead to write full briefs with four parts: the objective, the output format, which tools and sources to use, and clear boundaries saying what is not this worker’s job. The TypeScript program checks each brief before sending it and runs the good ones in parallel with Promise.all.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part of a brief</th><th>Weak</th><th>Strong</th></tr></thead><tbody><tr><td>Objective</td><td>Research scooters</td><td>Find on road prices of the top 3 electric scooters in Pune</td></tr><tr><td>Output format</td><td>(none)</td><td>A table: model, price, source link</td></tr><tr><td>Tools and sources</td><td>(none)</td><td>Web search. Prefer maker and RTO sites over forums</td></tr><tr><td>Boundary</td><td>(none)</td><td>Prices only. Another worker covers safety</td></tr></tbody></table></div>
+<div class="pl ag-ts"><div class="pl-h"><span>brief.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div><pre class="src">// Check a worker brief before sending it. Vague briefs caused duplicated work and gaps.
+type Brief = { goal: string; format: string; tools: string[]; boundary: string };
+
+function problems(b: Brief): string[] {
+  const out: string[] = [];
+  if (b.goal.split(&quot; &quot;).length &lt; 6) out.push(&quot;goal too vague&quot;);
+  if (!b.format) out.push(&quot;no output format&quot;);
+  if (b.tools.length === 0) out.push(&quot;no tools named&quot;);
+  if (!b.boundary) out.push(&quot;no boundary: may overlap other workers&quot;);
+  return out;
+}
+
+async function runAll(briefs: Brief[]): Promise&lt;string[]&gt; {
+  const jobs = briefs.map(async (b, i) =&gt; {
+    const p = problems(b);
+    return p.length ? `worker ${i + 1} NOT sent: ${p.join(&quot;, &quot;)}` : `worker ${i + 1} done: ${b.goal}`;
+  });
+  return Promise.all(jobs);
+}
+
+runAll([
+  { goal: &quot;Find on road prices of the top 3 scooters in Pune&quot;, format: &quot;table with source links&quot;, tools: [&quot;web_search&quot;], boundary: &quot;prices only&quot; },
+  { goal: &quot;Research scooters&quot;, format: &quot;&quot;, tools: [], boundary: &quot;&quot; },
+]).then((lines) =&gt; console.log(lines.join(&quot;\n&quot;)));</pre></div><ol class="pl-notes"><li><b>Line 2</b> Every brief has the same four parts.</li><li><b>Line 6</b> A goal of only a few words is too vague.</li><li><b>Line 9</b> Without a boundary, workers overlap.</li><li><b>Line 14</b> Each brief becomes a job that runs at the same time.</li><li><b>Line 18</b> Promise.all waits for every worker.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>worker 1 done: Find on road prices of the top 3 scooters in Pune
+worker 2 NOT sent: goal too vague, no output format, no tools named, no boundary: may overlap other workers</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-orch/brief.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx brief.ts</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="effort" data-l="effort" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Scaling the effort to the question</h2>
+<div class="vt-talk" hidden>Early versions of Anthropic’s system started 50 helpers for simple questions. The fix was to put effort rules in the lead’s prompt. A simple fact needs one agent and 3 to 10 tool calls. A comparison needs 2 to 4 helpers with 10 to 15 calls each. Complex research may use more than 10 helpers with clearly divided duties. The lead also started 3 to 5 helpers at once instead of one by one, and each helper called 3 or more tools at once. Together this cut research time by up to 90 percent for complex questions.</div>
+<div class="cv-code" data-k="effort"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-orch/effort.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 effort.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>Models are bad at guessing how much effort a task needs. Write the effort rules into the orchestrator’s prompt in plain numbers.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shapes" data-l="shapes" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Supervisor, hierarchy and network</h2>
+<div class="vt-talk" hidden>Teams come in a few shapes. In a supervisor team, one lead talks to every worker, and workers never talk to each other. That is the most common and easiest to debug. In a hierarchy, a top lead manages team leads who manage workers, which helps when there are many workers. In a network, any agent can call any other. It is flexible but hard to predict and hard to debug, so it is rare in production.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Shape</th><th>Who talks to whom</th><th>Good for</th><th>Watch out for</th></tr></thead><tbody><tr><td>Supervisor</td><td>Lead to each worker</td><td>Most research and review tasks</td><td>The lead becomes a bottleneck</td></tr><tr><td>Hierarchy</td><td>Top lead, team leads, workers</td><td>Large jobs with many workers</td><td>Messages lose detail at each level</td></tr><tr><td>Network</td><td>Any agent to any agent</td><td>Open ended simulations</td><td>Loops, cost blow ups, hard debugging</td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: Making it reliable in production</summary><div class="deep-b"><p>Anthropic shared several lessons. Save the plan to memory, because long runs may trim the lead’s context. Let workers write big results to files or storage and pass back a pointer, so the lead does not play a game of telephone. When a worker fails, resume from that point instead of starting again. When you ship a new version, move traffic gradually from old to new while both run, called a rainbow deployment, so agents already running are not broken. Their lead also waited for each batch of workers before moving on, which is simple but can slow things down.</p></div></details>
+<div class="ml-link ga-see"><div><b>Agent design: durable execution</b><span>Resuming from saved steps is how long running teams survive failures.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-durable" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows the lead plans and workers do the parts. A student writes full briefs and runs workers in parallel. A professional sets effort rules, chooses the shape, and makes results come back short and sourced. An expert makes it survive failures and deployments, and tunes the lead’s prompts by watching real runs.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Lead plans, workers do parts, lead combines.</p></div><div class="ld-p" data-ld="college" hidden><p>Four part briefs, parallel workers.</p></div><div class="ld-p" data-ld="masters" hidden><p>Effort rules, the right shape, short sourced reports.</p></div><div class="ld-p" data-ld="research" hidden><p>Saved plans, resume on failure, rainbow deployments, prompts tuned from traces.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Delegate.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Brief well.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run it reliably.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Be the orchestrator</b><div>Take the question “Which city in India is best for a family holiday in December?”. Decide the effort band. Write three worker briefs with all four parts. Then swap briefs with a friend and check each other’s for gaps and overlaps.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Orchestrator and workers</b>: the lead plans, briefs, starts workers, and combines short reports.</li><li><b>Briefs</b>: objective, output format, tools and sources, boundary.</li><li><b>Effort</b>: fact 1 agent and 3 to 10 calls, comparison 2 to 4 helpers, deep research more than 10.</li><li><b>Speed</b>: start 3 to 5 workers at once and call tools in parallel, up to 90% faster.</li><li><b>Shapes</b>: supervisor (common), hierarchy (large), network (rare). Save the plan, resume on failure.</li></ol><p class="rc-next"><b>Next:</b> Multi agent 1.3: handoffs and agents as tools.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: check a brief, and pick the effort band.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-orch/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-orch/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ag-multi.html" data-topic="ag-multi"><small>Previous topic</small><b>One agent or many</b></a><a class="next" href="./ag-handoff.html" data-topic="ag-handoff"><small>Next topic</small><b>Handoffs</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-orch", "topic": "ag-orch", "subject": "agents", "title": "Orchestrators and workers", "codes": {"orchestrate": {"src": "# An orchestrator in miniature: plan, brief each worker, run them, combine short reports with sources.\ndef plan(question):\n    return [\"on road prices\", \"safety record\", \"service centres\"]\n\ndef brief(part):\n    return {\"goal\": f\"Find {part} for the top 3 scooters in Pune\",\n            \"format\": \"3 bullet points, each with a source link\",\n            \"tools\": [\"web_search\"], \"stop\": f\"Only {part}. Other workers cover the rest.\"}\n\ndef worker(b):                        # a stand in for a real agent loop with web search\n    facts = {\"on road prices\": \"Scooter A costs the most (made up data)\", \"safety record\": \"Scooter B has the best crash test (made up data)\",\n             \"service centres\": \"Scooter C has the most centres (made up data)\"}\n    part = b[\"goal\"].split(\"Find \")[1].split(\" for\")[0]\n    return {\"part\": part, \"summary\": facts[part], \"source\": f\"https://example.org/{part.replace(' ', '-')}\"}\n\nquestion = \"Which electric scooter should a student in Pune buy?\"\nreports = [worker(brief(p)) for p in plan(question)]\nfor r in reports:\n    print(f\"- {r['summary']} [{r['source']}]\")\nprint(\"answer built from\", len(reports), \"reports, every claim has a source\")", "stdin": "", "out": "- Scooter A costs the most (made up data) [https://example.org/on-road-prices]\n- Scooter B has the best crash test (made up data) [https://example.org/safety-record]\n- Scooter C has the most centres (made up data) [https://example.org/service-centres]\nanswer built from 3 reports, every claim has a source"}, "effort": {"src": "# Scale the effort to the question. These bands come from Anthropic's research system prompts.\ndef effort(kind):\n    if kind == \"fact\":\n        return {\"helpers\": 0, \"tool_calls\": \"3 to 10\", \"why\": \"one agent is enough\"}\n    if kind == \"compare\":\n        return {\"helpers\": \"2 to 4\", \"tool_calls\": \"10 to 15 each\", \"why\": \"one helper per option\"}\n    return {\"helpers\": \"more than 10\", \"tool_calls\": \"many\", \"why\": \"clear split of duties\"}\n\nfor q, kind in [(\"Capital of Bhutan?\", \"fact\"),\n                (\"Compare 3 phones for a parent\", \"compare\"),\n                (\"Map every EV maker in India and their supply chains\", \"deep\")]:\n    e = effort(kind)\n    print(f\"{q[:45]:<46} helpers: {e['helpers']}, calls: {e['tool_calls']}\")", "stdin": "", "out": "Capital of Bhutan?                             helpers: 0, calls: 3 to 10\nCompare 3 phones for a parent                  helpers: 2 to 4, calls: 10 to 15 each\nMap every EV maker in India and their supply   helpers: more than 10, calls: many"}}, "quiz": [{"lv": "e", "q": "The orchestrator mainly", "o": ["Does every search itself", "Plans, delegates to workers and combines their results", "Only formats text", "Stores files"], "a": 1, "hint": "Lead.", "why": "Workers do the detail."}, {"lv": "e", "q": "Workers in a supervisor team usually", "o": ["Talk to each other all the time", "Only talk to the lead", "Talk to users", "Never return anything"], "a": 1, "hint": "Star shape.", "why": "Easy to debug."}, {"lv": "e", "q": "A good brief includes", "o": ["Only the topic", "Objective, output format, tools and boundaries", "The model name", "A joke"], "a": 1, "hint": "Four parts.", "why": "Clear end points."}, {"lv": "e", "q": "Vague briefs mostly cause", "o": ["Faster answers", "Duplicated work and gaps", "Lower prices", "Nothing"], "a": 1, "hint": "Overlap.", "why": "Nobody knows where their job ends."}, {"lv": "m", "q": "For a simple fact, Anthropic’s rules use", "o": ["50 helpers", "One agent with 3 to 10 tool calls", "10 helpers", "No tools"], "a": 1, "hint": "Small.", "why": "Effort matches the question."}, {"lv": "m", "q": "Parallel workers and parallel tool calls cut research time by up to", "o": ["10%", "50%", "90%", "200%"], "a": 2, "hint": "90%.", "why": "For complex queries."}, {"lv": "m", "q": "Why do workers return summaries instead of everything?", "o": ["To save disk", "To keep the lead’s context small and focused", "Because tools forbid it", "To hide errors"], "a": 1, "hint": "Compression.", "why": "The lead needs results, not raw pages."}, {"lv": "m", "q": "A rainbow deployment", "o": ["Colours the UI", "Moves traffic gradually from the old version to the new while both run", "Deletes old agents", "Runs only at night"], "a": 1, "hint": "Gradual.", "why": "Running agents are not broken."}, {"lv": "h", "q": "Which shape is hardest to debug?", "o": ["Supervisor", "Hierarchy", "Network where any agent can call any other", "Single agent"], "a": 2, "hint": "Network.", "why": "Loops and surprises."}, {"lv": "h", "q": "A worker fails halfway through a long run. Best response?", "o": ["Restart everything", "Retry or resume that worker from its saved state", "Ignore it silently", "Delete the plan"], "a": 1, "hint": "Resume.", "why": "Do not throw away good work."}, {"lv": "x", "q": "Interview: design a research agent team for analysts comparing 20 companies.", "o": ["One agent reads everything", "A lead with effort rules, one worker per few companies with four part briefs, parallel runs, short sourced reports written to storage, a citation check, resume on failure, and evaluations on known answers", "Twenty agents talking freely", "Ask the user to do it"], "a": 1, "hint": "Supervisor plus reliability.", "why": "Briefs, parallel, sources, resume, evals."}], "calc": [{"lv": "e", "q": "The lead starts 4 workers. Each makes 12 tool calls. Total worker tool calls?", "ans": "48", "hint": "Multiply.", "steps": ["4 workers.", "12 each.", "<span class=\"eq\">48<\/span>"]}, {"lv": "e", "q": "Each worker returns a 1,500 token report. Tokens added to the lead for 4 workers?", "ans": "6000", "hint": "Multiply.", "steps": ["4 &times; 1,500.", "Summaries only.", "<span class=\"eq\">6,000<\/span>"]}, {"lv": "m", "q": "Workers in sequence take 5 minutes each, 4 workers. In parallel the slowest takes 6. Minutes saved?", "ans": "14", "hint": "Subtract.", "steps": ["20 in sequence.", "6 in parallel.", "<span class=\"eq\">14<\/span>"]}, {"lv": "m", "q": "Research took 50 minutes before. A 90% cut makes it how many minutes?", "ans": "5", "hint": "Keep 10%.", "steps": ["50 &times; 0.1.", "After the cut.", "<span class=\"eq\">5<\/span>"]}, {"lv": "h", "q": "Each worker reads 60,000 tokens and returns 2,000. What fraction of what it read reaches the lead? 3 decimals.", "ans": "0.033", "hint": "Divide.", "steps": ["2,000 / 60,000.", "Compression.", "<span class=\"eq\">0.033<\/span>"], "tol": 0.0006}, {"lv": "h", "q": "Two of 5 workers overlap fully because of vague briefs. What fraction of worker effort is wasted?", "ans": "0.2", "hint": "One of the two is wasted.", "steps": ["1 wasted worker.", "/ 5.", "<span class=\"eq\">0.2<\/span>"], "tol": 0.001}], "assign": [{"id": "brief_gaps", "lv": "e", "title": "Find the gaps in a brief", "task": "<p>Write <code>brief_gaps(b)<\/code>. b is a dict that may have keys \"goal\", \"format\", \"tools\" and \"boundary\". Return a list of the missing or empty keys, in that order.<\/p>", "starter": "def brief_gaps(b):\n    # your code here\n    pass\n", "tests": [{"call": "brief_gaps({\"goal\": \"Find prices\", \"format\": \"table\", \"tools\": [\"web\"], \"boundary\": \"prices only\"})", "want": []}, {"call": "brief_gaps({\"goal\": \"Research\"})", "want": ["format", "tools", "boundary"]}, {"call": "brief_gaps({\"goal\": \"\", \"format\": \"x\", \"tools\": [], \"boundary\": \"y\"})", "want": ["goal", "tools"]}], "solution": "def brief_gaps(b):\n    return [k for k in [\"goal\", \"format\", \"tools\", \"boundary\"] if not b.get(k)]\n", "hint": "An empty string or empty list counts as missing.", "why": "<p>Checking briefs in code catches the vague ones before they waste a worker.<\/p>"}, {"id": "helpers_for", "lv": "m", "title": "Pick the effort band", "task": "<p>Write <code>helpers_for(kind, options)<\/code>. For kind \"fact\" return 0. For \"compare\" return the number of options, but at least 2 and at most 4. For anything else return 10.<\/p>", "starter": "def helpers_for(kind, options):\n    # your code here\n    pass\n", "tests": [{"call": "helpers_for(\"fact\", 5)", "want": 0}, {"call": "helpers_for(\"compare\", 3)", "want": 3}, {"call": "helpers_for(\"compare\", 9)", "want": 4}, {"call": "helpers_for(\"compare\", 1)", "want": 2}, {"call": "helpers_for(\"deep\", 0)", "want": 10}], "solution": "def helpers_for(kind, options):\n    if kind == \"fact\":\n        return 0\n    if kind == \"compare\":\n        return max(2, min(4, options))\n    return 10\n", "hint": "max(2, min(4, n)) clamps a number into a range.", "why": "<p>Plain number rules stop the lead from starting 50 helpers for a simple question.<\/p>"}], "must": [["Orchestrator and workers", "The lead plans, briefs and starts workers, then combines their short reports. Workers do not see each other."], ["Four part brief", "Objective, output format, tools and sources, boundary. Vague briefs cause duplicated work and gaps."], ["Effort rules", "Fact: 1 agent, 3 to 10 calls. Comparison: 2 to 4 helpers, 10 to 15 calls each. Deep research: more than 10 helpers."], ["Speed", "Start 3 to 5 workers at once, call tools in parallel. Up to 90% less time on complex research (Anthropic, June 2025)."], ["Shapes and reliability", "Supervisor, hierarchy, network. Save the plan, pass big results by reference, resume failed workers, use rainbow deployments."]], "summary": "<p>The lead plans, writes four part briefs, runs workers in parallel with effort matched to the question, and combines short sourced reports.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"orchestrate": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.plan": "<function plan>"}}, {"l": 10, "ev": "line", "d": {"G.brief": "<function brief>"}}, {"l": 16, "ev": "line", "d": {"G.worker": "<function worker>"}}, {"l": 17, "ev": "line", "d": {"G.question": "'Which electric scooter should a student in Pune buy?'"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.question": "'Which electric scooter should a student in Pune buy?'"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 5, "ev": "call", "s": ["module", "brief()"], "d": {"L.part": "'on road prices'", "L.question": null}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "call", "s": ["module", "worker()"], "d": {"L.b": "{'goal': 'Find on road prices for the top 3 scooters in Pune', 'format': '3 bullet poin...", "L.part": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.facts": "{'on road prices': 'Scooter A costs the most (made up data)', 'safety record': 'Scooter..."}}, {"l": 14, "ev": "line", "d": {"L.part": "'on road prices'"}}, {"l": 14, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.b": null, "L.facts": null, "L.part": null}}, {"l": 5, "ev": "call", "s": ["module", "brief()"], "d": {"L.part": "'safety record'"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "call", "s": ["module", "worker()"], "d": {"L.b": "{'goal': 'Find safety record for the top 3 scooters in Pune', 'format': '3 bullet point...", "L.part": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.facts": "{'on road prices': 'Scooter A costs the most (made up data)', 'safety record': 'Scooter..."}}, {"l": 14, "ev": "line", "d": {"L.part": "'safety record'"}}, {"l": 14, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.b": null, "L.facts": null, "L.part": null}}, {"l": 5, "ev": "call", "s": ["module", "brief()"], "d": {"L.part": "'service centres'"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "call", "s": ["module", "worker()"], "d": {"L.b": "{'goal': 'Find service centres for the top 3 scooters in Pune', 'format': '3 bullet poi...", "L.part": null}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.facts": "{'on road prices': 'Scooter A costs the most (made up data)', 'safety record': 'Scooter..."}}, {"l": 14, "ev": "line", "d": {"L.part": "'service centres'"}}, {"l": 14, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.b": null, "L.facts": null, "L.part": null}}, {"l": 18, "ev": "line", "d": {"G.reports": "[{'part': 'on road prices', 'summary': 'Scooter A costs the most (made up data)', 'sour..."}}, {"l": 19, "ev": "line", "d": {"G.r": "{'part': 'on road prices', 'summary': 'Scooter A costs the most (made up data)', 'sourc..."}}, {"l": 18, "ev": "line", "o": "- Scooter A costs the most (made up data) [https://example.org/on-road-prices]\n"}, {"l": 19, "ev": "line", "d": {"G.r": "{'part': 'safety record', 'summary': 'Scooter B has the best crash test (made up data)'..."}}, {"l": 18, "ev": "line", "o": "- Scooter B has the best crash test (made up data) [https://example.org/safety-record]\n"}, {"l": 19, "ev": "line", "d": {"G.r": "{'part': 'service centres', 'summary': 'Scooter C has the most centres (made up data)',..."}}, {"l": 18, "ev": "line", "o": "- Scooter C has the most centres (made up data) [https://example.org/service-centres]\n"}, {"l": 20, "ev": "line"}, {"l": 20, "ev": "return", "o": "answer built from 3 reports, every claim has a source\n"}], "tail": "", "err": null, "cut": false}, "effort": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 9, "ev": "line", "d": {"G.effort": "<function effort>"}}, {"l": 12, "ev": "line", "d": {"G.q": "'Capital of Bhutan?'", "G.kind": "'fact'"}}, {"l": 2, "ev": "call", "s": ["module", "effort()"], "d": {"L.kind": "'fact'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.e": "{'helpers': 0, 'tool_calls': '3 to 10', 'why': 'one agent is enough'}", "L.kind": null}}, {"l": 9, "ev": "line", "o": "Capital of Bhutan?                             helpers: 0, calls: 3 to 10\n"}, {"l": 12, "ev": "line", "d": {"G.q": "'Compare 3 phones for a parent'", "G.kind": "'compare'"}}, {"l": 2, "ev": "call", "s": ["module", "effort()"], "d": {"L.kind": "'compare'"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.e": "{'helpers': '2 to 4', 'tool_calls': '10 to 15 each', 'why': 'one helper per option'}", "L.kind": null}}, {"l": 9, "ev": "line", "o": "Compare 3 phones for a parent                  helpers: 2 to 4, calls: 10 to 15 each\n"}, {"l": 12, "ev": "line", "d": {"G.q": "'Map every EV maker in India and their supply chains'", "G.kind": "'deep'"}}, {"l": 2, "ev": "call", "s": ["module", "effort()"], "d": {"L.kind": "'deep'"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.e": "{'helpers': 'more than 10', 'tool_calls': 'many', 'why': 'clear split of duties'}", "L.kind": null}}, {"l": 9, "ev": "line", "o": "Map every EV maker in India and their supply   helpers: more than 10, calls: many\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
