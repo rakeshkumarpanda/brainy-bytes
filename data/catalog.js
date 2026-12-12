@@ -97,11 +97,11 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, RAG and vector databases, AI security and responsible AI, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'rag', 'ai-security', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, RAG and vector databases, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'rag', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
-          blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
-          subjects: ['cyber-security', 'ethical-hacking'] },
+          blurb: 'Cryptography, networks, application security, security operations, defensive ethical hacking, and zero trust with cloud identity, from the basics to expert level.',
+          subjects: ['cyber-security', 'ethical-hacking', 'zero-trust'] },
         { id: 'tools', title: 'Coding Tools', icon: 'terminal', color: '#2e7d32',
           blurb: 'Write and run code right here in seven languages, and watch it run one line at a time.',
           subjects: ['code-playground'] },
@@ -739,6 +739,31 @@ window.CATALOG = {
       modules: asFoundModules().concat(asLlmModules(), asMlModules(), asRespModules(), asGovModules(), asOpsModules(), sheetModule('ai-security'), iqModule('ai-security'))
     },
     {
+      id: 'edge-ai',
+      title: 'Edge AI and Small Models',
+      emoji: '📱',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Run AI on phones, laptops, browsers, cameras and tiny boards in six sections: why edge AI matters and what the chips can do, small models such as MobileNet and small language models, quantisation, pruning and distillation, ONNX and ONNX Runtime with live inference in your browser, deploying to phones, microcontrollers and AI PCs, and running a fleet of edge models in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you already use, such as Face ID, offline voice typing and a smart doorbell, and then goes all the way to the level of an edge AI or ML performance engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Programs run in your browser with real Python and NumPy, can be stepped through line by line and downloaded. Programs that need ONNX, ONNX Runtime or PyTorch were run for real when the page was built, and their real output is shown. A few demos run a real ONNX model on your own device with ONNX Runtime Web. Tools and versions are checked against official sources up to December 2026. It pairs with the Deep Learning, MLOps, GPU Programming and Generative AI subjects, and chapters link to them instead of repeating them.',
+      tags: ['On-device inference', 'NPU', 'Latency budget', 'MobileNet', 'Small language models', 'Knowledge distillation', 'Quantisation', 'INT8 and INT4', 'GPTQ and AWQ', 'GGUF', 'Pruning', 'ONNX', 'ONNX Runtime', 'WebGPU', 'LiteRT', 'ExecuTorch', 'Core ML', 'TinyML', 'Federated learning'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What edge AI is and why it matters, the chips that run it (CPU, GPU, NPU, DSP and microcontrollers), latency, memory and energy budgets, and your practice lab.',
+          intro: 'Start here. You learn why so much AI now runs on the device in your hand, meet the chips that do the work, learn to estimate whether a model fits a device before you try it, and set up the tools on your own computer.' },
+        { id: 'small', title: 'Small models', blurb: 'Efficient network design with MobileNet and EfficientNet, small language models, knowledge distillation and hardware aware neural architecture search.',
+          intro: 'Make the model small by design. You see how depthwise separable convolutions save most of the work, how small language models are trained to punch above their size, how a big teacher model trains a small student, and how computers search for the best small design.' },
+        { id: 'compress', title: 'Compression', blurb: 'Quantisation from first principles, post training quantisation and calibration, quantisation aware training, LLM quantisation with GPTQ, AWQ and GGUF, pruning and sparsity, and low rank and palettisation.',
+          intro: 'Shrink a trained model. You turn 32 bit numbers into 8 bit and 4 bit numbers by hand, measure the error, learn the tricks that keep accuracy, and remove weights a model does not need.' },
+        { id: 'onnx', title: 'ONNX and runtimes', blurb: 'The ONNX format and exporting from PyTorch, ONNX Runtime and execution providers, quantising with ONNX Runtime, live inference in your browser, and the runtime landscape.',
+          intro: 'Package a model once and run it anywhere. You read an ONNX graph node by node, run it with ONNX Runtime, quantise it, run a real model in this very page, and learn which runtime fits which device.' },
+        { id: 'deploy', title: 'Deploying on devices', blurb: 'Phones and on-device assistants, running LLMs locally, TinyML on microcontrollers, edge vision, AI PCs and NPUs, and benchmarking and profiling.',
+          intro: 'Put the model on a real device. Android and iOS apps, local language models, microcontrollers that run on a coin cell, smart cameras and laptops with NPUs, and how to measure speed, memory and battery honestly.' },
+        { id: 'prod', title: 'Production and careers', blurb: 'Hybrid edge and cloud systems, federated learning, edge MLOps and over the air updates, on-device security and privacy, case studies, and careers with revision.',
+          intro: 'Run edge AI at scale. Decide what runs where, train without collecting private data, update a fleet of devices safely, protect models on devices you do not control, study real products, and revise for interviews.' }
+      ],
+      modules: eaFoundModules().concat(eaSmallModules(), eaCompressModules(), eaOnnxModules(), eaDeployModules(), eaProdModules(), sheetModule('edge-ai'), iqModule('edge-ai'))
+    },
+    {
       id: 'ai',
       title: 'Artificial Intelligence',
       emoji: '🧠',
@@ -817,6 +842,31 @@ window.CATALOG = {
           intro: 'Bring it all together: test your defences with your own Red team, fix what matters first, invite outside researchers safely, measure progress and plan your career.' }
       ],
       modules: ehFoundModules().concat(ehWebModules(), ehNetModules(), ehIdentModules(), ehSocModules(), ehCloudModules(), ehPurpleModules(), sheetModule('ethical-hacking'), iqModule('ethical-hacking'))
+    },
+    {
+      id: 'zero-trust',
+      title: 'Zero Trust and Cloud Identity',
+      emoji: '🔐',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Who gets in, to what, and how you know: zero trust principles, passwords, MFA, WebAuthn and passkeys, OAuth 2.0 and OpenID Connect with PKCE and JWT checks, SAML and SCIM, cloud IAM on AWS, Microsoft Entra ID and Google Cloud, workload identity, ZTNA, continuous evaluation, AI agent identity, identity threat detection and real breaches.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you do every day and to real incidents from the news, and then goes all the way to the level of an identity engineer or zero trust architect. This subject is about defence: each attack is named in plain words, and the chapter goes deep on how to stop it, spot it and recover. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Code examples come in Python, JavaScript and TypeScript, every one runs for real when the page is built, and you can run any of them line by line in the Code Playground next to the lesson. Setup boxes walk you through Keycloak, the cloud command line tools and other free software. Standards are checked against NIST, CISA, the IETF, the OpenID Foundation, the W3C and the cloud providers up to December 2026. It pairs with the Cybersecurity and Ethical Hacking (Defence) subjects, and chapters link to them instead of repeating them.',
+      tags: ['Zero trust', 'NIST SP 800-207', 'CISA maturity model', 'IAM', 'MFA', 'Passkeys', 'WebAuthn', 'OAuth 2.0', 'PKCE', 'OpenID Connect', 'JWT', 'SAML', 'SCIM', 'AWS IAM', 'Entra ID', 'Google Cloud IAM', 'Workload identity', 'ZTNA', 'ITDR'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What identity is, the zero trust idea, NIST SP 800-207 and the CISA maturity model, the cryptography identity needs, and your own identity lab.',
+          intro: 'Start here. You learn the words every identity team uses, why the old castle and moat model failed, how NIST and CISA describe zero trust, the small amount of cryptography that makes logins and tokens safe, and how to run Keycloak on your own computer.' },
+        { id: 'authn', title: 'Authentication and passkeys', blurb: 'Passwords under NIST SP 800-63B-4, MFA and one time codes, WebAuthn, passkeys, safe sessions, identity proofing and account recovery.',
+          intro: 'Prove who someone is. From good password rules to codes, push prompts and passkeys that phishing cannot steal, then keeping that proof safe in a session and helping people who lose their devices.' },
+        { id: 'oauth', title: 'OAuth 2.0 and OpenID Connect', blurb: 'Roles and scopes, the authorization code flow with PKCE, access and refresh tokens, JWT validation, OpenID Connect, other grants, OAuth security best practice, and SAML with SCIM.',
+          intro: 'Let apps act for people without sharing passwords. Every flow is drawn step by step, every token is built and checked in real code, and every rule comes from the IETF and OpenID standards.' },
+        { id: 'iam', title: 'Cloud IAM', blurb: 'RBAC, ABAC and policy engines, AWS IAM, Microsoft Entra ID, Google Cloud IAM, workload identity without stored keys, and identity governance with privileged access.',
+          intro: 'Decide who can do what in the cloud. Learn how each big cloud evaluates a request, how to give machines identities instead of keys, and how to keep access right as people join, move and leave.' },
+        { id: 'arch', title: 'Zero trust in practice', blurb: 'Device trust, ZTNA instead of VPNs, continuous evaluation with shared signals, protecting data, identity for AI agents and MCP servers, and a zero trust roadmap.',
+          intro: 'Put it together. Check devices as well as people, reach apps without a flat network, re-check access while a session runs, protect the data itself, give AI agents safe identities, and plan the journey step by step.' },
+        { id: 'ops', title: 'Detection and careers', blurb: 'Identity threat detection and response, lessons from real identity breaches, digital identity wallets and selective disclosure, and careers with revision.',
+          intro: 'Watch identity like a defender, learn from the breaches that changed the field, see where digital identity is going, and plan your path into identity and zero trust work.' }
+      ],
+      modules: ztFoundModules().concat(ztAuthnModules(), ztOauthModules(), ztIamModules(), ztArchModules(), ztOpsModules(), sheetModule('zero-trust'), iqModule('zero-trust'))
     }
   ]
 };
@@ -1703,8 +1753,10 @@ function sheetModule(sid) {
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
+    'edge-ai': ['content/edge-ai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Edge AI and Small Models sections on one page: why edge AI, CPUs, GPUs, NPUs and microcontrollers, latency, memory and energy budgets, MobileNet and depthwise separable convolutions, small language models, distillation, neural architecture search, scale and zero point, calibration and post training quantisation, quantisation aware training, GPTQ, AWQ and GGUF, pruning and sparsity, low rank and palettisation, ONNX and opsets, ONNX Runtime sessions and execution providers, QDQ and 4 bit weights, ONNX Runtime Web with WebGPU and WebNN, LiteRT, Core ML and ExecuTorch, Android and iOS apps, local LLMs, TinyML, edge vision, AI PCs, benchmarking, hybrid edge and cloud, federated learning, MLOps on fleets, model security and careers. Search it, filter it, print it or download the PDF.', ['on-device inference', 'NPU', 'TOPS', 'latency budget', 'memory budget', 'depthwise separable convolution', 'MobileNet', 'small language model', 'distillation', 'NAS', 'scale and zero point', 'int8', 'int4', 'calibration', 'per channel', 'QAT', 'GPTQ', 'AWQ', 'GGUF', 'pruning', 'ONNX', 'opset', 'ONNX Runtime', 'execution provider', 'QDQ', 'WebGPU', 'LiteRT', 'Core ML', 'ExecuTorch', 'TinyML', 'NMS', 'p99', 'federated learning', 'staged rollout'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
     'golang': ['content/golang/cheatsheet.html', 'Every key idea, command, table, memory aid and common mistake from all six Go Programming sections on one page: installing Go, types and zero values, control flow, functions and defer, modules, slices, maps, strings and runes, structs and methods, interfaces, errors, generics, iterators, goroutines, channels, select, mutexes and atomics, context, concurrency patterns, fmt and io, JSON, time, testing, fuzzing, the Go tools, net/http, REST APIs, database/sql, gRPC, command line tools, Docker, the runtime and garbage collector, performance, idiomatic design, security and interview traps. Search it, filter it, print it or download the PDF.', ['go.mod', 'zero values', 'slices', 'maps', 'runes', 'interfaces', 'errors.Is', 'generics', 'goroutines', 'channels', 'select', 'sync.Mutex', 'context', 'go test', 'fuzzing', 'pprof', 'net/http', 'ServeMux', 'database/sql', 'gRPC', 'Docker', 'GOGC', 'escape analysis'], 'fourteen'],
+    'zero-trust': ['content/zero-trust/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six Zero Trust and Cloud Identity sections on one page: principles, NIST SP 800-207 and maturity models, passwords, MFA, WebAuthn and passkeys, sessions and recovery, OAuth 2.0, PKCE, tokens, JWT, OpenID Connect and SAML, AWS, Azure and Google Cloud IAM, workload identity and lifecycle, device trust, ZTNA, the policy engine, data protection, AI agent identity and MCP, the roadmap, identity threat detection, breach lessons and digital wallets. Search it, filter it, print it or download the PDF.', ['never trust always verify', 'NIST SP 800-207', 'PEP PDP', 'passkeys', 'WebAuthn', 'phishing resistant MFA', 'OAuth 2.0', 'PKCE', 'JWT', 'OpenID Connect', 'SAML', 'IAM policy evaluation', 'workload identity federation', 'ZTNA', 'CAEP', 'MCP authorization', 'SD-JWT']],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
     'cyber-security': ['content/cyber-security/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six sections on one page: Foundations (CIA, risk, the maths, systems and networks), Cryptography (ciphers, AES, hashing, number theory, RSA, Diffie-Hellman, elliptic curves, PKI, post quantum), Network and Systems, Application Security, Security Operations and Advanced (attacks on ML, federated learning, differential privacy). Search it, filter it, print it or download the PDF.', ['CIA triad', 'risk', 'ALE', 'defence in depth', 'XOR', 'modular arithmetic', 'AES', 'SHA-256', 'birthday bound', 'RSA', 'Euler totient', 'Diffie-Hellman', 'elliptic curve', 'TLS', 'subnetting', 'CVSS', 'SQL injection', 'federated averaging', 'differential privacy'], 'fourteen'],
     'sql': ['content/sql/cheatsheet.html', 'Every syntax card, key idea, table, memory aid and common mistake from the SQL and Databases chapters on one page, from SELECT, WHERE and NULL to GROUP BY, joins, subqueries, CREATE, UPSERT, views, normal forms, window functions, recursive CTEs, indexes, query plans, transactions, triggers, security, scaling and dialects. Search it, filter it, print it or download the PDF.', ['SELECT', 'WHERE', 'NULL', 'GROUP BY', 'HAVING', 'JOIN', 'subquery', 'UPSERT', 'CTE', 'normal forms', 'window functions', 'WITH RECURSIVE', 'index', 'EXPLAIN', 'ACID', 'isolation levels', 'SQL injection'], 'four'],
@@ -1782,8 +1834,10 @@ function iqModule(sid) {
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
+    'edge-ai': ['content/edge-ai/interview-questions.html', 'Edge AI interview questions for on-device ML, embedded ML, mobile ML, ML compiler and edge MLOps roles: why run AI on the device, CPUs, GPUs and NPUs, latency, memory and energy budgets, efficient CNNs and small language models, distillation, quantisation maths, calibration, QAT, LLM quantisation with GPTQ, AWQ and GGUF, pruning, ONNX and ONNX Runtime, execution providers, browser AI with WebGPU, LiteRT, Core ML and ExecuTorch, TinyML, benchmarking, federated learning, fleet rollouts and model security, with real programs that were run.', ['edge AI', 'on-device inference', 'NPU', 'latency budget', 'quantisation', 'int8', 'calibration', 'QAT', 'GPTQ', 'AWQ', 'GGUF', 'pruning', 'distillation', 'MobileNet', 'ONNX', 'ONNX Runtime', 'execution provider', 'WebGPU', 'LiteRT', 'Core ML', 'ExecuTorch', 'TinyML', 'benchmarking', 'federated learning', 'staged rollout']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
     'golang': ['content/golang/interview-questions.html', 'Go interview questions for backend, cloud, platform and SRE roles: types and zero values, slices and maps internals, strings and runes, structs, interfaces and the nil interface trap, errors, generics, goroutines, channels, select, sync and atomics, context, the race detector and memory model, testing and fuzzing, net/http, REST and gRPC services, databases, the runtime and garbage collector, performance and profiling, idiomatic design and security.', ['Go interview', 'Golang', 'slices', 'maps', 'interfaces', 'nil interface', 'errors', 'generics', 'goroutines', 'channels', 'select', 'context', 'race detector', 'sync.Mutex', 'testing', 'net/http', 'gRPC', 'garbage collector', 'escape analysis', 'pprof']],
+    'zero-trust': ['content/zero-trust/interview-questions.html', 'Identity and zero trust interview questions for IAM engineer, zero trust architect, identity threat analyst, cloud security and CIAM developer roles: zero trust principles and NIST SP 800-207, MFA and passkeys, sessions, OAuth 2.0 and PKCE, JWT validation, OpenID Connect, SAML, cloud IAM on AWS, Azure and Google Cloud, workload identity, ZTNA, policy engines, AI agent identity, ITDR and real breach scenarios.', ['zero trust principles', 'NIST 800-207', 'passkeys', 'phishing resistant MFA', 'OAuth vs OIDC', 'PKCE', 'JWT validation', 'refresh token rotation', 'SAML vs OIDC', 'AWS policy evaluation', 'workload identity federation', 'ZTNA vs VPN', 'MCP authorization', 'ITDR', 'session hijacking']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
     'cyber-security': ['content/cyber-security/interview-questions.html', 'Cybersecurity interview questions for SOC analyst, security engineer, application security, cloud and research roles: the CIA triad and risk, AES, hashing, RSA, Diffie-Hellman, TLS 1.3 and post quantum crypto, firewalls, MFA, Kerberos and zero trust, SQL injection, XSS and CSRF, SIEM, the base rate, incident response and forensics, cloud and GDPR, adversarial examples, federated learning and differential privacy, with scenario and design questions.', ['CIA triad', 'ALE', 'symmetric vs asymmetric', 'password hashing', 'ECB mode', 'RSA', 'Diffie-Hellman', 'TLS 1.3', 'post quantum', 'IDS vs IPS', 'MFA', 'Kerberos', 'zero trust', 'SQL injection', 'XSS vs CSRF', 'OWASP Top 10', 'base rate', 'incident response', 'order of volatility', 'shared responsibility', 'FGSM', 'federated averaging', 'Krum', 'differential privacy']],
     'computer-vision': ['content/computer-vision/interview-questions.html', 'Computer vision interview questions on images and filters, edges, Harris, SIFT and HOG, optical flow, CNN arithmetic, anchors, IoU, NMS, focal loss, precision, recall and mAP, segmentation metrics, U-Net, ViT, CLIP and SAM, with debugging scenarios and system design.', ['convolution output size', 'parameter count', 'receptive field', 'Harris', 'optical flow', 'IoU', 'NMS', 'anchor boxes', 'focal loss', 'mAP50-95', 'mIoU', 'Dice', 'U-Net', 'transposed convolution', 'ViT', 'CLIP', 'SAM', 'domain shift']],
@@ -16703,6 +16757,1285 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* ===== ea-found-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaFoundModules() {
+  return [
+    { id: "ea-f1", title: "Why edge AI", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What edge AI is, why it matters and the chips it runs on.", topics: [
+      { id: "ea-intro", title: "What edge AI is: AI on the device in your hand", emoji: "1.1", page: "content/edge-ai/ea-intro.html",
+        summary: "What edge AI is, where you already use it, and why to run models on the device.",
+        keywords: ["edge AI", "on-device inference", "BLERP", "latency", "privacy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What edge AI is", emoji: "", group: "Lesson", keywords: ["edge AI", "on-device AI", "inference", "edge", "cloud", "device"] },
+        { id: "everyday", title: "Edge AI you already use", emoji: "", group: "Lesson", keywords: ["Face ID", "Neural Engine", "Now Playing", "Gboard", "Live Caption", "Gemini Nano", "Apple Intelligence", "Copilot+ PC"] },
+        { id: "blerp", title: "Why run on the device: BLERP", emoji: "", group: "Lesson", keywords: ["BLERP", "bandwidth", "latency", "economics", "reliability", "privacy", "round trip"] },
+        { id: "cost", title: "The price you pay at the edge", emoji: "", group: "Lesson", keywords: ["trade off", "memory limit", "battery", "fragmentation", "cloud cost", "hybrid"] },
+        { id: "pipeline", title: "The edge AI workflow, end to end", emoji: "", group: "Lesson", keywords: ["workflow", "train", "compress", "convert", "runtime", "deploy", "ONNX", "LiteRT", "Core ML"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fog computing", "MEC", "co design"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-hardware", title: "The chips that run edge AI: CPU, GPU, NPU and microcontrollers", emoji: "1.2", page: "content/edge-ai/ea-hardware.html",
+        summary: "CPU, GPU, NPU and microcontrollers, TOPS, bandwidth, energy and delegates.",
+        keywords: ["NPU", "TOPS", "roofline", "memory bandwidth", "delegate"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "chips", title: "The four kinds of chip", emoji: "", group: "Lesson", keywords: ["CPU", "GPU", "NPU", "DSP", "microcontroller", "system on chip", "SoC", "Neural Engine", "Hexagon"] },
+        { id: "tops", title: "TOPS: counting operations", emoji: "", group: "Lesson", keywords: ["TOPS", "MAC", "multiply accumulate", "peak", "utilisation", "Jetson", "Coral Edge TPU", "M4"] },
+        { id: "memory", title: "Memory bandwidth and the roofline", emoji: "", group: "Lesson", keywords: ["memory bandwidth", "roofline", "arithmetic intensity", "compute bound", "memory bound", "LPDDR"] },
+        { id: "power", title: "Power, heat and battery", emoji: "", group: "Lesson", keywords: ["energy", "power", "joules", "battery", "thermal throttling", "watts"] },
+        { id: "delegate", title: "How a model reaches the right chip", emoji: "", group: "Lesson", keywords: ["delegate", "execution provider", "fallback", "partition", "operator support", "XNNPACK", "QNN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "systolic array", "on chip memory"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-f2", title: "Budgets and your lab", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "Size a model on paper, then set up the tools on your own computer.", topics: [
+      { id: "ea-budget", title: "Latency, memory and energy budgets: will it fit?", emoji: "2.1", page: "content/edge-ai/ea-budget.html",
+        summary: "Latency, memory and energy budgets, with the formulas to size a model.",
+        keywords: ["latency budget", "memory budget", "KV cache", "duty cycle", "model sizing"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "three", title: "Three budgets every edge model must fit", emoji: "", group: "Lesson", keywords: ["budget", "latency budget", "memory budget", "energy budget", "storage", "requirements"] },
+        { id: "latency", title: "The latency budget", emoji: "", group: "Lesson", keywords: ["latency", "Nielsen", "frames per second", "time to first token", "tokens per second", "p50", "p99"] },
+        { id: "memory", title: "The memory budget", emoji: "", group: "Lesson", keywords: ["memory", "weights", "activations", "KV cache", "RAM", "out of memory", "peak memory"] },
+        { id: "energy", title: "The energy budget", emoji: "", group: "Lesson", keywords: ["energy", "duty cycle", "average power", "milliwatts", "battery life", "always on"] },
+        { id: "plan", title: "From budgets to a model choice", emoji: "", group: "Lesson", keywords: ["model choice", "sizing", "plan", "back of the envelope", "trade off"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mmap", "memory mapping"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-lab", title: "Set up your edge AI practice lab", emoji: "2.2", page: "content/edge-ai/ea-lab.html",
+        summary: "Install the tools, run your first ONNX model and export one from PyTorch.",
+        keywords: ["lab setup", "ONNX Runtime", "torch.onnx.export", "Netron", "uv"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why set up a lab", emoji: "", group: "Lesson", keywords: ["lab", "setup", "virtual environment", "uv", "tools"] },
+        { id: "install", title: "Install step by step", emoji: "", group: "Lesson", keywords: ["install", "uv", "venv", "pip", "onnxruntime", "PyTorch", "netron", "activate"] },
+        { id: "first", title: "Your first ONNX model", emoji: "", group: "Lesson", keywords: ["ONNX", "onnx.helper", "InferenceSession", "MatMul", "Add", "first model", "Netron"] },
+        { id: "export", title: "Export from PyTorch", emoji: "", group: "Lesson", keywords: ["torch.onnx.export", "dynamo", "export", "parity check", "tolerance", "onnxscript"] },
+        { id: "extras", title: "Optional extras for later chapters", emoji: "", group: "Lesson", keywords: ["Android Studio", "Xcode", "Ollama", "llama.cpp", "Arduino", "ESP32", "Raspberry Pi"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "uv lock", "reproducible"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-found-build ===== */
+
+/* ===== ea-small-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaSmallModules() {
+  return [
+    { id: "ea-s1", title: "Small by design", emoji: "1", step: 1, part: "small", level: "Small models", blurb: "Network designs that are fast on devices, for images and for language.", topics: [
+      { id: "ea-mobilenet", title: "Efficient networks: MobileNet, EfficientNet and depthwise separable convolutions", emoji: "1.1", page: "content/edge-ai/ea-mobilenet.html",
+        summary: "Depthwise separable convolutions, MobileNet V1 to V4 and EfficientNet scaling.",
+        keywords: ["MobileNet", "depthwise separable convolution", "EfficientNet", "inverted residual"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why design small models", emoji: "", group: "Lesson", keywords: ["efficient architecture", "SqueezeNet", "MobileNet", "VGG", "ImageNet", "small by design"] },
+        { id: "dwsep", title: "Depthwise separable convolutions", emoji: "", group: "Lesson", keywords: ["depthwise convolution", "pointwise convolution", "depthwise separable", "1x1 convolution", "multiply adds", "MobileNet V1"] },
+        { id: "knobs", title: "Width and resolution knobs", emoji: "", group: "Lesson", keywords: ["width multiplier", "resolution multiplier", "alpha", "rho", "model family"] },
+        { id: "v2v3", title: "Inverted residuals, MobileNet V2, V3 and V4", emoji: "", group: "Lesson", keywords: ["inverted residual", "linear bottleneck", "expansion factor", "ReLU6", "h-swish", "squeeze and excitation", "MobileNet V3", "MobileNet V4", "Universal Inverted Bottleneck"] },
+        { id: "efficientnet", title: "EfficientNet and compound scaling", emoji: "", group: "Lesson", keywords: ["EfficientNet", "compound scaling", "phi", "depth", "width", "resolution", "FLOPs versus latency"] },
+        { id: "choose", title: "Choosing a vision backbone for a device", emoji: "", group: "Lesson", keywords: ["backbone", "timm", "model zoo", "fine tuning", "EfficientNet-Lite", "MCUNet", "transfer learning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "arithmetic intensity", "Mobile MQA"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-slm", title: "Small language models: big ideas in a few billion parameters", emoji: "1.2", page: "content/edge-ai/ea-slm.html",
+        summary: "Small language models, how they are trained and designed, and how to pick one.",
+        keywords: ["small language models", "SLM", "Gemma", "Llama 3.2", "GQA"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a small language model is", emoji: "", group: "Lesson", keywords: ["small language model", "SLM", "Llama 3.2", "SmolLM2", "Gemma", "Phi", "Qwen3", "on-device LLM"] },
+        { id: "data", title: "Training longer on better data", emoji: "", group: "Lesson", keywords: ["Chinchilla", "tokens per parameter", "over training", "data quality", "phi-1", "textbooks"] },
+        { id: "design", title: "Design tricks that save memory", emoji: "", group: "Lesson", keywords: ["grouped query attention", "GQA", "tied embeddings", "per layer embeddings", "effective parameters", "MatFormer", "vocabulary"] },
+        { id: "choose", title: "Choosing and running an SLM", emoji: "", group: "Lesson", keywords: ["model choice", "Ollama", "LM Studio", "llama.cpp", "evaluation", "hybrid", "LoRA"] },
+        { id: "limits", title: "What small models cannot do well", emoji: "", group: "Lesson", keywords: ["limitations", "hallucination", "reasoning", "narrow task", "retrieval", "guardrails"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Minitron", "pruning", "distillation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-s2", title: "Learning to be small", emoji: "2", step: 2, part: "small", level: "Small models", blurb: "Teach small models from big ones, and let computers search for good small designs.", topics: [
+      { id: "ea-distill", title: "Knowledge distillation: a big teacher trains a small student", emoji: "2.1", page: "content/edge-ai/ea-distill.html",
+        summary: "Teacher and student models, temperature, the KL loss and LLM distillation.",
+        keywords: ["knowledge distillation", "temperature", "KL divergence", "DistilBERT"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "idea", title: "A teacher and a student", emoji: "", group: "Lesson", keywords: ["knowledge distillation", "teacher", "student", "Hinton", "DistilBERT", "TinyBERT", "soft targets"] },
+        { id: "temperature", title: "Soft targets and temperature", emoji: "", group: "Lesson", keywords: ["temperature", "softmax", "logits", "dark knowledge", "soft labels"] },
+        { id: "loss", title: "The distillation loss", emoji: "", group: "Lesson", keywords: ["distillation loss", "KL divergence", "cross entropy", "alpha", "T squared"] },
+        { id: "kinds", title: "Kinds of distillation", emoji: "", group: "Lesson", keywords: ["response based", "feature based", "FitNets", "hint layer", "sequence level distillation", "synthetic data", "licence"] },
+        { id: "practice", title: "Distillation in practice", emoji: "", group: "Lesson", keywords: ["recipe", "teacher logits", "unlabelled data", "student training", "evaluation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "capacity gap", "teacher assistant", "on policy distillation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-nas", title: "Neural architecture search: finding fast designs for each device", emoji: "2.2", page: "content/edge-ai/ea-nas.html",
+        summary: "Search spaces, hardware aware rewards, lookup tables and cheap NAS methods.",
+        keywords: ["neural architecture search", "MnasNet", "Once for All", "latency lookup table"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Letting computers design networks", emoji: "", group: "Lesson", keywords: ["neural architecture search", "NAS", "AutoML", "search space", "search strategy", "Zoph and Le"] },
+        { id: "space", title: "The search space", emoji: "", group: "Lesson", keywords: ["search space", "blocks", "stages", "combinatorial explosion", "cells"] },
+        { id: "latency", title: "Searching for speed on a real device", emoji: "", group: "Lesson", keywords: ["MnasNet", "hardware aware NAS", "latency lookup table", "ProxylessNAS", "NetAdapt", "reward", "target latency"] },
+        { id: "cheap", title: "Making search cheap", emoji: "", group: "Lesson", keywords: ["weight sharing", "super network", "DARTS", "differentiable search", "Once for All", "evolution", "AmoebaNet"] },
+        { id: "practice", title: "NAS and tuning in your own projects", emoji: "", group: "Lesson", keywords: ["Optuna", "KerasTuner", "hyperparameter search", "MCUNet", "practical NAS", "trials"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Pareto", "trade off curve"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-small-build ===== */
+
+/* ===== ea-compress-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaCompressModules() {
+  return [
+    { id: "ea-c1", title: "Quantisation", emoji: "1", step: 1, part: "compress", level: "Compression", blurb: "Fewer bits per number: the maths, calibration and training for low bits.", topics: [
+      { id: "ea-quant", title: "Quantisation from first principles: scale, zero point and integer maths", emoji: "1.1", page: "content/edge-ai/ea-quant.html",
+        summary: "Number formats, scale and zero point, error and integer only inference.",
+        keywords: ["quantisation", "INT8", "scale and zero point", "integer inference"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What quantisation is", emoji: "", group: "Lesson", keywords: ["quantisation", "quantization", "INT8", "INT4", "FP16", "BF16", "FP8", "bits", "number formats"] },
+        { id: "affine", title: "Scale and zero point", emoji: "", group: "Lesson", keywords: ["affine quantisation", "asymmetric", "scale", "zero point", "quantise", "dequantise", "rounding error", "clamp"] },
+        { id: "symmetric", title: "Symmetric quantisation and how error grows", emoji: "", group: "Lesson", keywords: ["symmetric quantisation", "signed int8", "SQNR", "decibels", "outlier", "step size"] },
+        { id: "integer", title: "Integer only inference", emoji: "", group: "Lesson", keywords: ["integer arithmetic", "int32 accumulator", "requantisation", "fixed point", "energy per operation", "Horowitz"] },
+        { id: "where", title: "What gets quantised, and where", emoji: "", group: "Lesson", keywords: ["weights", "activations", "weight only", "W8A8", "dynamic quantisation", "static quantisation", "QuantizeLinear", "DequantizeLinear"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "noise model", "MXFP4", "NF4"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-ptq", title: "Post training quantisation: calibration, per channel scales and debugging", emoji: "1.2", page: "content/edge-ai/ea-ptq.html",
+        summary: "Calibration, per channel scales, BN folding and PTQ with ONNX Runtime.",
+        keywords: ["post training quantisation", "calibration", "per channel", "ONNX Runtime quantization"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Post training quantisation", emoji: "", group: "Lesson", keywords: ["post training quantisation", "PTQ", "calibration", "representative data", "recipe"] },
+        { id: "calibrate", title: "Calibration: choosing activation ranges", emoji: "", group: "Lesson", keywords: ["calibration", "observer", "min max", "percentile", "MSE", "entropy calibration", "KL", "clipping", "saturation"] },
+        { id: "perchannel", title: "Per channel scales and batch norm folding", emoji: "", group: "Lesson", keywords: ["per channel quantisation", "per tensor", "batch norm folding", "layer fusion", "Conv BN ReLU"] },
+        { id: "tools", title: "PTQ with real tools", emoji: "", group: "Lesson", keywords: ["ONNX Runtime quantization", "quantize_dynamic", "quantize_static", "CalibrationDataReader", "LiteRT converter", "representative dataset", "torchao", "TensorRT"] },
+        { id: "debug", title: "When PTQ hurts accuracy", emoji: "", group: "Lesson", keywords: ["accuracy drop", "layer wise SNR", "mixed precision", "cross layer equalisation", "AdaRound", "bias correction", "sensitivity analysis"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "clipping error", "rounding error"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-qat", title: "Quantisation aware training: teaching a model to live with fewer bits", emoji: "1.3", page: "content/edge-ai/ea-qat.html",
+        summary: "Fake quantisation, the straight through estimator and QAT recipes.",
+        keywords: ["quantisation aware training", "fake quantisation", "straight through estimator", "low bit"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why train with quantisation", emoji: "", group: "Lesson", keywords: ["quantisation aware training", "QAT", "low bit", "Gemma 3 QAT", "BitNet", "fine tuning"] },
+        { id: "fake", title: "Fake quantisation", emoji: "", group: "Lesson", keywords: ["fake quantisation", "simulated quantisation", "quantise dequantise", "grid", "shadow weights"] },
+        { id: "ste", title: "The straight through estimator", emoji: "", group: "Lesson", keywords: ["straight through estimator", "STE", "gradient", "rounding", "LSQ", "learned step size"] },
+        { id: "practice", title: "QAT in practice", emoji: "", group: "Lesson", keywords: ["QAT recipe", "fine tuning", "learning rate", "freeze batch norm", "torchao", "TensorFlow Model Optimization"] },
+        { id: "lowbit", title: "Very low bits", emoji: "", group: "Lesson", keywords: ["2 bit", "ternary", "BitNet b1.58", "1.58 bit", "low bit training"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "STE intuition"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-c2", title: "LLMs, pruning and low rank", emoji: "2", step: 2, part: "compress", level: "Compression", blurb: "Methods for language models, removing weights and factoring matrices.", topics: [
+      { id: "ea-llmquant", title: "LLM quantisation: groups, GPTQ, AWQ and GGUF", emoji: "2.1", page: "content/edge-ai/ea-llmquant.html",
+        summary: "Group scales, GPTQ, AWQ, SmoothQuant and GGUF for language models.",
+        keywords: ["GPTQ", "AWQ", "GGUF", "Q4_K_M", "LLM quantisation"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why language models need special care", emoji: "", group: "Lesson", keywords: ["LLM quantisation", "outlier features", "LLM.int8", "4 bit", "weight only", "memory bandwidth"] },
+        { id: "groups", title: "Group wise quantisation", emoji: "", group: "Lesson", keywords: ["group wise quantisation", "group size", "block scale", "bits per weight", "Q4_0", "K quants", "super block"] },
+        { id: "gptq", title: "GPTQ: rounding that corrects its own errors", emoji: "", group: "Lesson", keywords: ["GPTQ", "Hessian", "second order", "error compensation", "Optimal Brain Quantization", "one shot", "calibration"] },
+        { id: "awq", title: "AWQ and SmoothQuant: protect what matters", emoji: "", group: "Lesson", keywords: ["AWQ", "activation aware", "salient weights", "SmoothQuant", "W8A8", "scaling", "MLSys 2024"] },
+        { id: "gguf", title: "GGUF and the llama.cpp formats", emoji: "", group: "Lesson", keywords: ["GGUF", "llama.cpp", "Q4_K_M", "Q8_0", "IQ quants", "importance matrix", "perplexity", "Ollama"] },
+        { id: "beyond", title: "KV cache, NF4 and new formats", emoji: "", group: "Lesson", keywords: ["KV cache quantisation", "NF4", "QLoRA", "MXFP4", "NVFP4", "microscaling", "gpt-oss", "W4A16"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "QuaRot", "SpinQuant", "rotation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-prune", title: "Pruning and sparsity: removing what the model does not need", emoji: "2.2", page: "content/edge-ai/ea-prune.html",
+        summary: "Magnitude, structured and 2:4 pruning, lottery tickets and LLM pruning.",
+        keywords: ["pruning", "sparsity", "2:4 sparsity", "lottery ticket", "Wanda"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What pruning is", emoji: "", group: "Lesson", keywords: ["pruning", "sparsity", "Optimal Brain Damage", "unstructured", "structured", "N:M sparsity"] },
+        { id: "magnitude", title: "Magnitude pruning and fine tuning", emoji: "", group: "Lesson", keywords: ["magnitude pruning", "sparsity", "iterative pruning", "fine tuning", "gradual pruning", "schedule"] },
+        { id: "structured", title: "Structured and 2:4 pruning: getting real speed", emoji: "", group: "Lesson", keywords: ["structured pruning", "filter pruning", "channel pruning", "2:4 sparsity", "sparse tensor cores", "Ampere", "latency"] },
+        { id: "lottery", title: "The lottery ticket hypothesis", emoji: "", group: "Lesson", keywords: ["lottery ticket hypothesis", "winning ticket", "rewinding", "Frankle and Carbin", "over parameterisation"] },
+        { id: "llm", title: "Pruning large language models", emoji: "", group: "Lesson", keywords: ["SparseGPT", "Wanda", "one shot pruning", "LLM pruning", "Minitron", "layer pruning", "activation aware"] },
+        { id: "deepcomp", title: "Deep Compression: combining the tools", emoji: "", group: "Lesson", keywords: ["Deep Compression", "Huffman coding", "weight sharing", "pipeline", "Han Mao Dally"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "CSR", "sparse storage"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-lowrank", title: "Low rank, weight sharing and palettisation: the rest of the toolbox", emoji: "2.3", page: "content/edge-ai/ea-lowrank.html",
+        summary: "Low rank factorisation, LoRA adapters, palettisation and a compression plan.",
+        keywords: ["low rank", "SVD", "palettisation", "LoRA", "weight sharing"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "idea", title: "Low rank: a big matrix from two thin ones", emoji: "", group: "Lesson", keywords: ["low rank", "factorisation", "matrix rank", "SVD", "singular values", "Eckart Young"] },
+        { id: "svd", title: "Finding the rank with SVD", emoji: "", group: "Lesson", keywords: ["singular value decomposition", "energy", "rank selection", "tensor decomposition", "CP", "Tucker"] },
+        { id: "lora", title: "Low rank in language models: LoRA and friends", emoji: "", group: "Lesson", keywords: ["LoRA", "adapters", "low rank update", "frozen base model", "on-device adapters", "fine tuning"] },
+        { id: "sharing", title: "Weight sharing and palettisation", emoji: "", group: "Lesson", keywords: ["weight sharing", "palettisation", "palettization", "k-means", "lookup table", "coremltools", "clustering"] },
+        { id: "combine", title: "Putting the compression toolbox together", emoji: "", group: "Lesson", keywords: ["compression pipeline", "stacking", "order of steps", "measurement", "Core AI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "break even rank"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-compress-build ===== */
+
+/* ===== ea-onnx-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaOnnxModules() {
+  return [
+    { id: "ea-o1", title: "The ONNX format and runtime", emoji: "1", step: 1, part: "onnx", level: "ONNX and runtimes", blurb: "One file format for every device, and the engine that runs it.", topics: [
+      { id: "ea-onnx", title: "ONNX: the common format for models", emoji: "1.1", page: "content/edge-ai/ea-onnx.html",
+        summary: "The ONNX graph, opsets, export from PyTorch and graph optimisation.",
+        keywords: ["ONNX", "opset", "torch.onnx.export", "Netron", "graph optimisation"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why a common model format", emoji: "", group: "Lesson", keywords: ["ONNX", "Open Neural Network Exchange", "exchange format", "interoperability", "Linux Foundation", "LF AI"] },
+        { id: "graph", title: "Inside an ONNX file", emoji: "", group: "Lesson", keywords: ["graph", "node", "initializer", "tensor", "IR version", "Protocol Buffers", "external data", "opset import"] },
+        { id: "ops", title: "Operators and opsets", emoji: "", group: "Lesson", keywords: ["operator", "opset", "opset version", "operator schema", "custom operator", "Attention operator", "compatibility"] },
+        { id: "export", title: "Exporting from PyTorch", emoji: "", group: "Lesson", keywords: ["torch.onnx.export", "dynamo exporter", "torch.export", "dynamic_shapes", "dynamic axes", "tf2onnx", "skl2onnx", "model.eval"] },
+        { id: "inspect", title: "Checking, inspecting and optimising", emoji: "", group: "Lesson", keywords: ["onnx.checker", "shape inference", "Netron", "constant folding", "operator fusion", "graph optimisation", "onnxsim"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "onnxscript", "graph rewrite"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-ort", title: "ONNX Runtime: sessions, execution providers and fast start up", emoji: "1.2", page: "content/edge-ai/ea-ort.html",
+        summary: "Sessions, execution providers, optimisation levels and mobile builds.",
+        keywords: ["ONNX Runtime", "execution provider", "graph optimisation", "ORT format"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What ONNX Runtime is", emoji: "", group: "Lesson", keywords: ["ONNX Runtime", "ORT", "InferenceSession", "session.run", "get_inputs", "onnxruntime-genai", "packages"] },
+        { id: "providers", title: "Execution providers", emoji: "", group: "Lesson", keywords: ["execution provider", "EP", "providers list", "fallback", "partitioning", "QNN", "CoreML", "TensorRT", "OpenVINO", "XNNPACK", "DirectML", "WebGPU", "Windows ML"] },
+        { id: "optimise", title: "Graph optimisations and session options", emoji: "", group: "Lesson", keywords: ["graph optimisation level", "SessionOptions", "optimized_model_filepath", "fusion", "intra_op_num_threads", "threads", "layout optimisation"] },
+        { id: "measure", title: "Measuring speed honestly", emoji: "", group: "Lesson", keywords: ["latency", "warm up", "median", "percentile", "p99", "profiling", "enable_profiling", "thermal throttling"] },
+        { id: "mobile", title: "ORT on phones: the ORT format and small builds", emoji: "", group: "Lesson", keywords: ["ORT format", ".ort", "convert_onnx_models_to_ort", "reduced operator build", "mobile package", "app size"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "custom operator", "custom execution provider"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-o2", title: "Quantise, browser and other runtimes", emoji: "2", step: 2, part: "onnx", level: "ONNX and runtimes", blurb: "Quantised ONNX files, models in the browser, and the other engines you will meet.", topics: [
+      { id: "ea-ortquant", title: "Quantising with ONNX Runtime: QDQ, 4 bit weights and debugging", emoji: "2.1", page: "content/edge-ai/ea-ortquant.html",
+        summary: "QDQ and QOperator, static recipe, MatMulNBits int4 and SQNR debugging.",
+        keywords: ["QDQ", "quantize_static", "MatMulNBits", "SQNR"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "formats", title: "Two ways to write a quantised graph", emoji: "", group: "Lesson", keywords: ["QDQ", "QOperator", "QuantizeLinear", "DequantizeLinear", "QLinearConv", "QLinearMatMul", "quantised graph format"] },
+        { id: "recipe", title: "A static quantisation recipe with ONNX Runtime", emoji: "", group: "Lesson", keywords: ["quantize_static", "preprocess", "quant_pre_process", "CalibrationDataReader", "per_channel", "get_qnn_qdq_config", "uint16 activations", "activation type", "weight type"] },
+        { id: "int4", title: "Four bit weights for language models", emoji: "", group: "Lesson", keywords: ["MatMulNBits", "MatMulNBitsQuantizer", "int4", "block size", "weight only quantisation", "RTN", "GPTQ", "HQQ", "AWQ", "onnxruntime-genai", "model builder"] },
+        { id: "debug", title: "Finding the layer that loses accuracy", emoji: "", group: "Lesson", keywords: ["qdq_loss_debug", "SQNR", "signal to quantisation noise ratio", "decibels", "layer wise error", "create_weight_matching", "compute_weight_error"] },
+        { id: "live", title: "Try it: float32 against int8 on your device", emoji: "", group: "Lesson", keywords: ["live demo", "onnxruntime-web", "int8 versus float32", "accuracy check"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mixed precision", "tensor overrides"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-browser", title: "AI in the web browser: ONNX Runtime Web, WebGPU and WebNN", emoji: "2.2", page: "content/edge-ai/ea-browser.html",
+        summary: "ONNX Runtime Web, WebGPU, WebNN, Transformers.js and a live demo.",
+        keywords: ["ONNX Runtime Web", "WebGPU", "WebNN", "Transformers.js"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why run AI in the browser", emoji: "", group: "Lesson", keywords: ["browser AI", "web AI", "client side inference", "privacy", "offline", "no install"] },
+        { id: "backends", title: "WebAssembly, WebGPU and WebNN", emoji: "", group: "Lesson", keywords: ["WebAssembly", "Wasm", "SIMD", "WebGPU", "WebNN", "NPU", "cross origin isolation", "COOP", "COEP", "SharedArrayBuffer"] },
+        { id: "ortweb", title: "ONNX Runtime Web", emoji: "", group: "Lesson", keywords: ["ONNX Runtime Web", "onnxruntime-web", "InferenceSession.create", "ort.Tensor", "executionProviders", "pre processing", "typed array"] },
+        { id: "live", title: "Try it: a real model on your device", emoji: "", group: "Lesson", keywords: ["live demo", "handwritten digits", "on device", "average latency", "timer resolution"] },
+        { id: "libraries", title: "Transformers.js and caching models", emoji: "", group: "Lesson", keywords: ["Transformers.js", "@huggingface/transformers", "pipeline", "device webgpu", "dtype q4", "Cache API", "Origin Private File System", "model caching"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "shader compilation", "warm up"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-runtimes", title: "The other runtimes: LiteRT, ExecuTorch, Core ML, TensorRT and more", emoji: "2.3", page: "content/edge-ai/ea-runtimes.html",
+        summary: "LiteRT, ExecuTorch, Core ML, TensorRT, OpenVINO and choosing a runtime.",
+        keywords: ["LiteRT", "ExecuTorch", "Core ML", "TensorRT", "runtime choice"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "map", title: "A map of edge runtimes", emoji: "", group: "Lesson", keywords: ["LiteRT", "TensorFlow Lite", "ExecuTorch", "Core ML", "Core AI", "TensorRT", "OpenVINO", "llama.cpp", "MLC LLM", "ncnn", "MNN", "Windows ML", "runtime choice"] },
+        { id: "executorch", title: "ExecuTorch: PyTorch to a phone", emoji: "", group: "Lesson", keywords: ["ExecuTorch", ".pte", "torch.export", "to_edge_transform_and_lower", "XnnpackPartitioner", "Edge dialect", "backend delegate"] },
+        { id: "litert", title: "LiteRT, Core ML and the platform runtimes", emoji: "", group: "Lesson", keywords: ["LiteRT interpreter", ".tflite", "delegate", "Core ML", ".mlpackage", "coremltools", "palettisation", "Neural Engine", "vendor compiler"] },
+        { id: "choose", title: "Choosing a runtime", emoji: "", group: "Lesson", keywords: ["choose runtime", "decision", "target device", "framework", "NPU", "benchmark"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "delegate", "backend", "compiler"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-onnx-build ===== */
+
+/* ===== ea-deploy-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaDeployModules() {
+  return [
+    { id: "ea-d1", title: "Phones and local language models", emoji: "1", step: 1, part: "deploy", level: "Deploying on devices", blurb: "Apps on Android and iOS, and chat models on your own laptop or phone.", topics: [
+      { id: "ea-mobile", title: "Android and iOS: putting models inside apps", emoji: "1.1", page: "content/edge-ai/ea-mobile.html",
+        summary: "LiteRT, Play AI packs, Core ML, Foundation Models and frame budgets.",
+        keywords: ["Android", "iOS", "Core ML", "Play for On-device AI"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "AI inside a phone app", emoji: "", group: "Lesson", keywords: ["on device AI", "mobile app", "Android", "iOS", "offline", "privacy"] },
+        { id: "android", title: "Android: LiteRT, system models and delivery", emoji: "", group: "Lesson", keywords: ["LiteRT Android", "Maven", "GPU delegate", "NPU", "NNAPI deprecated", "Gemini Nano", "ML Kit GenAI", "AICore", "Play for On-device AI", "AI packs", "device targeting"] },
+        { id: "ios", title: "iOS: Core ML and Apple Foundation Models", emoji: "", group: "Lesson", keywords: ["Core ML", ".mlpackage", "compute units", "Neural Engine", "Foundation Models framework", "guided generation", "tool calling", "iOS 26", "Background Assets"] },
+        { id: "pipeline", title: "The whole pipeline, not just the model", emoji: "", group: "Lesson", keywords: ["camera pipeline", "frame budget", "pre processing", "post processing", "dropping frames", "threads", "reference device"] },
+        { id: "ship", title: "Shipping and updating models safely", emoji: "", group: "Lesson", keywords: ["model update", "versioning", "hash check", "rollback", "model encryption", "monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "background limits", "battery"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-llmlocal", title: "Running language models locally: memory, speed and engines", emoji: "1.2", page: "content/edge-ai/ea-llmlocal.html",
+        summary: "GGUF types, KV cache, bandwidth bound decode and local engines.",
+        keywords: ["llama.cpp", "GGUF", "KV cache", "tokens per second"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Your own chat model, on your own machine", emoji: "", group: "Lesson", keywords: ["local LLM", "on device language model", "llama.cpp", "Ollama", "LM Studio", "MLX", "LiteRT-LM", "privacy", "offline"] },
+        { id: "fit", title: "Will it fit? Weights and the KV cache", emoji: "", group: "Lesson", keywords: ["GGUF", "Q4_K_M", "bits per weight", "KV cache", "context length", "memory planning", "quantisation types"] },
+        { id: "speed", title: "Prefill and decode: why tokens per second is about memory", emoji: "", group: "Lesson", keywords: ["prefill", "decode", "tokens per second", "memory bandwidth", "compute bound", "memory bound", "time to first token", "unified memory"] },
+        { id: "run", title: "Running one yourself", emoji: "", group: "Lesson", keywords: ["llama-cli", "llama-server", "OpenAI compatible API", "Hugging Face", "licence", "speculative decoding", "temperature", "top-p", "sampling"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mixture of experts"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-d2", title: "Tiny devices and cameras", emoji: "2", step: 2, part: "deploy", level: "Deploying on devices", blurb: "Microcontrollers with kilobytes of memory, and real time vision pipelines.", topics: [
+      { id: "ea-tinyml", title: "TinyML: neural networks on microcontrollers", emoji: "2.1", page: "content/edge-ai/ea-tinyml.html",
+        summary: "Tensor arena, int8 maths, TFLM workflow and duty cycling.",
+        keywords: ["TinyML", "tensor arena", "int8", "duty cycling"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Machine learning on a microcontroller", emoji: "", group: "Lesson", keywords: ["TinyML", "microcontroller", "MCU", "wake word", "always on", "kilobytes", "milliwatts", "Arduino", "ESP32", "Ethos-U"] },
+        { id: "memory", title: "Flash, RAM and the tensor arena", emoji: "", group: "Lesson", keywords: ["flash", "RAM", "SRAM", "tensor arena", "activations", "peak memory", "static allocation", "memory planning"] },
+        { id: "int8", title: "Integer only maths", emoji: "", group: "Lesson", keywords: ["int8", "integer only inference", "int32 accumulator", "fixed point", "requantisation", "CMSIS-NN", "SIMD"] },
+        { id: "build", title: "Building a TinyML project", emoji: "", group: "Lesson", keywords: ["TinyML workflow", "features", "spectrogram", "xxd", "C array", "firmware", "MicroInterpreter", "MicroMutableOpResolver", "Edge Impulse", "MLPerf Tiny"] },
+        { id: "power", title: "Power and duty cycling", emoji: "", group: "Lesson", keywords: ["duty cycling", "sleep", "average power", "energy per inference", "battery life", "interrupt", "wake on sound"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "depthwise separable", "microNPU"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-vision", title: "Edge vision: real time detection on cameras and boards", emoji: "2.2", page: "content/edge-ai/ea-vision.html",
+        summary: "Edge cameras, YOLO26, letterbox, NMS and pipelines with tracking.",
+        keywords: ["edge vision", "YOLO", "NMS", "tracking"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Cameras that understand what they see", emoji: "", group: "Lesson", keywords: ["edge vision", "smart camera", "object detection", "segmentation", "pose", "Jetson", "Raspberry Pi AI HAT", "Hailo", "IMX500"] },
+        { id: "models", title: "Small, fast vision models", emoji: "", group: "Lesson", keywords: ["YOLO", "YOLO26", "NMS free", "DFL", "Ultralytics export", "MediaPipe Tasks", "input size", "nano model"] },
+        { id: "pre", title: "Before and after the model", emoji: "", group: "Lesson", keywords: ["letterbox", "resize", "normalise", "NMS", "non maximum suppression", "IoU", "intersection over union", "post processing", "box mapping"] },
+        { id: "pipeline", title: "Pipelines, streams and tracking", emoji: "", group: "Lesson", keywords: ["pipelining", "throughput", "latency", "DeepStream", "GStreamer", "tracking", "SORT", "multiple streams", "hardware decoder"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "NMS on NPU"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-d3", title: "PCs and measuring", emoji: "3", step: 3, part: "deploy", level: "Deploying on devices", blurb: "AI PCs with NPUs, and how to measure speed, memory and energy honestly.", topics: [
+      { id: "ea-pc", title: "AI PCs: NPUs, Windows ML and Apple silicon", emoji: "3.1", page: "content/edge-ai/ea-pc.html",
+        summary: "NPUs, CPU against GPU against NPU, Windows ML and unified memory.",
+        keywords: ["AI PC", "NPU", "Windows ML", "unified memory"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "The AI PC", emoji: "", group: "Lesson", keywords: ["AI PC", "NPU", "Copilot+ PC", "40 TOPS", "Snapdragon X", "Core Ultra", "Ryzen AI", "Apple M4", "Neural Engine"] },
+        { id: "which", title: "CPU, GPU or NPU?", emoji: "", group: "Lesson", keywords: ["CPU", "GPU", "NPU", "TOPS", "utilisation", "efficiency", "TOPS per watt", "operator support"] },
+        { id: "windows", title: "Windows: Windows ML and ONNX Runtime", emoji: "", group: "Lesson", keywords: ["Windows ML", "ONNX Runtime", "QNN", "OpenVINO", "Vitis AI", "execution provider", "device selection", "Foundry Local"] },
+        { id: "mac", title: "Macs and Linux machines", emoji: "", group: "Lesson", keywords: ["unified memory", "Apple silicon", "MLX", "Metal", "OpenVINO", "CUDA", "ROCm", "Linux"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "TOPS"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-bench", title: "Benchmarking on devices: latency, heat, energy and accuracy", emoji: "3.2", page: "content/edge-ai/ea-bench.html",
+        summary: "Percentiles, throttling, energy per inference and on device accuracy.",
+        keywords: ["benchmarking", "p99", "thermal throttling", "energy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why measuring is a skill", emoji: "", group: "Lesson", keywords: ["benchmarking", "latency", "throughput", "memory", "energy", "accuracy on device", "repeatable"] },
+        { id: "latency", title: "Latency done right", emoji: "", group: "Lesson", keywords: ["first run", "warm up", "median", "p90", "p99", "tail latency", "dropped frames", "benchmark_model"] },
+        { id: "thermal", title: "Heat, throttling and sustained speed", emoji: "", group: "Lesson", keywords: ["thermal throttling", "sustained performance", "temperature", "clock speed", "long tests", "charging"] },
+        { id: "energy", title: "Energy and memory", emoji: "", group: "Lesson", keywords: ["energy per inference", "power monitor", "idle power", "Power Profiler", "peak memory", "resident memory"] },
+        { id: "accuracy", title: "Accuracy after conversion", emoji: "", group: "Lesson", keywords: ["accuracy check", "conversion drift", "test set", "mean average precision", "MLPerf Mobile", "MLPerf Tiny", "report"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "device farm", "release tracking"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-deploy-build ===== */
+
+/* ===== ea-prod-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaProdModules() {
+  return [
+    { id: "ea-p1", title: "Edge and cloud together", emoji: "1", step: 1, part: "prod", level: "Production and careers", blurb: "Splitting work between device and cloud, and learning from many devices without collecting their data.", topics: [
+      { id: "ea-hybrid", title: "Hybrid edge and cloud: cascades, routers and split computing", emoji: "1.1", page: "content/edge-ai/ea-hybrid.html",
+        summary: "Fallbacks, cascades, routers, split computing and design questions.",
+        keywords: ["hybrid", "cascade", "split computing", "Private Cloud Compute"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Edge or cloud is not either or", emoji: "", group: "Lesson", keywords: ["hybrid AI", "edge and cloud", "fallback", "cascade", "router", "split computing", "Private Cloud Compute", "Apple Intelligence"] },
+        { id: "cascade", title: "Cascades and confidence thresholds", emoji: "", group: "Lesson", keywords: ["cascade", "confidence threshold", "calibration", "temperature scaling", "FrugalGPT", "RouteLLM", "cost quality trade off"] },
+        { id: "split", title: "Split computing and early exits", emoji: "", group: "Lesson", keywords: ["split computing", "Neurosurgeon", "cut point", "intermediate features", "early exit", "BranchyNet", "bandwidth"] },
+        { id: "design", title: "Designing the split", emoji: "", group: "Lesson", keywords: ["requirements", "offline first", "privacy", "latency target", "cost per request", "design questions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "diminishing returns"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-federated", title: "Federated learning: training across devices without collecting data", emoji: "1.2", page: "content/edge-ai/ea-federated.html",
+        summary: "FedAvg, non IID data, secure aggregation and differential privacy.",
+        keywords: ["federated learning", "FedAvg", "secure aggregation", "differential privacy"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Learning from phones without collecting their data", emoji: "", group: "Lesson", keywords: ["federated learning", "Gboard", "on device training", "privacy", "model updates", "FedAvg"] },
+        { id: "fedavg", title: "Federated averaging in code", emoji: "", group: "Lesson", keywords: ["FedAvg", "weighted average", "local epochs", "non IID", "client drift", "FedProx", "rounds"] },
+        { id: "privacy", title: "Updates can leak: secure aggregation and differential privacy", emoji: "", group: "Lesson", keywords: ["gradient leakage", "secure aggregation", "differential privacy", "clipping", "noise", "DP-FedAvg", "privacy budget"] },
+        { id: "practice", title: "Federated learning in practice", emoji: "", group: "Lesson", keywords: ["Flower", "TensorFlow Federated", "dropouts", "communication cost", "poisoned updates", "robust aggregation", "personalisation", "on device fine tuning", "federated evaluation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "cross silo", "privacy accounting"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-p2", title: "Operating edge AI", emoji: "2", step: 2, part: "prod", level: "Production and careers", blurb: "Shipping, watching and protecting models on fleets of devices.", topics: [
+      { id: "ea-mlops", title: "Edge MLOps: shipping and watching models on device fleets", emoji: "2.1", page: "content/edge-ai/ea-mlops.html",
+        summary: "Registry, variants, staged rollouts, telemetry and PSI drift.",
+        keywords: ["edge MLOps", "staged rollout", "drift", "PSI"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "What changes when models live on devices", emoji: "", group: "Lesson", keywords: ["MLOps", "edge MLOps", "fleet", "device types", "versioning", "deployment", "monitoring"] },
+        { id: "package", title: "Versions, variants and compatibility", emoji: "", group: "Lesson", keywords: ["model registry", "MLflow", "model version", "variants", "compatibility matrix", "opset", "runtime version", "reference devices"] },
+        { id: "rollout", title: "Staged rollouts and rollback", emoji: "", group: "Lesson", keywords: ["staged rollout", "canary", "halt", "rollback", "control group", "A/B test", "shadow mode", "AWS IoT Greengrass", "Azure IoT Edge"] },
+        { id: "monitor", title: "Monitoring without seeing the data", emoji: "", group: "Lesson", keywords: ["telemetry", "monitoring", "drift", "data drift", "population stability index", "PSI", "histograms", "privacy safe", "confidence monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fleet platform"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-security", title: "Securing models on devices: integrity, secrecy and robustness", emoji: "2.2", page: "content/edge-ai/ea-security.html",
+        summary: "Signed and encrypted models, attestation and robust behaviour.",
+        keywords: ["model security", "signature", "attestation", "robustness"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "threats", title: "What can go wrong when the model sits on the device", emoji: "", group: "Lesson", keywords: ["model theft", "tampering", "adversarial input", "adversarial patch", "privacy leak", "supply chain", "threat model", "OWASP ML Top 10"] },
+        { id: "protect", title: "Protecting the model file", emoji: "", group: "Lesson", keywords: ["hash", "SHA-256", "signature", "code signing", "model encryption", "Core ML encryption", "private key", "public key"] },
+        { id: "device", title: "Trusting the device and the runtime", emoji: "", group: "Lesson", keywords: ["trusted execution environment", "TrustZone", "Secure Enclave", "attestation", "Play Integrity", "runtime updates", "defence in depth"] },
+        { id: "robust", title: "Robust behaviour in the real world", emoji: "", group: "Lesson", keywords: ["robustness", "input validation", "confidence", "sensor fusion", "human in the loop", "data augmentation", "high stakes"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "threat model", "integrity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-p3", title: "Cases and careers", emoji: "3", step: 3, part: "prod", level: "Production and careers", blurb: "Real products that run AI on devices, and the jobs that build them.", topics: [
+      { id: "ea-cases", title: "Edge AI case studies: phones, homes, PCs, farms and roads", emoji: "3.1", page: "content/edge-ai/ea-cases.html",
+        summary: "Real edge AI products read through five design questions.",
+        keywords: ["case studies", "Live Caption", "wake word", "See and Spray"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "pattern", title: "How to read a case study", emoji: "", group: "Lesson", keywords: ["case study", "product design", "on device choices"] },
+        { id: "phones", title: "Phones: captions, keyboards and faces", emoji: "", group: "Lesson", keywords: ["Live Caption", "on device speech recognition", "Gboard", "Face ID", "Secure Enclave", "Apple Foundation Models"] },
+        { id: "home", title: "Homes and PCs: wake words and camera effects", emoji: "", group: "Lesson", keywords: ["wake word", "smart speaker", "always listening", "Windows Studio Effects", "NPU", "video call effects"] },
+        { id: "industry", title: "Farms, factories and roads", emoji: "", group: "Lesson", keywords: ["See and Spray", "precision agriculture", "defect detection", "factory vision", "automotive", "real time", "rugged hardware"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "narrow tasks"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-careers", title: "Careers in edge AI, and revision", emoji: "3.2", page: "content/edge-ai/ea-careers.html",
+        summary: "Choose an edge AI role, learn the skills, build a measured portfolio and revise the subject.",
+        keywords: ["careers", "TinyML certificate", "portfolio", "revision"],
+        minutes: 30, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-11",
+        sections: [
+        { id: "what", title: "Careers in edge AI", emoji: "", group: "Lesson", keywords: ["edge AI careers", "on-device AI jobs", "embedded ML career"] },
+        { id: "roles", title: "The main roles", emoji: "", group: "Lesson", keywords: ["on-device ML engineer", "embedded ML engineer", "ML compiler engineer", "NPU kernel engineer", "mobile ML developer", "edge MLOps", "roles"] },
+        { id: "skills", title: "Skills and how to learn them", emoji: "", group: "Lesson", keywords: ["skills", "courses", "HarvardX TinyML", "edX", "Coursera", "Edge Impulse", "MIT 6.5940", "mlsysbook", "learning path"] },
+        { id: "portfolio", title: "Building a portfolio with numbers", emoji: "", group: "Lesson", keywords: ["portfolio", "projects", "benchmark report", "GitHub", "measured results"] },
+        { id: "interview", title: "Getting ready for interviews", emoji: "", group: "Lesson", keywords: ["interview preparation", "system design", "whiteboard", "study plan"] },
+        { id: "revise", title: "Revision: the whole subject on one page", emoji: "", group: "Lesson", keywords: ["revision", "summary of subject", "cheatsheet", "interview preparation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "continuous learning", "release notes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-prod-build ===== */
+
+/* ===== zt-found-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztFoundModules() {
+  return [
+    { id: "zt-f1", title: "Identity and zero trust", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What identity is, and why zero trust checks every request.", topics: [
+      { id: "zt-intro", title: "What identity and access management is", emoji: "1.1", page: "content/zero-trust/zt-intro.html",
+        summary: "Identity, credentials, AuthN and AuthZ, and why the login is the new front door.",
+        keywords: ["IAM", "authentication", "authorisation", "identity provider", "claims"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What identity means for a computer", emoji: "", group: "Lesson", keywords: ["identity", "account", "credential", "IAM", "identity and access management", "machine identity"] },
+        { id: "aaa", title: "The four steps: identify, authenticate, authorise, account", emoji: "", group: "Lesson", keywords: ["identification", "authentication", "authorisation", "authorization", "accounting", "AAA", "AuthN", "AuthZ", "audit log"] },
+        { id: "words", title: "The words identity teams use", emoji: "", group: "Lesson", keywords: ["subject", "principal", "resource", "identity provider", "IdP", "relying party", "service provider", "claim", "token", "session"] },
+        { id: "why", title: "Why identity is the new front door", emoji: "", group: "Lesson", keywords: ["perimeter", "identity is the new perimeter", "DBIR", "credential abuse", "stolen credentials", "third party", "social engineering"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "identity lifecycle", "joiner mover leaver"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-principles", title: "Zero trust principles: never trust, always verify", emoji: "1.2", page: "content/zero-trust/zt-principles.html",
+        summary: "The zero trust idea, its history, the NIST tenets, PEP and PDP, and assume breach.",
+        keywords: ["zero trust", "NIST SP 800-207", "PEP", "PDP", "assume breach"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Never trust, always verify", emoji: "", group: "Lesson", keywords: ["zero trust", "never trust always verify", "castle and moat", "perimeter", "implicit trust", "lateral movement"] },
+        { id: "history", title: "Where zero trust came from", emoji: "", group: "Lesson", keywords: ["Kindervag", "Forrester", "BeyondCorp", "Operation Aurora", "EO 14028", "M-22-09", "history of zero trust"] },
+        { id: "tenets", title: "The seven tenets of NIST SP 800-207", emoji: "", group: "Lesson", keywords: ["seven tenets", "NIST SP 800-207", "per session access", "dynamic policy", "asset posture", "encrypt everything"] },
+        { id: "parts", title: "The decision point and the enforcement point", emoji: "", group: "Lesson", keywords: ["policy enforcement point", "PEP", "policy decision point", "PDP", "policy engine", "policy administrator", "signals", "step up"] },
+        { id: "assume", title: "Assume breach and limit the blast radius", emoji: "", group: "Lesson", keywords: ["assume breach", "blast radius", "least privilege", "lateral movement", "microsegmentation", "Target breach"] },
+        { id: "myths", title: "Common myths about zero trust", emoji: "", group: "Lesson", keywords: ["zero trust myths", "not a product", "journey", "versus VPN"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-f2", title: "Maps and building blocks", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "The zero trust maps teams use, and the cryptography that makes identity safe.", topics: [
+      { id: "zt-models", title: "Zero trust models: the CISA maturity model, NIST builds and the DoD strategy", emoji: "2.1", page: "content/zero-trust/zt-models.html",
+        summary: "CISA pillars and stages, NIST approaches and builds, the DoD strategy and scoring.",
+        keywords: ["CISA ZTMM", "pillars", "maturity", "SP 1800-35", "DoD"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why we need a map", emoji: "", group: "Lesson", keywords: ["maturity model", "pillars", "stages", "roadmap", "measure progress"] },
+        { id: "cisa", title: "The CISA Zero Trust Maturity Model 2.0", emoji: "", group: "Lesson", keywords: ["CISA", "ZTMM", "Zero Trust Maturity Model", "five pillars", "Traditional Initial Advanced Optimal", "cross-cutting capabilities"] },
+        { id: "nist", title: "NIST: approaches and real builds", emoji: "", group: "Lesson", keywords: ["NIST SP 800-207", "enhanced identity governance", "micro segmentation", "software defined perimeter", "SP 1800-35", "SP 800-207A", "NCCoE"] },
+        { id: "dod", title: "The Department of Defense strategy and others", emoji: "", group: "Lesson", keywords: ["DoD Zero Trust Strategy", "seven pillars", "152 activities", "target level", "fiscal year 2027", "UK NCSC", "self assessment"] },
+        { id: "use", title: "Using a model without getting lost", emoji: "", group: "Lesson", keywords: ["inventory", "heat map", "quick win", "quarterly goals", "measure again"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-crypto", title: "The cryptography identity needs: hashes, HMAC, signatures and base64url", emoji: "2.2", page: "content/zero-trust/zt-crypto.html",
+        summary: "Hashes, HMAC, signatures, base64url and secure random, the crypto behind every token.",
+        keywords: ["HMAC", "signature", "base64url", "SHA-256", "JWKS"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why identity needs a little cryptography", emoji: "", group: "Lesson", keywords: ["cryptography", "hash", "MAC", "HMAC", "digital signature", "encryption", "secure random", "encoding is not encryption"] },
+        { id: "hash", title: "Hashes: fingerprints of data", emoji: "", group: "Lesson", keywords: ["SHA-256", "hash function", "fingerprint", "avalanche effect", "one way", "digest"] },
+        { id: "mac", title: "HMAC: a seal made with a shared secret", emoji: "", group: "Lesson", keywords: ["HMAC", "message authentication code", "shared secret", "HS256", "tamper", "compare_digest", "constant time"] },
+        { id: "sign", title: "Signatures and public keys", emoji: "", group: "Lesson", keywords: ["digital signature", "public key", "private key", "JWKS", "RS256", "ES256", "PS256", "EdDSA", "Ed25519", "asymmetric"] },
+        { id: "encode", title: "base64url, random numbers and certificates", emoji: "", group: "Lesson", keywords: ["base64url", "RFC 4648", "padding", "secure random", "secrets module", "getRandomValues", "certificate", "PKI", "TLS"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "post quantum", "ML-DSA", "crypto agility", "key rotation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-f3", title: "Your identity lab", emoji: "3", step: 3, part: "found", level: "Foundations", blurb: "Run a real identity provider on your own computer.", topics: [
+      { id: "zt-lab", title: "Your identity lab: Docker, Keycloak and developer tools", emoji: "3.1", page: "content/zero-trust/zt-lab.html",
+        summary: "Install Docker, run Keycloak, make a realm, user and client, and watch a login.",
+        keywords: ["Keycloak", "Docker", "realm", "client", "discovery"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why build your own identity lab", emoji: "", group: "Lesson", keywords: ["identity lab", "Keycloak", "open source IdP", "safe practice", "own systems only"] },
+        { id: "install", title: "Install Docker", emoji: "", group: "Lesson", keywords: ["Docker", "Docker Desktop", "Docker Engine", "install", "WSL 2", "container"] },
+        { id: "keycloak", title: "Start Keycloak and make a realm, a user and a client", emoji: "", group: "Lesson", keywords: ["Keycloak 26.8.2", "start-dev", "admin console", "realm", "user", "client", "redirect URI", "bootstrap admin"] },
+        { id: "watch", title: "Watch a login with developer tools", emoji: "", group: "Lesson", keywords: ["developer tools", "Network tab", "preserve log", "discovery document", "well-known openid-configuration", "authorization endpoint", "token endpoint"] },
+        { id: "tools", title: "Other free tools for the lab", emoji: "", group: "Lesson", keywords: ["curl", "OpenSSL", "Node.js", "Python", "cloud CLI", "authorization request", "URLSearchParams"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "production mode", "configuration as code"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-found-build ===== */
+
+/* ===== zt-authn-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztAuthnModules() {
+  return [
+    { id: "zt-a1", title: "Passwords and codes", emoji: "1", step: 1, part: "authn", level: "Authentication and passkeys", blurb: "Good passwords, safe storage, and second factors.", topics: [
+      { id: "zt-passwords", title: "Passwords done right: NIST SP 800-63B-4, safe storage and leak checks", emoji: "1.1", page: "content/zero-trust/zt-passwords.html",
+        summary: "NIST password rules, attacks, salted slow hashing, leak checks and login defence.",
+        keywords: ["password rules", "SP 800-63B-4", "Argon2id", "k-anonymity", "credential stuffing"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "rules", title: "The new password rules", emoji: "", group: "Lesson", keywords: ["NIST SP 800-63B-4", "password length", "15 characters", "composition rules", "password expiry", "blocklist", "passphrase", "password manager"] },
+        { id: "attacks", title: "How passwords get stolen", emoji: "", group: "Lesson", keywords: ["credential stuffing", "password spraying", "phishing", "infostealer", "offline cracking", "Snowflake 2024", "password reuse"] },
+        { id: "storage", title: "Storing passwords safely", emoji: "", group: "Lesson", keywords: ["password hashing", "salt", "Argon2id", "scrypt", "bcrypt", "PBKDF2", "600000 iterations", "OWASP Password Storage"] },
+        { id: "breached", title: "Checking for leaked passwords without sending them", emoji: "", group: "Lesson", keywords: ["Have I Been Pwned", "k-anonymity", "range API", "SHA-1 prefix", "leaked password check", "blocklist"] },
+        { id: "defend", title: "Defending the login page", emoji: "", group: "Lesson", keywords: ["rate limiting", "100 failed attempts", "throttling", "generic errors", "bot protection", "risk based authentication"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "password manager", "passwordless"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-mfa", title: "MFA and one time codes: factors, TOTP, push fatigue and assurance levels", emoji: "1.2", page: "content/zero-trust/zt-mfa.html",
+        summary: "Factor kinds, MFA methods, TOTP, push fatigue and assurance levels.",
+        keywords: ["MFA", "TOTP", "number matching", "AAL2", "phishing resistant"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Something you know, have or are", emoji: "", group: "Lesson", keywords: ["MFA", "multi factor authentication", "2FA", "something you know", "something you have", "something you are", "factor types"] },
+        { id: "kinds", title: "The MFA methods, from weakest to strongest", emoji: "", group: "Lesson", keywords: ["SMS", "SIM swap", "TOTP app", "push notification", "prompt bombing", "MFA fatigue", "phishing resistant MFA", "security key", "FIDO2", "PIV"] },
+        { id: "totp", title: "How a six digit code works", emoji: "", group: "Lesson", keywords: ["TOTP", "HOTP", "RFC 6238", "RFC 4226", "time step", "30 seconds", "dynamic truncation", "shared secret", "authenticator app"] },
+        { id: "fatigue", title: "Push fatigue and number matching", emoji: "", group: "Lesson", keywords: ["MFA fatigue", "prompt bombing", "push bombing", "number matching", "Uber 2022", "help desk impersonation"] },
+        { id: "aal", title: "Assurance levels: AAL1, AAL2 and AAL3", emoji: "", group: "Lesson", keywords: ["AAL1", "AAL2", "AAL3", "authenticator assurance level", "NIST SP 800-63B-4", "session limits", "admins first"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "MFA rollout"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-a2", title: "Phishing resistant sign in", emoji: "2", step: 2, part: "authn", level: "Authentication and passkeys", blurb: "WebAuthn and passkeys: sign in that fake sites cannot steal.", topics: [
+      { id: "zt-webauthn", title: "WebAuthn: the standard behind passkeys and security keys", emoji: "2.1", page: "content/zero-trust/zt-webauthn.html",
+        summary: "WebAuthn ceremonies, origin binding, authenticatorData and server checks.",
+        keywords: ["WebAuthn", "FIDO2", "origin binding", "authenticatorData", "challenge"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What WebAuthn is", emoji: "", group: "Lesson", keywords: ["WebAuthn", "FIDO2", "CTAP", "W3C", "Level 3", "public key credential", "authenticator", "security key"] },
+        { id: "ceremony", title: "The two ceremonies: registration and authentication", emoji: "", group: "Lesson", keywords: ["registration ceremony", "authentication ceremony", "navigator.credentials.create", "navigator.credentials.get", "challenge", "relying party ID", "rpId", "credential ID"] },
+        { id: "phish", title: "Why phishing fails against WebAuthn", emoji: "", group: "Lesson", keywords: ["phishing resistance", "origin binding", "clientDataJSON", "look alike domain", "relay attack", "adversary in the middle"] },
+        { id: "data", title: "Inside authenticatorData", emoji: "", group: "Lesson", keywords: ["authenticatorData", "rpIdHash", "flags", "user present", "user verified", "backup eligible", "backup state", "sign count", "clone detection"] },
+        { id: "build", title: "Adding WebAuthn to a website", emoji: "", group: "Lesson", keywords: ["SimpleWebAuthn", "py_webauthn", "server checks", "attestation", "user verification required", "multiple authenticators"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-passkeys", title: "Passkeys: synced and device bound keys, autofill, hybrid sign in and rollout", emoji: "2.2", page: "content/zero-trust/zt-passkeys.html",
+        summary: "Passkeys, synced and device bound kinds, autofill, hybrid sign in and rollout.",
+        keywords: ["passkey", "synced passkey", "device bound", "hybrid", "rollout"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a passkey is", emoji: "", group: "Lesson", keywords: ["passkey", "what is a passkey", "passwordless", "FIDO", "face unlock", "fingerprint", "screen lock PIN", "password manager"] },
+        { id: "kinds", title: "Synced passkeys and device bound passkeys", emoji: "", group: "Lesson", keywords: ["synced passkey", "device bound passkey", "multi device credential", "single device credential", "security key", "YubiKey", "AAL2", "AAL3", "backup eligible"] },
+        { id: "ux", title: "How people actually use passkeys", emoji: "", group: "Lesson", keywords: ["conditional mediation", "autofill", "hybrid transport", "QR code", "Bluetooth proximity", "cross device sign in", "signal API", "signalUnknownCredential"] },
+        { id: "code", title: "Checking what kind of passkey you got", emoji: "", group: "Lesson", keywords: ["BE flag", "policy", "admin", "step up", "classify passkey"] },
+        { id: "rollout", title: "Rolling out passkeys at a company or on a website", emoji: "", group: "Lesson", keywords: ["passkey rollout", "enrolment", "recovery", "Credential Exchange Protocol", "CXP", "CXF", "password manager", "help desk", "metrics"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-a3", title: "Sessions and recovery", emoji: "3", step: 3, part: "authn", level: "Authentication and passkeys", blurb: "What happens after sign in, and how to get back in safely.", topics: [
+      { id: "zt-sessions", title: "Sessions after sign in: cookies, timeouts, token theft and device binding", emoji: "3.1", page: "content/zero-trust/zt-sessions.html",
+        summary: "Session cookies, timeouts, token theft and device bound sessions.",
+        keywords: ["session", "cookie", "timeout", "token theft", "DBSC"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a session is", emoji: "", group: "Lesson", keywords: ["session", "session ID", "session cookie", "stay signed in", "session hijacking"] },
+        { id: "cookie", title: "Cookie settings that protect a session", emoji: "", group: "Lesson", keywords: ["HttpOnly", "Secure", "SameSite", "__Host- prefix", "Set-Cookie", "CSRF", "XSS", "HSTS"] },
+        { id: "time", title: "How long a session should last", emoji: "", group: "Lesson", keywords: ["session timeout", "idle timeout", "reauthentication", "AAL2 24 hours", "AAL3 12 hours", "step up authentication"] },
+        { id: "theft", title: "When session tokens are stolen", emoji: "", group: "Lesson", keywords: ["session hijacking", "token theft", "info stealer", "cookie theft", "HAR file", "Okta 2023", "pass the cookie"] },
+        { id: "bind", title: "Binding sessions to the device", emoji: "", group: "Lesson", keywords: ["DBSC", "Device Bound Session Credentials", "TPM", "Chrome 146", "session fixation", "log out everywhere", "CAEP", "DPoP"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-proofing", title: "Identity proofing and account recovery: IAL levels, deepfakes and the help desk", emoji: "3.2", page: "content/zero-trust/zt-proofing.html",
+        summary: "Identity proofing levels, remote proofing risks, recovery codes and help desk defence.",
+        keywords: ["identity proofing", "IAL", "account recovery", "help desk", "deepfake"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Proving who someone is in the first place", emoji: "", group: "Lesson", keywords: ["identity proofing", "IAL1", "IAL2", "IAL3", "NIST SP 800-63A-4", "evidence", "validation", "verification", "KYC"] },
+        { id: "remote", title: "Remote proofing and deepfakes", emoji: "", group: "Lesson", keywords: ["remote identity proofing", "deepfake", "injection attack", "liveness", "presentation attack detection", "trusted referee", "fraud management"] },
+        { id: "recovery", title: "Account recovery: the other door", emoji: "", group: "Lesson", keywords: ["account recovery", "recovery codes", "saved recovery codes", "issued recovery codes", "backup authenticator", "reproofing", "notification"] },
+        { id: "helpdesk", title: "The help desk call", emoji: "", group: "Lesson", keywords: ["help desk social engineering", "MGM Resorts 2023", "Clorox", "Cognizant", "Scattered Spider", "call back verification", "video verification"] },
+        { id: "design", title: "Designing proofing and recovery for zero trust", emoji: "", group: "Lesson", keywords: ["zero trust recovery", "onboarding", "two authenticators", "call back", "manager approval", "end sessions after recovery"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-authn-build ===== */
+
+/* ===== zt-oauth-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztOauthModules() {
+  return [
+    { id: "zt-o1", title: "OAuth basics", emoji: "1", step: 1, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "Lending an app a key without your password, and the safe way to get it.", topics: [
+      { id: "zt-oauth", title: "What OAuth is: roles, scopes, access tokens and refresh tokens", emoji: "1.1", page: "content/zero-trust/zt-oauth.html",
+        summary: "OAuth roles, scopes, access and refresh tokens, and token theft.",
+        keywords: ["OAuth", "scope", "access token", "refresh token", "delegation"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What OAuth is: lending a key without giving your password", emoji: "", group: "Lesson", keywords: ["OAuth", "OAuth 2.0", "RFC 6749", "delegated authorization", "valet key", "access token", "password sharing"] },
+        { id: "roles", title: "The four roles and the scopes", emoji: "", group: "Lesson", keywords: ["resource owner", "client", "authorization server", "resource server", "scope", "consent", "insufficient_scope"] },
+        { id: "tokens", title: "Access tokens and refresh tokens", emoji: "", group: "Lesson", keywords: ["access token", "refresh token", "bearer token", "RFC 6750", "token lifetime", "expiry", "rotation"] },
+        { id: "incident", title: "When OAuth tokens leak: Salesloft Drift, 2025", emoji: "", group: "Lesson", keywords: ["Salesloft Drift", "UNC6395", "token theft", "connected apps", "third party risk", "OAuth 2.1", "RFC 9700"] },
+        { id: "zt", title: "OAuth in a zero trust plan", emoji: "", group: "Lesson", keywords: ["zero trust", "token validation", "audience", "least privilege", "connected app review"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-authcode", title: "The authorization code flow and PKCE: the safe way to get tokens", emoji: "1.2", page: "content/zero-trust/zt-authcode.html",
+        summary: "Authorization code flow, PKCE, RFC 9700 rules and BFF.",
+        keywords: ["authorization code", "PKCE", "redirect URI", "RFC 9700", "BFF"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "flow", title: "The authorization code flow, step by step", emoji: "", group: "Lesson", keywords: ["authorization code flow", "authorization endpoint", "token endpoint", "redirect_uri", "state", "front channel", "back channel"] },
+        { id: "pkce", title: "PKCE: proof that the code is yours", emoji: "", group: "Lesson", keywords: ["PKCE", "RFC 7636", "code_verifier", "code_challenge", "S256", "authorization code interception", "public client"] },
+        { id: "rules", title: "The rules that keep the flow safe", emoji: "", group: "Lesson", keywords: ["RFC 9700", "implicit grant", "password grant", "ROPC", "exact redirect matching", "state", "CSRF", "mix up attack", "RFC 9207", "PAR", "RFC 9126"] },
+        { id: "apps", title: "Browser apps, mobile apps and the BFF pattern", emoji: "", group: "Lesson", keywords: ["backend for frontend", "BFF", "RFC 10017", "single page app", "RFC 8252", "native apps", "system browser", "embedded web view"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-o2", title: "Tokens", emoji: "2", step: 2, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "What is inside a token, how APIs check it, and how to stop stolen tokens working.", topics: [
+      { id: "zt-tokens", title: "Tokens in depth: audience, introspection, DPoP, rotation and exchange", emoji: "2.1", page: "content/zero-trust/zt-tokens.html",
+        summary: "Token types, audience, binding, rotation and exchange.",
+        keywords: ["access token", "audience", "DPoP", "rotation", "token exchange"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "kinds", title: "Two kinds of access token: opaque and JWT", emoji: "", group: "Lesson", keywords: ["opaque token", "JWT access token", "RFC 9068", "token introspection", "RFC 7662", "self contained token"] },
+        { id: "aud", title: "Audience and resource indicators", emoji: "", group: "Lesson", keywords: ["audience", "aud claim", "resource indicators", "RFC 8707", "token replay", "confused deputy"] },
+        { id: "bind", title: "Sender constrained tokens: DPoP and mutual TLS", emoji: "", group: "Lesson", keywords: ["sender constrained token", "proof of possession", "DPoP", "RFC 9449", "mutual TLS", "RFC 8705", "cnf claim", "jkt"] },
+        { id: "refresh", title: "Refresh token rotation and revocation", emoji: "", group: "Lesson", keywords: ["refresh token rotation", "reuse detection", "token family", "revocation", "RFC 7009", "Heroku", "Travis CI", "GitHub 2022"] },
+        { id: "exchange", title: "Token exchange between services", emoji: "", group: "Lesson", keywords: ["token exchange", "RFC 8693", "on behalf of", "downscoping", "microservices", "transaction tokens"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-jwt", title: "JSON Web Tokens: claims, signatures, classic mistakes and signing keys", emoji: "2.2", page: "content/zero-trust/zt-jwt.html",
+        summary: "JWT structure, signatures, pitfalls and key safety.",
+        keywords: ["JWT", "signature", "alg none", "JWKS", "Storm-0558"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a JWT is", emoji: "", group: "Lesson", keywords: ["JWT", "JSON Web Token", "RFC 7519", "JWS", "JWE", "header", "payload", "signature", "claims", "iss", "sub", "aud", "exp"] },
+        { id: "sign", title: "Signing and checking a JWT", emoji: "", group: "Lesson", keywords: ["HS256", "RS256", "ES256", "EdDSA", "JWKS", "kid", "public key", "HMAC", "verify signature"] },
+        { id: "pitfalls", title: "The classic JWT mistakes", emoji: "", group: "Lesson", keywords: ["alg none", "algorithm confusion", "RFC 8725", "JWT best practice", "kid injection", "jku", "typ", "at+jwt"] },
+        { id: "keys", title: "Signing keys: rotation and the Storm-0558 lesson", emoji: "", group: "Lesson", keywords: ["signing key", "key rotation", "HSM", "Storm-0558", "CSRB", "forged tokens", "SD-JWT", "RFC 9901"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-o3", title: "Sign in and other grants", emoji: "3", step: 3, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "OpenID Connect for sign in, and the right grant for every kind of client.", topics: [
+      { id: "zt-oidc", title: "OpenID Connect: ID tokens, the checks and safe user keys", emoji: "3.1", page: "content/zero-trust/zt-oidc.html",
+        summary: "OIDC ID tokens, validation, stable user keys and the OIDC family.",
+        keywords: ["OpenID Connect", "ID token", "nonce", "sub", "SSO"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What OpenID Connect adds to OAuth", emoji: "", group: "Lesson", keywords: ["OpenID Connect", "OIDC", "ID token", "single sign on", "SSO", "scope openid", "ISO/IEC 26131", "identity layer"] },
+        { id: "flow", title: "An OIDC sign in, step by step", emoji: "", group: "Lesson", keywords: ["nonce", "auth_time", "acr", "amr", "ID token validation", "openid-configuration", "discovery", "JWKS", "UserInfo"] },
+        { id: "key", title: "Use iss plus sub, never email, as the user key", emoji: "", group: "Lesson", keywords: ["sub claim", "iss", "stable identifier", "email claim", "email_verified", "nOAuth", "account linking", "oid", "tid"] },
+        { id: "more", title: "Discovery, logout and the wider OIDC family", emoji: "", group: "Lesson", keywords: ["discovery", "openid-configuration", "RP initiated logout", "back channel logout", "FAPI 2.0", "Shared Signals", "CAEP", "RISC"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-grants", title: "Choosing a grant: machines, TVs, phone approvals and service chains", emoji: "3.2", page: "content/zero-trust/zt-grants.html",
+        summary: "Grant choice, machine credentials, device grant risks, CIBA and token exchange.",
+        keywords: ["client credentials", "device grant", "CIBA", "token exchange", "private_key_jwt"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "pick", title: "One flow does not fit every client", emoji: "", group: "Lesson", keywords: ["grant types", "choose a grant", "authorization code", "client credentials", "device grant", "CIBA", "token exchange", "implicit removed"] },
+        { id: "machine", title: "Client credentials for machines", emoji: "", group: "Lesson", keywords: ["client credentials", "machine to machine", "client secret", "private_key_jwt", "RFC 7523", "RFC 10070", "mutual TLS", "client authentication"] },
+        { id: "device", title: "The device grant and device code phishing", emoji: "", group: "Lesson", keywords: ["device authorization grant", "RFC 8628", "user code", "device code phishing", "Storm-2372", "polling", "conditional access"] },
+        { id: "ciba", title: "CIBA and token exchange", emoji: "", group: "Lesson", keywords: ["CIBA", "backchannel authentication", "binding message", "token exchange", "RFC 8693", "delegation chain"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-o4", title: "Securing federation", emoji: "4", step: 4, part: "oauth", level: "OAuth 2.0 and OpenID Connect", blurb: "Keeping OAuth deployments safe, and the older SAML standard.", topics: [
+      { id: "zt-oauthsec", title: "Securing OAuth: consent phishing, app governance and server hardening", emoji: "4.1", page: "content/zero-trust/zt-oauthsec.html",
+        summary: "Consent phishing, app governance, OAuth hardening and agents.",
+        keywords: ["consent phishing", "app governance", "Midnight Blizzard", "hardening", "MCP"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "consent", title: "Consent phishing: the app that asks politely", emoji: "", group: "Lesson", keywords: ["consent phishing", "illicit consent grant", "OAuth app", "admin consent workflow", "publisher verification", "app governance"] },
+        { id: "midnight", title: "Midnight Blizzard and the forgotten test app", emoji: "", group: "Lesson", keywords: ["Midnight Blizzard", "APT29", "full_access_as_app", "test tenant", "service principal", "application permissions", "password spray"] },
+        { id: "server", title: "Hardening the authorization server and APIs", emoji: "", group: "Lesson", keywords: ["authorization server hardening", "RFC 8414", "RFC 9728", "metadata", "configuration audit", "PKCE required", "disable implicit"] },
+        { id: "agents", title: "OAuth for AI tools and agents", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "AI agents", "OAuth 2.1", "RFC 9728", "RFC 8707", "token passthrough", "Client ID Metadata Documents"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-saml", title: "SAML 2.0: assertions, the checks, XML pitfalls and Golden SAML", emoji: "4.2", page: "content/zero-trust/zt-saml.html",
+        summary: "SAML flow, SP checks, XML signature bugs and Golden SAML.",
+        keywords: ["SAML", "assertion", "XML signature", "Golden SAML", "SSO"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What SAML is and why it is still everywhere", emoji: "", group: "Lesson", keywords: ["SAML", "SAML 2.0", "OASIS", "identity provider", "IdP", "service provider", "SP", "assertion", "enterprise SSO"] },
+        { id: "flow", title: "An SP initiated SAML sign in", emoji: "", group: "Lesson", keywords: ["AuthnRequest", "SP initiated", "IdP initiated", "Assertion Consumer Service", "ACS", "Audience", "NotOnOrAfter", "InResponseTo", "Recipient"] },
+        { id: "xml", title: "Why SAML bugs keep happening: XML signatures", emoji: "", group: "Lesson", keywords: ["XML signature", "signature wrapping", "XSW", "ruby-saml", "CVE-2025-25291", "CVE-2025-25292", "parser differential", "canonicalization"] },
+        { id: "golden", title: "Golden SAML: when the signing key is stolen", emoji: "", group: "Lesson", keywords: ["Golden SAML", "token signing certificate", "AD FS", "SolarWinds", "tier zero", "forged assertion", "federation", "SCIM"] },
+        { id: "plan", title: "Living with SAML in a zero trust plan", emoji: "", group: "Lesson", keywords: ["SAML hardening", "conditional access", "assertion lifetime", "encrypted assertions", "migration to OIDC", "SCIM deprovisioning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-oauth-build ===== */
+
+/* ===== zt-iam-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztIamModules() {
+  return [
+    { id: "zt-i1", title: "Who may do what", emoji: "1", step: 1, part: "iam", level: "Cloud IAM", blurb: "Access models, then how AWS decides every request.", topics: [
+      { id: "zt-access", title: "Access control models: RBAC, ABAC, ReBAC, policies as code and just in time access", emoji: "1.1", page: "content/zero-trust/zt-access.html",
+        summary: "RBAC, ABAC, ReBAC, policy as code and JIT access.",
+        keywords: ["RBAC", "ABAC", "ReBAC", "policy as code", "least privilege"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Authorisation: deciding who may do what", emoji: "", group: "Lesson", keywords: ["authorization", "authorisation", "access control", "least privilege", "need to know", "per request decision"] },
+        { id: "models", title: "RBAC, ABAC and ReBAC", emoji: "", group: "Lesson", keywords: ["RBAC", "ABAC", "ReBAC", "NIST SP 800-162", "Zanzibar", "OpenFGA", "roles", "attributes", "relationships", "role explosion"] },
+        { id: "policy", title: "Policies as code", emoji: "", group: "Lesson", keywords: ["policy as code", "Open Policy Agent", "OPA", "Rego", "Cedar", "Amazon Verified Permissions", "PDP", "PEP", "default deny"] },
+        { id: "jit", title: "Least privilege in time: just in time access", emoji: "", group: "Lesson", keywords: ["just in time access", "JIT", "PIM", "standing privileges", "break glass", "access review", "separation of duties"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-aws", title: "AWS IAM: principals, policies, evaluation logic and guard rails", emoji: "1.2", page: "content/zero-trust/zt-aws.html",
+        summary: "AWS principals, policies, evaluation and hardening.",
+        keywords: ["AWS IAM", "SCP", "RCP", "IMDSv2", "roles"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "basics", title: "The pieces of AWS IAM", emoji: "", group: "Lesson", keywords: ["AWS IAM", "principal", "root user", "IAM user", "IAM role", "IAM Identity Center", "policy", "ARN", "Effect", "Action", "Resource", "Condition"] },
+        { id: "eval", title: "How AWS decides: the evaluation logic", emoji: "", group: "Lesson", keywords: ["policy evaluation logic", "explicit deny", "implicit deny", "SCP", "service control policy", "RCP", "resource control policy", "permissions boundary", "session policy", "resource based policy"] },
+        { id: "capone", title: "Capital One and the instance metadata lesson", emoji: "", group: "Lesson", keywords: ["Capital One", "SSRF", "instance metadata service", "IMDSv1", "IMDSv2", "EC2 role", "S3 bucket"] },
+        { id: "harden", title: "Hardening an AWS organisation", emoji: "", group: "Lesson", keywords: ["root MFA", "centralized root access", "IAM Access Analyzer", "unused access", "credential report", "AWS CLI", "aws configure sso", "guard rails", "data perimeter"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-i2", title: "Azure and Google Cloud", emoji: "2", step: 2, part: "iam", level: "Cloud IAM", blurb: "How Microsoft Entra ID and Google Cloud decide who may do what.", topics: [
+      { id: "zt-azure", title: "Microsoft Entra ID and Azure RBAC: roles, scopes, Conditional Access and PIM", emoji: "2.1", page: "content/zero-trust/zt-azure.html",
+        summary: "Entra roles, Azure RBAC scopes, Conditional Access, PIM and managed identities.",
+        keywords: ["Entra ID", "Azure RBAC", "Conditional Access", "PIM", "managed identity"],
+        minutes: 50, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "entra", title: "Microsoft Entra ID: the identity behind Azure and Microsoft 365", emoji: "", group: "Lesson", keywords: ["Microsoft Entra ID", "Azure AD", "tenant", "Entra roles", "Global Administrator", "Azure RBAC", "app registration", "service principal"] },
+        { id: "scope", title: "Azure RBAC scopes and inheritance", emoji: "", group: "Lesson", keywords: ["Azure RBAC", "scope", "management group", "subscription", "resource group", "inheritance", "Owner", "Contributor", "Reader", "deny assignment"] },
+        { id: "ca", title: "Conditional Access and PIM", emoji: "", group: "Lesson", keywords: ["Conditional Access", "signals", "grant controls", "authentication strength", "PIM", "Privileged Identity Management", "eligible assignment", "mandatory MFA Azure"] },
+        { id: "mi", title: "Managed identities and a cross tenant lesson", emoji: "", group: "Lesson", keywords: ["managed identity", "system assigned", "user assigned", "CVE-2025-55241", "Actor tokens", "Azure AD Graph", "az role assignment list", "Azure CLI"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-gcp", title: "Google Cloud IAM: hierarchy, roles, deny policies and service accounts", emoji: "2.2", page: "content/zero-trust/zt-gcp.html",
+        summary: "GCP hierarchy, roles, deny policies and service accounts.",
+        keywords: ["Google Cloud IAM", "deny policy", "service account", "basic roles", "hierarchy"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "tree", title: "The resource hierarchy and inherited policies", emoji: "", group: "Lesson", keywords: ["Google Cloud IAM", "resource hierarchy", "organization", "folder", "project", "allow policy", "binding", "inheritance"] },
+        { id: "roles", title: "Roles, conditions and deny policies", emoji: "", group: "Lesson", keywords: ["basic roles", "Editor role", "predefined roles", "custom roles", "IAM Conditions", "deny policy", "principal access boundary", "role recommendations", "Policy Intelligence"] },
+        { id: "sa", title: "Service accounts: identities for workloads", emoji: "", group: "Lesson", keywords: ["service account", "service account key", "user managed keys", "impersonation", "Service Account Token Creator", "default compute service account", "secure by default organization", "iam.managed.disableServiceAccountKeyCreation"] },
+        { id: "practice", title: "Putting Google Cloud IAM into practice", emoji: "", group: "Lesson", keywords: ["groups", "least privilege", "gcloud projects get-iam-policy", "admin activity audit logs", "recommender", "organization policy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-i3", title: "Machines and lifecycle", emoji: "3", step: 3, part: "iam", level: "Cloud IAM", blurb: "Identities for code, and keeping access right as people join, move and leave.", topics: [
+      { id: "zt-workload", title: "Workload identity: federation, SPIFFE and life without stored secrets", emoji: "3.1", page: "content/zero-trust/zt-workload.html",
+        summary: "Workload federation, SPIFFE and removing stored secrets.",
+        keywords: ["workload identity", "federation", "SPIFFE", "OIDC", "secrets"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Machines need identities too", emoji: "", group: "Lesson", keywords: ["workload identity", "non human identity", "machine identity", "secrets sprawl", "API key", "tj-actions", "CVE-2025-30066", "CI secrets"] },
+        { id: "fed", title: "Federation: trading a platform token for cloud credentials", emoji: "", group: "Lesson", keywords: ["workload identity federation", "GitHub Actions OIDC", "token.actions.githubusercontent.com", "sub claim", "AssumeRoleWithWebIdentity", "federated identity credential", "trust policy", "STS"] },
+        { id: "spiffe", title: "SPIFFE and SPIRE: identity for services everywhere", emoji: "", group: "Lesson", keywords: ["SPIFFE", "SPIRE", "SVID", "X.509 SVID", "JWT SVID", "trust domain", "node attestation", "workload attestation", "mutual TLS", "service mesh"] },
+        { id: "practice", title: "Making secrets the exception", emoji: "", group: "Lesson", keywords: ["non human identity inventory", "secret rotation", "vault", "id-token: write", "pin actions to SHA", "transaction tokens", "AI agent identity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-iga", title: "Identity governance: joiners, movers, leavers, SCIM and access reviews", emoji: "3.2", page: "content/zero-trust/zt-iga.html",
+        summary: "JML lifecycle, SCIM automation, reviews and separation of duties.",
+        keywords: ["identity governance", "JML", "SCIM", "access review", "offboarding"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "jml", title: "Joiners, movers and leavers", emoji: "", group: "Lesson", keywords: ["identity governance", "IGA", "joiner mover leaver", "JML", "onboarding", "offboarding", "privilege creep", "birthright access"] },
+        { id: "leavers", title: "When leavers keep access", emoji: "", group: "Lesson", keywords: ["leaver", "offboarding", "orphaned accounts", "insider risk", "Cisco WebEx", "Cash App", "Block 2022"] },
+        { id: "scim", title: "Automating it: HR as the source and SCIM", emoji: "", group: "Lesson", keywords: ["SCIM", "RFC 7643", "RFC 7644", "HR source of truth", "provisioning", "deprovisioning", "reconciliation", "orphaned accounts"] },
+        { id: "reviews", title: "Access reviews and separation of duties", emoji: "", group: "Lesson", keywords: ["access review", "certification", "separation of duties", "toxic combination", "NIST SP 800-53", "AC-2", "AC-5", "AC-6"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-iam-build ===== */
+
+/* ===== zt-arch-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztArchModules() {
+  return [
+    { id: "zt-z1", title: "Devices and access", emoji: "1", step: 1, part: "arch", level: "Zero trust in practice", blurb: "Healthy devices, and reaching apps without a VPN.", topics: [
+      { id: "zt-device", title: "Device trust: posture signals, compliance, personal devices and admin workstations", emoji: "1.1", page: "content/zero-trust/zt-device.html",
+        summary: "Device posture, compliance, BYOD and admin workstations.",
+        keywords: ["device trust", "posture", "compliance", "BYOD", "PAW"],
+        minutes: 40, counts: {"lessons": 4, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why the device matters as much as the person", emoji: "", group: "Lesson", keywords: ["device trust", "device posture", "LastPass 2022", "keylogger", "home computer", "managed device", "NIST SP 800-207 device"] },
+        { id: "signals", title: "Device signals and compliance", emoji: "", group: "Lesson", keywords: ["device compliance", "Intune", "Jamf", "MDM", "UEM", "EDR", "disk encryption", "TPM", "device health attestation", "jailbreak"] },
+        { id: "byod", title: "Personal devices and privileged access workstations", emoji: "", group: "Lesson", keywords: ["BYOD", "app protection policy", "privileged access workstation", "PAW", "virtual desktop", "browser only access"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-ztna", title: "Zero trust network access: from VPNs to per app access, SASE and microsegmentation", emoji: "1.2", page: "content/zero-trust/zt-ztna.html",
+        summary: "VPN risks, ZTNA, SASE and microsegmentation.",
+        keywords: ["ZTNA", "VPN", "BeyondCorp", "SASE", "microsegmentation"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "vpn", title: "What is wrong with the old VPN", emoji: "", group: "Lesson", keywords: ["VPN", "castle and moat", "flat network", "Colonial Pipeline", "Ivanti Connect Secure", "CVE-2023-46805", "CVE-2024-21887", "CISA ED 24-01"] },
+        { id: "ztna", title: "Zero trust network access: one app at a time", emoji: "", group: "Lesson", keywords: ["ZTNA", "zero trust network access", "identity aware proxy", "BeyondCorp", "Operation Aurora", "Google IAP", "Entra Private Access", "Cloudflare Access", "Zscaler Private Access", "connector"] },
+        { id: "sase", title: "SASE, SSE and microsegmentation", emoji: "", group: "Lesson", keywords: ["SASE", "SSE", "SWG", "CASB", "SD-WAN", "microsegmentation", "east west traffic", "lateral movement"] },
+        { id: "move", title: "Moving off the VPN", emoji: "", group: "Lesson", keywords: ["VPN migration", "identity aware proxy setup", "connector", "SSH", "RDP", "remote access"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-z2", title: "Policy and data", emoji: "2", step: 2, part: "arch", level: "Zero trust in practice", blurb: "The engine that decides, and protecting the data itself.", topics: [
+      { id: "zt-policy", title: "The policy engine: PEP, PE, PA, trust algorithms and continuous evaluation", emoji: "2.1", page: "content/zero-trust/zt-policy.html",
+        summary: "PEP, PE, PA, trust algorithms and continuous evaluation.",
+        keywords: ["policy engine", "PEP", "trust algorithm", "CAEP", "continuous evaluation"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "parts", title: "The parts of a zero trust decision", emoji: "", group: "Lesson", keywords: ["policy engine", "policy administrator", "policy enforcement point", "PE", "PA", "PEP", "NIST SP 800-207", "data sources", "signals"] },
+        { id: "algo", title: "Trust algorithms: rules or scores", emoji: "", group: "Lesson", keywords: ["trust algorithm", "criteria based", "score based", "singular", "contextual", "risk score", "Uber 2022", "MFA fatigue", "step up"] },
+        { id: "continuous", title: "Continuous evaluation", emoji: "", group: "Lesson", keywords: ["continuous evaluation", "Shared Signals Framework", "CAEP", "RISC", "Continuous Access Evaluation", "session revoked", "credential change", "real time"] },
+        { id: "build", title: "Building a policy layer that lasts", emoji: "", group: "Lesson", keywords: ["report only mode", "decision logs", "fail open", "fail closed", "policy owner", "policy testing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-data", title: "Protecting data: discovery, labels, encryption keys and watching use", emoji: "2.2", page: "content/zero-trust/zt-data.html",
+        summary: "Data discovery, labels, encryption keys, DLP and monitoring.",
+        keywords: ["data protection", "labels", "DLP", "KMS", "Snowflake"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why zero trust ends at the data", emoji: "", group: "Lesson", keywords: ["data security", "data pillar", "CISA ZTMM data", "Snowflake 2024", "UNC5537", "bulk export", "data exfiltration"] },
+        { id: "label", title: "Find, classify and label", emoji: "", group: "Lesson", keywords: ["data discovery", "classification", "sensitivity labels", "Microsoft Purview", "Sensitive Data Protection", "DLP", "watermark"] },
+        { id: "keys", title: "Encryption and keys", emoji: "", group: "Lesson", keywords: ["envelope encryption", "data encryption key", "key encryption key", "KMS", "HSM", "customer managed keys", "BYOK", "AES-GCM"] },
+        { id: "watch", title: "Watching how data is used", emoji: "", group: "Lesson", keywords: ["data loss prevention", "DLP", "exfiltration detection", "query logs", "data owner", "data access governance"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-z3", title: "Agents and the roadmap", emoji: "3", step: 3, part: "arch", level: "Zero trust in practice", blurb: "Identity for AI agents and a plan to reach zero trust.", topics: [
+      { id: "zt-agents", title: "Identity for AI agents: delegation, MCP authorization and guardrails", emoji: "3.1", page: "content/zero-trust/zt-agents.html",
+        summary: "Agent identities, token exchange, MCP authorization and guardrails.",
+        keywords: ["AI agents", "MCP", "token exchange", "delegation", "guardrails"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why agents need their own identity", emoji: "", group: "Lesson", keywords: ["AI agent identity", "agentic AI", "non-human identity", "Replit 2025", "Salesloft Drift", "UNC6395", "OAuth token theft", "instructions are not permissions"] },
+        { id: "delegate", title: "On whose behalf: delegation and token exchange", emoji: "", group: "Lesson", keywords: ["delegation", "on behalf of", "token exchange", "RFC 8693", "act claim", "actor claim", "scope intersection", "CIBA"] },
+        { id: "mcp", title: "How MCP handles sign in", emoji: "", group: "Lesson", keywords: ["MCP", "Model Context Protocol", "MCP authorization", "OAuth 2.1", "RFC 9728", "protected resource metadata", "RFC 8707", "resource indicator", "audience", "token passthrough", "Client ID Metadata Document", "insufficient_scope"] },
+        { id: "guard", title: "Guardrails: narrow tokens and a person in the loop", emoji: "", group: "Lesson", keywords: ["prompt injection", "OWASP agentic top 10", "agent goal hijack", "tool misuse", "privilege abuse", "human in the loop", "approval", "kill switch", "least privilege for agents"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-roadmap", title: "The zero trust roadmap: protect surfaces, waves, metrics and people", emoji: "3.2", page: "content/zero-trust/zt-roadmap.html",
+        summary: "Five steps, three waves, metrics and people.",
+        keywords: ["roadmap", "protect surface", "quick wins", "metrics", "maturity"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why a roadmap and not a product", emoji: "", group: "Lesson", keywords: ["zero trust roadmap", "journey", "Change Healthcare", "Citrix", "no MFA", "entry points", "prioritise"] },
+        { id: "steps", title: "The five step method", emoji: "", group: "Lesson", keywords: ["NSTAC", "five step", "protect surface", "transaction flows", "Kipling method", "Kindervag", "backlog ranking"] },
+        { id: "phases", title: "A phased plan with quick wins", emoji: "", group: "Lesson", keywords: ["phased plan", "quick wins", "90 days", "legacy authentication", "SSO coverage", "metrics", "board reporting"] },
+        { id: "people", title: "People, budgets and the usual traps", emoji: "", group: "Lesson", keywords: ["executive sponsor", "pilot", "change management", "exceptions", "scorecard", "NIST SP 1800-35", "DoD zero trust strategy", "FY2027"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-arch-build ===== */
+
+/* ===== zt-ops-build: Zero Trust and Cloud Identity chapters. Generated by tools/zt-build/build.py, edit the topic files instead. ===== */
+function ztOpsModules() {
+  return [
+    { id: "zt-d1", title: "Detect and learn", emoji: "1", step: 1, part: "ops", level: "Detection and careers", blurb: "Catching identity attacks and learning from real breaches.", topics: [
+      { id: "zt-itdr", title: "Identity threat detection and response: signals, sessions and shared signals", emoji: "1.1", page: "content/zero-trust/zt-itdr.html",
+        summary: "Identity signals, session revocation and shared signals.",
+        keywords: ["ITDR", "detection", "sessions", "CAEP", "SIEM"],
+        minutes: 45, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why identity needs its own detection", emoji: "", group: "Lesson", keywords: ["ITDR", "identity threat detection and response", "session hijack", "cookie replay", "HAR file", "Okta support breach 2023", "BeyondTrust", "svc_network_backup"] },
+        { id: "signals", title: "The signals worth watching", emoji: "", group: "Lesson", keywords: ["impossible travel", "MFA fatigue", "session replay", "token replay", "new admin", "federation trust", "service principal credentials", "consent grant", "sign in logs"] },
+        { id: "respond", title: "Responding fast with shared signals", emoji: "", group: "Lesson", keywords: ["identity incident response", "revoke sessions", "refresh token revocation", "Shared Signals Framework", "CAEP", "RISC", "playbook"] },
+        { id: "tools", title: "Where ITDR lives", emoji: "", group: "Lesson", keywords: ["Entra ID Protection", "Okta ThreatInsight", "SIEM", "SOAR", "log retention", "detection testing"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-breaches", title: "Lessons from real identity breaches: six cases and the fixes that repeat", emoji: "1.2", page: "content/zero-trust/zt-breaches.html",
+        summary: "Six identity breaches and the fixes that repeat.",
+        keywords: ["breaches", "case studies", "MFA", "help desk", "lessons"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why study other people’s breaches", emoji: "", group: "Lesson", keywords: ["breach lessons", "post incident review", "identity breaches", "pattern", "lessons learned"] },
+        { id: "cases", title: "Six cases, step by step", emoji: "", group: "Lesson", keywords: ["Colonial Pipeline", "Uber 2022", "MGM Resorts", "Scattered Spider", "Storm-0558", "CSRB", "Change Healthcare", "Snowflake", "UNC5537", "MFA fatigue", "help desk social engineering"] },
+        { id: "dwell", title: "Time inside: why detection speed matters", emoji: "", group: "Lesson", keywords: ["dwell time", "time to detect", "days inside", "Change Healthcare timeline"] },
+        { id: "fixes", title: "The fixes, ranked", emoji: "", group: "Lesson", keywords: ["phishing resistant MFA", "help desk verification", "account hygiene", "secrets vault", "key protection", "token validation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "zt-d2", title: "What comes next", emoji: "2", step: 2, part: "ops", level: "Detection and careers", blurb: "Digital wallets and careers in identity.", topics: [
+      { id: "zt-wallets", title: "Digital identity wallets: verifiable credentials, SD-JWT and the EU wallet", emoji: "2.1", page: "content/zero-trust/zt-wallets.html",
+        summary: "Wallets, verifiable credentials and selective disclosure.",
+        keywords: ["wallets", "verifiable credentials", "SD-JWT", "eIDAS", "privacy"],
+        minutes: 40, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "why", title: "Why carry your ID in a wallet app", emoji: "", group: "Lesson", keywords: ["digital identity wallet", "EUDI wallet", "eIDAS 2", "Regulation 2024/1183", "December 2026 deadline", "verifiable credentials", "data minimisation"] },
+        { id: "roles", title: "Issuer, holder, verifier", emoji: "", group: "Lesson", keywords: ["issuer", "holder", "verifier", "OpenID4VCI", "OpenID4VP", "ISO 18013-5", "mDL", "trust list", "key binding"] },
+        { id: "sdjwt", title: "Selective disclosure with SD-JWT", emoji: "", group: "Lesson", keywords: ["SD-JWT", "RFC 9901", "selective disclosure", "disclosure", "salt", "digest", "unlinkability", "key binding JWT"] },
+        { id: "defend", title: "Keeping wallets and verifiers honest", emoji: "", group: "Lesson", keywords: ["wallet security", "device binding", "verifier registration", "status list", "revocation", "EDRi", "privacy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "zt-careers", title: "Careers in identity and zero trust: roles, certificates and proof", emoji: "2.2", page: "content/zero-trust/zt-careers.html",
+        summary: "Roles, certificates and a lab portfolio.",
+        keywords: ["careers", "certifications", "roles", "portfolio", "IAM"],
+        minutes: 30, counts: {"lessons": 5, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-12",
+        sections: [
+        { id: "why", title: "Why identity is a good career", emoji: "", group: "Lesson", keywords: ["identity careers", "IAM jobs", "zero trust jobs", "workforce gap", "ISC2 2024"] },
+        { id: "roles", title: "The main roles", emoji: "", group: "Lesson", keywords: ["IAM engineer", "PAM engineer", "zero trust architect", "identity threat analyst", "CIAM developer", "workload identity engineer"] },
+        { id: "certs", title: "Certifications worth knowing", emoji: "", group: "Lesson", keywords: ["certifications", "CIDPRO", "IDPro", "SC-300", "Okta certification", "CCZT", "CyberArk", "SailPoint", "CISSP", "CCSP"] },
+        { id: "portfolio", title: "Building proof: labs and a portfolio", emoji: "", group: "Lesson", keywords: ["portfolio", "home lab", "developer tenant", "write ups", "interview preparation", "community"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of zt-ops-build ===== */
 
 /* ===== rg-found-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
 function rgFoundModules() {

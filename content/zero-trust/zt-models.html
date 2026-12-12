@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero trust models: the CISA maturity model, NIST builds and the DoD strategy · Zero Trust and Cloud Identity</title>
+<meta name="description" content="CISA Zero Trust Maturity Model, ZTMM 2.0, five pillars, Traditional Initial Advanced Optimal, NIST SP 1800-35, SP 800-207A, enhanced identity governance, micro segmentation, software defined perimeter, DoD Zero Trust Strategy">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=found">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=found" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Foundations</span><span>›</span><span>Step 2: Maps and building blocks</span><span>›</span><span>Zero trust models</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Foundations</div>
+    <h1>Zero trust models: the CISA maturity model, NIST builds and the DoD strategy</h1>
+    <p class="lead">The five pillars and four stages of the CISA Zero Trust Maturity Model 2.0, the NIST approaches and the 19 builds of SP 1800-35, the DoD strategy, and how to score a real company.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-models" data-topic="cheatsheet" data-h="zt-models">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why we need a map</span></a></li><li><a href="#cisa" data-l="cisa"><span class="n">2</span><span class="t">The CISA Zero Trust Maturity Model 2.0</span></a></li><li><a href="#nist" data-l="nist"><span class="n">3</span><span class="t">NIST: approaches and real builds</span></a></li><li><a href="#dod" data-l="dod"><span class="n">4</span><span class="t">The Department of Defense strategy and others</span></a></li><li><a href="#use" data-l="use"><span class="n">5</span><span class="t">Using a model without getting lost</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why we need a map</h2>
+<div class="vt-talk" hidden>Zero trust is a big idea, and big ideas are hard to start. So governments and standards groups made maps. A map splits the work into areas, called pillars, and describes what good looks like at each stage. Then a team can say where it is today, pick the next step, and show progress to its managers. The three maps you will meet most are the CISA Zero Trust Maturity Model, the NIST zero trust documents, and the US Department of Defense strategy. Many private companies use the CISA model because it is free, short and clear.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A zero trust model splits the work into pillars and stages, so a team can measure where it is and what comes next.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without a map, teams buy tools at random and cannot show progress.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Score each pillar, pick the weakest or riskiest one, plan the next stage, repeat every few months.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: learning to swim</div><p>A swimming school has levels: first you float, then you kick, then you swim one length, then you dive. Each skill has its own level. You might be great at kicking but still scared of diving. A maturity model is the same: you may be advanced at identity but still traditional at data.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cisa" data-l="cisa" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The CISA Zero Trust Maturity Model 2.0</h2>
+<div class="vt-talk" hidden>CISA, the US Cybersecurity and Infrastructure Security Agency, published version 2.0 of its maturity model in April 2023. It has five pillars: Identity, Devices, Networks, Applications and Workloads, and Data. Three abilities run across all pillars: Visibility and Analytics, Automation and Orchestration, and Governance. Each pillar moves through four stages. Traditional means manual and static, with trust based on the network. Initial means the first automation and some checks. Advanced means central controls and checks shared across pillars. Optimal means fully automated, just in time access with continuous checks.</div>
+<div class="cvz" data-viz="ztmm"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Pillar</th><th>Traditional looks like</th><th>Optimal looks like</th></tr></thead><tbody><tr><td>Identity</td><td>Passwords, some MFA, manual accounts</td><td>Phishing resistant MFA everywhere, continuous risk checks, automated lifecycle</td></tr><tr><td>Devices</td><td>Little knowledge of what devices exist</td><td>Every device known, checked for health before and during access</td></tr><tr><td>Networks</td><td>Large flat networks, trust by IP address</td><td>Micro perimeters around apps, all traffic encrypted</td></tr><tr><td>Applications and Workloads</td><td>Apps reached over VPN, checked once</td><td>Every app behind continuous authorisation, secure software practices</td></tr><tr><td>Data</td><td>Data not labelled or inventoried</td><td>Data labelled, encrypted and access decided per request</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>The four stages in order: Traditional, Initial, Advanced, Optimal. Initial was added in version 2.0 so teams could see a first small win.</div></div>
+<div class="cv-code" data-k="weakest"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-models/weakest.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 weakest.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="nist" data-l="nist" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>NIST: approaches and real builds</h2>
+<div class="vt-talk" hidden>NIST SP 800-207 describes three ways to build zero trust. Enhanced identity governance puts identity and its policies at the centre, so access depends mostly on who you are and what you are allowed. Micro segmentation splits the network into tiny zones with a gateway in front of each app or group of apps. A software defined perimeter hides apps completely until the user and device are checked, then builds a private path to the one app. Most companies mix all three. In June 2025 NIST finished SP 1800-35, a practice guide where its National Cybersecurity Center of Excellence built 19 example zero trust setups with 24 vendors, and it maps the results to the NIST Cybersecurity Framework and SP 800-53 controls.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Approach</th><th>Main idea</th><th>Typical tools</th></tr></thead><tbody><tr><td>Enhanced identity governance</td><td>Decide access mainly from identity, roles and policy</td><td>IdP, conditional access, governance tools</td></tr><tr><td>Micro segmentation</td><td>Small zones with a gate in front of each</td><td>Host firewalls, service mesh, cloud security groups</td></tr><tr><td>Software defined perimeter</td><td>Apps stay hidden until user and device are verified</td><td>ZTNA brokers and connectors</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt zt-std"><thead><tr><th>Standard</th><th>Number or date</th><th>What it covers</th></tr></thead><tbody><tr><td>NIST SP 800-207</td><td>Aug 2020</td><td>Definitions, tenets, logical parts, three approaches</td></tr><tr><td>NIST SP 800-207A</td><td>Sep 2023</td><td>Zero trust for cloud native apps across many locations</td></tr><tr><td>NIST SP 1800-35</td><td>Jun 2025</td><td>19 example builds with 24 vendors, mapped to CSF and SP 800-53</td></tr><tr><td>CISA ZTMM 2.0</td><td>Apr 2023</td><td>Five pillars, three cross-cutting abilities, four stages</td></tr><tr><td>DoD Zero Trust Strategy</td><td>Nov 2022</td><td>Seven pillars, 45 capabilities, 152 activities, target level by fiscal year 2027</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dod" data-l="dod" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>The Department of Defense strategy and others</h2>
+<div class="vt-talk" hidden>The US Department of Defense published its Zero Trust Strategy in November 2022. It uses seven pillars: User, Device, Application and Workload, Data, Network and Environment, Automation and Orchestration, and Visibility and Analytics. It lists 45 capabilities and 152 activities, split into target level and advanced level. Every part of the department must finish the target level activities by the end of fiscal year 2027, and the advanced level is planned for 2032. Other countries have guidance too. The UK National Cyber Security Centre publishes zero trust architecture design principles, and many private frameworks, such as Forrester’s and Microsoft’s, follow the same ideas with different names.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Model</th><th>Pillars</th><th>Best for</th></tr></thead><tbody><tr><td>CISA ZTMM 2.0</td><td>Identity, Devices, Networks, Applications and Workloads, Data (+3 cross-cutting)</td><td>Any organisation, simple self assessment</td></tr><tr><td>DoD Zero Trust Strategy</td><td>User, Device, App and Workload, Data, Network, Automation, Visibility</td><td>Large, high security organisations</td></tr><tr><td>NIST SP 800-207 and 1800-35</td><td>Logical parts and approaches rather than pillars</td><td>Architects designing the build</td></tr><tr><td>UK NCSC principles</td><td>Ten design principles</td><td>Teams that want plain design rules</td></tr></tbody></table></div>
+<div class="zt-poly" data-k="score"><div class="zt-ph"><b>Score a maturity self assessment</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">stages = [&quot;Traditional&quot;, &quot;Initial&quot;, &quot;Advanced&quot;, &quot;Optimal&quot;]
+answers = {&quot;Identity&quot;: &quot;Advanced&quot;, &quot;Devices&quot;: &quot;Initial&quot;, &quot;Networks&quot;: &quot;Traditional&quot;, &quot;Applications and Workloads&quot;: &quot;Initial&quot;, &quot;Data&quot;: &quot;Traditional&quot;}
+scores = {p: stages.index(s) for p, s in answers.items()}
+total = sum(scores.values())
+print(&quot;total points:&quot;, total, &quot;of&quot;, 3 * len(scores))
+print(&quot;percent:&quot;, round(100 * total / (3 * len(scores))))
+low = [p for p, v in scores.items() if v == min(scores.values())]
+print(&quot;lowest:&quot;, &quot;, &quot;.join(low))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">total points: 4 of 15
+percent: 27
+lowest: Networks, Data</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-models/score.py" download>Download score.py</a><span>Run it with <code>python3 score.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const stages = [&quot;Traditional&quot;, &quot;Initial&quot;, &quot;Advanced&quot;, &quot;Optimal&quot;];
+const answers = { &quot;Identity&quot;: &quot;Advanced&quot;, &quot;Devices&quot;: &quot;Initial&quot;, &quot;Networks&quot;: &quot;Traditional&quot;, &quot;Applications and Workloads&quot;: &quot;Initial&quot;, &quot;Data&quot;: &quot;Traditional&quot; };
+const scores = Object.fromEntries(Object.entries(answers).map(([p, s]) =&gt; [p, stages.indexOf(s)]));
+const values = Object.values(scores);
+const total = values.reduce((a, b) =&gt; a + b, 0);
+console.log(&quot;total points:&quot;, total, &quot;of&quot;, 3 * values.length);
+console.log(&quot;percent:&quot;, Math.round(100 * total / (3 * values.length)));
+const min = Math.min(...values);
+console.log(&quot;lowest:&quot;, Object.keys(scores).filter(p =&gt; scores[p] === min).join(&quot;, &quot;));</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">total points: 4 of 15
+percent: 27
+lowest: Networks, Data</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-models/score.js" download>Download score.js</a><span>Run it with <code>node score.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const stages = [&quot;Traditional&quot;, &quot;Initial&quot;, &quot;Advanced&quot;, &quot;Optimal&quot;] as const;
+type Stage = typeof stages[number];
+const answers: Record&lt;string, Stage&gt; = { &quot;Identity&quot;: &quot;Advanced&quot;, &quot;Devices&quot;: &quot;Initial&quot;, &quot;Networks&quot;: &quot;Traditional&quot;, &quot;Applications and Workloads&quot;: &quot;Initial&quot;, &quot;Data&quot;: &quot;Traditional&quot; };
+const scores: Record&lt;string, number&gt; = {};
+for (const [p, s] of Object.entries(answers)) scores[p] = stages.indexOf(s);
+const values = Object.values(scores);
+const total = values.reduce((a, b) =&gt; a + b, 0);
+console.log(&quot;total points:&quot;, total, &quot;of&quot;, 3 * values.length);
+console.log(&quot;percent:&quot;, Math.round(100 * total / (3 * values.length)));
+const min = Math.min(...values);
+console.log(&quot;lowest:&quot;, Object.keys(scores).filter(p =&gt; scores[p] === min).join(&quot;, &quot;));</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">total points: 4 of 15
+percent: 27
+lowest: Networks, Data</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-models/score.ts" download>Download score.ts</a><span>Run it with <code>node --experimental-strip-types score.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="use" data-l="use" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Using a model without getting lost</h2>
+<div class="vt-talk" hidden>A model is a tool, not a test you must pass. Start by scoring each pillar honestly with the people who run it. Then pick a first goal that lowers real risk and that people will notice, such as phishing resistant MFA for all administrators. Plan the next stage for one or two pillars, not all five at once. Measure again every few months. Keep a short list of what you will not do yet, so leaders know the plan has an order.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Step</th><th>What to do</th><th>Output</th></tr></thead><tbody><tr><td>1. Inventory</td><td>List identities, devices, apps and important data</td><td>A list you trust</td></tr><tr><td>2. Score</td><td>Rate each pillar with its owners</td><td>A heat map of stages</td></tr><tr><td>3. Choose</td><td>Pick the riskiest gap with a visible win</td><td>One or two goals per quarter</td></tr><tr><td>4. Build</td><td>Change policy and tools for those goals</td><td>New controls in place</td></tr><tr><td>5. Measure</td><td>Score again and report</td><td>Progress leaders can see</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Pillars are areas, stages are how good you are in each area.</p></div><div class="ld-p" data-ld="college" hidden><p>The five CISA pillars, three cross-cutting abilities and four stages.</p></div><div class="ld-p" data-ld="masters" hidden><p>Scoring a real company, picking goals, mapping to NIST approaches and SP 1800-35 builds.</p></div><div class="ld-p" data-ld="research" hidden><p>Running a multi year programme, matching DoD activities, reporting maturity to boards and regulators.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Name the five pillars.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Score one company.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run a zero trust programme.</div></div></div>
+<div class="ml-link ga-see"><div><b>The zero trust roadmap</b><span>The chapter that turns scores into a phased plan with metrics.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-roadmap" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>CISA ZTMM 2.0 (Apr 2023)</b>: Identity, Devices, Networks, Applications and Workloads, Data, plus Visibility and Analytics, Automation and Orchestration, Governance.</li><li><b>Stages</b>: Traditional, Initial, Advanced, Optimal.</li><li><b>NIST approaches</b>: enhanced identity governance, micro segmentation, software defined perimeter. SP 1800-35 (Jun 2025): 19 builds, 24 vendors.</li><li><b>DoD (Nov 2022)</b>: seven pillars, 45 capabilities, 152 activities, target level by fiscal year 2027, advanced by 2032.</li><li><b>Use it</b>: inventory, score, choose, build, measure.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.2: the cryptography identity needs.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: name a stage and find the weakest pillar.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-models/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-models/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-principles.html" data-topic="zt-principles"><small>Previous topic</small><b>Zero trust principles</b></a><a class="next" href="./zt-crypto.html" data-topic="zt-crypto"><small>Next topic</small><b>Crypto for identity</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-models", "topic": "zt-models", "subject": "zero-trust", "title": "Zero trust models: the CISA maturity model, NIST builds and the DoD strategy", "codes": {"weakest": {"src": "# A maturity snapshot: the overall picture is held back by the weakest pillar\nSTAGES = [\"Traditional\", \"Initial\", \"Advanced\", \"Optimal\"]\npillars = {\"Identity\": 2, \"Devices\": 1, \"Networks\": 1, \"Applications and Workloads\": 2, \"Data\": 0}\n\nfor name, level in pillars.items():\n    bar = \"#\" * (level + 1) + \".\" * (3 - level)\n    print(f\"{name:27} {bar}  {STAGES[level]}\")\nweakest = min(pillars, key=pillars.get)\nprint(\"average stage:\", round(sum(pillars.values()) / len(pillars), 1))\nprint(\"start next with:\", weakest)", "stdin": "", "out": "Identity                    ###.  Advanced\nDevices                     ##..  Initial\nNetworks                    ##..  Initial\nApplications and Workloads  ###.  Advanced\nData                        #...  Traditional\naverage stage: 1.2\nstart next with: Data"}}, "quiz": [{"lv": "e", "q": "How many pillars does the CISA model have?", "o": ["3", "5", "7", "10"], "a": 1, "hint": "Identity, Devices, Networks, Apps, Data.", "why": "Plus three cross-cutting abilities."}, {"lv": "e", "q": "Which stage comes after Initial in CISA ZTMM 2.0?", "o": ["Traditional", "Advanced", "Optimal", "Basic"], "a": 1, "hint": "Traditional, Initial, Advanced, Optimal.", "why": "Initial was added in version 2.0."}, {"lv": "e", "q": "Which is a cross-cutting ability in the CISA model?", "o": ["Passwords", "Visibility and Analytics", "Printers", "Email"], "a": 1, "hint": "It runs across all pillars.", "why": "The others are Automation and Orchestration, and Governance."}, {"lv": "m", "q": "A software defined perimeter", "o": ["Shows all apps to everyone", "Hides apps until user and device are verified", "Is a firewall brand", "Removes identity"], "a": 1, "hint": "Hidden until checked.", "why": "ZTNA products often work this way."}, {"lv": "m", "q": "NIST SP 1800-35 contains", "o": ["A password list", "19 example zero trust builds with 24 vendors", "Only theory", "One vendor"], "a": 1, "hint": "Practice guide.", "why": "Final in June 2025."}, {"lv": "m", "q": "The DoD strategy asks for target level by", "o": ["2024", "Fiscal year 2027", "2040", "Never"], "a": 1, "hint": "Target level.", "why": "Advanced level follows by 2032."}, {"lv": "m", "q": "Why start with the weakest or riskiest pillar?", "o": ["It is cheapest always", "The weakest area often limits the whole programme and lowers the most risk", "Rules say so", "It is random"], "a": 1, "hint": "Weak links.", "why": "Attackers use the weakest path."}, {"lv": "h", "q": "Enhanced identity governance means", "o": ["Only network rules", "Access decided mainly by identity, roles and policy", "No identity", "Physical guards"], "a": 1, "hint": "Identity first.", "why": "It pairs with the other two approaches."}, {"lv": "h", "q": "A team scores Advanced in Identity and Traditional in Data. What is a good next goal?", "o": ["Do nothing", "Label and inventory sensitive data so access can depend on it", "Buy more MFA", "Remove Identity work"], "a": 1, "hint": "Lowest pillar.", "why": "Data labels feed policy decisions."}, {"lv": "h", "q": "Which NIST document covers zero trust for cloud native apps across many places?", "o": ["SP 800-207A", "SP 800-63B", "SP 800-61", "SP 800-30"], "a": 0, "hint": "September 2023.", "why": "It covers service mesh and multi cloud."}, {"lv": "x", "q": "Interview: a bank asks you to measure its zero trust maturity in two weeks. Plan it.", "o": ["Buy a tool", "Use CISA ZTMM 2.0: interview owners of each pillar, gather evidence such as MFA coverage and device inventory, score each pillar and cross-cutting ability, show a heat map, pick two goals that cut the most risk, and agree a re-score date", "Run a penetration test only", "Ask the CEO"], "a": 1, "hint": "Evidence plus scores.", "why": "Evidence beats opinions in assessments."}], "calc": [{"lv": "e", "q": "CISA has 5 pillars and 3 cross-cutting abilities. How many areas in total?", "ans": "8", "hint": "Add.", "steps": ["5 pillars.", "+ 3 abilities.", "<span class=\"eq\">8 areas<\/span>"]}, {"lv": "e", "q": "There are 4 stages, numbered 0 to 3. What number is Advanced?", "ans": "2", "hint": "Traditional is 0.", "steps": ["Traditional 0, Initial 1.", "Advanced 2, Optimal 3.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "Scores are 2, 1, 0, 1, 0. What is the average stage?", "ans": "0.8", "hint": "Sum over count.", "steps": ["Sum = 4.", "4 / 5.", "<span class=\"eq\">0.8<\/span>"]}, {"lv": "m", "q": "A department has finished 76 of the 152 DoD activities. What percent is that?", "ans": "50", "hint": "Divide.", "steps": ["76 / 152.", "= 0.5.", "<span class=\"eq\">50 percent<\/span>"]}, {"lv": "h", "q": "Five pillars each can score up to 3. A team has 6 points. What percent of the maximum?", "ans": "40", "hint": "Points over max.", "steps": ["Max = 5 &times; 3 = 15.", "6 / 15 = 0.4.", "<span class=\"eq\">40 percent<\/span>"]}, {"lv": "h", "q": "A team raises one pillar by one stage each quarter. Starting at 4 points of 15, how many quarters to reach 15?", "ans": "11", "hint": "Points needed.", "steps": ["15 - 4 = 11 points.", "One point per quarter.", "<span class=\"eq\">11 quarters<\/span>"]}], "assign": [{"id": "stage", "lv": "e", "title": "Name the stage", "task": "<p>Write <code>stage(n)<\/code> that returns the CISA stage name for 0, 1, 2 or 3, and \"unknown\" for anything else.<\/p>", "starter": "def stage(n):\n    # your code here\n    pass\n", "tests": [{"call": "stage(0)", "want": "Traditional"}, {"call": "stage(1)", "want": "Initial"}, {"call": "stage(2)", "want": "Advanced"}, {"call": "stage(3)", "want": "Optimal"}, {"call": "stage(9)", "want": "unknown"}], "solution": "def stage(n):\n    names = [\"Traditional\", \"Initial\", \"Advanced\", \"Optimal\"]\n    return names[n] if 0 <= n < len(names) else \"unknown\"\n", "hint": "A list indexed by n, with a range check.", "why": "<p>Turning scores into names makes reports readable.<\/p>"}, {"id": "weak", "lv": "m", "title": "Find the weakest pillars", "task": "<p>Write <code>weakest(scores)<\/code>. scores maps pillar names to numbers. Return a sorted list of every pillar with the lowest score. Return an empty list for an empty dict.<\/p>", "starter": "def weakest(scores):\n    # your code here\n    pass\n", "tests": [{"call": "weakest({\"Identity\": 2, \"Data\": 0, \"Devices\": 0})", "want": ["Data", "Devices"]}, {"call": "weakest({\"Identity\": 1})", "want": ["Identity"]}, {"call": "weakest({})", "want": []}], "solution": "def weakest(scores):\n    if not scores:\n        return []\n    low = min(scores.values())\n    return sorted(p for p, v in scores.items() if v == low)\n", "hint": "Find the minimum, then collect ties.", "why": "<p>Ties matter: two weak pillars may need work in the same quarter.<\/p>"}], "must": [["CISA ZTMM 2.0", "April 2023. Pillars: Identity, Devices, Networks, Applications and Workloads, Data. Cross-cutting: Visibility and Analytics, Automation and Orchestration, Governance."], ["Four stages", "Traditional, Initial (new in 2.0), Advanced, Optimal."], ["NIST approaches", "Enhanced identity governance, micro segmentation, software defined perimeter. SP 800-207A (Sep 2023) for cloud native. SP 1800-35 (Jun 2025): 19 builds, 24 vendors."], ["DoD strategy", "November 2022. Seven pillars, 45 capabilities, 152 activities. Target level by fiscal year 2027, advanced level by 2032."], ["Using a model", "Inventory, score with evidence, choose the riskiest gap with a visible win, build, measure again."]], "summary": "<p>Score each pillar honestly, fix the riskiest gap first, and measure again. The map keeps a big journey in order.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"weakest": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.STAGES": "['Traditional', 'Initial', 'Advanced', 'Optimal']"}}, {"l": 5, "ev": "line", "d": {"G.pillars": "{'Identity': 2, 'Devices': 1, 'Networks': 1, 'Applications and Workloads': 2, 'Data': 0}"}}, {"l": 6, "ev": "line", "d": {"G.name": "'Identity'", "G.level": "2"}}, {"l": 7, "ev": "line", "d": {"G.bar": "'###.'"}}, {"l": 5, "ev": "line", "o": "Identity                    ###.  Advanced\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'Devices'", "G.level": "1"}}, {"l": 7, "ev": "line", "d": {"G.bar": "'##..'"}}, {"l": 5, "ev": "line", "o": "Devices                     ##..  Initial\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'Networks'"}}, {"l": 7, "ev": "line"}, {"l": 5, "ev": "line", "o": "Networks                    ##..  Initial\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'Applications and Workloads'", "G.level": "2"}}, {"l": 7, "ev": "line", "d": {"G.bar": "'###.'"}}, {"l": 5, "ev": "line", "o": "Applications and Workloads  ###.  Advanced\n"}, {"l": 6, "ev": "line", "d": {"G.name": "'Data'", "G.level": "0"}}, {"l": 7, "ev": "line", "d": {"G.bar": "'#...'"}}, {"l": 5, "ev": "line", "o": "Data                        #...  Traditional\n"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.weakest": "'Data'"}}, {"l": 10, "ev": "line", "o": "average stage: 1.2\n"}, {"l": 10, "ev": "return", "o": "start next with: Data\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

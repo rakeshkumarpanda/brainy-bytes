@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Entra ID and Azure RBAC: roles, scopes, Conditional Access and PIM · Zero Trust and Cloud Identity</title>
+<meta name="description" content="Microsoft Entra ID, Azure AD, tenant, Global Administrator, Azure RBAC, management group, subscription, resource group, Owner, Contributor, Reader, deny assignment, Conditional Access, PIM, managed identity, mandatory MFA, CVE-2025-55241">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=iam">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=iam" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Cloud IAM</span><span>›</span><span>Step 2: Azure and Google Cloud</span><span>›</span><span>Entra and Azure</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Cloud IAM</div>
+    <h1>Microsoft Entra ID and Azure RBAC: roles, scopes, Conditional Access and PIM</h1>
+    <p class="lead">Entra roles and Azure roles, how scopes and inheritance work, Conditional Access and PIM for just in time admin, mandatory MFA for Azure, managed identities, and a cross tenant lesson from 2025.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-azure" data-topic="cheatsheet" data-h="zt-azure">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#entra" data-l="entra"><span class="n">1</span><span class="t">Microsoft Entra ID: the identity behind Azure and Microsoft 365</span></a></li><li><a href="#scope" data-l="scope"><span class="n">2</span><span class="t">Azure RBAC scopes and inheritance</span></a></li><li><a href="#ca" data-l="ca"><span class="n">3</span><span class="t">Conditional Access and PIM</span></a></li><li><a href="#mi" data-l="mi"><span class="n">4</span><span class="t">Managed identities and a cross tenant lesson</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="entra" data-l="entra" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Microsoft Entra ID: the identity behind Azure and Microsoft 365</h2>
+<div class="vt-talk" hidden>Microsoft Entra ID, called Azure Active Directory until July 2023, is the cloud identity provider for Microsoft 365, Azure and thousands of other apps. Each organisation has a tenant with users, groups, devices and app registrations. Two kinds of roles exist and people often mix them up. Entra roles, such as Global Administrator, control the directory itself. Azure roles, such as Owner or Reader, control Azure resources like virtual machines and storage. A Global Administrator can even give themselves access to all Azure subscriptions, which is why that role must be rare and protected.</div>
+<div class="vs"><div class="vs-h">Entra roles</div><div class="tw"><table class="cvt "><thead><tr><th>A</th><th>z</th><th>u</th><th>r</th><th>e</th><th> </th><th>R</th><th>B</th><th>A</th><th>C</th><th> </th><th>r</th><th>o</th><th>l</th><th>e</th><th>s</th></tr></thead><tbody><tr><td>Control</td><td>The directory: users, apps, policies</td><td>Azure resources: VMs, storage, networks</td></tr><tr><td>Examples</td><td>Global Administrator, Privileged Role Administrator</td><td>Owner, Contributor, Reader</td></tr><tr><td>Where assigned</td><td>Tenant or administrative unit</td><td>Management group, subscription, resource group, resource</td></tr><tr><td>Protect with</td><td>PIM, phishing resistant MFA, few holders</td><td>PIM, least privilege scopes</td></tr></tbody></table></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school office and the classrooms</div><p>The school office keeps the list of every pupil and teacher. Whoever runs the office can add anyone, change anyone, and even give themselves classroom keys. Each classroom has its own keys for its own cupboards. Entra roles run the office. Azure roles open the classroom cupboards.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scope" data-l="scope" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Azure RBAC scopes and inheritance</h2>
+<div class="vt-talk" hidden>An Azure role assignment has three parts: who, which role, and at what scope. Scopes form a tree: management groups at the top, then subscriptions, resource groups and single resources. A role given at one level flows down to everything below it. Give Contributor on a subscription and the person can change every resource group inside it. Give Reader on a single storage account and that is all they see. Deny assignments, mostly created by Azure itself, block actions even when a role allows them. The animation shows how far an assignment reaches.</div>
+<div class="cvz" data-viz="ztazscope"></div>
+<div class="zt-poly" data-k="inherit"><div class="zt-ph"><b>Does a role assignment reach this resource?</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">def reaches(assignment_scope, resource_id):
+    a = assignment_scope.rstrip(&quot;/&quot;).lower().split(&quot;/&quot;)
+    r = resource_id.rstrip(&quot;/&quot;).lower().split(&quot;/&quot;)
+    return r[:len(a)] == a           # same path from the top: the role flows down
+
+sub = &quot;/subscriptions/1111&quot;
+rg = sub + &quot;/resourceGroups/school-rg&quot;
+vm = rg + &quot;/providers/Microsoft.Compute/virtualMachines/web1&quot;
+other = sub + &quot;/resourceGroups/hr-rg&quot;
+for scope, target in [(sub, vm), (rg, vm), (rg, other), (vm, rg)]:
+    print(f&quot;assigned at ...{scope[-14:]:14}  target ...{target[-14:]:14} -&gt; {reaches(scope, target)}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">assigned at ...criptions/1111  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...ceGroups/hr-rg -&gt; False
+assigned at ...lMachines/web1  target ...oups/school-rg -&gt; False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-azure/inherit.py" download>Download inherit.py</a><span>Run it with <code>python3 inherit.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function reaches(assignmentScope, resourceId) {
+  const a = assignmentScope.replace(/\/$/, &quot;&quot;).toLowerCase().split(&quot;/&quot;);
+  const r = resourceId.replace(/\/$/, &quot;&quot;).toLowerCase().split(&quot;/&quot;);
+  return a.every((part, i) =&gt; r[i] === part); // same path from the top: the role flows down
+}
+
+const sub = &quot;/subscriptions/1111&quot;;
+const rg = sub + &quot;/resourceGroups/school-rg&quot;;
+const vm = rg + &quot;/providers/Microsoft.Compute/virtualMachines/web1&quot;;
+const other = sub + &quot;/resourceGroups/hr-rg&quot;;
+for (const [scope, target] of [[sub, vm], [rg, vm], [rg, other], [vm, rg]]) {
+  const cap = reaches(scope, target) ? &quot;True&quot; : &quot;False&quot;;
+  console.log(`assigned at ...${scope.slice(-14).padEnd(14)}  target ...${target.slice(-14).padEnd(14)} -&gt; ${cap}`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">assigned at ...criptions/1111  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...ceGroups/hr-rg -&gt; False
+assigned at ...lMachines/web1  target ...oups/school-rg -&gt; False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-azure/inherit.js" download>Download inherit.js</a><span>Run it with <code>node inherit.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">function reaches(assignmentScope: string, resourceId: string): boolean {
+  const a = assignmentScope.replace(/\/$/, &quot;&quot;).toLowerCase().split(&quot;/&quot;);
+  const r = resourceId.replace(/\/$/, &quot;&quot;).toLowerCase().split(&quot;/&quot;);
+  return a.every((part, i) =&gt; r[i] === part); // same path from the top: the role flows down
+}
+
+const sub = &quot;/subscriptions/1111&quot;;
+const rg = sub + &quot;/resourceGroups/school-rg&quot;;
+const vm = rg + &quot;/providers/Microsoft.Compute/virtualMachines/web1&quot;;
+const other = sub + &quot;/resourceGroups/hr-rg&quot;;
+const pairs: [string, string][] = [[sub, vm], [rg, vm], [rg, other], [vm, rg]];
+for (const [scope, target] of pairs) {
+  const cap = reaches(scope, target) ? &quot;True&quot; : &quot;False&quot;;
+  console.log(`assigned at ...${scope.slice(-14).padEnd(14)}  target ...${target.slice(-14).padEnd(14)} -&gt; ${cap}`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">assigned at ...criptions/1111  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...lMachines/web1 -&gt; True
+assigned at ...oups/school-rg  target ...ceGroups/hr-rg -&gt; False
+assigned at ...lMachines/web1  target ...oups/school-rg -&gt; False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-azure/inherit.ts" download>Download inherit.ts</a><span>Run it with <code>node --experimental-strip-types inherit.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Built in role</th><th>Can do</th></tr></thead><tbody><tr><td>Owner</td><td>Everything, including giving access to others</td></tr><tr><td>Contributor</td><td>Create and change resources, but not give access</td></tr><tr><td>Reader</td><td>View only</td></tr><tr><td>User Access Administrator</td><td>Manage who has access</td></tr><tr><td>Role Based Access Control Administrator</td><td>Manage access, can be limited with conditions to certain roles</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ca" data-l="ca" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Conditional Access and PIM</h2>
+<div class="vt-talk" hidden>Conditional Access is the zero trust policy engine of Entra ID. For each sign in it looks at signals, such as who the user is, which app, the device’s compliance, the location and the sign in risk, and then grants, blocks, or grants with conditions such as phishing resistant MFA. Privileged Identity Management, or PIM, makes admin roles eligible instead of permanent: an admin activates the role for a few hours, with a reason, MFA and sometimes approval. Since October 2024 Microsoft requires MFA to sign in to the Azure portal, and from 1 October 2025 also for Azure CLI, PowerShell, infrastructure as code tools and REST calls that change resources.</div>
+<div class="cv-code" data-k="ca"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-azure/ca.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 ca.py</code>.</span></div>
+<div class="zt-flow"><div class="zt-flow-h">Activating an admin role with PIM</div><ol><li><span class="zt-fl-w"><b>Admin</b> to <b>PIM</b></span><span class="zt-fl-m">Activate Contributor on school-rg for 2 hours, reason: patch web1</span></li><li><span class="zt-fl-w"><b>PIM</b> to <b>Admin</b></span><span class="zt-fl-m">Sign in again with a passkey (phishing resistant MFA)</span></li><li><span class="zt-fl-w"><b>PIM</b> to <b>Approver</b></span><span class="zt-fl-m">Optional: approve this activation</span></li><li><span class="zt-fl-w"><b>PIM</b> to <b>Azure RBAC</b></span><span class="zt-fl-m">Add the active assignment, remove it after 2 hours</span></li><li><span class="zt-fl-w"><b>PIM</b> to <b>Audit log</b></span><span class="zt-fl-m">Record who, what, why and when</span></li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mi" data-l="mi" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Managed identities and a cross tenant lesson</h2>
+<div class="vt-talk" hidden>Azure workloads should not store secrets. A managed identity is an identity for a resource, such as a virtual machine or function, that Azure manages. The code asks the local endpoint for a token and never sees a password. System assigned identities live and die with the resource. User assigned identities can be shared and managed separately. Even the identity platform itself can have bugs. In July 2025, researcher Dirk-jan Mollema reported CVE-2025-55241: internal Actor tokens together with the old Azure AD Graph API did not check the tenant properly, which could have let someone act as any user, including Global Administrators, in other tenants. Microsoft fixed it quickly and it was disclosed in September 2025. It is a reminder to move off legacy APIs and to keep logs that would show strange admin activity.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: CVE-2025-55241 Actor tokens</b><span>Reported July 2025, disclosed September 2025</span></div><div class="zt-case-b">Legacy Actor tokens and the Azure AD Graph API lacked a proper tenant check, allowing cross tenant impersonation.</div><div class="zt-case-l"><b>The identity lesson</b> Retire legacy APIs, watch for admin changes made without matching sign in events, and treat the identity provider as tier zero.</div></div>
+<div class="ga-setup"><b>Set it up: Look at your own Azure access, read only</b><ol><li><b>Install</b> Install Azure CLI from Microsoft Learn, then <code>az version</code>.</li><li><b>Sign in</b> <code>az login</code>. You will be asked for MFA, required since October 2025 for the CLI.</li><li><b>Your assignments</b> <code>az role assignment list --assignee &lt;your-upn&gt; --all -o table</code></li><li><b>One scope</b> <code>az role assignment list --scope /subscriptions/&lt;id&gt;/resourceGroups/&lt;rg&gt; -o table</code></li><li><b>Managed identity</b> <code>az vm identity show -g &lt;rg&gt; -n &lt;vm&gt;</code></li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The office (Entra) and the classroom keys (Azure RBAC).</p></div><div class="ld-p" data-ld="college" hidden><p>Scopes and inheritance, built in roles.</p></div><div class="ld-p" data-ld="masters" hidden><p>Conditional Access, PIM, managed identities, mandatory MFA.</p></div><div class="ld-p" data-ld="research" hidden><p>Tier zero protection, legacy API retirement, cross tenant risks.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain office and classroom keys.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Check how far an assignment reaches.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design Azure admin access with PIM and CA.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Entra ID</b> (Azure AD until July 2023): tenant identity. Entra roles run the directory, Azure roles run resources.</li><li><b>Scopes</b>: management group, subscription, resource group, resource. Roles flow down.</li><li><b>Conditional Access</b> decides per sign in. <b>PIM</b> makes admin roles just in time.</li><li><b>Mandatory MFA</b>: portal from Oct 2024, CLI, PowerShell, IaC and REST changes from 1 Oct 2025.</li><li><b>Managed identities</b> remove secrets. CVE-2025-55241 shows why legacy APIs must go.</li></ol><p class="rc-next"><b>Next:</b> Cloud IAM 2.2: Google Cloud IAM.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: scope inheritance and a Conditional Access rule.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-azure/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-azure/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-aws.html" data-topic="zt-aws"><small>Previous topic</small><b>AWS IAM</b></a><a class="next" href="./zt-gcp.html" data-topic="zt-gcp"><small>Next topic</small><b>Google Cloud IAM</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-azure", "topic": "zt-azure", "subject": "zero-trust", "title": "Microsoft Entra ID and Azure RBAC: roles, scopes, Conditional Access and PIM", "codes": {"ca": {"src": "# A simplified Conditional Access decision: signals in, grant controls out\ndef conditional_access(s):\n    if s[\"country\"] in {\"blocked-region\"}:\n        return \"block\"\n    needs = []\n    if s[\"role\"] == \"admin\" or s[\"app\"] == \"azure-management\":\n        needs.append(\"phishing resistant MFA\")\n    elif s[\"risk\"] in {\"medium\", \"high\"}:\n        needs.append(\"MFA\")\n    if s[\"app\"] == \"payroll\" and not s[\"compliant_device\"]:\n        return \"block: compliant device required\"\n    return \"grant with \" + \", \".join(needs) if needs else \"grant\"\n\nsignals = [\n    {\"role\": \"user\", \"app\": \"mail\", \"risk\": \"low\", \"compliant_device\": True, \"country\": \"IN\"},\n    {\"role\": \"admin\", \"app\": \"azure-management\", \"risk\": \"low\", \"compliant_device\": True, \"country\": \"IN\"},\n    {\"role\": \"user\", \"app\": \"payroll\", \"risk\": \"low\", \"compliant_device\": False, \"country\": \"IN\"},\n    {\"role\": \"user\", \"app\": \"mail\", \"risk\": \"high\", \"compliant_device\": True, \"country\": \"IN\"},\n]\nfor s in signals:\n    print(f\"{s['role']:5} {s['app']:16} risk={s['risk']:6} ->\", conditional_access(s))", "stdin": "", "out": "user  mail             risk=low    -> grant\nadmin azure-management risk=low    -> grant with phishing resistant MFA\nuser  payroll          risk=low    -> block: compliant device required\nuser  mail             risk=high   -> grant with MFA"}}, "quiz": [{"lv": "e", "q": "Microsoft Entra ID was previously called", "o": ["Office ID", "Azure Active Directory", "Windows Hello", "Intune"], "a": 1, "hint": "Renamed July 2023.", "why": "Same service, new name."}, {"lv": "e", "q": "Which role controls the directory itself?", "o": ["Reader", "Global Administrator", "Contributor", "Storage Blob Reader"], "a": 1, "hint": "Entra role.", "why": "Keep very few holders."}, {"lv": "e", "q": "A role given on a subscription applies to", "o": ["Only the subscription object", "Everything inside it", "Nothing", "Other tenants"], "a": 1, "hint": "Inheritance.", "why": "Roles flow down."}, {"lv": "m", "q": "Contributor can", "o": ["Grant access to others", "Create and change resources but not grant access", "Only read", "Delete the tenant"], "a": 1, "hint": "No access management.", "why": "Owner can grant access."}, {"lv": "m", "q": "Conditional Access decides using", "o": ["Only passwords", "Signals such as user, app, device, location and risk", "Only IP", "Only time"], "a": 1, "hint": "Signals.", "why": "Then grant, block or require controls."}, {"lv": "m", "q": "PIM makes admin roles", "o": ["Permanent", "Eligible, activated for a short time with MFA and a reason", "Public", "Shared"], "a": 1, "hint": "Just in time.", "why": "Activation is logged."}, {"lv": "m", "q": "A managed identity removes the need for", "o": ["Logs", "Stored secrets in code", "Networks", "Roles"], "a": 1, "hint": "No secret.", "why": "Azure manages the credential."}, {"lv": "h", "q": "From 1 October 2025, Azure requires MFA for", "o": ["Only email", "Azure CLI, PowerShell, IaC tools and REST create, update and delete", "Printers", "Nothing new"], "a": 1, "hint": "Phase 2.", "why": "Phase 1 covered portals from Oct 2024."}, {"lv": "h", "q": "CVE-2025-55241 involved", "o": ["SMS", "Actor tokens and the legacy Azure AD Graph API", "SAML", "Kerberos"], "a": 1, "hint": "Legacy API.", "why": "Cross tenant impersonation risk."}, {"lv": "h", "q": "Who mostly creates deny assignments in Azure?", "o": ["Every user", "Azure itself, for example to protect managed resources", "Attackers", "Nobody"], "a": 1, "hint": "Platform.", "why": "They block even when roles allow."}, {"lv": "x", "q": "Interview: how would you set up admin access to Azure for a team of 12?", "o": ["Give all of them Owner", "Groups with eligible PIM roles at the smallest scope, phishing resistant MFA through Conditional Access, approval for Owner, two break glass accounts, regular access reviews", "Share one account", "Use Global Administrator"], "a": 1, "hint": "JIT plus scope.", "why": "Standing Owner is the exception."}], "calc": [{"lv": "e", "q": "Four scope levels: management group, subscription, resource group, resource. A role at the second level covers how many levels including its own?", "ans": "3", "hint": "Count down.", "steps": ["Subscription.", "Resource group and resource.", "<span class=\"eq\">3 levels<\/span>"]}, {"lv": "e", "q": "PIM activation lasts 4 hours, 5 times a month. Admin hours a month?", "ans": "20", "hint": "Multiply.", "steps": ["4 &times; 5.", "Hours.", "<span class=\"eq\">20<\/span>"]}, {"lv": "m", "q": "A subscription has 12 resource groups with 30 resources each. Contributor at the subscription reaches how many resources?", "ans": "360", "hint": "Multiply.", "steps": ["12 &times; 30.", "Resources.", "<span class=\"eq\">360<\/span>"]}, {"lv": "m", "q": "A month has 720 hours. 20 hours of PIM instead of standing admin is what percent of the time, rounded to one decimal?", "ans": "2.8", "hint": "20 / 720.", "steps": ["20 / 720 = 0.0278.", "&times; 100.", "<span class=\"eq\">about 2.8 percent<\/span>"]}, {"lv": "h", "q": "A tenant has 9 Global Administrators. Microsoft advises fewer than 5. How many must lose the role at least to reach 4?", "ans": "5", "hint": "Subtract.", "steps": ["9 - 4.", "Removals.", "<span class=\"eq\">5<\/span>"]}, {"lv": "h", "q": "Phase 1 of Azure mandatory MFA began October 2024 and phase 2 on 1 October 2025. How many months apart?", "ans": "12", "hint": "Count.", "steps": ["October to October.", "One year.", "<span class=\"eq\">12 months<\/span>"]}], "assign": [{"id": "reach", "lv": "e", "title": "Scope inheritance", "task": "<p>Write <code>reaches(scope, resource)<\/code>. Compare both paths case insensitively, split on \"/\". Return True if the scope path is a prefix of the resource path, part by part.<\/p>", "starter": "def reaches(scope, resource):\n    # your code here\n    pass\n", "tests": [{"call": "reaches(\"/subscriptions/1\", \"/subscriptions/1/resourceGroups/a\")", "want": true}, {"call": "reaches(\"/subscriptions/1/resourceGroups/a\", \"/subscriptions/1/resourceGroups/ab\")", "want": false}, {"call": "reaches(\"/Subscriptions/1\", \"/subscriptions/1\")", "want": true}, {"call": "reaches(\"/subscriptions/1/resourceGroups/a\", \"/subscriptions/1\")", "want": false}], "solution": "def reaches(scope, resource):\n    a = scope.rstrip(\"/\").lower().split(\"/\")\n    r = resource.rstrip(\"/\").lower().split(\"/\")\n    return r[:len(a)] == a\n", "hint": "Compare lists, not strings.", "why": "<p>A plain string prefix would wrongly say group a covers group ab.<\/p>"}, {"id": "carule", "lv": "m", "title": "A Conditional Access rule", "task": "<p>Write <code>ca(role, risk, compliant)<\/code>. Return \"block\" if risk is \"high\" and compliant is False. Return \"phishing resistant MFA\" if role is \"admin\". Return \"MFA\" if risk is \"medium\" or \"high\". Otherwise \"grant\".<\/p>", "starter": "def ca(role, risk, compliant):\n    # your code here\n    pass\n", "tests": [{"call": "ca(\"user\", \"low\", True)", "want": "grant"}, {"call": "ca(\"admin\", \"low\", True)", "want": "phishing resistant MFA"}, {"call": "ca(\"user\", \"high\", False)", "want": "block"}, {"call": "ca(\"user\", \"medium\", False)", "want": "MFA"}], "solution": "def ca(role, risk, compliant):\n    if risk == \"high\" and not compliant:\n        return \"block\"\n    if role == \"admin\":\n        return \"phishing resistant MFA\"\n    if risk in (\"medium\", \"high\"):\n        return \"MFA\"\n    return \"grant\"\n", "hint": "Strongest rule first.", "why": "<p>Real Conditional Access applies every matching policy and needs all their controls.<\/p>"}], "must": [["Entra ID", "Renamed from Azure AD in July 2023. Entra roles (Global Administrator) run the directory, Azure RBAC roles run resources."], ["Scopes", "Management group, subscription, resource group, resource. Assignments flow down. Owner, Contributor, Reader, User Access Administrator. Deny assignments block."], ["Conditional Access and PIM", "CA decides per sign in from signals. PIM gives eligible roles activated just in time with MFA, reason and approval."], ["Mandatory MFA", "Portals from Oct 2024. Azure CLI, PowerShell, IaC tools and REST create, update, delete from 1 Oct 2025."], ["Workloads and lessons", "Managed identities remove secrets. CVE-2025-55241 (Actor tokens, legacy Azure AD Graph, Sep 2025) shows the risk of legacy APIs."]], "summary": "<p>Keep the office keys rare, give classroom keys at the smallest scope, and only for as long as needed.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"ca": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 15, "ev": "line", "d": {"G.conditional_access": "<function conditional_access>"}}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 20, "ev": "line", "d": {"G.signals": "[{'role': 'user', 'app': 'mail', 'risk': 'low', 'compliant_device': True, 'country': 'I..."}}, {"l": 21, "ev": "line", "d": {"G.s": "{'role': 'user', 'app': 'mail', 'risk': 'low', 'compliant_device': True, 'country': 'IN'}"}}, {"l": 2, "ev": "call", "s": ["module", "conditional_access()"], "d": {"L.s": "{'role': 'user', 'app': 'mail', 'risk': 'low', 'compliant_device': True, 'country': 'IN'}"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.needs": "[]"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.s": null, "L.needs": null}, "o": "user  mail             risk=low    -> grant\n"}, {"l": 21, "ev": "line", "d": {"G.s": "{'role': 'admin', 'app': 'azure-management', 'risk': 'low', 'compliant_device': True, '..."}}, {"l": 2, "ev": "call", "s": ["module", "conditional_access()"], "d": {"L.s": "{'role': 'admin', 'app': 'azure-management', 'risk': 'low', 'compliant_device': True, '..."}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.needs": "[]"}}, {"l": 7, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.needs": "['phishing resistant MFA']"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.s": null, "L.needs": null}, "o": "admin azure-management risk=low    -> grant with phishing resistant MFA\n"}, {"l": 21, "ev": "line", "d": {"G.s": "{'role': 'user', 'app': 'payroll', 'risk': 'low', 'compliant_device': False, 'country':..."}}, {"l": 2, "ev": "call", "s": ["module", "conditional_access()"], "d": {"L.s": "{'role': 'user', 'app': 'payroll', 'risk': 'low', 'compliant_device': False, 'country':..."}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.needs": "[]"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.s": null, "L.needs": null}, "o": "user  payroll          risk=low    -> block: compliant device required\n"}, {"l": 21, "ev": "line", "d": {"G.s": "{'role': 'user', 'app': 'mail', 'risk': 'high', 'compliant_device': True, 'country': 'IN'}"}}, {"l": 2, "ev": "call", "s": ["module", "conditional_access()"], "d": {"L.s": "{'role': 'user', 'app': 'mail', 'risk': 'high', 'compliant_device': True, 'country': 'IN'}"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.needs": "[]"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.needs": "['MFA']"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.s": null, "L.needs": null}, "o": "user  mail             risk=high   -> grant with MFA\n"}, {"l": 20, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

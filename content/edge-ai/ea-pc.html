@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI PCs: NPUs, Windows ML and Apple silicon · Edge AI and Small Models</title>
+<meta name="description" content="AI PC, NPU, Copilot+ PC, TOPS, Snapdragon X Elite, Core Ultra, Ryzen AI, Apple M4, Neural Engine, Windows ML, ONNX Runtime, QNN, OpenVINO, Vitis AI, Foundry Local, unified memory, MLX, energy per inference">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=deploy">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=deploy" target="_top">Edge AI and Small Models</a><span>›</span><span>Deploying on devices</span><span>›</span><span>Step 3: PCs and measuring</span><span>›</span><span>AI PCs and NPUs</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 2 · Deploying on devices</div>
+    <h1>AI PCs: NPUs, Windows ML and Apple silicon</h1>
+    <p class="lead">Use the NPU, GPU and CPU in modern laptops: what Copilot+ PCs and their NPUs offer, how to choose a unit by time and energy, Windows ML and ONNX Runtime device selection, unified memory on Macs, and Linux paths with OpenVINO, CUDA and ROCm.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-pc" data-topic="cheatsheet" data-h="ea-pc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">The AI PC</span></a></li><li><a href="#which" data-l="which"><span class="n">2</span><span class="t">CPU, GPU or NPU?</span></a></li><li><a href="#windows" data-l="windows"><span class="n">3</span><span class="t">Windows: Windows ML and ONNX Runtime</span></a></li><li><a href="#mac" data-l="mac"><span class="n">4</span><span class="t">Macs and Linux machines</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>The AI PC</h2>
+<div class="vt-talk" hidden>For years a PC had two engines for maths: the CPU for everything and the graphics card for games and heavy number crunching. New laptops add a third, the NPU, a neural processing unit built only for the multiply and add work of neural networks, at very low power. In May 2024 Microsoft defined Copilot+ PCs as laptops with an NPU of 40 trillion operations per second, 40 TOPS, or more. Qualcomm’s Snapdragon X Elite has a 45 TOPS NPU, Intel’s Core Ultra 200V up to 48, and AMD’s Ryzen AI 300 50. Apple’s M4 has a 38 TOPS Neural Engine. The NPU lets features like live captions, background blur and photo search run all day without draining the battery.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>An AI PC is a laptop or desktop with an NPU next to the CPU and GPU, plus software that sends AI work to the best of the three.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>AI features that run locally, privately and for a long time on battery.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use Windows ML or ONNX Runtime with NPU providers on Windows, Core ML or MLX on Macs, OpenVINO on Intel, and measure which unit is fastest and most efficient for your model.</div></div></div>
+<div class="tw"><table class="cvt ea-bud"><thead><tr><th>Device</th><th>Compute</th><th>Memory</th><th>Power</th><th>Typical model</th></tr></thead><tbody><tr><td>Copilot+ laptop</td><td>NPU 40 TOPS or more, plus CPU and GPU</td><td>16 GB or more</td><td>NPU uses a few watts</td><td>Always on features, small language models</td></tr><tr><td>Gaming laptop or desktop</td><td>Strong graphics card</td><td>8 to 24 GB of GPU memory</td><td>100 W and more</td><td>Bigger models, fast generation</td></tr><tr><td>Mac with Apple silicon</td><td>Neural Engine, GPU, CPU</td><td>Unified memory up to hundreds of GB</td><td>Efficient</td><td>Large local models thanks to fast shared memory</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="which" data-l="which" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>CPU, GPU or NPU?</h2>
+<div class="vt-talk" hidden>Each unit has a job. The CPU is flexible and fast to start, good for small models and odd operators. The GPU has the most raw speed and the most memory bandwidth on many machines, good for big models and big batches, but it uses a lot of power. The NPU is the most efficient for long running, steady work such as camera effects, but it supports fewer operators and data types, usually int8, int16 or float16. TOPS on the box is a peak number for ideal maths. Real models reach only part of it, because data must also move. So estimate, and then measure.</div>
+<div class="cvz" data-viz="eapc"></div>
+<div class="cv-code" data-k="where"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-pc/where.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 where.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Unit</th><th>Strong at</th><th>Weak at</th></tr></thead><tbody><tr><td>CPU</td><td>Small models, any operator, low start up cost</td><td>Big models, power efficiency</td></tr><tr><td>GPU</td><td>Big models, float16 and bigger batches, high bandwidth</td><td>Battery life, start up time</td></tr><tr><td>NPU</td><td>Steady int8 or float16 work at very low power</td><td>Rare operators, dynamic shapes, float32</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="windows" data-l="windows" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Windows: Windows ML and ONNX Runtime</h2>
+<div class="vt-talk" hidden>On Windows, the standard path is Windows ML, generally available since 23 September 2025. It is ONNX Runtime shipped with Windows, and it downloads the right execution provider for the PC: Qualcomm QNN for Snapdragon, OpenVINO for Intel, Vitis AI for AMD, and others. Your app ships one ONNX model and lets Windows pick the hardware. In Python and C++, newer ONNX Runtime versions let you ask for devices by type, such as the NPU, instead of naming a provider. For local language models, Microsoft’s Foundry Local, announced at Build 2025, runs models on the PC behind an OpenAI style API.</div>
+<div class="pl"><div class="pl-h"><span>npu_session.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import onnxruntime as ort</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">print(ort.get_available_providers())                       # what this PC offers</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">so = ort.SessionOptions()</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">so.add_provider_for_devices(</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">    [d for d in ort.get_ep_devices() if d.device.type == ort.OrtHardwareDeviceType.NPU], {})</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">session = ort.InferenceSession(&quot;model.onnx&quot;, so)           # nodes go to the NPU where possible</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">print(session.get_providers())</span></span></pre><ol class="pl-notes"><li><b>Line 3</b> List the providers this PC has.</li><li><b>Line 4</b> Session options carry the device choice.</li><li><b>Line 5</b> Ask for every NPU device that ORT found.</li><li><b>Line 7</b> Unsupported nodes fall back to the CPU.</li><li><b>Line 8</b> Always check what you really got.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Instead of picking devices yourself, you can set a policy: so.set_provider_selection_policy(ort.OrtExecutionProviderDevicePolicy.PREFER_NPU), or MAX_EFFICIENCY, MAX_PERFORMANCE and others, all present in ONNX Runtime 1.32.</div></div>
+<div class="note note-tip"><b>Remember</b><div>The device selection API is newer than the providers list. On older ONNX Runtime versions, pass providers=["QNNExecutionProvider", "CPUExecutionProvider"] or the provider of your chip instead.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mac" data-l="mac" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Macs and Linux machines</h2>
+<div class="vt-talk" hidden>Apple silicon Macs share one pool of fast memory between CPU, GPU and Neural Engine, called unified memory. A Mac with 64 GB can give most of it to a model, which a laptop graphics card with 8 GB cannot. That is why Macs are popular for local language models, with Apple’s MLX framework, llama.cpp’s Metal backend or Core ML. On Linux, Intel machines use OpenVINO for CPU, GPU and NPU, NVIDIA cards use CUDA and TensorRT, and AMD cards use ROCm. ONNX Runtime and llama.cpp work across all of these.</div>
+<div class="cv-code" data-k="unified"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-pc/unified.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 unified.py</code>.</span></div>
+<div class="tw"><table class="cvt ea-trade"><thead><tr><th>Choice</th><th>What you gain</th><th>What you pay</th></tr></thead><tbody><tr><td>Unified memory (Apple silicon)</td><td>Big models fit, no copies between CPU and GPU</td><td>Bandwidth is shared, upgrades are not possible</td></tr><tr><td>Separate GPU memory</td><td>Very high bandwidth on big cards</td><td>Model must fit in the card’s memory</td></tr><tr><td>NPU</td><td>Lowest power for steady work</td><td>Fewer operators, tools still maturing</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Local language models</b><span>Deploying on devices 1.2 explains the bandwidth limit used above.</span></div><a class="ck-nb-a" href="../../subject.html?s=edge-ai&amp;t=ea-llmlocal" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner uses AI features that already run on their laptop. A student runs an ONNX model on the CPU, GPU and NPU and compares them. A professional ships one model that runs on every PC through Windows ML or ONNX Runtime, with fallbacks and measured choices. An expert writes NPU compilers and providers.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Know what an NPU is and where TOPS numbers come from.</p></div><div class="ld-p" data-ld="college" hidden><p>Run one model on CPU, GPU and NPU and compare time and power.</p></div><div class="ld-p" data-ld="masters" hidden><p>Windows ML, provider and device selection, Mac and Linux paths, fallbacks.</p></div><div class="ld-p" data-ld="research" hidden><p>NPU compilers, execution providers, kernel tuning.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Use AI PC features.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Ship PC apps that use the NPU.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build the NPU software.</div></div></div>
+<details class="deep"><summary>Going deeper: why TOPS are not speed</summary><div class="deep-b"><p>TOPS counts ideal multiply adds per second. A real model also loads weights and moves activations, runs operators the NPU may not have, and waits for the CPU. A 45 TOPS NPU that reaches a quarter of its peak and needs no copies can still beat a bigger number that keeps falling back to the CPU.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>AI PCs</b>: CPU, GPU and NPU. Copilot+ needs 40 TOPS or more. Snapdragon X Elite 45, Core Ultra 200V up to 48, Ryzen AI 300 50, Apple M4 38.</li><li><b>Which unit</b>: CPU for small and odd, GPU for big and fast, NPU for steady and efficient. Measure, since TOPS are peaks.</li><li><b>Windows</b>: Windows ML (GA September 2025) with per device providers. Foundry Local for language models.</li><li><b>Mac and Linux</b>: unified memory with MLX, Core ML and llama.cpp. OpenVINO, CUDA, ROCm on Linux.</li></ol><p class="rc-next"><b>Next:</b> Deploying on devices 3.2: benchmarking speed, memory and energy.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: time from TOPS and energy per run.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-pc/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-pc/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-vision.html" data-topic="ea-vision"><small>Previous topic</small><b>Edge vision</b></a><a class="next" href="./ea-bench.html" data-topic="ea-bench"><small>Next topic</small><b>Benchmarking on devices</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-pc", "topic": "ea-pc", "subject": "edge-ai", "title": "AI PCs: NPUs, Windows ML and Apple silicon", "codes": {"where": {"src": "# CPU, GPU or NPU? Estimate time and energy for one run from peak speed, how much of it you really get, and power\ndef run_on(gops, peak_tops, use, watts):\n    seconds = gops * 1e9 / (peak_tops * 1e12 * use)\n    return seconds * 1000, watts * seconds * 1000          # milliseconds and millijoules\n\nmodel_gops = 8.0                                           # operations for one run of a vision model, in billions\nfor chip, tops, use, watts in [(\"CPU\", 2.0, 0.5, 15.0), (\"GPU\", 20.0, 0.3, 25.0), (\"NPU\", 45.0, 0.25, 4.0)]:\n    ms, mj = run_on(model_gops, tops, use, watts)\n    print(f\"{chip}: {ms:6.2f} ms, {mj:6.1f} mJ per run\")\nprint(\"the use factor is the share of peak speed a real model reaches, and is a guess until you measure\")", "stdin": "", "out": "CPU:   8.00 ms,  120.0 mJ per run\nGPU:   1.33 ms,   33.3 mJ per run\nNPU:   0.71 ms,    2.8 mJ per run\nthe use factor is the share of peak speed a real model reaches, and is a guess until you measure"}, "unified": {"src": "# Unified memory: does the model fit, and how fast can it be read?\ndef plan(name, mem_gb, bw_gbs, model_gb):\n    fits = model_gb <= mem_gb * 0.7                       # leave room for the system and apps\n    tps = bw_gbs / model_gb\n    return f\"{name:28s} model {model_gb:4.1f} GB: {'fits' if fits else 'too big'}, decode limit {tps:5.1f} tokens/s\"\n\nfor args in [(\"laptop, 16 GB, 120 GB/s\", 16, 120, 4.9), (\"laptop, 16 GB, 120 GB/s\", 16, 120, 16.0),\n             (\"Mac with 64 GB, 400 GB/s\", 64, 400, 16.0), (\"Mac with 64 GB, 400 GB/s\", 64, 400, 40.0)]:\n    print(plan(*args))", "stdin": "", "out": "laptop, 16 GB, 120 GB/s      model  4.9 GB: fits, decode limit  24.5 tokens/s\nlaptop, 16 GB, 120 GB/s      model 16.0 GB: too big, decode limit   7.5 tokens/s\nMac with 64 GB, 400 GB/s     model 16.0 GB: fits, decode limit  25.0 tokens/s\nMac with 64 GB, 400 GB/s     model 40.0 GB: fits, decode limit  10.0 tokens/s"}}, "quiz": [{"lv": "e", "q": "NPU stands for", "o": ["New Processing Unit", "Neural Processing Unit", "Network Power Unit", "Native Python Unit"], "a": 1, "hint": "Neural.", "why": "Built for AI maths."}, {"lv": "e", "q": "Copilot+ PCs need an NPU of at least", "o": ["4 TOPS", "40 TOPS", "400 TOPS", "1 TOPS"], "a": 1, "hint": "Forty.", "why": "Since May 2024."}, {"lv": "e", "q": "Which unit is usually most power efficient for steady AI work?", "o": ["CPU", "GPU", "NPU", "Disk"], "a": 2, "hint": "Built for it.", "why": "Few watts."}, {"lv": "m", "q": "TOPS on the box is", "o": ["The speed you will see", "A peak number for ideal maths", "Memory size", "Battery life"], "a": 1, "hint": "Peak.", "why": "Real models reach a share."}, {"lv": "m", "q": "Windows ML", "o": ["Is a game engine", "Ships ONNX Runtime with Windows and fetches the right provider per PC", "Needs the cloud", "Only runs on Macs"], "a": 1, "hint": "GA September 2025.", "why": "One model for all PCs."}, {"lv": "m", "q": "Why are Macs popular for local language models?", "o": ["They have no GPU", "Unified memory lets large models fit and be read fast", "They use x86", "They need no RAM"], "a": 1, "hint": "Unified memory.", "why": "Shared fast pool."}, {"lv": "m", "q": "Intel’s toolkit for its CPUs, GPUs and NPUs is", "o": ["CUDA", "OpenVINO", "ROCm", "Metal"], "a": 1, "hint": "Intel.", "why": "OpenVINO."}, {"lv": "h", "q": "A model on the NPU is slower than on the CPU. A likely reason?", "o": ["NPUs are always slow", "Unsupported operators fall back to the CPU and copies between them cost time", "Too much RAM", "The fan"], "a": 1, "hint": "Fallback.", "why": "Check the assignment."}, {"lv": "h", "q": "Energy per run is", "o": ["Power plus time", "Power times time", "TOPS times watts", "Memory times time"], "a": 1, "hint": "E = P t.", "why": "Joules."}, {"lv": "h", "q": "An NPU at 4 W takes 0.7 ms. A GPU at 25 W takes 1.3 ms. Which uses less energy per run?", "o": ["GPU", "NPU", "Same", "Cannot tell"], "a": 1, "hint": "2.8 mJ against 32.5 mJ.", "why": "NPU by far."}, {"lv": "x", "q": "Interview: a video call app on Windows laptops wants background blur all day without heating the laptop.", "o": ["Use the GPU at full power", "An int8 or float16 segmentation model in ONNX through Windows ML on the NPU, fallback to GPU or CPU when there is no NPU, measured energy per frame, reduced resolution and frame skipping when on battery", "Send video to the cloud", "Use a language model"], "a": 1, "hint": "NPU first, measured, with fallbacks.", "why": "Energy per frame matters."}], "calc": [{"lv": "e", "q": "An NPU of 45 TOPS reaches 25 percent of peak. Effective TOPS? (2 decimals)", "ans": "11.25", "hint": "45 &times; 0.25.", "steps": ["Peak 45.", "Quarter of it.", "<span class=\"eq\">11.25 TOPS<\/span>"]}, {"lv": "e", "q": "Energy of 4 W for 0.5 s in joules?", "ans": "2", "hint": "4 &times; 0.5.", "steps": ["Power times time.", "4 &times; 0.5.", "<span class=\"eq\">2 J<\/span>"]}, {"lv": "m", "q": "A model needs 8 billion operations. At 11.25 effective TOPS, how many ms? (3 decimals)", "ans": "0.711", "hint": "8e9 / 11.25e12.", "steps": ["8e9 / 1.125e13 s.", "= 0.000711 s.", "<span class=\"eq\">about 0.711 ms<\/span>"], "tol": 0.001}, {"lv": "m", "q": "And energy at 4 W, in mJ? (2 decimals)", "ans": "2.84", "hint": "4 &times; 0.711 ms.", "steps": ["4 W &times; 0.000711 s.", "= 0.00284 J.", "<span class=\"eq\">about 2.84 mJ<\/span>"], "tol": 0.01}, {"lv": "h", "q": "A 64 GB Mac keeps 30 percent for the system. Largest model in GB? (1 decimal)", "ans": "44.8", "hint": "64 &times; 0.7.", "steps": ["70 percent left.", "64 &times; 0.7.", "<span class=\"eq\">44.8 GB<\/span>"]}, {"lv": "h", "q": "A 16 GB model on 400 GB/s. Decode limit in tokens per second?", "ans": "25", "hint": "400 / 16.", "steps": ["All weights per token.", "400 / 16.", "<span class=\"eq\">25 tokens per second<\/span>"]}], "assign": [{"id": "ms", "lv": "e", "title": "Time from TOPS", "task": "<p>Write <code>ms(gops, tops, use)<\/code>: time in milliseconds for gops billion operations at tops trillion per second, reaching a share use of the peak. Round to 3 decimals.<\/p>", "starter": "def ms(gops, tops, use):\n    # your code here\n    pass\n", "tests": [{"call": "ms(8, 45, 0.25)", "want": 0.711}, {"call": "ms(8, 2, 0.5)", "want": 8.0}, {"call": "ms(1, 1, 1)", "want": 1.0}], "solution": "def ms(gops, tops, use):\n    return round(gops * 1e9 / (tops * 1e12 * use) * 1000, 3)\n", "hint": "Operations divided by operations per second.", "why": "<p>A first estimate before you measure.<\/p>"}, {"id": "best", "lv": "m", "title": "Least energy", "task": "<p>Write <code>best(units)<\/code> where units is a list of [name, ms, watts]. Return the name with the lowest energy per run (ms &times; watts).<\/p>", "starter": "def best(units):\n    # your code here\n    pass\n", "tests": [{"call": "best([[\"CPU\", 8.0, 15], [\"GPU\", 1.3, 25], [\"NPU\", 0.7, 4]])", "want": "NPU"}, {"call": "best([[\"A\", 10, 1], [\"B\", 1, 20]])", "want": "A"}], "solution": "def best(units):\n    return min(units, key=lambda u: u[1] * u[2])[0]\n", "hint": "Energy is time times power.", "why": "<p>The fastest unit is not always the most efficient.<\/p>"}], "must": [["AI PC", "CPU + GPU + NPU. Copilot+ (May 2024): NPU 40+ TOPS. X Elite 45, Core Ultra 200V up to 48, Ryzen AI 300 50, Apple M4 38 TOPS."], ["Choose", "CPU: small and flexible. GPU: big and fast. NPU: steady and efficient. TOPS are peaks. Energy = power &times; time."], ["Windows", "Windows ML (GA 23 September 2025) ships ONNX Runtime and fetches QNN, OpenVINO, Vitis AI providers. Foundry Local for LLMs."], ["Mac and Linux", "Unified memory (MLX, Core ML, llama.cpp Metal). OpenVINO for Intel, CUDA and TensorRT for NVIDIA, ROCm for AMD."], ["Check", "Print the providers you got, watch for CPU fallback, measure time and energy per run."]], "summary": "<p>Run steady AI work on the NPU, big models on the GPU or unified memory, keep a CPU fallback, and choose by measured time and energy.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"where": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 6, "ev": "line", "d": {"G.run_on": "<function run_on>"}}, {"l": 7, "ev": "line", "d": {"G.model_gops": "8.0"}}, {"l": 8, "ev": "line", "d": {"G.chip": "'CPU'", "G.tops": "2.0", "G.use": "0.5", "G.watts": "15.0"}}, {"l": 2, "ev": "call", "s": ["module", "run_on()"], "d": {"L.gops": "8.0", "L.peak_tops": "2.0", "L.use": "0.5", "L.watts": "15.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.seconds": "0.008"}}, {"l": 4, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.ms": "8.0", "G.mj": "120.0", "L.gops": null, "L.peak_tops": null, "L.use": null, "L.watts": null, "L.seconds": null}}, {"l": 7, "ev": "line", "o": "CPU:   8.00 ms,  120.0 mJ per run\n"}, {"l": 8, "ev": "line", "d": {"G.chip": "'GPU'", "G.tops": "20.0", "G.use": "0.3", "G.watts": "25.0"}}, {"l": 2, "ev": "call", "s": ["module", "run_on()"], "d": {"L.gops": "8.0", "L.peak_tops": "20.0", "L.use": "0.3", "L.watts": "25.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.seconds": "0.0013333333333333333"}}, {"l": 4, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.ms": "1.3333333333333333", "G.mj": "33.333333333333336", "L.gops": null, "L.peak_tops": null, "L.use": null, "L.watts": null, "L.seconds": null}}, {"l": 7, "ev": "line", "o": "GPU:   1.33 ms,   33.3 mJ per run\n"}, {"l": 8, "ev": "line", "d": {"G.chip": "'NPU'", "G.tops": "45.0", "G.use": "0.25", "G.watts": "4.0"}}, {"l": 2, "ev": "call", "s": ["module", "run_on()"], "d": {"L.gops": "8.0", "L.peak_tops": "45.0", "L.use": "0.25", "L.watts": "4.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.seconds": "0.0007111111111111111"}}, {"l": 4, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.ms": "0.7111111111111111", "G.mj": "2.8444444444444446", "L.gops": null, "L.peak_tops": null, "L.use": null, "L.watts": null, "L.seconds": null}}, {"l": 7, "ev": "line", "o": "NPU:   0.71 ms,    2.8 mJ per run\n"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "o": "the use factor is the share of peak speed a real model reaches, and is a guess until you measure\n"}], "tail": "", "err": null, "cut": false}, "unified": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 7, "ev": "line", "d": {"G.plan": "<function plan>"}}, {"l": 9, "ev": "line", "d": {"G.args": "('laptop, 16 GB, 120 GB/s', 16, 120, 4.9)"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.name": "'laptop, 16 GB, 120 GB/s'", "L.mem_gb": "16", "L.bw_gbs": "120", "L.model_gb": "4.9"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.fits": "True"}}, {"l": 5, "ev": "line", "d": {"L.tps": "24.489795918367346"}}, {"l": 5, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.mem_gb": null, "L.bw_gbs": null, "L.model_gb": null, "L.fits": null, "L.tps": null}, "o": "laptop, 16 GB, 120 GB/s      model  4.9 GB: fits, decode limit  24.5 tokens/s\n"}, {"l": 9, "ev": "line", "d": {"G.args": "('laptop, 16 GB, 120 GB/s', 16, 120, 16.0)"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.name": "'laptop, 16 GB, 120 GB/s'", "L.mem_gb": "16", "L.bw_gbs": "120", "L.model_gb": "16.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.fits": "False"}}, {"l": 5, "ev": "line", "d": {"L.tps": "7.5"}}, {"l": 5, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.mem_gb": null, "L.bw_gbs": null, "L.model_gb": null, "L.fits": null, "L.tps": null}, "o": "laptop, 16 GB, 120 GB/s      model 16.0 GB: too big, decode limit   7.5 tokens/s\n"}, {"l": 9, "ev": "line", "d": {"G.args": "('Mac with 64 GB, 400 GB/s', 64, 400, 16.0)"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.name": "'Mac with 64 GB, 400 GB/s'", "L.mem_gb": "64", "L.bw_gbs": "400", "L.model_gb": "16.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.fits": "True"}}, {"l": 5, "ev": "line", "d": {"L.tps": "25.0"}}, {"l": 5, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.mem_gb": null, "L.bw_gbs": null, "L.model_gb": null, "L.fits": null, "L.tps": null}, "o": "Mac with 64 GB, 400 GB/s     model 16.0 GB: fits, decode limit  25.0 tokens/s\n"}, {"l": 9, "ev": "line", "d": {"G.args": "('Mac with 64 GB, 400 GB/s', 64, 400, 40.0)"}}, {"l": 2, "ev": "call", "s": ["module", "plan()"], "d": {"L.name": "'Mac with 64 GB, 400 GB/s'", "L.mem_gb": "64", "L.bw_gbs": "400", "L.model_gb": "40.0"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.fits": "True"}}, {"l": 5, "ev": "line", "d": {"L.tps": "10.0"}}, {"l": 5, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.mem_gb": null, "L.bw_gbs": null, "L.model_gb": null, "L.fits": null, "L.tps": null}, "o": "Mac with 64 GB, 400 GB/s     model 40.0 GB: fits, decode limit  10.0 tokens/s\n"}, {"l": 7, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

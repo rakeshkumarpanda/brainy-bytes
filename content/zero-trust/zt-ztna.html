@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero trust network access: from VPNs to per app access, SASE and microsegmentation · Zero Trust and Cloud Identity</title>
+<meta name="description" content="VPN, ZTNA, zero trust network access, identity aware proxy, BeyondCorp, Colonial Pipeline, Ivanti, CISA ED 24-01, SASE, SSE, SWG, CASB, microsegmentation, lateral movement, VPN migration">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 1: Devices and access</span><span>›</span><span>ZTNA</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Zero trust in practice</div>
+    <h1>Zero trust network access: from VPNs to per app access, SASE and microsegmentation</h1>
+    <p class="lead">What is wrong with network wide VPN access (Colonial Pipeline, Ivanti), how identity aware proxies connect one app at a time, the SSE and SASE bundles, microsegmentation inside data centres, and a migration plan.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-ztna" data-topic="cheatsheet" data-h="zt-ztna">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#vpn" data-l="vpn"><span class="n">1</span><span class="t">What is wrong with the old VPN</span></a></li><li><a href="#ztna" data-l="ztna"><span class="n">2</span><span class="t">Zero trust network access: one app at a time</span></a></li><li><a href="#sase" data-l="sase"><span class="n">3</span><span class="t">SASE, SSE and microsegmentation</span></a></li><li><a href="#move" data-l="move"><span class="n">4</span><span class="t">Moving off the VPN</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="vpn" data-l="vpn" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>What is wrong with the old VPN</h2>
+<div class="vt-talk" hidden>A classic VPN connects your laptop to the company network. Once connected, you are inside, and many systems trust anything inside. That made sense when everything lived in one building. Today it means one stolen password can reach far more than one app. In May 2021, attackers reached Colonial Pipeline through a legacy VPN account that had no MFA, and its password had also turned up in a leak. The company shut down its pipeline, which carries fuel to the US East Coast, for days. VPN devices themselves are also a target: in January 2024 CISA ordered US agencies to act on two Ivanti Connect Secure flaws, CVE-2023-46805 and CVE-2024-21887, that were being exploited.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Colonial Pipeline</b><span>May 2021, testimony June 2021</span></div><div class="zt-case-b">A legacy VPN account without MFA, with a password found in a leak, opened the network to ransomware.</div><div class="zt-case-l"><b>The identity lesson</b> MFA on every remote access path, remove unused accounts, and replace network wide VPN access with per app access.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Ivanti Connect Secure</b><span>January 2024, CISA ED 24-01</span></div><div class="zt-case-b">Internet facing VPN gateways were exploited through two chained flaws before patches were ready.</div><div class="zt-case-l"><b>The identity lesson</b> Reduce internet facing appliances, patch fast, and prefer designs where apps are not reachable without identity checks.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ztna" data-l="ztna" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Zero trust network access: one app at a time</h2>
+<div class="vt-talk" hidden>Zero trust network access, or ZTNA, flips the model. Apps are hidden from the internet behind an identity aware proxy or connector. When you open an app, the proxy checks who you are, your device and the context, then connects you to that one app only, for that session. You never join the network as a whole, so a stolen password reaches the apps that person was allowed, not every server. Google built this for itself as BeyondCorp after the Operation Aurora attacks of 2009 and 2010, and described it from 2014. Today it is offered as Google IAP, Microsoft Entra Private Access, Cloudflare Access, Zscaler Private Access and others. The animation compares what a stolen password reaches.</div>
+<div class="cvz" data-viz="ztzna"></div>
+<div class="cv-code" data-k="reach"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-ztna/reach.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 reach.py</code>.</span></div>
+<div class="vs"><div class="vs-h">VPN</div><div class="tw"><table class="cvt "><thead><tr><th>Z</th><th>T</th><th>N</th><th>A</th></tr></thead><tbody><tr><td>Connects you to</td><td>The network</td><td>One application</td></tr><tr><td>Decided</td><td>Once, at connect</td><td>Per request or session, with device and context</td></tr><tr><td>Apps visible from the internet</td><td>The VPN gateway is</td><td>No, only the broker is</td></tr><tr><td>Stolen password reaches</td><td>Everything routable</td><td>Only that person’s apps</td></tr><tr><td>Lateral movement</td><td>Easy</td><td>Hard</td></tr></tbody></table></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sase" data-l="sase" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>SASE, SSE and microsegmentation</h2>
+<div class="vt-talk" hidden>ZTNA is often sold as part of a bigger bundle. Gartner coined SASE, secure access service edge, in 2019 for networking and security delivered from the cloud together, and SSE, security service edge, for the security half: ZTNA, a secure web gateway and a cloud access security broker. Inside data centres, microsegmentation does the same job between servers: each workload may only talk to the few others it needs, so an attacker on one server cannot wander. The program builds a tiny allow list for workloads.</div>
+<div class="zt-poly" data-k="segment"><div class="zt-ph"><b>Microsegmentation: an allow list between workloads</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">ALLOW = {(&quot;web&quot;, &quot;api&quot;, 443), (&quot;api&quot;, &quot;db&quot;, 5432), (&quot;backup&quot;, &quot;db&quot;, 5432)}
+
+def flow_ok(src, dst, port):
+    return (src, dst, port) in ALLOW
+
+tests = [(&quot;web&quot;, &quot;api&quot;, 443), (&quot;web&quot;, &quot;db&quot;, 5432), (&quot;api&quot;, &quot;db&quot;, 5432), (&quot;web&quot;, &quot;backup&quot;, 22)]
+for src, dst, port in tests:
+    print(f&quot;{src:6} -&gt; {dst:6} :{port:&lt;5} {&#x27;allow&#x27; if flow_ok(src, dst, port) else &#x27;drop and alert&#x27;}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">web    -&gt; api    :443   allow
+web    -&gt; db     :5432  drop and alert
+api    -&gt; db     :5432  allow
+web    -&gt; backup :22    drop and alert</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-ztna/segment.py" download>Download segment.py</a><span>Run it with <code>python3 segment.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const ALLOW = new Set([&quot;web|api|443&quot;, &quot;api|db|5432&quot;, &quot;backup|db|5432&quot;]);
+
+function flowOk(src, dst, port) {
+  return ALLOW.has(`${src}|${dst}|${port}`);
+}
+
+for (const [src, dst, port] of [[&quot;web&quot;, &quot;api&quot;, 443], [&quot;web&quot;, &quot;db&quot;, 5432], [&quot;api&quot;, &quot;db&quot;, 5432], [&quot;web&quot;, &quot;backup&quot;, 22]]) {
+  console.log(`${src.padEnd(6)} -&gt; ${dst.padEnd(6)} :${String(port).padEnd(5)} ${flowOk(src, dst, port) ? &quot;allow&quot; : &quot;drop and alert&quot;}`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">web    -&gt; api    :443   allow
+web    -&gt; db     :5432  drop and alert
+api    -&gt; db     :5432  allow
+web    -&gt; backup :22    drop and alert</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-ztna/segment.js" download>Download segment.js</a><span>Run it with <code>node segment.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const ALLOW = new Set&lt;string&gt;([&quot;web|api|443&quot;, &quot;api|db|5432&quot;, &quot;backup|db|5432&quot;]);
+
+function flowOk(src: string, dst: string, port: number): boolean {
+  return ALLOW.has(`${src}|${dst}|${port}`);
+}
+
+const tests: [string, string, number][] = [[&quot;web&quot;, &quot;api&quot;, 443], [&quot;web&quot;, &quot;db&quot;, 5432], [&quot;api&quot;, &quot;db&quot;, 5432], [&quot;web&quot;, &quot;backup&quot;, 22]];
+for (const [src, dst, port] of tests) {
+  console.log(`${src.padEnd(6)} -&gt; ${dst.padEnd(6)} :${String(port).padEnd(5)} ${flowOk(src, dst, port) ? &quot;allow&quot; : &quot;drop and alert&quot;}`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">web    -&gt; api    :443   allow
+web    -&gt; db     :5432  drop and alert
+api    -&gt; db     :5432  allow
+web    -&gt; backup :22    drop and alert</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-ztna/segment.ts" download>Download segment.ts</a><span>Run it with <code>node --experimental-strip-types segment.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Term</th><th>Means</th></tr></thead><tbody><tr><td>ZTNA</td><td>Per app access after identity and device checks</td></tr><tr><td>SWG</td><td>Secure web gateway: filters web traffic</td></tr><tr><td>CASB</td><td>Cloud access security broker: controls SaaS use and data</td></tr><tr><td>SSE</td><td>ZTNA plus SWG plus CASB from the cloud</td></tr><tr><td>SASE</td><td>SSE plus wide area networking (SD-WAN)</td></tr><tr><td>Microsegmentation</td><td>Allow lists between workloads inside the data centre</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="move" data-l="move" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Moving off the VPN</h2>
+<div class="vt-talk" hidden>Nobody switches overnight. List the apps people reach through the VPN and who uses each. Start with web apps, which are easiest to put behind an identity aware proxy, then move SSH, RDP and thick client apps through connectors. Turn on device posture checks. Shrink the VPN to the few groups that still need it, protect it with phishing resistant MFA, and finally switch it off. Measure the number of internet facing remote access devices, which should go down.</div>
+<div class="ga-setup"><b>Set it up: Try an identity aware proxy at home</b><ol><li><b>Pick a test app</b> A small web app on a home server or a cloud VM, not reachable from the internet directly.</li><li><b>Choose a service</b> For example Google IAP in front of a Cloud Run service, or a free tier of a ZTNA provider with a connector.</li><li><b>Connect your identity provider</b> Use OIDC with your test identity provider and require MFA.</li><li><b>Write a policy</b> Allow only your own email address, and only from a device with screen lock, if the service supports posture.</li><li><b>Check</b> Open the app from another browser without signing in. You should see the sign in page, not the app.</li></ol></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A VPN lets you into the whole building. ZTNA walks you to one room.</p></div><div class="ld-p" data-ld="college" hidden><p>Identity aware proxies, per app policies.</p></div><div class="ld-p" data-ld="masters" hidden><p>SSE and SASE, microsegmentation, migration plans.</p></div><div class="ld-p" data-ld="research" hidden><p>Retiring internet facing VPNs, measuring lateral movement paths.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the building and the room.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Compare reach with a stolen password.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan a VPN retirement.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>VPN</b>: joins you to the network. Colonial Pipeline (2021) and Ivanti (CISA ED 24-01, 2024).</li><li><b>ZTNA</b>: identity aware proxy connects you to one app after identity and device checks. BeyondCorp since 2014.</li><li><b>SSE and SASE</b> (Gartner 2019): ZTNA, SWG, CASB, plus SD-WAN.</li><li><b>Microsegmentation</b>: allow lists between workloads stop lateral movement.</li><li><b>Migration</b>: web apps first, then connectors, then shrink and retire the VPN.</li></ol><p class="rc-next"><b>Next:</b> Practice 2.1: the policy engine and continuous evaluation.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: reach after a stolen password and a segment rule.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-ztna/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-ztna/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-device.html" data-topic="zt-device"><small>Previous topic</small><b>Device trust</b></a><a class="next" href="./zt-policy.html" data-topic="zt-policy"><small>Next topic</small><b>Policy engine</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-ztna", "topic": "zt-ztna", "subject": "zero-trust", "title": "Zero trust network access: from VPNs to per app access, SASE and microsegmentation", "codes": {"reach": {"src": "# What a stolen password reaches: a flat VPN versus per app access\nnetwork = {\"mail\": \"10.0.1.5\", \"wiki\": \"10.0.1.9\", \"payroll\": \"10.0.2.4\", \"backup\": \"10.0.3.7\", \"domain-controller\": \"10.0.0.2\"}\n\ndef vpn_reach(user):\n    return sorted(network)                       # inside the network, every host answers\n\ndef ztna_reach(user, entitlements):\n    return sorted(entitlements.get(user, []))    # only the apps this person may use, one at a time\n\nentitlements = {\"ana\": [\"mail\", \"wiki\"]}\nprint(\"VPN  reach for ana:\", vpn_reach(\"ana\"))\nprint(\"ZTNA reach for ana:\", ztna_reach(\"ana\", entitlements))\nprint(\"hosts hidden by ZTNA:\", len(network) - len(ztna_reach(\"ana\", entitlements)))", "stdin": "", "out": "VPN  reach for ana: ['backup', 'domain-controller', 'mail', 'payroll', 'wiki']\nZTNA reach for ana: ['mail', 'wiki']\nhosts hidden by ZTNA: 3"}}, "quiz": [{"lv": "e", "q": "A classic VPN connects you to", "o": ["One app", "The network", "Nothing", "Only email"], "a": 1, "hint": "Whole network.", "why": "Many systems then trust you."}, {"lv": "e", "q": "ZTNA connects you to", "o": ["The whole network", "One application at a time after checks", "The internet", "A printer"], "a": 1, "hint": "Per app.", "why": "Lateral movement gets hard."}, {"lv": "e", "q": "How did attackers get into Colonial Pipeline?", "o": ["A USB stick", "A legacy VPN account without MFA", "A zero day", "Phone call"], "a": 1, "hint": "Legacy VPN.", "why": "Its password was also in a leak."}, {"lv": "m", "q": "BeyondCorp was built by", "o": ["Microsoft", "Google", "Amazon", "Cisco"], "a": 1, "hint": "Google.", "why": "After Operation Aurora."}, {"lv": "m", "q": "An identity aware proxy decides using", "o": ["Only IP", "Identity, device and context for each app", "Only time", "Only port"], "a": 1, "hint": "Signals.", "why": "Then connects one app."}, {"lv": "m", "q": "SSE combines", "o": ["VPN and email", "ZTNA, SWG and CASB", "DNS and DHCP", "Firewalls only"], "a": 1, "hint": "Security half.", "why": "SASE adds SD-WAN."}, {"lv": "m", "q": "Microsegmentation controls", "o": ["Users", "Traffic between workloads inside the data centre", "Email", "DNS"], "a": 1, "hint": "East west.", "why": "Allow lists per flow."}, {"lv": "h", "q": "CISA Emergency Directive 24-01 was about", "o": ["Passwords", "Ivanti Connect Secure vulnerabilities", "SolarWinds", "Email"], "a": 1, "hint": "VPN gateways.", "why": "January 2024."}, {"lv": "h", "q": "Why are internet facing VPN gateways risky?", "o": ["They are slow", "Anyone can reach and probe them, and a flaw gives network access", "They cost money", "They need MFA"], "a": 1, "hint": "Exposed.", "why": "ZTNA hides apps behind a broker."}, {"lv": "h", "q": "Which apps are usually easiest to move first?", "o": ["Mainframes", "Web apps", "Printers", "Phones"], "a": 1, "hint": "Web.", "why": "Proxy friendly."}, {"lv": "x", "q": "Interview: outline a VPN to ZTNA migration.", "o": ["Switch off the VPN tomorrow", "Inventory apps and users, move web apps behind an identity aware proxy with device checks, add connectors for SSH and RDP, shrink VPN groups with phishing resistant MFA, then retire it and measure exposed devices", "Buy a bigger VPN", "Ignore"], "a": 1, "hint": "Phased.", "why": "Measure progress."}], "calc": [{"lv": "e", "q": "A VPN user can reach 50 servers. ZTNA gives them 4 apps. How many fewer?", "ans": "46", "hint": "Subtract.", "steps": ["50 - 4.", "Servers.", "<span class=\"eq\">46<\/span>"]}, {"lv": "e", "q": "What percent of the 50 is reachable with ZTNA?", "ans": "8", "hint": "4 / 50.", "steps": ["0.08.", "&times; 100.", "<span class=\"eq\">8 percent<\/span>"]}, {"lv": "m", "q": "120 apps behind the VPN. 70 percent are web apps moved first. How many?", "ans": "84", "hint": "Percent.", "steps": ["120 &times; 0.7.", "Apps.", "<span class=\"eq\">84<\/span>"]}, {"lv": "m", "q": "A microsegmentation allow list has 3 flows out of 30 possible pairs. What percent is allowed?", "ans": "10", "hint": "3 / 30.", "steps": ["0.1.", "&times; 100.", "<span class=\"eq\">10 percent<\/span>"]}, {"lv": "h", "q": "BeyondCorp was first described in 2014 after attacks in 2009. Years between?", "ans": "5", "hint": "Subtract.", "steps": ["2014 - 2009.", "Years.", "<span class=\"eq\">5<\/span>"]}, {"lv": "h", "q": "A company had 6 internet facing VPN gateways and keeps 1 for legacy use. What percent fewer?", "ans": "83", "hint": "5 / 6.", "steps": ["5 / 6 = 0.833.", "&times; 100.", "<span class=\"eq\">about 83 percent<\/span>"]}], "assign": [{"id": "reach", "lv": "e", "title": "Reach with a stolen password", "task": "<p>Write <code>reach(mode, all_apps, allowed)<\/code>. If mode is \"vpn\" return sorted(all_apps). If \"ztna\" return sorted(allowed).<\/p>", "starter": "def reach(mode, all_apps, allowed):\n    # your code here\n    pass\n", "tests": [{"call": "reach(\"vpn\", [\"b\", \"a\", \"c\"], [\"a\"])", "want": ["a", "b", "c"]}, {"call": "reach(\"ztna\", [\"b\", \"a\", \"c\"], [\"c\", \"a\"])", "want": ["a", "c"]}], "solution": "def reach(mode, all_apps, allowed):\n    return sorted(all_apps) if mode == \"vpn\" else sorted(allowed)\n", "hint": "One if.", "why": "<p>The difference is the blast radius of one stolen password.<\/p>"}, {"id": "seg", "lv": "m", "title": "A segment rule", "task": "<p>Write <code>blocked_flows(flows, allow)<\/code>. flows and allow are lists of (src, dst, port). Return the flows not in allow, in the same order.<\/p>", "starter": "def blocked_flows(flows, allow):\n    # your code here\n    pass\n", "tests": [{"call": "blocked_flows([(\"web\", \"api\", 443), (\"web\", \"db\", 5432)], [(\"web\", \"api\", 443)])", "want": [["web", "db", 5432]]}, {"call": "blocked_flows([], [])", "want": []}], "solution": "def blocked_flows(flows, allow):\n    ok = set(allow)\n    return [f for f in flows if f not in ok]\n", "hint": "A set of allowed tuples.", "why": "<p>These are the flows a microsegmentation tool would drop and alert on.<\/p>"}], "must": [["VPN risks", "Joins the whole network. Colonial Pipeline (May 2021, legacy VPN account without MFA). Ivanti Connect Secure (CISA ED 24-01, Jan 2024)."], ["ZTNA", "Identity aware proxy or connector checks identity, device and context, then connects one app. Apps hidden from the internet. BeyondCorp since 2014."], ["SSE and SASE", "Gartner 2019. SSE = ZTNA + SWG + CASB. SASE = SSE + SD-WAN."], ["Microsegmentation", "Allow lists between workloads stop lateral movement inside data centres."], ["Migration", "Inventory, web apps first, connectors for SSH and RDP, posture checks, shrink then retire the VPN."]], "summary": "<p>Do not let people into the building. Walk them to the one room they need, every time.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"reach": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.network": "{'mail': '10.0.1.5', 'wiki': '10.0.1.9', 'payroll': '10.0.2.4', 'backup': '10.0.3.7', '..."}}, {"l": 7, "ev": "line", "d": {"G.vpn_reach": "<function vpn_reach>"}}, {"l": 10, "ev": "line", "d": {"G.ztna_reach": "<function ztna_reach>"}}, {"l": 11, "ev": "line", "d": {"G.entitlements": "{'ana': ['mail', 'wiki']}"}}, {"l": 4, "ev": "call", "s": ["module", "vpn_reach()"], "d": {"L.user": "'ana'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"L.user": null}, "o": "VPN  reach for ana: ['backup', 'domain-controller', 'mail', 'payroll', 'wiki']\n"}, {"l": 7, "ev": "call", "s": ["module", "ztna_reach()"], "d": {"L.user": "'ana'", "L.entitlements": "{'ana': ['mail', 'wiki']}"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.user": null, "L.entitlements": null}, "o": "ZTNA reach for ana: ['mail', 'wiki']\n"}, {"l": 7, "ev": "call", "s": ["module", "ztna_reach()"], "d": {"L.user": "'ana'", "L.entitlements": "{'ana': ['mail', 'wiki']}"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 13, "ev": "return", "s": ["module"], "d": {"L.user": null, "L.entitlements": null}, "o": "hosts hidden by ZTNA: 3\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

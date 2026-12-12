@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The other runtimes: LiteRT, ExecuTorch, Core ML, TensorRT and more · Edge AI and Small Models</title>
+<meta name="description" content="edge runtimes, LiteRT, TensorFlow Lite, ExecuTorch, pte, torch.export, XNNPACK, Core ML, coremltools, Core AI, TensorRT, OpenVINO, llama.cpp, GGUF, MLC LLM, ncnn, MNN, Windows ML, runtime choice">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=onnx">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=onnx" target="_top">Edge AI and Small Models</a><span>›</span><span>ONNX and runtimes</span><span>›</span><span>Step 2: Quantise, browser and other runtimes</span><span>›</span><span>Other edge runtimes</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · ONNX and runtimes</div>
+    <h1>The other runtimes: LiteRT, ExecuTorch, Core ML, TensorRT and more</h1>
+    <p class="lead">A map of the engines that run models on devices: LiteRT, ExecuTorch, Core ML, ONNX Runtime and Windows ML, TensorRT, OpenVINO, llama.cpp, MLC, ncnn and MNN. Export a real model to an ExecuTorch .pte file, see how platform runtimes compare with cross platform ones, and learn how to choose.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-runtimes" data-topic="cheatsheet" data-h="ea-runtimes">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#map" data-l="map"><span class="n">1</span><span class="t">A map of edge runtimes</span></a></li><li><a href="#executorch" data-l="executorch"><span class="n">2</span><span class="t">ExecuTorch: PyTorch to a phone</span></a></li><li><a href="#litert" data-l="litert"><span class="n">3</span><span class="t">LiteRT, Core ML and the platform runtimes</span></a></li><li><a href="#choose" data-l="choose"><span class="n">4</span><span class="t">Choosing a runtime</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="map" data-l="map" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>A map of edge runtimes</h2>
+<div class="vt-talk" hidden>ONNX Runtime is one engine among many. Each phone maker, chip maker and framework has its own, tuned for its hardware. You do not need to learn them all, but you should know which one each job usually ends up on. A simple rule: use the runtime closest to your target hardware when you need the last bit of speed or battery, and a cross platform one when you ship to many devices.</div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>LiteRT (formerly TensorFlow Lite)</td><td>Google’s on device runtime for .tflite models on Android, iOS, Linux and microcontrollers. Renamed in September 2024. LiteRT-LM runs language models.</td><td>Android apps, TensorFlow and JAX models, tiny devices</td></tr><tr><td>ExecuTorch</td><td>PyTorch’s on device runtime. Exports with torch.export to a .pte file. Backends: XNNPACK, Core ML, MPS, Vulkan, Qualcomm QNN, Arm Ethos-U. 1.0 in October 2025.</td><td>PyTorch models on phones, wearables and microcontrollers</td></tr><tr><td>Core ML (and Core AI)</td><td>Apple’s framework that runs models on the Neural Engine, GPU and CPU. Convert with coremltools. Apple announced Core AI at WWDC26 as the next step for neural networks.</td><td>iPhone, iPad, Mac, Vision Pro apps</td></tr><tr><td>ONNX Runtime and Windows ML</td><td>Cross platform engine for ONNX files. Windows ML ships it with Windows and fetches the right provider per PC.</td><td>Many platforms with one file, Windows PCs</td></tr><tr><td>TensorRT</td><td>NVIDIA’s compiler and runtime that builds a tuned engine for one GPU.</td><td>Jetson robots, cars, NVIDIA PCs and servers</td></tr><tr><td>OpenVINO</td><td>Intel’s toolkit for Intel CPUs, GPUs and NPUs. Reads ONNX and PyTorch.</td><td>Intel PCs and edge boxes</td></tr><tr><td>llama.cpp, MLC LLM</td><td>Engines for language models. llama.cpp uses GGUF files and runs on CPUs and GPUs everywhere. MLC compiles models with Apache TVM.</td><td>Local chat models on laptops and phones</td></tr><tr><td>ncnn, MNN</td><td>Light engines from Tencent and Alibaba, popular in Chinese mobile apps.</td><td>Small binaries for Android and iOS</td></tr></tbody></table></div>
+<div class="cvz" data-viz="earuntime"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="executorch" data-l="executorch" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>ExecuTorch: PyTorch to a phone</h2>
+<div class="vt-talk" hidden>ExecuTorch is the way PyTorch reaches small devices. You capture the model with torch.export, which gives a clean graph. Then to_edge_transform_and_lower converts it to the Edge dialect and hands the parts a backend supports, here XNNPACK for Arm and x86 CPUs, to that backend. to_executorch makes the final program, and you write its buffer to a .pte file. On the phone, a small C++ runtime of a few hundred kilobytes loads the .pte and runs it. The program below did all of this for real, and then ran the .pte with the ExecuTorch Python runtime to check it gives the same answer as PyTorch.</div>
+<div class="cv-code" data-k="pte" data-local="1"></div><div class="py-local"><b>Run this one on your own computer.</b> It needs executorch 1.6.0 with torch 2.15.0: uv pip install executorch. It takes about a minute. The output above comes from a real run with CPython when this page was built.</div><div class="py-dlrow"><a class="py-dl" href="./files/ea-runtimes/pte.py" download>Download this program (.py)</a><span>Run it with <code>python3 pte.py</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>The ExecuTorch path</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Export</b>: torch.export.export(model, (x,)) captures the graph.</li><li><b>Lower</b>: to_edge_transform_and_lower(..., partitioner=[XnnpackPartitioner()]) sends supported parts to the backend. Use the Core ML or QNN partitioner for the Apple or Qualcomm NPU.</li><li><b>Package</b>: to_executorch() and write .buffer to model.pte.</li><li><b>Run</b>: the C++ runtime, or the Android (Java and Kotlin) and iOS (Swift) wrappers, load the .pte in the app.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="litert" data-l="litert" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>LiteRT, Core ML and the platform runtimes</h2>
+<div class="vt-talk" hidden>On Android, LiteRT is built into many Google apps and Play services. A .tflite file is a flat buffer that the interpreter maps straight from storage, and delegates send work to the GPU or NPU. Models from PyTorch reach LiteRT through Google’s converter tools, and models from TensorFlow and JAX convert directly. On Apple devices, Core ML runs .mlpackage models and decides per layer whether the Neural Engine, GPU or CPU is best. coremltools converts PyTorch models and can quantise and palettise weights. Platform runtimes often give the best battery life, because the phone maker tunes them for its own chips.</div>
+<div class="pl"><div class="pl-h"><span>run_litert.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import numpy as np</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from ai_edge_litert.interpreter import Interpreter     # pip install ai-edge-litert</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">interp = Interpreter(model_path=&quot;model.tflite&quot;)</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">interp.allocate_tensors()</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">inp = interp.get_input_details()[0]</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">out = interp.get_output_details()[0]</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c">interp.set_tensor(inp[&quot;index&quot;], np.zeros(inp[&quot;shape&quot;], dtype=inp[&quot;dtype&quot;]))</span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">interp.invoke()</span></span><span class="pl-r"><span class="pl-n">10</span><span class="pl-c">print(interp.get_tensor(out[&quot;index&quot;]))</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> The LiteRT package for Python, version 2.4.1 in November 2026.</li><li><b>Line 4</b> Loads the .tflite flat buffer.</li><li><b>Line 5</b> Plans memory for every tensor once.</li><li><b>Line 8</b> Copy the input in.</li><li><b>Line 9</b> Run the model.</li></ol></div>
+<div class="tw"><table class="cvt ea-trade"><thead><tr><th>Choice</th><th>What you gain</th><th>What you pay</th></tr></thead><tbody><tr><td>Platform runtime (LiteRT, Core ML)</td><td>Best tuned for the phone’s NPU, small or built in</td><td>A separate conversion and test per platform</td></tr><tr><td>Cross platform (ONNX Runtime, ExecuTorch)</td><td>One export for many devices</td><td>You may tune providers or backends per device</td></tr><tr><td>Vendor compiler (TensorRT, OpenVINO, QNN SDK)</td><td>The highest speed on that chip</td><td>Locked to one vendor, engines rebuilt per device or version</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="choose" data-l="choose" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Choosing a runtime</h2>
+<div class="vt-talk" hidden>Start from the target, not from your favourite tool. Ask four questions. Which devices must it run on? Which framework is the model in? Does it need the NPU or is the CPU enough? Is it a language model? Then make a small test: convert the model, check the answers match, and measure speed and memory on the slowest real device you must support. The program gives a first guess, which you then confirm by measuring.</div>
+<div class="cv-code" data-k="pick"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-runtimes/pick.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 pick.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Choosing a runtime from a benchmark table on someone else’s phone. Speed depends on the exact chip, driver, model and settings. Always measure on your own target devices before you commit.</div></div>
+<div class="ml-link ga-see"><div><b>Deploying to Android and iOS</b><span>Deploying on devices 1.1 puts these runtimes inside real apps.</span></div><a class="ck-nb-a" href="../../subject.html?s=edge-ai&amp;t=ea-mobile" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows that different devices use different engines. A student converts one model to two runtimes and compares them. A professional picks the runtime per platform, lowers to NPUs with the right partitioners and keeps outputs consistent across runtimes. An expert writes backends and delegates for new chips.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Name the main runtimes and what device each serves.</p></div><div class="ld-p" data-ld="college" hidden><p>Export to ONNX and ExecuTorch, check answers match.</p></div><div class="ld-p" data-ld="masters" hidden><p>Per platform choice, NPU lowering, consistency tests across runtimes, size and battery checks.</p></div><div class="ld-p" data-ld="research" hidden><p>New backends, delegates and compilers for new hardware.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know the map.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Ship on the right runtime.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build backends.</div></div></div>
+<details class="deep"><summary>Going deeper: why every chip maker has its own compiler</summary><div class="deep-b"><p>An NPU has its own memory layout, number formats and supported operators. Getting full speed means planning where every tensor lives and fusing operators in ways only that chip allows. A general runtime can call into that compiler, which is exactly what execution providers, delegates and ExecuTorch backends do.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Map</b>: LiteRT (Android, tiny), ExecuTorch (PyTorch to devices), Core ML (Apple), ONNX Runtime and Windows ML (everywhere, PCs), TensorRT (NVIDIA), OpenVINO (Intel), llama.cpp and MLC (language models), ncnn and MNN.</li><li><b>ExecuTorch</b>: torch.export, to_edge_transform_and_lower with a partitioner, to_executorch, .pte.</li><li><b>Platform against cross platform</b>: tuned speed and battery against one export for many targets.</li><li><b>Choose</b> from the target devices and model type, then measure on the slowest real device.</li></ol><p class="rc-next"><b>Next:</b> Deploying on devices 1.1: Android and iOS apps.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: pick a runtime and check outputs match.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-runtimes/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-runtimes/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-browser.html" data-topic="ea-browser"><small>Previous topic</small><b>AI in the browser</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-runtimes", "topic": "ea-runtimes", "subject": "edge-ai", "title": "The other runtimes: LiteRT, ExecuTorch, Core ML, TensorRT and more", "codes": {"pte": {"src": "# Export a PyTorch model to ExecuTorch with the XNNPACK backend, save a .pte file, then run it with the ExecuTorch runtime\nimport os, warnings, logging\nwarnings.filterwarnings(\"ignore\"); logging.disable(logging.WARNING)\nimport torch\nfrom executorch.exir import to_edge_transform_and_lower\nfrom executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner\nfrom executorch.runtime import Runtime\n\nclass Tiny(torch.nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.conv = torch.nn.Conv2d(3, 8, 3, padding=1)\n        self.fc = torch.nn.Linear(8, 4)\n    def forward(self, x):\n        return self.fc(torch.relu(self.conv(x)).mean(dim=(2, 3)))\n\ntorch.manual_seed(0)\nmodel = Tiny().eval()\nx = torch.randn(1, 3, 32, 32)\nexported = torch.export.export(model, (x,))                        # 1. capture the graph\nprogram = to_edge_transform_and_lower(exported, partitioner=[XnnpackPartitioner()]).to_executorch()   # 2. lower\nwith open(\"tiny.pte\", \"wb\") as f:                                   # 3. save\n    f.write(program.buffer)\nprint(\"tiny.pte:\", os.path.getsize(\"tiny.pte\"), \"bytes\")\n\nmethod = Runtime.get().load_program(\"tiny.pte\").load_method(\"forward\")   # 4. run, as the phone runtime would\nout = method.execute([x])[0]\nprint(\"ExecuTorch:\", out.numpy().round(4))\nprint(\"PyTorch:   \", model(x).detach().numpy().round(4))\nprint(\"same answer:\", torch.allclose(out, model(x), atol=1e-4))", "stdin": "", "out": "tiny.pte: 5136 bytes\nExecuTorch: [[-0.4434  0.1707 -0.2181 -0.349 ]]\nPyTorch:    [[-0.4434  0.1707 -0.2181 -0.349 ]]\nsame answer: True"}, "pick": {"src": "# A first guess at the runtime for a job, from the target and the kind of model\ndef pick(target, model):\n    if model == \"llm\":\n        return {\"android\": \"LiteRT-LM or llama.cpp\", \"ios\": \"Core ML or llama.cpp / MLC LLM\",\n                \"pc\": \"llama.cpp, ONNX Runtime GenAI or Windows ML\", \"browser\": \"Transformers.js or WebLLM\",\n                \"jetson\": \"TensorRT-LLM or llama.cpp\"}.get(target, \"llama.cpp\")\n    return {\"android\": \"LiteRT, ExecuTorch or ONNX Runtime\", \"ios\": \"Core ML or ExecuTorch\",\n            \"pc\": \"ONNX Runtime or Windows ML, OpenVINO on Intel\", \"browser\": \"ONNX Runtime Web\",\n            \"jetson\": \"TensorRT\", \"microcontroller\": \"LiteRT for Microcontrollers or ExecuTorch on Arm Ethos-U\"}.get(target, \"ONNX Runtime\")\n\nfor t, m in [(\"android\", \"vision\"), (\"ios\", \"vision\"), (\"pc\", \"llm\"), (\"jetson\", \"vision\"), (\"microcontroller\", \"vision\"), (\"browser\", \"llm\")]:\n    print(f\"{t:16s} {m:7s} -> {pick(t, m)}\")", "stdin": "", "out": "android          vision  -> LiteRT, ExecuTorch or ONNX Runtime\nios              vision  -> Core ML or ExecuTorch\npc               llm     -> llama.cpp, ONNX Runtime GenAI or Windows ML\njetson           vision  -> TensorRT\nmicrocontroller  vision  -> LiteRT for Microcontrollers or ExecuTorch on Arm Ethos-U\nbrowser          llm     -> Transformers.js or WebLLM"}}, "quiz": [{"lv": "e", "q": "TensorFlow Lite is now called", "o": ["TFX", "LiteRT", "Core ML", "TensorRT"], "a": 1, "hint": "Renamed in 2024.", "why": "LiteRT."}, {"lv": "e", "q": "ExecuTorch files end in", "o": [".onnx", ".pte", ".tflite", ".gguf"], "a": 1, "hint": "PyTorch ExecuTorch.", "why": ".pte."}, {"lv": "e", "q": "Which runtime is made by NVIDIA?", "o": ["OpenVINO", "TensorRT", "Core ML", "ncnn"], "a": 1, "hint": "NVIDIA.", "why": "TensorRT."}, {"lv": "m", "q": "Core ML decides", "o": ["The training data", "Per layer whether the Neural Engine, GPU or CPU runs it", "The model size", "The opset"], "a": 1, "hint": "Scheduling.", "why": "On Apple devices."}, {"lv": "m", "q": "In ExecuTorch, a partitioner", "o": ["Splits the dataset", "Chooses which parts of the graph a backend such as XNNPACK or QNN runs", "Deletes layers", "Trains the model"], "a": 1, "hint": "Delegation.", "why": "Like execution providers."}, {"lv": "m", "q": "GGUF files are used by", "o": ["TensorRT", "llama.cpp", "Core ML", "LiteRT"], "a": 1, "hint": "Language models.", "why": "llama.cpp."}, {"lv": "m", "q": "Why might a platform runtime beat a cross platform one?", "o": ["It is open source", "The phone maker tunes it for its own NPU and drivers", "It supports more languages", "It needs no model"], "a": 1, "hint": "Tuned.", "why": "Best battery life."}, {"lv": "h", "q": "A TensorRT engine built on one Jetson model", "o": ["Runs on any GPU", "Is tuned for that GPU and version, so rebuild it for others", "Runs in browsers", "Is an ONNX file"], "a": 1, "hint": "Specific.", "why": "Engines are per device."}, {"lv": "h", "q": "Your app must run on Android, iOS and Windows with one model file. A good start is", "o": ["Three different models", "ONNX Runtime or ExecuTorch, then platform tuning where measurements demand it", "Only Core ML", "Only TensorRT"], "a": 1, "hint": "Cross platform first.", "why": "Measure, then tune."}, {"lv": "h", "q": "The ExecuTorch program checks that", "o": ["The file is small", "The .pte gives the same answer as PyTorch", "The GPU is used", "The model trains"], "a": 1, "hint": "Consistency.", "why": "Always compare outputs."}, {"lv": "x", "q": "Interview: ship a keyword spotting model to Android phones and a tiny Arm microcontroller. Runtimes?", "o": ["One server", "LiteRT or ExecuTorch on Android with an NPU delegate or backend, and LiteRT for Microcontrollers or ExecuTorch with Arm Ethos-U on the microcontroller, int8 for both, with output checks on each", "Core ML only", "llama.cpp"], "a": 1, "hint": "Right tool per target.", "why": "Same model, two runtimes."}], "calc": [{"lv": "e", "q": "You must support 3 platforms with 2 models each. How many conversions to test?", "ans": "6", "hint": "3 &times; 2.", "steps": ["Each model on each platform.", "3 &times; 2.", "<span class=\"eq\">6 conversions<\/span>"]}, {"lv": "e", "q": "A .pte file is 5,136 bytes. In KB (1 KB = 1024 bytes, 2 decimals)?", "ans": "5.02", "hint": "5136 / 1024.", "steps": ["Divide by 1024.", "5136 / 1024.", "<span class=\"eq\">about 5.02 KB<\/span>"], "tol": 0.006}, {"lv": "m", "q": "Runtime A takes 12 ms, runtime B 9 ms. How many percent faster is B than A, by time saved?", "ans": "25", "hint": "(12 - 9) / 12.", "steps": ["Saved 3 ms.", "3 / 12.", "<span class=\"eq\">25 percent less time<\/span>"]}, {"lv": "m", "q": "An app ships a 6 MB runtime and a 4 MB model. Switching to a built in platform runtime saves how many MB?", "ans": "6", "hint": "Runtime not bundled.", "steps": ["The model stays.", "The runtime is already on the phone.", "<span class=\"eq\">6 MB saved<\/span>"]}, {"lv": "h", "q": "Outputs from two runtimes: 0.4434 and 0.4431. Absolute difference?", "ans": "0.0003", "hint": "Subtract.", "steps": ["0.4434 - 0.4431.", "Keep it positive.", "<span class=\"eq\">0.0003<\/span>"], "tol": 1e-05}, {"lv": "h", "q": "Is that within a tolerance of 1e-4? Answer 1 for yes, 0 for no.", "ans": "0", "hint": "0.0003 vs 0.0001.", "steps": ["3e-4 is bigger than 1e-4.", "So the check fails.", "<span class=\"eq\">0: not within 1e-4<\/span>"]}], "assign": [{"id": "pickrt", "lv": "e", "title": "Pick a runtime", "task": "<p>Write <code>pick(target)<\/code> that returns \"Core ML\" for \"ios\", \"LiteRT\" for \"android\", \"TensorRT\" for \"jetson\", \"ONNX Runtime Web\" for \"browser\" and \"ONNX Runtime\" for anything else.<\/p>", "starter": "def pick(target):\n    # your code here\n    pass\n", "tests": [{"call": "pick(\"ios\")", "want": "Core ML"}, {"call": "pick(\"jetson\")", "want": "TensorRT"}, {"call": "pick(\"linux\")", "want": "ONNX Runtime"}, {"call": "pick(\"browser\")", "want": "ONNX Runtime Web"}], "solution": "def pick(target):\n    table = {\"ios\": \"Core ML\", \"android\": \"LiteRT\", \"jetson\": \"TensorRT\", \"browser\": \"ONNX Runtime Web\"}\n    return table.get(target, \"ONNX Runtime\")\n", "hint": "A dictionary with a default.", "why": "<p>A first guess only. Measure before you decide.<\/p>"}, {"id": "match", "lv": "m", "title": "Do two runtimes agree?", "task": "<p>Write <code>agree(a, b, tol)<\/code> for two lists of numbers. Return True if they have the same length and every pair differs by at most tol.<\/p>", "starter": "def agree(a, b, tol):\n    # your code here\n    pass\n", "tests": [{"call": "agree([0.4434, 0.1707], [0.4434, 0.1708], 1e-3)", "want": true}, {"call": "agree([1.0], [1.1], 0.05)", "want": false}, {"call": "agree([1.0], [1.0, 2.0], 0.1)", "want": false}], "solution": "def agree(a, b, tol):\n    return len(a) == len(b) and all(abs(x - y) <= tol for x, y in zip(a, b))\n", "hint": "Check length, then each pair.", "why": "<p>Run this check every time you convert a model.<\/p>"}], "must": [["Runtimes", "LiteRT (.tflite, Android, microcontrollers), ExecuTorch (.pte), Core ML (.mlpackage), ONNX Runtime and Windows ML, TensorRT, OpenVINO, llama.cpp (GGUF), MLC, ncnn, MNN."], ["ExecuTorch", "torch.export.export, to_edge_transform_and_lower(partitioner=[XnnpackPartitioner()]), to_executorch(), write .buffer to .pte. 1.6.0 in November 2026."], ["Trade off", "Platform runtimes: tuned and small. Cross platform: one export. Vendor compilers: fastest on one chip."], ["Platform runtimes", "LiteRT: Interpreter, allocate_tensors, set_tensor, invoke. Core ML picks Neural Engine, GPU or CPU per layer. coremltools converts and palettises."], ["Choose", "From target devices, framework, NPU need and model type. Check outputs match and measure on the slowest real device."]], "summary": "<p>Pick the runtime from the target: platform runtimes for tuned speed, cross platform ones for reach, vendor compilers for one chip. Always check outputs match and measure on real devices.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"pte": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.to_edge_transform_and_lower": "<function wrapper>"}}, {"l": 7, "ev": "line", "d": {"G.XnnpackPartitioner": "<ABCMeta XnnpackPartitioner>"}}, {"l": 9, "ev": "line", "d": {"G.Runtime": "<type Runtime>"}}, {"l": 9, "ev": "call", "s": ["module", "Tiny()"]}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "d": {"L.forward": "<function forward>"}}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.Tiny": "<type Tiny>", "L.forward": null}}, {"l": 18, "ev": "line"}, {"l": 10, "ev": "call", "s": ["module", "__init__()"], "d": {"L.self": "<Tiny (repr failed: AttributeError)>"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.self": "Tiny()"}}, {"l": 13, "ev": "line", "d": {"L.self": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n)"}}, {"l": 13, "ev": "return", "d": {"L.self": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  (fc):..."}}, {"l": 19, "ev": "line", "s": ["module"], "d": {"G.model": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  (fc):...", "L.self": null}}, {"l": 20, "ev": "line", "d": {"G.x": "tensor([[[[ 0.5851, -1.1560, -0.1434,  ...,  0.0832,  0.4228, -1.8687],\n          [-0.0..."}}, {"l": 14, "ev": "call", "s": ["module", "forward()"], "d": {"L.self": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  (fc):...", "L.x": "FakeTensor(..., size=(1, 3, 32, 32))"}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 21, "ev": "line", "s": ["module"], "d": {"G.exported": "<torch.export.exported_program.ExportedProgram object at 0x7fd584339550>", "L.self": null, "L.x": null}}, {"l": 22, "ev": "line", "d": {"G.program": "<executorch.exir.program._program.ExecutorchProgramManager object at 0x7fd581b93e00>"}}, {"l": 23, "ev": "line", "d": {"G.f": "<_io.BufferedWriter name='tiny.pte'>"}}, {"l": 22, "ev": "line"}, {"l": 24, "ev": "line"}, {"l": 26, "ev": "line", "o": "tiny.pte: 5136 bytes\n"}, {"l": 27, "ev": "line", "d": {"G.method": "<executorch.runtime.Method object at 0x7fd581de7e00>"}}, {"l": 28, "ev": "line", "d": {"G.out": "tensor([[-0.4434,  0.1707, -0.2181, -0.3490]])"}}, {"l": 29, "ev": "line", "o": "ExecuTorch: [[-0.4434  0.1707 -0.2181 -0.349 ]]\n"}, {"l": 14, "ev": "call", "s": ["module", "forward()"], "d": {"L.self": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  (fc):...", "L.x": "tensor([[[[ 0.5851, -1.1560, -0.1434,  ...,  0.0832,  0.4228, -1.8687],\n          [-0.0..."}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 30, "ev": "line", "s": ["module"], "d": {"L.self": null, "L.x": null}, "o": "PyTorch:    [[-0.4434  0.1707 -0.2181 -0.349 ]]\n"}, {"l": 14, "ev": "call", "s": ["module", "forward()"], "d": {"L.self": "Tiny(\n  (conv): Conv2d(3, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  (fc):...", "L.x": "tensor([[[[ 0.5851, -1.1560, -0.1434,  ...,  0.0832,  0.4228, -1.8687],\n          [-0.0..."}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 30, "ev": "return", "s": ["module"], "d": {"L.self": null, "L.x": null}, "o": "same answer: True\n"}], "tail": "", "err": null, "cut": false}, "pick": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 11, "ev": "line", "d": {"G.pick": "<function pick>"}}, {"l": 12, "ev": "line", "d": {"G.t": "'android'", "G.m": "'vision'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'android'", "L.model": "'vision'"}}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "android          vision  -> LiteRT, ExecuTorch or ONNX Runtime\n"}, {"l": 12, "ev": "line", "d": {"G.t": "'ios'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'ios'", "L.model": "'vision'"}}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "ios              vision  -> Core ML or ExecuTorch\n"}, {"l": 12, "ev": "line", "d": {"G.t": "'pc'", "G.m": "'llm'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'pc'", "L.model": "'llm'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "pc               llm     -> llama.cpp, ONNX Runtime GenAI or Windows ML\n"}, {"l": 12, "ev": "line", "d": {"G.t": "'jetson'", "G.m": "'vision'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'jetson'", "L.model": "'vision'"}}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "jetson           vision  -> TensorRT\n"}, {"l": 12, "ev": "line", "d": {"G.t": "'microcontroller'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'microcontroller'", "L.model": "'vision'"}}, {"l": 3, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "microcontroller  vision  -> LiteRT for Microcontrollers or ExecuTorch on Arm Ethos-U\n"}, {"l": 12, "ev": "line", "d": {"G.t": "'browser'", "G.m": "'llm'"}}, {"l": 2, "ev": "call", "s": ["module", "pick()"], "d": {"L.target": "'browser'", "L.model": "'llm'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.target": null, "L.model": null}, "o": "browser          llm     -> Transformers.js or WebLLM\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

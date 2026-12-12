@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarking on devices: latency, heat, energy and accuracy · Edge AI and Small Models</title>
+<meta name="description" content="benchmarking, latency, p99, warm up, throughput, thermal throttling, energy per inference, power monitor, peak memory, accuracy after conversion, benchmark_model, MLPerf Mobile, MLPerf Tiny">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=deploy">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=deploy" target="_top">Edge AI and Small Models</a><span>›</span><span>Deploying on devices</span><span>›</span><span>Step 3: PCs and measuring</span><span>›</span><span>Benchmarking on devices</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Deploying on devices</div>
+    <h1>Benchmarking on devices: latency, heat, energy and accuracy</h1>
+    <p class="lead">Measure models the way users feel them: first run and warmed up percentiles, sustained speed as phones heat and throttle, energy per inference above idle, peak memory, accuracy after conversion, and a complete benchmark report.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-bench" data-topic="cheatsheet" data-h="ea-bench">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why measuring is a skill</span></a></li><li><a href="#latency" data-l="latency"><span class="n">2</span><span class="t">Latency done right</span></a></li><li><a href="#thermal" data-l="thermal"><span class="n">3</span><span class="t">Heat, throttling and sustained speed</span></a></li><li><a href="#energy" data-l="energy"><span class="n">4</span><span class="t">Energy and memory</span></a></li><li><a href="#accuracy" data-l="accuracy"><span class="n">5</span><span class="t">Accuracy after conversion</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why measuring is a skill</h2>
+<div class="vt-talk" hidden>Numbers in papers and on product pages come from someone else’s device, model and settings. Your app will run on your users’ phones, in their pockets, on a hot day, with other apps open. So you must measure yourself, and measure fairly: the same input, warmed up, many runs, the device in a known state, and the results reported with the slow tail, not just the best run. Measure four things: speed, memory, energy and accuracy on the device. A model that is fast but drains the battery, or fast but less accurate after conversion, is not done.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Benchmarking means measuring latency, throughput, memory, energy and accuracy of a model on the real target device, in a repeatable way.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Choices about models, quantisation and runtimes are only as good as the numbers behind them.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Fix the setup, warm up, run many times, record percentiles, peak memory and energy, check accuracy against the original model, and repeat after the device has cooled down.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Measure</th><th>What to report</th><th>Tool examples</th></tr></thead><tbody><tr><td>Latency</td><td>Median and p90 or p99 after warm up, first run time separately</td><td>LiteRT benchmark_model, your own timer, ONNX Runtime profiling</td></tr><tr><td>Throughput</td><td>Runs or frames per second, sustained for minutes</td><td>A loop over time with a thermal log</td></tr><tr><td>Memory</td><td>Peak resident memory and model load size</td><td>Android Studio profiler, Xcode Instruments</td></tr><tr><td>Energy</td><td>Millijoules per inference above idle</td><td>Power Profiler, external power monitors</td></tr><tr><td>Accuracy</td><td>Same metric as in training, on device outputs</td><td>A test set run through the converted model</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="latency" data-l="latency" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Latency done right</h2>
+<div class="vt-talk" hidden>The first run is slow because the runtime allocates memory, fills caches and, on GPUs, compiles shaders. Report it separately, since users feel it when a feature first opens, but leave it out of the steady numbers. Then run hundreds of times. The mean is a poor summary, because a few slow runs pull it up. The median tells you the typical run, and the 90th or 99th percentile tells you how bad the slow moments are. For a 60 frames per second camera, every run slower than 16.7 ms is a dropped frame that users see as a stutter.</div>
+<div class="cv-code" data-k="stats"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-bench/stats.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 stats.py</code>.</span></div>
+<div class="pl"><div class="pl-h"><span>benchmark on an Android phone</span><small>shell</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">adb push model.tflite /data/local/tmp</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">adb shell /data/local/tmp/benchmark_model --graph=/data/local/tmp/model.tflite --num_threads=4 --warmup_runs=20 --num_runs=200 --use_gpu=true</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> Copy the model to the phone.</li><li><b>Line 2</b> LiteRT’s benchmark tool reports warm up, average, percentiles and memory.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="thermal" data-l="thermal" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Heat, throttling and sustained speed</h2>
+<div class="vt-talk" hidden>A phone has no fan. As it works, it gets warm, and to protect the battery and your hand it lowers the clock speed of its chips. This is called thermal throttling. A model that runs at 9 ms in a 10 second test might run at 15 ms after five minutes of video. So test for as long as users will really use the feature, log the temperature and the speed, and design for the slow, warm state. NPUs help here, because they do the same work with less power and so less heat.</div>
+<div class="cvz" data-viz="eabench"></div>
+<div class="cv-code" data-k="thermal"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-bench/thermal.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 thermal.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Benchmarking right after a previous test, with the phone already warm, or while it is charging. Both change the clock speeds. Let the device cool, unplug it, close other apps, and set the screen to a fixed brightness.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="energy" data-l="energy" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Energy and memory</h2>
+<div class="vt-talk" hidden>Energy per inference is the extra power the model uses times the time it runs. You can read power from the phone’s own counters, with tools such as the Android Studio Power Profiler, or more precisely with an external power monitor wired to the battery. Subtract the idle power, so you measure only the model, and average over many runs. Memory matters too: the peak memory while running decides whether the phone closes your app in the background. Measure the peak, not just the model file size, because activations, the runtime and buffers add to it.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Energy per inference</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">E = &Sigma; (P<sub>i</sub> - P<sub>idle</sub>) &middot; &Delta;t</div><div class="fx-n">Sum the extra power samples times the sample interval.</div></div>
+<div class="cv-code" data-k="energy"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-bench/energy.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 energy.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="accuracy" data-l="accuracy" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Accuracy after conversion</h2>
+<div class="vt-talk" hidden>Every conversion and quantisation can change the answers a little. So run your test set through the converted model on the device, or at least through the same runtime on a PC, and compare with the original model. Report the same metric as in training, such as accuracy or mean average precision. Also compare outputs one by one: if most answers match exactly but a few differ wildly, something in the conversion, such as pre processing, is broken. Benchmarks such as MLPerf Mobile and MLPerf Tiny require a model to keep a target accuracy before its speed counts, which is a good habit for your own projects too.</div>
+<div class="walk"><div class="walk-h"><span>A complete device benchmark report</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Device, operating system, runtime and version, model file and its hash.</li><li>Settings: threads, accelerator, input size, batch, power state.</li><li>First run time, then median, p90 and p99 after warm up.</li><li>Sustained speed and temperature over the real usage time.</li><li>Peak memory and energy per inference above idle.</li><li>Accuracy on the device against the original model.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner times one run with a stopwatch in code. A student warms up, runs many times and reports percentiles. A professional measures speed, heat, memory, energy and accuracy on a fleet of real devices and tracks them in every release. An expert designs benchmark suites that a whole industry uses.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Time a model in a loop.</p></div><div class="ld-p" data-ld="college" hidden><p>Warm up, percentiles, first run separately.</p></div><div class="ld-p" data-ld="masters" hidden><p>Thermal tests, energy and memory, on device accuracy, device farms, release tracking.</p></div><div class="ld-p" data-ld="research" hidden><p>Benchmark design, such as the MLPerf suites.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Time it.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Measure it fairly.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Define how others measure.</div></div></div>
+<details class="deep"><summary>Going deeper: why p99 matters for a camera</summary><div class="deep-b"><p>At 30 frames per second, a feature shows 1,800 frames a minute. If 1 percent of runs are too slow, that is 18 stutters every minute. The median looks perfect, but users feel the tail.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Measure</b> latency, throughput, memory, energy and accuracy on the real device.</li><li><b>Latency</b>: first run separately, warm up, many runs, median and p90 or p99.</li><li><b>Heat</b>: phones throttle. Test for the real usage time and design for the warm state.</li><li><b>Energy</b>: extra power above idle times time, per inference. Peak memory, not just file size.</li><li><b>Accuracy</b>: same metric after conversion, compare outputs one by one.</li></ol><p class="rc-next"><b>Next:</b> Production and careers 1.1: hybrid edge and cloud systems.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: percentiles and energy from power samples.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-bench/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-bench/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-pc.html" data-topic="ea-pc"><small>Previous topic</small><b>AI PCs and NPUs</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-bench", "topic": "ea-bench", "subject": "edge-ai", "title": "Benchmarking on devices: latency, heat, energy and accuracy", "codes": {"stats": {"src": "# Turn raw timings into honest numbers: drop the warm up, then median and tail percentiles\nimport numpy as np\n\nrng = np.random.default_rng(4)\ntimes = np.concatenate([[38.0, 21.5, 14.9],                          # first runs: setup, caches, shader compile\n                        rng.normal(9.0, 0.4, 297) + (rng.random(297) < 0.03) * rng.uniform(5, 15, 297)])\nsteady = times[3:]\nprint(f\"mean of everything: {times.mean():.2f} ms   (pulled up by warm up and hiccups)\")\nprint(f\"median after warm up: {np.median(steady):.2f} ms\")\nfor q in [90, 99]:\n    print(f\"p{q}: {np.percentile(steady, q):.2f} ms\")\nprint(f\"runs slower than 16.7 ms (a dropped frame at 60 fps): {(steady > 16.7).sum()} of {steady.size}\")", "stdin": "", "out": "mean of everything: 9.57 ms   (pulled up by warm up and hiccups)\nmedian after warm up: 9.05 ms\np90: 9.65 ms\np99: 20.66 ms\nruns slower than 16.7 ms (a dropped frame at 60 fps): 9 of 297"}, "thermal": {"src": "# A phone gets warm and slows down: simulate 10 minutes of steady use\nimport numpy as np\n\ntemp, t_ms, log = 30.0, 9.0, []\nfor minute in range(11):\n    if temp > 42:                      # above this the phone lowers its clock speed\n        t_ms *= 1.12\n    log.append((minute, temp, t_ms))\n    temp += 3.0 if temp < 45 else 0.3  # heats up, then levels off as the clock drops\nfor minute, temp, t in log:\n    print(f\"minute {minute:2d}: {temp:5.1f} C, {t:5.2f} ms per run, {1000 / t:6.1f} runs per second\")", "stdin": "", "out": "minute  0:  30.0 C,  9.00 ms per run,  111.1 runs per second\nminute  1:  33.0 C,  9.00 ms per run,  111.1 runs per second\nminute  2:  36.0 C,  9.00 ms per run,  111.1 runs per second\nminute  3:  39.0 C,  9.00 ms per run,  111.1 runs per second\nminute  4:  42.0 C,  9.00 ms per run,  111.1 runs per second\nminute  5:  45.0 C, 10.08 ms per run,   99.2 runs per second\nminute  6:  45.3 C, 11.29 ms per run,   88.6 runs per second\nminute  7:  45.6 C, 12.64 ms per run,   79.1 runs per second\nminute  8:  45.9 C, 14.16 ms per run,   70.6 runs per second\nminute  9:  46.2 C, 15.86 ms per run,   63.0 runs per second\nminute 10:  46.5 C, 17.76 ms per run,   56.3 runs per second"}, "energy": {"src": "# Energy per inference from power samples: subtract the idle power, integrate over the run\nimport numpy as np\n\ndt = 0.001                                            # one power sample per millisecond\nidle_w = 0.9\ntrace = np.full(100, idle_w)\ntrace[20:65] = idle_w + np.array([1.8 if i % 9 else 2.6 for i in range(45)])   # 45 ms of inference\nactive = trace - idle_w\nenergy_mj = active.sum() * dt * 1000\nprint(f\"run time: {(active > 0.01).sum()} ms, extra energy: {energy_mj:.1f} mJ per inference\")\nprint(f\"a 4000 mAh, 3.85 V battery holds {4000 * 3.85 * 3.6:.0f} J, about {4000 * 3.85 * 3.6 / (energy_mj / 1000):,.0f} such inferences\")", "stdin": "", "out": "run time: 45 ms, extra energy: 85.0 mJ per inference\na 4000 mAh, 3.85 V battery holds 55440 J, about 652,235 such inferences"}}, "quiz": [{"lv": "e", "q": "Why warm up before timing?", "o": ["To heat the phone", "The first runs include setup and are not typical", "It is required by law", "To save memory"], "a": 1, "hint": "Setup.", "why": "Report it separately."}, {"lv": "e", "q": "The median latency is", "o": ["The fastest run", "The middle run when sorted", "The average", "The slowest"], "a": 1, "hint": "Middle.", "why": "Not pulled by outliers."}, {"lv": "e", "q": "Thermal throttling means", "o": ["The phone gets faster when hot", "The chips slow down to cool off", "The battery charges", "The app closes"], "a": 1, "hint": "Heat.", "why": "Lower clocks."}, {"lv": "m", "q": "p99 latency tells you", "o": ["The best case", "How slow the slowest 1 percent of runs are", "The memory", "The file size"], "a": 1, "hint": "Tail.", "why": "Stutters."}, {"lv": "m", "q": "To measure only the model’s energy you", "o": ["Read the battery percent", "Subtract the idle power from the power during the run, times the time", "Count TOPS", "Measure the file"], "a": 1, "hint": "Above idle.", "why": "E = sum of extra power times dt."}, {"lv": "m", "q": "Peak memory includes", "o": ["Only the weights", "Weights, activations, runtime and buffers", "Only the file size", "Only the input"], "a": 1, "hint": "Everything resident.", "why": "Measure the peak."}, {"lv": "m", "q": "LiteRT’s tool for timing a .tflite model on Android is", "o": ["Netron", "benchmark_model", "xxd", "Perfetto only"], "a": 1, "hint": "Benchmark tool.", "why": "Warm up and runs as flags."}, {"lv": "h", "q": "A model gives 9 ms in a 10 second test and 15 ms after 5 minutes. Why?", "o": ["The model changed", "Thermal throttling as the phone warmed", "Less memory", "A bug in timing"], "a": 1, "hint": "Heat.", "why": "Test for real durations."}, {"lv": "h", "q": "Most outputs match the original but a few are wildly off after conversion. Suspect?", "o": ["Normal quantisation noise", "A broken step such as pre processing or an unsupported operator", "Battery", "The screen"], "a": 1, "hint": "Wild differences.", "why": "Noise is small and spread."}, {"lv": "h", "q": "Why is benchmarking while charging a problem?", "o": ["It is unsafe", "Charging changes temperature and power behaviour, so numbers are not typical", "Charging is faster", "The runtime refuses"], "a": 1, "hint": "Different state.", "why": "Unplug."}, {"lv": "x", "q": "Interview: product says the model runs at 9 ms, users report stutters. What do you do?", "o": ["Ignore users", "Measure on users’ device types for real durations: first run, median, p99, dropped frames, temperature over time, other work in the frame, then fix the tail with a smaller or NPU model, fewer threads or frame skipping", "Use the mean", "Benchmark on the newest phone only"], "a": 1, "hint": "Tail, heat, real devices.", "why": "The median hid the problem."}], "calc": [{"lv": "e", "q": "Runs of 9, 9, 10, 11 and 40 ms. Median?", "ans": "10", "hint": "Middle of five.", "steps": ["Sorted: 9, 9, 10, 11, 40.", "Third value.", "<span class=\"eq\">10 ms<\/span>"]}, {"lv": "e", "q": "Same runs. Mean? (1 decimal)", "ans": "15.8", "hint": "Sum / 5.", "steps": ["Sum 79.", "79 / 5.", "<span class=\"eq\">15.8 ms, misleading<\/span>"], "tol": 0.05}, {"lv": "m", "q": "At 60 fps, the budget per frame in ms? (1 decimal)", "ans": "16.7", "hint": "1000 / 60.", "steps": ["1000 ms.", "60 frames.", "<span class=\"eq\">16.7 ms<\/span>"], "tol": 0.05}, {"lv": "m", "q": "Extra power 2 W for 45 ms. Energy in mJ?", "ans": "90", "hint": "2 &times; 45.", "steps": ["W &times; ms gives mJ.", "2 &times; 45.", "<span class=\"eq\">90 mJ<\/span>"]}, {"lv": "h", "q": "A battery of 4000 mAh at 3.85 V holds how many joules? (1 mAh at 1 V = 3.6 J)", "ans": "55440", "hint": "4000 &times; 3.85 &times; 3.6.", "steps": ["15,400 mWh.", "&times; 3.6 J per mWh.", "<span class=\"eq\">55,440 J<\/span>"]}, {"lv": "h", "q": "At 90 mJ per inference, how many inferences could that battery power, ignoring everything else?", "ans": "616000", "hint": "55,440 / 0.09.", "steps": ["90 mJ = 0.09 J.", "55,440 / 0.09.", "<span class=\"eq\">616,000 inferences<\/span>"]}], "assign": [{"id": "pctl", "lv": "e", "title": "Steady percentiles", "task": "<p>Write <code>steady(times, warm, q)<\/code> that drops the first warm runs, sorts the rest and returns the value at index int(q / 100 &times; (n - 1)).<\/p>", "starter": "def steady(times, warm, q):\n    # your code here\n    pass\n", "tests": [{"call": "steady([40, 20, 9, 10, 9, 11, 30], 2, 50)", "want": 10}, {"call": "steady([40, 20, 9, 10, 9, 11, 30], 2, 100)", "want": 30}, {"call": "steady([5, 1, 2, 3], 1, 0)", "want": 1}], "solution": "def steady(times, warm, q):\n    s = sorted(times[warm:])\n    return s[int(q / 100 * (len(s) - 1))]\n", "hint": "Slice, sort, index.", "why": "<p>Real tools interpolate, but this is the idea.<\/p>"}, {"id": "emj", "lv": "m", "title": "Energy from samples", "task": "<p>Write <code>energy_mj(samples_w, idle_w, dt_s)<\/code>: the sum of (sample - idle) for samples above idle, times dt in seconds, in millijoules, rounded to 1 decimal.<\/p>", "starter": "def energy_mj(samples_w, idle_w, dt_s):\n    # your code here\n    pass\n", "tests": [{"call": "energy_mj([0.9, 2.9, 2.9, 0.9], 0.9, 0.001)", "want": 4.0}, {"call": "energy_mj([1.0, 1.0], 1.0, 0.01)", "want": 0.0}, {"call": "energy_mj([3.0] * 45, 1.0, 0.001)", "want": 90.0}], "solution": "def energy_mj(samples_w, idle_w, dt_s):\n    return round(sum(max(0.0, s - idle_w) for s in samples_w) * dt_s * 1000, 1)\n", "hint": "Extra power, times time.", "why": "<p>External power monitors give samples like these.<\/p>"}], "must": [["What", "Latency, throughput, memory, energy and accuracy, on the real device, repeatable."], ["Latency", "First run separately. Warm up. Hundreds of runs. Median and p90 or p99. 16.7 ms per frame at 60 fps."], ["Heat", "Phones throttle when warm. Test for real durations, unplugged, cooled, fixed brightness."], ["Energy", "E = sum of (P - P_idle) &middot; dt per inference. Peak memory, not file size. Power Profiler, external monitors."], ["Accuracy", "Same metric after conversion. Compare outputs one by one. MLPerf requires accuracy targets first."]], "summary": "<p>Warm up, report percentiles, test for real durations, measure energy above idle and peak memory, and check accuracy after every conversion.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"stats": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FEC1AF16CE0"}}, {"l": 6, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.times": "array([38.        , 21.5       , 14.9       ,  8.73928354,  8.93011308,\n        9.66548..."}}, {"l": 8, "ev": "line", "d": {"G.steady": "array([ 8.73928354,  8.93011308,  9.6654896 ,  9.2636591 ,  8.34344108,\n        8.99791..."}}, {"l": 9, "ev": "line", "o": "mean of everything: 9.57 ms   (pulled up by warm up and hiccups)\n"}, {"l": 10, "ev": "line", "o": "median after warm up: 9.05 ms\n"}, {"l": 11, "ev": "line", "d": {"G.q": "90"}}, {"l": 10, "ev": "line", "o": "p90: 9.65 ms\n"}, {"l": 11, "ev": "line", "d": {"G.q": "99"}}, {"l": 10, "ev": "line", "o": "p99: 20.66 ms\n"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return", "o": "runs slower than 16.7 ms (a dropped frame at 60 fps): 9 of 297\n"}], "tail": "", "err": null, "cut": false}, "thermal": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "30.0", "G.t_ms": "9.0", "G.log": "[]"}}, {"l": 6, "ev": "line", "d": {"G.minute": "0"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0)]"}}, {"l": 5, "ev": "line", "d": {"G.temp": "33.0"}}, {"l": 6, "ev": "line", "d": {"G.minute": "1"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0), (1, 33.0, 9.0)]"}}, {"l": 5, "ev": "line", "d": {"G.temp": "36.0"}}, {"l": 6, "ev": "line", "d": {"G.minute": "2"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0), (1, 33.0, 9.0), (2, 36.0, 9.0)]"}}, {"l": 5, "ev": "line", "d": {"G.temp": "39.0"}}, {"l": 6, "ev": "line", "d": {"G.minute": "3"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0), (1, 33.0, 9.0), (2, 36.0, 9.0), (3, 39.0, 9.0)]"}}, {"l": 5, "ev": "line", "d": {"G.temp": "42.0"}}, {"l": 6, "ev": "line", "d": {"G.minute": "4"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0), (1, 33.0, 9.0), (2, 36.0, 9.0), (3, 39.0, 9.0), (4, 42.0, 9.0)]"}}, {"l": 5, "ev": "line", "d": {"G.temp": "45.0"}}, {"l": 6, "ev": "line", "d": {"G.minute": "5"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "10.080000000000002"}}, {"l": 9, "ev": "line", "d": {"G.log": "[(0, 30.0, 9.0), (1, 33.0, 9.0), (2, 36.0, 9.0), (3, 39.0, 9.0), (4, 42.0, 9.0), (5, 45..."}}, {"l": 5, "ev": "line", "d": {"G.temp": "45.3"}}, {"l": 6, "ev": "line", "d": {"G.minute": "6"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "11.289600000000004"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "45.599999999999994"}}, {"l": 6, "ev": "line", "d": {"G.minute": "7"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "12.644352000000005"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "45.89999999999999"}}, {"l": 6, "ev": "line", "d": {"G.minute": "8"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "14.161674240000007"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "46.19999999999999"}}, {"l": 6, "ev": "line", "d": {"G.minute": "9"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "15.86107514880001"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "46.499999999999986"}}, {"l": 6, "ev": "line", "d": {"G.minute": "10"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.t_ms": "17.764404166656014"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.temp": "46.79999999999998"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.temp": "30.0", "G.minute": "0", "G.t": "9.0"}}, {"l": 10, "ev": "line", "o": "minute  0:  30.0 C,  9.00 ms per run,  111.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "33.0", "G.minute": "1"}}, {"l": 10, "ev": "line", "o": "minute  1:  33.0 C,  9.00 ms per run,  111.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "36.0", "G.minute": "2"}}, {"l": 10, "ev": "line", "o": "minute  2:  36.0 C,  9.00 ms per run,  111.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "39.0", "G.minute": "3"}}, {"l": 10, "ev": "line", "o": "minute  3:  39.0 C,  9.00 ms per run,  111.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "42.0", "G.minute": "4"}}, {"l": 10, "ev": "line", "o": "minute  4:  42.0 C,  9.00 ms per run,  111.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "45.0", "G.minute": "5", "G.t": "10.080000000000002"}}, {"l": 10, "ev": "line", "o": "minute  5:  45.0 C, 10.08 ms per run,   99.2 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "45.3", "G.minute": "6", "G.t": "11.289600000000004"}}, {"l": 10, "ev": "line", "o": "minute  6:  45.3 C, 11.29 ms per run,   88.6 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "45.599999999999994", "G.minute": "7", "G.t": "12.644352000000005"}}, {"l": 10, "ev": "line", "o": "minute  7:  45.6 C, 12.64 ms per run,   79.1 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "45.89999999999999", "G.minute": "8", "G.t": "14.161674240000007"}}, {"l": 10, "ev": "line", "o": "minute  8:  45.9 C, 14.16 ms per run,   70.6 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "46.19999999999999", "G.minute": "9", "G.t": "15.86107514880001"}}, {"l": 10, "ev": "line", "o": "minute  9:  46.2 C, 15.86 ms per run,   63.0 runs per second\n"}, {"l": 11, "ev": "line", "d": {"G.temp": "46.499999999999986", "G.minute": "10", "G.t": "17.764404166656014"}}, {"l": 10, "ev": "line", "o": "minute 10:  46.5 C, 17.76 ms per run,   56.3 runs per second\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "energy": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.dt": "0.001"}}, {"l": 6, "ev": "line", "d": {"G.idle_w": "0.9"}}, {"l": 7, "ev": "line", "d": {"G.trace": "array([0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9,\n       0.9, 0.9..."}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.active": "array([0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. , 0. ,\n       0. , 0. ..."}}, {"l": 10, "ev": "line", "d": {"G.energy_mj": "np.float64(85.00000000000001)"}}, {"l": 11, "ev": "line", "o": "run time: 45 ms, extra energy: 85.0 mJ per inference\n"}, {"l": 11, "ev": "return", "o": "a 4000 mAh, 3.85 V battery holds 55440 J, about 652,235 such inferences\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

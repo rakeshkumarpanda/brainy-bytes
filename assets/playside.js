@@ -32,7 +32,7 @@
     javascript: 'js', playwright: 'ts',
     python: 'python', 'machine-learning': 'python', 'deep-learning': 'python', mlops: 'python', ai: 'python', nlp: 'python',
     'computer-vision': 'python', 'ml-maths': 'python', 'neural-networks': 'python', 'data-science': 'python',
-    cuda: 'cpp', golang: 'go', rag: 'python'
+    cuda: 'cpp', golang: 'go', 'zero-trust': 'python', rag: 'python'
   };
   const LANG_NAME = { java: 'Java', python: 'Python', c: 'C', cpp: 'C++', js: 'JavaScript', ts: 'TypeScript', cs: 'C#', go: 'Go' };
   const folderOf = href => { const m = /\/content\/([^/]+)\//.exec(new URL(href, location.href).pathname); return m ? m[1] : ''; };
