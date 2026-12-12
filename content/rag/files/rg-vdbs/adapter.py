@@ -1,4 +1,4 @@
-# 4.2 The vector database landscape
+# 2.2 The vector database landscape
 # Example "adapter" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

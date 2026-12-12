@@ -1,4 +1,4 @@
-# 5.4 Improving the question
+# 2.2 Improving the question
 # Model solutions. Try practice.py first.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

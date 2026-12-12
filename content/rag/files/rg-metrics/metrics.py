@@ -1,4 +1,4 @@
-# 5.5 Measuring retrieval quality
+# 2.3 Measuring retrieval quality
 # Example "metrics" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

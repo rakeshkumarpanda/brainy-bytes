@@ -1,4 +1,4 @@
-# 5.3 Re-ranking: a careful second look
+# 2.1 Re-ranking: a careful second look
 # Practice tasks. Fill in each function, then run this file.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

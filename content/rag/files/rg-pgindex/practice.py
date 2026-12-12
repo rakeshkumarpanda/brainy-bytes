@@ -1,4 +1,4 @@
-# 3.2 Building and running pgvector indexes
+# 1.2 Building and running pgvector indexes
 # Practice tasks. Fill in each function, then run this file.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

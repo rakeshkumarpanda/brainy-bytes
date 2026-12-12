@@ -711,7 +711,7 @@ window.CATALOG = {
         { id: 'prod', title: 'Production and careers', blurb: 'Keeping data fresh, speed and cost, security and access control, monitoring, a capstone project and careers with revision.',
           intro: 'Run it for real users. Keep embeddings in sync with changing data, control latency and cost, stop data leaks across users, watch quality over time, build a full project and revise for interviews.' }
       ],
-      modules: rgFoundModules().concat(rgVecModules(), rgPgvModules(), rgHybModules(), rgBuildModules(), rgProdModules())
+      modules: rgFoundModules().concat(rgVecModules(), rgPgvModules(), rgHybModules(), rgBuildModules(), rgProdModules(), sheetModule('rag'), iqModule('rag'))
     },
     {
       id: 'ai-security',
@@ -1699,6 +1699,7 @@ function sheetModule(sid) {
     'api-manual-testing': ['content/api-testing/cheatsheet.html', 'The key idea of all 38 parts, every rule, table, tip and common mistake of the Manual API Testing course on one page, from HTTP methods, status codes and headers to auth, test design, pagination, rate limits, contracts, the OWASP API Top 10 and AI APIs. Search it, filter it, print it or download the PDF.', ['HTTP methods', 'status codes', 'headers', 'JSON', 'REST', 'Postman', 'JWT', 'OAuth', 'idempotency', 'pagination', 'rate limit', 'OWASP API Top 10', 'contract testing']],
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
+    'rag': ['content/rag/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six RAG and Vector Databases sections on one page: BM25, embeddings, cosine, dot product and L2, exact search, IVF, HNSW settings, quantisation and recall, filtered search, pgvector types, operators and indexes, Pinecone, hybrid search with RRF, re-ranking, query rewriting, precision, recall, MRR and nDCG, ingestion, chunking, context assembly, citations, RAG evaluation, GraphRAG, freshness, cost, security and monitoring. Search it, filter it, print it or download the PDF.', ['BM25', 'cosine similarity', 'HNSW', 'ef_search', 'IVFFlat', 'halfvec', 'binary quantisation', 'recall@k', 'pgvector operators', 'iterative scans', 'RRF', 'cross encoder', 'HyDE', 'nDCG', 'MRR', 'chunk size', 'contextual retrieval', 'RAG triad', 'GraphRAG', 'row level security'], 'fourteen'],
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
@@ -1777,6 +1778,7 @@ function iqModule(sid) {
     'linux': ['content/linux/interview-questions.html', 'Unix and Linux interview questions for developers, DevOps, SRE and system administrator roles: the file tree, permissions and special bits, hard and soft links, pipes and redirection, grep, sed and awk one liners, processes, signals and zombies, Bash scripting traps, cron, users and sudo, systemd, disks, LVM and fstab, networking and SSH, firewalls, load average, memory and swap, inodes, system calls, namespaces and cgroups, with troubleshooting scenarios.', ['chmod 755', 'setuid', 'sticky bit', 'hard link vs soft link', 'inode', '2>&1', 'grep', 'awk', 'sed', 'zombie process', 'SIGTERM vs SIGKILL', 'nohup', 'cron', 'set -euo pipefail', 'sudo', 'systemctl', 'journalctl', 'fstab', 'LVM', 'ssh keys', 'load average', 'OOM killer', 'strace', 'namespaces', 'cgroups']],
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
+    'rag': ['content/rag/interview-questions.html', 'RAG and vector database interview questions for AI engineer, search relevance engineer and ML platform roles: BM25 and embeddings, cosine and dot product, IVF and HNSW, quantisation and filtered search, pgvector and Pinecone, hybrid search with RRF, cross encoders, query rewriting, retrieval metrics, chunking, citations, RAG evaluation, GraphRAG, freshness, cost, permissions, prompt injection and system design, with Output questions run on Python.', ['what is RAG', 'BM25', 'cosine vs dot product', 'HNSW', 'IVFFlat', 'quantisation', 'filtered search', 'pgvector', 'Pinecone namespace', 'hybrid search', 'RRF', 'cross encoder', 'HyDE', 'nDCG', 'chunking', 'contextual retrieval', 'RAG triad', 'GraphRAG', 'embedding inversion', 'RAG system design']],
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
@@ -16934,7 +16936,7 @@ function rgVecModules() {
 function rgPgvModules() {
   return [
     { id: "rg-p1", title: "pgvector in depth", emoji: "1", step: 1, part: "pgv", level: "pgvector and vector databases", blurb: "Store, index and query vectors in PostgreSQL, and build an app on top.", topics: [
-      { id: "rg-pgvector", title: "pgvector: vectors inside PostgreSQL", emoji: "3.1", page: "content/rag/rg-pgvector.html",
+      { id: "rg-pgvector", title: "pgvector: vectors inside PostgreSQL", emoji: "1.1", page: "content/rag/rg-pgvector.html",
         summary: "Installing pgvector, the four types and their sizes and limits, everyday SQL, centroids and storage facts.",
         keywords: ["pgvector", "PostgreSQL", "halfvec", "sparsevec", "TOAST"],
         minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
@@ -16952,7 +16954,7 @@ function rgPgvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-pgindex", title: "Building and running pgvector indexes", emoji: "3.2", page: "content/rag/rg-pgindex.html",
+      { id: "rg-pgindex", title: "Building and running pgvector indexes", emoji: "1.2", page: "content/rag/rg-pgindex.html",
         summary: "HNSW builds, build settings, when queries use the index, SET LOCAL tuning, maintenance and concurrent builds.",
         keywords: ["pgvector index", "HNSW", "EXPLAIN", "CONCURRENTLY", "ef_search"],
         minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
@@ -16970,7 +16972,7 @@ function rgPgvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-pgapp", title: "A RAG app on pgvector in Python and TypeScript", emoji: "3.3", page: "content/rag/rg-pgapp.html",
+      { id: "rg-pgapp", title: "A RAG app on pgvector in Python and TypeScript", emoji: "1.3", page: "content/rag/rg-pgapp.html",
         summary: "Ingest and ask programs, a document schema with permissions, Python and TypeScript code, and habits of a solid app.",
         keywords: ["RAG app", "psycopg", "node-postgres", "FastAPI", "streaming"],
         minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
@@ -16990,7 +16992,7 @@ function rgPgvModules() {
       ] }
     ] },
     { id: "rg-p2", title: "Vector databases", emoji: "2", step: 2, part: "pgv", level: "pgvector and vector databases", blurb: "Pinecone, the wider vector database landscape, and scaling vector search.", topics: [
-      { id: "rg-pinecone", title: "Pinecone: a managed vector database", emoji: "4.1", page: "content/rag/rg-pinecone.html",
+      { id: "rg-pinecone", title: "Pinecone: a managed vector database", emoji: "2.1", page: "content/rag/rg-pinecone.html",
         summary: "Pinecone document indexes, namespaces, filters, built in embedding, BM25 and RRF, in Python and TypeScript.",
         keywords: ["Pinecone", "namespaces", "serverless", "RRF", "filters"],
         minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
@@ -17008,7 +17010,7 @@ function rgPgvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-vdbs", title: "The vector database landscape", emoji: "4.2", page: "content/rag/rg-vdbs.html",
+      { id: "rg-vdbs", title: "The vector database landscape", emoji: "2.2", page: "content/rag/rg-vdbs.html",
         summary: "Vector store families, the main products, a fair selection process and a portable interface.",
         keywords: ["vector database", "Qdrant", "Weaviate", "Milvus", "Chroma"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17025,7 +17027,7 @@ function rgPgvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-scale", title: "Scaling vector search", emoji: "4.3", page: "content/rag/rg-scale.html",
+      { id: "rg-scale", title: "Scaling vector search", emoji: "2.3", page: "content/rag/rg-scale.html",
         summary: "Scale up, replicas, partitions, shards, scatter and gather, disk based indexes and a step by step plan.",
         keywords: ["scaling", "sharding", "replicas", "DiskANN", "partitioning"],
         minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
@@ -17052,7 +17054,7 @@ function rgPgvModules() {
 function rgHybModules() {
   return [
     { id: "rg-h1", title: "Two kinds of search, together", emoji: "1", step: 1, part: "hyb", level: "Hybrid search and ranking", blurb: "Sparse vectors and hybrid search that combines keyword and meaning.", topics: [
-      { id: "rg-sparse", title: "Sparse vectors and learned keywords", emoji: "5.1", page: "content/rag/rg-sparse.html",
+      { id: "rg-sparse", title: "Sparse vectors and learned keywords", emoji: "1.1", page: "content/rag/rg-sparse.html",
         summary: "Sparse vectors, BM25 as an inner product, SPLADE style expansion and sparsevec in pgvector.",
         keywords: ["sparse", "SPLADE", "BM25", "sparsevec", "learned sparse"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17069,7 +17071,7 @@ function rgHybModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-hybrid", title: "Hybrid search: keywords and meaning together", emoji: "5.2", page: "content/rag/rg-hybrid.html",
+      { id: "rg-hybrid", title: "Hybrid search: keywords and meaning together", emoji: "1.2", page: "content/rag/rg-hybrid.html",
         summary: "Keyword plus vector search, PostgreSQL full text search, RRF in SQL and tuned weighted fusion.",
         keywords: ["hybrid search", "RRF", "full text search", "tsvector", "alpha"],
         minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17088,7 +17090,7 @@ function rgHybModules() {
       ] }
     ] },
     { id: "rg-h2", title: "Better ranking", emoji: "2", step: 2, part: "hyb", level: "Hybrid search and ranking", blurb: "Re-rank results, improve the question and measure retrieval quality.", topics: [
-      { id: "rg-rerank", title: "Re-ranking: a careful second look", emoji: "5.3", page: "content/rag/rg-rerank.html",
+      { id: "rg-rerank", title: "Re-ranking: a careful second look", emoji: "2.1", page: "content/rag/rg-rerank.html",
         summary: "Two stage retrieval, bi-encoders against cross-encoders, ColBERT, CrossEncoder.rank and tuning N and k.",
         keywords: ["re-ranking", "cross-encoder", "ColBERT", "two stage", "MRR"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17105,7 +17107,7 @@ function rgHybModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-query", title: "Improving the question", emoji: "5.4", page: "content/rag/rg-query.html",
+      { id: "rg-query", title: "Improving the question", emoji: "2.2", page: "content/rag/rg-query.html",
         summary: "Condensing, multi query, HyDE, step back, decomposition and routing, measured.",
         keywords: ["query rewriting", "HyDE", "multi query", "routing", "condense"],
         minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17122,7 +17124,7 @@ function rgHybModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-metrics", title: "Measuring retrieval quality", emoji: "5.5", page: "content/rag/rg-metrics.html",
+      { id: "rg-metrics", title: "Measuring retrieval quality", emoji: "2.3", page: "content/rag/rg-metrics.html",
         summary: "Precision, recall, hit rate, MRR and nDCG on a frozen golden set.",
         keywords: ["retrieval metrics", "nDCG", "MRR", "recall@k", "golden set"],
         minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17148,7 +17150,7 @@ function rgHybModules() {
 function rgBuildModules() {
   return [
     { id: "rg-b1", title: "From files to chunks", emoji: "1", step: 1, part: "build", level: "Building RAG systems", blurb: "Load and clean documents, then split them into chunks that search well.", topics: [
-      { id: "rg-ingest", title: "Ingesting documents", emoji: "6.1", page: "content/rag/rg-ingest.html",
+      { id: "rg-ingest", title: "Ingesting documents", emoji: "1.1", page: "content/rag/rg-ingest.html",
         summary: "Parse, clean, keep metadata, and sync only what changed.",
         keywords: ["ingestion", "PDF parsing", "Docling", "metadata", "incremental"],
         minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17165,7 +17167,7 @@ function rgBuildModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-chunk", title: "Chunking strategies", emoji: "6.2", page: "content/rag/rg-chunk.html",
+      { id: "rg-chunk", title: "Chunking strategies", emoji: "1.2", page: "content/rag/rg-chunk.html",
         summary: "Fixed, recursive, semantic, contextual and late chunking, plus parent sections.",
         keywords: ["chunking", "chunk size", "contextual retrieval", "late chunking", "parent document"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17184,7 +17186,7 @@ function rgBuildModules() {
       ] }
     ] },
     { id: "rg-b2", title: "Answers you can trust", emoji: "2", step: 2, part: "build", level: "Building RAG systems", blurb: "Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.", topics: [
-      { id: "rg-pipeline", title: "The full RAG pipeline", emoji: "6.3", page: "content/rag/rg-pipeline.html",
+      { id: "rg-pipeline", title: "The full RAG pipeline", emoji: "2.1", page: "content/rag/rg-pipeline.html",
         summary: "Rewrite, retrieve, re-rank, assemble, generate, verify, display, with logs.",
         keywords: ["RAG pipeline", "context assembly", "citations", "streaming", "lost in the middle"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17201,7 +17203,7 @@ function rgBuildModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-eval", title: "Evaluating RAG end to end", emoji: "6.4", page: "content/rag/rg-eval.html",
+      { id: "rg-eval", title: "Evaluating RAG end to end", emoji: "2.2", page: "content/rag/rg-eval.html",
         summary: "The triad, careful judges, failure buckets and CI gates.",
         keywords: ["RAG evaluation", "faithfulness", "RAG triad", "LLM judge", "regression gate"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
@@ -17218,7 +17220,7 @@ function rgBuildModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
-      { id: "rg-graph", title: "Graph based retrieval", emoji: "6.5", page: "content/rag/rg-graph.html",
+      { id: "rg-graph", title: "Graph based retrieval", emoji: "2.3", page: "content/rag/rg-graph.html",
         summary: "Triples, graph walks, GraphRAG communities, and lighter variants.",
         keywords: ["GraphRAG", "knowledge graph", "multi hop", "LazyGraphRAG", "LightRAG"],
         minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},

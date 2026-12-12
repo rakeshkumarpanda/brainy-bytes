@@ -17,10 +17,6 @@
 <link rel="stylesheet" href="../../assets/aisec.css">
 <link rel="stylesheet" href="../../assets/rag.css">
 
-
-
-
-
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
@@ -88,7 +84,7 @@ console.log(mergeTopK([shardA, shardB, shardC], 3));</pre><div class="rg-tsout">
 <div class="pgv pgv-lab" data-no-try="1"><div class="pgv-h"><span>SQL lab: Search one partition</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-task"><b>Your task</b><div>The partitioned <code>chunks</code> table from lesson 3 exists. Return the <b>id</b> of the <b>3</b> rows nearest to <code>[0.2,0.8,0.5]</code> by L2 distance, searching only the partition <code>chunks_p2</code>, nearest first.</div><div class="pgv-hint"><b>Hint</b> Query the partition table chunks_p2 directly.</div></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-check">Check</button><button type="button" class="pgv-show">Show the answer</button><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><div class="pgv-ans" hidden><b>One model answer</b><pre>SELECT id FROM chunks_p2 ORDER BY embedding &lt;-&gt; &#x27;[0.2,0.8,0.5]&#x27; LIMIT 3;</pre></div><div class="pgv-verdict"></div><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\nSELECT setseed(0.3);\nCREATE TABLE chunks (id bigint, embedding vector(3)) PARTITION BY HASH (id);\nCREATE TABLE chunks_p0 PARTITION OF chunks FOR VALUES WITH (MODULUS 4, REMAINDER 0);\nCREATE TABLE chunks_p1 PARTITION OF chunks FOR VALUES WITH (MODULUS 4, REMAINDER 1);\nCREATE TABLE chunks_p2 PARTITION OF chunks FOR VALUES WITH (MODULUS 4, REMAINDER 2);\nCREATE TABLE chunks_p3 PARTITION OF chunks FOR VALUES WITH (MODULUS 4, REMAINDER 3);\nINSERT INTO chunks SELECT i, ARRAY[random(), random(), random()]::vector(3) FROM generate_series(1, 4000) i;\nCREATE INDEX ON chunks USING hnsw (embedding vector_l2_ops);\n\n&quot;, &quot;lab&quot;: {&quot;want&quot;: {&quot;cols&quot;: [&quot;id&quot;], &quot;rows&quot;: [[&quot;3795&quot;], [&quot;459&quot;], [&quot;2515&quot;]]}, &quot;ordered&quot;: true}, &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT id FROM chunks ORDER BY embedding &lt;-&gt; &#x27;[0.2,0.8,0.5]&#x27; LIMIT 3;&quot;}</pre></div>
 <div class="ga-lab"><b>Hands on lab: Partition your lab table</b><div>Convert your chunks table into 4 hash partitions, load 400,000 vectors, and compare index build time, index size and p95 latency with the single table version.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
-<ol class="rc"><li><b>Pressures</b>: data beyond RAM, queries beyond one node, writes beyond one index.</li><li><b>Scale up first</b>: more RAM, halfvec, binary index with re-rank.</li><li><b>Scale out</b>: replicas for reads, partitions and shards for size, shard by tenant when you can.</li><li><b>Scatter and gather</b>: every shard returns its top k, merge to the final top k.</li><li><b>Disk indexes</b>: DiskANN style for billions when RAM cost dominates.</li></ol><p class="rc-next"><b>Next:</b> Hybrid search and ranking 5.1: sparse vectors and learned keywords.</p>
+<ol class="rc"><li><b>Pressures</b>: data beyond RAM, queries beyond one node, writes beyond one index.</li><li><b>Scale up first</b>: more RAM, halfvec, binary index with re-rank.</li><li><b>Scale out</b>: replicas for reads, partitions and shards for size, shard by tenant when you can.</li><li><b>Scatter and gather</b>: every shard returns its top k, merge to the final top k.</li><li><b>Disk indexes</b>: DiskANN style for billions when RAM cost dominates.</li></ol><p class="rc-next"><b>Next:</b> Hybrid search and ranking 1.1: sparse vectors and learned keywords.</p>
 <div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: merge top k lists from shards, and estimate HNSW memory.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rg-scale/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/rg-scale/solutions.py" download>Download solutions.py</a></span></div>
 <nav class="cv-lnav"></nav></article>
   </section>
@@ -238,10 +234,6 @@ if __name__ == '__main__':
 <script src="../../assets/rgwidgets.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
-
-
-
-
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>

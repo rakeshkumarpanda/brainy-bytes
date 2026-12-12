@@ -1,4 +1,4 @@
-# 5.2 Hybrid search: keywords and meaning together
+# 1.2 Hybrid search: keywords and meaning together
 # Example "fuse" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

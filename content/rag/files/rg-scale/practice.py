@@ -1,4 +1,4 @@
-# 4.3 Scaling vector search
+# 2.3 Scaling vector search
 # Practice tasks. Fill in each function, then run this file.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

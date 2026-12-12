@@ -1,4 +1,4 @@
-# 3.3 A RAG app on pgvector in Python and TypeScript
+# 1.3 A RAG app on pgvector in Python and TypeScript
 # Example "batch" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

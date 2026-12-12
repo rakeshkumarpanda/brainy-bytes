@@ -1,4 +1,4 @@
-# 6.4 Evaluating RAG end to end
+# 2.2 Evaluating RAG end to end
 # Practice tasks. Fill in each function, then run this file.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

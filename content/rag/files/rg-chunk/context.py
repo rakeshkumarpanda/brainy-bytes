@@ -1,4 +1,4 @@
-# 6.2 Chunking strategies
+# 1.2 Chunking strategies
 # Example "context" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.

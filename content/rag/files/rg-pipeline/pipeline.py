@@ -1,4 +1,4 @@
-# 6.3 The full RAG pipeline
+# 2.1 The full RAG pipeline
 # Example "pipeline" from the lesson.
 # From the Brainy Bytes RAG and Vector Databases subject. Run it with: python3 <this file>
 # It runs offline with plain Python (and NumPy where imported) on made up data.
@@ -14,11 +14,11 @@ STOP = {"the", "a", "for", "of", "to", "how", "long", "does", "do", "is", "an", 
 def words(s):
     return {w.strip(".,?").lower() for w in s.split()} - STOP
 
-def condense(question, history):             # chapter 5.4
+def condense(question, history):             # query rewriting chapter
     product = "XJ-4471" if any("XJ-4471" in h for h in history) else None
     return question.rstrip("?") + f" for the {product}?" if product and product not in question else question
 
-def retrieve(q, k=3):                        # chapters 5.2 and 5.3
+def retrieve(q, k=3):                        # hybrid and re-ranking chapters
     scored = [(len(words(q) & words(t)), src) for src, t in DOCS.items()]
     return [src for s, src in sorted(scored, reverse=True) if s > 0][:k]
 
