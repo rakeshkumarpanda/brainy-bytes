@@ -1447,7 +1447,7 @@ const RGP = (() => {
   /* ---------- 6.3 the full pipeline with citations ---------- */
   const KB = ['Refunds for the XJ-4471 are paid within 7 days of the return.', 'Money goes back to the card you paid with.', 'The XJ-4471 battery lasts about two days.', 'Returns need the original box and receipt.', 'Delivery takes 2 to 5 days.'];
   const QS = {
-    refund: { q: 'How long does an XJ-4471 refund take?', ans: 'Refunds are paid within 7 days of the return [1], back to the card you paid with [2].', cites: [1, 2] },
+    refund: { q: 'How long does an XJ-4471 refund take?', ans: 'Refunds are paid within 7 days of the return [1].', cites: [1] },
     battery: { q: 'How long does the XJ-4471 battery last?', ans: 'The battery lasts about two days [1].', cites: [1] },
     ceo: { q: 'Who is the CEO of ACME?', ans: 'I do not know. The help pages do not say.', cites: [] }
   };
@@ -1476,7 +1476,7 @@ const RGP = (() => {
       ['Question', 'Retrieve', 'Prompt', 'Answer', 'Check'].forEach((n, i) => {
         const x = 16 + i * 128, on = i === f.st;
         MLZ.rr(g, x, 12, 116, 32, 8, { fill: on ? CYP.tint(z, 'blue', 0.4) : i < f.st ? CYP.tint(z, 'green', 0.2) : c.surf, stroke: c.line, w: 1 });
-        D.text(g, n, x + 58, 33, { a: 'middle', s: 12, b: on, c: c.ink });
+        D.text(g, n, x + 58, 33, { a: 'center', s: 12, b: on, c: c.ink });
       });
       D.text(g, f.Q.q, 16, 70, { s: 12.5, b: true, c: c.ink });
       if (f.st >= 1) f.scored.forEach((x, r) => {
@@ -1586,12 +1586,13 @@ const RGP = (() => {
         D.line(g, x1, y1, x2, y2, on ? c.cv : c.line, on ? 2.6 : 1.2, on ? null : [4, 3]);
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
         MLZ.rr(g, mx - 34, my - 9, 68, 18, 5, { fill: c.bg || '#fff', stroke: c.line, w: 0.8 });
-        D.text(g, r, mx, my + 4, { a: 'middle', s: 9.5, c: on ? c.ink : c.ink2 });
+        D.text(g, r, mx, my + 4, { a: 'center', s: 9.5, c: on ? c.ink : c.ink2 });
       });
       Object.entries(N).forEach(([k, [name, x, y]]) => {
         const h = f.seen[k], want = f.Q.want.includes(k) && h !== undefined;
+        MLZ.rr(g, x - 58, y - 15, 116, 30, 8, { fill: c.bg });
         MLZ.rr(g, x - 58, y - 15, 116, 30, 8, { fill: want ? CYP.tint(z, 'green', 0.5) : h !== undefined ? CYP.tint(z, 'blue', 0.3) : c.surf, stroke: want ? c.cv : c.line, w: want ? 2.2 : 1 });
-        D.text(g, name, x, y + 4, { a: 'middle', s: 11, b: h !== undefined, c: c.ink });
+        D.text(g, name, x, y + 4, { a: 'center', s: 11, b: h !== undefined, c: c.ink });
       });
       if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Answer reached through the graph' : 'Not enough hops', f.ok);
     }

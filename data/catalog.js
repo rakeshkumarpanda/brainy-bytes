@@ -17185,6 +17185,59 @@ function rgBuildModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-b2", title: "Answers you can trust", emoji: "2", step: 2, part: "build", level: "Building RAG systems", blurb: "Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.", topics: [
+      { id: "rg-pipeline", title: "The full RAG pipeline", emoji: "6.3", page: "content/rag/rg-pipeline.html",
+        summary: "Rewrite, retrieve, re-rank, assemble, generate, verify, display, with logs.",
+        keywords: ["RAG pipeline", "context assembly", "citations", "streaming", "lost in the middle"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Putting every piece together", emoji: "", group: "Lesson", keywords: ["RAG pipeline", "end to end", "architecture", "orchestration"] },
+        { id: "assemble", title: "Choosing what goes into the prompt", emoji: "", group: "Lesson", keywords: ["context assembly", "token budget", "deduplication", "relevance threshold", "lost in the middle", "ordering"] },
+        { id: "generate", title: "Prompting, citations and saying no", emoji: "", group: "Lesson", keywords: ["RAG prompt", "citations", "grounding", "refusal", "I do not know", "streaming", "Ollama"] },
+        { id: "ops", title: "Logging every stage", emoji: "", group: "Lesson", keywords: ["logging", "tracing", "debugging", "latency per stage"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-eval", title: "Evaluating RAG end to end", emoji: "6.4", page: "content/rag/rg-eval.html",
+        summary: "The triad, careful judges, failure buckets and CI gates.",
+        keywords: ["RAG evaluation", "faithfulness", "RAG triad", "LLM judge", "regression gate"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Three questions about every answer", emoji: "", group: "Lesson", keywords: ["RAG evaluation", "RAG triad", "context relevance", "groundedness", "faithfulness", "answer relevance"] },
+        { id: "judge", title: "Judges, references and tools", emoji: "", group: "Lesson", keywords: ["LLM as a judge", "judge bias", "reference answers", "Ragas", "TruLens", "DeepEval", "JSON verdict"] },
+        { id: "blame", title: "Finding which stage failed", emoji: "", group: "Lesson", keywords: ["error analysis", "failure buckets", "retrieval failure", "generation failure", "debugging RAG"] },
+        { id: "gate", title: "Evaluation on every change", emoji: "", group: "Lesson", keywords: ["regression testing", "CI", "evaluation gate", "baseline", "online metrics", "percentile_cont"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-graph", title: "Graph based retrieval", emoji: "6.5", page: "content/rag/rg-graph.html",
+        summary: "Triples, graph walks, GraphRAG communities, and lighter variants.",
+        keywords: ["GraphRAG", "knowledge graph", "multi hop", "LazyGraphRAG", "LightRAG"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "When facts are spread across pages", emoji: "", group: "Lesson", keywords: ["GraphRAG", "knowledge graph", "multi hop", "entities", "relations", "triples"] },
+        { id: "build", title: "From text to a knowledge graph", emoji: "", group: "Lesson", keywords: ["entity extraction", "relation extraction", "entity resolution", "Apache AGE", "recursive CTE", "WITH RECURSIVE", "graph database"] },
+        { id: "ms", title: "GraphRAG, LazyGraphRAG and LightRAG", emoji: "", group: "Lesson", keywords: ["Microsoft GraphRAG", "Leiden", "community summaries", "global search", "local search", "LazyGraphRAG", "LightRAG"] },
+        { id: "hybrid", title: "Graphs and vectors together", emoji: "", group: "Lesson", keywords: ["graph plus vector", "entity linking", "paths as evidence", "breadth first search", "hops"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
