@@ -1165,3 +1165,53 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Hybrid search 5.3  Re-ranking: a fast first pass picks N candidates, a careful reader re-orders them
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  /* first pass scores (like a bi-encoder cosine) and careful scores (like a cross-encoder reading question and page
+     together). Both are made up for the example, chosen to show the typical pattern. */
+  const SETS = {
+    a: { q: 'Can I return opened headphones?', docs: [
+      ['Unopened items can be returned within 30 days.', 0.91, 0.22], ['Headphones: features and colours.', 0.88, 0.10],
+      ['Opened headphones cannot be returned for hygiene reasons.', 0.86, 0.97], ['How to return an item step by step.', 0.84, 0.55],
+      ['Earbuds and headphones can be exchanged if faulty, even if opened.', 0.79, 0.81], ['Our shop opening hours.', 0.40, 0.02]] },
+    b: { q: 'Is the XJ-4471 charger safe to leave plugged in overnight?', docs: [
+      ['Charging tips for all phones.', 0.90, 0.35], ['XJ-4471 user manual: charging and battery safety.', 0.87, 0.93],
+      ['Overnight delivery options.', 0.85, 0.05], ['Is it safe to charge overnight? Modern chargers stop at 100 percent.', 0.83, 0.78],
+      ['XJ-4470 recall notice for chargers.', 0.80, 0.30], ['Gift cards and vouchers.', 0.30, 0.01]] }
+  };
+  trace('rgrerank', {
+    title: 'Re-ranking: a quick first pass, then a careful second look',
+    sub: 'Step one ranks pages fast by comparing ready made vectors (a bi-encoder). Step two takes only the top N and reads the question and each page together (a cross-encoder), which understands words like not and cannot, then keeps the best k. The scores are made up to show the usual pattern.',
+    W: 660, H: 440,
+    params: [{ k: 'set', label: 'Question', type: 'select', v: 'a', opts: [['a', 'Can I return opened headphones?'], ['b', 'XJ-4471 charger overnight?']] },
+      { k: 'n', label: 'N, candidates passed to the re-ranker', min: 1, max: 6, v: 4 }, { k: 'k', label: 'k, results kept', min: 1, max: 3, v: 2 }],
+    tips: [{ t: 'The best page starts third and ends first.', play: true }, { t: 'N = 2: the best page never reaches the re-ranker.', set: { n: 2 }, play: true }, { t: 'Another question.', set: { set: 'b' }, play: true }],
+    frames(p) {
+      const S = SETS[p.set], docs = S.docs.map((d, i) => ({ i, t: d[0], fast: d[1], slow: d[2] }));
+      const first = docs.slice().sort((a, b) => b.fast - a.fast), cand = first.slice(0, p.n);
+      const re = cand.slice().sort((a, b) => b.slow - a.slow), keep = re.slice(0, p.k);
+      const best = docs.slice().sort((a, b) => b.slow - a.slow)[0];
+      return [
+        { first, cand: [], re: [], keep: [], say: `First pass: every page has a stored vector, so scoring all ${docs.length} is fast. The order follows surface similarity.` },
+        { first, cand, re: [], keep: [], say: `Pass the top ${p.n} to the re-ranker. Everything below is dropped, whatever it says.` },
+        { first, cand, re, keep: [], say: `The re-ranker reads the question with each candidate: ${re.map(d => '"' + d.t.slice(0, 22) + '..." ' + MLZ.f2(d.slow, 2)).join(', ')}.` },
+        { first, cand, re, keep, end: true, ok: keep.includes(best), say: keep.includes(best) ? `Keep the top ${p.k}. The page that really answers the question is first.` : `The best page ("${best.t.slice(0, 30)}...") was ranked below ${p.n} in the first pass, so the re-ranker never saw it. Raise N.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      D.text(g, 'First pass (fast vectors)', 16, 24, { s: 13, b: true, c: c.ink });
+      f.first.forEach((d, r) => { const on = f.cand.includes(d), y = 34 + r * 52; MLZ.rr(g, 16, y, 300, 44, 8, { fill: on ? CYP.tint(z, 'blue', 0.2) : c.surf, stroke: c.line, w: 1 }); MLZ.wrap(g, `${MLZ.f2(d.fast, 2)}  ${d.t}`, 24, y + 17, 284, { s: 11.5, c: on || !f.cand.length ? c.ink : c.ink2, lh: 15 }); });
+      if (f.cand.length) { const y = 34 + f.cand.length * 52 - 4; D.line(g, 16, y, 316, y, c.red, 2, [6, 4]); D.text(g, 'cut at N', 320, y + 4, { s: 10.5, b: true, c: c.red }); }
+      if (f.re.length) {
+        D.text(g, 'Re-ranked (careful reader)', 360, 24, { s: 13, b: true, c: c.cv });
+        f.re.forEach((d, r) => { const y = 34 + r * 52; MLZ.rr(g, 360, y, 284, 44, 8, { fill: f.keep.includes(d) ? CYP.tint(z, 'green', 0.35) : CYP.tint(z, 'green', 0.1), stroke: c.line, w: 1 }); MLZ.wrap(g, `${MLZ.f2(d.slow, 2)}  ${d.t}`, 368, y + 17, 268, { s: 11.5, c: c.ink, lh: 15, b: f.keep.includes(d) }); });
+      }
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Re-ranking put the real answer on top' : 'N too small: the real answer was cut before re-ranking', f.ok);
+    }
+  });
+})();

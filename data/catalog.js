@@ -17092,6 +17092,25 @@ function rgHybModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rg-h2", title: "Better ranking", emoji: "2", step: 2, part: "hyb", level: "Hybrid search and ranking", blurb: "Re-rank results, improve the question and measure retrieval quality.", topics: [
+      { id: "rg-rerank", title: "Re-ranking: a careful second look", emoji: "5.3", page: "content/rag/rg-rerank.html",
+        summary: "Two stage retrieval, bi-encoders against cross-encoders, ColBERT, CrossEncoder.rank and tuning N and k.",
+        keywords: ["re-ranking", "cross-encoder", "ColBERT", "two stage", "MRR"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A second, more careful look", emoji: "", group: "Lesson", keywords: ["re-ranking", "reranker", "second stage", "shortlist", "relevance"] },
+        { id: "bicross", title: "Bi-encoders and cross-encoders", emoji: "", group: "Lesson", keywords: ["bi-encoder", "cross-encoder", "ColBERT", "late interaction", "Sentence-BERT", "MS MARCO"] },
+        { id: "use", title: "Using a re-ranker", emoji: "", group: "Lesson", keywords: ["sentence-transformers", "CrossEncoder", "bge-reranker-v2-m3", "ms-marco-MiniLM", "Cohere rerank", "RankGPT"] },
+        { id: "tune", title: "How big should N be", emoji: "", group: "Lesson", keywords: ["shortlist size", "N", "k", "recall at N", "MRR", "latency budget"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
