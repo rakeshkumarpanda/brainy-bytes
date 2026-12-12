@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measuring retrieval quality · RAG and Vector Databases</title>
+<meta name="description" content="retrieval evaluation, precision at k, recall at k, hit rate, mean reciprocal rank, MRR, nDCG, DCG, graded relevance, golden set, pooling, BEIR, MTEB, ranx, Ragas context recall">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/rag.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp rgp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rag&amp;p=hyb">RAG and Vector Databases learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rag&amp;p=hyb" target="_top">RAG and Vector Databases</a><span>›</span><span>Hybrid search and ranking</span><span>›</span><span>Step 2: Better ranking</span><span>›</span><span>Retrieval metrics</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 3 of 3 · Hybrid search and ranking</div>
+    <h1>Measuring retrieval quality</h1>
+    <p class="lead">How to tell whether a search change really helps: precision, recall, hit rate, MRR and nDCG at k, golden sets with pooled judgments, and the same scores in Python, TypeScript, SQL and ranx.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rg-metrics" data-topic="cheatsheet" data-h="rg-metrics">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">If you cannot measure it, you are guessing</span></a></li><li><a href="#scores" data-l="scores"><span class="n">2</span><span class="t">Precision, recall, MRR and nDCG</span></a></li><li><a href="#golden" data-l="golden"><span class="n">3</span><span class="t">Building a golden set</span></a></li><li><a href="#sql" data-l="sql"><span class="n">4</span><span class="t">Metrics in SQL and in a library</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>If you cannot measure it, you are guessing</h2>
+<div class="vt-talk" hidden>Every chapter so far offered a choice: chunk size, embedding model, HNSW settings, hybrid or not, a re-ranker, a query rewrite. The only honest way to choose is to measure. You need a set of test questions, a note of which pages answer each one, and a few numbers that say how well a search did. A school exam works the same way. The teacher has an answer key and marks each paper against it. The animation lets you type how good each result was and watch the four common scores appear.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Retrieval metrics compare a ranked result list with relevance judgments: precision@k, recall@k, hit rate, reciprocal rank and nDCG@k.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without numbers, a change that feels better can quietly make search worse. The answer step of RAG can never fix a page that was not retrieved.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Build a golden set of questions with judged pages, run each retriever, compute the metrics, and keep the change only if the numbers improve.</div></div></div>
+<div class="cvz" data-viz="rgmetrics"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scores" data-l="scores" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Precision, recall, MRR and nDCG</h2>
+<div class="vt-talk" hidden>Precision at k asks how much of the top k was useful. Recall at k asks how much of all the useful pages made it into the top k. For RAG, recall usually matters more, because a missing page cannot be used at all, while one extra page only costs a little prompt space. Reciprocal rank looks only at the first useful result: 1 if it is first, one half if second, one third if third. Averaged over many questions it is called MRR. nDCG, from Järvelin and Kekäläinen in 2002, allows grades such as partly and fully relevant, rewards good pages near the top, and divides by the best possible order so the score sits between 0 and 1.</div>
+<div class="cv-code" data-k="metrics"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-metrics/metrics.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 metrics.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Metric</th><th>Question it answers</th><th>Grades?</th><th>Good for</th></tr></thead><tbody><tr><td>Precision@k</td><td>How much of the top k is relevant?</td><td>No</td><td>Prompt space, noise</td></tr><tr><td>Recall@k</td><td>How many relevant pages did we find?</td><td>No</td><td>RAG, where a miss is fatal</td></tr><tr><td>Hit rate@k</td><td>Was at least one relevant page in the top k?</td><td>No</td><td>Questions with one answer page</td></tr><tr><td>MRR</td><td>How high is the first relevant page?</td><td>No</td><td>Single answer lookups</td></tr><tr><td>nDCG@k</td><td>Are the best pages near the top?</td><td>Yes</td><td>Graded judgments, benchmarks</td></tr></tbody></table></div>
+<div class="note note-exam"><b>In the exam</b><div>BEIR and the MTEB retrieval leaderboard both report nDCG@10. When you read a model card that quotes one retrieval number, it is usually that one.</div></div>
+<div class="pl rg-ts"><div class="pl-h"><span>ndcg.ts</span><small>TypeScript</small></div><pre class="src">// nDCG@k with graded relevance: gain 2^rel - 1, discount log2(rank + 1)
+const dcg = (rels: number[]): number =&gt;
+  rels.reduce((sum, r, i) =&gt; sum + (2 ** r - 1) / Math.log2(i + 2), 0);
+
+function ndcgAtK(rels: number[], k: number): number {
+  const top = rels.slice(0, k);
+  const ideal = [...rels].sort((a, b) =&gt; b - a).slice(0, k);
+  const best = dcg(ideal);
+  return best === 0 ? 0 : dcg(top) / best;
+}
+
+console.log(ndcgAtK([0, 2, 1, 0, 2], 5).toFixed(3));
+console.log(ndcgAtK([2, 2, 1, 0, 0], 5).toFixed(3));
+console.log(ndcgAtK([0, 0, 0, 1, 2], 5).toFixed(3));</pre><div class="rg-tsout"><b>Output (Node.js, recorded when this page was built)</b><pre>0.659
+1.000
+0.438</pre></div><ol class="pl-notes"><li><b>Line 2</b> Gain 2^rel - 1 makes fully relevant pages count much more than partly relevant ones.</li><li><b>Line 7</b> The ideal order sorts all judged results, best first.</li><li><b>Line 8</b> If nothing is relevant the score is 0, not a division by zero.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="golden" data-l="golden" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Building a golden set</h2>
+<div class="vt-talk" hidden>A golden set is a list of real questions with the pages that answer them. Start with 50 to 100 questions taken from search logs or support tickets, not ones you invented while looking at the documents, because invented questions copy the document wording and make keyword search look too good. Mark each returned page 0, 1 or 2. Nobody can judge every page in a large library, so judge the top results from several systems together. Information retrieval calls this pooling. A language model can help label at scale, and tools such as Ragas offer context precision and context recall, but check a sample of its labels by hand before trusting them.</div>
+<div class="walk"><div class="walk-h"><span>Make a golden set</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Collect.</b> Take 50 to 100 real questions from logs or tickets, including follow ups and typos.</li><li><b>Pool.</b> Run every retriever you want to compare and merge their top 10 results per question.</li><li><b>Judge.</b> Mark each pooled page 0, 1 or 2. Two people on a sample show how much judges agree.</li><li><b>Freeze.</b> Save it with a version number. Never tune on the same questions you report.</li><li><b>Grow.</b> Add every question that a user reported as a bad answer.</li></ol></div>
+<div class="cv-code" data-k="compare"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-metrics/compare.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compare.py</code>.</span></div>
+<div class="note note-warn"><b>Common mistake</b><div>Split the golden set. Tune chunk size, k and weights on one half, then report the numbers on the other half. Otherwise you fit the test.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sql" data-l="sql" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Metrics in SQL and in a library</h2>
+<div class="vt-talk" hidden>If your results and judgments already live in PostgreSQL, a short query gives the per question scores. A LEFT JOIN keeps results that have no judgment, which count as not relevant. For larger evaluations, a library saves mistakes. ranx and pytrec_eval read the standard qrels and run format used by TREC and compute dozens of metrics the same way every time.</div>
+<div class="pgv" data-no-try="1"><div class="pgv-h"><span>Precision, recall and reciprocal rank per question</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><ol class="pl-notes"><li><b>Line 3</b> Each result row, with its judged relevance if there is one.</li><li><b>Line 4</b> LEFT JOIN: an unjudged result gets rel NULL, which count() skips.</li><li><b>Line 9</b> Divide by the number of relevant pages that exist for that question.</li><li><b>Line 10</b> FILTER keeps only relevant rows, so min(rank) is the first hit.</li></ol><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE judgments (qid int, doc text, rel int);\nCREATE TABLE results (qid int, rank int, doc text);\nINSERT INTO judgments VALUES (1,&#x27;d2&#x27;,2),(1,&#x27;d5&#x27;,1),(2,&#x27;d7&#x27;,2),(3,&#x27;d1&#x27;,2),(3,&#x27;d9&#x27;,1);\nINSERT INTO results VALUES (1,1,&#x27;d4&#x27;),(1,2,&#x27;d2&#x27;),(1,3,&#x27;d5&#x27;),(2,1,&#x27;d7&#x27;),(2,2,&#x27;d3&#x27;),(2,3,&#x27;d8&#x27;),(3,1,&#x27;d6&#x27;),(3,2,&#x27;d8&#x27;),(3,3,&#x27;d3&#x27;);\n&quot;, &quot;out&quot;: [{&quot;line&quot;: 1, &quot;sql&quot;: &quot;WITH hits AS (\n  SELECT r.qid, r.rank, j.rel\n  FROM results r\n  LEFT JOIN judgments j ON j.qid = r.qid AND j.doc = r.doc\n  WHERE r.rank &lt;= 3\n)\nSELECT qid,\n       count(rel) AS relevant_in_top3,\n       round(count(rel) / 3.0, 3) AS precision_at_3,\n       round(count(rel)::numeric / (SELECT count(*) FROM judgments j WHERE j.qid = hits.qid), 3) AS recall_at_3,\n       round(coalesce(1.0 / min(rank) FILTER (WHERE rel &gt; 0), 0), 3) AS rr\nFROM hits\nGROUP BY qid\nORDER BY qid&quot;, &quot;cols&quot;: [&quot;qid&quot;, &quot;relevant_in_top3&quot;, &quot;precision_at_3&quot;, &quot;recall_at_3&quot;, &quot;rr&quot;], &quot;rows&quot;: [[&quot;1&quot;, &quot;2&quot;, &quot;0.667&quot;, &quot;1.000&quot;, &quot;0.500&quot;], [&quot;2&quot;, &quot;1&quot;, &quot;0.333&quot;, &quot;1.000&quot;, &quot;1.000&quot;], [&quot;3&quot;, &quot;0&quot;, &quot;0.000&quot;, &quot;0.000&quot;, &quot;0.000&quot;]]}], &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;WITH hits AS (\n  SELECT r.qid, r.rank, j.rel\n  FROM results r\n  LEFT JOIN judgments j ON j.qid = r.qid AND j.doc = r.doc\n  WHERE r.rank &lt;= 3\n)\nSELECT qid,\n       count(rel) AS relevant_in_top3,\n       round(count(rel) / 3.0, 3) AS precision_at_3,\n       round(count(rel)::numeric / (SELECT count(*) FROM judgments j WHERE j.qid = hits.qid), 3) AS recall_at_3,\n       round(coalesce(1.0 / min(rank) FILTER (WHERE rel &gt; 0), 0), 3) AS rr\nFROM hits\nGROUP BY qid\nORDER BY qid;&quot;}</pre></div>
+<div class="pgv pgv-lab" data-no-try="1"><div class="pgv-h"><span>SQL lab: Hit rate per question</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-task"><b>Your task</b><div>Using <code>results</code> and <code>judgments</code>, return <b>qid</b> and <b>hit</b>, which is 1 if at least one result ranked 3 or better has a judgment, else 0. Order by qid.</div><div class="pgv-hint"><b>Hint</b> LEFT JOIN judgments on qid and doc, keep rank 3 or better, and count the joined rel values.</div></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-check">Check</button><button type="button" class="pgv-show">Show the answer</button><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><div class="pgv-ans" hidden><b>One model answer</b><pre>SELECT r.qid, CASE WHEN count(j.rel) &gt; 0 THEN 1 ELSE 0 END AS hit
+FROM results r
+LEFT JOIN judgments j ON j.qid = r.qid AND j.doc = r.doc
+WHERE r.rank &lt;= 3
+GROUP BY r.qid
+ORDER BY r.qid;</pre></div><div class="pgv-verdict"></div><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE judgments (qid int, doc text, rel int);\nCREATE TABLE results (qid int, rank int, doc text);\nINSERT INTO judgments VALUES (1,&#x27;d2&#x27;,2),(1,&#x27;d5&#x27;,1),(2,&#x27;d7&#x27;,2),(3,&#x27;d1&#x27;,2),(3,&#x27;d9&#x27;,1);\nINSERT INTO results VALUES (1,1,&#x27;d4&#x27;),(1,2,&#x27;d2&#x27;),(1,3,&#x27;d5&#x27;),(2,1,&#x27;d7&#x27;),(2,2,&#x27;d3&#x27;),(2,3,&#x27;d8&#x27;),(3,1,&#x27;d6&#x27;),(3,2,&#x27;d8&#x27;),(3,3,&#x27;d3&#x27;);\n&quot;, &quot;lab&quot;: {&quot;want&quot;: {&quot;cols&quot;: [&quot;qid&quot;, &quot;hit&quot;], &quot;rows&quot;: [[&quot;1&quot;, &quot;1&quot;], [&quot;2&quot;, &quot;1&quot;], [&quot;3&quot;, &quot;0&quot;]]}, &quot;ordered&quot;: true}, &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT qid, 0 AS hit\nFROM results\nGROUP BY qid\nORDER BY qid;&quot;}</pre></div>
+<div class="pl"><div class="pl-h"><span>evaluate_with_ranx.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c"># uv add ranx</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from ranx import Qrels, Run, evaluate</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">qrels = Qrels({&quot;q1&quot;: {&quot;d2&quot;: 2, &quot;d5&quot;: 1}, &quot;q2&quot;: {&quot;d7&quot;: 2}, &quot;q3&quot;: {&quot;d1&quot;: 2, &quot;d9&quot;: 1}})</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">run = Run({&quot;q1&quot;: {&quot;d4&quot;: 0.9, &quot;d2&quot;: 0.8, &quot;d5&quot;: 0.7},</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">           &quot;q2&quot;: {&quot;d7&quot;: 0.9, &quot;d3&quot;: 0.5, &quot;d8&quot;: 0.4},</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">           &quot;q3&quot;: {&quot;d6&quot;: 0.9, &quot;d8&quot;: 0.6, &quot;d3&quot;: 0.2}})</span></span><span class="pl-r"><span class="pl-n">8</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">9</span><span class="pl-c">print(evaluate(qrels, run, [&quot;precision@3&quot;, &quot;recall@3&quot;, &quot;mrr&quot;, &quot;ndcg@3&quot;]))</span></span></pre><ol class="pl-notes"><li><b>Line 4</b> Qrels: the judged pages and grades for each question.</li><li><b>Line 5</b> Run: what your retriever returned, with scores.</li><li><b>Line 9</b> Metric names follow the usual name@k form.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Beginners know that a test with an answer key beats a feeling. Intermediate learners compute recall, MRR and nDCG on a golden set. Professionals freeze the set, split it, run it on every change and watch the numbers in a dashboard. Experts design graded judgments, check judge agreement, and test whether a gain is bigger than chance before shipping.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>An answer key and a score for each search.</p></div><div class="ld-p" data-ld="college" hidden><p>Precision, recall, hit rate, MRR and nDCG at k.</p></div><div class="ld-p" data-ld="masters" hidden><p>Pooled golden sets, held out halves, metrics on every change.</p></div><div class="ld-p" data-ld="research" hidden><p>Judge agreement, LLM labelling checked by people, significance tests across questions.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the four scores in plain words.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build a 50 question golden set and compare two retrievers.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run retrieval evaluation in CI for a product.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Measure your own search</b><div>Take 30 questions from the lab in chapter 1.5. Judge the top 5 results of keyword search and of hybrid search. Report hit rate@5, MRR and nDCG@5 for both.</div></div>
+<div class="ml-link ga-see"><div><b>Generative AI: evaluating RAG</b><span>Answer quality metrics such as faithfulness, which sit on top of retrieval metrics.</span></div><a class="ck-nb-a" href="../../subject.html?s=genai&amp;t=ga-rageval" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Precision@k</b> is the share of the top k that is relevant. <b>Recall@k</b> is the share of relevant pages found.</li><li><b>Hit rate</b> and <b>MRR</b> care about the first relevant page.</li><li><b>nDCG@k</b> (2002) uses grades and position, and is what BEIR and MTEB report at k = 10.</li><li>A <b>golden set</b> of real, pooled, judged questions makes every choice measurable.</li><li>Tune on one half, report on the other.</li></ol><p class="rc-next"><b>Next:</b> Building RAG 6.1: ingesting documents.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: precision and recall at k, and nDCG at k.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rg-metrics/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/rg-metrics/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rg-query.html" data-topic="rg-query"><small>Previous topic</small><b>Query rewriting</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rg-metrics", "topic": "rg-metrics", "subject": "rag", "title": "Measuring retrieval quality", "codes": {"metrics": {"src": "# Precision, recall, reciprocal rank and nDCG for one ranked list\nimport math\n\nrels = [0, 2, 1, 0, 2]      # relevance of results 1..5 (0 no, 1 partly, 2 fully)\ntotal_relevant = 3          # relevant pages that exist for this question\nk = 5\n\ntop = rels[:k]\nhits = sum(1 for r in top if r > 0)\nprecision = hits / k\nrecall = hits / total_relevant\nfirst = next((i for i, r in enumerate(rels) if r > 0), None)\nrr = 0 if first is None else 1 / (first + 1)\n\ndef dcg(values):\n    return sum((2 ** r - 1) / math.log2(i + 2) for i, r in enumerate(values))\n\nndcg = dcg(top) / dcg(sorted(rels, reverse=True)[:k])\nprint(f\"precision@{k} = {precision:.3f}\")\nprint(f\"recall@{k}    = {recall:.3f}\")\nprint(f\"RR           = {rr:.3f}\")\nprint(f\"nDCG@{k}      = {ndcg:.3f}\")", "stdin": "", "out": "precision@5 = 0.600\nrecall@5    = 1.000\nRR           = 0.500\nnDCG@5      = 0.659"}, "compare": {"src": "# Compare two retrievers on a small golden set with hit rate@3 and MRR\ngolden = {                      # question -> the page that answers it\n    \"refund time xj-4471\": \"p1\",\n    \"money back card\": \"p2\",\n    \"battery life\": \"p3\",\n    \"return without box\": \"p4\",\n}\nkeyword_only = {\n    \"refund time xj-4471\": [\"p1\", \"p5\", \"p2\"],\n    \"money back card\": [\"p6\", \"p5\", \"p7\"],\n    \"battery life\": [\"p3\", \"p1\", \"p6\"],\n    \"return without box\": [\"p5\", \"p4\", \"p1\"],\n}\nhybrid = {\n    \"refund time xj-4471\": [\"p1\", \"p2\", \"p5\"],\n    \"money back card\": [\"p2\", \"p1\", \"p6\"],\n    \"battery life\": [\"p3\", \"p6\", \"p1\"],\n    \"return without box\": [\"p4\", \"p5\", \"p1\"],\n}\n\ndef evaluate(results):\n    hit, rr = 0, 0.0\n    for q, answer in golden.items():\n        ranked = results[q][:3]\n        if answer in ranked:\n            hit += 1\n            rr += 1 / (ranked.index(answer) + 1)\n    n = len(golden)\n    return hit / n, rr / n\n\nfor name, res in [(\"keyword only\", keyword_only), (\"hybrid\", hybrid)]:\n    h, m = evaluate(res)\n    print(f\"{name:13} hit@3 = {h:.2f}   MRR = {m:.3f}\")", "stdin": "", "out": "keyword only  hit@3 = 0.75   MRR = 0.625\nhybrid        hit@3 = 1.00   MRR = 1.000"}}, "quiz": [{"lv": "e", "q": "Recall@5 measures", "o": ["Speed", "The share of all relevant pages that appear in the top 5", "The share of the top 5 that is relevant", "Cost"], "a": 1, "hint": "Found out of existing.", "why": "Recall looks at what exists."}, {"lv": "e", "q": "Precision@5 measures", "o": ["The share of the top 5 that is relevant", "Pages found overall", "Latency", "Index size"], "a": 0, "hint": "Useful out of shown.", "why": "Divide by k."}, {"lv": "e", "q": "The first relevant result is at rank 4. Reciprocal rank?", "o": ["4", "0.25", "0.4", "1"], "a": 1, "hint": "1 / rank.", "why": "1 / 4."}, {"lv": "e", "q": "A golden set is", "o": ["A paid index", "Test questions with judged answer pages", "A cache", "A model"], "a": 1, "hint": "Answer key.", "why": "Questions plus judgments."}, {"lv": "m", "q": "Why does recall often matter more than precision in RAG?", "o": ["It is easier", "A page that was not retrieved can never be used, while an extra page only costs prompt space", "It is faster", "It is required by law"], "a": 1, "hint": "Misses are fatal.", "why": "The model cannot cite what it never saw."}, {"lv": "m", "q": "nDCG differs from MRR because it", "o": ["Ignores order", "Uses graded relevance and every position in the top k", "Needs SQL", "Is always 1"], "a": 1, "hint": "Grades and positions.", "why": "Järvelin and Kekäläinen 2002."}, {"lv": "m", "q": "Pooling means", "o": ["Merging the top results of several systems and judging only those", "Sharing GPUs", "Averaging embeddings", "Connection pooling"], "a": 0, "hint": "Judge the pool.", "why": "From TREC practice."}, {"lv": "m", "q": "Questions invented while reading the documents tend to", "o": ["Be harder", "Copy the document wording and flatter keyword search", "Have no answers", "Be ideal"], "a": 1, "hint": "Wording bias.", "why": "Use real logs."}, {"lv": "h", "q": "BEIR and MTEB retrieval report mainly", "o": ["Accuracy", "nDCG@10", "BLEU", "F1"], "a": 1, "hint": "Benchmarks.", "why": "nDCG at 10."}, {"lv": "h", "q": "Why split the golden set into tune and report halves?", "o": ["Speed", "Tuning on the reported questions overstates the gain", "Storage", "It is required by ranx"], "a": 1, "hint": "Overfitting.", "why": "Report on unseen questions."}, {"lv": "x", "q": "Interview: a new embedding model \"feels better\". How do you decide?", "o": ["Ship it", "Run both on a frozen, held out golden set, compare recall@k and nDCG@10, check the gain is larger than chance, then decide", "Ask one user", "Compare model sizes"], "a": 1, "hint": "Measure.", "why": "Numbers on held out questions."}], "calc": [{"lv": "e", "q": "2 relevant results in the top 5. Precision@5?", "ans": "0.4", "hint": "Divide by k.", "steps": ["2 relevant.", "k is 5.", "<span class=\"eq\">2 / 5 = 0.4<\/span>"]}, {"lv": "e", "q": "2 of the 4 relevant pages are in the top 5. Recall@5?", "ans": "0.5", "hint": "Found / existing.", "steps": ["2 found.", "4 exist.", "<span class=\"eq\">2 / 4 = 0.5<\/span>"]}, {"lv": "m", "q": "Reciprocal ranks 1, 0.5 and 0 for three questions. MRR?", "ans": "0.5", "hint": "Average.", "steps": ["Sum 1.5.", "Three questions.", "<span class=\"eq\">1.5 / 3 = 0.5<\/span>"]}, {"lv": "m", "q": "Relevance 2, 0, 1 in ranks 1 to 3. DCG with gain 2<sup>rel<\/sup> - 1?", "ans": "3.5", "hint": "Gain over log2(rank + 1).", "steps": ["Rank 1: 3 / 1 = 3.", "Rank 3: 1 / log2(4) = 0.5.", "<span class=\"eq\">3 + 0 + 0.5 = 3.5<\/span>"]}, {"lv": "h", "q": "Same list. Ideal order is 2, 1, 0. nDCG@3 to 3 decimals?", "ans": "0.964", "hint": "DCG / ideal DCG.", "steps": ["Ideal: 3 + 1 / log2(3) = 3.631.", "DCG = 3.5.", "<span class=\"eq\">3.5 / 3.631 = 0.964<\/span>"], "tol": 0.001}, {"lv": "h", "q": "Hit rate@5 is 17 of 20 questions. Percent?", "ans": "85", "hint": "Share of questions.", "steps": ["17 / 20.", "Times 100.", "<span class=\"eq\">85%<\/span>"]}], "assign": [{"id": "pr", "lv": "e", "title": "Precision and recall at k", "task": "<p>Write <code>precision_recall(rels, total, k)<\/code>. <code>rels<\/code> lists the relevance of each result in rank order (0 means not relevant). Return a tuple of precision@k and recall@k, each rounded to 3 decimals.<\/p>", "starter": "def precision_recall(rels, total, k):\n    # your code here\n    pass\n", "tests": [{"call": "precision_recall([0, 2, 1, 0, 2], 3, 5)", "want": [0.6, 1.0]}, {"call": "precision_recall([0, 0, 1], 4, 3)", "want": [0.333, 0.25]}, {"call": "precision_recall([0, 0], 2, 2)", "want": [0.0, 0.0]}], "solution": "def precision_recall(rels, total, k):\n    hits = sum(1 for r in rels[:k] if r > 0)\n    return round(hits / k, 3), round(hits / total, 3)\n", "hint": "Count results above 0 in the first k.", "why": "<p>Precision divides by k. Recall divides by the relevant pages that exist.<\/p>"}, {"id": "ndcg", "lv": "m", "title": "nDCG at k", "task": "<p>Write <code>ndcg(rels, k)<\/code> with gain <code>2**rel - 1<\/code> and discount <code>log2(rank + 1)<\/code>, ranks from 1. Divide by the DCG of the same values sorted best first. Return 0.0 if the ideal DCG is 0, otherwise round to 3 decimals.<\/p>", "starter": "import math\n\ndef ndcg(rels, k):\n    # your code here\n    pass\n", "tests": [{"call": "ndcg([0, 2, 1, 0, 2], 5)", "want": 0.659}, {"call": "ndcg([2, 2, 1, 0, 0], 5)", "want": 1.0}, {"call": "ndcg([0, 0], 2)", "want": 0.0}], "solution": "import math\n\ndef ndcg(rels, k):\n    def dcg(values):\n        return sum((2 ** r - 1) / math.log2(i + 2) for i, r in enumerate(values))\n    best = dcg(sorted(rels, reverse=True)[:k])\n    return 0.0 if best == 0 else round(dcg(rels[:k]) / best, 3)\n", "hint": "Write a small dcg helper and call it twice.", "why": "<p>The same formula BEIR and MTEB use, with k = 10.<\/p>"}], "must": [["Recall first", "In RAG a missing page cannot be used. Watch recall@k and hit rate before precision."], ["Rank metrics", "MRR rewards the first relevant page near the top. nDCG@k (2002) uses grades and every position."], ["Benchmarks", "BEIR and the MTEB retrieval leaderboard report nDCG@10."], ["Golden set", "Real questions from logs, pooled results, graded judgments, frozen with a version."], ["Fair tests", "Tune on one half, report on the other, and check an LLM judge against human labels."]], "summary": "<p>Measure every retrieval change on a frozen, held out golden set before you keep it.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"metrics": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rels": "[0, 2, 1, 0, 2]"}}, {"l": 6, "ev": "line", "d": {"G.total_relevant": "3"}}, {"l": 8, "ev": "line", "d": {"G.k": "5"}}, {"l": 9, "ev": "line", "d": {"G.top": "[0, 2, 1, 0, 2]"}}, {"l": 9, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7ff731d40700>"}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.r": "0"}}, {"l": 9, "ev": "return", "d": {"L.r": "2"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return", "d": {"L.r": "1"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.r": "0"}}, {"l": 9, "ev": "return", "d": {"L.r": "2"}}, {"l": 9, "ev": "call"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"G.hits": "3", "L..0": null, "L.r": null}}, {"l": 11, "ev": "line", "d": {"G.precision": "0.6"}}, {"l": 12, "ev": "line", "d": {"G.recall": "1.0"}}, {"l": 12, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<enumerate object at 0x7ff731784f40>"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.i": "0", "L.r": "0"}}, {"l": 12, "ev": "return", "d": {"L.i": "1", "L.r": "2"}}, {"l": 12, "ev": "call"}, {"l": 12, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.first": "1", "L..0": null, "L.i": null, "L.r": null}}, {"l": 15, "ev": "line", "d": {"G.rr": "0.5"}}, {"l": 18, "ev": "line", "d": {"G.dcg": "<function dcg>"}}, {"l": 15, "ev": "call", "s": ["module", "dcg()"], "d": {"L.values": "[0, 2, 1, 0, 2]"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "call", "s": ["module", "dcg()", "<genexpr>()"], "d": {"L..0": "<enumerate object at 0x7ff731786520>", "L.values": null}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "0", "L.r": "0"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "1", "L.r": "2"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "2", "L.r": "1"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "3", "L.r": "0"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "4", "L.r": "2"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 16, "ev": "return", "s": ["module", "dcg()"], "d": {"L.values": "[0, 2, 1, 0, 2]", "L..0": null, "L.i": null, "L.r": null}}, {"l": 15, "ev": "call", "d": {"L.values": "[2, 2, 1, 0, 0]"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "call", "s": ["module", "dcg()", "<genexpr>()"], "d": {"L..0": "<enumerate object at 0x7ff731786520>", "L.values": null}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "0", "L.r": "2"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "1"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "2", "L.r": "1"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "3", "L.r": "0"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "d": {"L.i": "4"}}, {"l": 16, "ev": "call"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 16, "ev": "return", "s": ["module", "dcg()"], "d": {"L.values": "[2, 2, 1, 0, 0]", "L..0": null, "L.i": null, "L.r": null}}, {"l": 19, "ev": "line", "s": ["module"], "d": {"G.ndcg": "0.6589072019378878", "L.values": null}}, {"l": 20, "ev": "line", "o": "precision@5 = 0.600\n"}, {"l": 21, "ev": "line", "o": "recall@5    = 1.000\n"}, {"l": 22, "ev": "line", "o": "RR           = 0.500\n"}, {"l": 22, "ev": "return", "o": "nDCG@5      = 0.659\n"}], "tail": "", "err": null, "cut": false}, "compare": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.golden": "{'refund time xj-4471': 'p1', 'money back card': 'p2', 'battery life': 'p3', 'return wi..."}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.keyword_only": "{'refund time xj-4471': ['p1', 'p5', 'p2'], 'money back card': ['p6', 'p5', 'p7'], 'bat..."}}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 21, "ev": "line", "d": {"G.hybrid": "{'refund time xj-4471': ['p1', 'p2', 'p5'], 'money back card': ['p2', 'p1', 'p6'], 'bat..."}}, {"l": 31, "ev": "line", "d": {"G.evaluate": "<function evaluate>"}}, {"l": 32, "ev": "line", "d": {"G.name": "'keyword only'", "G.res": "{'refund time xj-4471': ['p1', 'p5', 'p2'], 'money back card': ['p6', 'p5', 'p7'], 'bat..."}}, {"l": 21, "ev": "call", "s": ["module", "evaluate()"], "d": {"L.results": "{'refund time xj-4471': ['p1', 'p5', 'p2'], 'money back card': ['p6', 'p5', 'p7'], 'bat..."}}, {"l": 22, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.hit": "0", "L.rr": "0.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'refund time xj-4471'", "L.answer": "'p1'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p1', 'p5', 'p2']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "1"}}, {"l": 23, "ev": "line", "d": {"L.rr": "1.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'money back card'", "L.answer": "'p2'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p6', 'p5', 'p7']"}}, {"l": 23, "ev": "line"}, {"l": 24, "ev": "line", "d": {"L.q": "'battery life'", "L.answer": "'p3'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p3', 'p1', 'p6']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "2"}}, {"l": 23, "ev": "line", "d": {"L.rr": "2.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'return without box'", "L.answer": "'p4'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p5', 'p4', 'p1']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "3"}}, {"l": 23, "ev": "line", "d": {"L.rr": "2.5"}}, {"l": 28, "ev": "line"}, {"l": 29, "ev": "line", "d": {"L.n": "4"}}, {"l": 29, "ev": "return"}, {"l": 33, "ev": "line", "s": ["module"], "d": {"G.h": "0.75", "G.m": "0.625", "L.results": null, "L.hit": null, "L.rr": null, "L.q": null, "L.answer": null, "L.ranked": null, "L.n": null}}, {"l": 31, "ev": "line", "o": "keyword only  hit@3 = 0.75   MRR = 0.625\n"}, {"l": 32, "ev": "line", "d": {"G.name": "'hybrid'", "G.res": "{'refund time xj-4471': ['p1', 'p2', 'p5'], 'money back card': ['p2', 'p1', 'p6'], 'bat..."}}, {"l": 21, "ev": "call", "s": ["module", "evaluate()"], "d": {"L.results": "{'refund time xj-4471': ['p1', 'p2', 'p5'], 'money back card': ['p2', 'p1', 'p6'], 'bat..."}}, {"l": 22, "ev": "line"}, {"l": 23, "ev": "line", "d": {"L.hit": "0", "L.rr": "0.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'refund time xj-4471'", "L.answer": "'p1'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p1', 'p2', 'p5']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "1"}}, {"l": 23, "ev": "line", "d": {"L.rr": "1.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'money back card'", "L.answer": "'p2'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p2', 'p1', 'p6']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "2"}}, {"l": 23, "ev": "line", "d": {"L.rr": "2.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'battery life'", "L.answer": "'p3'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p3', 'p6', 'p1']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "3"}}, {"l": 23, "ev": "line", "d": {"L.rr": "3.0"}}, {"l": 24, "ev": "line", "d": {"L.q": "'return without box'", "L.answer": "'p4'"}}, {"l": 25, "ev": "line", "d": {"L.ranked": "['p4', 'p5', 'p1']"}}, {"l": 26, "ev": "line"}, {"l": 27, "ev": "line", "d": {"L.hit": "4"}}, {"l": 23, "ev": "line", "d": {"L.rr": "4.0"}}, {"l": 28, "ev": "line"}, {"l": 29, "ev": "line", "d": {"L.n": "4"}}, {"l": 29, "ev": "return"}, {"l": 33, "ev": "line", "s": ["module"], "d": {"G.h": "1.0", "G.m": "1.0", "L.results": null, "L.hit": null, "L.rr": null, "L.q": null, "L.answer": null, "L.ranked": null, "L.n": null}}, {"l": 31, "ev": "line", "o": "hybrid        hit@3 = 1.00   MRR = 1.000\n"}, {"l": 31, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/pgvlab.js"></script>
+<script src="../../assets/rgwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

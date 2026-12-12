@@ -17110,6 +17110,40 @@ function rgHybModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-query", title: "Improving the question", emoji: "5.4", page: "content/rag/rg-query.html",
+        summary: "Condensing, multi query, HyDE, step back, decomposition and routing, measured.",
+        keywords: ["query rewriting", "HyDE", "multi query", "routing", "condense"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "The question is often the problem", emoji: "", group: "Lesson", keywords: ["query transformation", "query rewriting", "follow up questions", "vocabulary mismatch"] },
+        { id: "condense", title: "Follow ups: make the question stand alone", emoji: "", group: "Lesson", keywords: ["condense question", "standalone question", "chat history", "pronouns", "coreference"] },
+        { id: "expand", title: "Several phrasings and hypothetical answers", emoji: "", group: "Lesson", keywords: ["multi query", "RAG Fusion", "HyDE", "hypothetical document", "step back prompting", "query expansion"] },
+        { id: "split", title: "Decompose and route", emoji: "", group: "Lesson", keywords: ["query decomposition", "sub questions", "routing", "router", "JSON output", "Ollama format json"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-metrics", title: "Measuring retrieval quality", emoji: "5.5", page: "content/rag/rg-metrics.html",
+        summary: "Precision, recall, hit rate, MRR and nDCG on a frozen golden set.",
+        keywords: ["retrieval metrics", "nDCG", "MRR", "recall@k", "golden set"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "If you cannot measure it, you are guessing", emoji: "", group: "Lesson", keywords: ["retrieval evaluation", "retrieval metrics", "golden set", "relevance judgments"] },
+        { id: "scores", title: "Precision, recall, MRR and nDCG", emoji: "", group: "Lesson", keywords: ["precision@k", "recall@k", "hit rate", "MRR", "mean reciprocal rank", "nDCG", "DCG", "graded relevance"] },
+        { id: "golden", title: "Building a golden set", emoji: "", group: "Lesson", keywords: ["golden set", "test set", "pooling", "relevance labels", "LLM judge", "Ragas", "context recall", "context precision"] },
+        { id: "sql", title: "Metrics in SQL and in a library", emoji: "", group: "Lesson", keywords: ["SQL evaluation", "LEFT JOIN", "FILTER", "ranx", "pytrec_eval", "qrels", "TREC run format"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

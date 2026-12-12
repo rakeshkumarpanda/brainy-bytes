@@ -1215,3 +1215,99 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Hybrid search 5.4  Better questions: condense a follow up, write several versions, or a hypothetical answer
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { terms } = RGZ;
+  const DOCS = ['Refunds for the XJ-4471 phone are paid within 7 days.', 'The XJ-4471 battery lasts about two days.', 'Returns need the original box and receipt.',
+    'Money goes back to the card you paid with.', 'Delivery takes 2 to 5 days.'];
+  const HIST = 'I bought an XJ-4471 phone last week.';
+  const MODES = {
+    raw: { name: 'As typed', q: () => ['How long does it take?'] },
+    cond: { name: 'Condense the follow up', q: () => ['How long does an XJ-4471 refund take?'] },
+    multi: { name: 'Several versions (multi query)', q: () => ['How long does an XJ-4471 refund take?', 'When will my money come back for the XJ-4471?', 'XJ-4471 refund time in days'] },
+    hyde: { name: 'Hypothetical answer (HyDE)', q: () => ['Refunds for the XJ-4471 are usually paid back to your card within a week.'] }
+  };
+  trace('rgquery', {
+    title: 'Better questions find better pages',
+    sub: 'The user first said "I bought an XJ-4471 phone last week" and then asked a follow up. Pick a strategy. The trace shows the text that is actually searched, scores five help pages by shared words for each version, and fuses the lists. A language model would write the rewrites. Here they are fixed so the result is always the same.',
+    W: 660, H: 430,
+    params: [{ k: 'mode', label: 'Strategy', type: 'select', v: 'raw', opts: Object.entries(MODES).map(([k, m]) => [k, m.name]) }],
+    tips: [{ t: 'As typed: "it" means nothing to the search.', play: true }, { t: 'Condensed with the chat history.', set: { mode: 'cond' }, play: true }, { t: 'Three versions, fused.', set: { mode: 'multi' }, play: true }],
+    frames(p) {
+      const qs = MODES[p.mode].q(), score = {}, fr = [{ qs: [], score: {}, say: `Chat so far: "${HIST}" Then: "How long does it take?"` }];
+      qs.forEach((q, n) => {
+        const qt = terms(q.replace(/-/g, ' '));
+        DOCS.map((d, i) => ({ i, s: terms(d.replace(/-/g, ' ')).filter(w => qt.includes(w)).length })).filter(x => x.s).sort((a, b) => b.s - a.s || a.i - b.i)
+          .forEach((x, r) => { score[x.i] = (score[x.i] || 0) + 1 / (61 + r); });
+        fr.push({ qs: qs.slice(0, n + 1), score: { ...score }, say: `Search ${n + 1}: "${q}"` });
+      });
+      const order = Object.keys(score).map(Number).sort((a, b) => score[b] - score[a]);
+      fr.push({ qs, score, order, end: true, ok: order[0] === 0, say: order.length ? `Top page: "${DOCS[order[0]]}" ${order[0] === 0 ? 'This answers the question.' : 'This does not answer the question.'}` : 'No page shares a word with the question as typed. Nothing useful comes back.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      D.text(g, 'Text sent to search', 16, 24, { s: 13, b: true, c: c.ink });
+      f.qs.forEach((q, n) => { MLZ.rr(g, 16, 34 + n * 40, 300, 34, 8, { fill: CYP.tint(z, 'purple', 0.15), stroke: c.line, w: 1 }); MLZ.wrap(g, q, 24, 48 + n * 40, 286, { s: 11, c: c.ink, lh: 13 }); });
+      D.text(g, 'Help pages (fused score)', 340, 24, { s: 13, b: true, c: c.ink });
+      DOCS.forEach((d, i) => {
+        const y = 34 + i * 52, top = f.order && f.order[0] === i, sc = f.score[i];
+        MLZ.rr(g, 340, y, 304, 44, 8, { fill: top ? CYP.tint(z, 'green', 0.35) : sc ? CYP.tint(z, 'blue', 0.15) : c.surf, stroke: c.line, w: 1 });
+        MLZ.wrap(g, d, 348, y + 16, 240, { s: 11, c: c.ink, lh: 14 });
+        if (sc) D.text(g, MLZ.f2(sc, 3), 638, y + 28, { a: 'right', s: 10.5, b: true, c: c.ink2 });
+      });
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'The right page is on top' : 'The search missed the right page', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Hybrid search 5.5  Retrieval metrics on one ranked list: precision, recall, reciprocal rank and nDCG
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  trace('rgmetrics', {
+    title: 'Score one search result list',
+    sub: 'Type how relevant each returned page is, in rank order: 0 not relevant, 1 partly, 2 fully. Also say how many relevant pages exist in total. The trace computes precision at k, recall at k, reciprocal rank and nDCG at k one by one.',
+    W: 660, H: 420,
+    params: [{ k: 'rel', label: 'Relevance of results 1, 2, 3, ... (0, 1 or 2)', type: 'text', v: '0 2 1 0 2' }, { k: 'total', label: 'Relevant pages that exist in total', min: 1, max: 8, v: 3 }, { k: 'k', label: 'k', min: 1, max: 8, v: 5 }],
+    tips: [{ t: 'The best page sits at rank 2.', play: true }, { t: 'A perfect order.', set: { rel: '2 2 1 0 0' }, play: true }, { t: 'Nothing relevant on top.', set: { rel: '0 0 0 1 2' }, play: true }],
+    frames(p) {
+      const rel = MLZ.nums(p.rel);
+      if (!rel.length || rel.some(x => ![0, 1, 2].includes(x))) throw new Error('Type relevance values 0, 1 or 2, separated by spaces.');
+      const k = Math.min(p.k, rel.length), top = rel.slice(0, k), hits = top.filter(x => x > 0).length;
+      const first = rel.findIndex(x => x > 0), rr = first < 0 ? 0 : 1 / (first + 1);
+      const dcg = top.reduce((s, r, i) => s + (2 ** r - 1) / Math.log2(i + 2), 0);
+      const ideal = rel.slice().sort((a, b) => b - a).slice(0, k).reduce((s, r, i) => s + (2 ** r - 1) / Math.log2(i + 2), 0);
+      const nd = ideal ? dcg / ideal : 0;
+      const m = { prec: hits / k, rec: Math.min(1, hits / p.total), rr, nd, dcg, ideal };
+      return [
+        { rel, k, ph: 0, m, say: `${rel.length} results. We score the top ${k}.` },
+        { rel, k, ph: 1, m, say: `Precision@${k} = relevant in top ${k} / ${k} = ${hits} / ${k} = <b>${MLZ.f2(m.prec, 3)}</b>.` },
+        { rel, k, ph: 2, m, say: `Recall@${k} = relevant found / relevant that exist = ${hits} / ${p.total} = <b>${MLZ.f2(m.rec, 3)}</b>.` },
+        { rel, k, ph: 3, m, say: first < 0 ? 'No relevant result, so reciprocal rank = 0.' : `First relevant result at rank ${first + 1}, so reciprocal rank = 1 / ${first + 1} = <b>${MLZ.f2(rr, 3)}</b>.` },
+        { rel, k, ph: 4, m, end: true, say: `DCG adds (2<sup>rel</sup> - 1) / log2(rank + 1) = ${MLZ.f2(dcg, 3)}. The best possible order gives ${MLZ.f2(ideal, 3)}. nDCG@${k} = <b>${MLZ.f2(nd, 3)}</b>.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      D.text(g, 'Ranked results', 16, 24, { s: 13, b: true, c: c.ink });
+      f.rel.forEach((r, i) => {
+        const x = 16 + i * 76, on = i < f.k;
+        MLZ.box(z, x, 34, 68, 56, `#${i + 1}  ${['no', 'partly', 'fully'][r]}`, { fill: !on ? c.surf : r === 2 ? CYP.tint(z, 'green', 0.45) : r === 1 ? CYP.tint(z, 'green', 0.2) : CYP.tint(z, 'red', 0.12), s: 11.5, b: on });
+      });
+      const items = [['precision@k', f.m.prec, 1], ['recall@k', f.m.rec, 2], ['reciprocal rank', f.m.rr, 3], ['nDCG@k', f.m.nd, 4]];
+      items.forEach(([name, v, ph], i) => {
+        const y = 120 + i * 50;
+        D.text(g, name, 16, y + 20, { s: 13, b: true, c: f.ph >= ph ? c.ink : c.ink2 });
+        MLZ.rr(g, 170, y + 6, 400, 22, 6, { fill: c.surf, stroke: c.line, w: 1 });
+        if (f.ph >= ph) { MLZ.rr(g, 170, y + 6, 400 * v, 22, 6, { fill: CYP.tint(z, 'blue', 0.6) }); D.text(g, MLZ.f2(v, 3), 580, y + 22, { s: 12.5, b: true, c: c.ink }); }
+      });
+      if (f.end) CYP.banner(z, z.H - 42, `nDCG@${f.k} ${MLZ.f2(f.m.nd, 3)}, reciprocal rank ${MLZ.f2(f.m.rr, 3)}`, f.m.nd >= 0.6);
+    }
+  });
+})();
