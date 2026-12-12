@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity proofing and account recovery: IAL levels, deepfakes and the help desk · Zero Trust and Cloud Identity</title>
+<meta name="description" content="identity proofing, IAL1, IAL2, IAL3, NIST SP 800-63A-4, remote proofing, deepfake, injection attack, liveness, trusted referee, account recovery, recovery codes, help desk, MGM Resorts, Clorox, call back">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=authn">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=authn" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Authentication and passkeys</span><span>›</span><span>Step 3: Sessions and recovery</span><span>›</span><span>Proofing and recovery</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Authentication and passkeys</div>
+    <h1>Identity proofing and account recovery: IAL levels, deepfakes and the help desk</h1>
+    <p class="lead">How organisations check a person is real (NIST IAL1 to IAL3), how deepfakes and injection attacks target remote proofing, safe recovery codes, and why help desk calls caused some of the largest recent breaches.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-proofing" data-topic="cheatsheet" data-h="zt-proofing">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Proving who someone is in the first place</span></a></li><li><a href="#remote" data-l="remote"><span class="n">2</span><span class="t">Remote proofing and deepfakes</span></a></li><li><a href="#recovery" data-l="recovery"><span class="n">3</span><span class="t">Account recovery: the other door</span></a></li><li><a href="#helpdesk" data-l="helpdesk"><span class="n">4</span><span class="t">The help desk call</span></a></li><li><a href="#design" data-l="design"><span class="n">5</span><span class="t">Designing proofing and recovery for zero trust</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Proving who someone is in the first place</h2>
+<div class="vt-talk" hidden>Before an account can be trusted, someone has to check that the person is real and is who they say. This is called identity proofing. A bank checks your passport before opening an account. A company checks your documents during hiring before giving you a laptop. Online, it may mean photographing an ID card, taking a selfie that is compared with the photo, and checking the details with a trusted record. NIST SP 800-63A-4, published in July 2025, sets three identity assurance levels, called IAL1, IAL2 and IAL3.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Checking that a person exists and is the person they claim, before giving them an account.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Every later check is only as good as this first one. A fake identity with a perfect passkey is still fake.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Collect evidence, check the evidence is real, then check that it belongs to the person in front of you.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Level</th><th>What it means</th><th>Example</th></tr></thead><tbody><tr><td>IAL1</td><td>Supports that the claimed identity exists in the real world. Lower risk</td><td>Signing up for a library service</td></tr><tr><td>IAL2</td><td>More evidence and stronger validation and verification. Remote or in person</td><td>Opening a bank account online</td></tr><tr><td>IAL3</td><td>On site and attended by a trained representative, with at least one biometric collected</td><td>Issuing a government smart card</td></tr></tbody></table></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school ID card</div><p>On the first day, the school checks your birth certificate with a parent present, then prints your ID card. After that, the guard just looks at the card. If the first check was sloppy, the card is worthless, however shiny it is.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="remote" data-l="remote" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Remote proofing and deepfakes</h2>
+<div class="vt-talk" hidden>Remote proofing is convenient, but it is now a target for forged documents and deepfake selfies. Criminals may even skip the camera and feed a fake video stream directly into the app, which is called an injection attack. NIST SP 800-63A-4 added requirements for fraud management, for detecting digital injection and forged media, and for exceptions handled by trusted referees, who are trained staff who help people who cannot use the normal path. Good systems check liveness, look at the device and camera signals, compare the document with issuer records, and send risky cases to a person.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Defence</th><th>What it checks</th></tr></thead><tbody><tr><td>Document validation</td><td>Security features, issuer records, or the chip in an ePassport</td></tr><tr><td>Liveness and presentation attack detection</td><td>A real face, not a photo, mask or screen</td></tr><tr><td>Injection detection</td><td>The camera stream really comes from a camera</td></tr><tr><td>Fraud signals</td><td>Device, phone number age, many sign ups from one place</td></tr><tr><td>Trusted referee</td><td>A trained person for people who cannot use the normal path</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never let a single selfie match be the only gate for a high risk account.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recovery" data-l="recovery" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Account recovery: the other door</h2>
+<div class="vt-talk" hidden>Recovery is how you get back in after losing your phone or security key. It is also the door attackers love, because it skips the strong sign in. The best recovery is not needing it: NIST advises keeping at least two authenticators, such as a phone passkey and a spare security key. When recovery is needed, NIST SP 800-63B-4 section 4.2 describes options such as saved recovery codes that you print and keep, and issued recovery codes sent to a verified address. For higher levels, the person may need to go through identity proofing again. After any recovery, tell the person on every channel you have, so they notice if it was not them.</div>
+<div class="zt-poly" data-k="codes"><div class="zt-ph"><b>Store recovery codes as hashes and use each once</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import hashlib
+
+def h(code):
+    return hashlib.sha256(code.encode()).hexdigest()
+
+codes = [&quot;7KQ2-9MZD&quot;, &quot;P4TX-B8WN&quot;, &quot;R6YH-3CJF&quot;]       # shown to the person once, then forgotten by the server
+stored = {h(c) for c in codes}
+
+def use(code):
+    key = h(code.strip().upper())
+    if key in stored:
+        stored.remove(key)
+        return &quot;accepted, &quot; + str(len(stored)) + &quot; left&quot;
+    return &quot;rejected&quot;
+
+print(&quot;p4tx-b8wn -&gt;&quot;, use(&quot;p4tx-b8wn&quot;))
+print(&quot;P4TX-B8WN again -&gt;&quot;, use(&quot;P4TX-B8WN&quot;))
+print(&quot;1111-2222 -&gt;&quot;, use(&quot;1111-2222&quot;))
+print(&quot;stored values look like:&quot;, h(codes[0])[:16] + &quot;...&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">p4tx-b8wn -&gt; accepted, 2 left
+P4TX-B8WN again -&gt; rejected
+1111-2222 -&gt; rejected
+stored values look like: af9a73186e5aba56...</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-proofing/codes.py" download>Download codes.py</a><span>Run it with <code>python3 codes.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">async function h(code) {
+  const d = await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(code));
+  return Array.from(new Uint8Array(d), b =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+}
+
+async function main() {
+  const codes = [&quot;7KQ2-9MZD&quot;, &quot;P4TX-B8WN&quot;, &quot;R6YH-3CJF&quot;];
+  const stored = new Set(await Promise.all(codes.map(h)));
+
+  async function use(code) {
+    const key = await h(code.trim().toUpperCase());
+    if (stored.has(key)) {
+      stored.delete(key);
+      return &quot;accepted, &quot; + stored.size + &quot; left&quot;;
+    }
+    return &quot;rejected&quot;;
+  }
+
+  console.log(&quot;p4tx-b8wn -&gt;&quot;, await use(&quot;p4tx-b8wn&quot;));
+  console.log(&quot;P4TX-B8WN again -&gt;&quot;, await use(&quot;P4TX-B8WN&quot;));
+  console.log(&quot;1111-2222 -&gt;&quot;, await use(&quot;1111-2222&quot;));
+  console.log(&quot;stored values look like:&quot;, (await h(codes[0])).slice(0, 16) + &quot;...&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">p4tx-b8wn -&gt; accepted, 2 left
+P4TX-B8WN again -&gt; rejected
+1111-2222 -&gt; rejected
+stored values look like: af9a73186e5aba56...</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-proofing/codes.js" download>Download codes.js</a><span>Run it with <code>node codes.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">async function h(code: string): Promise&lt;string&gt; {
+  const d = await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(code));
+  return Array.from(new Uint8Array(d), b =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+}
+
+async function main(): Promise&lt;void&gt; {
+  const codes: string[] = [&quot;7KQ2-9MZD&quot;, &quot;P4TX-B8WN&quot;, &quot;R6YH-3CJF&quot;];
+  const stored = new Set&lt;string&gt;(await Promise.all(codes.map(h)));
+
+  async function use(code: string): Promise&lt;string&gt; {
+    const key = await h(code.trim().toUpperCase());
+    if (stored.has(key)) {
+      stored.delete(key);
+      return &quot;accepted, &quot; + stored.size + &quot; left&quot;;
+    }
+    return &quot;rejected&quot;;
+  }
+
+  console.log(&quot;p4tx-b8wn -&gt;&quot;, await use(&quot;p4tx-b8wn&quot;));
+  console.log(&quot;P4TX-B8WN again -&gt;&quot;, await use(&quot;P4TX-B8WN&quot;));
+  console.log(&quot;1111-2222 -&gt;&quot;, await use(&quot;1111-2222&quot;));
+  console.log(&quot;stored values look like:&quot;, (await h(codes[0])).slice(0, 16) + &quot;...&quot;);
+}
+main();</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">p4tx-b8wn -&gt; accepted, 2 left
+P4TX-B8WN again -&gt; rejected
+1111-2222 -&gt; rejected
+stored values look like: af9a73186e5aba56...</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-proofing/codes.ts" download>Download codes.ts</a><span>Run it with <code>node --experimental-strip-types codes.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="helpdesk" data-l="helpdesk" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>The help desk call</h2>
+<div class="vt-talk" hidden>Many of the biggest recent breaches started with a phone call. In September 2023, criminals found an MGM Resorts employee on LinkedIn, called the IT help desk pretending to be that person, and got access reset. The attack shut down hotel and casino systems for days, and MGM told the US Securities and Exchange Commission the impact was about 100 million dollars. In July 2025, Clorox sued its help desk provider Cognizant, saying agents had reset passwords and MFA for a caller without checking who they were. The animation shows how the verification method decides whether such a call works.</div>
+<div class="cvz" data-viz="ztrecover"></div>
+<div class="cv-code" data-k="score"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-proofing/score.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 score.py</code>.</span></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: MGM Resorts</b><span>September 2023</span></div><div class="zt-case-b">A short call to the help desk, using details from LinkedIn, led to a reset and then ransomware.</div><div class="zt-case-l"><b>The identity lesson</b> Never reset on knowledge questions alone. Call back on the number in the HR record, or verify on video with an ID and a manager.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Clorox and Cognizant</b><span>Lawsuit filed July 2025</span></div><div class="zt-case-b">Clorox said help desk agents reset credentials for an attacker who simply asked.</div><div class="zt-case-l"><b>The identity lesson</b> Write the verification steps into the contract and audit calls. The help desk is part of your identity system.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="design" data-l="design" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Designing proofing and recovery for zero trust</h2>
+<div class="vt-talk" hidden>In a zero trust plan, proofing and recovery follow the same rule as everything else: never trust a claim just because it sounds right. Bind strong authenticators at onboarding, ideally two of them. Make the recovery path at least as strong as normal sign in. For admins, require a person to verify the caller with a second person approving. After recovery, end all old sessions, alert the user and security team, and watch the account closely for a few days.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Do</th><th>Avoid</th></tr></thead><tbody><tr><td>Two or more passkeys or keys per person</td><td>A single phone as the only factor</td></tr><tr><td>Call back on a number from the HR system</td><td>Trusting the number the caller gives</td></tr><tr><td>Video check with ID plus manager approval for admins</td><td>Questions anyone can find on LinkedIn</td></tr><tr><td>Single use recovery codes stored as hashes</td><td>Codes stored in plain text</td></tr><tr><td>Notify on every channel after recovery</td><td>Silent resets</td></tr><tr><td>End all sessions after recovery</td><td>Leaving old sessions alive</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Proofing checks the person is real. Recovery is how you get back in.</p></div><div class="ld-p" data-ld="college" hidden><p>IAL levels, remote proofing defences, recovery codes.</p></div><div class="ld-p" data-ld="masters" hidden><p>Help desk procedures, call back, risk scoring, notifications.</p></div><div class="ld-p" data-ld="research" hidden><p>Fraud programs, injection detection, contracts with help desk providers, recovery as strong as AAL.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the school ID card.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a safe help desk reset procedure.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design proofing and recovery for a large company.</div></div></div>
+<div class="ml-link ga-see"><div><b>Social engineering</b><span>How pretexting and phone calls trick people.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-social" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Proofing</b>: NIST SP 800-63A-4 IAL1, IAL2, IAL3 (on site, attended, biometric).</li><li><b>Remote risks</b>: forged documents, deepfakes, injection. Use liveness, injection detection, fraud checks, trusted referees.</li><li><b>Recovery</b>: keep two authenticators. Saved or issued recovery codes, reproofing for higher levels, notify after.</li><li><b>Help desk</b>: MGM 2023 and Clorox v. Cognizant 2025 show calls are an attack path.</li><li><b>Zero trust</b>: recovery as strong as sign in, end old sessions, watch the account.</li></ol><p class="rc-next"><b>Next:</b> Next section: OAuth 2.0 and OpenID Connect.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: one time recovery codes and a help desk decision.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-proofing/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-proofing/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-sessions.html" data-topic="zt-sessions"><small>Previous topic</small><b>Sessions</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-proofing", "topic": "zt-proofing", "subject": "zero-trust", "title": "Identity proofing and account recovery: IAL levels, deepfakes and the help desk", "codes": {"score": {"src": "# A help desk risk check before any password or passkey reset\ndef reset_risk(req):\n    score = 0\n    reasons = []\n    if req[\"new_phone_number\"]:\n        score += 30; reasons.append(\"asks to change the phone number\")\n    if req[\"privileged\"]:\n        score += 30; reasons.append(\"admin account\")\n    if req[\"urgent\"]:\n        score += 15; reasons.append(\"pressure: urgent\")\n    if not req[\"callback_ok\"]:\n        score += 25; reasons.append(\"refused a call back on the HR number\")\n    action = \"manager plus video ID check\" if score >= 50 else \"call back, then reset\" if score >= 20 else \"normal reset\"\n    return score, action, reasons\n\nrequests = {\n    \"lost phone, staff\": {\"new_phone_number\": True, \"privileged\": False, \"urgent\": False, \"callback_ok\": True},\n    \"urgent admin caller\": {\"new_phone_number\": True, \"privileged\": True, \"urgent\": True, \"callback_ok\": False},\n}\nfor name, r in requests.items():\n    s, a, why = reset_risk(r)\n    print(f\"{name}: score {s} -> {a}\")\n    print(\"   because:\", \", \".join(why))", "stdin": "", "out": "lost phone, staff: score 30 -> call back, then reset\n   because: asks to change the phone number\nurgent admin caller: score 100 -> manager plus video ID check\n   because: asks to change the phone number, admin account, pressure: urgent, refused a call back on the HR number"}}, "quiz": [{"lv": "e", "q": "Identity proofing means", "o": ["Choosing a password", "Checking a person is real and who they claim to be", "Encrypting files", "Blocking spam"], "a": 1, "hint": "Before the account.", "why": "Like a bank checking a passport."}, {"lv": "e", "q": "Why do attackers like account recovery?", "o": ["It is fun", "It can skip the strong sign in", "It is encrypted", "It is slow"], "a": 1, "hint": "The other door.", "why": "Recovery must be as strong as sign in."}, {"lv": "e", "q": "Best way to need recovery less often?", "o": ["One password", "Keep at least two authenticators", "Write passwords down", "Turn off MFA"], "a": 1, "hint": "A spare.", "why": "NIST advises two or more."}, {"lv": "m", "q": "IAL3 in NIST SP 800-63A-4 needs", "o": ["An email only", "On site attended proofing with at least one biometric", "A selfie", "Nothing"], "a": 1, "hint": "Highest.", "why": "A trained representative is present."}, {"lv": "m", "q": "An injection attack in remote proofing is", "o": ["SQL injection", "Feeding a fake video stream instead of the real camera", "A virus", "Spam"], "a": 1, "hint": "Camera stream.", "why": "800-63A-4 asks for injection detection."}, {"lv": "m", "q": "How should recovery codes be stored?", "o": ["Plain text", "As hashes, each usable once", "In email", "In cookies"], "a": 1, "hint": "Like passwords.", "why": "Remove each one after use."}, {"lv": "m", "q": "A trusted referee is", "o": ["A sports judge", "Trained staff who help people who cannot use the normal proofing path", "An AI", "A password"], "a": 1, "hint": "Exceptions.", "why": "Introduced in 800-63A-4."}, {"lv": "h", "q": "In the MGM 2023 breach, the first step was", "o": ["A zero day", "A phone call to the help desk using details from LinkedIn", "Malware in email", "A stolen laptop"], "a": 1, "hint": "Social engineering.", "why": "Call back and video checks would help."}, {"lv": "h", "q": "After a successful recovery you should", "o": ["Do nothing", "End all old sessions, notify the person on every channel and watch the account", "Delete the account", "Reset again"], "a": 1, "hint": "Clean up.", "why": "An attacker recovery should be noticed fast."}, {"lv": "h", "q": "Which help desk check is weakest?", "o": ["Call back on HR number", "Video with ID and manager approval", "Asking for date of birth and employee ID", "Existing passkey sign in"], "a": 2, "hint": "Public data.", "why": "Those details are easy to find."}, {"lv": "x", "q": "Interview: design an admin reset process for a 5000 person company.", "o": ["Reset on request", "Prefer self service with a second passkey. Otherwise call back on the HR number, video check with ID, second person approval, then end sessions, alert security and monitor", "Email the new password", "Use security questions"], "a": 1, "hint": "Layers.", "why": "Admin resets get the strongest path."}], "calc": [{"lv": "e", "q": "A person gets 10 recovery codes and has used 3. How many are left?", "ans": "7", "hint": "Subtract.", "steps": ["10 codes.", "Minus 3 used.", "<span class=\"eq\">7 left<\/span>"]}, {"lv": "e", "q": "A help desk score adds 30 for a phone change, 30 for admin and 25 for refusing a call back. Total?", "ans": "85", "hint": "Add.", "steps": ["30 + 30 = 60.", "+ 25.", "<span class=\"eq\">85<\/span>"]}, {"lv": "m", "q": "A recovery code has 8 characters from 32 symbols. How many bits is that? (32 = 2 to the 5.)", "ans": "40", "hint": "5 bits each.", "steps": ["Each character is 5 bits.", "8 &times; 5.", "<span class=\"eq\">40 bits<\/span>"]}, {"lv": "m", "q": "MGM reported about 100 million dollars impact. If the attack shut systems for 10 days, roughly how much per day in millions?", "ans": "10", "hint": "Divide.", "steps": ["100 / 10.", "Per day.", "<span class=\"eq\">10 million a day<\/span>"]}, {"lv": "h", "q": "A help desk gets 2000 reset calls a month. 0.5 percent are attackers. How many attacker calls a month?", "ans": "10", "hint": "Percent.", "steps": ["0.5 percent = 0.005.", "2000 &times; 0.005.", "<span class=\"eq\">10 calls<\/span>"]}, {"lv": "h", "q": "A 40 bit code has 2 to the 40 values, about 1100 billion. With 10 tries allowed, the chance is 1 in how many billion?", "ans": "110", "hint": "Divide by the tries.", "steps": ["2 to the 40 is about 1100 billion.", "1100 / 10.", "<span class=\"eq\">about 1 in 110 billion<\/span>"]}], "assign": [{"id": "codes", "lv": "e", "title": "One time recovery codes", "task": "<p>Write <code>use(stored, code)<\/code>. stored is a set of SHA-256 hex hashes. Hash code (after strip and upper), and if it is in stored, remove it and return True. Otherwise return False.<\/p>", "starter": "import hashlib\n\ndef use(stored, code):\n    # your code here\n    pass\n", "tests": [{"call": "use({hashlib.sha256(b\"AB12\").hexdigest()}, \" ab12 \")", "want": true}, {"call": "use({hashlib.sha256(b\"AB12\").hexdigest()}, \"ZZ99\")", "want": false}, {"call": "(lambda s: (use(s, \"AB12\"), use(s, \"AB12\")))({hashlib.sha256(b\"AB12\").hexdigest()})", "want": [true, false]}], "solution": "import hashlib\n\ndef use(stored, code):\n    key = hashlib.sha256(code.strip().upper().encode()).hexdigest()\n    if key in stored:\n        stored.remove(key)\n        return True\n    return False\n", "hint": "Hash, check, remove.", "why": "<p>Removing the hash is what makes each code single use.<\/p>"}, {"id": "desk", "lv": "m", "title": "Help desk decision", "task": "<p>Write <code>decide(admin, phone_change, callback_ok)<\/code>. Return \"video and manager\" if admin is True or callback_ok is False. Else return \"call back\" if phone_change is True. Else \"self service\".<\/p>", "starter": "def decide(admin, phone_change, callback_ok):\n    # your code here\n    pass\n", "tests": [{"call": "decide(True, False, True)", "want": "video and manager"}, {"call": "decide(False, True, True)", "want": "call back"}, {"call": "decide(False, False, True)", "want": "self service"}, {"call": "decide(False, True, False)", "want": "video and manager"}], "solution": "def decide(admin, phone_change, callback_ok):\n    if admin or not callback_ok:\n        return \"video and manager\"\n    if phone_change:\n        return \"call back\"\n    return \"self service\"\n", "hint": "Check the strongest rule first.", "why": "<p>Write these rules into help desk scripts and contracts.<\/p>"}], "must": [["Proofing", "NIST SP 800-63A-4 (Jul 2025): IAL1, IAL2 (more evidence, stronger checks), IAL3 (on site, attended, at least one biometric)."], ["Remote risks", "Forged documents, deepfakes, injection attacks. Liveness, injection detection, fraud management, trusted referees."], ["Recovery", "Keep two authenticators. 800-63B-4 Sec. 4.2: saved and issued recovery codes, reproofing for higher levels, notify after recovery."], ["Help desk incidents", "MGM Resorts (Sep 2023, call using LinkedIn details, about 100 million dollars). Clorox v. Cognizant (Jul 2025 lawsuit over resets)."], ["Zero trust recovery", "Recovery as strong as sign in, call back on HR number, video plus manager for admins, end sessions, alert and monitor."]], "summary": "<p>Check the person well once, keep a spare key, and make the way back in as strong as the way in.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"score": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 17, "ev": "line", "d": {"G.reset_risk": "<function reset_risk>"}}, {"l": 18, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 20, "ev": "line", "d": {"G.requests": "{'lost phone, staff': {'new_phone_number': True, 'privileged': False, 'urgent': False, ..."}}, {"l": 21, "ev": "line", "d": {"G.name": "'lost phone, staff'", "G.r": "{'new_phone_number': True, 'privileged': False, 'urgent': False, 'callback_ok': True}"}}, {"l": 2, "ev": "call", "s": ["module", "reset_risk()"], "d": {"L.req": "{'new_phone_number': True, 'privileged': False, 'urgent': False, 'callback_ok': True}"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "0"}}, {"l": 5, "ev": "line", "d": {"L.reasons": "[]"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.score": "30", "L.reasons": "['asks to change the phone number']"}}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 14, "ev": "line", "d": {"L.action": "'call back, then reset'"}}, {"l": 14, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"G.s": "30", "G.a": "'call back, then reset'", "G.why": "['asks to change the phone number']", "L.req": null, "L.score": null, "L.reasons": null, "L.action": null}}, {"l": 23, "ev": "line", "o": "lost phone, staff: score 30 -> call back, then reset\n"}, {"l": 20, "ev": "line", "o": "   because: asks to change the phone number\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'urgent admin caller'", "G.r": "{'new_phone_number': True, 'privileged': True, 'urgent': True, 'callback_ok': False}"}}, {"l": 2, "ev": "call", "s": ["module", "reset_risk()"], "d": {"L.req": "{'new_phone_number': True, 'privileged': True, 'urgent': True, 'callback_ok': False}"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.score": "0"}}, {"l": 5, "ev": "line", "d": {"L.reasons": "[]"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.score": "30", "L.reasons": "['asks to change the phone number']"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.score": "60", "L.reasons": "['asks to change the phone number', 'admin account']"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"L.score": "75", "L.reasons": "['asks to change the phone number', 'admin account', 'pressure: urgent']"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.score": "100", "L.reasons": "['asks to change the phone number', 'admin account', 'pressure: urgent', 'refused a cal..."}}, {"l": 14, "ev": "line", "d": {"L.action": "'manager plus video ID check'"}}, {"l": 14, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"G.s": "100", "G.a": "'manager plus video ID check'", "G.why": "['asks to change the phone number', 'admin account', 'pressure: urgent', 'refused a cal...", "L.req": null, "L.score": null, "L.reasons": null, "L.action": null}}, {"l": 23, "ev": "line", "o": "urgent admin caller: score 100 -> manager plus video ID check\n"}, {"l": 20, "ev": "line", "o": "   because: asks to change the phone number, admin account, pressure: urgent, refused a call back on the HR number\n"}, {"l": 20, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

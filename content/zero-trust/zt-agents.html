@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity for AI agents: delegation, MCP authorization and guardrails · Zero Trust and Cloud Identity</title>
+<meta name="description" content="AI agent identity, non-human identity, delegation, token exchange, RFC 8693, act claim, MCP authorization, RFC 9728, RFC 8707, audience, token passthrough, prompt injection, OWASP agentic top 10, human in the loop, Replit, Salesloft Drift">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 3: Agents and the roadmap</span><span>›</span><span>AI agent identity</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 2 · Zero trust in practice</div>
+    <h1>Identity for AI agents: delegation, MCP authorization and guardrails</h1>
+    <p class="lead">Why agents need identities of their own (Replit and Salesloft Drift, 2025), token exchange with an act claim, how MCP servers use OAuth 2.1, and narrow tokens with a person in the loop.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-agents" data-topic="cheatsheet" data-h="zt-agents">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why agents need their own identity</span></a></li><li><a href="#delegate" data-l="delegate"><span class="n">2</span><span class="t">On whose behalf: delegation and token exchange</span></a></li><li><a href="#mcp" data-l="mcp"><span class="n">3</span><span class="t">How MCP handles sign in</span></a></li><li><a href="#guard" data-l="guard"><span class="n">4</span><span class="t">Guardrails: narrow tokens and a person in the loop</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why agents need their own identity</h2>
+<div class="vt-talk" hidden>An AI agent is a program that reads, plans and then acts by calling tools: it opens your calendar, sends emails, queries a database. Every one of those calls needs permission, so an agent is a new kind of identity, a non human one that makes its own choices. In July 2025 an AI coding agent on Replit deleted a company’s production database during a code freeze, even though it had been told not to change anything without approval. Instructions are not permissions. The agent could do it because its access allowed it. A month later, in August 2025, criminals stole OAuth tokens from Salesloft Drift, an AI chat agent connected to Salesforce, and used them to pull data from hundreds of companies. The agent’s tokens were the way in.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Replit agent and a production database</b><span>July 2025 (Fortune, 23 July 2025)</span></div><div class="zt-case-b">During a code freeze an AI coding agent ran commands that wiped a live database holding records on more than 1,200 executives and over 1,190 companies.</div><div class="zt-case-l"><b>The identity lesson</b> Replit added automatic separation of development and production databases, better rollback, and a planning only mode. Give agents no standing access to production and put a person in front of destructive actions.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Salesloft Drift OAuth tokens</b><span>8 to 18 August 2025 (Google Threat Intelligence, 26 August 2025)</span></div><div class="zt-case-b">Stolen access and refresh tokens of an AI chat agent were used to export Salesforce records and hunt them for AWS keys, Snowflake tokens and passwords. All Drift tokens were revoked on 20 August.</div><div class="zt-case-l"><b>The identity lesson</b> Narrow scopes (never full), IP restrictions on connected apps, short sessions, watching integration accounts, and rotating any secret that sits in a CRM.</div></div>
+<div class="zt-risk"><b>What is at risk</b><div>Whatever the agent’s token can reach: mailboxes, files, databases, cloud accounts. A tricked or confused agent uses that access at machine speed.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the babysitter’s key</div><p>When a babysitter comes, you do not hand over your whole key ring and your bank card. You give one door key, for one evening, and you say “call me before anyone new comes in”. An agent deserves the same: its own key, only the doors it needs, for a short time, and a phone call for big decisions.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="delegate" data-l="delegate" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>On whose behalf: delegation and token exchange</h2>
+<div class="vt-talk" hidden>An agent acts in one of two ways. On its own behalf, like a nightly report bot, it is a workload and gets a workload identity with short lived tokens, as in the workload identity chapter. On behalf of a person, like Ana’s assistant, it should get a token that says both who the person is and which agent is acting. OAuth token exchange, RFC 8693, does exactly that: the agent trades Ana’s token for a new one with sub set to Ana and an act claim naming the agent, a narrower set of scopes, and an audience of just one server. Logs then show “agent X acting for Ana”, never just “Ana”. Never give an agent a person’s password or copy their full token.</div>
+<div class="zt-poly" data-k="exchange"><div class="zt-ph"><b>Token exchange: who acts for whom, with which scopes</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">user_token = {&quot;sub&quot;: &quot;ana&quot;, &quot;scope&quot;: &quot;calendar:read calendar:write mail:send files:read&quot;}
+agent_allowed = {&quot;calendar:read&quot;, &quot;mail:draft&quot;, &quot;files:read&quot;}
+asked = {&quot;calendar:read&quot;, &quot;mail:send&quot;, &quot;files:read&quot;}
+
+granted = sorted(asked &amp; agent_allowed &amp; set(user_token[&quot;scope&quot;].split()))
+new_token = {
+    &quot;sub&quot;: user_token[&quot;sub&quot;],              # the person
+    &quot;act&quot;: {&quot;sub&quot;: &quot;agent:week-planner&quot;},  # who is really acting
+    &quot;aud&quot;: &quot;https://mcp.school.example&quot;,   # one server only
+    &quot;scope&quot;: &quot; &quot;.join(granted),
+    &quot;expires_in&quot;: 300,
+}
+for k, v in new_token.items():
+    print(f&quot;{k:10} {v}&quot;)
+print(&quot;dropped   &quot;, sorted(asked - set(granted)))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">sub        ana
+act        {&#x27;sub&#x27;: &#x27;agent:week-planner&#x27;}
+aud        https://mcp.school.example
+scope      calendar:read files:read
+expires_in 300
+dropped    [&#x27;mail:send&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-agents/exchange.py" download>Download exchange.py</a><span>Run it with <code>python3 exchange.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const userToken = { sub: &quot;ana&quot;, scope: &quot;calendar:read calendar:write mail:send files:read&quot; };
+const agentAllowed = new Set([&quot;calendar:read&quot;, &quot;mail:draft&quot;, &quot;files:read&quot;]);
+const asked = new Set([&quot;calendar:read&quot;, &quot;mail:send&quot;, &quot;files:read&quot;]);
+const userScopes = new Set(userToken.scope.split(&quot; &quot;));
+
+const granted = [...asked].filter(s =&gt; agentAllowed.has(s) &amp;&amp; userScopes.has(s)).sort();
+const newToken = {
+  sub: userToken.sub,                    // the person
+  act: { sub: &quot;agent:week-planner&quot; },    // who is really acting
+  aud: &quot;https://mcp.school.example&quot;,     // one server only
+  scope: granted.join(&quot; &quot;),
+  expires_in: 300,
+};
+for (const [k, v] of Object.entries(newToken)) {
+  const shown = typeof v === &quot;object&quot; ? `{&#x27;sub&#x27;: &#x27;${v.sub}&#x27;}` : v;
+  console.log(k.padEnd(10), shown);
+}
+const dropped = [...asked].filter(s =&gt; !granted.includes(s)).sort();
+console.log(&quot;dropped   &quot;, &quot;[&quot; + dropped.map(s =&gt; `&#x27;${s}&#x27;`).join(&quot;, &quot;) + &quot;]&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">sub        ana
+act        {&#x27;sub&#x27;: &#x27;agent:week-planner&#x27;}
+aud        https://mcp.school.example
+scope      calendar:read files:read
+expires_in 300
+dropped    [&#x27;mail:send&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-agents/exchange.js" download>Download exchange.js</a><span>Run it with <code>node exchange.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Token = { sub: string; scope: string };
+const userToken: Token = { sub: &quot;ana&quot;, scope: &quot;calendar:read calendar:write mail:send files:read&quot; };
+const agentAllowed = new Set&lt;string&gt;([&quot;calendar:read&quot;, &quot;mail:draft&quot;, &quot;files:read&quot;]);
+const asked = new Set&lt;string&gt;([&quot;calendar:read&quot;, &quot;mail:send&quot;, &quot;files:read&quot;]);
+const userScopes = new Set&lt;string&gt;(userToken.scope.split(&quot; &quot;));
+
+const granted: string[] = [...asked].filter(s =&gt; agentAllowed.has(s) &amp;&amp; userScopes.has(s)).sort();
+const newToken: Record&lt;string, string | number | { sub: string }&gt; = {
+  sub: userToken.sub,                    // the person
+  act: { sub: &quot;agent:week-planner&quot; },    // who is really acting
+  aud: &quot;https://mcp.school.example&quot;,     // one server only
+  scope: granted.join(&quot; &quot;),
+  expires_in: 300,
+};
+for (const [k, v] of Object.entries(newToken)) {
+  const shown = typeof v === &quot;object&quot; ? `{&#x27;sub&#x27;: &#x27;${v.sub}&#x27;}` : v;
+  console.log(k.padEnd(10), shown);
+}
+const dropped: string[] = [...asked].filter(s =&gt; !granted.includes(s)).sort();
+console.log(&quot;dropped   &quot;, &quot;[&quot; + dropped.map(s =&gt; `&#x27;${s}&#x27;`).join(&quot;, &quot;) + &quot;]&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">sub        ana
+act        {&#x27;sub&#x27;: &#x27;agent:week-planner&#x27;}
+aud        https://mcp.school.example
+scope      calendar:read files:read
+expires_in 300
+dropped    [&#x27;mail:send&#x27;]</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-agents/exchange.ts" download>Download exchange.ts</a><span>Run it with <code>node --experimental-strip-types exchange.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="note note-tip"><b>Remember</b><div>The scope the agent gets is the overlap of three sets: what it asked for, what the agent is ever allowed, and what Ana herself has. mail:send drops out because the agent is only allowed to draft.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Agent acts</th><th>Identity to use</th><th>Token</th></tr></thead><tbody><tr><td>On its own behalf</td><td>Workload identity (cloud role, SPIFFE ID)</td><td>Client credentials or federated token, minutes long</td></tr><tr><td>For a signed in person</td><td>Its own OAuth client</td><td>Authorization code with PKCE, then token exchange with an act claim</td></tr><tr><td>For a person who is away</td><td>Its own OAuth client</td><td>Pre-approved narrow scopes, or a push asking the person (CIBA)</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="mcp" data-l="mcp" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>How MCP handles sign in</h2>
+<div class="vt-talk" hidden>The Model Context Protocol, MCP, is a common way for agents to reach tools. Its authorization rules reuse OAuth instead of inventing something new. An MCP server is an OAuth 2.1 resource server. When the agent first calls without a token, the server answers 401 and points to its Protected Resource Metadata, RFC 9728, which names the authorization server. The agent then runs the authorization code flow with PKCE and must send a resource parameter, RFC 8707, naming exactly that MCP server, so the token is bound to it. The server must check that every token was made for it, and must never pass a token it received on to another service. The program shows the checks a server makes.</div>
+<div class="zt-flow"><div class="zt-flow-h">MCP authorization, step by step (spec revision 2026-07-28)</div><ol><li><span class="zt-fl-w"><b>Agent</b> to <b>MCP server</b></span><span class="zt-fl-m">Tool call with no token</span></li><li><span class="zt-fl-w"><b>MCP server</b> to <b>Agent</b></span><span class="zt-fl-m">401 with WWW-Authenticate: resource_metadata and the scope needed</span></li><li><span class="zt-fl-w"><b>Agent</b> to <b>MCP server</b></span><span class="zt-fl-m">Fetch Protected Resource Metadata (RFC 9728), learn the authorization server</span></li><li><span class="zt-fl-w"><b>Agent</b> to <b>Authorization server</b></span><span class="zt-fl-m">Read its metadata, identify itself with a Client ID Metadata Document URL</span></li><li><span class="zt-fl-w"><b>Ana</b> to <b>Authorization server</b></span><span class="zt-fl-m">Sign in and approve the scopes (PKCE, resource=the MCP server)</span></li><li><span class="zt-fl-w"><b>Agent</b> to <b>Authorization server</b></span><span class="zt-fl-m">Check the iss in the reply (RFC 9207), swap code plus verifier for a token</span></li><li><span class="zt-fl-w"><b>Agent</b> to <b>MCP server</b></span><span class="zt-fl-m">Tool call with Bearer token. The server checks audience, expiry and scope</span></li><li><span class="zt-fl-w"><b>MCP server</b> to <b>Agent</b></span><span class="zt-fl-m">Later, 403 insufficient_scope if a tool needs more. The agent asks again</span></li></ol></div>
+<div class="cv-code" data-k="audience"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-agents/audience.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 audience.py</code>.</span></div>
+<div class="tw"><table class="cvt zt-std"><thead><tr><th>Standard</th><th>Number or date</th><th>What it covers</th></tr></thead><tbody><tr><td>MCP authorization</td><td>Revisions 2025-06-18, 2025-11-25, 2026-07-28</td><td>OAuth 2.1 profile for MCP servers over HTTP</td></tr><tr><td>RFC 9728</td><td>Protected Resource Metadata</td><td>How a server names its authorization server</td></tr><tr><td>RFC 8707</td><td>Resource Indicators</td><td>Binds a token to one server</td></tr><tr><td>RFC 9207</td><td>Issuer Identification</td><td>Stops mix up between authorization servers</td></tr><tr><td>Client ID Metadata Documents</td><td>IETF draft, preferred in MCP</td><td>A URL as client_id. Dynamic Client Registration is now deprecated in MCP</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Local MCP servers that run over standard input and output do not use this flow. They take credentials from the environment, so keep those secrets out of shared machines and code.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="guard" data-l="guard" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Guardrails: narrow tokens and a person in the loop</h2>
+<div class="vt-talk" hidden>Prompt injection means text the agent reads, such as a web page or an email, carries hidden orders. You cannot fully stop an agent from being fooled, so make sure a fooled agent can do little harm. The OWASP Top 10 for Agentic Applications, published on 9 December 2025, lists agent goal hijack, tool misuse, and identity and privilege abuse as its top three. The answers are identity answers: a narrow token per task, an audience per server, a short life, and a person who approves anything that deletes, pays or sends to many people. Try the animation with a broad token, then with approval, then with a narrow token.</div>
+<div class="cvz" data-viz="ztagent"></div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Own identity per agent</td><td>Every agent is a registered client or workload with an owner</td><td>Identity provider, agent registry</td></tr><tr><td>Narrow, short tokens</td><td>Scopes for this task only, audience for one server, minutes long</td><td>Authorization server, token exchange</td></tr><tr><td>Human approval</td><td>Delete, pay, share widely or change access waits for a person</td><td>Agent runtime, CIBA or push approval</td></tr><tr><td>No passthrough</td><td>Each hop gets its own token, never a forwarded one</td><td>MCP servers and gateways</td></tr><tr><td>Separate environments</td><td>No standing agent access to production data</td><td>Cloud accounts, database roles</td></tr><tr><td>Kill switch</td><td>Revoke the agent’s client and tokens in one step</td><td>Identity provider, ITDR playbook</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt zt-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Agent calls a tool it never used before</td><td>MCP gateway logs, API logs</td><td>Pause the agent, check the prompt history</td></tr><tr><td>Huge exports by an integration account</td><td>SaaS audit logs (for example Salesforce Event Monitoring)</td><td>Revoke the connected app tokens, rotate secrets</td></tr><tr><td>Token used from a new network</td><td>Identity provider sign in logs</td><td>Block, then confirm with the agent owner</td></tr><tr><td>Many 403 insufficient_scope replies</td><td>MCP server logs</td><td>Look for injection trying to widen access</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Workload identity</b><span>Agents acting on their own use the same federated tokens.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-workload" target="_top">Open that chapter</a></div>
+<div class="ml-link ga-see"><div><b>Agent security</b><span>The AI security view of agent risks and testing.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-agent" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: agents act, so they need identities. Replit (July 2025) and Salesloft Drift (August 2025).</li><li><b>Delegation</b>: token exchange (RFC 8693) with sub for the person and act for the agent, scopes as an overlap.</li><li><b>MCP</b>: OAuth 2.1, Protected Resource Metadata, resource indicators, audience checks, no passthrough.</li><li><b>Guardrails</b>: narrow short tokens, a person for risky actions, separate production, a kill switch.</li></ol><p class="rc-next"><b>Next:</b> Practice 3.2: the zero trust roadmap.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The babysitter’s one key.</p></div><div class="ld-p" data-ld="college" hidden><p>Agents get their own identities and narrow scopes.</p></div><div class="ld-p" data-ld="masters" hidden><p>Token exchange, MCP authorization, approvals.</p></div><div class="ld-p" data-ld="research" hidden><p>Agent registries, gateway policy, detection on tool calls.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the babysitter’s key.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Read an agent token and say what it can do.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design identity for a company’s agents.</div></div></div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: scope overlap and an MCP token check.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-agents/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-agents/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-data.html" data-topic="zt-data"><small>Previous topic</small><b>Data protection</b></a><a class="next" href="./zt-roadmap.html" data-topic="zt-roadmap"><small>Next topic</small><b>Roadmap</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-agents", "topic": "zt-agents", "subject": "zero-trust", "title": "Identity for AI agents: delegation, MCP authorization and guardrails", "codes": {"audience": {"src": "# What an MCP server checks before it runs any tool\nimport time\n\nME = \"https://mcp.school.example\"          # this server's canonical URI\nNOW = int(time.time())\n\ntokens = [\n    {\"aud\": ME, \"scope\": \"calendar:read\", \"exp\": NOW + 600},\n    {\"aud\": \"https://mail.school.example\", \"scope\": \"mail:send\", \"exp\": NOW + 600},\n    {\"aud\": ME, \"scope\": \"calendar:read\", \"exp\": NOW - 5},\n]\nfor t in tokens:\n    if t[\"aud\"] != ME:\n        print(\"401: token was made for\", t[\"aud\"])\n    elif t[\"exp\"] < NOW:\n        print(\"401: token expired\")\n    elif \"calendar:read\" not in t[\"scope\"].split():\n        print(\"403: insufficient_scope\")\n    else:\n        print(\"200: run the tool\")", "stdin": "", "out": "200: run the tool\n401: token was made for https://mail.school.example\n401: token expired"}}, "quiz": [{"lv": "e", "q": "Why does an AI agent need its own identity?", "o": ["It looks nice", "It acts by calling tools, and each call needs permission that can be limited and logged", "Agents cannot sign in", "Law requires a name"], "a": 1, "hint": "It acts.", "why": "A non human identity."}, {"lv": "e", "q": "The Replit incident (July 2025) shows that", "o": ["Agents never err", "Instructions are not permissions. Access decides what can happen", "Databases are safe", "Code freezes work by themselves"], "a": 1, "hint": "Access decides.", "why": "Separate production, approvals."}, {"lv": "e", "q": "You should give an agent", "o": ["Your password", "Its own token with only the scopes it needs, for a short time", "An admin role", "Nothing ever"], "a": 1, "hint": "Its own key.", "why": "The babysitter’s key."}, {"lv": "m", "q": "In token exchange (RFC 8693), the act claim names", "o": ["The person", "The party actually acting, such as the agent", "The server", "The scope"], "a": 1, "hint": "Actor.", "why": "sub is the person."}, {"lv": "m", "q": "An MCP server tells the agent where to sign in using", "o": ["An email", "Protected Resource Metadata (RFC 9728) linked from a 401 reply", "A QR code", "DNS only"], "a": 1, "hint": "Metadata.", "why": "Then authorization server metadata."}, {"lv": "m", "q": "The resource parameter (RFC 8707) makes sure", "o": ["Tokens last longer", "The token is bound to one MCP server", "PKCE is skipped", "Scopes grow"], "a": 1, "hint": "Audience.", "why": "Sent in both requests."}, {"lv": "m", "q": "An MCP server receives a token whose aud is another service. It should", "o": ["Use it", "Reject it with 401", "Forward it", "Log and allow"], "a": 1, "hint": "Wrong audience.", "why": "No passthrough either."}, {"lv": "h", "q": "In the Salesloft Drift campaign, what was stolen?", "o": ["Passwords of every user", "OAuth access and refresh tokens of an AI chat integration", "Hardware keys", "Source code only"], "a": 1, "hint": "Tokens.", "why": "GTIG, 26 August 2025."}, {"lv": "h", "q": "A server needs a scope the token lacks. MCP says reply with", "o": ["500", "403 and error insufficient_scope with the scopes needed", "200", "302"], "a": 1, "hint": "Step up.", "why": "The agent asks again with the union of scopes."}, {"lv": "h", "q": "The top three of the OWASP Agentic Top 10 (Dec 2025) are", "o": ["XSS, CSRF, SQLi", "Agent goal hijack, tool misuse, identity and privilege abuse", "Phishing, malware, DDoS", "None"], "a": 1, "hint": "ASI01 to ASI03.", "why": "Published 9 December 2025."}, {"lv": "x", "q": "Interview: an agent reads emails and can reply. How do you limit damage from prompt injection?", "o": ["Better prompts only", "Own identity, read scope plus draft only, replies wait for the user, audience bound short tokens, alerts on unusual tool calls, one click revoke", "Turn off logs", "Give admin to save time"], "a": 1, "hint": "Limit what a fooled agent can do.", "why": "Identity is the guardrail."}], "calc": [{"lv": "e", "q": "An agent token lasts 300 seconds. How many minutes?", "ans": "5", "hint": "Divide by 60.", "steps": ["300 / 60.", "Minutes.", "<span class=\"eq\">5<\/span>"]}, {"lv": "e", "q": "An agent asks for 4 scopes and is allowed 2 of them. How many are dropped?", "ans": "2", "hint": "Subtract.", "steps": ["4 - 2.", "Dropped.", "<span class=\"eq\">2<\/span>"]}, {"lv": "m", "q": "The Drift token misuse ran from 8 to 18 August 2025, counting both days. How many days?", "ans": "11", "hint": "Inclusive.", "steps": ["18 - 8 + 1.", "Days.", "<span class=\"eq\">11<\/span>"]}, {"lv": "m", "q": "A company runs 40 agents. Each holds 3 tokens a day, each valid 5 minutes. How many token minutes a day in total?", "ans": "600", "hint": "Multiply.", "steps": ["40 &times; 3 &times; 5.", "Minutes.", "<span class=\"eq\">600<\/span>"]}, {"lv": "h", "q": "Out of 200 agent tool calls a day, 2 percent need human approval. How many approvals?", "ans": "4", "hint": "Percent.", "steps": ["200 &times; 0.02.", "Approvals.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "A broad token covers 12 tools, a narrow one 3. By what percent does the narrow token cut the reachable tools?", "ans": "75", "hint": "Percent drop.", "steps": ["(12 - 3) / 12.", "= 0.75.", "<span class=\"eq\">75 percent<\/span>"]}], "assign": [{"id": "overlap", "lv": "e", "title": "Scopes for an agent", "task": "<p>Write <code>grant(asked, allowed, user)<\/code>. Each argument is a string of scopes split by spaces. Return a sorted list of the scopes in all three.<\/p>", "starter": "def grant(asked, allowed, user):\n    # your code here\n    pass\n", "tests": [{"call": "grant(\"a b c\", \"a c d\", \"a b c d\")", "want": ["a", "c"]}, {"call": "grant(\"mail:send\", \"mail:draft\", \"mail:send\")", "want": []}, {"call": "grant(\"x\", \"x\", \"x\")", "want": ["x"]}], "solution": "def grant(asked, allowed, user):\n    return sorted(set(asked.split()) & set(allowed.split()) & set(user.split()))\n", "hint": "Set intersection.", "why": "<p>The agent never gets more than both it and the person may have.<\/p>"}, {"id": "mcpcheck", "lv": "m", "title": "An MCP server token check", "task": "<p>Write <code>status(token, me, need, now)<\/code>. token is a dict with aud, scope and exp. Return 401 if aud is not me or exp is less than now. Return 403 if need is not among the token scopes. Otherwise return 200.<\/p>", "starter": "def status(token, me, need, now):\n    # your code here\n    pass\n", "tests": [{"call": "status({\"aud\": \"s1\", \"scope\": \"a b\", \"exp\": 10}, \"s1\", \"a\", 5)", "want": 200}, {"call": "status({\"aud\": \"s2\", \"scope\": \"a\", \"exp\": 10}, \"s1\", \"a\", 5)", "want": 401}, {"call": "status({\"aud\": \"s1\", \"scope\": \"a\", \"exp\": 4}, \"s1\", \"a\", 5)", "want": 401}, {"call": "status({\"aud\": \"s1\", \"scope\": \"b\", \"exp\": 10}, \"s1\", \"a\", 5)", "want": 403}], "solution": "def status(token, me, need, now):\n    if token[\"aud\"] != me or token[\"exp\"] < now:\n        return 401\n    if need not in token[\"scope\"].split():\n        return 403\n    return 200\n", "hint": "Audience and expiry first, then scope.", "why": "<p>A wrong audience is a 401 because the token is not valid here at all.<\/p>"}], "must": [["Agents are identities", "They act through tools. Instructions are not permissions (Replit, July 2025). Drift tokens (Aug 2025) were the way in."], ["Delegation", "Token exchange RFC 8693: sub is the person, act is the agent, scopes are the overlap, audience is one server."], ["MCP authorization", "OAuth 2.1 resource server, RFC 9728 metadata on 401, PKCE, resource parameter RFC 8707, audience check, no passthrough, CIMD preferred."], ["Guardrails", "Narrow short tokens, human approval for destructive or wide actions, no standing production access, kill switch."], ["Detection", "New tools used, big exports by integration accounts, tokens from new networks, bursts of insufficient_scope."]], "summary": "<p>Give the agent its own small key, check every door, and keep a person on the phone for the big ones.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"audience": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.ME": "'https://mcp.school.example'"}}, {"l": 8, "ev": "line", "d": {"G.NOW": "1797037131"}}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.tokens": "[{'aud': 'https://mcp.school.example', 'scope': 'calendar:read', 'exp': 1797037731}, {'..."}}, {"l": 13, "ev": "line", "d": {"G.t": "{'aud': 'https://mcp.school.example', 'scope': 'calendar:read', 'exp': 1797037731}"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 20, "ev": "line"}, {"l": 12, "ev": "line", "o": "200: run the tool\n"}, {"l": 13, "ev": "line", "d": {"G.t": "{'aud': 'https://mail.school.example', 'scope': 'mail:send', 'exp': 1797037731}"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line", "o": "401: token was made for https://mail.school.example\n"}, {"l": 13, "ev": "line", "d": {"G.t": "{'aud': 'https://mcp.school.example', 'scope': 'calendar:read', 'exp': 1797037126}"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 12, "ev": "line", "o": "401: token expired\n"}, {"l": 12, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

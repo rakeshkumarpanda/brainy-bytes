@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenID Connect: ID tokens, the checks and safe user keys · Zero Trust and Cloud Identity</title>
+<meta name="description" content="OpenID Connect, OIDC, ID token, scope openid, nonce, iss, sub, aud, auth_time, acr, amr, discovery, openid-configuration, JWKS, nOAuth, email claim, FAPI 2.0, CAEP, RISC, ISO/IEC 26131">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=oauth">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=oauth" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>OAuth 2.0 and OpenID Connect</span><span>›</span><span>Step 3: Sign in and other grants</span><span>›</span><span>OpenID Connect</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 2 · OAuth 2.0 and OpenID Connect</div>
+    <h1>OpenID Connect: ID tokens, the checks and safe user keys</h1>
+    <p class="lead">How OpenID Connect adds sign in to OAuth, every claim and check on an ID token, why iss plus sub is the only safe user key (nOAuth, 2023), and the wider family from discovery to FAPI 2.0 and shared signals.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-oidc" data-topic="cheatsheet" data-h="zt-oidc">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What OpenID Connect adds to OAuth</span></a></li><li><a href="#flow" data-l="flow"><span class="n">2</span><span class="t">An OIDC sign in, step by step</span></a></li><li><a href="#key" data-l="key"><span class="n">3</span><span class="t">Use iss plus sub, never email, as the user key</span></a></li><li><a href="#more" data-l="more"><span class="n">4</span><span class="t">Discovery, logout and the wider OIDC family</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>What OpenID Connect adds to OAuth</h2>
+<div class="vt-talk" hidden>OAuth tells an app what it may do. It does not say who the person is. OpenID Connect, often called OIDC, adds exactly that. When the app asks for the scope openid, the identity provider returns an ID token next to the access token. The ID token is a signed JWT made for the app itself, saying who signed in, when, how, and at which provider. Sign in with Google, Sign in with Microsoft and most company single sign on today run on OIDC. OpenID Connect Core 1.0 came out in 2014 and in October 2024 was published as the international standard ISO/IEC 26131.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A thin identity layer on top of OAuth 2.0 that tells an app who signed in.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>One trusted identity provider for many apps, so people sign in once, strongly, and apps never handle passwords.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Ask for scope openid in the code flow. Get an ID token, check it, then create the app session.</div></div></div>
+<div class="vs"><div class="vs-h">Access token</div><div class="tw"><table class="cvt "><thead><tr><th>I</th><th>D</th><th> </th><th>t</th><th>o</th><th>k</th><th>e</th><th>n</th></tr></thead><tbody><tr><td>Made for</td><td>The API (resource server)</td><td>The app (client)</td></tr><tr><td>Says</td><td>What the app may do</td><td>Who signed in, when and how</td></tr><tr><td>Send it to APIs</td><td>Yes</td><td>Never</td></tr><tr><td>Format</td><td>Opaque or JWT</td><td>Always a signed JWT</td></tr></tbody></table></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school gate and the canteen</div><p>The school office checks you once and gives you two cards. One says who you are, for the class teacher to see. The other says you may buy lunch, for the canteen. Showing the canteen card to the teacher, or the reverse, is a mistake. ID tokens are for the app, access tokens are for APIs.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="flow" data-l="flow" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>An OIDC sign in, step by step</h2>
+<div class="vt-talk" hidden>OIDC uses the same authorization code flow with PKCE you already know, plus a few extras. The app adds scope openid and a random nonce. After you sign in, the token endpoint returns an ID token. The app checks its signature with the provider’s published keys, then checks the issuer, the audience, the expiry and that the nonce is the same one it sent, which stops an old ID token being replayed. Only then does the app create its own session. The animation lets you break each check.</div>
+<div class="cvz" data-viz="ztoidc"></div>
+<div class="cv-code" data-k="idtoken"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-oidc/idtoken.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 idtoken.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>ID token claim</th><th>Why the app cares</th></tr></thead><tbody><tr><td>iss and sub</td><td>Together they are the stable user key</td></tr><tr><td>aud</td><td>Must contain this app’s client_id</td></tr><tr><td>exp and iat</td><td>Fresh and not expired</td></tr><tr><td>nonce</td><td>Matches the one this app sent, stops replay</td></tr><tr><td>auth_time</td><td>When the person really signed in</td></tr><tr><td>acr and amr</td><td>How strong the sign in was, for example a passkey</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="key" data-l="key" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Use iss plus sub, never email, as the user key</h2>
+<div class="vt-talk" hidden>An email address can change, and in some identity providers it can be set to anything by the account owner. In June 2023, researchers at Descope showed that some apps using Sign in with Microsoft matched users only by the email claim. An attacker could set the email of their own Microsoft Entra account to a victim’s address and be signed in as the victim. They named it nOAuth. The fix is to key accounts on the issuer plus the sub claim, which never changes, and to use email only as a contact detail after checking email_verified.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: nOAuth</b><span>June 2023</span></div><div class="zt-case-b">Apps that trusted the mutable email claim from Entra ID could be tricked into signing in the wrong person.</div><div class="zt-case-l"><b>The identity lesson</b> Store iss plus sub (or Microsoft oid plus tid) as the account key. Treat email as a label, not an identity.</div></div>
+<div class="zt-poly" data-k="userkey"><div class="zt-ph"><b>Pick a safe account key from ID token claims</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">accounts = {}
+
+def sign_in(claims):
+    key = claims[&quot;iss&quot;] + &quot;|&quot; + claims[&quot;sub&quot;]          # stable, unique per provider
+    if key not in accounts:
+        accounts[key] = {&quot;email&quot;: claims.get(&quot;email&quot;)}
+        return &quot;new account &quot; + key
+    return &quot;existing account &quot; + key
+
+print(sign_in({&quot;iss&quot;: &quot;https://id.example&quot;, &quot;sub&quot;: &quot;1001&quot;, &quot;email&quot;: &quot;ana@school.example&quot;}))
+print(sign_in({&quot;iss&quot;: &quot;https://id.example&quot;, &quot;sub&quot;: &quot;1001&quot;, &quot;email&quot;: &quot;ana.new@school.example&quot;}))
+print(sign_in({&quot;iss&quot;: &quot;https://other-idp.example&quot;, &quot;sub&quot;: &quot;77&quot;, &quot;email&quot;: &quot;ana@school.example&quot;}))
+print(&quot;accounts:&quot;, len(accounts))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">new account https://id.example|1001
+existing account https://id.example|1001
+new account https://other-idp.example|77
+accounts: 2</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oidc/userkey.py" download>Download userkey.py</a><span>Run it with <code>python3 userkey.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const accounts = new Map();
+
+function signIn(claims) {
+  const key = claims.iss + &quot;|&quot; + claims.sub; // stable, unique per provider
+  if (!accounts.has(key)) {
+    accounts.set(key, { email: claims.email });
+    return &quot;new account &quot; + key;
+  }
+  return &quot;existing account &quot; + key;
+}
+
+console.log(signIn({ iss: &quot;https://id.example&quot;, sub: &quot;1001&quot;, email: &quot;ana@school.example&quot; }));
+console.log(signIn({ iss: &quot;https://id.example&quot;, sub: &quot;1001&quot;, email: &quot;ana.new@school.example&quot; }));
+console.log(signIn({ iss: &quot;https://other-idp.example&quot;, sub: &quot;77&quot;, email: &quot;ana@school.example&quot; }));
+console.log(&quot;accounts:&quot;, accounts.size);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">new account https://id.example|1001
+existing account https://id.example|1001
+new account https://other-idp.example|77
+accounts: 2</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oidc/userkey.js" download>Download userkey.js</a><span>Run it with <code>node userkey.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">interface Claims { iss: string; sub: string; email?: string }
+const accounts = new Map&lt;string, { email?: string }&gt;();
+
+function signIn(claims: Claims): string {
+  const key = claims.iss + &quot;|&quot; + claims.sub; // stable, unique per provider
+  if (!accounts.has(key)) {
+    accounts.set(key, { email: claims.email });
+    return &quot;new account &quot; + key;
+  }
+  return &quot;existing account &quot; + key;
+}
+
+console.log(signIn({ iss: &quot;https://id.example&quot;, sub: &quot;1001&quot;, email: &quot;ana@school.example&quot; }));
+console.log(signIn({ iss: &quot;https://id.example&quot;, sub: &quot;1001&quot;, email: &quot;ana.new@school.example&quot; }));
+console.log(signIn({ iss: &quot;https://other-idp.example&quot;, sub: &quot;77&quot;, email: &quot;ana@school.example&quot; }));
+console.log(&quot;accounts:&quot;, accounts.size);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">new account https://id.example|1001
+existing account https://id.example|1001
+new account https://other-idp.example|77
+accounts: 2</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oidc/userkey.ts" download>Download userkey.ts</a><span>Run it with <code>node --experimental-strip-types userkey.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="more" data-l="more" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Discovery, logout and the wider OIDC family</h2>
+<div class="vt-talk" hidden>Every OIDC provider publishes a discovery document at /.well-known/openid-configuration, listing its endpoints, its JWKS address and what it supports, so apps do not hard code anything. Logging out across apps uses RP initiated logout, front channel or back channel logout. For high value APIs such as open banking, the FAPI 2.0 security profile, final since February 2025, requires sender constrained tokens and pushed authorization requests. Shared Signals, with CAEP and RISC, finalised in September 2025, lets providers and apps tell each other when a session or account becomes risky.</div>
+<div class="tw"><table class="cvt zt-std"><thead><tr><th>Standard</th><th>Number or date</th><th>What it covers</th></tr></thead><tbody><tr><td>OpenID Connect Core 1.0</td><td>2014, ISO/IEC 26131:2024</td><td>ID token, flows, claims</td></tr><tr><td>OIDC Discovery</td><td>ISO/IEC 26132:2024</td><td>openid-configuration metadata</td></tr><tr><td>FAPI 2.0 Security Profile</td><td>Final Feb 2025</td><td>High security OAuth and OIDC</td></tr><tr><td>Shared Signals, CAEP, RISC</td><td>Final Sep 2025</td><td>Session and account risk events between parties</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>OIDC tells an app who signed in.</p></div><div class="ld-p" data-ld="college" hidden><p>ID token, nonce, the checks, iss plus sub.</p></div><div class="ld-p" data-ld="masters" hidden><p>Discovery, JWKS, logout, acr and amr for step up.</p></div><div class="ld-p" data-ld="research" hidden><p>FAPI 2.0, shared signals, federation across many providers.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the two school cards.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Validate an ID token.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design SSO with step up and shared signals.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>OIDC</b>: identity layer on OAuth 2.0. Core 1.0 (2014), ISO/IEC 26131 since Oct 2024.</li><li><b>ID token</b>: signed JWT for the app. Check signature, iss, aud, exp, nonce.</li><li><b>User key</b>: iss plus sub. Email is a label, nOAuth (2023) shows why.</li><li><b>Family</b>: Discovery, logout, FAPI 2.0 (Feb 2025), Shared Signals with CAEP and RISC (Sep 2025).</li></ol><p class="rc-next"><b>Next:</b> OAuth 3.2: other grants for machines, TVs and back channels.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: validate an ID token and build a stable account key.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-oidc/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-oidc/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-jwt.html" data-topic="zt-jwt"><small>Previous topic</small><b>JWT</b></a><a class="next" href="./zt-grants.html" data-topic="zt-grants"><small>Next topic</small><b>Grants</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-oidc", "topic": "zt-oidc", "subject": "zero-trust", "title": "OpenID Connect: ID tokens, the checks and safe user keys", "codes": {"idtoken": {"src": "# The checks an app runs on an ID token before it signs the person in (signature checked first, not shown)\ndef check_id_token(claims, expect):\n    if claims[\"iss\"] != expect[\"iss\"]:\n        return \"wrong issuer\"\n    if expect[\"client_id\"] not in (claims[\"aud\"] if isinstance(claims[\"aud\"], list) else [claims[\"aud\"]]):\n        return \"not for this app\"\n    if expect[\"now\"] >= claims[\"exp\"]:\n        return \"expired\"\n    if claims.get(\"nonce\") != expect[\"nonce\"]:\n        return \"nonce mismatch: possible replay\"\n    return \"sign in user \" + claims[\"iss\"] + \" | \" + claims[\"sub\"]\n\nexpect = {\"iss\": \"https://id.example\", \"client_id\": \"print-app\", \"now\": 100, \"nonce\": \"n-8f2a\"}\ngood = {\"iss\": \"https://id.example\", \"aud\": \"print-app\", \"exp\": 400, \"nonce\": \"n-8f2a\", \"sub\": \"248289761001\"}\nprint(check_id_token(good, expect))\nprint(check_id_token({**good, \"aud\": \"other-app\"}, expect))\nprint(check_id_token({**good, \"nonce\": \"old\"}, expect))", "stdin": "", "out": "sign in user https://id.example | 248289761001\nnot for this app\nnonce mismatch: possible replay"}}, "quiz": [{"lv": "e", "q": "What does OIDC add to OAuth?", "o": ["Encryption", "Who signed in, through an ID token", "Faster APIs", "Passwords"], "a": 1, "hint": "Identity layer.", "why": "OAuth alone only gives access."}, {"lv": "e", "q": "Which scope turns an OAuth request into OIDC?", "o": ["email", "openid", "admin", "profile.write"], "a": 1, "hint": "The magic word.", "why": "Then an ID token comes back."}, {"lv": "e", "q": "Who is the ID token made for?", "o": ["The API", "The app (client)", "The browser", "The attacker"], "a": 1, "hint": "Audience is the app.", "why": "Never send it to APIs."}, {"lv": "m", "q": "The nonce protects against", "o": ["Weak passwords", "Replay of an old ID token", "XSS", "Expiry"], "a": 1, "hint": "Number used once.", "why": "The app checks it matches."}, {"lv": "m", "q": "The safest stable user key is", "o": ["Email", "Display name", "iss plus sub", "Phone number"], "a": 2, "hint": "Never changes.", "why": "Email can change or be spoofed."}, {"lv": "m", "q": "Where does an app find a provider’s endpoints and keys?", "o": ["In an email", "/.well-known/openid-configuration", "In the ID token only", "Hard coded"], "a": 1, "hint": "Discovery.", "why": "It lists the JWKS address."}, {"lv": "m", "q": "The amr claim tells you", "o": ["The scope", "How the person authenticated, for example with a passkey", "The audience", "Expiry"], "a": 1, "hint": "Methods.", "why": "Useful for step up."}, {"lv": "h", "q": "nOAuth (2023) was possible because apps", "o": ["Used PKCE", "Matched users by a mutable email claim", "Used SAML", "Checked nonce"], "a": 1, "hint": "Email as key.", "why": "Use iss plus sub."}, {"lv": "h", "q": "FAPI 2.0 requires", "o": ["Implicit flow", "Sender constrained tokens and pushed authorization requests", "Passwords", "SMS"], "a": 1, "hint": "High security.", "why": "Final since Feb 2025."}, {"lv": "h", "q": "CAEP is used to", "o": ["Sign tokens", "Send session and risk events between providers and apps", "Encrypt email", "Store passwords"], "a": 1, "hint": "Shared signals.", "why": "Final Sep 2025."}, {"lv": "x", "q": "Interview: an app signs users in by reading the access token from Google. What is wrong?", "o": ["Nothing", "Access tokens are for APIs and may not be for this app. Use the ID token, validate signature, iss, aud equals your client_id, exp and nonce, then key on iss plus sub", "Use SAML", "Use the email"], "a": 1, "hint": "Right token.", "why": "Classic confused deputy mistake."}], "calc": [{"lv": "e", "q": "An ID token lives 3600 seconds. How many hours?", "ans": "1", "hint": "Divide.", "steps": ["3600 / 3600.", "Hours.", "<span class=\"eq\">1 hour<\/span>"]}, {"lv": "e", "q": "An app checks 5 claims (iss, aud, exp, nonce, sub) plus the signature. How many checks?", "ans": "6", "hint": "Add.", "steps": ["5 claims.", "+ 1 signature.", "<span class=\"eq\">6 checks<\/span>"]}, {"lv": "m", "q": "A nonce has 16 random bytes. How many bits?", "ans": "128", "hint": "Times 8.", "steps": ["16 &times; 8.", "Bits.", "<span class=\"eq\">128 bits<\/span>"]}, {"lv": "m", "q": "A company has 120 apps. 90 use OIDC SSO. What percent?", "ans": "75", "hint": "Divide.", "steps": ["90 / 120 = 0.75.", "&times; 100.", "<span class=\"eq\">75 percent<\/span>"]}, {"lv": "h", "q": "An ID token: iat 1000, exp 1300, now 1250, skew allowed 60. Seconds of life left including skew?", "ans": "110", "hint": "exp plus skew minus now.", "steps": ["1300 + 60 = 1360.", "1360 - 1250.", "<span class=\"eq\">110 seconds<\/span>"]}, {"lv": "h", "q": "OIDC Core came out in 2014 and became ISO/IEC 26131 in 2024. How many years later?", "ans": "10", "hint": "Subtract.", "steps": ["2024 - 2014.", "Years.", "<span class=\"eq\">10 years<\/span>"]}], "assign": [{"id": "validate", "lv": "e", "title": "Validate ID token claims", "task": "<p>Write <code>validate(c, iss, client_id, now, nonce)<\/code>. Return the first failing name among \"iss\", \"aud\", \"exp\", \"nonce\", else \"ok\". aud may be a string or a list.<\/p>", "starter": "def validate(c, iss, client_id, now, nonce):\n    # your code here\n    pass\n", "tests": [{"call": "validate({\"iss\": \"i\", \"aud\": \"a\", \"exp\": 9, \"nonce\": \"n\"}, \"i\", \"a\", 5, \"n\")", "want": "ok"}, {"call": "validate({\"iss\": \"x\", \"aud\": \"a\", \"exp\": 9, \"nonce\": \"n\"}, \"i\", \"a\", 5, \"n\")", "want": "iss"}, {"call": "validate({\"iss\": \"i\", \"aud\": [\"b\", \"a\"], \"exp\": 9, \"nonce\": \"n\"}, \"i\", \"a\", 5, \"n\")", "want": "ok"}, {"call": "validate({\"iss\": \"i\", \"aud\": \"a\", \"exp\": 9, \"nonce\": \"m\"}, \"i\", \"a\", 5, \"n\")", "want": "nonce"}, {"call": "validate({\"iss\": \"i\", \"aud\": \"a\", \"exp\": 5, \"nonce\": \"n\"}, \"i\", \"a\", 5, \"n\")", "want": "exp"}], "solution": "def validate(c, iss, client_id, now, nonce):\n    if c[\"iss\"] != iss:\n        return \"iss\"\n    aud = c[\"aud\"] if isinstance(c[\"aud\"], list) else [c[\"aud\"]]\n    if client_id not in aud:\n        return \"aud\"\n    if now >= c[\"exp\"]:\n        return \"exp\"\n    if c.get(\"nonce\") != nonce:\n        return \"nonce\"\n    return \"ok\"\n", "hint": "Check in order.", "why": "<p>These are the core checks from OpenID Connect Core section 3.1.3.7.<\/p>"}, {"id": "ukey", "lv": "m", "title": "A stable account key", "task": "<p>Write <code>user_key(c)<\/code> that returns iss + \"|\" + sub from the claims dict, ignoring email.<\/p>", "starter": "def user_key(c):\n    # your code here\n    pass\n", "tests": [{"call": "user_key({\"iss\": \"https://id.example\", \"sub\": \"7\", \"email\": \"a@b.example\"})", "want": "https://id.example|7"}, {"call": "user_key({\"iss\": \"x\", \"sub\": \"1\"})", "want": "x|1"}], "solution": "def user_key(c):\n    return c[\"iss\"] + \"|\" + c[\"sub\"]\n", "hint": "Join two claims.", "why": "<p>Email changes. iss plus sub does not.<\/p>"}], "must": [["OIDC", "Identity layer on OAuth 2.0. Scope openid returns an ID token. Core 1.0 (2014), ISO/IEC 26131:2024."], ["ID token checks", "Signature with JWKS from discovery, iss, aud contains client_id, exp, nonce. Then create the app session."], ["Tokens for whom", "ID token for the app, access token for APIs. Never swap them."], ["User key", "iss plus sub, not email. nOAuth (Descope, June 2023) showed the email risk."], ["Family", "Discovery, logout, acr and amr, FAPI 2.0 (final Feb 2025), Shared Signals CAEP and RISC (final Sep 2025)."]], "summary": "<p>The ID token says who signed in. Check it fully and key the account on iss plus sub.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"idtoken": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 13, "ev": "line", "d": {"G.check_id_token": "<function check_id_token>"}}, {"l": 14, "ev": "line", "d": {"G.expect": "{'iss': 'https://id.example', 'client_id': 'print-app', 'now': 100, 'nonce': 'n-8f2a'}"}}, {"l": 15, "ev": "line", "d": {"G.good": "{'iss': 'https://id.example', 'aud': 'print-app', 'exp': 400, 'nonce': 'n-8f2a', 'sub':..."}}, {"l": 2, "ev": "call", "s": ["module", "check_id_token()"], "d": {"L.claims": "{'iss': 'https://id.example', 'aud': 'print-app', 'exp': 400, 'nonce': 'n-8f2a', 'sub':...", "L.expect": "{'iss': 'https://id.example', 'client_id': 'print-app', 'now': 100, 'nonce': 'n-8f2a'}"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.claims": null, "L.expect": null}, "o": "sign in user https://id.example | 248289761001\n"}, {"l": 2, "ev": "call", "s": ["module", "check_id_token()"], "d": {"L.claims": "{'iss': 'https://id.example', 'aud': 'other-app', 'exp': 400, 'nonce': 'n-8f2a', 'sub':...", "L.expect": "{'iss': 'https://id.example', 'client_id': 'print-app', 'now': 100, 'nonce': 'n-8f2a'}"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.claims": null, "L.expect": null}, "o": "not for this app\n"}, {"l": 2, "ev": "call", "s": ["module", "check_id_token()"], "d": {"L.claims": "{'iss': 'https://id.example', 'aud': 'print-app', 'exp': 400, 'nonce': 'old', 'sub': '2...", "L.expect": "{'iss': 'https://id.example', 'client_id': 'print-app', 'now': 100, 'nonce': 'n-8f2a'}"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}, {"l": 17, "ev": "return", "s": ["module"], "d": {"L.claims": null, "L.expect": null}, "o": "nonce mismatch: possible replay\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

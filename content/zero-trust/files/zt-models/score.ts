@@ -1,0 +1,11 @@
+const stages = ["Traditional", "Initial", "Advanced", "Optimal"] as const;
+type Stage = typeof stages[number];
+const answers: Record<string, Stage> = { "Identity": "Advanced", "Devices": "Initial", "Networks": "Traditional", "Applications and Workloads": "Initial", "Data": "Traditional" };
+const scores: Record<string, number> = {};
+for (const [p, s] of Object.entries(answers)) scores[p] = stages.indexOf(s);
+const values = Object.values(scores);
+const total = values.reduce((a, b) => a + b, 0);
+console.log("total points:", total, "of", 3 * values.length);
+console.log("percent:", Math.round(100 * total / (3 * values.length)));
+const min = Math.min(...values);
+console.log("lowest:", Object.keys(scores).filter(p => scores[p] === min).join(", "));

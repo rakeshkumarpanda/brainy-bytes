@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity threat detection and response: signals, sessions and shared signals · Zero Trust and Cloud Identity</title>
+<meta name="description" content="ITDR, identity threat detection and response, impossible travel, MFA fatigue, session replay, token theft, admin changes, federation trust, Shared Signals Framework, CAEP, RISC, Entra ID Protection, Okta ThreatInsight, SIEM">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=ops">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=ops" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Detection and careers</span><span>›</span><span>Step 1: Detect and learn</span><span>›</span><span>ITDR</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Detection and careers</div>
+    <h1>Identity threat detection and response: signals, sessions and shared signals</h1>
+    <p class="lead">Why identity needs its own detection (the Okta support case, 2023), the strongest sign in, session and admin signals, fast response with session revocation and CAEP, and where ITDR tools live.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-itdr" data-topic="cheatsheet" data-h="zt-itdr">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why identity needs its own detection</span></a></li><li><a href="#signals" data-l="signals"><span class="n">2</span><span class="t">The signals worth watching</span></a></li><li><a href="#respond" data-l="respond"><span class="n">3</span><span class="t">Responding fast with shared signals</span></a></li><li><a href="#tools" data-l="tools"><span class="n">4</span><span class="t">Where ITDR lives</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why identity needs its own detection</h2>
+<div class="vt-talk" hidden>Most attacks today do not break in, they log in. A stolen password, a replayed session cookie or a forged token looks like a normal user to a firewall. Identity threat detection and response, ITDR, watches the identity systems themselves: sign ins, tokens, admin changes, new apps and new trust settings. A real case: on 2 October 2023 an admin at BeyondTrust uploaded a browser log file to Okta support. The file held a live session cookie. Okta’s support system had been breached, and within 30 minutes an attacker replayed the cookie. BeyondTrust’s own identity detections caught it the same day.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Okta support system and BeyondTrust</b><span>2 October 2023, Okta confirmed on 19 October 2023</span></div><div class="zt-case-b">A session cookie inside a support upload was replayed from a VPN address. A device policy blocked the admin console, but admin API calls worked, and the attacker created a backdoor account named svc_network_backup.</div><div class="zt-case-l"><b>The identity lesson</b> Strip secrets from support files, apply the same checks to API calls as to consoles, and alert on new admin-like accounts. BeyondTrust disabled the account before it was used.</div></div>
+<div class="zt-risk"><b>What is at risk</b><div>Admin consoles, identity provider settings, federation trusts and every app that trusts the identity provider.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the school gate guard</div><p>A guard who only checks the fence misses the person who walks in with a borrowed badge. A good guard also notices that the same badge was used in two buildings at once, or that someone is suddenly opening the head teacher’s office. ITDR is that second kind of guard.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="signals" data-l="signals" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>The signals worth watching</h2>
+<div class="vt-talk" hidden>Good identity detections watch a small set of strong signals. Sign in signals: impossible travel, new country or network, many failures then a success, MFA prompts denied again and again. Session and token signals: the same session from a new address, tokens used after a password reset, refresh tokens from a new device. Admin signals: a new admin, a new federation trust or domain, new credentials added to an app or service principal, consent to a risky app, MFA methods changed for someone else. The program shows impossible travel. The animation replays the 2023 case so you can see which control stops which step.</div>
+<div class="cv-code" data-k="travel"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-itdr/travel.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 travel.py</code>.</span></div>
+<div class="cvz" data-viz="ztitdr"></div>
+<div class="tw"><table class="cvt zt-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Impossible travel or new country</td><td>IdP sign in logs</td><td>Step up, then confirm with the user</td></tr><tr><td>Many denied MFA prompts</td><td>IdP MFA logs</td><td>Block pushes, call the user on a known number</td></tr><tr><td>Same session from a new network</td><td>IdP session logs, proxy logs</td><td>Revoke the session and tokens</td></tr><tr><td>New admin or role assignment</td><td>IdP and cloud audit logs</td><td>Confirm with the owner, remove if unknown</td></tr><tr><td>New federation trust or verified domain</td><td>Directory audit logs</td><td>Treat as critical, roll back at once</td></tr><tr><td>New secret or certificate on an app</td><td>App registration audit logs</td><td>Check owner, rotate, review its permissions</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="respond" data-l="respond" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Responding fast with shared signals</h2>
+<div class="vt-talk" hidden>Detecting is half the job. Response must be quick and practised. Revoke sessions and refresh tokens, not just the password, because a stolen cookie survives a password change in many apps. Disable new suspicious accounts, roll back admin changes and federation settings, and check what the identity touched. Shared signals help here. The OpenID Foundation finalised the Shared Signals Framework 1.0, CAEP 1.0 and RISC 1.0 on 16 September 2025. With them, an identity provider can tell every connected app “this session is revoked” or “this account is compromised” in near real time, and apps can tell the identity provider about risk they see.</div>
+<div class="zt-flow"><div class="zt-flow-h">A practised playbook for a stolen session</div><ol><li><span class="zt-fl-w"><b>Detection</b> to <b>Analyst</b></span><span class="zt-fl-m">Alert: same session, new network</span></li><li><span class="zt-fl-w"><b>Analyst</b> to <b>Identity provider</b></span><span class="zt-fl-m">Revoke all sessions and refresh tokens of the user</span></li><li><span class="zt-fl-w"><b>Identity provider</b> to <b>Apps</b></span><span class="zt-fl-m">CAEP session revoked event to every connected app</span></li><li><span class="zt-fl-w"><b>Analyst</b> to <b>Audit logs</b></span><span class="zt-fl-m">List every change made by that session</span></li><li><span class="zt-fl-w"><b>Analyst</b> to <b>Directory</b></span><span class="zt-fl-m">Disable new accounts, remove new roles, roll back trusts</span></li><li><span class="zt-fl-w"><b>Team</b> to <b>Lessons</b></span><span class="zt-fl-m">Close the gap, such as checks on API calls too</span></li></ol></div>
+<div class="zt-poly" data-k="revoke"><div class="zt-ph"><b>Which tokens survive a password reset?</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">tokens = [
+    {&quot;kind&quot;: &quot;session cookie&quot;, &quot;issued&quot;: 100, &quot;bound_to_device&quot;: False},
+    {&quot;kind&quot;: &quot;refresh token&quot;, &quot;issued&quot;: 120, &quot;bound_to_device&quot;: True},
+    {&quot;kind&quot;: &quot;access token&quot;, &quot;issued&quot;: 190, &quot;bound_to_device&quot;: False},
+]
+reset_at, revoke_all = 150, False
+
+for t in tokens:
+    if revoke_all or t[&quot;issued&quot;] &gt;= reset_at:
+        state = &quot;valid (new or reissued)&quot; if t[&quot;issued&quot;] &gt;= reset_at else &quot;revoked&quot;
+    else:
+        state = &quot;STILL VALID: revoke it&quot;
+    print(f&quot;{t[&#x27;kind&#x27;]:15} issued {t[&#x27;issued&#x27;]}: {state}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">session cookie  issued 100: STILL VALID: revoke it
+refresh token   issued 120: STILL VALID: revoke it
+access token    issued 190: valid (new or reissued)</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-itdr/revoke.py" download>Download revoke.py</a><span>Run it with <code>python3 revoke.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const tokens = [
+  { kind: &quot;session cookie&quot;, issued: 100, boundToDevice: false },
+  { kind: &quot;refresh token&quot;, issued: 120, boundToDevice: true },
+  { kind: &quot;access token&quot;, issued: 190, boundToDevice: false },
+];
+const resetAt = 150, revokeAll = false;
+
+for (const t of tokens) {
+  let state;
+  if (revokeAll || t.issued &gt;= resetAt) {
+    state = t.issued &gt;= resetAt ? &quot;valid (new or reissued)&quot; : &quot;revoked&quot;;
+  } else {
+    state = &quot;STILL VALID: revoke it&quot;;
+  }
+  console.log(`${t.kind.padEnd(15)} issued ${t.issued}: ${state}`);
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">session cookie  issued 100: STILL VALID: revoke it
+refresh token   issued 120: STILL VALID: revoke it
+access token    issued 190: valid (new or reissued)</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-itdr/revoke.js" download>Download revoke.js</a><span>Run it with <code>node revoke.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Tok = { kind: string; issued: number; boundToDevice: boolean };
+const tokens: Tok[] = [
+  { kind: &quot;session cookie&quot;, issued: 100, boundToDevice: false },
+  { kind: &quot;refresh token&quot;, issued: 120, boundToDevice: true },
+  { kind: &quot;access token&quot;, issued: 190, boundToDevice: false },
+];
+const resetAt = 150;
+const revokeAll: boolean = false;
+
+for (const t of tokens) {
+  let state: string;
+  if (revokeAll || t.issued &gt;= resetAt) {
+    state = t.issued &gt;= resetAt ? &quot;valid (new or reissued)&quot; : &quot;revoked&quot;;
+  } else {
+    state = &quot;STILL VALID: revoke it&quot;;
+  }
+  console.log(`${t.kind.padEnd(15)} issued ${t.issued}: ${state}`);
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">session cookie  issued 100: STILL VALID: revoke it
+refresh token   issued 120: STILL VALID: revoke it
+access token    issued 190: valid (new or reissued)</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-itdr/revoke.ts" download>Download revoke.ts</a><span>Run it with <code>node --experimental-strip-types revoke.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Change revoke_all to True and run again. A password reset on its own leaves older sessions alive in many systems. Always revoke sessions and refresh tokens too.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Where ITDR lives</h2>
+<div class="vt-talk" hidden>Identity providers have built in risk detection, such as Microsoft Entra ID Protection and Okta ThreatInsight. Directory focused tools watch Active Directory for risky changes. A SIEM joins identity logs with endpoint and cloud logs, so you can follow one person across systems. Whatever the tools, keep the basics: send every identity log to the SIEM, keep it long enough to look back months, protect the logs from the admins they watch, and test detections on purpose in a lab.</div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Built in IdP risk</td><td>Scores each sign in and user, triggers step up or block</td><td>Entra ID Protection, Okta ThreatInsight</td></tr><tr><td>SIEM with identity logs</td><td>Joins sign ins, admin changes and endpoint data</td><td>Security operations centre</td></tr><tr><td>Session and token revocation</td><td>One click to end every session of a user</td><td>IdP admin, SOAR playbook</td></tr><tr><td>Shared signals</td><td>Push revocations and risk to apps in near real time</td><td>SSF, CAEP, RISC</td></tr><tr><td>Detection testing</td><td>Rehearse alerts with safe test accounts</td><td>Lab tenant, purple team</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A guard who notices odd badge use.</p></div><div class="ld-p" data-ld="college" hidden><p>Strong signals: impossible travel, MFA fatigue, new admins.</p></div><div class="ld-p" data-ld="masters" hidden><p>Session revocation, shared signals, playbooks.</p></div><div class="ld-p" data-ld="research" hidden><p>Detection engineering across IdP, cloud and SaaS logs.</p></div></div>
+<div class="ml-link ga-see"><div><b>SIEM</b><span>How security logs are collected and searched.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-siem" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: attackers log in. Okta support case (Oct 2023): a replayed session cookie.</li><li><b>Signals</b>: impossible travel, MFA fatigue, session replay, new admins, trusts and app secrets.</li><li><b>Respond</b>: revoke sessions and refresh tokens, roll back changes, push CAEP events (SSF 1.0, Sep 2025).</li><li><b>Tools</b>: IdP risk, SIEM, playbooks, tested detections.</li></ol><p class="rc-next"><b>Next:</b> Detection 1.2: lessons from real identity breaches.</p>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the gate guard.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write one identity detection.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run an identity incident.</div></div></div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: impossible travel and a revocation checklist.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-itdr/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-itdr/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./zt-breaches.html" data-topic="zt-breaches"><small>Next topic</small><b>Breach lessons</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-itdr", "topic": "zt-itdr", "subject": "zero-trust", "title": "Identity threat detection and response: signals, sessions and shared signals", "codes": {"travel": {"src": "# Impossible travel: two sign ins too far apart for the time between them\nfrom math import radians, sin, cos, asin, sqrt\n\ndef km(a, b):\n    la1, lo1, la2, lo2 = map(radians, (*a, *b))\n    h = sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2\n    return 2 * 6371 * asin(sqrt(h))\n\nsignins = [(\"09:00\", \"Mumbai\", (19.08, 72.88), 0), (\"09:40\", \"Kuala Lumpur\", (3.14, 101.69), 40)]\n(t1, c1, p1, m1), (t2, c2, p2, m2) = signins\ndist = km(p1, p2)\nspeed = dist / ((m2 - m1) / 60)\nprint(f\"{c1} {t1} to {c2} {t2}: {dist:.0f} km in {m2 - m1} min\")\nprint(f\"speed needed: {speed:.0f} km/h\")\nprint(\"ALERT: impossible travel\" if speed > 900 else \"ok\")", "stdin": "", "out": "Mumbai 09:00 to Kuala Lumpur 09:40: 3598 km in 40 min\nspeed needed: 5397 km/h\nALERT: impossible travel"}}, "quiz": [{"lv": "e", "q": "What does ITDR watch?", "o": ["Printers", "Identity systems: sign ins, tokens, admin changes, trusts", "Only email", "Only firewalls"], "a": 1, "hint": "Identity.", "why": "Attackers log in."}, {"lv": "e", "q": "In the 2023 Okta support case, what leaked?", "o": ["A password list", "A session cookie inside a browser log file", "A hardware key", "Source code"], "a": 1, "hint": "HAR file.", "why": "Replayed within 30 minutes."}, {"lv": "e", "q": "Impossible travel means", "o": ["A long flight", "Two sign ins too far apart for the time between them", "A holiday", "A VPN"], "a": 1, "hint": "Speed.", "why": "Check the speed needed."}, {"lv": "m", "q": "Why did the attacker switch to the admin API?", "o": ["It was faster", "The device policy covered the console but not API calls", "The API was down", "For fun"], "a": 1, "hint": "Gap.", "why": "Check APIs too."}, {"lv": "m", "q": "After a stolen session, you must revoke", "o": ["Only the password", "Sessions and refresh tokens as well", "Nothing", "The laptop"], "a": 1, "hint": "Tokens survive.", "why": "Then reset."}, {"lv": "m", "q": "A new federation trust nobody asked for is", "o": ["Low risk", "Critical: it can let outsiders mint sign ins", "Normal", "A backup"], "a": 1, "hint": "Critical.", "why": "Roll back at once."}, {"lv": "m", "q": "CAEP lets an IdP", "o": ["Send email", "Tell apps a session was revoked in near real time", "Encrypt disks", "Store passwords"], "a": 1, "hint": "Shared signals.", "why": "SSF 1.0, September 2025."}, {"lv": "h", "q": "Which three specs did the OpenID Foundation finalise on 16 Sep 2025?", "o": ["OAuth, SAML, LDAP", "Shared Signals Framework 1.0, CAEP 1.0, RISC 1.0", "FIDO2, U2F, UAF", "SCIM, SPIFFE, OPA"], "a": 1, "hint": "SSF family.", "why": "Real time identity security."}, {"lv": "h", "q": "A good place to keep identity logs is", "o": ["On the IdP only", "In a SIEM protected from the admins they watch, kept for months", "Nowhere", "On a USB stick"], "a": 1, "hint": "Protected and long.", "why": "Look back after the fact."}, {"lv": "h", "q": "An app suddenly gets a new client secret at 3 a.m. You should", "o": ["Ignore it", "Check the owner, rotate it and review the app’s permissions", "Delete all apps", "Restart"], "a": 1, "hint": "App credentials.", "why": "A common persistence step."}, {"lv": "x", "q": "Interview: design ITDR for a company on one IdP and two clouds.", "o": ["Buy a tool and wait", "Send IdP and cloud audit logs to a SIEM, detect travel, MFA fatigue, session replay, new admins, trusts and app secrets, practise a revoke-all playbook, push CAEP to apps, test detections in a lab", "Turn off logs", "Only watch the firewall"], "a": 1, "hint": "Logs, detections, playbooks.", "why": "And tests."}], "calc": [{"lv": "e", "q": "An attacker replayed the cookie within 30 minutes. How many seconds?", "ans": "1800", "hint": "Times 60.", "steps": ["30 &times; 60.", "Seconds.", "<span class=\"eq\">1800<\/span>"]}, {"lv": "e", "q": "Detected 2 October, confirmed by Okta 19 October. Days between?", "ans": "17", "hint": "Subtract.", "steps": ["19 - 2.", "Days.", "<span class=\"eq\">17<\/span>"]}, {"lv": "m", "q": "Two sign ins 2400 km apart, 40 minutes apart. Speed in km/h?", "ans": "3600", "hint": "Distance over hours.", "steps": ["40 min = 2/3 h.", "2400 / (2/3).", "<span class=\"eq\">3600 km/h<\/span>"]}, {"lv": "m", "q": "A jet flies about 900 km/h. How many times faster is 3600 km/h?", "ans": "4", "hint": "Divide.", "steps": ["3600 / 900.", "Times.", "<span class=\"eq\">4<\/span>"]}, {"lv": "h", "q": "20 denied MFA prompts in 10 minutes. Prompts per minute?", "ans": "2", "hint": "Divide.", "steps": ["20 / 10.", "Per minute.", "<span class=\"eq\">2<\/span>"]}, {"lv": "h", "q": "Logs kept 180 days. You find a breach that began 7 months ago (30 days each). How many days of evidence are missing?", "ans": "30", "hint": "Compare.", "steps": ["7 &times; 30 = 210.", "210 - 180.", "<span class=\"eq\">30 days<\/span>"]}], "assign": [{"id": "travel", "lv": "e", "title": "Impossible travel", "task": "<p>Write <code>impossible(km, minutes, limit=900)<\/code>. Return True if the speed in km per hour is above limit. If minutes is 0, return True when km is above 0.<\/p>", "starter": "def impossible(km, minutes, limit=900):\n    # your code here\n    pass\n", "tests": [{"call": "impossible(2400, 40)", "want": true}, {"call": "impossible(300, 60)", "want": false}, {"call": "impossible(5, 0)", "want": true}, {"call": "impossible(0, 0)", "want": false}], "solution": "def impossible(km, minutes, limit=900):\n    if minutes == 0:\n        return km > 0\n    return km / (minutes / 60) > limit\n", "hint": "Speed equals distance over hours.", "why": "<p>Real tools also ignore known VPN exits and company proxies to cut false alarms.<\/p>"}, {"id": "revokelist", "lv": "m", "title": "Which tokens to revoke", "task": "<p>Write <code>to_revoke(tokens, reset_at)<\/code>. tokens is a list of dicts with kind and issued. Return a list of kinds issued before reset_at, in the same order.<\/p>", "starter": "def to_revoke(tokens, reset_at):\n    # your code here\n    pass\n", "tests": [{"call": "to_revoke([{\"kind\": \"cookie\", \"issued\": 1}, {\"kind\": \"access\", \"issued\": 9}], 5)", "want": ["cookie"]}, {"call": "to_revoke([], 5)", "want": []}, {"call": "to_revoke([{\"kind\": \"a\", \"issued\": 1}, {\"kind\": \"b\", \"issued\": 2}], 3)", "want": ["a", "b"]}], "solution": "def to_revoke(tokens, reset_at):\n    return [t[\"kind\"] for t in tokens if t[\"issued\"] < reset_at]\n", "hint": "Filter by time.", "why": "<p>In practice, revoke them all and let the user sign in again.<\/p>"}], "must": [["ITDR", "Detection and response focused on identity systems. Attackers log in rather than break in."], ["Real case", "Okta support (Oct 2023): session cookie in a HAR file replayed in 30 minutes. Console blocked by device policy, API not. Backdoor account disabled."], ["Signals", "Impossible travel, MFA fatigue, session replay, new admins, new federation trusts or domains, new app secrets, risky consent."], ["Response", "Revoke sessions and refresh tokens, roll back changes, push CAEP events. SSF 1.0, CAEP 1.0, RISC 1.0 final on 16 Sep 2025."], ["Basics", "All identity logs to a SIEM, long retention, logs protected from admins, detections tested in a lab."]], "summary": "<p>Watch the badges, not only the fence, and when one is stolen, cancel every copy at once.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"travel": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.radians": "<builtin_function_or_method radians>", "G.sin": "<builtin_function_or_method sin>", "G.cos": "<builtin_function_or_method cos>", "G.asin": "<builtin_function_or_method asin>", "G.sqrt": "<builtin_function_or_method sqrt>"}}, {"l": 9, "ev": "line", "d": {"G.km": "<function km>"}}, {"l": 10, "ev": "line", "d": {"G.signins": "[('09:00', 'Mumbai', (19.08, 72.88), 0), ('09:40', 'Kuala Lumpur', (3.14, 101.69), 40)]"}}, {"l": 11, "ev": "line", "d": {"G.t1": "'09:00'", "G.c1": "'Mumbai'", "G.p1": "(19.08, 72.88)", "G.m1": "0", "G.t2": "'09:40'", "G.c2": "'Kuala Lumpur'", "G.p2": "(3.14, 101.69)", "G.m2": "40"}}, {"l": 4, "ev": "call", "s": ["module", "km()"], "d": {"L.a": "(19.08, 72.88)", "L.b": "(3.14, 101.69)"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.la1": "0.33300882128051806", "L.lo1": "1.2719959588534673", "L.la2": "0.05480333851262195", "L.lo2": "1.7748253163530336"}}, {"l": 7, "ev": "line", "d": {"L.h": "0.07762601380341073"}}, {"l": 7, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.dist": "3597.7181615178897", "L.a": null, "L.b": null, "L.la1": null, "L.lo1": null, "L.la2": null, "L.lo2": null, "L.h": null}}, {"l": 13, "ev": "line", "d": {"G.speed": "5396.577242276835"}}, {"l": 14, "ev": "line", "o": "Mumbai 09:00 to Kuala Lumpur 09:40: 3598 km in 40 min\n"}, {"l": 15, "ev": "line", "o": "speed needed: 5397 km/h\n"}, {"l": 15, "ev": "return", "o": "ALERT: impossible travel\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
