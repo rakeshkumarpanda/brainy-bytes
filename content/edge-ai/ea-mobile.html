@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android and iOS: putting models inside apps · Edge AI and Small Models</title>
+<meta name="description" content="mobile AI, Android, iOS, LiteRT, Maven, GPU delegate, NPU, NNAPI, Gemini Nano, ML Kit GenAI, AICore, Play for On-device AI, AI packs, Core ML, mlpackage, Foundation Models framework, frame budget, model update">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=deploy">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=deploy" target="_top">Edge AI and Small Models</a><span>›</span><span>Deploying on devices</span><span>›</span><span>Step 1: Phones and local language models</span><span>›</span><span>Android and iOS apps</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Deploying on devices</div>
+    <h1>Android and iOS: putting models inside apps</h1>
+    <p class="lead">Ship models in phone apps: LiteRT, ExecuTorch and ONNX Runtime on Android with GPU and NPU paths, Gemini Nano through ML Kit, Play for On-device AI delivery, Core ML and Apple’s Foundation Models framework on iOS, whole pipeline frame budgets, and safe model updates.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-mobile" data-topic="cheatsheet" data-h="ea-mobile">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">AI inside a phone app</span></a></li><li><a href="#android" data-l="android"><span class="n">2</span><span class="t">Android: LiteRT, system models and delivery</span></a></li><li><a href="#ios" data-l="ios"><span class="n">3</span><span class="t">iOS: Core ML and Apple Foundation Models</span></a></li><li><a href="#pipeline" data-l="pipeline"><span class="n">4</span><span class="t">The whole pipeline, not just the model</span></a></li><li><a href="#ship" data-l="ship"><span class="n">5</span><span class="t">Shipping and updating models safely</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>AI inside a phone app</h2>
+<div class="vt-talk" hidden>Your phone already runs dozens of models every day: the keyboard that guesses your next word, the camera that finds faces, the photo app that searches for dogs, live captions on videos. They run on the phone because the answer must be instant, it must work in a tunnel without signal, and your photos and messages should not leave the device. As an app developer you get the same power. You put a small model in your app, a runtime runs it on the phone’s CPU, GPU or NPU, and the phone maker’s own AI services add ready made features.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>On device AI in apps means the model runs in your Android or iOS app instead of on a server.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Instant answers, offline use, privacy, and no server bill per request.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Choose a runtime (LiteRT, ExecuTorch, ONNX Runtime, Core ML) or a system AI service (Gemini Nano, Apple Foundation Models), ship the model, and keep the whole frame or request within budget.</div></div></div>
+<div class="tw"><table class="cvt ea-bud"><thead><tr><th>Device</th><th>Compute</th><th>Memory</th><th>Power</th><th>Typical model</th></tr></thead><tbody><tr><td>Mid range Android phone</td><td>CPU cores, a GPU, often an NPU</td><td>Apps get a few GB at most</td><td>A few watts, heats up quickly</td><td>int8 vision models, small speech models</td></tr><tr><td>Flagship Android or iPhone</td><td>Strong NPU (tens of TOPS)</td><td>8 to 16 GB shared</td><td>Same battery, better cooling</td><td>2B to 4B language models at 4 bits</td></tr><tr><td>Older phone</td><td>CPU only in practice</td><td>Little free memory</td><td>Small battery</td><td>Tiny int8 models, or a cloud fallback</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="android" data-l="android" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Android: LiteRT, system models and delivery</h2>
+<div class="vt-talk" hidden>On Android, the most common path is LiteRT. You add the library from Maven, put the .tflite model in the app or download it, and run it with an accelerator option for the GPU or NPU. ExecuTorch and ONNX Runtime have Android packages too, with Qualcomm, MediaTek and Samsung NPU backends. NNAPI, the old Android way to reach accelerators, was deprecated in Android 15, so new apps should use the runtimes’ own GPU and NPU paths. For text features, some phones have Gemini Nano built in, reached through the ML Kit GenAI APIs, which run in a system service called AICore while your app is in the foreground.</div>
+<div class="pl"><div class="pl-h"><span>build.gradle.kts</span><small>kotlin</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">// build.gradle.kts (app module): the LiteRT runtime and its GPU support</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">dependencies {</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">    implementation(&quot;com.google.ai.edge.litert:litert:2.X.Y&quot;)        // put the newest 2.x version here</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">    implementation(&quot;com.google.ai.edge.litert:litert-gpu:2.X.Y&quot;)</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">    implementation(&quot;com.google.ai.edge.litert:litert-gpu-api:2.X.Y&quot;)</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">}</span></span></pre><ol class="pl-notes"><li><b>Line 3</b> The core runtime. The LiteRT guide writes the version as 2.X.Y.</li><li><b>Line 4</b> GPU acceleration for faster, cooler runs.</li><li><b>Line 5</b> The API to set GPU options.</li></ol></div>
+<div class="vt-talk" hidden>Models can be large, so Google Play has Play for On-device AI, still in beta. You put models in AI packs inside your app bundle, up to 1.5 GB each. Install time packs arrive with the app, fast follow packs download in the background right after, and on demand packs download only when a user opens the feature. You can even send a different model to different chips or memory sizes. Downloads over 200 MB outside Wi-Fi need the user’s consent.</div>
+<div class="cv-code" data-k="delivery"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-mobile/delivery.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 delivery.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ios" data-l="ios" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>iOS: Core ML and Apple Foundation Models</h2>
+<div class="vt-talk" hidden>On iPhone and iPad, Core ML is the built in runtime. You add a .mlpackage to Xcode, it makes a Swift class for you, and Core ML decides layer by layer whether the Neural Engine, GPU or CPU runs it. You can limit it with compute units, for example to keep the GPU free for a game. Since iOS 26, the Foundation Models framework gives every app free access to Apple’s own on device language model of about 3 billion parameters. It runs offline, and it supports guided generation, which fills a Swift type you define, and tool calling, which lets the model ask your app for facts.</div>
+<div class="pl"><div class="pl-h"><span>Tips.swift</span><small>swift</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">import FoundationModels</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">let session = LanguageModelSession()</span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">let answer = try await session.respond(to: &quot;Give me three tips for a tidy desk.&quot;)</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">print(answer.content)</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The framework from iOS 26.</li><li><b>Line 3</b> A session keeps the conversation.</li><li><b>Line 4</b> Runs on the device, no network needed.</li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Need</th><th>Apple tool</th></tr></thead><tbody><tr><td>Your own vision or audio model</td><td>Core ML with a .mlpackage made by coremltools</td></tr><tr><td>A PyTorch model through one export</td><td>ExecuTorch with the Core ML or MPS backend</td></tr><tr><td>Text features without shipping a model</td><td>Foundation Models framework</td></tr><tr><td>Large model files after install</td><td>Background Assets downloads</td></tr><tr><td>Measure on device</td><td>Xcode Core ML performance reports and Instruments</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="pipeline" data-l="pipeline" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The whole pipeline, not just the model</h2>
+<div class="vt-talk" hidden>A camera feature is a chain: grab the frame, resize and normalise it, run the model, turn the output into boxes or labels, and draw them. At 30 frames per second all of that must fit in about 33 milliseconds, and the phone also has to show the camera preview. Teams often speed up the model and forget that resizing on the CPU or copying pixels takes just as long. Keep the image on the GPU when you can, run the model on a separate thread, and drop frames rather than queue them when the model is busy.</div>
+<div class="cvz" data-viz="eamobile"></div>
+<div class="cv-code" data-k="frame"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-mobile/frame.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 frame.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Testing only on the newest phone in the office. Most users have mid range or older phones. Pick a slow reference phone, set your frame budget on it, and fall back to a smaller model or a lower frame rate when needed.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ship" data-l="ship" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Shipping and updating models safely</h2>
+<div class="vt-talk" hidden>Once the app is out, models still change. Keep the model version next to the app version and check it at load time. Download new models in the background, check a hash of the file before using it, and keep the old one until the new one passes. Watch battery and heat in your crash and performance reports, and log how often the slow path or the cloud fallback is used. If the model must stay secret, Core ML can encrypt it, but remember that anything on a phone can in the end be read by a determined attacker.</div>
+<div class="walk"><div class="walk-h"><span>A safe model update</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Ship the app with a small working model, or none if a fallback exists.</li><li>Download the new model in the background on Wi-Fi.</li><li>Check its hash or signature, then run a few test inputs.</li><li>Switch over on the next start. Keep the old model for one version.</li><li>Watch speed, crashes and accuracy signals after the switch.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Edge MLOps</b><span>Production and careers 2.1 covers fleets, rollouts and monitoring for models on devices.</span></div><a class="ck-nb-a" href="../../subject.html?s=edge-ai&amp;t=ea-mlops" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner runs a sample app with a ready model. A student adds their own model with LiteRT or Core ML. A professional ships to many phones with the right delivery, GPU and NPU paths, budgets and fallbacks. An expert builds the SDKs and system services that other apps use.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Run a sample app with an on device model.</p></div><div class="ld-p" data-ld="college" hidden><p>Add your own model with LiteRT, Core ML or ExecuTorch, and measure it.</p></div><div class="ld-p" data-ld="masters" hidden><p>AI packs and device targeting, NPU backends, frame budgets on reference devices, safe model updates.</p></div><div class="ld-p" data-ld="research" hidden><p>On device SDKs and system AI services for whole platforms.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Run a sample.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Ship to real users.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build the platform.</div></div></div>
+<details class="deep"><summary>Going deeper: why the foreground rule exists</summary><div class="deep-b"><p>Running a model uses a lot of power. Phone makers limit heavy AI work in the background so that one app cannot drain the battery or make the phone hot while it sits in your pocket. That is why some system AI services only answer while your app is on screen.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why on the phone</b>: instant, offline, private, no server cost per request.</li><li><b>Android</b>: LiteRT from Maven with GPU or NPU acceleration, ExecuTorch or ONNX Runtime, Gemini Nano via ML Kit GenAI. NNAPI is deprecated.</li><li><b>Delivery</b>: Play for On-device AI packs up to 1.5 GB, install time, fast follow or on demand, targeted by chip or RAM.</li><li><b>iOS</b>: Core ML with compute units, Foundation Models framework (iOS 26, about 3B parameters, guided generation, tools).</li><li><b>Pipeline</b>: budget the whole frame, test on a slow reference phone, update models safely.</li></ol><p class="rc-next"><b>Next:</b> Deploying on devices 1.2: running language models locally.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: the frame budget and choosing a delivery mode.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-mobile/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-mobile/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ea-llmlocal.html" data-topic="ea-llmlocal"><small>Next topic</small><b>Local language models</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-mobile", "topic": "ea-mobile", "subject": "edge-ai", "title": "Android and iOS: putting models inside apps", "codes": {"frame": {"src": "# A camera app's frame budget: does pre processing + model + post processing + drawing fit in one frame?\ndef frame_ms(pre, model, post, draw):\n    return pre + model + post + draw\n\nfps = 30\nbudget = 1000 / fps\nfor name, model in [(\"float32 on CPU\", 42.0), (\"int8 on CPU\", 16.0), (\"int8 on NPU\", 4.5)]:\n    total = frame_ms(pre=3.0, model=model, post=2.0, draw=4.0)\n    verdict = \"fits\" if total <= budget else f\"misses, so only {1000 / total:.0f} frames per second\"\n    print(f\"{name:15s} total {total:5.1f} ms of {budget:.1f} ms -> {verdict}\")", "stdin": "", "out": "float32 on CPU  total  51.0 ms of 33.3 ms -> misses, so only 20 frames per second\nint8 on CPU     total  25.0 ms of 33.3 ms -> fits\nint8 on NPU     total  13.5 ms of 33.3 ms -> fits"}, "delivery": {"src": "# Choose how to ship the model: inside the app, right after install, or when the user first needs it\ndef delivery(model_mb, needed_at_launch, used_by_few):\n    if model_mb > 1500:\n        return \"too big for one AI pack (1.5 GB): split it, shrink it, or host it yourself\"\n    if needed_at_launch:\n        return \"install-time: guaranteed present, but the store download grows\"\n    if used_by_few:\n        return \"on-demand: downloaded only by users who open the feature\"\n    return \"fast-follow: downloads in the background right after install\"\n\nfor mb, launch, few in [(8, True, False), (300, False, False), (900, False, True), (2400, False, False)]:\n    print(f\"{mb:5d} MB -> {delivery(mb, launch, few)}\")", "stdin": "", "out": "    8 MB -> install-time: guaranteed present, but the store download grows\n  300 MB -> fast-follow: downloads in the background right after install\n  900 MB -> on-demand: downloaded only by users who open the feature\n 2400 MB -> too big for one AI pack (1.5 GB): split it, shrink it, or host it yourself"}}, "quiz": [{"lv": "e", "q": "A good reason to run a model on the phone is", "o": ["It is always more accurate", "It works offline and keeps data on the device", "Phones have more memory than servers", "It needs no testing"], "a": 1, "hint": "Offline and private.", "why": "Also instant."}, {"lv": "e", "q": "Apple’s built in runtime for models in apps is", "o": ["LiteRT", "Core ML", "TensorRT", "OpenVINO"], "a": 1, "hint": "Apple.", "why": "Core ML."}, {"lv": "e", "q": "At 30 frames per second, one frame has about", "o": ["3.3 ms", "33 ms", "300 ms", "1 s"], "a": 1, "hint": "1000 / 30.", "why": "About 33 ms."}, {"lv": "m", "q": "Which Android API was deprecated in Android 15?", "o": ["LiteRT", "NNAPI", "ML Kit", "Camera2"], "a": 1, "hint": "Old accelerator API.", "why": "Use runtime GPU and NPU paths."}, {"lv": "m", "q": "An AI pack in Play for On-device AI can be up to", "o": ["15 MB", "150 MB", "1.5 GB", "15 GB"], "a": 2, "hint": "Compressed size.", "why": "1.5 GB per pack."}, {"lv": "m", "q": "Which delivery mode downloads only when a user opens the feature?", "o": ["install-time", "fast-follow", "on-demand", "none"], "a": 2, "hint": "On request.", "why": "Saves space for others."}, {"lv": "m", "q": "The Foundation Models framework gives apps", "o": ["A cloud API key", "Apple’s on device language model of about 3B parameters, free and offline", "A GPU", "A training service"], "a": 1, "hint": "iOS 26.", "why": "Guided generation and tools."}, {"lv": "h", "q": "The model takes 4.5 ms but the frame still misses its budget. Look at", "o": ["Only the model", "Resizing, copying pixels, post processing and drawing", "The app icon", "The opset"], "a": 1, "hint": "Whole pipeline.", "why": "Pre and post processing count."}, {"lv": "h", "q": "Why keep the old model after downloading a new one?", "o": ["To use more space", "To roll back if the new one fails checks or behaves badly", "Required by Play", "For training"], "a": 1, "hint": "Rollback.", "why": "Safe updates."}, {"lv": "h", "q": "Gemini Nano through ML Kit GenAI runs", "o": ["In your app process with your own weights", "In the AICore system service, while your app is in the foreground", "In the cloud", "Only on iOS"], "a": 1, "hint": "System service.", "why": "Foreground only."}, {"lv": "x", "q": "Interview: design an offline plant disease detector app for farmers with mid range Android phones.", "o": ["A cloud API", "A small int8 MobileNet class model in LiteRT with GPU or NPU acceleration, shipped install time, pre processing on the GPU, tested on a slow reference phone, with confidence thresholds and a way to send uncertain photos later when online", "A 7B language model", "Only the newest phones"], "a": 1, "hint": "Small, offline, tested on real phones.", "why": "With a later sync for hard cases."}], "calc": [{"lv": "e", "q": "Frame budget at 30 fps in ms? (1 decimal)", "ans": "33.3", "hint": "1000 / 30.", "steps": ["1000 ms per second.", "30 frames.", "<span class=\"eq\">33.3 ms<\/span>"], "tol": 0.05}, {"lv": "e", "q": "Pre 3 ms, model 16 ms, post 2 ms, draw 4 ms. Total?", "ans": "25", "hint": "Add.", "steps": ["3 + 16 = 19.", "19 + 2 + 4.", "<span class=\"eq\">25 ms<\/span>"]}, {"lv": "m", "q": "With a total of 25 ms, how many frames per second at most?", "ans": "40", "hint": "1000 / 25.", "steps": ["One frame per 25 ms.", "1000 / 25.", "<span class=\"eq\">40 frames per second<\/span>"]}, {"lv": "m", "q": "Float32 model 42 ms, other steps 9 ms. Frames per second? (round down)", "ans": "19", "hint": "1000 / 51.", "steps": ["Total 51 ms.", "1000 / 51 = 19.6.", "<span class=\"eq\">19 whole frames per second<\/span>"]}, {"lv": "h", "q": "A 600 MB model on a 25 Mbit/s mobile link. Download time in seconds?", "ans": "192", "hint": "600 &times; 8 / 25.", "steps": ["4800 megabits.", "Divide by 25.", "<span class=\"eq\">192 seconds, so ask before downloading on mobile data<\/span>"]}, {"lv": "h", "q": "An app with 2,000,000 users. Each makes 20 requests a day. A server costs 0.0002 dollars per request. Daily server cost avoided by running on device?", "ans": "8000", "hint": "2e6 &times; 20 &times; 0.0002.", "steps": ["40,000,000 requests.", "&times; 0.0002.", "<span class=\"eq\">8,000 dollars a day<\/span>"]}], "assign": [{"id": "fits", "lv": "e", "title": "Does the frame fit?", "task": "<p>Write <code>fits(fps, steps)<\/code> where steps is a list of milliseconds. Return True if their sum is at most 1000 / fps.<\/p>", "starter": "def fits(fps, steps):\n    # your code here\n    pass\n", "tests": [{"call": "fits(30, [3, 16, 2, 4])", "want": true}, {"call": "fits(30, [3, 42, 2, 4])", "want": false}, {"call": "fits(60, [16.7])", "want": false}], "solution": "def fits(fps, steps):\n    return sum(steps) <= 1000 / fps\n", "hint": "Sum and compare.", "why": "<p>Every camera feature starts with this check.<\/p>"}, {"id": "mode", "lv": "m", "title": "Pick a delivery mode", "task": "<p>Write <code>mode(mb, at_launch, few_users)<\/code> returning \"split\" if mb is over 1500, else \"install-time\" if at_launch, else \"on-demand\" if few_users, else \"fast-follow\".<\/p>", "starter": "def mode(mb, at_launch, few_users):\n    # your code here\n    pass\n", "tests": [{"call": "mode(8, True, False)", "want": "install-time"}, {"call": "mode(900, False, True)", "want": "on-demand"}, {"call": "mode(300, False, False)", "want": "fast-follow"}, {"call": "mode(2400, True, True)", "want": "split"}], "solution": "def mode(mb, at_launch, few_users):\n    if mb > 1500:\n        return \"split\"\n    if at_launch:\n        return \"install-time\"\n    if few_users:\n        return \"on-demand\"\n    return \"fast-follow\"\n", "hint": "Check size first.", "why": "<p>The order of the checks matters.<\/p>"}], "must": [["Why", "Instant, offline, private, no cost per request. Test on a slow reference phone."], ["Android", "LiteRT (Maven com.google.ai.edge.litert) with GPU or NPU, ExecuTorch, ONNX Runtime. NNAPI deprecated in Android 15. Gemini Nano via ML Kit GenAI and AICore."], ["Delivery", "Play for On-device AI: AI packs up to 1.5 GB, install-time, fast-follow, on-demand, device targeting. Consent above 200 MB off Wi-Fi."], ["iOS", "Core ML .mlpackage with compute units. Foundation Models framework (iOS 26): about 3B on device model, guided generation, tool calling."], ["Pipeline", "Budget pre processing, model, post processing and drawing. 33 ms at 30 fps. Safe updates with hash checks and rollback."]], "summary": "<p>Pick the runtime or system model per platform, deliver big models with AI packs or background downloads, budget the whole frame on a slow phone, and update models with checks and rollback.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"frame": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.frame_ms": "<function frame_ms>"}}, {"l": 6, "ev": "line", "d": {"G.fps": "30"}}, {"l": 7, "ev": "line", "d": {"G.budget": "33.333333333333336"}}, {"l": 8, "ev": "line", "d": {"G.name": "'float32 on CPU'", "G.model": "42.0"}}, {"l": 2, "ev": "call", "s": ["module", "frame_ms()"], "d": {"L.pre": "3.0", "L.model": "42.0", "L.post": "2.0", "L.draw": "4.0"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.total": "51.0", "L.pre": null, "L.model": null, "L.post": null, "L.draw": null}}, {"l": 10, "ev": "line", "d": {"G.verdict": "'misses, so only 20 frames per second'"}}, {"l": 7, "ev": "line", "o": "float32 on CPU  total  51.0 ms of 33.3 ms -> misses, so only 20 frames per second\n"}, {"l": 8, "ev": "line", "d": {"G.name": "'int8 on CPU'", "G.model": "16.0"}}, {"l": 2, "ev": "call", "s": ["module", "frame_ms()"], "d": {"L.pre": "3.0", "L.model": "16.0", "L.post": "2.0", "L.draw": "4.0"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.total": "25.0", "L.pre": null, "L.model": null, "L.post": null, "L.draw": null}}, {"l": 10, "ev": "line", "d": {"G.verdict": "'fits'"}}, {"l": 7, "ev": "line", "o": "int8 on CPU     total  25.0 ms of 33.3 ms -> fits\n"}, {"l": 8, "ev": "line", "d": {"G.name": "'int8 on NPU'", "G.model": "4.5"}}, {"l": 2, "ev": "call", "s": ["module", "frame_ms()"], "d": {"L.pre": "3.0", "L.model": "4.5", "L.post": "2.0", "L.draw": "4.0"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.total": "13.5", "L.pre": null, "L.model": null, "L.post": null, "L.draw": null}}, {"l": 10, "ev": "line"}, {"l": 7, "ev": "line", "o": "int8 on NPU     total  13.5 ms of 33.3 ms -> fits\n"}, {"l": 7, "ev": "return"}], "tail": "", "err": null, "cut": false}, "delivery": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 11, "ev": "line", "d": {"G.delivery": "<function delivery>"}}, {"l": 12, "ev": "line", "d": {"G.mb": "8", "G.launch": "True", "G.few": "False"}}, {"l": 2, "ev": "call", "s": ["module", "delivery()"], "d": {"L.model_mb": "8", "L.needed_at_launch": "True", "L.used_by_few": "False"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.model_mb": null, "L.needed_at_launch": null, "L.used_by_few": null}, "o": "    8 MB -> install-time: guaranteed present, but the store download grows\n"}, {"l": 12, "ev": "line", "d": {"G.mb": "300", "G.launch": "False"}}, {"l": 2, "ev": "call", "s": ["module", "delivery()"], "d": {"L.model_mb": "300", "L.needed_at_launch": "False", "L.used_by_few": "False"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.model_mb": null, "L.needed_at_launch": null, "L.used_by_few": null}, "o": "  300 MB -> fast-follow: downloads in the background right after install\n"}, {"l": 12, "ev": "line", "d": {"G.mb": "900", "G.few": "True"}}, {"l": 2, "ev": "call", "s": ["module", "delivery()"], "d": {"L.model_mb": "900", "L.needed_at_launch": "False", "L.used_by_few": "True"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.model_mb": null, "L.needed_at_launch": null, "L.used_by_few": null}, "o": "  900 MB -> on-demand: downloaded only by users who open the feature\n"}, {"l": 12, "ev": "line", "d": {"G.mb": "2400", "G.few": "False"}}, {"l": 2, "ev": "call", "s": ["module", "delivery()"], "d": {"L.model_mb": "2400", "L.needed_at_launch": "False", "L.used_by_few": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.model_mb": null, "L.needed_at_launch": null, "L.used_by_few": null}, "o": " 2400 MB -> too big for one AI pack (1.5 GB): split it, shrink it, or host it yourself\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

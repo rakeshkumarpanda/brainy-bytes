@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruning and sparsity: removing what the model does not need · Edge AI and Small Models</title>
+<meta name="description" content="pruning, sparsity, magnitude pruning, structured pruning, channel pruning, 2:4 sparsity, N:M, lottery ticket hypothesis, SparseGPT, Wanda, Minitron, Deep Compression, Optimal Brain Damage, CSR">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=compress">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=compress" target="_top">Edge AI and Small Models</a><span>›</span><span>Compression</span><span>›</span><span>Step 2: LLMs, pruning and low rank</span><span>›</span><span>Pruning and sparsity</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 3 · Compression</div>
+    <h1>Pruning and sparsity: removing what the model does not need</h1>
+    <p class="lead">What pruning is and its kinds, magnitude pruning with fine tuning, why structured and 2:4 sparsity are needed for real speed, the lottery ticket hypothesis, one shot pruning of LLMs with SparseGPT and Wanda, and Deep Compression.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">2 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-prune" data-topic="cheatsheet" data-h="ea-prune">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What pruning is</span></a></li><li><a href="#magnitude" data-l="magnitude"><span class="n">2</span><span class="t">Magnitude pruning and fine tuning</span></a></li><li><a href="#structured" data-l="structured"><span class="n">3</span><span class="t">Structured and 2:4 pruning: getting real speed</span></a></li><li><a href="#lottery" data-l="lottery"><span class="n">4</span><span class="t">The lottery ticket hypothesis</span></a></li><li><a href="#llm" data-l="llm"><span class="n">5</span><span class="t">Pruning large language models</span></a></li><li><a href="#deepcomp" data-l="deepcomp"><span class="n">6</span><span class="t">Deep Compression: combining the tools</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">8</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 8</div><h2>What pruning is</h2>
+<div class="vt-talk" hidden>Your brain prunes itself. A young child has far more connections between neurons than an adult, and the ones that are rarely used fade away. Neural networks can be pruned too. Many trained weights are tiny and barely affect the answer. Pruning sets them to zero, or removes whole neurons, channels or layers. The idea is old: Yann LeCun’s Optimal Brain Damage was published in 1989. In 2015 Song Han and colleagues showed that AlexNet could lose nine out of ten weights, and VGG-16 twelve out of thirteen, with no loss of accuracy after retraining.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Pruning removes weights, or whole structures such as channels, heads or layers, that contribute little to a trained model’s output.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Fewer weights means a smaller model, and with the right kind of pruning, fewer operations and faster inference.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Score every weight or structure for importance, remove the least important, fine tune to recover, and repeat.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Kind</th><th>What is removed</th><th>Speed up on normal hardware</th></tr></thead><tbody><tr><td>Unstructured</td><td>Individual weights anywhere</td><td>Small, unless sparse kernels are used. Mainly saves storage.</td></tr><tr><td>Semi structured (N:M)</td><td>N of every M weights, such as 2 of 4</td><td>Up to 2 times on GPUs with sparse tensor cores (NVIDIA Ampere, 2020)</td></tr><tr><td>Structured</td><td>Whole channels, filters, attention heads or layers</td><td>Yes: the model simply becomes smaller and dense</td></tr><tr><td>Layer or depth pruning in LLMs</td><td>Whole transformer blocks</td><td>Yes, often with distillation afterwards</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="magnitude" data-l="magnitude" hidden><div class="cv-lno">Lesson 2 of 8</div><h2>Magnitude pruning and fine tuning</h2>
+<div class="vt-talk" hidden>The simplest score is the size of the weight: small weights are probably unimportant. Magnitude pruning sorts the weights by absolute value and zeroes the smallest ones until a target share, the sparsity, is reached. Pruning a lot in one go hurts accuracy, so the usual method is gradual: prune a little, fine tune to recover, prune a little more. Han’s 2015 work did exactly this, and Zhu and Gupta in 2017 gave a popular schedule that ramps the sparsity up smoothly during training.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Sparsity</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">sparsity = <span class="fr"><span>weights equal to zero</span><span>all weights</span></span></div><div class="fx-n">90 percent sparsity keeps 1 in 10 weights.</div></div>
+<div class="cvz" data-viz="eaprune"></div>
+<div class="cv-code" data-k="magnitude"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-prune/magnitude.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 magnitude.py</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>Iterative magnitude pruning</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Train the dense model.</li><li>Remove the smallest 20 percent of the remaining weights in each layer.</li><li>Fine tune for a short while so the other weights make up for the loss.</li><li>Repeat until you reach the target sparsity or accuracy starts to drop.</li><li>Store the result in a sparse format, or remove structures to get a smaller dense model.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="structured" data-l="structured" hidden><div class="cv-lno">Lesson 3 of 8</div><h2>Structured and 2:4 pruning: getting real speed</h2>
+<div class="vt-talk" hidden>Here is the catch. A matrix with 90 percent zeros scattered at random is still stored and multiplied as a full matrix by most hardware, so it is not faster. To get real speed you must either remove whole structures, so the remaining model is smaller and still dense, or use a pattern the hardware understands. Structured pruning removes entire filters or channels, for example those with the smallest total weight. NVIDIA’s Ampere GPUs in 2020 added 2:4 sparsity: in every group of four weights, two must be zero, and the tensor cores skip them for up to twice the maths throughput. Some phone and laptop NPUs support similar patterns.</div>
+<div class="cv-code" data-k="nm"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-prune/nm.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 nm.py</code>.</span></div>
+<div class="tw"><table class="cvt ea-trade"><thead><tr><th>Choice</th><th>What you gain</th><th>What you pay</th></tr></thead><tbody><tr><td>Unstructured 90 percent</td><td>Highest sparsity at a given accuracy</td><td>Little speed without special kernels, index storage overhead</td></tr><tr><td>2:4 semi structured</td><td>Real 2 times maths on supporting hardware</td><td>Fixed 50 percent, needs fine tuning</td></tr><tr><td>Channel or filter pruning</td><td>Works on every runtime, smaller dense model</td><td>Lower sparsity before accuracy drops</td></tr></tbody></table></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Reporting sparsity as speed. A model with 80 percent zeros can run at exactly the same speed. Always measure latency on the target runtime.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="lottery" data-l="lottery" hidden><div class="cv-lno">Lesson 4 of 8</div><h2>The lottery ticket hypothesis</h2>
+<div class="vt-talk" hidden>In 2019 Jonathan Frankle and Michael Carbin from MIT won a best paper award at ICLR with a surprising idea. Inside a big, randomly started network there are small sub networks, which they called winning tickets, that could have been trained alone to the same accuracy, if you knew where they were from the start. They found them by training, pruning the smallest weights, then rewinding the remaining weights to their original starting values and training again. It does not make training cheaper yet, but it changed how people think about why big networks train well: big networks buy many lottery tickets.</div>
+<div class="note note-tip"><b>Remember</b><div>Lottery tickets explain why over sized networks are easy to prune: they contain much smaller networks that do the real work.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="llm" data-l="llm" hidden><div class="cv-lno">Lesson 5 of 8</div><h2>Pruning large language models</h2>
+<div class="vt-talk" hidden>Pruning and retraining a 100 billion parameter model is too costly, so LLMs need one shot methods. SparseGPT in 2023 pruned huge models such as OPT-175B to 50 percent sparsity in one pass with little loss, using the same error correcting idea as GPTQ. Wanda, also in 2023, showed an even simpler score works: multiply the size of each weight by the size of the input activation it meets, then prune the lowest per output row. No updates needed. For real speed on phones, structured LLM pruning removes whole layers, heads or neurons and then distils from the original, as NVIDIA’s Minitron and Meta’s Llama 3.2 small models did in 2024.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Wanda score</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">score<sub>ij</sub> = |W<sub>ij</sub>| &middot; &#8214;X<sub>j</sub>&#8214;</div><div class="fx-n">A weight matters if it is big or meets big inputs.</div></div>
+<div class="cv-code" data-k="wanda"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-prune/wanda.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 wanda.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>Knowledge distillation</b><span>Structured pruning of LLMs is almost always followed by distillation from the unpruned model.</span></div><a class="ck-nb-a" href="../../subject.html?s=edge-ai&amp;t=ea-distill" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="deepcomp" data-l="deepcomp" hidden><div class="cv-lno">Lesson 6 of 8</div><h2>Deep Compression: combining the tools</h2>
+<div class="vt-talk" hidden>Pruning works best together with the other compression tools. Song Han, Huizi Mao and Bill Dally’s Deep Compression, the best paper at ICLR 2016, chained three steps: prune the network, quantise the remaining weights by sharing values found with clustering, then compress the result with Huffman coding. AlexNet shrank from 240 megabytes to 6.9, thirty five times smaller, and VGG-16 from 552 megabytes to 11.3, forty nine times smaller, with no loss of accuracy. The same order, prune then quantise then pack, is still a good default today.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Model</th><th>Original</th><th>After Deep Compression</th><th>Ratio</th></tr></thead><tbody><tr><td>AlexNet</td><td>240 MB</td><td>6.9 MB</td><td>35 times</td></tr><tr><td>VGG-16</td><td>552 MB</td><td>11.3 MB</td><td>49 times</td></tr><tr><td>LeNet-5</td><td>1.72 MB</td><td>0.044 MB</td><td>39 times</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Low rank and weight sharing</b><span>Compression 2.3 covers the weight sharing and clustering step in detail.</span></div><a class="ck-nb-a" href="../../subject.html?s=edge-ai&amp;t=ea-lowrank" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 8</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows pruning cuts weights that do not matter. A student runs magnitude pruning and measures error. A professional uses structured or 2:4 pruning with fine tuning and checks real latency. An expert prunes LLMs with SparseGPT or Wanda and distils the result.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Snip the connections the model hardly uses, like trimming a hedge.</p></div><div class="ld-p" data-ld="college" hidden><p>Sparsity, magnitude scores, iterative prune and fine tune.</p></div><div class="ld-p" data-ld="masters" hidden><p>Structured and 2:4 sparsity for real speed, latency checks, Deep Compression pipelines.</p></div><div class="ld-p" data-ld="research" hidden><p>One shot LLM pruning (SparseGPT, Wanda), depth and width pruning with distillation, sparse kernels.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know what pruning is.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Prune and fine tune.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Prune LLMs for real speed.</div></div></div>
+<details class="deep"><summary>Going deeper: storage of sparse matrices</summary><div class="deep-b"><p>A compressed sparse row (CSR) format stores each non zero value plus its column index, and where each row starts. With 16 bit indices, a 90 percent sparse float32 matrix needs 10 percent of the values plus 10 percent of indices, about 15 percent of the dense size. At 50 percent sparsity CSR can be larger than the dense matrix, which is why 2:4 uses tiny 2 bit indices.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Pruning</b>: remove weights or structures that matter little (Optimal Brain Damage 1989, Han 2015).</li><li><b>Magnitude</b>: zero the smallest |w|, prune gradually with fine tuning.</li><li><b>Speed</b>: unstructured mostly saves storage. Structured and 2:4 give real speed.</li><li><b>Lottery tickets</b>: small trainable sub networks hide inside big ones (ICLR 2019).</li><li><b>LLMs</b>: SparseGPT, Wanda (|W| &middot; &#8214;X&#8214;), Minitron style structured pruning plus distillation. Deep Compression chains prune, share, Huffman.</li></ol><p class="rc-next"><b>Next:</b> Compression 2.3: low rank factorisation and weight sharing.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: magnitude pruning to a sparsity and 2:4 pruning.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-prune/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-prune/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-llmquant.html" data-topic="ea-llmquant"><small>Previous topic</small><b>LLM quantisation</b></a><a class="next" href="./ea-lowrank.html" data-topic="ea-lowrank"><small>Next topic</small><b>Low rank and palettes</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-prune", "topic": "ea-prune", "subject": "edge-ai", "title": "Pruning and sparsity: removing what the model does not need", "codes": {"magnitude": {"src": "# Magnitude pruning: set the smallest weights to zero and see how much of the layer's output survives\nimport numpy as np\n\nrng = np.random.default_rng(0)\nW = rng.laplace(0, 0.05, size=(64, 64))            # trained weights are often peaked around 0\nx = rng.normal(size=(256, 64))\ny = x @ W.T\n\nfor sparsity in (0.5, 0.7, 0.9, 0.97):\n    cut = np.quantile(np.abs(W), sparsity)\n    Wp = np.where(np.abs(W) > cut, W, 0.0)\n    rel = np.linalg.norm(y - x @ Wp.T) / np.linalg.norm(y)\n    print(f\"{sparsity:.0%} of weights removed -> relative output error {rel:.3f}\")", "stdin": "", "out": "50% of weights removed -> relative output error 0.180\n70% of weights removed -> relative output error 0.345\n90% of weights removed -> relative output error 0.635\n97% of weights removed -> relative output error 0.819"}, "nm": {"src": "# 2:4 structured sparsity: in every group of 4 weights keep the 2 largest. Hardware can skip the zeros.\nimport numpy as np\n\nrng = np.random.default_rng(1)\nw = np.round(rng.normal(0, 1, 12), 2)\n\ndef prune_2_4(w):\n    out = w.copy()\n    for i in range(0, len(w), 4):\n        grp = np.abs(w[i:i + 4])\n        drop = np.argsort(grp)[:2]                   # the 2 smallest in this group\n        out[i + drop] = 0.0\n    return out\n\nprint(\"weights:\", w)\nprint(\"2:4    :\", prune_2_4(w))", "stdin": "", "out": "weights: [ 0.35  0.82  0.33 -1.3   0.91  0.45 -0.54  0.58  0.36  0.29  0.03  0.55]\n2:4    : [ 0.    0.82  0.   -1.3   0.91  0.    0.    0.58  0.36  0.    0.    0.55]"}, "wanda": {"src": "# Wanda for LLMs: score each weight by |weight| x size of its input activation, prune the lowest per output row\nimport numpy as np\n\nrng = np.random.default_rng(2)\nW = rng.normal(0, 0.05, size=(6, 8))\nX = rng.normal(0, 1, size=(200, 8))\nX[:, 5] *= 10                                         # input feature 5 is large, so its weights matter more\nact = np.linalg.norm(X, axis=0)\n\ndef prune(score, keep=0.5):\n    Wp = W.copy()\n    for r in range(W.shape[0]):\n        k = int(W.shape[1] * (1 - keep))\n        Wp[r, np.argsort(score[r])[:k]] = 0.0\n    return Wp\n\ndef err(Wp): return float(np.linalg.norm(X @ W.T - X @ Wp.T) / np.linalg.norm(X @ W.T))\nprint(\"magnitude only, 50% sparse, error:\", round(err(prune(np.abs(W))), 3))\nprint(\"Wanda |W| x |X|, 50% sparse, error:\", round(err(prune(np.abs(W) * act)), 3))", "stdin": "", "out": "magnitude only, 50% sparse, error: 0.115\nWanda |W| x |X|, 50% sparse, error: 0.093"}}, "quiz": [{"lv": "e", "q": "Pruning means", "o": ["Adding weights", "Removing weights or parts that contribute little", "Training longer", "Changing the data"], "a": 1, "hint": "Trimming.", "why": "Like trimming a hedge."}, {"lv": "e", "q": "90 percent sparsity means", "o": ["90 percent of weights are kept", "90 percent of weights are zero", "The model is 90 percent faster", "90 layers"], "a": 1, "hint": "Zeros.", "why": "1 in 10 weights remain."}, {"lv": "e", "q": "Magnitude pruning removes", "o": ["The biggest weights", "The smallest weights by absolute value", "Random layers", "Biases only"], "a": 1, "hint": "Small |w|.", "why": "Simple and effective."}, {"lv": "m", "q": "Why might unstructured sparsity give no speed up?", "o": ["Zeros are slow", "Most hardware multiplies the full matrix anyway", "It deletes the model", "It adds layers"], "a": 1, "hint": "Scattered zeros.", "why": "Needs sparse kernels."}, {"lv": "m", "q": "2:4 sparsity means", "o": ["2 layers of 4", "In every group of 4 weights, 2 are zero", "24 percent sparsity", "2 bits"], "a": 1, "hint": "Groups of 4.", "why": "NVIDIA Ampere, 2020."}, {"lv": "m", "q": "Structured pruning removes", "o": ["Single weights", "Whole channels, filters, heads or layers", "The tokenizer", "Training data"], "a": 1, "hint": "Whole structures.", "why": "The model stays dense but smaller."}, {"lv": "m", "q": "Why prune gradually?", "o": ["It is slower for fun", "Small steps with fine tuning let other weights compensate", "It saves disk", "Required by law"], "a": 1, "hint": "Recovery.", "why": "Prune, fine tune, repeat."}, {"lv": "h", "q": "The lottery ticket hypothesis says", "o": ["Training is random", "Big networks contain small sub networks that can train alone to the same accuracy from their original start", "Pruning always fails", "Lotteries are fair"], "a": 1, "hint": "Winning tickets.", "why": "Frankle and Carbin, ICLR 2019."}, {"lv": "h", "q": "Wanda scores a weight by", "o": ["|W| only", "|W| times the size of its input activation", "Random", "Its gradient only"], "a": 1, "hint": "Weights and activations.", "why": "No retraining needed."}, {"lv": "h", "q": "Deep Compression shrank VGG-16 by about", "o": ["2 times", "49 times", "1,000 times", "Not at all"], "a": 1, "hint": "552 MB to 11.3 MB.", "why": "Prune, share, Huffman."}, {"lv": "x", "q": "Interview: you pruned a model to 80 percent sparsity and the phone app is not faster. Why, and what now?", "o": ["The phone is broken", "Unstructured sparsity is still run densely by the runtime. Switch to structured channel pruning or a sparsity pattern the NPU supports, fine tune, and measure latency on the device", "Prune to 99 percent", "Remove fine tuning"], "a": 1, "hint": "Pattern matters.", "why": "Measure real latency."}], "calc": [{"lv": "e", "q": "A layer has 4,096 weights at 75 percent sparsity. How many weights remain?", "ans": "1024", "hint": "Keep 25 percent.", "steps": ["100 - 75 = 25 percent kept.", "4,096 &times; 0.25.", "<span class=\"eq\">1,024<\/span>"]}, {"lv": "e", "q": "AlexNet 240 MB became 6.9 MB. About how many times smaller? (whole number)", "ans": "35", "hint": "Divide.", "steps": ["240 / 6.9.", "= 34.8.", "<span class=\"eq\">about 35 times<\/span>"], "tol": 0.5}, {"lv": "m", "q": "2:4 sparsity on a 1,000 by 1,000 matrix. How many non zero weights?", "ans": "500000", "hint": "Half.", "steps": ["1,000,000 weights.", "2 of every 4 kept.", "<span class=\"eq\">500,000<\/span>"]}, {"lv": "m", "q": "Removing 25 of 100 filters in a conv layer and the matching input channels of the next layer cuts that next layer’s work by what percent?", "ans": "25", "hint": "Proportional.", "steps": ["The next layer sees 75 of 100 input channels.", "Its work scales with input channels.", "<span class=\"eq\">25 percent less<\/span>"]}, {"lv": "h", "q": "Wanda: |W| = 0.02 with input norm 10, |W| = 0.05 with input norm 2. Which score is bigger? Answer 1 or 2.", "ans": "1", "hint": "Multiply each.", "steps": ["0.02 &times; 10 = 0.2.", "0.05 &times; 2 = 0.1.", "<span class=\"eq\">the first, 0.2<\/span>"]}, {"lv": "h", "q": "CSR storage of a 90 percent sparse float32 matrix with 16 bit indices, as a percent of dense size (ignore row pointers).", "ans": "15", "hint": "Values plus indices.", "steps": ["10 percent of values at 4 bytes = 0.4 bytes per original weight.", "10 percent of indices at 2 bytes = 0.2 bytes.", "<span class=\"eq\">0.6 / 4 = 15 percent<\/span>"]}], "assign": [{"id": "magprune", "lv": "e", "title": "Magnitude pruning", "task": "<p>Write <code>prune(w, sparsity)<\/code>. Zero the k = int(len(w) &times; sparsity) entries with the smallest absolute value (ties: the earlier index goes first) and return the new list.<\/p>", "starter": "def prune(w, sparsity):\n    # your code here\n    pass\n", "tests": [{"call": "prune([0.5, -0.1, 0.03, -0.8], 0.5)", "want": [0.5, 0.0, 0.0, -0.8]}, {"call": "prune([1, 2, 3], 0)", "want": [1, 2, 3]}, {"call": "prune([0.2, -0.2, 0.9, 0.1], 0.75)", "want": [0.0, 0.0, 0.9, 0.0]}], "solution": "def prune(w, sparsity):\n    k = int(len(w) * sparsity)\n    order = sorted(range(len(w)), key=lambda i: (abs(w[i]), i))\n    out = list(w)\n    for i in order[:k]:\n        out[i] = 0.0\n    return out\n", "hint": "Sort indices by absolute value.", "why": "<p>Real tools prune per layer or globally across layers.<\/p>"}, {"id": "twofour", "lv": "m", "title": "2:4 pruning", "task": "<p>Write <code>two_four(w)<\/code> for a list whose length is a multiple of 4. In each group of 4 keep the 2 with the largest absolute value (ties: keep the earlier one) and set the other 2 to 0.0.<\/p>", "starter": "def two_four(w):\n    # your code here\n    pass\n", "tests": [{"call": "two_four([0.1, -0.9, 0.4, 0.2])", "want": [0.0, -0.9, 0.4, 0.0]}, {"call": "two_four([1, 1, 1, 1, 5, -6, 0, 2])", "want": [1, 1, 0.0, 0.0, 5, -6, 0.0, 0.0]}], "solution": "def two_four(w):\n    out = list(w)\n    for i in range(0, len(w), 4):\n        idx = sorted(range(i, i + 4), key=lambda j: (-abs(w[j]), j))\n        for j in idx[2:]:\n            out[j] = 0.0\n    return out\n", "hint": "Sort each group by size, keep two.", "why": "<p>Sparse tensor cores need exactly this pattern.<\/p>"}], "must": [["Pruning", "Remove low importance weights or structures. Optimal Brain Damage 1989, Han 2015 (AlexNet 9x, VGG-16 13x fewer weights)."], ["Magnitude", "Zero the smallest |w|. Prune gradually and fine tune. Sparsity = zeros / all weights."], ["Speed", "Unstructured saves storage. Structured (channels, heads, layers) and 2:4 (Ampere, up to 2x) give real speed. Measure latency."], ["Lottery", "Winning tickets: small sub networks trainable from their original start (Frankle and Carbin, ICLR 2019)."], ["LLMs", "SparseGPT (50 percent one shot on 175B), Wanda |W|&#8214;X&#8214;, Minitron depth and width pruning plus distillation. Deep Compression: 35x and 49x."]], "summary": "<p>Most trained weights barely matter. Remove them gradually with fine tuning, choose structures or patterns the hardware can skip, and measure the real speed.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"magnitude": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FCD0E116880"}}, {"l": 6, "ev": "line", "d": {"G.W": "array([[ 0.01600499, -0.03084882, -0.1250841 , ..., -0.04618766,\n        -0.0853233 ,  ..."}}, {"l": 7, "ev": "line", "d": {"G.x": "array([[-0.67633758,  0.09707247,  0.91501191, ...,  0.33489659,\n         0.83745406,  ..."}}, {"l": 9, "ev": "line", "d": {"G.y": "array([[-0.44194886, -0.04483251, -0.78551826, ...,  0.43227351,\n        -0.66772822,  ..."}}, {"l": 10, "ev": "line", "d": {"G.sparsity": "0.5"}}, {"l": 11, "ev": "line", "d": {"G.cut": "np.float64(0.034956453902118725)"}}, {"l": 12, "ev": "line", "d": {"G.Wp": "array([[ 0.        ,  0.        , -0.1250841 , ..., -0.04618766,\n        -0.0853233 ,  ..."}}, {"l": 13, "ev": "line", "d": {"G.rel": "np.float64(0.17953720584663557)"}}, {"l": 9, "ev": "line", "o": "50% of weights removed -> relative output error 0.180\n"}, {"l": 10, "ev": "line", "d": {"G.sparsity": "0.7"}}, {"l": 11, "ev": "line", "d": {"G.cut": "np.float64(0.060051132317125375)"}}, {"l": 12, "ev": "line", "d": {"G.Wp": "array([[ 0.        ,  0.        , -0.1250841 , ...,  0.        ,\n        -0.0853233 ,  ..."}}, {"l": 13, "ev": "line", "d": {"G.rel": "np.float64(0.34474412792483183)"}}, {"l": 9, "ev": "line", "o": "70% of weights removed -> relative output error 0.345\n"}, {"l": 10, "ev": "line", "d": {"G.sparsity": "0.9"}}, {"l": 11, "ev": "line", "d": {"G.cut": "np.float64(0.11542090737582161)"}}, {"l": 12, "ev": "line", "d": {"G.Wp": "array([[ 0.       ,  0.       , -0.1250841, ...,  0.       ,  0.       ,\n         0.   ..."}}, {"l": 13, "ev": "line", "d": {"G.rel": "np.float64(0.6353467839264048)"}}, {"l": 9, "ev": "line", "o": "90% of weights removed -> relative output error 0.635\n"}, {"l": 10, "ev": "line", "d": {"G.sparsity": "0.97"}}, {"l": 11, "ev": "line", "d": {"G.cut": "np.float64(0.17689986086845003)"}}, {"l": 12, "ev": "line", "d": {"G.Wp": "array([[0., 0., 0., ..., 0., 0., 0.],\n       [0., 0., 0., ..., 0., 0., 0.],\n       [0.,..."}}, {"l": 13, "ev": "line", "d": {"G.rel": "np.float64(0.8187786798595674)"}}, {"l": 9, "ev": "line", "o": "97% of weights removed -> relative output error 0.819\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "nm": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7FBC48BDDE00"}}, {"l": 7, "ev": "line", "d": {"G.w": "array([ 0.35,  0.82,  0.33, -1.3 ,  0.91,  0.45, -0.54,  0.58,  0.36,\n        0.29,  0...."}}, {"l": 15, "ev": "line", "d": {"G.prune_2_4": "<function prune_2_4>"}}, {"l": 16, "ev": "line", "o": "weights: [ 0.35  0.82  0.33 -1.3   0.91  0.45 -0.54  0.58  0.36  0.29  0.03  0.55]\n"}, {"l": 7, "ev": "call", "s": ["module", "prune_2_4()"], "d": {"L.w": "array([ 0.35,  0.82,  0.33, -1.3 ,  0.91,  0.45, -0.54,  0.58,  0.36,\n        0.29,  0...."}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.out": "array([ 0.35,  0.82,  0.33, -1.3 ,  0.91,  0.45, -0.54,  0.58,  0.36,\n        0.29,  0...."}}, {"l": 10, "ev": "line", "d": {"L.i": "0"}}, {"l": 11, "ev": "line", "d": {"L.grp": "array([0.35, 0.82, 0.33, 1.3 ])"}}, {"l": 12, "ev": "line", "d": {"L.drop": "array([2, 0])"}}, {"l": 9, "ev": "line", "d": {"L.out": "array([ 0.  ,  0.82,  0.  , -1.3 ,  0.91,  0.45, -0.54,  0.58,  0.36,\n        0.29,  0...."}}, {"l": 10, "ev": "line", "d": {"L.i": "4"}}, {"l": 11, "ev": "line", "d": {"L.grp": "array([0.91, 0.45, 0.54, 0.58])"}}, {"l": 12, "ev": "line", "d": {"L.drop": "array([1, 2])"}}, {"l": 9, "ev": "line", "d": {"L.out": "array([ 0.  ,  0.82,  0.  , -1.3 ,  0.91,  0.  ,  0.  ,  0.58,  0.36,\n        0.29,  0...."}}, {"l": 10, "ev": "line", "d": {"L.i": "8"}}, {"l": 11, "ev": "line", "d": {"L.grp": "array([0.36, 0.29, 0.03, 0.55])"}}, {"l": 12, "ev": "line", "d": {"L.drop": "array([2, 1])"}}, {"l": 9, "ev": "line", "d": {"L.out": "array([ 0.  ,  0.82,  0.  , -1.3 ,  0.91,  0.  ,  0.  ,  0.58,  0.36,\n        0.  ,  0...."}}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 16, "ev": "return", "s": ["module"], "d": {"L.w": null, "L.out": null, "L.i": null, "L.grp": null, "L.drop": null}, "o": "2:4    : [ 0.    0.82  0.   -1.3   0.91  0.    0.    0.58  0.36  0.    0.    0.55]\n"}], "tail": "", "err": null, "cut": false}, "wanda": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.rng": "Generator(PCG64) at 0x7F342A315E00"}}, {"l": 6, "ev": "line", "d": {"G.W": "array([[ 0.00945267, -0.02613742, -0.02065318, -0.12207337,  0.08998537,\n         0.057..."}}, {"l": 7, "ev": "line", "d": {"G.X": "array([[-1.87252952,  1.12852314,  1.03486624, ...,  1.21575764,\n         0.08791904,  ..."}}, {"l": 8, "ev": "line", "d": {"G.X": "array([[-1.87252952e+00,  1.12852314e+00,  1.03486624e+00, ...,\n         1.21575764e+01..."}}, {"l": 10, "ev": "line", "d": {"G.act": "array([ 15.63766005,  13.54533406,  14.59823252,  13.99526419,\n        14.12738043, 139..."}}, {"l": 17, "ev": "line", "d": {"G.prune": "<function prune>"}}, {"l": 18, "ev": "line", "d": {"G.err": "<function err>"}}, {"l": 10, "ev": "call", "s": ["module", "prune()"], "d": {"L.score": "array([[0.00945267, 0.02613742, 0.02065318, 0.12207337, 0.08998537,\n        0.05720829,...", "L.keep": "0.5"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.Wp": "array([[ 0.00945267, -0.02613742, -0.02065318, -0.12207337,  0.08998537,\n         0.057..."}}, {"l": 13, "ev": "line", "d": {"L.r": "0"}}, {"l": 14, "ev": "line", "d": {"L.k": "4"}}, {"l": 12, "ev": "line", "d": {"L.Wp": "array([[ 0.        ,  0.        ,  0.        , -0.12207337,  0.08998537,\n         0.057..."}}, {"l": 13, "ev": "line", "d": {"L.r": "1"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "2"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "3"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "4"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "5"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 17, "ev": "call", "s": ["module", "err()"], "d": {"L.score": null, "L.keep": null, "L.r": null, "L.k": null}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module"], "d": {"L.Wp": null}, "o": "magnitude only, 50% sparse, error: 0.115\n"}, {"l": 10, "ev": "call", "s": ["module", "prune()"], "d": {"L.score": "array([[ 0.14781763,  0.35404011,  0.30149988,  1.70844905,  1.27125754,\n         7.980...", "L.keep": "0.5"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.Wp": "array([[ 0.00945267, -0.02613742, -0.02065318, -0.12207337,  0.08998537,\n         0.057..."}}, {"l": 13, "ev": "line", "d": {"L.r": "0"}}, {"l": 14, "ev": "line", "d": {"L.k": "4"}}, {"l": 12, "ev": "line", "d": {"L.Wp": "array([[ 0.        ,  0.        ,  0.        , -0.12207337,  0.08998537,\n         0.057..."}}, {"l": 13, "ev": "line", "d": {"L.r": "1"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "2"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "3"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "4"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.r": "5"}}, {"l": 14, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 17, "ev": "call", "s": ["module", "err()"], "d": {"L.score": null, "L.keep": null, "L.r": null, "L.k": null}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "return"}, {"l": 19, "ev": "return", "s": ["module"], "d": {"L.Wp": null}, "o": "Wanda |W| x |X|, 50% sparse, error: 0.093\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chips that run edge AI: CPU, GPU, NPU and microcontrollers · Edge AI and Small Models</title>
+<meta name="description" content="CPU, GPU, NPU, DSP, microcontroller, TOPS, MAC, memory bandwidth, roofline, arithmetic intensity, energy per inference, thermal throttling, delegate, execution provider, fallback">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=found">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=found" target="_top">Edge AI and Small Models</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Why edge AI</span><span>›</span><span>Edge AI chips</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Foundations</div>
+    <h1>The chips that run edge AI: CPU, GPU, NPU and microcontrollers</h1>
+    <p class="lead">The team of processors inside a phone or laptop, what TOPS really measures, memory bandwidth and the roofline, energy and thermal throttling, and how runtimes send each layer to the right chip.</p>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">5 formulas</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-hardware" data-topic="cheatsheet" data-h="ea-hardware">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#chips" data-l="chips"><span class="n">1</span><span class="t">The four kinds of chip</span></a></li><li><a href="#tops" data-l="tops"><span class="n">2</span><span class="t">TOPS: counting operations</span></a></li><li><a href="#memory" data-l="memory"><span class="n">3</span><span class="t">Memory bandwidth and the roofline</span></a></li><li><a href="#power" data-l="power"><span class="n">4</span><span class="t">Power, heat and battery</span></a></li><li><a href="#delegate" data-l="delegate"><span class="n">5</span><span class="t">How a model reaches the right chip</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="chips" data-l="chips" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>The four kinds of chip</h2>
+<div class="vt-talk" hidden>Inside a modern phone there is not one processor but a team of them, all on one chip called a system on chip. The CPU is the manager: a few clever cores that can do anything, one step after another. The GPU is a crowd of simple workers that all do the same thing at once, first built for drawing pixels. The NPU, the neural processing unit, is a specialist built only for the multiply and add work of neural networks, using small numbers such as 8 bit integers. Some chips also have a DSP, a digital signal processor, good at sound and sensor streams. And at the far small end there are microcontrollers, tiny chips in toys and sensors with a few hundred kilobytes of memory, that run for months on a coin battery.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Edge devices have several kinds of compute: a CPU for general work, a GPU for parallel work, an NPU built for neural networks, sometimes a DSP, and in tiny devices a microcontroller.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Each chip is fast and power efficient at different jobs. Running a model on the right one can make it ten times faster and use ten times less battery.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>A runtime such as LiteRT, ONNX Runtime or Core ML splits the model and sends each part to the chip that supports it, through delegates or execution providers.</div></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Chip</th><th>Good at</th><th>Number types it likes</th><th>Example</th></tr></thead><tbody><tr><td>CPU</td><td>Anything, small models, control logic</td><td>float32, int8 with SIMD (Arm NEON, x86 AVX)</td><td>Arm Cortex-A cores in phones</td></tr><tr><td>GPU</td><td>Big parallel maths, vision models</td><td>float16, float32</td><td>Qualcomm Adreno, Arm Mali, Apple GPU</td></tr><tr><td>NPU</td><td>Neural network layers at low power</td><td>int8, int4, float16</td><td>Apple Neural Engine, Qualcomm Hexagon NPU</td></tr><tr><td>DSP</td><td>Audio and sensor signals</td><td>fixed point, int8</td><td>Qualcomm Hexagon DSP, Cadence HiFi</td></tr><tr><td>Microcontroller</td><td>Tiny always on models</td><td>int8</td><td>Arm Cortex-M4, ESP32-S3, with an Ethos-U55 microNPU</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tops" data-l="tops" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>TOPS: counting operations</h2>
+<div class="vt-talk" hidden>Chip makers love one number: TOPS, trillions of operations per second. Apple’s first Neural Engine in 2017 did 600 billion operations per second. The M4 chip in 2024 claims 38 trillion. Microsoft says a Copilot plus PC needs at least 40. NVIDIA’s Jetson Orin Nano Super board claims 67. These numbers are peaks. They usually count one multiply and one add as two operations, they are measured with 8 bit integers, and sometimes they assume half the weights are zero. A real model often gets only a third of the peak, because data cannot arrive fast enough. So TOPS tells you the ceiling, not the speed you will see.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Peak operations per second</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">TOPS = <span class="fr"><span>MAC units &times; 2 &times; clock (Hz)</span><span>10<sup>12</sup></span></span></div><div class="fx-n">One multiply accumulate (MAC) counts as 2 operations.</div></div>
+<div class="fx"><div class="fx-h"><span>Compute time, the best case</span></div><div class="fx-b">time = <span class="fr"><span>operations of the model</span><span>TOPS &times; 10<sup>12</sup> &times; utilisation</span></span></div><div class="fx-n">Utilisation is the share of the peak you really get, often 20 to 50 percent.</div></div>
+<div class="tw"><table class="cvt ea-bud"><thead><tr><th>Device</th><th>Compute</th><th>Memory</th><th>Power</th><th>Typical model</th></tr></thead><tbody><tr><td>Apple A11 Neural Engine (2017)</td><td>0.6 TOPS</td><td>phone memory</td><td>a few watts</td><td>Face ID</td></tr><tr><td>Apple M4 Neural Engine (2024)</td><td>38 TOPS</td><td>120 GB/s unified memory</td><td>laptop and tablet</td><td>small LLMs, image models</td></tr><tr><td>Copilot+ PC NPU (minimum)</td><td>40 TOPS</td><td>laptop memory</td><td>a few watts for the NPU</td><td>Windows AI features</td></tr><tr><td>Jetson Orin Nano Super (2024)</td><td>67 TOPS</td><td>102 GB/s</td><td>7 to 25 W</td><td>robots, smart cameras</td></tr><tr><td>Coral Edge TPU</td><td>4 TOPS</td><td>tiny on chip memory</td><td>about 2 W</td><td>int8 vision models</td></tr><tr><td>Cortex-M4 microcontroller</td><td>about 0.0002 TOPS</td><td>256 KB SRAM</td><td>milliwatts</td><td>wake words, gestures</td></tr></tbody></table></div>
+<div class="cv-code" data-k="tops"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-hardware/tops.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 tops.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="memory" data-l="memory" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Memory bandwidth and the roofline</h2>
+<div class="vt-talk" hidden>A chip can only multiply numbers that have arrived. Bringing weights and activations from memory takes time, measured by memory bandwidth in gigabytes per second. A phone might move about 60 gigabytes per second, a laptop more. The roofline model, from Williams, Waterman and Patterson in 2009, says each piece of work is limited by whichever is slower: doing the maths, or moving the data. Work that does many operations per byte, such as a big convolution, is compute bound. Work that touches each weight only once, such as generating one token with a language model, is memory bound. That is why language models on phones are judged by memory bandwidth more than TOPS.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Arithmetic intensity</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">intensity = <span class="fr"><span>operations</span><span>bytes moved</span></span></div><div class="fx-n">High intensity: compute bound. Low intensity: memory bound.</div></div>
+<div class="fx"><div class="fx-h"><span>Roofline time</span></div><div class="fx-b">time = max( <span class="fr"><span>operations</span><span>peak ops per second</span></span> , <span class="fr"><span>bytes moved</span><span>bandwidth</span></span> )</div><div class="fx-n">The slower of the two decides.</div></div>
+<div class="cvz" data-viz="eachips"></div>
+<div class="cv-code" data-k="roof"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-hardware/roof.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 roof.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>FLOPs, bandwidth and the roofline</b><span>The GPU Programming subject draws the roofline in detail for CUDA kernels. The same idea decides speed on phones and NPUs.</span></div><a class="ck-nb-a" href="../../subject.html?s=cuda&amp;t=roofline" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="power" data-l="power" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Power, heat and battery</h2>
+<div class="vt-talk" hidden>On a phone, speed is only half the story. Energy is power multiplied by time. An NPU might use a third of the power of the CPU and finish ten times sooner, so it uses about thirty times less energy for the same answer. That matters because a phone that gets hot slows itself down, which is called thermal throttling. A model that is fast for ten seconds may get slower after a minute of continuous use. Always measure over minutes, not one run.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Energy per inference</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">energy (J) = power (W) &times; time (s)</div><div class="fx-n">1 watt hour = 3,600 joules.</div></div>
+<div class="cv-code" data-k="energy"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-hardware/energy.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 energy.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Benchmarking a phone for five seconds on a cool desk. Real use in a warm pocket, with the screen on, can be much slower because of thermal throttling. Run long tests and watch the temperature.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="delegate" data-l="delegate" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>How a model reaches the right chip</h2>
+<div class="vt-talk" hidden>You do not usually write code for the NPU yourself. The runtime does it. In LiteRT, the part that hands work to a GPU or NPU is called a delegate. In ONNX Runtime it is called an execution provider. The runtime looks at each layer of the model, asks which chip supports it, and splits the model into pieces. Layers the NPU cannot run fall back to the CPU. Every jump between chips costs time, because data must be copied. So a model whose every layer the NPU supports is much faster than one that keeps falling back.</div>
+<div class="walk"><div class="walk-h"><span>What the runtime does when it loads a model</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Read the model file and its list of layers, also called operators or ops.</li><li>Ask each accelerator which ops it supports and with which number types.</li><li>Group neighbouring supported ops into pieces (partitions) for the accelerator.</li><li>Leave unsupported ops on the CPU, the fallback.</li><li>Compile each piece for its chip, often caching the result so the next start is faster.</li><li>At run time, pass the data from piece to piece, copying between chips where needed.</li></ol></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Runtime</th><th>Name for the accelerator plug in</th><th>Examples</th></tr></thead><tbody><tr><td>LiteRT (Android, embedded)</td><td>Delegate or accelerator</td><td>GPU, Qualcomm, MediaTek and Samsung NPUs</td></tr><tr><td>ONNX Runtime</td><td>Execution provider (EP)</td><td>CPU, CUDA, DirectML, QNN, OpenVINO, CoreML, WebGPU</td></tr><tr><td>Core ML and Core AI (Apple)</td><td>Compute units</td><td>CPU, GPU, Neural Engine</td></tr><tr><td>ExecuTorch (PyTorch)</td><td>Backend</td><td>XNNPACK, Core ML, Qualcomm, Vulkan, Arm Ethos-U</td></tr></tbody></table></div>
+<div class="ea-dev"><b>What happens on the device</b><div>If you see a model run slower on the NPU than on the CPU, look for fallback. One unsupported op in the middle can cut the model in two and add two copies per inference.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows phones have special AI chips. A student can estimate time from TOPS and bandwidth. A professional picks the right delegate, finds fallbacks and measures energy. An expert reads the chip’s operator tables and shapes the model so every layer stays on the accelerator.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Phones have a special chip for AI called an NPU. It is fast and saves battery.</p></div><div class="ld-p" data-ld="college" hidden><p>TOPS, utilisation, bandwidth, compute bound versus memory bound, energy = power times time.</p></div><div class="ld-p" data-ld="masters" hidden><p>Delegates and execution providers, CPU fallback, thermal throttling, long benchmarks.</p></div><div class="ld-p" data-ld="research" hidden><p>Operator coverage per NPU, tiling and on chip memory, sparsity and mixed precision support, compiler partitioning.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Name the chips.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Estimate time and energy.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Shape models for the NPU.</div></div></div>
+<details class="deep"><summary>Going deeper: why NPUs are so efficient</summary><div class="deep-b"><p>Most of the energy in computing goes into moving data, not into the arithmetic. NPUs keep weights and partial sums in large on chip buffers and use systolic arrays, grids of multiply accumulate units that pass numbers to their neighbours. Using 8 bit numbers instead of 32 bit ones cuts the data moved by four and the energy of each multiply by much more.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Chips</b>: CPU (anything), GPU (parallel), NPU (neural layers at low power), DSP (signals), microcontroller (tiny).</li><li><b>TOPS</b>: peak trillions of operations per second. One MAC = 2 operations. Real use gets 20 to 50 percent.</li><li><b>Roofline</b>: time = max(ops / peak, bytes / bandwidth). LLM tokens are memory bound.</li><li><b>Energy</b>: power &times; time. The NPU usually wins. Watch thermal throttling.</li><li><b>Delegates and EPs</b>: runtimes split the model across chips. Fallback to the CPU costs copies.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: budgets for latency, memory and energy.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute time with the roofline and energy per inference.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-hardware/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-hardware/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-intro.html" data-topic="ea-intro"><small>Previous topic</small><b>What edge AI is</b></a><a class="next" href="./ea-budget.html" data-topic="ea-budget"><small>Next topic</small><b>Budgets</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-hardware", "topic": "ea-hardware", "subject": "edge-ai", "title": "The chips that run edge AI: CPU, GPU, NPU and microcontrollers", "codes": {"tops": {"src": "# How long does one inference take on each chip, if only compute mattered?\nmodel_gops = 0.6          # MobileNet V2 needs about 0.3 billion multiply adds, so about 0.6 billion operations\n\nchips = {                 # peak operations per second, in TOPS (trillions), and a realistic share of it you get\n    \"phone CPU (4 big cores)\": (0.5, 0.5),\n    \"phone GPU\": (2.0, 0.4),\n    \"phone NPU\": (35.0, 0.3),\n    \"microcontroller\": (0.0003, 0.8),\n}\nfor name, (tops, util) in chips.items():\n    seconds = model_gops * 1e9 / (tops * 1e12 * util)\n    print(f\"{name:26s} {seconds * 1000:10.3f} ms\")", "stdin": "", "out": "phone CPU (4 big cores)         2.400 ms\nphone GPU                       0.750 ms\nphone NPU                       0.057 ms\nmicrocontroller              2500.000 ms"}, "roof": {"src": "# The roofline: a layer is limited either by compute or by memory, whichever is slower\ndef layer_time_ms(ops, bytes_moved, peak_tops, bandwidth_gbs):\n    compute = ops / (peak_tops * 1e12)\n    memory = bytes_moved / (bandwidth_gbs * 1e9)\n    bound = \"compute\" if compute > memory else \"memory\"\n    return max(compute, memory) * 1000, bound\n\n# a 3x3 convolution on a 56x56 picture with 64 channels in and out, int8 weights and activations\nops = 2 * 56 * 56 * 64 * 64 * 9\nbytes_moved = 56 * 56 * 64 * 2 + 64 * 64 * 9\nprint(\"conv layer:\", layer_time_ms(ops, bytes_moved, peak_tops=35, bandwidth_gbs=60))\n\n# one token of a 1 billion parameter language model at 4 bits: every weight is read once, 2 operations each\nops = 2 * 1e9\nbytes_moved = 1e9 * 0.5\nprint(\"LLM token: \", layer_time_ms(ops, bytes_moved, peak_tops=35, bandwidth_gbs=60))", "stdin": "", "out": "conv layer: (0.007304533333333333, 'memory')\nLLM token:  (8.333333333333334, 'memory')"}, "energy": {"src": "# Energy per inference = power x time. Which chip uses the least battery?\nchips = {\"CPU\": (3.0, 40.0), \"GPU\": (2.5, 12.0), \"NPU\": (1.0, 4.0)}   # (watts while busy, milliseconds per inference)\nbattery_wh = 15                                                      # a typical phone battery, in watt hours\nfor name, (watts, ms) in chips.items():\n    joules = watts * ms / 1000\n    runs = battery_wh * 3600 / joules\n    print(f\"{name}: {joules * 1000:6.1f} mJ per inference, about {runs / 1e6:5.1f} million inferences per full battery\")", "stdin": "", "out": "CPU:  120.0 mJ per inference, about   0.5 million inferences per full battery\nGPU:   30.0 mJ per inference, about   1.8 million inferences per full battery\nNPU:    4.0 mJ per inference, about  13.5 million inferences per full battery"}}, "quiz": [{"lv": "e", "q": "Which chip is built only for neural network layers?", "o": ["CPU", "NPU", "Screen", "Modem"], "a": 1, "hint": "Neural processing unit.", "why": "Apple Neural Engine, Hexagon NPU."}, {"lv": "e", "q": "TOPS means", "o": ["Tiny operations per second", "Trillions of operations per second", "Total power", "Temperature"], "a": 1, "hint": "Tera.", "why": "A peak number."}, {"lv": "e", "q": "Energy per inference equals", "o": ["Power plus time", "Power times time", "Time divided by power", "TOPS"], "a": 1, "hint": "Joules.", "why": "Watts times seconds."}, {"lv": "m", "q": "A multiply accumulate counts as how many operations in TOPS figures?", "o": ["1", "2", "4", "8"], "a": 1, "hint": "Multiply and add.", "why": "That doubles the headline number."}, {"lv": "m", "q": "Generating one token of an LLM on a phone is usually", "o": ["Compute bound", "Memory bound", "Network bound", "Screen bound"], "a": 1, "hint": "Each weight is read once.", "why": "Low arithmetic intensity."}, {"lv": "m", "q": "In ONNX Runtime the plug in for an accelerator is called", "o": ["A delegate", "An execution provider", "A kernel module", "A driver"], "a": 1, "hint": "EP.", "why": "LiteRT calls it a delegate."}, {"lv": "m", "q": "What is CPU fallback?", "o": ["A backup battery", "Ops the accelerator cannot run are run on the CPU", "Rebooting", "Training on the CPU"], "a": 1, "hint": "Unsupported ops.", "why": "Each fallback adds copies."}, {"lv": "h", "q": "A chip claims 40 TOPS and you get 30 percent. A model needs 6 billion operations. Time?", "o": ["0.15 ms", "0.5 ms", "5 ms", "50 ms"], "a": 1, "hint": "6e9 / 12e12.", "why": "12 TOPS effective gives 0.5 ms."}, {"lv": "h", "q": "Why can an NPU run slower than the CPU for a model?", "o": ["NPUs are always slow", "Many ops fall back to the CPU and data is copied back and forth", "The NPU is off", "It uses more bits"], "a": 1, "hint": "Partitions.", "why": "Check operator coverage."}, {"lv": "h", "q": "Thermal throttling means", "o": ["The phone speeds up when hot", "The chip slows down to cool off", "The battery charges", "The model gets smaller"], "a": 1, "hint": "Heat.", "why": "Benchmark for minutes."}, {"lv": "x", "q": "Interview: your vision model runs at 40 ms on the CPU and 35 ms with the NPU delegate. What do you check?", "o": ["Nothing", "The delegate partition log for fallback ops, the number of partitions and copies, whether the model is int8 as the NPU wants, and whether the first run included compilation", "Buy a new phone", "Use float64"], "a": 1, "hint": "Look for fallback.", "why": "Fix or replace unsupported ops and quantise."}], "calc": [{"lv": "e", "q": "An NPU has 4,096 MAC units at 1 GHz. How many TOPS is its peak? (round to 1 decimal)", "ans": "8.2", "hint": "MACs times 2 times clock.", "steps": ["4,096 &times; 2 = 8,192 operations per clock.", "&times; 10<sup>9<\/sup> clocks per second = 8.192 &times; 10<sup>12<\/sup>.", "<span class=\"eq\">&asymp; 8.2 TOPS<\/span>"], "tol": 0.05}, {"lv": "e", "q": "A chip uses 2 W for 5 ms. How many millijoules is that?", "ans": "10", "hint": "Power times time.", "steps": ["5 ms = 0.005 s.", "2 &times; 0.005 = 0.01 J.", "<span class=\"eq\">10 mJ<\/span>"]}, {"lv": "m", "q": "A model needs 2 billion operations. The NPU gives 10 TOPS effective. How many ms?", "ans": "0.2", "hint": "Ops over ops per second.", "steps": ["2 &times; 10<sup>9<\/sup> / 10 &times; 10<sup>12<\/sup>.", "= 0.0002 s.", "<span class=\"eq\">0.2 ms<\/span>"]}, {"lv": "m", "q": "A 1 GB model (weights) must be read for each token at 50 GB/s. What is the most tokens per second?", "ans": "50", "hint": "Bandwidth over bytes per token.", "steps": ["Each token reads 1 GB.", "50 GB/s / 1 GB.", "<span class=\"eq\">50 tokens per second at best<\/span>"]}, {"lv": "h", "q": "A layer does 400 million operations and moves 2 MB. What is its arithmetic intensity in operations per byte?", "ans": "200", "hint": "Ops over bytes.", "steps": ["2 MB = 2,000,000 bytes.", "400,000,000 / 2,000,000.", "<span class=\"eq\">200 operations per byte<\/span>"]}, {"lv": "h", "q": "A 15 Wh battery. Each inference uses 4 mJ. How many million inferences fit in a full charge? (round to whole millions)", "ans": "14", "hint": "Battery joules over energy per run.", "steps": ["15 &times; 3,600 = 54,000 J.", "54,000 / 0.004 = 13,500,000.", "<span class=\"eq\">&asymp; 14 million<\/span>"], "tol": 0.6}], "assign": [{"id": "roofline", "lv": "e", "title": "Roofline time", "task": "<p>Write <code>roof_ms(ops, nbytes, tops, gbs)<\/code> that returns the time in milliseconds as the larger of compute time (ops / (tops &times; 10<sup>12<\/sup>)) and memory time (nbytes / (gbs &times; 10<sup>9<\/sup>)), rounded to 4 decimals.<\/p>", "starter": "def roof_ms(ops, nbytes, tops, gbs):\n    # your code here\n    pass\n", "tests": [{"call": "roof_ms(2e9, 5e8, 35, 60)", "want": 8.3333}, {"call": "roof_ms(4e8, 2e6, 10, 50)", "want": 0.04}, {"call": "roof_ms(1e6, 1e6, 1, 1)", "want": 1.0}], "solution": "def roof_ms(ops, nbytes, tops, gbs):\n    compute = ops / (tops * 1e12)\n    memory = nbytes / (gbs * 1e9)\n    return round(max(compute, memory) * 1000, 4)\n", "hint": "Two times, take the larger.", "why": "<p>The slower side decides. That is the whole roofline idea in one line.<\/p>"}, {"id": "battery", "lv": "m", "title": "Inferences per battery", "task": "<p>Write <code>runs(battery_wh, watts, ms)<\/code> that returns how many whole inferences fit in a full battery, if each inference draws <code>watts<\/code> for <code>ms<\/code> milliseconds. Use integer division of joules.<\/p>", "starter": "def runs(battery_wh, watts, ms):\n    # your code here\n    pass\n", "tests": [{"call": "runs(15, 1.0, 4.0)", "want": 13500000}, {"call": "runs(10, 2.0, 10.0)", "want": 1800000}, {"call": "runs(1, 3.0, 40.0)", "want": 30000}], "solution": "def runs(battery_wh, watts, ms):\n    total = battery_wh * 3600\n    each = watts * ms / 1000\n    return int(round(total / each))\n", "hint": "Watt hours times 3,600 gives joules.", "why": "<p>Real phones also power the screen and radio, so the real number is smaller.<\/p>"}], "must": [["Chips", "CPU general, GPU parallel, NPU neural layers in int8 at low power, DSP signals, microcontroller tiny always on."], ["TOPS", "Peak trillions of ops per second, 1 MAC = 2 ops, int8, sometimes with sparsity. Real utilisation 20 to 50 percent."], ["Roofline", "time = max(ops / peak, bytes / bandwidth). High intensity is compute bound, LLM decoding is memory bound."], ["Energy", "Energy = power &times; time. NPUs win on energy. Thermal throttling slows long runs."], ["Delegates", "LiteRT delegates and ONNX Runtime execution providers split a model across chips. Unsupported ops fall back to the CPU."]], "summary": "<p>Speed on a device is set by the slower of compute and memory, and battery by power times time. The NPU is fastest and most frugal when every layer of the model stays on it.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"tops": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.model_gops": "0.6"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.chips": "{'phone CPU (4 big cores)': (0.5, 0.5), 'phone GPU': (2.0, 0.4), 'phone NPU': (35.0, 0...."}}, {"l": 11, "ev": "line", "d": {"G.name": "'phone CPU (4 big cores)'", "G.tops": "0.5", "G.util": "0.5"}}, {"l": 12, "ev": "line", "d": {"G.seconds": "0.0024"}}, {"l": 10, "ev": "line", "o": "phone CPU (4 big cores)         2.400 ms\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'phone GPU'", "G.tops": "2.0", "G.util": "0.4"}}, {"l": 12, "ev": "line", "d": {"G.seconds": "0.00075"}}, {"l": 10, "ev": "line", "o": "phone GPU                       0.750 ms\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'phone NPU'", "G.tops": "35.0", "G.util": "0.3"}}, {"l": 12, "ev": "line", "d": {"G.seconds": "5.714285714285714e-05"}}, {"l": 10, "ev": "line", "o": "phone NPU                       0.057 ms\n"}, {"l": 11, "ev": "line", "d": {"G.name": "'microcontroller'", "G.tops": "0.0003", "G.util": "0.8"}}, {"l": 12, "ev": "line", "d": {"G.seconds": "2.5"}}, {"l": 10, "ev": "line", "o": "microcontroller              2500.000 ms\n"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}, "roof": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 9, "ev": "line", "d": {"G.layer_time_ms": "<function layer_time_ms>"}}, {"l": 10, "ev": "line", "d": {"G.ops": "231211008"}}, {"l": 11, "ev": "line", "d": {"G.bytes_moved": "438272"}}, {"l": 2, "ev": "call", "s": ["module", "layer_time_ms()"], "d": {"L.ops": "231211008", "L.bytes_moved": "438272", "L.peak_tops": "35", "L.bandwidth_gbs": "60"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.compute": "6.6060288e-06"}}, {"l": 5, "ev": "line", "d": {"L.memory": "7.3045333333333335e-06"}}, {"l": 6, "ev": "line", "d": {"L.bound": "'memory'"}}, {"l": 6, "ev": "return"}, {"l": 14, "ev": "line", "s": ["module"], "d": {"L.ops": null, "L.bytes_moved": null, "L.peak_tops": null, "L.bandwidth_gbs": null, "L.compute": null, "L.memory": null, "L.bound": null}, "o": "conv layer: (0.007304533333333333, 'memory')\n"}, {"l": 15, "ev": "line", "d": {"G.ops": "2000000000.0"}}, {"l": 16, "ev": "line", "d": {"G.bytes_moved": "500000000.0"}}, {"l": 2, "ev": "call", "s": ["module", "layer_time_ms()"], "d": {"L.ops": "2000000000.0", "L.bytes_moved": "500000000.0", "L.peak_tops": "35", "L.bandwidth_gbs": "60"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.compute": "5.714285714285714e-05"}}, {"l": 5, "ev": "line", "d": {"L.memory": "0.008333333333333333"}}, {"l": 6, "ev": "line", "d": {"L.bound": "'memory'"}}, {"l": 6, "ev": "return"}, {"l": 16, "ev": "return", "s": ["module"], "d": {"L.ops": null, "L.bytes_moved": null, "L.peak_tops": null, "L.bandwidth_gbs": null, "L.compute": null, "L.memory": null, "L.bound": null}, "o": "LLM token:  (8.333333333333334, 'memory')\n"}], "tail": "", "err": null, "cut": false}, "energy": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.chips": "{'CPU': (3.0, 40.0), 'GPU': (2.5, 12.0), 'NPU': (1.0, 4.0)}"}}, {"l": 4, "ev": "line", "d": {"G.battery_wh": "15"}}, {"l": 5, "ev": "line", "d": {"G.name": "'CPU'", "G.watts": "3.0", "G.ms": "40.0"}}, {"l": 6, "ev": "line", "d": {"G.joules": "0.12"}}, {"l": 7, "ev": "line", "d": {"G.runs": "450000.0"}}, {"l": 4, "ev": "line", "o": "CPU:  120.0 mJ per inference, about   0.5 million inferences per full battery\n"}, {"l": 5, "ev": "line", "d": {"G.name": "'GPU'", "G.watts": "2.5", "G.ms": "12.0"}}, {"l": 6, "ev": "line", "d": {"G.joules": "0.03"}}, {"l": 7, "ev": "line", "d": {"G.runs": "1800000.0"}}, {"l": 4, "ev": "line", "o": "GPU:   30.0 mJ per inference, about   1.8 million inferences per full battery\n"}, {"l": 5, "ev": "line", "d": {"G.name": "'NPU'", "G.watts": "1.0", "G.ms": "4.0"}}, {"l": 6, "ev": "line", "d": {"G.joules": "0.004"}}, {"l": 7, "ev": "line", "d": {"G.runs": "13500000.0"}}, {"l": 4, "ev": "line", "o": "NPU:    4.0 mJ per inference, about  13.5 million inferences per full battery\n"}, {"l": 4, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
