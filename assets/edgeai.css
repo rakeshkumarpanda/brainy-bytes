@@ -1,0 +1,25 @@
+/* ===== Edge AI and Small Models chapter pages (body class eap), on top of genai.css and aisec.css ===== */
+.eap .ea-gotcha, .eap .ea-dev{border:1px solid var(--line); border-left:5px solid #d97706; border-radius:12px; padding:10px 14px;
+  margin:14px 0; background:var(--surface2)}
+.eap .ea-dev{border-left-color:#0f766e}
+.eap .ea-gotcha > b, .eap .ea-dev > b{display:block; margin-bottom:4px}
+.eap .ea-gotcha div, .eap .ea-dev div{color:var(--ink2); font-size:15px}
+.eap table.ea-bud td:first-child{border-left:4px solid #0f766e; font-weight:700}
+.eap table.ea-trade td:first-child{border-left:4px solid #7c3aed; font-weight:700}
+.eap .ea-live{border:2px solid #0f766e; border-radius:14px; margin:16px 0; overflow:hidden; background:var(--surface)}
+.eap .ea-live-h{padding:10px 14px; background:var(--surface2); border-bottom:1px solid var(--line)}
+.eap .ea-live-h b{display:block}
+.eap .ea-live-h span{color:var(--ink2); font-size:14px}
+.eap .ea-live-b{padding:12px 14px}
+.eap .ea-live-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0}
+.eap .ea-live-row label{font-weight:700; font-size:14px}
+.eap .ea-live-row input[type=number], .eap .ea-live-row input[type=text], .eap .ea-live-row select{padding:6px 8px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; max-width:100%}
+.eap .ea-live button{padding:7px 14px; border-radius:999px; border:1px solid #0f766e; background:#0f766e; color:#fff; font-weight:700; cursor:pointer}
+.eap .ea-live button.alt{background:transparent; color:var(--ink)}
+.eap .ea-live button[disabled]{opacity:.55; cursor:default}
+.eap .ea-live-out{font-family:"JetBrains Mono", monospace; font-size:13px; white-space:pre-wrap; background:var(--surface2);
+  border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; min-height:3em; overflow-x:auto}
+.eap .ea-live canvas{border:1px solid var(--line); border-radius:10px; background:#fff; touch-action:none; max-width:100%}
+.eap .ea-live-bars{display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; align-items:center; margin-top:8px; font-size:14px}
+.eap .ea-live-bars i{display:block; height:12px; border-radius:6px; background:#0f766e}

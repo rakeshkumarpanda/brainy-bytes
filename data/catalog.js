@@ -97,8 +97,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security and security operations, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking'] },
@@ -712,6 +712,31 @@ window.CATALOG = {
           intro: 'Prove it is safe and keep it safe. Plan an authorised red team exercise, build safety eval sets, watch AI systems in production, respond to AI incidents, and bring it all together for interviews and certifications.' }
       ],
       modules: asFoundModules().concat(asLlmModules(), asMlModules(), asRespModules(), asGovModules(), asOpsModules(), sheetModule('ai-security'), iqModule('ai-security'))
+    },
+    {
+      id: 'edge-ai',
+      title: 'Edge AI and Small Models',
+      emoji: '📱',
+      color: '#0f766e',
+      layout: 'path',
+      blurb: 'Run AI on phones, laptops, browsers, cameras and tiny boards in six sections: why edge AI matters and what the chips can do, small models such as MobileNet and small language models, quantisation, pruning and distillation, ONNX and ONNX Runtime with live inference in your browser, deploying to phones, microcontrollers and AI PCs, and running a fleet of edge models in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter explains each idea in simple everyday words first, ties it to things you already use, such as Face ID, offline voice typing and a smart doorbell, and then goes all the way to the level of an edge AI or ML performance engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Programs run in your browser with real Python and NumPy, can be stepped through line by line and downloaded. Programs that need ONNX, ONNX Runtime or PyTorch were run for real when the page was built, and their real output is shown. A few demos run a real ONNX model on your own device with ONNX Runtime Web. Tools and versions are checked against official sources up to December 2026. It pairs with the Deep Learning, MLOps, GPU Programming and Generative AI subjects, and chapters link to them instead of repeating them.',
+      tags: ['On-device inference', 'NPU', 'Latency budget', 'MobileNet', 'Small language models', 'Knowledge distillation', 'Quantisation', 'INT8 and INT4', 'GPTQ and AWQ', 'GGUF', 'Pruning', 'ONNX', 'ONNX Runtime', 'WebGPU', 'LiteRT', 'ExecuTorch', 'Core ML', 'TinyML', 'Federated learning'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What edge AI is and why it matters, the chips that run it (CPU, GPU, NPU, DSP and microcontrollers), latency, memory and energy budgets, and your practice lab.',
+          intro: 'Start here. You learn why so much AI now runs on the device in your hand, meet the chips that do the work, learn to estimate whether a model fits a device before you try it, and set up the tools on your own computer.' },
+        { id: 'small', title: 'Small models', blurb: 'Efficient network design with MobileNet and EfficientNet, small language models, knowledge distillation and hardware aware neural architecture search.',
+          intro: 'Make the model small by design. You see how depthwise separable convolutions save most of the work, how small language models are trained to punch above their size, how a big teacher model trains a small student, and how computers search for the best small design.' },
+        { id: 'compress', title: 'Compression', blurb: 'Quantisation from first principles, post training quantisation and calibration, quantisation aware training, LLM quantisation with GPTQ, AWQ and GGUF, pruning and sparsity, and low rank and palettisation.',
+          intro: 'Shrink a trained model. You turn 32 bit numbers into 8 bit and 4 bit numbers by hand, measure the error, learn the tricks that keep accuracy, and remove weights a model does not need.' },
+        { id: 'onnx', title: 'ONNX and runtimes', blurb: 'The ONNX format and exporting from PyTorch, ONNX Runtime and execution providers, quantising with ONNX Runtime, live inference in your browser, and the runtime landscape.',
+          intro: 'Package a model once and run it anywhere. You read an ONNX graph node by node, run it with ONNX Runtime, quantise it, run a real model in this very page, and learn which runtime fits which device.' },
+        { id: 'deploy', title: 'Deploying on devices', blurb: 'Phones and on-device assistants, running LLMs locally, TinyML on microcontrollers, edge vision, AI PCs and NPUs, and benchmarking and profiling.',
+          intro: 'Put the model on a real device. Android and iOS apps, local language models, microcontrollers that run on a coin cell, smart cameras and laptops with NPUs, and how to measure speed, memory and battery honestly.' },
+        { id: 'prod', title: 'Production and careers', blurb: 'Hybrid edge and cloud systems, federated learning, edge MLOps and over the air updates, on-device security and privacy, case studies, and careers with revision.',
+          intro: 'Run edge AI at scale. Decide what runs where, train without collecting private data, update a fleet of devices safely, protect models on devices you do not control, study real products, and revise for interviews.' }
+      ],
+      modules: eaFoundModules().concat(eaSmallModules(), eaCompressModules(), eaOnnxModules(), eaDeployModules(), eaProdModules(), sheetModule('edge-ai'), iqModule('edge-ai'))
     },
     {
       id: 'ai',
@@ -1677,6 +1702,7 @@ function sheetModule(sid) {
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
+    'edge-ai': ['content/edge-ai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Edge AI and Small Models sections on one page: why edge AI, CPUs, GPUs, NPUs and microcontrollers, latency, memory and energy budgets, MobileNet and depthwise separable convolutions, small language models, distillation, neural architecture search, scale and zero point, calibration and post training quantisation, quantisation aware training, GPTQ, AWQ and GGUF, pruning and sparsity, low rank and palettisation, ONNX and opsets, ONNX Runtime sessions and execution providers, QDQ and 4 bit weights, ONNX Runtime Web with WebGPU and WebNN, LiteRT, Core ML and ExecuTorch, Android and iOS apps, local LLMs, TinyML, edge vision, AI PCs, benchmarking, hybrid edge and cloud, federated learning, MLOps on fleets, model security and careers. Search it, filter it, print it or download the PDF.', ['on-device inference', 'NPU', 'TOPS', 'latency budget', 'memory budget', 'depthwise separable convolution', 'MobileNet', 'small language model', 'distillation', 'NAS', 'scale and zero point', 'int8', 'int4', 'calibration', 'per channel', 'QAT', 'GPTQ', 'AWQ', 'GGUF', 'pruning', 'ONNX', 'opset', 'ONNX Runtime', 'execution provider', 'QDQ', 'WebGPU', 'LiteRT', 'Core ML', 'ExecuTorch', 'TinyML', 'NMS', 'p99', 'federated learning', 'staged rollout'], 'fourteen'],
     'ai-security': ['content/ai-security/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Security and Responsible AI sections on one page: the CIA triad for AI, threat modelling, MITRE ATLAS, the OWASP LLM Top 10, prompt injection defence, output handling, agent and RAG security, data poisoning, adversarial examples, model extraction, supply chain and model signing, fairness metrics, explainability, model cards, content provenance, human oversight, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, global AI laws, impact assessments, red teaming, evaluations, monitoring and a secure AI lifecycle. Search it, filter it, print it or download the PDF.', ['OWASP LLM Top 10', 'prompt injection', 'MITRE ATLAS', 'threat modelling', 'least privilege', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'model signing', 'AI BOM', 'fairness', 'disparate impact', 'SHAP', 'model cards', 'C2PA', 'human oversight', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'impact assessment', 'red teaming', 'guardrails'], 'fourteen'],
     'golang': ['content/golang/cheatsheet.html', 'Every key idea, command, table, memory aid and common mistake from all six Go Programming sections on one page: installing Go, types and zero values, control flow, functions and defer, modules, slices, maps, strings and runes, structs and methods, interfaces, errors, generics, iterators, goroutines, channels, select, mutexes and atomics, context, concurrency patterns, fmt and io, JSON, time, testing, fuzzing, the Go tools, net/http, REST APIs, database/sql, gRPC, command line tools, Docker, the runtime and garbage collector, performance, idiomatic design, security and interview traps. Search it, filter it, print it or download the PDF.', ['go.mod', 'zero values', 'slices', 'maps', 'runes', 'interfaces', 'errors.Is', 'generics', 'goroutines', 'channels', 'select', 'sync.Mutex', 'context', 'go test', 'fuzzing', 'pprof', 'net/http', 'ServeMux', 'database/sql', 'gRPC', 'Docker', 'GOGC', 'escape analysis'], 'fourteen'],
     'ethical-hacking': ['content/ethical-hacking/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all seven Ethical Hacking (Defence) sections on one page: team roles, law and frameworks, safe labs, web defence from access control to the supply chain, network segmentation, IDS and email security, identity, MFA and endpoint hardening, SIEM, Sigma, hunting and incident response, cloud, Kubernetes, mobile, OT and cryptography, and purple teaming, vulnerability management, disclosure, metrics and careers. Search it, filter it, print it or download the PDF.', ['red team', 'blue team', 'purple team', 'MITRE ATT&CK', 'NIST CSF', 'OWASP Top 10', 'CSP', 'SameSite', 'DMARC', 'MFA', 'tier model', 'Sigma', 'incident response', 'Pod Security', 'CVSS', 'EPSS', 'security.txt', 'MTTD']],
@@ -1755,6 +1781,7 @@ function iqModule(sid) {
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
+    'edge-ai': ['content/edge-ai/interview-questions.html', 'Edge AI interview questions for on-device ML, embedded ML, mobile ML, ML compiler and edge MLOps roles: why run AI on the device, CPUs, GPUs and NPUs, latency, memory and energy budgets, efficient CNNs and small language models, distillation, quantisation maths, calibration, QAT, LLM quantisation with GPTQ, AWQ and GGUF, pruning, ONNX and ONNX Runtime, execution providers, browser AI with WebGPU, LiteRT, Core ML and ExecuTorch, TinyML, benchmarking, federated learning, fleet rollouts and model security, with real programs that were run.', ['edge AI', 'on-device inference', 'NPU', 'latency budget', 'quantisation', 'int8', 'calibration', 'QAT', 'GPTQ', 'AWQ', 'GGUF', 'pruning', 'distillation', 'MobileNet', 'ONNX', 'ONNX Runtime', 'execution provider', 'WebGPU', 'LiteRT', 'Core ML', 'ExecuTorch', 'TinyML', 'benchmarking', 'federated learning', 'staged rollout']],
     'ai-security': ['content/ai-security/interview-questions.html', 'AI security and responsible AI interview questions for AI security engineer, ML security, AI governance and responsible AI roles: threat modelling for AI, the OWASP LLM Top 10, prompt injection defence, agent and RAG security, data poisoning, adversarial robustness, model extraction, supply chain, fairness and explainability, model risk management, NIST AI RMF, ISO 42001, the EU AI Act, red teaming, evaluations and monitoring.', ['AI security', 'prompt injection', 'OWASP LLM Top 10', 'MITRE ATLAS', 'threat modelling', 'agent security', 'RAG security', 'data poisoning', 'adversarial examples', 'model extraction', 'supply chain', 'fairness', 'explainability', 'model risk', 'NIST AI RMF', 'ISO 42001', 'EU AI Act', 'red teaming', 'AI governance']],
     'golang': ['content/golang/interview-questions.html', 'Go interview questions for backend, cloud, platform and SRE roles: types and zero values, slices and maps internals, strings and runes, structs, interfaces and the nil interface trap, errors, generics, goroutines, channels, select, sync and atomics, context, the race detector and memory model, testing and fuzzing, net/http, REST and gRPC services, databases, the runtime and garbage collector, performance and profiling, idiomatic design and security.', ['Go interview', 'Golang', 'slices', 'maps', 'interfaces', 'nil interface', 'errors', 'generics', 'goroutines', 'channels', 'select', 'context', 'race detector', 'sync.Mutex', 'testing', 'net/http', 'gRPC', 'garbage collector', 'escape analysis', 'pprof']],
     'ethical-hacking': ['content/ethical-hacking/interview-questions.html', 'Defensive security interview questions for SOC analyst, blue team, detection engineering, purple team, cloud security and security engineer roles: team roles and the law, ATT&CK, the kill chain and NIST CSF 2.0, web, network and identity defence, SIEM, the base rate, Sigma, hunting and incident response, ransomware recovery, cloud, Kubernetes, mobile and OT defence, CVSS, EPSS and KEV, disclosure and metrics, with scenario questions.', ['red team', 'blue team', 'purple team', 'rules of engagement', 'MITRE ATT&CK', 'kill chain', 'NIST CSF 2.0', 'OWASP Top 10', 'parameterised queries', 'CSP', 'CSRF', 'SBOM', 'STRIDE', 'segmentation', 'Suricata', 'Zeek', 'SPF DKIM DMARC', 'passkeys', 'tier model', 'EDR', 'base rate', 'Sigma', 'threat hunting', 'honeytoken', 'NIST SP 800-61', '3-2-1 backups', 'shared responsibility', 'Pod Security Standards', 'Purdue model', 'CVSS', 'EPSS', 'KEV', 'security.txt', 'MTTD', 'MTTR']],
@@ -16676,3 +16703,626 @@ function rsProModules() {
   ];
 }
 /* ===== end of rs-pro-build ===== */
+
+/* ===== ea-found-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaFoundModules() {
+  return [
+    { id: "ea-f1", title: "Why edge AI", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What edge AI is, why it matters and the chips it runs on.", topics: [
+      { id: "ea-intro", title: "What edge AI is: AI on the device in your hand", emoji: "1.1", page: "content/edge-ai/ea-intro.html",
+        summary: "What edge AI is, where you already use it, and why to run models on the device.",
+        keywords: ["edge AI", "on-device inference", "BLERP", "latency", "privacy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What edge AI is", emoji: "", group: "Lesson", keywords: ["edge AI", "on-device AI", "inference", "edge", "cloud", "device"] },
+        { id: "everyday", title: "Edge AI you already use", emoji: "", group: "Lesson", keywords: ["Face ID", "Neural Engine", "Now Playing", "Gboard", "Live Caption", "Gemini Nano", "Apple Intelligence", "Copilot+ PC"] },
+        { id: "blerp", title: "Why run on the device: BLERP", emoji: "", group: "Lesson", keywords: ["BLERP", "bandwidth", "latency", "economics", "reliability", "privacy", "round trip"] },
+        { id: "cost", title: "The price you pay at the edge", emoji: "", group: "Lesson", keywords: ["trade off", "memory limit", "battery", "fragmentation", "cloud cost", "hybrid"] },
+        { id: "pipeline", title: "The edge AI workflow, end to end", emoji: "", group: "Lesson", keywords: ["workflow", "train", "compress", "convert", "runtime", "deploy", "ONNX", "LiteRT", "Core ML"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fog computing", "MEC", "co design"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-hardware", title: "The chips that run edge AI: CPU, GPU, NPU and microcontrollers", emoji: "1.2", page: "content/edge-ai/ea-hardware.html",
+        summary: "CPU, GPU, NPU and microcontrollers, TOPS, bandwidth, energy and delegates.",
+        keywords: ["NPU", "TOPS", "roofline", "memory bandwidth", "delegate"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "chips", title: "The four kinds of chip", emoji: "", group: "Lesson", keywords: ["CPU", "GPU", "NPU", "DSP", "microcontroller", "system on chip", "SoC", "Neural Engine", "Hexagon"] },
+        { id: "tops", title: "TOPS: counting operations", emoji: "", group: "Lesson", keywords: ["TOPS", "MAC", "multiply accumulate", "peak", "utilisation", "Jetson", "Coral Edge TPU", "M4"] },
+        { id: "memory", title: "Memory bandwidth and the roofline", emoji: "", group: "Lesson", keywords: ["memory bandwidth", "roofline", "arithmetic intensity", "compute bound", "memory bound", "LPDDR"] },
+        { id: "power", title: "Power, heat and battery", emoji: "", group: "Lesson", keywords: ["energy", "power", "joules", "battery", "thermal throttling", "watts"] },
+        { id: "delegate", title: "How a model reaches the right chip", emoji: "", group: "Lesson", keywords: ["delegate", "execution provider", "fallback", "partition", "operator support", "XNNPACK", "QNN"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "systolic array", "on chip memory"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-f2", title: "Budgets and your lab", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "Size a model on paper, then set up the tools on your own computer.", topics: [
+      { id: "ea-budget", title: "Latency, memory and energy budgets: will it fit?", emoji: "2.1", page: "content/edge-ai/ea-budget.html",
+        summary: "Latency, memory and energy budgets, with the formulas to size a model.",
+        keywords: ["latency budget", "memory budget", "KV cache", "duty cycle", "model sizing"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "three", title: "Three budgets every edge model must fit", emoji: "", group: "Lesson", keywords: ["budget", "latency budget", "memory budget", "energy budget", "storage", "requirements"] },
+        { id: "latency", title: "The latency budget", emoji: "", group: "Lesson", keywords: ["latency", "Nielsen", "frames per second", "time to first token", "tokens per second", "p50", "p99"] },
+        { id: "memory", title: "The memory budget", emoji: "", group: "Lesson", keywords: ["memory", "weights", "activations", "KV cache", "RAM", "out of memory", "peak memory"] },
+        { id: "energy", title: "The energy budget", emoji: "", group: "Lesson", keywords: ["energy", "duty cycle", "average power", "milliwatts", "battery life", "always on"] },
+        { id: "plan", title: "From budgets to a model choice", emoji: "", group: "Lesson", keywords: ["model choice", "sizing", "plan", "back of the envelope", "trade off"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mmap", "memory mapping"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-lab", title: "Set up your edge AI practice lab", emoji: "2.2", page: "content/edge-ai/ea-lab.html",
+        summary: "Install the tools, run your first ONNX model and export one from PyTorch.",
+        keywords: ["lab setup", "ONNX Runtime", "torch.onnx.export", "Netron", "uv"],
+        minutes: 40, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why set up a lab", emoji: "", group: "Lesson", keywords: ["lab", "setup", "virtual environment", "uv", "tools"] },
+        { id: "install", title: "Install step by step", emoji: "", group: "Lesson", keywords: ["install", "uv", "venv", "pip", "onnxruntime", "PyTorch", "netron", "activate"] },
+        { id: "first", title: "Your first ONNX model", emoji: "", group: "Lesson", keywords: ["ONNX", "onnx.helper", "InferenceSession", "MatMul", "Add", "first model", "Netron"] },
+        { id: "export", title: "Export from PyTorch", emoji: "", group: "Lesson", keywords: ["torch.onnx.export", "dynamo", "export", "parity check", "tolerance", "onnxscript"] },
+        { id: "extras", title: "Optional extras for later chapters", emoji: "", group: "Lesson", keywords: ["Android Studio", "Xcode", "Ollama", "llama.cpp", "Arduino", "ESP32", "Raspberry Pi"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "uv lock", "reproducible"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-found-build ===== */
+
+/* ===== ea-small-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaSmallModules() {
+  return [
+    { id: "ea-s1", title: "Small by design", emoji: "1", step: 1, part: "small", level: "Small models", blurb: "Network designs that are fast on devices, for images and for language.", topics: [
+      { id: "ea-mobilenet", title: "Efficient networks: MobileNet, EfficientNet and depthwise separable convolutions", emoji: "1.1", page: "content/edge-ai/ea-mobilenet.html",
+        summary: "Depthwise separable convolutions, MobileNet V1 to V4 and EfficientNet scaling.",
+        keywords: ["MobileNet", "depthwise separable convolution", "EfficientNet", "inverted residual"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why design small models", emoji: "", group: "Lesson", keywords: ["efficient architecture", "SqueezeNet", "MobileNet", "VGG", "ImageNet", "small by design"] },
+        { id: "dwsep", title: "Depthwise separable convolutions", emoji: "", group: "Lesson", keywords: ["depthwise convolution", "pointwise convolution", "depthwise separable", "1x1 convolution", "multiply adds", "MobileNet V1"] },
+        { id: "knobs", title: "Width and resolution knobs", emoji: "", group: "Lesson", keywords: ["width multiplier", "resolution multiplier", "alpha", "rho", "model family"] },
+        { id: "v2v3", title: "Inverted residuals, MobileNet V2, V3 and V4", emoji: "", group: "Lesson", keywords: ["inverted residual", "linear bottleneck", "expansion factor", "ReLU6", "h-swish", "squeeze and excitation", "MobileNet V3", "MobileNet V4", "Universal Inverted Bottleneck"] },
+        { id: "efficientnet", title: "EfficientNet and compound scaling", emoji: "", group: "Lesson", keywords: ["EfficientNet", "compound scaling", "phi", "depth", "width", "resolution", "FLOPs versus latency"] },
+        { id: "choose", title: "Choosing a vision backbone for a device", emoji: "", group: "Lesson", keywords: ["backbone", "timm", "model zoo", "fine tuning", "EfficientNet-Lite", "MCUNet", "transfer learning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "arithmetic intensity", "Mobile MQA"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-slm", title: "Small language models: big ideas in a few billion parameters", emoji: "1.2", page: "content/edge-ai/ea-slm.html",
+        summary: "Small language models, how they are trained and designed, and how to pick one.",
+        keywords: ["small language models", "SLM", "Gemma", "Llama 3.2", "GQA"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What a small language model is", emoji: "", group: "Lesson", keywords: ["small language model", "SLM", "Llama 3.2", "SmolLM2", "Gemma", "Phi", "Qwen3", "on-device LLM"] },
+        { id: "data", title: "Training longer on better data", emoji: "", group: "Lesson", keywords: ["Chinchilla", "tokens per parameter", "over training", "data quality", "phi-1", "textbooks"] },
+        { id: "design", title: "Design tricks that save memory", emoji: "", group: "Lesson", keywords: ["grouped query attention", "GQA", "tied embeddings", "per layer embeddings", "effective parameters", "MatFormer", "vocabulary"] },
+        { id: "choose", title: "Choosing and running an SLM", emoji: "", group: "Lesson", keywords: ["model choice", "Ollama", "LM Studio", "llama.cpp", "evaluation", "hybrid", "LoRA"] },
+        { id: "limits", title: "What small models cannot do well", emoji: "", group: "Lesson", keywords: ["limitations", "hallucination", "reasoning", "narrow task", "retrieval", "guardrails"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Minitron", "pruning", "distillation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-s2", title: "Learning to be small", emoji: "2", step: 2, part: "small", level: "Small models", blurb: "Teach small models from big ones, and let computers search for good small designs.", topics: [
+      { id: "ea-distill", title: "Knowledge distillation: a big teacher trains a small student", emoji: "2.1", page: "content/edge-ai/ea-distill.html",
+        summary: "Teacher and student models, temperature, the KL loss and LLM distillation.",
+        keywords: ["knowledge distillation", "temperature", "KL divergence", "DistilBERT"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "idea", title: "A teacher and a student", emoji: "", group: "Lesson", keywords: ["knowledge distillation", "teacher", "student", "Hinton", "DistilBERT", "TinyBERT", "soft targets"] },
+        { id: "temperature", title: "Soft targets and temperature", emoji: "", group: "Lesson", keywords: ["temperature", "softmax", "logits", "dark knowledge", "soft labels"] },
+        { id: "loss", title: "The distillation loss", emoji: "", group: "Lesson", keywords: ["distillation loss", "KL divergence", "cross entropy", "alpha", "T squared"] },
+        { id: "kinds", title: "Kinds of distillation", emoji: "", group: "Lesson", keywords: ["response based", "feature based", "FitNets", "hint layer", "sequence level distillation", "synthetic data", "licence"] },
+        { id: "practice", title: "Distillation in practice", emoji: "", group: "Lesson", keywords: ["recipe", "teacher logits", "unlabelled data", "student training", "evaluation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "capacity gap", "teacher assistant", "on policy distillation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-nas", title: "Neural architecture search: finding fast designs for each device", emoji: "2.2", page: "content/edge-ai/ea-nas.html",
+        summary: "Search spaces, hardware aware rewards, lookup tables and cheap NAS methods.",
+        keywords: ["neural architecture search", "MnasNet", "Once for All", "latency lookup table"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Letting computers design networks", emoji: "", group: "Lesson", keywords: ["neural architecture search", "NAS", "AutoML", "search space", "search strategy", "Zoph and Le"] },
+        { id: "space", title: "The search space", emoji: "", group: "Lesson", keywords: ["search space", "blocks", "stages", "combinatorial explosion", "cells"] },
+        { id: "latency", title: "Searching for speed on a real device", emoji: "", group: "Lesson", keywords: ["MnasNet", "hardware aware NAS", "latency lookup table", "ProxylessNAS", "NetAdapt", "reward", "target latency"] },
+        { id: "cheap", title: "Making search cheap", emoji: "", group: "Lesson", keywords: ["weight sharing", "super network", "DARTS", "differentiable search", "Once for All", "evolution", "AmoebaNet"] },
+        { id: "practice", title: "NAS and tuning in your own projects", emoji: "", group: "Lesson", keywords: ["Optuna", "KerasTuner", "hyperparameter search", "MCUNet", "practical NAS", "trials"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Pareto", "trade off curve"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-small-build ===== */
+
+/* ===== ea-compress-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaCompressModules() {
+  return [
+    { id: "ea-c1", title: "Quantisation", emoji: "1", step: 1, part: "compress", level: "Compression", blurb: "Fewer bits per number: the maths, calibration and training for low bits.", topics: [
+      { id: "ea-quant", title: "Quantisation from first principles: scale, zero point and integer maths", emoji: "1.1", page: "content/edge-ai/ea-quant.html",
+        summary: "Number formats, scale and zero point, error and integer only inference.",
+        keywords: ["quantisation", "INT8", "scale and zero point", "integer inference"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What quantisation is", emoji: "", group: "Lesson", keywords: ["quantisation", "quantization", "INT8", "INT4", "FP16", "BF16", "FP8", "bits", "number formats"] },
+        { id: "affine", title: "Scale and zero point", emoji: "", group: "Lesson", keywords: ["affine quantisation", "asymmetric", "scale", "zero point", "quantise", "dequantise", "rounding error", "clamp"] },
+        { id: "symmetric", title: "Symmetric quantisation and how error grows", emoji: "", group: "Lesson", keywords: ["symmetric quantisation", "signed int8", "SQNR", "decibels", "outlier", "step size"] },
+        { id: "integer", title: "Integer only inference", emoji: "", group: "Lesson", keywords: ["integer arithmetic", "int32 accumulator", "requantisation", "fixed point", "energy per operation", "Horowitz"] },
+        { id: "where", title: "What gets quantised, and where", emoji: "", group: "Lesson", keywords: ["weights", "activations", "weight only", "W8A8", "dynamic quantisation", "static quantisation", "QuantizeLinear", "DequantizeLinear"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "noise model", "MXFP4", "NF4"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-ptq", title: "Post training quantisation: calibration, per channel scales and debugging", emoji: "1.2", page: "content/edge-ai/ea-ptq.html",
+        summary: "Calibration, per channel scales, BN folding and PTQ with ONNX Runtime.",
+        keywords: ["post training quantisation", "calibration", "per channel", "ONNX Runtime quantization"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Post training quantisation", emoji: "", group: "Lesson", keywords: ["post training quantisation", "PTQ", "calibration", "representative data", "recipe"] },
+        { id: "calibrate", title: "Calibration: choosing activation ranges", emoji: "", group: "Lesson", keywords: ["calibration", "observer", "min max", "percentile", "MSE", "entropy calibration", "KL", "clipping", "saturation"] },
+        { id: "perchannel", title: "Per channel scales and batch norm folding", emoji: "", group: "Lesson", keywords: ["per channel quantisation", "per tensor", "batch norm folding", "layer fusion", "Conv BN ReLU"] },
+        { id: "tools", title: "PTQ with real tools", emoji: "", group: "Lesson", keywords: ["ONNX Runtime quantization", "quantize_dynamic", "quantize_static", "CalibrationDataReader", "LiteRT converter", "representative dataset", "torchao", "TensorRT"] },
+        { id: "debug", title: "When PTQ hurts accuracy", emoji: "", group: "Lesson", keywords: ["accuracy drop", "layer wise SNR", "mixed precision", "cross layer equalisation", "AdaRound", "bias correction", "sensitivity analysis"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "clipping error", "rounding error"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-qat", title: "Quantisation aware training: teaching a model to live with fewer bits", emoji: "1.3", page: "content/edge-ai/ea-qat.html",
+        summary: "Fake quantisation, the straight through estimator and QAT recipes.",
+        keywords: ["quantisation aware training", "fake quantisation", "straight through estimator", "low bit"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why train with quantisation", emoji: "", group: "Lesson", keywords: ["quantisation aware training", "QAT", "low bit", "Gemma 3 QAT", "BitNet", "fine tuning"] },
+        { id: "fake", title: "Fake quantisation", emoji: "", group: "Lesson", keywords: ["fake quantisation", "simulated quantisation", "quantise dequantise", "grid", "shadow weights"] },
+        { id: "ste", title: "The straight through estimator", emoji: "", group: "Lesson", keywords: ["straight through estimator", "STE", "gradient", "rounding", "LSQ", "learned step size"] },
+        { id: "practice", title: "QAT in practice", emoji: "", group: "Lesson", keywords: ["QAT recipe", "fine tuning", "learning rate", "freeze batch norm", "torchao", "TensorFlow Model Optimization"] },
+        { id: "lowbit", title: "Very low bits", emoji: "", group: "Lesson", keywords: ["2 bit", "ternary", "BitNet b1.58", "1.58 bit", "low bit training"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "STE intuition"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-c2", title: "LLMs, pruning and low rank", emoji: "2", step: 2, part: "compress", level: "Compression", blurb: "Methods for language models, removing weights and factoring matrices.", topics: [
+      { id: "ea-llmquant", title: "LLM quantisation: groups, GPTQ, AWQ and GGUF", emoji: "2.1", page: "content/edge-ai/ea-llmquant.html",
+        summary: "Group scales, GPTQ, AWQ, SmoothQuant and GGUF for language models.",
+        keywords: ["GPTQ", "AWQ", "GGUF", "Q4_K_M", "LLM quantisation"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "why", title: "Why language models need special care", emoji: "", group: "Lesson", keywords: ["LLM quantisation", "outlier features", "LLM.int8", "4 bit", "weight only", "memory bandwidth"] },
+        { id: "groups", title: "Group wise quantisation", emoji: "", group: "Lesson", keywords: ["group wise quantisation", "group size", "block scale", "bits per weight", "Q4_0", "K quants", "super block"] },
+        { id: "gptq", title: "GPTQ: rounding that corrects its own errors", emoji: "", group: "Lesson", keywords: ["GPTQ", "Hessian", "second order", "error compensation", "Optimal Brain Quantization", "one shot", "calibration"] },
+        { id: "awq", title: "AWQ and SmoothQuant: protect what matters", emoji: "", group: "Lesson", keywords: ["AWQ", "activation aware", "salient weights", "SmoothQuant", "W8A8", "scaling", "MLSys 2024"] },
+        { id: "gguf", title: "GGUF and the llama.cpp formats", emoji: "", group: "Lesson", keywords: ["GGUF", "llama.cpp", "Q4_K_M", "Q8_0", "IQ quants", "importance matrix", "perplexity", "Ollama"] },
+        { id: "beyond", title: "KV cache, NF4 and new formats", emoji: "", group: "Lesson", keywords: ["KV cache quantisation", "NF4", "QLoRA", "MXFP4", "NVFP4", "microscaling", "gpt-oss", "W4A16"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "QuaRot", "SpinQuant", "rotation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-prune", title: "Pruning and sparsity: removing what the model does not need", emoji: "2.2", page: "content/edge-ai/ea-prune.html",
+        summary: "Magnitude, structured and 2:4 pruning, lottery tickets and LLM pruning.",
+        keywords: ["pruning", "sparsity", "2:4 sparsity", "lottery ticket", "Wanda"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What pruning is", emoji: "", group: "Lesson", keywords: ["pruning", "sparsity", "Optimal Brain Damage", "unstructured", "structured", "N:M sparsity"] },
+        { id: "magnitude", title: "Magnitude pruning and fine tuning", emoji: "", group: "Lesson", keywords: ["magnitude pruning", "sparsity", "iterative pruning", "fine tuning", "gradual pruning", "schedule"] },
+        { id: "structured", title: "Structured and 2:4 pruning: getting real speed", emoji: "", group: "Lesson", keywords: ["structured pruning", "filter pruning", "channel pruning", "2:4 sparsity", "sparse tensor cores", "Ampere", "latency"] },
+        { id: "lottery", title: "The lottery ticket hypothesis", emoji: "", group: "Lesson", keywords: ["lottery ticket hypothesis", "winning ticket", "rewinding", "Frankle and Carbin", "over parameterisation"] },
+        { id: "llm", title: "Pruning large language models", emoji: "", group: "Lesson", keywords: ["SparseGPT", "Wanda", "one shot pruning", "LLM pruning", "Minitron", "layer pruning", "activation aware"] },
+        { id: "deepcomp", title: "Deep Compression: combining the tools", emoji: "", group: "Lesson", keywords: ["Deep Compression", "Huffman coding", "weight sharing", "pipeline", "Han Mao Dally"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "CSR", "sparse storage"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-lowrank", title: "Low rank, weight sharing and palettisation: the rest of the toolbox", emoji: "2.3", page: "content/edge-ai/ea-lowrank.html",
+        summary: "Low rank factorisation, LoRA adapters, palettisation and a compression plan.",
+        keywords: ["low rank", "SVD", "palettisation", "LoRA", "weight sharing"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "idea", title: "Low rank: a big matrix from two thin ones", emoji: "", group: "Lesson", keywords: ["low rank", "factorisation", "matrix rank", "SVD", "singular values", "Eckart Young"] },
+        { id: "svd", title: "Finding the rank with SVD", emoji: "", group: "Lesson", keywords: ["singular value decomposition", "energy", "rank selection", "tensor decomposition", "CP", "Tucker"] },
+        { id: "lora", title: "Low rank in language models: LoRA and friends", emoji: "", group: "Lesson", keywords: ["LoRA", "adapters", "low rank update", "frozen base model", "on-device adapters", "fine tuning"] },
+        { id: "sharing", title: "Weight sharing and palettisation", emoji: "", group: "Lesson", keywords: ["weight sharing", "palettisation", "palettization", "k-means", "lookup table", "coremltools", "clustering"] },
+        { id: "combine", title: "Putting the compression toolbox together", emoji: "", group: "Lesson", keywords: ["compression pipeline", "stacking", "order of steps", "measurement", "Core AI"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "break even rank"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-compress-build ===== */
+
+/* ===== ea-onnx-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaOnnxModules() {
+  return [
+    { id: "ea-o1", title: "The ONNX format and runtime", emoji: "1", step: 1, part: "onnx", level: "ONNX and runtimes", blurb: "One file format for every device, and the engine that runs it.", topics: [
+      { id: "ea-onnx", title: "ONNX: the common format for models", emoji: "1.1", page: "content/edge-ai/ea-onnx.html",
+        summary: "The ONNX graph, opsets, export from PyTorch and graph optimisation.",
+        keywords: ["ONNX", "opset", "torch.onnx.export", "Netron", "graph optimisation"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why a common model format", emoji: "", group: "Lesson", keywords: ["ONNX", "Open Neural Network Exchange", "exchange format", "interoperability", "Linux Foundation", "LF AI"] },
+        { id: "graph", title: "Inside an ONNX file", emoji: "", group: "Lesson", keywords: ["graph", "node", "initializer", "tensor", "IR version", "Protocol Buffers", "external data", "opset import"] },
+        { id: "ops", title: "Operators and opsets", emoji: "", group: "Lesson", keywords: ["operator", "opset", "opset version", "operator schema", "custom operator", "Attention operator", "compatibility"] },
+        { id: "export", title: "Exporting from PyTorch", emoji: "", group: "Lesson", keywords: ["torch.onnx.export", "dynamo exporter", "torch.export", "dynamic_shapes", "dynamic axes", "tf2onnx", "skl2onnx", "model.eval"] },
+        { id: "inspect", title: "Checking, inspecting and optimising", emoji: "", group: "Lesson", keywords: ["onnx.checker", "shape inference", "Netron", "constant folding", "operator fusion", "graph optimisation", "onnxsim"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "onnxscript", "graph rewrite"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-ort", title: "ONNX Runtime: sessions, execution providers and fast start up", emoji: "1.2", page: "content/edge-ai/ea-ort.html",
+        summary: "Sessions, execution providers, optimisation levels and mobile builds.",
+        keywords: ["ONNX Runtime", "execution provider", "graph optimisation", "ORT format"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What ONNX Runtime is", emoji: "", group: "Lesson", keywords: ["ONNX Runtime", "ORT", "InferenceSession", "session.run", "get_inputs", "onnxruntime-genai", "packages"] },
+        { id: "providers", title: "Execution providers", emoji: "", group: "Lesson", keywords: ["execution provider", "EP", "providers list", "fallback", "partitioning", "QNN", "CoreML", "TensorRT", "OpenVINO", "XNNPACK", "DirectML", "WebGPU", "Windows ML"] },
+        { id: "optimise", title: "Graph optimisations and session options", emoji: "", group: "Lesson", keywords: ["graph optimisation level", "SessionOptions", "optimized_model_filepath", "fusion", "intra_op_num_threads", "threads", "layout optimisation"] },
+        { id: "measure", title: "Measuring speed honestly", emoji: "", group: "Lesson", keywords: ["latency", "warm up", "median", "percentile", "p99", "profiling", "enable_profiling", "thermal throttling"] },
+        { id: "mobile", title: "ORT on phones: the ORT format and small builds", emoji: "", group: "Lesson", keywords: ["ORT format", ".ort", "convert_onnx_models_to_ort", "reduced operator build", "mobile package", "app size"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "custom operator", "custom execution provider"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-o2", title: "Quantise, browser and other runtimes", emoji: "2", step: 2, part: "onnx", level: "ONNX and runtimes", blurb: "Quantised ONNX files, models in the browser, and the other engines you will meet.", topics: [
+      { id: "ea-ortquant", title: "Quantising with ONNX Runtime: QDQ, 4 bit weights and debugging", emoji: "2.1", page: "content/edge-ai/ea-ortquant.html",
+        summary: "QDQ and QOperator, static recipe, MatMulNBits int4 and SQNR debugging.",
+        keywords: ["QDQ", "quantize_static", "MatMulNBits", "SQNR"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "formats", title: "Two ways to write a quantised graph", emoji: "", group: "Lesson", keywords: ["QDQ", "QOperator", "QuantizeLinear", "DequantizeLinear", "QLinearConv", "QLinearMatMul", "quantised graph format"] },
+        { id: "recipe", title: "A static quantisation recipe with ONNX Runtime", emoji: "", group: "Lesson", keywords: ["quantize_static", "preprocess", "quant_pre_process", "CalibrationDataReader", "per_channel", "get_qnn_qdq_config", "uint16 activations", "activation type", "weight type"] },
+        { id: "int4", title: "Four bit weights for language models", emoji: "", group: "Lesson", keywords: ["MatMulNBits", "MatMulNBitsQuantizer", "int4", "block size", "weight only quantisation", "RTN", "GPTQ", "HQQ", "AWQ", "onnxruntime-genai", "model builder"] },
+        { id: "debug", title: "Finding the layer that loses accuracy", emoji: "", group: "Lesson", keywords: ["qdq_loss_debug", "SQNR", "signal to quantisation noise ratio", "decibels", "layer wise error", "create_weight_matching", "compute_weight_error"] },
+        { id: "live", title: "Try it: float32 against int8 on your device", emoji: "", group: "Lesson", keywords: ["live demo", "onnxruntime-web", "int8 versus float32", "accuracy check"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mixed precision", "tensor overrides"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-browser", title: "AI in the web browser: ONNX Runtime Web, WebGPU and WebNN", emoji: "2.2", page: "content/edge-ai/ea-browser.html",
+        summary: "ONNX Runtime Web, WebGPU, WebNN, Transformers.js and a live demo.",
+        keywords: ["ONNX Runtime Web", "WebGPU", "WebNN", "Transformers.js"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why run AI in the browser", emoji: "", group: "Lesson", keywords: ["browser AI", "web AI", "client side inference", "privacy", "offline", "no install"] },
+        { id: "backends", title: "WebAssembly, WebGPU and WebNN", emoji: "", group: "Lesson", keywords: ["WebAssembly", "Wasm", "SIMD", "WebGPU", "WebNN", "NPU", "cross origin isolation", "COOP", "COEP", "SharedArrayBuffer"] },
+        { id: "ortweb", title: "ONNX Runtime Web", emoji: "", group: "Lesson", keywords: ["ONNX Runtime Web", "onnxruntime-web", "InferenceSession.create", "ort.Tensor", "executionProviders", "pre processing", "typed array"] },
+        { id: "live", title: "Try it: a real model on your device", emoji: "", group: "Lesson", keywords: ["live demo", "handwritten digits", "on device", "average latency", "timer resolution"] },
+        { id: "libraries", title: "Transformers.js and caching models", emoji: "", group: "Lesson", keywords: ["Transformers.js", "@huggingface/transformers", "pipeline", "device webgpu", "dtype q4", "Cache API", "Origin Private File System", "model caching"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "shader compilation", "warm up"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-runtimes", title: "The other runtimes: LiteRT, ExecuTorch, Core ML, TensorRT and more", emoji: "2.3", page: "content/edge-ai/ea-runtimes.html",
+        summary: "LiteRT, ExecuTorch, Core ML, TensorRT, OpenVINO and choosing a runtime.",
+        keywords: ["LiteRT", "ExecuTorch", "Core ML", "TensorRT", "runtime choice"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "map", title: "A map of edge runtimes", emoji: "", group: "Lesson", keywords: ["LiteRT", "TensorFlow Lite", "ExecuTorch", "Core ML", "Core AI", "TensorRT", "OpenVINO", "llama.cpp", "MLC LLM", "ncnn", "MNN", "Windows ML", "runtime choice"] },
+        { id: "executorch", title: "ExecuTorch: PyTorch to a phone", emoji: "", group: "Lesson", keywords: ["ExecuTorch", ".pte", "torch.export", "to_edge_transform_and_lower", "XnnpackPartitioner", "Edge dialect", "backend delegate"] },
+        { id: "litert", title: "LiteRT, Core ML and the platform runtimes", emoji: "", group: "Lesson", keywords: ["LiteRT interpreter", ".tflite", "delegate", "Core ML", ".mlpackage", "coremltools", "palettisation", "Neural Engine", "vendor compiler"] },
+        { id: "choose", title: "Choosing a runtime", emoji: "", group: "Lesson", keywords: ["choose runtime", "decision", "target device", "framework", "NPU", "benchmark"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "delegate", "backend", "compiler"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-onnx-build ===== */
+
+/* ===== ea-deploy-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaDeployModules() {
+  return [
+    { id: "ea-d1", title: "Phones and local language models", emoji: "1", step: 1, part: "deploy", level: "Deploying on devices", blurb: "Apps on Android and iOS, and chat models on your own laptop or phone.", topics: [
+      { id: "ea-mobile", title: "Android and iOS: putting models inside apps", emoji: "1.1", page: "content/edge-ai/ea-mobile.html",
+        summary: "LiteRT, Play AI packs, Core ML, Foundation Models and frame budgets.",
+        keywords: ["Android", "iOS", "Core ML", "Play for On-device AI"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "AI inside a phone app", emoji: "", group: "Lesson", keywords: ["on device AI", "mobile app", "Android", "iOS", "offline", "privacy"] },
+        { id: "android", title: "Android: LiteRT, system models and delivery", emoji: "", group: "Lesson", keywords: ["LiteRT Android", "Maven", "GPU delegate", "NPU", "NNAPI deprecated", "Gemini Nano", "ML Kit GenAI", "AICore", "Play for On-device AI", "AI packs", "device targeting"] },
+        { id: "ios", title: "iOS: Core ML and Apple Foundation Models", emoji: "", group: "Lesson", keywords: ["Core ML", ".mlpackage", "compute units", "Neural Engine", "Foundation Models framework", "guided generation", "tool calling", "iOS 26", "Background Assets"] },
+        { id: "pipeline", title: "The whole pipeline, not just the model", emoji: "", group: "Lesson", keywords: ["camera pipeline", "frame budget", "pre processing", "post processing", "dropping frames", "threads", "reference device"] },
+        { id: "ship", title: "Shipping and updating models safely", emoji: "", group: "Lesson", keywords: ["model update", "versioning", "hash check", "rollback", "model encryption", "monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "background limits", "battery"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-llmlocal", title: "Running language models locally: memory, speed and engines", emoji: "1.2", page: "content/edge-ai/ea-llmlocal.html",
+        summary: "GGUF types, KV cache, bandwidth bound decode and local engines.",
+        keywords: ["llama.cpp", "GGUF", "KV cache", "tokens per second"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Your own chat model, on your own machine", emoji: "", group: "Lesson", keywords: ["local LLM", "on device language model", "llama.cpp", "Ollama", "LM Studio", "MLX", "LiteRT-LM", "privacy", "offline"] },
+        { id: "fit", title: "Will it fit? Weights and the KV cache", emoji: "", group: "Lesson", keywords: ["GGUF", "Q4_K_M", "bits per weight", "KV cache", "context length", "memory planning", "quantisation types"] },
+        { id: "speed", title: "Prefill and decode: why tokens per second is about memory", emoji: "", group: "Lesson", keywords: ["prefill", "decode", "tokens per second", "memory bandwidth", "compute bound", "memory bound", "time to first token", "unified memory"] },
+        { id: "run", title: "Running one yourself", emoji: "", group: "Lesson", keywords: ["llama-cli", "llama-server", "OpenAI compatible API", "Hugging Face", "licence", "speculative decoding", "temperature", "top-p", "sampling"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "mixture of experts"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-d2", title: "Tiny devices and cameras", emoji: "2", step: 2, part: "deploy", level: "Deploying on devices", blurb: "Microcontrollers with kilobytes of memory, and real time vision pipelines.", topics: [
+      { id: "ea-tinyml", title: "TinyML: neural networks on microcontrollers", emoji: "2.1", page: "content/edge-ai/ea-tinyml.html",
+        summary: "Tensor arena, int8 maths, TFLM workflow and duty cycling.",
+        keywords: ["TinyML", "tensor arena", "int8", "duty cycling"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Machine learning on a microcontroller", emoji: "", group: "Lesson", keywords: ["TinyML", "microcontroller", "MCU", "wake word", "always on", "kilobytes", "milliwatts", "Arduino", "ESP32", "Ethos-U"] },
+        { id: "memory", title: "Flash, RAM and the tensor arena", emoji: "", group: "Lesson", keywords: ["flash", "RAM", "SRAM", "tensor arena", "activations", "peak memory", "static allocation", "memory planning"] },
+        { id: "int8", title: "Integer only maths", emoji: "", group: "Lesson", keywords: ["int8", "integer only inference", "int32 accumulator", "fixed point", "requantisation", "CMSIS-NN", "SIMD"] },
+        { id: "build", title: "Building a TinyML project", emoji: "", group: "Lesson", keywords: ["TinyML workflow", "features", "spectrogram", "xxd", "C array", "firmware", "MicroInterpreter", "MicroMutableOpResolver", "Edge Impulse", "MLPerf Tiny"] },
+        { id: "power", title: "Power and duty cycling", emoji: "", group: "Lesson", keywords: ["duty cycling", "sleep", "average power", "energy per inference", "battery life", "interrupt", "wake on sound"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "depthwise separable", "microNPU"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-vision", title: "Edge vision: real time detection on cameras and boards", emoji: "2.2", page: "content/edge-ai/ea-vision.html",
+        summary: "Edge cameras, YOLO26, letterbox, NMS and pipelines with tracking.",
+        keywords: ["edge vision", "YOLO", "NMS", "tracking"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Cameras that understand what they see", emoji: "", group: "Lesson", keywords: ["edge vision", "smart camera", "object detection", "segmentation", "pose", "Jetson", "Raspberry Pi AI HAT", "Hailo", "IMX500"] },
+        { id: "models", title: "Small, fast vision models", emoji: "", group: "Lesson", keywords: ["YOLO", "YOLO26", "NMS free", "DFL", "Ultralytics export", "MediaPipe Tasks", "input size", "nano model"] },
+        { id: "pre", title: "Before and after the model", emoji: "", group: "Lesson", keywords: ["letterbox", "resize", "normalise", "NMS", "non maximum suppression", "IoU", "intersection over union", "post processing", "box mapping"] },
+        { id: "pipeline", title: "Pipelines, streams and tracking", emoji: "", group: "Lesson", keywords: ["pipelining", "throughput", "latency", "DeepStream", "GStreamer", "tracking", "SORT", "multiple streams", "hardware decoder"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "NMS on NPU"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-d3", title: "PCs and measuring", emoji: "3", step: 3, part: "deploy", level: "Deploying on devices", blurb: "AI PCs with NPUs, and how to measure speed, memory and energy honestly.", topics: [
+      { id: "ea-pc", title: "AI PCs: NPUs, Windows ML and Apple silicon", emoji: "3.1", page: "content/edge-ai/ea-pc.html",
+        summary: "NPUs, CPU against GPU against NPU, Windows ML and unified memory.",
+        keywords: ["AI PC", "NPU", "Windows ML", "unified memory"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "The AI PC", emoji: "", group: "Lesson", keywords: ["AI PC", "NPU", "Copilot+ PC", "40 TOPS", "Snapdragon X", "Core Ultra", "Ryzen AI", "Apple M4", "Neural Engine"] },
+        { id: "which", title: "CPU, GPU or NPU?", emoji: "", group: "Lesson", keywords: ["CPU", "GPU", "NPU", "TOPS", "utilisation", "efficiency", "TOPS per watt", "operator support"] },
+        { id: "windows", title: "Windows: Windows ML and ONNX Runtime", emoji: "", group: "Lesson", keywords: ["Windows ML", "ONNX Runtime", "QNN", "OpenVINO", "Vitis AI", "execution provider", "device selection", "Foundry Local"] },
+        { id: "mac", title: "Macs and Linux machines", emoji: "", group: "Lesson", keywords: ["unified memory", "Apple silicon", "MLX", "Metal", "OpenVINO", "CUDA", "ROCm", "Linux"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "TOPS"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-bench", title: "Benchmarking on devices: latency, heat, energy and accuracy", emoji: "3.2", page: "content/edge-ai/ea-bench.html",
+        summary: "Percentiles, throttling, energy per inference and on device accuracy.",
+        keywords: ["benchmarking", "p99", "thermal throttling", "energy"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Why measuring is a skill", emoji: "", group: "Lesson", keywords: ["benchmarking", "latency", "throughput", "memory", "energy", "accuracy on device", "repeatable"] },
+        { id: "latency", title: "Latency done right", emoji: "", group: "Lesson", keywords: ["first run", "warm up", "median", "p90", "p99", "tail latency", "dropped frames", "benchmark_model"] },
+        { id: "thermal", title: "Heat, throttling and sustained speed", emoji: "", group: "Lesson", keywords: ["thermal throttling", "sustained performance", "temperature", "clock speed", "long tests", "charging"] },
+        { id: "energy", title: "Energy and memory", emoji: "", group: "Lesson", keywords: ["energy per inference", "power monitor", "idle power", "Power Profiler", "peak memory", "resident memory"] },
+        { id: "accuracy", title: "Accuracy after conversion", emoji: "", group: "Lesson", keywords: ["accuracy check", "conversion drift", "test set", "mean average precision", "MLPerf Mobile", "MLPerf Tiny", "report"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "device farm", "release tracking"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-deploy-build ===== */
+
+/* ===== ea-prod-build: Edge AI and Small Models chapters. Generated by tools/edgeai-build/build.py, edit the topic files instead. ===== */
+function eaProdModules() {
+  return [
+    { id: "ea-p1", title: "Edge and cloud together", emoji: "1", step: 1, part: "prod", level: "Production and careers", blurb: "Splitting work between device and cloud, and learning from many devices without collecting their data.", topics: [
+      { id: "ea-hybrid", title: "Hybrid edge and cloud: cascades, routers and split computing", emoji: "1.1", page: "content/edge-ai/ea-hybrid.html",
+        summary: "Fallbacks, cascades, routers, split computing and design questions.",
+        keywords: ["hybrid", "cascade", "split computing", "Private Cloud Compute"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "why", title: "Edge or cloud is not either or", emoji: "", group: "Lesson", keywords: ["hybrid AI", "edge and cloud", "fallback", "cascade", "router", "split computing", "Private Cloud Compute", "Apple Intelligence"] },
+        { id: "cascade", title: "Cascades and confidence thresholds", emoji: "", group: "Lesson", keywords: ["cascade", "confidence threshold", "calibration", "temperature scaling", "FrugalGPT", "RouteLLM", "cost quality trade off"] },
+        { id: "split", title: "Split computing and early exits", emoji: "", group: "Lesson", keywords: ["split computing", "Neurosurgeon", "cut point", "intermediate features", "early exit", "BranchyNet", "bandwidth"] },
+        { id: "design", title: "Designing the split", emoji: "", group: "Lesson", keywords: ["requirements", "offline first", "privacy", "latency target", "cost per request", "design questions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "diminishing returns"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-federated", title: "Federated learning: training across devices without collecting data", emoji: "1.2", page: "content/edge-ai/ea-federated.html",
+        summary: "FedAvg, non IID data, secure aggregation and differential privacy.",
+        keywords: ["federated learning", "FedAvg", "secure aggregation", "differential privacy"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "Learning from phones without collecting their data", emoji: "", group: "Lesson", keywords: ["federated learning", "Gboard", "on device training", "privacy", "model updates", "FedAvg"] },
+        { id: "fedavg", title: "Federated averaging in code", emoji: "", group: "Lesson", keywords: ["FedAvg", "weighted average", "local epochs", "non IID", "client drift", "FedProx", "rounds"] },
+        { id: "privacy", title: "Updates can leak: secure aggregation and differential privacy", emoji: "", group: "Lesson", keywords: ["gradient leakage", "secure aggregation", "differential privacy", "clipping", "noise", "DP-FedAvg", "privacy budget"] },
+        { id: "practice", title: "Federated learning in practice", emoji: "", group: "Lesson", keywords: ["Flower", "TensorFlow Federated", "dropouts", "communication cost", "poisoned updates", "robust aggregation", "personalisation", "on device fine tuning", "federated evaluation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "cross silo", "privacy accounting"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-p2", title: "Operating edge AI", emoji: "2", step: 2, part: "prod", level: "Production and careers", blurb: "Shipping, watching and protecting models on fleets of devices.", topics: [
+      { id: "ea-mlops", title: "Edge MLOps: shipping and watching models on device fleets", emoji: "2.1", page: "content/edge-ai/ea-mlops.html",
+        summary: "Registry, variants, staged rollouts, telemetry and PSI drift.",
+        keywords: ["edge MLOps", "staged rollout", "drift", "PSI"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "what", title: "What changes when models live on devices", emoji: "", group: "Lesson", keywords: ["MLOps", "edge MLOps", "fleet", "device types", "versioning", "deployment", "monitoring"] },
+        { id: "package", title: "Versions, variants and compatibility", emoji: "", group: "Lesson", keywords: ["model registry", "MLflow", "model version", "variants", "compatibility matrix", "opset", "runtime version", "reference devices"] },
+        { id: "rollout", title: "Staged rollouts and rollback", emoji: "", group: "Lesson", keywords: ["staged rollout", "canary", "halt", "rollback", "control group", "A/B test", "shadow mode", "AWS IoT Greengrass", "Azure IoT Edge"] },
+        { id: "monitor", title: "Monitoring without seeing the data", emoji: "", group: "Lesson", keywords: ["telemetry", "monitoring", "drift", "data drift", "population stability index", "PSI", "histograms", "privacy safe", "confidence monitoring"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fleet platform"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-security", title: "Securing models on devices: integrity, secrecy and robustness", emoji: "2.2", page: "content/edge-ai/ea-security.html",
+        summary: "Signed and encrypted models, attestation and robust behaviour.",
+        keywords: ["model security", "signature", "attestation", "robustness"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "threats", title: "What can go wrong when the model sits on the device", emoji: "", group: "Lesson", keywords: ["model theft", "tampering", "adversarial input", "adversarial patch", "privacy leak", "supply chain", "threat model", "OWASP ML Top 10"] },
+        { id: "protect", title: "Protecting the model file", emoji: "", group: "Lesson", keywords: ["hash", "SHA-256", "signature", "code signing", "model encryption", "Core ML encryption", "private key", "public key"] },
+        { id: "device", title: "Trusting the device and the runtime", emoji: "", group: "Lesson", keywords: ["trusted execution environment", "TrustZone", "Secure Enclave", "attestation", "Play Integrity", "runtime updates", "defence in depth"] },
+        { id: "robust", title: "Robust behaviour in the real world", emoji: "", group: "Lesson", keywords: ["robustness", "input validation", "confidence", "sensor fusion", "human in the loop", "data augmentation", "high stakes"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "threat model", "integrity"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "ea-p3", title: "Cases and careers", emoji: "3", step: 3, part: "prod", level: "Production and careers", blurb: "Real products that run AI on devices, and the jobs that build them.", topics: [
+      { id: "ea-cases", title: "Edge AI case studies: phones, homes, PCs, farms and roads", emoji: "3.1", page: "content/edge-ai/ea-cases.html",
+        summary: "Real edge AI products read through five design questions.",
+        keywords: ["case studies", "Live Caption", "wake word", "See and Spray"],
+        minutes: 35, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-08",
+        sections: [
+        { id: "pattern", title: "How to read a case study", emoji: "", group: "Lesson", keywords: ["case study", "product design", "on device choices"] },
+        { id: "phones", title: "Phones: captions, keyboards and faces", emoji: "", group: "Lesson", keywords: ["Live Caption", "on device speech recognition", "Gboard", "Face ID", "Secure Enclave", "Apple Foundation Models"] },
+        { id: "home", title: "Homes and PCs: wake words and camera effects", emoji: "", group: "Lesson", keywords: ["wake word", "smart speaker", "always listening", "Windows Studio Effects", "NPU", "video call effects"] },
+        { id: "industry", title: "Farms, factories and roads", emoji: "", group: "Lesson", keywords: ["See and Spray", "precision agriculture", "defect detection", "factory vision", "automotive", "real time", "rugged hardware"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "narrow tasks"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "ea-careers", title: "Careers in edge AI, and revision", emoji: "3.2", page: "content/edge-ai/ea-careers.html",
+        summary: "Choose an edge AI role, learn the skills, build a measured portfolio and revise the subject.",
+        keywords: ["careers", "TinyML certificate", "portfolio", "revision"],
+        minutes: 30, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-11",
+        sections: [
+        { id: "what", title: "Careers in edge AI", emoji: "", group: "Lesson", keywords: ["edge AI careers", "on-device AI jobs", "embedded ML career"] },
+        { id: "roles", title: "The main roles", emoji: "", group: "Lesson", keywords: ["on-device ML engineer", "embedded ML engineer", "ML compiler engineer", "NPU kernel engineer", "mobile ML developer", "edge MLOps", "roles"] },
+        { id: "skills", title: "Skills and how to learn them", emoji: "", group: "Lesson", keywords: ["skills", "courses", "HarvardX TinyML", "edX", "Coursera", "Edge Impulse", "MIT 6.5940", "mlsysbook", "learning path"] },
+        { id: "portfolio", title: "Building a portfolio with numbers", emoji: "", group: "Lesson", keywords: ["portfolio", "projects", "benchmark report", "GitHub", "measured results"] },
+        { id: "interview", title: "Getting ready for interviews", emoji: "", group: "Lesson", keywords: ["interview preparation", "system design", "whiteboard", "study plan"] },
+        { id: "revise", title: "Revision: the whole subject on one page", emoji: "", group: "Lesson", keywords: ["revision", "summary of subject", "cheatsheet", "interview preparation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "continuous learning", "release notes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of ea-prod-build ===== */
