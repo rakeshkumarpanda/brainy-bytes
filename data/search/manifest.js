@@ -1,5 +1,6 @@
 /* Version of each subject search file, so browsers fetch a fresh copy after a rebuild. Made by tools/search-build/build.js. */
 window.LH_SEARCH_MANIFEST = {
+ "agents": "0d6802f681",
  "ai": "cc99d95798",
  "ai-security": "46eb6b0412",
  "api-automation": "46686517f2",
