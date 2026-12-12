@@ -1,4 +1,4 @@
-# Building RAG 6.1: ingesting documents. Checked against the PyPI pages of pypdf (BSD), PyMuPDF (AGPL or commercial
+# Building RAG systems 1.1: ingesting documents. Checked against the PyPI pages of pypdf (BSD), PyMuPDF (AGPL or commercial
 # licence), Docling (IBM, MIT), MarkItDown (Microsoft, MIT) and Unstructured (Apache 2.0) in December 2026, the Apache
 # Tika and Tesseract OCR project pages, and the PostgreSQL docs for INSERT ... ON CONFLICT and md5().
 from cvkit import Kit, fx, fxs, ladder, note, deep, table, steps, viz, eq, scene
@@ -163,7 +163,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Hashes, upserts and deletes, run on a schedule, with access metadata.</p>',
     '<p>Layout models, tables, OCR, and measured extraction quality.</p>')}
 {grow('Explain why ingestion quality limits RAG.', 'Build an incremental ingester for a folder.', 'Design ingestion for many sources with access rules.')}
-{setup('Docling and MarkItDown', [('Install', '<code>uv add docling markitdown</code> in your lab project from chapter 1.5.'), ('Convert', 'Run Docling on one PDF and MarkItDown on one Word file, and compare the Markdown.'), ('Read', 'Open both outputs and look for broken tables, headers and lost headings.')])}
+{setup('Docling and MarkItDown', [('Install', '<code>uv add docling markitdown</code> in your lab project from the RAG lab chapter.'), ('Convert', 'Run Docling on one PDF and MarkItDown on one Word file, and compare the Markdown.'), ('Read', 'Open both outputs and look for broken tables, headers and lost headings.')])}
 {lab('Ingest a folder', 'Point the incremental program at a folder of 20 files of mixed types. Store source, title, hash and text in a PostgreSQL table. Edit two files and delete one, run again, and check that only those three are touched.')}
 ''', kw=['beginner', 'expert'])
 
@@ -174,7 +174,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Remove headers, footers and menus. Join broken words. Keep <b>headings and tables</b>.',
     'Store source, title, section, access and a <b>content hash</b>.',
     'Re-embed only <b>new or changed</b> files, and delete what is gone.'],
-    'Building RAG 6.2: chunking strategies.')}
+    'Building RAG systems 1.2: chunking strategies.')}
 {files('Two tasks: remove a repeated header, and sort files into new, changed, same and gone.')}
 ''', kw=['summary', 'recap'])
 
@@ -235,7 +235,7 @@ K.must('Sync', 'Embed new and changed files only, and delete files gone from the
 
 T = K.topic(
     slug='rg-ingest', topic='rg-ingest', step=(1, 'From files to chunks', 'rg-b1', 'Load and clean documents, then split them into chunks that search well.', 'Building RAG systems'),
-    title='Ingesting documents', short='Ingestion', badge='6.1', minutes=40,
+    title='Ingesting documents', short='Ingestion', badge='1.1', minutes=40,
     lead='How to turn PDFs, web pages, Office files and scans into clean text with metadata, which parser to use for each, and how to keep the index in sync with hashes and upserts.',
     desc='document ingestion, PDF parsing, pypdf, PyMuPDF, Docling, MarkItDown, Unstructured, Apache Tika, OCR, cleaning, boilerplate, metadata, content hash, incremental ingestion, upsert',
     summary='Parse, clean, keep metadata, and sync only what changed.',

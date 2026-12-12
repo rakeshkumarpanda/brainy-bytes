@@ -277,7 +277,7 @@ K.must('Storage', 'Over about 2 kB values are TOASTed. halfvec and STORAGE PLAIN
 
 T = K.topic(
     slug='rg-pgvector', topic='rg-pgvector', step=(1, 'pgvector in depth', 'rg-p1', 'Store, index and query vectors in PostgreSQL, and build an app on top.', 'pgvector and vector databases'),
-    title='pgvector: vectors inside PostgreSQL', short='pgvector in depth', badge='3.1', minutes=55,
+    title='pgvector: vectors inside PostgreSQL', short='pgvector in depth', badge='1.1', minutes=55,
     lead='Install pgvector, design tables for embeddings, insert, upsert and delete them, choose between vector, halfvec, sparsevec and bit, size your tables and avoid TOAST surprises, with every statement running live in real PostgreSQL 19.',
     desc='pgvector, PostgreSQL, CREATE EXTENSION vector, vector type, halfvec, sparsevec, bit, upsert, ON CONFLICT, COPY, AVG, centroid, TOAST, STORAGE PLAIN, dimension limits, Docker pgvector image',
     summary='Installing pgvector, the four types and their sizes and limits, everyday SQL, centroids and storage facts.',

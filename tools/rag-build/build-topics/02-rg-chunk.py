@@ -1,4 +1,4 @@
-# Building RAG 6.2: chunking. Checked against the LangChain text splitter docs (RecursiveCharacterTextSplitter, default
+# Building RAG systems 1.2: chunking. Checked against the LangChain text splitter docs (RecursiveCharacterTextSplitter, default
 # separators "\n\n", "\n", " ", ""), langchain-text-splitters 1.2.0 on PyPI (December 2026), Anthropic's Contextual
 # Retrieval post of 19 September 2024 (failed top 20 retrievals down 35 percent with contextual embeddings, 49 percent
 # with contextual BM25 added, 67 percent with re-ranking added, context of about 50 to 100 tokens per chunk), Gunther et
@@ -187,7 +187,7 @@ K.lesson('parent', 'Small to search, big to read', f'''
     ['Overlap', 'About 10 to 20 percent, or one sentence', 'Drop it if you use parent sections'],
     ['Boundaries', 'Headings and paragraphs', 'Never mid sentence'],
     ['Metadata', 'Source, heading path, position', 'Needed for citations and filters']])}
-{note('These are starting points used by many teams, not rules. The chunk size that wins is the one that scores best on your own questions in chapter 5.5.', 'tip')}
+{note('These are starting points used by many teams, not rules. The chunk size that wins is the one that scores best on your own questions in the retrieval metrics chapter.', 'tip')}
 ''', kw=['parent document retrieval', 'small to big', 'sentence window', 'auto merging', 'chunk size', 'overlap'])
 
 K.lesson('levels', 'From beginner to expert', f'''
@@ -198,7 +198,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Measured chunk sizes, parent child retrieval, heading paths.</p>',
     '<p>Contextual and late chunking, special handling for tables and code.</p>')}
 {grow('Explain why boundaries matter.', 'Compare three chunk sizes on a golden set.', 'Design chunking for a mixed document library.')}
-{lab('Find your chunk size', 'Chunk your lab documents at 200, 400 and 800 tokens with the recursive splitter. Run the golden set from chapter 5.5 against each and compare recall@5. Then add heading paths and run it again.')}
+{lab('Find your chunk size', 'Chunk your lab documents at 200, 400 and 800 tokens with the recursive splitter. Run the golden set from the retrieval metrics chapter against each and compare recall@5. Then add heading paths and run it again.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
@@ -208,7 +208,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Semantic</b> chunking cuts where meaning shifts. <b>Contextual</b> chunks add a note about the document (Anthropic, 2024). <b>Late chunking</b> embeds first, cuts later (Jina, 2024).',
     '<b>Search small, read big</b>: retrieve chunks, pass their parent sections.',
     'Pick size and overlap by measuring on your golden set.'],
-    'Building RAG 6.3: the full RAG pipeline.')}
+    'Building RAG systems 2.1: the full RAG pipeline.')}
 {files('Two tasks: pack sentences into chunks, and fixed size chunks with overlap.')}
 ''', kw=['summary', 'recap'])
 
@@ -277,7 +277,7 @@ K.must('Measure', 'Chunk size and overlap are chosen on your golden set, not cop
 
 T = K.topic(
     slug='rg-chunk', topic='rg-chunk', step=(1, 'From files to chunks', 'rg-b1', 'Load and clean documents, then split them into chunks that search well.', 'Building RAG systems'),
-    title='Chunking strategies', short='Chunking', badge='6.2', minutes=45,
+    title='Chunking strategies', short='Chunking', badge='1.2', minutes=45,
     lead='How to cut documents into pieces that search well: fixed, sentence, recursive and heading aware splitting, semantic, contextual and late chunking, and searching small chunks while reading their parent sections.',
     desc='chunking, chunk size, overlap, recursive character text splitter, semantic chunking, contextual retrieval, contextual embeddings, late chunking, parent document retrieval, small to big, sentence window',
     summary='Fixed, recursive, semantic, contextual and late chunking, plus parent sections.',

@@ -1,4 +1,4 @@
-# Building RAG 6.4: evaluating RAG end to end. Checked against the TruLens docs (the RAG triad: context relevance,
+# Building RAG systems 2.2: evaluating RAG end to end. Checked against the TruLens docs (the RAG triad: context relevance,
 # groundedness, answer relevance), the Ragas docs (faithfulness, response relevancy, context precision, context recall),
 # ragas 0.4.4 on PyPI (December 2026), Zheng et al. 2023 (Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena: position
 # and verbosity bias), and the PostgreSQL docs for percentile_cont.
@@ -117,7 +117,7 @@ WHERE b.run = 'baseline' AND c.run = 'chunk400' AND b.hit AND NOT c.hit;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Three questions about every answer', f'''
-{talk('Chapter 5.5 measured search on its own. Now we grade the whole system, from question to answer. Three questions cover most problems. Did we fetch pages that match the question? That is context relevance. Does every sentence of the answer come from those pages? That is groundedness, also called faithfulness. Does the answer actually address what was asked? That is answer relevance. TruLens calls these the RAG triad. A low score on the first points at the retriever, on the second at the model inventing things, and on the third at the prompt or the model missing the point.')}
+{talk('The retrieval metrics chapter measured search on its own. Now we grade the whole system, from question to answer. Three questions cover most problems. Did we fetch pages that match the question? That is context relevance. Does every sentence of the answer come from those pages? That is groundedness, also called faithfulness. Does the answer actually address what was asked? That is answer relevance. TruLens calls these the RAG triad. A low score on the first points at the retriever, on the second at the model inventing things, and on the third at the prompt or the model missing the point.')}
 {wwh('End to end RAG evaluation scores context relevance, groundedness and answer relevance, plus correctness against a reference answer, latency and cost.',
      'Good retrieval does not guarantee a good answer, and a fluent answer can still be invented. You need to know which stage failed.',
      'Run a golden set through the full pipeline, score each answer with checks and a careful LLM judge, bucket failures by stage, and gate every change in CI.')}
@@ -165,7 +165,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Failure buckets, LLM judges checked by people, CI gates per question.</p>',
     '<p>Online signals, A/B tests, and a golden set fed by production failures.</p>')}
 {grow('Explain the RAG triad.', 'Score your pipeline on 50 questions and bucket the failures.', 'Run evaluation gates in CI for a product.')}
-{lab('Gate your pipeline', 'Save the golden set results of your chapter 6.3 pipeline as a baseline. Change the chunk size, run again, and write a script that prints regressions per question and exits with an error if hit rate or groundedness drops by more than 2 points.')}
+{lab('Gate your pipeline', 'Save the golden set results of your full pipeline chapter as a baseline. Change the chunk size, run again, and write a script that prints regressions per question and exits with an error if hit rate or groundedness drops by more than 2 points.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
@@ -175,7 +175,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Bucket failures: <b>retrieval</b>, <b>generation</b>, or a gap in the golden set.',
     'Gate every change in CI, and look at <b>regressions per question</b>, not only averages.',
     'After release, watch thumbs down, citation clicks and I do not know rates.'],
-    'Building RAG 6.5: graph based retrieval.')}
+    'Building RAG systems 2.3: graph based retrieval.')}
 {files('Two tasks: groundedness by sentence, and a regression gate.')}
 ''', kw=['summary', 'recap'])
 
@@ -234,7 +234,7 @@ K.must('Online', 'Thumbs down, citation clicks and I do not know rates after rel
 
 T = K.topic(
     slug='rg-eval', topic='rg-eval', step=(2, 'Answers you can trust', 'rg-b2', 'Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.', 'Building RAG systems'),
-    title='Evaluating RAG end to end', short='RAG evaluation', badge='6.4', minutes=45,
+    title='Evaluating RAG end to end', short='RAG evaluation', badge='2.2', minutes=45,
     lead='How to grade a whole RAG system: the RAG triad of context relevance, groundedness and answer relevance, careful LLM judges, sorting failures by stage, and regression gates that compare runs question by question.',
     desc='RAG evaluation, RAG triad, context relevance, groundedness, faithfulness, answer relevance, LLM as a judge, Ragas, TruLens, DeepEval, error analysis, regression testing, CI gate, online metrics',
     summary='The triad, careful judges, failure buckets and CI gates.',

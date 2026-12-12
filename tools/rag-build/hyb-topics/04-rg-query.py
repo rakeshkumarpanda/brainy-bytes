@@ -1,4 +1,4 @@
-# Hybrid search and ranking 5.4: improving the question. Checked against Gao, Ma, Lin and Callan 2022 (HyDE, Precise
+# Hybrid search and ranking 2.2: improving the question. Checked against Gao, Ma, Lin and Callan 2022 (HyDE, Precise
 # Zero-Shot Dense Retrieval without Relevance Labels, arXiv 2212.10496, ACL 2023), Zheng et al. 2023 (Take a Step Back,
 # step-back prompting, Google DeepMind), Ma et al. 2023 (Query Rewriting for Retrieval-Augmented Large Language Models,
 # EMNLP), Rackauckas 2024 (RAG-Fusion: multiple queries plus reciprocal rank fusion), the LangChain and LlamaIndex docs
@@ -161,7 +161,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>HyDE</b>: search with the embedding of a made up answer.',
     '<b>Decompose</b> compound questions. <b>Route</b> to the right source.',
     '<b>Measure</b> every transform. Each costs a model call and time.'],
-    'Hybrid search and ranking 5.5: measuring retrieval.')}
+    'Hybrid search and ranking 2.3: measuring retrieval.')}
 {files('Two tasks: replace a pronoun with the last named product, and fuse several result lists.')}
 ''', kw=['summary', 'recap'])
 
@@ -228,7 +228,7 @@ K.must('Measure', 'Each transform adds a model call and searches. Keep only thos
 
 T = K.topic(
     slug='rg-query', topic='rg-query', step=(2, 'Better ranking', 'rg-h2', 'Re-rank results, improve the question and measure retrieval quality.', 'Hybrid search and ranking'),
-    title='Improving the question', short='Query rewriting', badge='5.4', minutes=40,
+    title='Improving the question', short='Query rewriting', badge='2.2', minutes=40,
     lead='Why many retrieval failures are really question failures, and how condensing follow ups, multi query fusion, HyDE, step back prompting, decomposition and routing fix them, with prompts and code.',
     desc='query rewriting, query transformation, condense question, standalone question, multi query, RAG Fusion, HyDE, hypothetical document embeddings, step back prompting, query decomposition, query routing',
     summary='Condensing, multi query, HyDE, step back, decomposition and routing, measured.',

@@ -1,4 +1,4 @@
-# Building RAG 6.3: the full pipeline. Checked against Liu et al. 2023 (Lost in the Middle: How Language Models Use Long
+# Building RAG systems 2.1: the full pipeline. Checked against Liu et al. 2023 (Lost in the Middle: How Language Models Use Long
 # Contexts, arXiv 2307.03172, TACL 2024: accuracy is highest when the relevant passage is at the start or end of the
 # context), the Ollama API docs (chat with stream=True, format with a JSON schema), the PostgreSQL docs for window
 # functions (row_number is computed after WHERE), and the earlier chapters of this subject for retrieval and re-ranking.
@@ -55,11 +55,11 @@ STOP = {"the", "a", "for", "of", "to", "how", "long", "does", "do", "is", "an", 
 def words(s):
     return {w.strip(".,?").lower() for w in s.split()} - STOP
 
-def condense(question, history):             # chapter 5.4
+def condense(question, history):             # query rewriting chapter
     product = "XJ-4471" if any("XJ-4471" in h for h in history) else None
     return question.rstrip("?") + f" for the {product}?" if product and product not in question else question
 
-def retrieve(q, k=3):                        # chapters 5.2 and 5.3
+def retrieve(q, k=3):                        # hybrid and re-ranking chapters
     scored = [(len(words(q) & words(t)), src) for src, t in DOCS.items()]
     return [src for s, src in sorted(scored, reverse=True) if s > 0][:k]
 
@@ -144,7 +144,7 @@ K.lesson('what', 'Putting every piece together', f'''
      'Each part works in isolation, but the answer is only as good as the weakest link, and the joins between parts are where many bugs live.',
      'Keep each stage a small function with logged inputs and outputs, set a relevance floor and a token budget, ask for citations, and verify them before display.')}
 {viz('rgpipeline')}
-{see('rag', 'rg-pgapp', 'Chapter 3.3: a RAG app on pgvector', 'The database side of the same pipeline in Python and TypeScript.')}
+{see('rag', 'rg-pgapp', 'pgvector and vector databases 1.3: a RAG app', 'The database side of the same pipeline in Python and TypeScript.')}
 ''', kw=['RAG pipeline', 'end to end', 'architecture', 'orchestration'])
 
 K.lesson('assemble', 'Choosing what goes into the prompt', f'''
@@ -186,7 +186,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Floors, budgets, ordering, verification, streaming and stage logs.</p>',
     '<p>Adaptive pipelines that search again, ask for clarification or hand over to a person.</p>')}
 {grow('Explain the stages of a RAG pipeline.', 'Build the full pipeline on your lab data.', 'Design a pipeline with logging and fallbacks for a product.')}
-{lab('Wire it all together', 'Combine your code from chapters 3.3, 5.2, 5.3 and 5.4 into one ask() function. Log each stage to a JSON line per question. Ask 10 questions, including 2 the documents cannot answer, and read the logs.')}
+{lab('Wire it all together', 'Combine your code from the pgvector app, hybrid search, re-ranking and query rewriting chapters into one ask() function. Log each stage to a JSON line per question. Ask 10 questions, including 2 the documents cannot answer, and read the logs.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
@@ -196,7 +196,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Put the strongest passages at the <b>start and end</b> (lost in the middle, 2023).',
     'Prompt rules: only the sources, <b>cite</b>, and <b>say you do not know</b>. Check citations before display.',
     '<b>Log every stage</b> so a wrong answer can be traced to its cause.'],
-    'Building RAG 6.4: evaluating RAG end to end.')}
+    'Building RAG systems 2.2: evaluating RAG end to end.')}
 {files('Two tasks: assemble context within a budget, and check citation numbers.')}
 ''', kw=['summary', 'recap'])
 
@@ -264,7 +264,7 @@ K.must('Logs', 'Log every stage with ids, scores and times so failures can be tr
 
 T = K.topic(
     slug='rg-pipeline', topic='rg-pipeline', step=(2, 'Answers you can trust', 'rg-b2', 'Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.', 'Building RAG systems'),
-    title='The full RAG pipeline', short='Full pipeline', badge='6.3', minutes=45,
+    title='The full RAG pipeline', short='Full pipeline', badge='2.1', minutes=45,
     lead='How the parts become one system: rewriting, hybrid retrieval and re-ranking feeding a context assembly step with a relevance floor, duplicates removed and a token budget, then a grounded prompt, verified citations, streaming and per stage logs.',
     desc='RAG pipeline, context assembly, token budget, relevance threshold, deduplication, lost in the middle, citations, grounding, refusal, streaming, logging, tracing',
     summary='Rewrite, retrieve, re-rank, assemble, generate, verify, display, with logs.',

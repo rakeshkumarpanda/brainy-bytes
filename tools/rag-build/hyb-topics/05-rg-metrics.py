@@ -1,4 +1,4 @@
-# Hybrid search and ranking 5.5: measuring retrieval. Checked against Jarvelin and Kekalainen 2002 (Cumulated gain based
+# Hybrid search and ranking 2.3: measuring retrieval. Checked against Jarvelin and Kekalainen 2002 (Cumulated gain based
 # evaluation of IR techniques, ACM TOIS 20(4), the source of DCG and nDCG), Manning, Raghavan and Schutze, Introduction to
 # Information Retrieval chapter 8 (precision, recall, MRR, pooling), Thakur et al. 2021 (BEIR, nDCG@10 as the main metric),
 # the MTEB leaderboard (retrieval tasks report nDCG@10), the ranx README (Qrels, Run, evaluate) and the Ragas docs
@@ -173,7 +173,7 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Pooled golden sets, held out halves, metrics on every change.</p>',
     '<p>Judge agreement, LLM labelling checked by people, significance tests across questions.</p>')}
 {grow('Explain the four scores in plain words.', 'Build a 50 question golden set and compare two retrievers.', 'Run retrieval evaluation in CI for a product.')}
-{lab('Measure your own search', 'Take 30 questions from the lab in chapter 1.5. Judge the top 5 results of keyword search and of hybrid search. Report hit rate@5, MRR and nDCG@5 for both.')}
+{lab('Measure your own search', 'Take 30 questions from the lab in the RAG lab chapter. Judge the top 5 results of keyword search and of hybrid search. Report hit rate@5, MRR and nDCG@5 for both.')}
 {see('genai', 'ga-rageval', 'Generative AI: evaluating RAG', 'Answer quality metrics such as faithfulness, which sit on top of retrieval metrics.')}
 ''', kw=['beginner', 'expert'])
 
@@ -184,7 +184,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>nDCG@k</b> (2002) uses grades and position, and is what BEIR and MTEB report at k = 10.',
     'A <b>golden set</b> of real, pooled, judged questions makes every choice measurable.',
     'Tune on one half, report on the other.'],
-    'Building RAG 6.1: ingesting documents.')}
+    'Building RAG systems 1.1: ingesting documents.')}
 {files('Two tasks: precision and recall at k, and nDCG at k.')}
 ''', kw=['summary', 'recap'])
 
@@ -246,7 +246,7 @@ K.must('Fair tests', 'Tune on one half, report on the other, and check an LLM ju
 
 T = K.topic(
     slug='rg-metrics', topic='rg-metrics', step=(2, 'Better ranking', 'rg-h2', 'Re-rank results, improve the question and measure retrieval quality.', 'Hybrid search and ranking'),
-    title='Measuring retrieval quality', short='Retrieval metrics', badge='5.5', minutes=40,
+    title='Measuring retrieval quality', short='Retrieval metrics', badge='2.3', minutes=40,
     lead='How to tell whether a search change really helps: precision, recall, hit rate, MRR and nDCG at k, golden sets with pooled judgments, and the same scores in Python, TypeScript, SQL and ranx.',
     desc='retrieval evaluation, precision at k, recall at k, hit rate, mean reciprocal rank, MRR, nDCG, DCG, graded relevance, golden set, pooling, BEIR, MTEB, ranx, Ragas context recall',
     summary='Precision, recall, hit rate, MRR and nDCG on a frozen golden set.',

@@ -344,7 +344,7 @@ K.must('Safety', 'Same model both sides, permission filter in SQL, re-ingest in 
 
 T = K.topic(
     slug='rg-pgapp', topic='rg-pgapp', step=(1, 'pgvector in depth', 'rg-p1', 'Store, index and query vectors in PostgreSQL, and build an app on top.', 'pgvector and vector databases'),
-    title='A RAG app on pgvector in Python and TypeScript', short='pgvector app', badge='3.3', minutes=60,
+    title='A RAG app on pgvector in Python and TypeScript', short='pgvector app', badge='1.3', minutes=60,
     lead='Build a complete RAG app on pgvector: a documents and chunks schema with permission filters, an ingest script with batched embeddings and binary COPY, a FastAPI service with a connection pool, and a TypeScript version that streams the answer.',
     desc='RAG app, pgvector Python, psycopg, register_vector, COPY, FastAPI, ConnectionPool, node-postgres, pgvector npm, registerTypes, toSql, Ollama, streaming, citations, permission filter, schema design',
     summary='Ingest and ask programs, a document schema with permissions, Python and TypeScript code, and habits of a solid app.',

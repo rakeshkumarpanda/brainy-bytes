@@ -1,4 +1,4 @@
-# Hybrid search and ranking 5.3: re-ranking. Checked against Nogueira and Cho 2019 (Passage Re-ranking with BERT, MS
+# Hybrid search and ranking 2.1: re-ranking. Checked against Nogueira and Cho 2019 (Passage Re-ranking with BERT, MS
 # MARCO), Reimers and Gurevych 2019 (Sentence-BERT, bi-encoders), Khattab and Zaharia 2020 (ColBERT late interaction,
 # SIGIR), Sun et al. 2023 (RankGPT, LLMs as re-rankers), the sentence-transformers 6.3 source (CrossEncoder.predict and
 # CrossEncoder.rank returning corpus_id and score, the example model cross-encoder/ms-marco-MiniLM-L6-v2), the BAAI
@@ -131,7 +131,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>ColBERT</b> is late interaction, one vector per word piece.',
     '<b>Tools</b>: sentence-transformers CrossEncoder.rank, bge-reranker-v2-m3, hosted rerank APIs.',
     '<b>Tune</b> N with recall at N and k with answer quality.'],
-    'Hybrid search and ranking 5.4: improving the question.')}
+    'Hybrid search and ranking 2.2: improving the question.')}
 {files('Two tasks: re-rank a shortlist with a scorer, and mean reciprocal rank.')}
 ''', kw=['summary', 'recap'])
 
@@ -190,7 +190,7 @@ K.must('Care', 'Compare scores within a question only. Measure on labelled quest
 
 T = K.topic(
     slug='rg-rerank', topic='rg-rerank', step=(2, 'Better ranking', 'rg-h2', 'Re-rank results, improve the question and measure retrieval quality.', 'Hybrid search and ranking'),
-    title='Re-ranking: a careful second look', short='Re-ranking', badge='5.3', minutes=45,
+    title='Re-ranking: a careful second look', short='Re-ranking', badge='2.1', minutes=45,
     lead='Why a fast vector search misses subtle meaning, how cross-encoders read the question and page together, how ColBERT sits in between, and how to add a re-ranker with sentence-transformers and tune how many candidates it sees.',
     desc='re-ranking, reranker, cross-encoder, bi-encoder, ColBERT, late interaction, sentence-transformers CrossEncoder, bge-reranker-v2-m3, ms-marco MiniLM, Cohere rerank, RankGPT, two stage retrieval, MRR',
     summary='Two stage retrieval, bi-encoders against cross-encoders, ColBERT, CrossEncoder.rank and tuning N and k.',

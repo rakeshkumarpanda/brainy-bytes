@@ -1,4 +1,4 @@
-# Hybrid search and ranking 5.2: hybrid search. Checked against Cormack, Clarke and Buettcher 2009 (Reciprocal Rank
+# Hybrid search and ranking 1.2: hybrid search. Checked against Cormack, Clarke and Buettcher 2009 (Reciprocal Rank
 # Fusion, SIGIR, k = 60), Bruch, Gai and Ingber 2023 (An Analysis of Fusion Functions for Hybrid Retrieval, ACM TOIS:
 # a tuned convex combination of normalised scores can beat RRF, and RRF is sensitive to k), the pgvector README (Hybrid
 # Search with PostgreSQL full text search, RRF and cross encoder examples in pgvector-python), the PostgreSQL 19 docs
@@ -183,7 +183,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>RRF</b>: 1 / (60 + rank) from each list, no score scaling needed.',
     '<b>Weighted sum</b>: normalise, alpha &times; meaning + (1 - alpha) &times; keyword, tune alpha.',
     '<b>Traps</b>: AND by default, hyphenated codes split by the parser.'],
-    'Hybrid search and ranking 5.3: re-ranking.')}
+    'Hybrid search and ranking 2.1: re-ranking.')}
 {files('Two tasks: reciprocal rank fusion, and a min max weighted fusion.')}
 ''', kw=['summary', 'recap'])
 
@@ -249,7 +249,7 @@ K.must('Traps', 'Hyphenated codes split by the parser, AND semantics, too few ca
 
 T = K.topic(
     slug='rg-hybrid', topic='rg-hybrid', step=(1, 'Two kinds of search, together', 'rg-h1', 'Sparse vectors and hybrid search that combines keyword and meaning.', 'Hybrid search and ranking'),
-    title='Hybrid search: keywords and meaning together', short='Hybrid search', badge='5.2', minutes=55,
+    title='Hybrid search: keywords and meaning together', short='Hybrid search', badge='1.2', minutes=55,
     lead='Why keyword and vector search miss different things, how PostgreSQL full text search gives you the keyword half, and how to fuse both lists with reciprocal rank fusion or a tuned weighted sum, in one live SQL query.',
     desc='hybrid search, keyword and vector search, reciprocal rank fusion, RRF, weighted sum, alpha, min max normalisation, PostgreSQL full text search, tsvector, GIN, websearch_to_tsquery, ts_rank_cd, ParadeDB, Weaviate hybrid',
     summary='Keyword plus vector search, PostgreSQL full text search, RRF in SQL and tuned weighted fusion.',

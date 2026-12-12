@@ -225,7 +225,7 @@ K.must('Portable', 'A small upsert and search interface, sources in your own dat
 
 T = K.topic(
     slug='rg-vdbs', topic='rg-vdbs', step=(2, 'Vector databases', 'rg-p2', 'Pinecone, the wider vector database landscape, and scaling vector search.', 'pgvector and vector databases'),
-    title='The vector database landscape', short='Vector DB landscape', badge='4.2', minutes=45,
+    title='The vector database landscape', short='Vector DB landscape', badge='2.2', minutes=45,
     lead='The four families of vector stores, from database extensions to dedicated databases, embedded stores and libraries, what Qdrant, Weaviate, Milvus, Chroma, LanceDB and FAISS are good at, how to choose fairly, and how to keep your code portable.',
     desc='vector database comparison, Qdrant, Weaviate, Milvus, Zilliz, Chroma, LanceDB, FAISS, Elasticsearch, OpenSearch, Redis vector search, MongoDB Atlas Vector Search, pgvector, Pinecone, how to choose, vendor lock in',
     summary='Vector store families, the main products, a fair selection process and a portable interface.',

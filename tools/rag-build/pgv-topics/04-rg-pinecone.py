@@ -272,7 +272,7 @@ K.must('Habits', 'API key in env, batches of up to 96 embedded documents, stable
 
 T = K.topic(
     slug='rg-pinecone', topic='rg-pinecone', step=(2, 'Vector databases', 'rg-p2', 'Pinecone, the wider vector database landscape, and scaling vector search.', 'pgvector and vector databases'),
-    title='Pinecone: a managed vector database', short='Pinecone', badge='4.1', minutes=50,
+    title='Pinecone: a managed vector database', short='Pinecone', badge='2.1', minutes=50,
     lead='How Pinecone works: document indexes with a schema, built in embedding with llama-text-embed-v2, namespaces for tenants, metadata filters, keyword and meaning search merged with reciprocal rank fusion, with current Python and TypeScript code.',
     desc='Pinecone, serverless vector database, document index, SchemaBuilder, namespaces, metadata filter, llama-text-embed-v2, integrated embedding, BM25, full text search, reciprocal rank fusion, Pinecone Python SDK, Pinecone TypeScript',
     summary='Pinecone document indexes, namespaces, filters, built in embedding, BM25 and RRF, in Python and TypeScript.',

@@ -173,7 +173,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Scale out</b>: replicas for reads, partitions and shards for size, shard by tenant when you can.',
     '<b>Scatter and gather</b>: every shard returns its top k, merge to the final top k.',
     '<b>Disk indexes</b>: DiskANN style for billions when RAM cost dominates.'],
-    'Hybrid search and ranking 5.1: sparse vectors and learned keywords.')}
+    'Hybrid search and ranking 1.1: sparse vectors and learned keywords.')}
 {files('Two tasks: merge top k lists from shards, and estimate HNSW memory.')}
 ''', kw=['summary', 'recap'])
 
@@ -228,7 +228,7 @@ K.must('Disk', 'DiskANN (2019): a billion vectors on one machine with an SSD. pg
 
 T = K.topic(
     slug='rg-scale', topic='rg-scale', step=(2, 'Vector databases', 'rg-p2', 'Pinecone, the wider vector database landscape, and scaling vector search.', 'pgvector and vector databases'),
-    title='Scaling vector search', short='Scaling', badge='4.3', minutes=50,
+    title='Scaling vector search', short='Scaling', badge='2.3', minutes=50,
     lead='What to do when one server is not enough: scale up and shrink vectors first, then read replicas, partitions and shards with scatter and gather, and disk based indexes such as DiskANN, with a live partitioned pgvector table and capacity maths.',
     desc='scaling vector search, read replicas, partitioning, sharding, Citus, PgDog, scatter gather, Merge Append, DiskANN, pgvectorscale, StreamingDiskANN, capacity planning, HNSW memory',
     summary='Scale up, replicas, partitions, shards, scatter and gather, disk based indexes and a step by step plan.',

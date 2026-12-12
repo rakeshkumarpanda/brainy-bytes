@@ -270,7 +270,7 @@ K.must('Production', 'CREATE INDEX CONCURRENTLY, watch pg_stat_progress_create_i
 
 T = K.topic(
     slug='rg-pgindex', topic='rg-pgindex', step=(1, 'pgvector in depth', 'rg-p1', 'Store, index and query vectors in PostgreSQL, and build an app on top.', 'pgvector and vector databases'),
-    title='Building and running pgvector indexes', short='pgvector indexes', badge='3.2', minutes=55,
+    title='Building and running pgvector indexes', short='pgvector indexes', badge='1.2', minutes=55,
     lead='How an HNSW index is built row by row, which settings make builds fast, why a query sometimes ignores the index, and how to tune, maintain and build indexes safely in production, with real plans from PostgreSQL 19.',
     desc='pgvector index, CREATE INDEX hnsw, operator class, vector_cosine_ops, m, ef_construction, maintenance_work_mem, max_parallel_maintenance_workers, EXPLAIN, index not used, SET LOCAL, hnsw.ef_search, REINDEX, VACUUM, CREATE INDEX CONCURRENTLY, pg_stat_progress_create_index',
     summary='HNSW builds, build settings, when queries use the index, SET LOCAL tuning, maintenance and concurrent builds.',

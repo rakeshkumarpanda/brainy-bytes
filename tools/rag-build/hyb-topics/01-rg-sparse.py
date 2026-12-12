@@ -1,4 +1,4 @@
-# Hybrid search and ranking 5.1: sparse vectors. Checked against Robertson and Zaragoza 2009 (BM25), Formal, Piwowarski
+# Hybrid search and ranking 1.1: sparse vectors. Checked against Robertson and Zaragoza 2009 (BM25), Formal, Piwowarski
 # and Clinchant 2021 (SPLADE, SIGIR) and Formal et al. 2021 (SPLADE v2), Chen et al. 2024 (BGE-M3: dense, sparse and
 # multi-vector outputs from one model), the Elastic docs (ELSER, Elastic Learned Sparse EncodeR), the Qdrant docs (sparse
 # vectors), and the pgvector README (sparsevec type, {index:value}/dims format with indexes from 1, 8 x non zero + 16
@@ -144,7 +144,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Learned sparse</b> (SPLADE, ELSER, BGE-M3) adds related words.',
     '<b>pgvector</b>: sparsevec {i:w}/dims, 8 &times; nnz + 16 bytes, HNSW up to 1,000 non zero, &lt;#&gt;.',
     '<b>Keep</b> the vocabulary mapping versioned with the data.'],
-    'Hybrid search and ranking 5.2: hybrid search.')}
+    'Hybrid search and ranking 1.2: hybrid search.')}
 {files('Two tasks: sparse inner product, and turning word weights into sparsevec text.')}
 ''', kw=['summary', 'recap'])
 
@@ -200,7 +200,7 @@ K.must('Care', 'Version the vocabulary mapping. Changing tokenizer or model mean
 
 T = K.topic(
     slug='rg-sparse', topic='rg-sparse', step=(1, 'Two kinds of search, together', 'rg-h1', 'Sparse vectors and hybrid search that combines keyword and meaning.', 'Hybrid search and ranking'),
-    title='Sparse vectors and learned keywords', short='Sparse vectors', badge='5.1', minutes=45,
+    title='Sparse vectors and learned keywords', short='Sparse vectors', badge='1.1', minutes=45,
     lead='How sparse vectors give each word its own weight, why BM25 is a sparse inner product, how learned sparse models such as SPLADE add related words, and how to store, index and search sparse vectors in pgvector.',
     desc='sparse vectors, dense versus sparse, BM25 sparse, inner product, SPLADE, ELSER, BGE-M3, learned sparse retrieval, term expansion, sparsevec, sparsevec_ip_ops, vocabulary',
     summary='Sparse vectors, BM25 as an inner product, SPLADE style expansion and sparsevec in pgvector.',

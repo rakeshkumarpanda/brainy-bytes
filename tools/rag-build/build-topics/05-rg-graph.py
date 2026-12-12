@@ -1,4 +1,4 @@
-# Building RAG 6.5: graph based retrieval. Checked against Edge et al. 2024 (From Local to Global: A Graph RAG Approach to
+# Building RAG systems 2.3: graph based retrieval. Checked against Edge et al. 2024 (From Local to Global: A Graph RAG Approach to
 # Query-Focused Summarization, Microsoft Research, arXiv 2404.16130: LLM entity and relation extraction, Leiden
 # communities, community summaries, global and local search), graphrag 3.3.0 on PyPI (MIT, December 2026), the
 # Microsoft Research LazyGraphRAG post of November 2024 as reported by The Stack (indexing cost identical to vector RAG and
@@ -196,7 +196,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>GraphRAG</b> (2024): LLM extraction, Leiden communities, summaries, local and global search.',
     '<b>LazyGraphRAG</b> (Nov 2024) cuts indexing cost to vector RAG levels. <b>LightRAG</b> mixes graph and vectors.',
     'Add a graph only when your golden set shows multi hop or big picture failures.'],
-    'Production 7.1: keeping the index fresh.')}
+    'Production and careers 1.1: keeping the index fresh.')}
 {files('Two tasks: neighbours within k hops, and a relation path.')}
 ''', kw=['summary', 'recap'])
 
@@ -267,7 +267,7 @@ K.must('When', 'Add a graph only when the golden set shows multi hop or big pict
 
 T = K.topic(
     slug='rg-graph', topic='rg-graph', step=(2, 'Answers you can trust', 'rg-b2', 'Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.', 'Building RAG systems'),
-    title='Graph based retrieval', short='GraphRAG', badge='6.5', minutes=45,
+    title='Graph based retrieval', short='GraphRAG', badge='2.3', minutes=45,
     lead='How knowledge graphs answer questions whose facts are spread across pages: extracting triples, walking relations in PostgreSQL, Microsoft GraphRAG with communities and summaries, LazyGraphRAG and LightRAG, and when a graph is worth its cost.',
     desc='GraphRAG, knowledge graph, triples, entity extraction, entity resolution, multi hop retrieval, WITH RECURSIVE, Apache AGE, Leiden communities, community summaries, global search, local search, LazyGraphRAG, LightRAG',
     summary='Triples, graph walks, GraphRAG communities, and lighter variants.',
